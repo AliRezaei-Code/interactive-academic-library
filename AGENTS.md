@@ -19,8 +19,8 @@ npm install                 # install dependencies
 npm run dev                 # Vite dev server at http://127.0.0.1:5173
 npm run build               # sync progress + typecheck + production build -> dist/
 npm run preview             # serve production build at http://127.0.0.1:4173
-npm test                    # Vitest engine unit tests (39 tests)
-npm run test:e2e            # Playwright browser + integration tests
+npm test                    # Vitest: 39 engine tests + 5 content integrity tests (44)
+npm run test:e2e            # Playwright browser tests in real Chrome (29 tests; uses bundled Chromium if no system Chrome)
 npm run ingest              # re-extract curriculum manifests from source PDFs
 npm run sync                # rebuild library.json, search index, CONTENT_PROGRESS.json
 npm run narration:validate  # validate every narration script

@@ -2,6 +2,8 @@
 
 **A reusable, offline-first platform for reading, manipulating and listening to university-level mathematics and physics.**
 
+🔗 **Live site:** <https://alirezaei-code.github.io/interactive-academic-library/> · **Repository:** <https://github.com/AliRezaei-Code/interactive-academic-library>
+
 Theoria turns a curated shelf of 24 classic and applied works into one research environment: original interactive chapters mapped to real tables of contents, live mathematical widgets that compute every number they show, three reading modes, a concept graph, graded exercises, and a full audiobook studio with synchronized transcripts and visuals.
 
 > **Honest scope:** the engine, audiobook system and 12 deep reference modules (one per book across 12 works) are complete and tested. 12 of 24 works have a written module; 85 of 3,232 catalogued TOC sections (2.6%) are covered. Every other section stays visible and opens an explicit "catalogued, not yet written" panel. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
@@ -158,7 +160,7 @@ Stack: Vite 8, React 19, TypeScript 5.9, MDX 3 + KaTeX, Zustand 5, raw Three.js 
 ### Continuous integration & deployment
 
 - `.github/workflows/ci.yml` runs narration validation, unit/content tests, production build and Playwright tests on every push and pull request.
-- `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and deploys `dist/` to GitHub Pages on pushes to `main` (enable **Settings → Pages → Source: GitHub Actions**). Hash routing means no SPA rewrite rules are needed.
+- `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and deploys `dist/` to GitHub Pages on pushes to `main`. It is enabled on this repository, so the live site at <https://alirezaei-code.github.io/interactive-academic-library/> updates automatically. Hash routing means no SPA rewrite rules are needed.
 
 ## Testing & validation
 

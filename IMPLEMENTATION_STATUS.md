@@ -98,7 +98,7 @@ Each chapter contains ~2,900–4,800 words of original explanation (no copyright
 | Docs: `AGENTS.md`, `ARCHITECTURE.md`, `CONTENT_GUIDELINES.md`, `COMPONENT_REGISTRY.md`, `AUDIOBOOK_ARCHITECTURE.md`, `NARRATION_GUIDELINES.md`, `TTS_PROVIDER_GUIDE.md`, `MATHEMATICAL_VALIDATION.md`, `IMPLEMENTATION_STATUS.md`, this file, `README.md` | ✅ |
 | Screenshots (13, real browser captures in `docs/screenshots/`) | ✅ |
 | GitHub Actions CI (unit tests, narration validation, build, Playwright) and GitHub Pages deploy workflow | ✅ Added |
-| Git repository initialized / first commit / remote push | ⏳ Performed as the final step of this build (see repository history) |
+| GitHub repository, CI and Pages deployment | ✅ Live at <https://github.com/AliRezaei-Code/interactive-academic-library> · CI workflow passed (2m49s) · Pages workflow deployed (57s) · site verified at <https://alirezaei-code.github.io/interactive-academic-library/> with audio streaming under the `/interactive-academic-library/` base path |
 | Official DeepSeek/OpenAI/GitHub API access from the browser at runtime | ❌ Not applicable / not used — the tutor runs only if the user starts the optional proxy with their own key |
 
 ## Remaining work (roadmap)
@@ -109,7 +109,7 @@ Prioritised, in the order a contributor should pick it up. Each follows the work
 2. **Expand shared widgets where a topic needs it** (e.g. tensor/field visualisations for Landau Vol. 2, partition-function explorer for Statistical Physics, a circuit/network simulation for the engineering works).
 3. **Human audio review** and optional regeneration of awkward segments; consider offering a high-quality voice build (`en_US-ryan-high`) as an opt-in download.
 4. **Formal accessibility pass** (axe-core audit, screen-reader walkthrough, contrast verification in both themes).
-5. **Deploy the Pages site** by enabling GitHub Pages → GitHub Actions in the repository settings (workflow `.github/workflows/pages.yml` is ready).
+5. **Choose a license** (none has been selected yet) before inviting external contributions.
 6. **Tutor hardening for public use**: authentication, per-user rate limiting and cost caps before exposing the optional proxy beyond localhost.
 7. **Local-only option for the Python lab** (bundling Pyodide assets) if fully offline Python execution is required.
 
