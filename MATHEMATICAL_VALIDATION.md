@@ -7,7 +7,7 @@ Validation has four independent layers:
 1. **Engine unit tests (Vitest, 39 tests)** — exact values, edge cases, invalid inputs and convergence behaviour for linear algebra, calculus, probability, complex numbers, quantum states/gates and answer validation.
 2. **Content-integrity tests (Vitest, 5 tests)** — every implemented module has real TOC coverage, required conceptual layers, exercises, definitions, equations, a complete narration script and a valid concept-graph footprint.
 3. **Browser verification (Playwright, 29 tests, real headless Chrome)** — every widget is driven through real inputs and its live readouts are compared to independently known values (listed below). Each test also fails on any console or page error.
-4. **Narration cross-check** — lecture scripts must state the same formulas and numbers as the written chapters and may not contain raw LaTeX in spoken text (`scripts/generate_narration.py` validates all 12 scripts, 0 errors).
+4. **Narration cross-check** — lecture scripts must state the same formulas and numbers as the written chapters and may not contain raw LaTeX in spoken text (`scripts/generate_narration.py` validates all 14 scripts, 0 errors).
 
 Run everything locally:
 
@@ -19,7 +19,7 @@ npm run narration:validate            # narration schema + spoken-language check
 npm run audio:validate -- --require-all-audio
 ```
 
-**Result (last run, 2026-12-27):** 44/44 unit & content tests pass · 29/29 browser tests pass · 12/12 narration scripts valid · 12/12 generated MP3s decode cleanly with 0 errors and 0 warnings. Module statuses were advanced to `complete` only after these checks passed.
+**Result (last run, 2026-12-27):** 44/44 unit & content tests pass · 29/29 browser tests pass · 14/14 narration scripts valid · 14/14 generated MP3s decode cleanly with 0 errors and 0 warnings. Module statuses were advanced to `complete` only after these checks passed.
 
 ---
 
@@ -34,7 +34,7 @@ npm run audio:validate -- --require-all-audio
 | `mathematics/quantum.ts` | Single-qubit states, Bloch vector, Pauli/H/phase/T gates, multi-qubit tensor products, CNOT with arbitrary control/target, measurement probabilities, entanglement check | Bloch parametrisation round-trip; gate action on |0⟩/|1⟩; H+CNOT → Bell state with 50/50 marginals; CNOT on all basis inputs; unnormalised/invalid input rejection (`calculus-quantum.test.ts`, 5 tests) |
 | `assessment/validate.ts` | Numeric answers with tolerance and units, multiple choice, matrix parsing (several bracket formats) & comparison, proof self-assessment | Tolerance boundaries; matrix parsing formats; wrong-dimension rejection (`calculus-quantum.test.ts`) |
 
-Additional content-integrity tests (`tests/engine/content.test.ts`) verify: 24 works catalogued with non-empty TOCs; 12 implemented modules map to real TOC nodes with honest book status (only a fully covered work may be `complete`); every chapter has the required metadata, narration and deep sections; every narration script is complete, spoken-language, with active recall and contextual controls; the 57-concept prerequisite graph is connected and every edge points to a real concept.
+Additional content-integrity tests (`tests/engine/content.test.ts`) verify: 24 works catalogued with non-empty TOCs; 14 implemented modules map to real TOC nodes with honest book status (only a fully covered work may be `complete`); every chapter has the required metadata, narration and deep sections; every narration script is complete, spoken-language, with active recall and contextual controls; the 57-concept prerequisite graph is connected and every edge points to a real concept.
 
 ---
 
@@ -95,12 +95,22 @@ Each row lists the central mathematical claims of the module, the computation th
 ### 11. Avicenna, *On Mathematical Infinity* — The Mapping Argument (`avicenna-infinity/mapping-argument`)
 - **Claims:** one-to-one correspondence (bijection) as the criterion of equal cardinality; a proper part can be put in bijection with the whole for infinite collections (e.g. $n\mapsto 2n$ for evens); whole–part principle; potential vs actual infinity; Avicenna's distinction is reconstructed as an original commentary, not quoted.
 - **Computation & verification:** `CorrespondenceExplorer` draws a finite window of a pairing and counts unmatched right-hand elements. Test: $n\mapsto 2n$ leaves 0 unmatched in the window (bijective on the displayed pairing); $n\mapsto n+1$ leaves 1 unmatched and is reported as an injection, not onto; $n\mapsto n^2$ leaves unmatched gaps and is reported accordingly. The finite display is explicitly labelled as a window onto an infinite pattern; the widget does not claim to prove infinity by enumeration.
-- **E2E:** `widgets.spec.ts` › CorrespondenceExplorer. This is the only work whose every catalogued TOC node is covered (10/10), hence the only `complete` book status.
+- **E2E:** `widgets.spec.ts` › CorrespondenceExplorer. Every catalogued TOC node of this work is covered (10/10), so it is one of three `complete` books.
 
 ### 12. Hamill, *Student's Guide to Lagrangians and Hamiltonians* — Calculus of Variations (`hamill-lagrangians/calculus-of-variations`)
 - **Claims:** first variation; Euler–Lagrange equation; shortest path is a straight line; brachistochrone functional $T=\int\sqrt{(1+y'^2)/(2gy)}\,dx$ minimised by a cycloid; Beltrami identity for no explicit $x$-dependence; several dependent variables.
 - **Computation & verification:** `VariationalExplorer` integrates the descent time for the straight ramp and the cycloid by quadrature, and for a trial family. Test: for descent from $(0,0)$ to $(1,1)$ m under $g=9.8$ m/s², the cycloid beats the straight ramp and equals $0.583$ s (straight ramp: $2/\sqrt{g}=0.639$ s), matching $\sqrt{a/g}\,\theta$ with $a=1/(\theta-\sin\theta)$ and $y_1/x_1=1$ giving $\theta\approx2.412$; deforming the trial shape parameter changes the trial time. Unit tests cover the Simpson quadrature the functional uses.
 - **E2E:** `widgets.spec.ts` › VariationalExplorer.
+
+### 13. Calkin, *Lagrangian and Hamiltonian Mechanics: Solutions to the Exercises* — Applications companion (`calkin-solutions/lagrangian-hamiltonian-solutions`)
+- **Claims:** Euler–Lagrange equations from Hamilton's principle and D'Alembert's principle; total time derivatives change momenta and Hamiltonian by $\partial F/\partial q_j$ and $-\partial F/\partial t$ without changing trajectories; rotating-hoop equilibrium $\cos\theta^*=g/(\Omega^2R)$ for $\Omega^2R>g$, with the Jacobi integral $h$ distinguished from inertial mechanical energy; Legendre transform and Hamilton's equations; canonical transformations, generating functions and Poisson brackets; Hamilton–Jacobi separation for the oscillator and Kepler problem; action–angle variables, pendulum elliptic-integral period and action, and the shared frequency $\omega_r=\omega_\theta$ for the Coulomb problem; Hénon–Heiles escape threshold $E=1/6$ and KAM tori.
+- **Computation & verification:** The chapter's interactive equations recompute the rotating-hoop critical speed, equilibrium angle, Jacobi integral $h$, inertial mechanical energy $T+V$, and their difference $-mR^2\Omega^2\sin^2\theta$ on every slider move; the pendulum panel evaluates $K(k)$, $E(k)$, period $T=4K/\omega_0$, and action $J=\frac{8}{\pi}mL^2\omega_0[E(k)-(1-k^2)K(k)]$ by the arithmetic–geometric mean whenever amplitude, mass or length changes. Numeric exercises were independently checked: hoop angle $\arccos(9.81/18)=56.98^\circ$, pendulum period $T=2.1529$ s at $L=1$ m, $\theta_0=60^\circ$, and rolling-cylinder acceleration $\frac23(9.8)\sin30^\circ=3.2667$ m/s². The mathematical audit corrected the inertial-energy readout to include the frame-rotation kinetic energy, fixed a double-backslash artifact in the Hamiltonian line, tightened the rotating-frame assumption to constant $\Omega$, and corrected the Galilean-boost wording and a multiple-choice explanation.
+- **E2E:** `reading.spec.ts` renders the chapter, its seven exercises and interactive components in real Chrome with 0 KaTeX/console errors; the shared `ActionExplorer` is driven by `widgets.spec.ts`.
+
+### 14. Griffiths, *Introduction to Quantum Mechanics* solutions manual — Solutions companion (`griffiths-qm-solutions/qm-solutions-companion`)
+- **Claims:** Born rule and Gaussian minimum-uncertainty packet; stationary states of the square well, harmonic oscillator and delta well; Dirac formalism, commutators and the generalized uncertainty relation; three-dimensional central potentials and hydrogen; identical-particle exchange and singlet/triplet pairing; non-degenerate and degenerate perturbation theory; variational bounds, including the screened-helium energy $E(Z_{\text{eff}})=Z_{\text{eff}}^2-2ZZ_{\text{eff}}+\frac58 Z_{\text{eff}}$ minimized at $Z_{\text{eff}}=27/16$ with $-729/256\approx-2.848$ Hartree; WKB quantization and tunnelling; time-dependent perturbation theory, the golden rule and Rabi oscillations; Berry phase $-\Omega/2$ for a spin-$\tfrac12$ aligned with a slowly looped field; Born scattering for Yukawa and Coulomb potentials and the Rutherford cross section; singlet CHSH violation $|S|=2\sqrt2$ and density operators/no-signalling.
+- **Computation & verification:** Worked formulas were checked analytically and against standard values during a line-by-line audit. The Gaussian momentum transform has prefactor $(a^2/(\pi\hbar^2))^{1/4}$ and exponent $-a^2p^2/(2\hbar^2)$, giving $\sigma_x\sigma_p=\hbar/2$; the Gaussian oscillator trial uses $\langle p^2\rangle=\hbar^2\alpha/2$ and minimizes at $\alpha_*=m\omega/\hbar$ to $\hbar\omega/2$; the square-well delta perturbation annihilates even-$n$ states exactly; the helium minimizer satisfies $2Z_{\text{eff}}=27/8$; the WKB exercise gives $\kappa a=2.5615$ and $T=e^{-5.1231}=0.00596$; the CHSH angle set gives $|S|=2\sqrt2$. The audit corrected these derivations plus the delta-well selection rule, the angular integral, the Rutherford small-angle divergence, the Balmer wrong-answer label and several cache/explanation artifacts.
+- **E2E:** `reading.spec.ts` renders all chapter sections, seven exercises and interactive components in real Chrome with 0 KaTeX/console errors; the shared `WavefunctionExplorer` is driven by `widgets.spec.ts`.
 
 ---
 
@@ -129,7 +139,7 @@ Each row lists the central mathematical claims of the module, the computation th
 - **Infinite-well energies** are shown in natural units ($\hbar=m=a=1$), with the scaling to SI stated in the chapter.
 - **Unsupported cases are rejected explicitly.** E.g. non-symmetric 3×3 eigenvalue requests throw a descriptive error shown to the user; invalid normal σ, zero-probability conditioning events, singular matrix solves and unnormalised states all produce explanations rather than silent NaN/garbage.
 - **Exercise "proof" items** are self-assessed against a revealed model solution; they are not machine-graded proofs. Numeric and multiple-choice items are graded by `assessment/validate.ts`; matrix grading is covered by engine tests and the workbench, though no current chapter uses a matrix-kind exercise.
-- **Coverage ≠ completeness.** 12 modules cover 85 of 3,232 catalogued TOC nodes across 24 works. Only Avicenna's short article is fully covered. All other TOC entries surface an explicit "catalogued, not yet written" panel.
+- **Coverage ≠ completeness.** 14 modules cover 117 of 3,232 catalogued TOC nodes (3.6%) across 24 works. Only three works are fully covered: Avicenna's short article (10/10 nodes), Calkin's exercise manual (20/20 nodes) and Griffiths' QM solutions manual (12/12 nodes). All other TOC entries surface an explicit "catalogued, not yet written" panel.
 - **No medical/engineering/financial advice claims** are made from the models; the probability examples are pedagogical.
 - **Accessibility & responsiveness** were checked by Playwright (mobile drawer navigation, no horizontal overflow at 390 px, keyboard reachable controls, light/dark themes) rather than a formal WCAG audit.
 
@@ -142,7 +152,8 @@ Each row lists the central mathematical claims of the module, the computation th
 | 2026-12-27 | Engine unit tests (`npx vitest run`) | 39/39 passed |
 | 2026-12-27 | Content integrity tests (`tests/engine/content.test.ts`) | 5/5 passed |
 | 2026-12-27 | Production build (`npm run build`) | TypeScript clean, Vite build OK |
-| 2026-12-27 | Browser suite in Chrome (`npx playwright test`) | 29/29 passed; all 12 chapters render with 0 KaTeX errors and 0 console/page errors |
-| 2026-12-27 | Narration scripts (`npm run narration:validate`) | 12/12 valid, 158 segments, 19,411 words, 0 errors |
-| 2026-12-27 | Generated audio (`npm run audio:validate -- --require-all-audio`) | 12/12 MP3s, 141.06 min, timestamps and loudness OK, 0 errors, 0 warnings |
+| 2026-12-27 | Browser suite in Chrome (`npx playwright test`) | 29/29 passed; all 14 chapters render with 0 KaTeX errors and 0 console/page errors |
+| 2026-12-27 | Narration scripts (`npm run narration:validate`) | 14/14 valid, 194 segments, 25,250 words, 0 errors |
+| 2026-12-27 | Generated audio (`npm run audio:validate -- --require-all-audio`) | 14/14 MP3s, 185.05 min, 63.54 MB, timestamps and loudness OK, 0 errors, 0 warnings |
+| 2026-12-27 | Calkin and Griffiths solutions companions audit | Line-by-line mathematical audit fixed the listed derivations and artifacts; 14 new exercises verified; both chapters build and render in Chrome with 0 errors |
 | 2026-12-27 | Visual inspection of real screenshots (`docs/screenshots/`) | Light/dark reader, widgets, lecture page, concept graph, mobile verified; sidebar overlay bug found and fixed (`.overlay` class collision renamed to `.modal-overlay`), glass opacity/overflow adjusted |

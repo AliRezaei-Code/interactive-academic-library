@@ -6,7 +6,7 @@
 
 Theoria turns a curated shelf of 24 classic and applied works into one research environment: original interactive chapters mapped to real tables of contents, live mathematical widgets that compute every number they show, three reading modes, a concept graph, graded exercises, and a full audiobook studio with synchronized transcripts and visuals.
 
-> **Honest scope:** the engine, audiobook system and 12 deep reference modules (one per book across 12 works) are complete and tested. 12 of 24 works have a written module; 85 of 3,232 catalogued TOC sections (2.6%) are covered. Every other section stays visible and opens an explicit "catalogued, not yet written" panel. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+> **Honest scope:** the engine, audiobook system and 14 deep reference modules (one per book across 14 works) are complete and tested. 14 of 24 works have a written module; 117 of 3,232 catalogued TOC sections (3.6%) are covered. Three short works are fully covered; every other section stays visible and opens an explicit "catalogued, not yet written" panel. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
 ![Theoria home](docs/screenshots/01-home.png)
 
@@ -14,8 +14,8 @@ Theoria turns a curated shelf of 24 classic and applied works into one research 
 
 - **Read three ways** — *Complete* for the full treatment, *Intuition first* for physical pictures and analogies, *Rigor first* for definitions, derivations and proofs. Layer blocks (`Intuition`, `Rigor`, `Research`) collapse or expand without losing your scroll position.
 - **Manipulate real mathematics** — 18 dedicated interactive visualizations (plus the concept graph) built on a pure TypeScript math engine: least-action path deformer, Lorentz boost explorer, vector-field divergence/curl quadrature, double-slit electron detector, Landauer erasure cost + reversible gate lab, wave-function and uncertainty explorer, Three.js Bloch sphere, quantum circuit simulator (Bell/GHZ), Avicennan correspondence explorer, brachistochrone variational lab and more.
-- **Learn actively** — 36 exercises with hints, worked solutions, wrong-answer diagnostics and local mastery tracking; interactive equations with symbol glossaries; derivation players with revealed steps; "why" ladders; misconception/counterexample boxes; a JavaScript notebook (and optional lazy Python/Pyodide lab).
-- **Listen like a course** — 12 dedicated lecture scripts (not text read aloud), 2 h 21 min of generated audio, a persistent global player, six listening modes, active-recall pauses, synchronized transcript-to-visual pinning, sleep timer, queue, bookmarks and Media Session support.
+- **Learn actively** — 50 exercises with hints, worked solutions, wrong-answer diagnostics and local mastery tracking; interactive equations with symbol glossaries; derivation players with revealed steps; "why" ladders; misconception/counterexample boxes; a JavaScript notebook (and optional lazy Python/Pyodide lab).
+- **Listen like a course** — 14 dedicated lecture scripts (not text read aloud), 3 h 5 min of generated audio, a persistent global player, six listening modes, active-recall pauses, synchronized transcript-to-visual pinning, sleep timer, queue, bookmarks and Media Session support.
 - **Works offline, no keys** — static HashRouter build, no backend required. An optional server-side AI tutor proxy supports DeepSeek or any OpenAI-compatible API without ever exposing keys to the browser.
 - **Honest progress** — generated coverage manifests, evidence-gated module statuses, 44 unit/content tests and 29 real-browser integration tests.
 
@@ -78,18 +78,20 @@ Global shortcuts: `⌘/Ctrl+K` opens the search palette (`Esc` closes overlays);
 | Nielsen & Chuang | Quantum Circuits | 6 | BlochSphere3D, QuantumCircuitLab | 14.3 min |
 | Avicenna, *On Mathematical Infinity* | The Mapping Argument | 10 | CorrespondenceExplorer | 12.4 min |
 | Hamill, *Lagrangians and Hamiltonians* | The Calculus of Variations | 10 | VariationalExplorer | 11.3 min |
+| Calkin, *Lagrangian and Hamiltonian Mechanics* solutions | Lagrangian and Hamiltonian Mechanics: A Solutions Companion | 20 | ActionExplorer, InteractiveEquation | 20.1 min |
+| Griffiths, *Quantum Mechanics* solutions manual | Introduction to Quantum Mechanics: A Solutions Companion | 12 | WavefunctionExplorer, InteractiveEquation | 23.9 min |
 
-The 12 remaining works (Landau QM, Statistical Physics 1–2, Fluid Mechanics, Elasticity, Electrodynamics of Continua, Physical Kinetics, QED, Calkin solutions, Griffiths QM solutions, CanadaCOIN, LandOps) have ingested TOCs, page counts and browsable catalogues, with status `not-started`.
+Three works are completely covered by their single companion module: Avicenna's short article, Calkin's exercise manual, and Griffiths' quantum mechanics solutions manual. The 10 remaining works (Landau QM, Statistical Physics 1–2, Fluid Mechanics, Elasticity, Electrodynamics of Continua, Physical Kinetics, QED, CanadaCOIN, LandOps) have ingested TOCs, page counts and browsable catalogues, with status `not-started`.
 
 Chapter content is **100% original** — explanations, examples, exercises and narration scripts were written for Theoria and aligned to each book's structure and page numbers. No copyrighted textbook prose is reproduced.
 
 ## The audiobook system
 
-- **Dedicated listening scripts** in `src/content/books/<book>/narration/<lecture>.json`: 158 segments, 19,411 words, structured as opening → intuition → rigor → worked example → misconception → research → active recall (question, pause, answer) → revision → synthesis. Spoken math uses words ("d omega equals …"), never raw LaTeX.
+- **Dedicated listening scripts** in `src/content/books/<book>/narration/<lecture>.json`: 194 segments, 25,250 words, structured as opening → intuition → rigor → worked example → misconception → research → active recall (question, pause, answer) → revision → synthesis. Spoken math uses words ("d omega equals …"), never raw LaTeX.
 - **Resumable, cached synthesis**: each segment is hashed from its text, voice, speed and provider; changing one paragraph regenerates only that segment. `.audio-cache/` stores intermediate WAVs; `public/audio/<book>/<lecture>.{mp3,json}` are the committed outputs.
 - **Providers**: Piper (default, local, free), optional Kokoro, optional OpenAI-compatible TTS, and browser SpeechSynthesis as a zero-asset fallback. See [`TTS_PROVIDER_GUIDE.md`](TTS_PROVIDER_GUIDE.md).
 - **Quality gates**: `scripts/validate_audiobooks.py` decodes every MP3, verifies timestamps against the narration segments and the audio duration, checks gaps and loudness, and writes `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json` and `AUDIO_QUALITY_REPORT.md`.
-- **Current inventory**: 12 lectures · 158 segments · 19,411 words · 141.06 min (2.35 h) · 48.4 MB at 48 kbps mono · −18.2 to −18.5 LUFS mean · 0 errors, 0 warnings (per-lecture stats in the report).
+- **Current inventory**: 14 lectures · 194 segments · 25,250 words · 185.05 min (3.08 h) · 63.54 MB at 48 kbps mono · −18.2 to −18.5 LUFS mean · 0 errors, 0 warnings (per-lecture stats in the report).
 
 Read more in [`AUDIOBOOK_ARCHITECTURE.md`](AUDIOBOOK_ARCHITECTURE.md) and [`NARRATION_GUIDELINES.md`](NARRATION_GUIDELINES.md); human-readable script exports live in [`docs/narration-scripts/`](docs/narration-scripts/).
 
@@ -164,14 +166,14 @@ Stack: Vite 8, React 19, TypeScript 5.9, MDX 3 + KaTeX, Zustand 5, raw Three.js 
 
 ## Testing & validation
 
-- **44 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 24 manifests, 12 modules mapped to real TOC nodes, required chapter blocks, narration schema, connected concept graph).
-- **29 Playwright tests** in real Chrome drive every embedded widget and lab with assertions against independently known values, all 12 chapters for zero KaTeX/console/page errors, reading modes, exercises, notes/bookmarks persistence, command palette, concept graph, mobile layout, and the complete audiobook lifecycle (playback, seeking, speed, volume, queue, sleep timer, bookmarks, transcript sync, listening modes, contextual controls, visual pinning, recall pause, MP3 download).
+- **44 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 24 manifests, 14 modules mapped to real TOC nodes, three fully covered complete books, required chapter blocks, narration schema, connected concept graph).
+- **29 Playwright tests** in real Chrome drive every embedded widget and lab with assertions against independently known values, all 14 chapters for zero KaTeX/console/page errors, reading modes, exercises, notes/bookmarks persistence, command palette, concept graph, mobile layout, and the complete audiobook lifecycle (playback, seeking, speed, volume, queue, sleep timer, bookmarks, transcript sync, listening modes, contextual controls, visual pinning, recall pause, MP3 download).
 - Full details, per-module math review and explicit caveats: [`MATHEMATICAL_VALIDATION.md`](MATHEMATICAL_VALIDATION.md).
 - Audio: [`AUDIO_QUALITY_REPORT.md`](AUDIO_QUALITY_REPORT.md).
 
 ## Limitations
 
-- **Not a finished 24-book textbook.** 12 modules, 85/3,232 TOC nodes (2.6%). Only Avicenna's short article is 100% covered.
+- **Not a finished 24-book textbook.** 14 modules, 117/3,232 TOC nodes (3.6%). Only three works are fully covered: Avicenna's short article, Calkin's exercise companion and Griffiths' QM solutions companion.
 - **Audio is synthetic and machine-validated**, not human-reviewed end to end. Piper `en_US-ryan-medium` is clear but noticeably TTS; spoken equation phrasing is worth spot-checking.
 - **Numerical engine, not a proof assistant.** Widgets evaluate numerically at the given inputs and state their idealisations; unsupported inputs raise explanatory errors.
 - **Python lab needs network on first use** (lazy Pyodide CDN). JavaScript notebooks run fully offline.

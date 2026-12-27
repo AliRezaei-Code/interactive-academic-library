@@ -7,11 +7,11 @@ test.describe('library navigation & discovery', () => {
     await gotoHash(page, '/');
     await expect(page.locator('.home-hero h1')).toContainText('Play');
     await expect(page.locator('.hero-stat')).toHaveCount(4);
-    // "With chapters" shelf shows 12 interactive works
+    // "With chapters" shelf shows 14 interactive works
     await expect(page.locator('.book-grid .book-card').first()).toBeVisible();
     const availableCount = await page.locator('#library ~ .book-grid .book-card, .section-heading#library + .book-grid .book-card').count();
-    // fallback: all cards on page include featured + shelf; assert at least 12
-    expect(availableCount + (await page.locator('.book-card').count())).toBeGreaterThanOrEqual(12);
+    // fallback: all cards on page include featured + shelf; assert at least 14
+    expect(availableCount + (await page.locator('.book-card').count())).toBeGreaterThanOrEqual(14);
     await page.getByRole('button', { name: 'All works' }).click();
     await expect(page.locator('.book-card')).toHaveCount(6 + 24);
     await expect(page.locator('.page-title, h1').first()).toBeVisible();

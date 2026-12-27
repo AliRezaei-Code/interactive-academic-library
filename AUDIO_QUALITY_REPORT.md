@@ -1,14 +1,14 @@
 # Audio Quality Report
 
-Generated: 2026-12-27T18:36:30.299702+00:00 by `scripts/validate_audiobooks.py`
+Generated: 2026-12-27T19:27:25.567564+00:00 by `scripts/validate_audiobooks.py`
 
 ## Summary
 
-- Implemented chapters: **12**
-- Lectures with narration scripts: **12**
-- Lectures with generated audio: **12** (141.06 min, 2.351 h, 48.43 MB at 48 kbps mono MP3)
+- Implemented chapters: **14**
+- Lectures with narration scripts: **14**
+- Lectures with generated audio: **14** (185.05 min, 3.084 h, 63.54 MB at 48 kbps mono MP3)
 - Narration-ready (browser voice fallback): **0**
-- Narration words: **19,411** (estimated 129.4 min at 150 wpm)
+- Narration words: **25,250** (estimated 168.3 min at 150 wpm)
 - Validation errors: **0** · warnings: **0**
 
 ## Automated checks
@@ -18,6 +18,7 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 | Lecture | Segments | Words | Est. min | Status | Audio duration | Provider / voice | Mean / peak dB | Decode | Timestamps |
 |---|---:|---:|---:|---|---:|---|---|---|---|
 | avicenna-infinity · Avicenna's Mapping Argument and the Logic of Infinite Collections | 13 | 1679 | 11.2 | audio-generated | 742.71 s | piper / en_US-ryan-medium | -18.4 / -2.0 | OK | OK |
+| calkin-solutions · Lagrangian and Hamiltonian Mechanics: A Solutions Companion | 16 | 2730 | 18.2 | audio-generated | 1205.34 s | piper / en_US-ryan-medium | -18.2 / -1.8 | OK | OK |
 | feynman-computation · Reversible Computation and the Thermodynamics of Computing | 13 | 1462 | 9.7 | audio-generated | 655.93 s | piper / en_US-ryan-medium | -18.4 / -1.8 | OK | OK |
 | feynman-gravitation · The Principle of Equivalence | 12 | 1430 | 9.5 | audio-generated | 615.78 s | piper / en_US-ryan-medium | -18.4 / -2.0 | OK | OK |
 | feynman-lectures-vol1 · Conservation of Energy | 12 | 1178 | 7.9 | audio-generated | 510.56 s | piper / en_US-ryan-medium | -18.3 / -1.5 | OK | OK |
@@ -25,6 +26,7 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 | feynman-lectures-vol3 · Quantum Behavior | 13 | 1516 | 10.1 | audio-generated | 673.36 s | piper / en_US-ryan-medium | -18.4 / -1.6 | OK | OK |
 | griffiths-electrodynamics · Vector Analysis | 12 | 1475 | 9.8 | audio-generated | 627.02 s | piper / en_US-ryan-medium | -18.2 / -1.6 | OK | OK |
 | griffiths-qm · The Wave Function | 13 | 1610 | 10.7 | audio-generated | 707.74 s | piper / en_US-ryan-medium | -18.2 / -1.7 | OK | OK |
+| griffiths-qm-solutions · Introduction to Quantum Mechanics: A Solutions Companion | 20 | 3109 | 20.7 | audio-generated | 1434.44 s | piper / en_US-ryan-medium | -18.3 / -2.0 | OK | OK |
 | hamill-lagrangians · The Calculus of Variations | 13 | 1559 | 10.4 | audio-generated | 676.31 s | piper / en_US-ryan-medium | -18.3 / -1.6 | OK | OK |
 | landau-fields · The Principle of Relativity and the Spacetime Interval | 14 | 1743 | 11.6 | audio-generated | 729.63 s | piper / en_US-ryan-medium | -18.2 / -1.4 | OK | OK |
 | landau-mechanics · The Principle of Least Action | 15 | 2337 | 15.6 | audio-generated | 1006.55 s | piper / en_US-ryan-medium | -18.2 / -1.5 | OK | OK |

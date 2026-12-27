@@ -1,0 +1,897 @@
+export function ellipticKE(k) {
+  let a = 1;
+  let b = Math.sqrt(Math.max(0, 1 - k * k));
+  let s = 0.5 * k * k;
+  let pow = 1;
+  for (let i = 0; i < 40; i++) {
+    const an = 0.5 * (a + b);
+    const bn = Math.sqrt(a * b);
+    const cn = 0.5 * (a - b);
+    a = an;
+    b = bn;
+    pow *= 2;
+    s += pow * 0.5 * cn * cn;
+    if (Math.abs(cn) < 1e-15) break;
+  }
+  const K = Math.PI / (2 * a);
+  const E = K * (1 - s);
+  return { K, E };
+}
+
+export const actionSteps = [
+  {
+    op: 'Vary the path while holding the endpoints fixed',
+    from: String.raw`S[q]=\int_{t_1}^{t_2}L(q,\dot q,t)\,dt`,
+    to: String.raw`\delta S=\int_{t_1}^{t_2}\sum_j\left(\frac{\partial L}{\partial q_j}\,\delta q_j+\frac{\partial L}{\partial \dot q_j}\,\delta \dot q_j\right)dt`,
+    why: 'Replace each coordinate by $q_j(t)+\\varepsilon\\eta_j(t)$ with $\\eta_j(t_1)=\\eta_j(t_2)=0$, differentiate with respect to $\\varepsilon$ at $\\varepsilon=0$, and use $\\delta\\dot q_j=d(\\delta q_j)/dt$. This is the linear term of the change in action.',
+    identity: String.raw`\delta\dot q_j=\frac{d}{dt}\,\delta q_j`,
+  },
+  {
+    op: 'Integrate the velocity variation by parts',
+    from: String.raw`\int_{t_1}^{t_2}\frac{\partial L}{\partial \dot q_j}\,\delta\dot q_j\,dt`,
+    to: String.raw`\left[\frac{\partial L}{\partial \dot q_j}\,\delta q_j\right]_{t_1}^{t_2}-\int_{t_1}^{t_2}\frac{d}{dt}\frac{\partial L}{\partial \dot q_j}\,\delta q_j\,dt`,
+    why: 'Apply $\\int u\\,dv=uv-\\int v\\,du$ with $u=\\partial L/\\partial\\dot q_j$ and $dv=\\delta\\dot q_j\\,dt$. We assume $L$ is twice differentiable so that $d(\\partial L/\\partial\\dot q_j)/dt$ exists.',
+    identity: String.raw`\int_{t_1}^{t_2} u\,\delta\dot q_j\,dt=[u\,\delta q_j]_{t_1}^{t_2}-\int_{t_1}^{t_2}\dot u\,\delta q_j\,dt`,
+  },
+  {
+    op: 'Discard the boundary term and collect the variation',
+    from: String.raw`\delta S=\sum_j\left[\frac{\partial L}{\partial \dot q_j}\,\delta q_j\right]_{t_1}^{t_2}+\int_{t_1}^{t_2}\sum_j\left(\frac{\partial L}{\partial q_j}-\frac{d}{dt}\frac{\partial L}{\partial \dot q_j}\right)\delta q_j\,dt`,
+    to: String.raw`\delta S=\int_{t_1}^{t_2}\sum_j\left(\frac{\partial L}{\partial q_j}-\frac{d}{dt}\frac{\partial L}{\partial \dot q_j}\right)\delta q_j\,dt`,
+    why: 'The variation $\\delta q_j$ is zero at $t_1$ and $t_2$ because the endpoints are fixed, so every boundary term vanishes identically.',
+  },
+  {
+    op: 'Apply the fundamental lemma of the calculus of variations',
+    from: String.raw`\delta S=0\quad\text{for every smooth }\delta q_j\text{ vanishing at the endpoints}`,
+    to: String.raw`\frac{d}{dt}\frac{\partial L}{\partial \dot q_j}-\frac{\partial L}{\partial q_j}=0,\qquad j=1,\dots,n`,
+    why: 'If the bracket multiplying $\\delta q_j$ were nonzero at some time, a variation localized in a small interval around that time would make $\\delta S$ nonzero. Hence the bracket vanishes identically along a stationary path.',
+    geometry: 'At each instant the generalized momentum $\\partial L/\\partial\\dot q_j$ changes at exactly the rate demanded by the generalized force $\\partial L/\\partial q_j$.',
+  },
+];
+
+export const dAlembertSteps = [
+  {
+    op: 'Project D\'Alembert\'s principle onto one coordinate direction',
+    from: String.raw`\sum_i\left(\mathbf F_i-m_i\ddot{\mathbf r}_i\right)\cdot\delta\mathbf r_i=0`,
+    to: String.raw`\sum_i\left(\mathbf F_i-m_i\ddot{\mathbf r}_i\right)\cdot\frac{\partial\mathbf r_i}{\partial q_j}\,\delta q_j=0`,
+    why: 'Every admissible virtual displacement at fixed time is $\\delta\\mathbf r_i=\\sum_j(\\partial\\mathbf r_i/\\partial q_j)\\delta q_j$. Because the $\\delta q_j$ are independent, each coefficient must vanish separately.',
+    identity: String.raw`\delta\mathbf r_i=\sum_j\frac{\partial\mathbf r_i}{\partial q_j}\,\delta q_j`,
+  },
+  {
+    op: 'Identify the generalized force',
+    from: String.raw`\sum_i\mathbf F_i\cdot\frac{\partial\mathbf r_i}{\partial q_j}\,\delta q_j`,
+    to: String.raw`Q_j\,\delta q_j,\qquad Q_j\equiv\sum_i\mathbf F_i\cdot\frac{\partial\mathbf r_i}{\partial q_j}`,
+    why: 'The generalized force $Q_j$ is defined by the virtual work it does: $\\delta W=\\sum_j Q_j\\delta q_j$. Constraint forces drop out earlier because ideal constraints do zero net virtual work.',
+  },
+  {
+    op: 'Convert the inertial term into kinetic energy',
+    from: String.raw`\sum_i m_i\ddot{\mathbf r}_i\cdot\frac{\partial\mathbf r_i}{\partial q_j}`,
+    to: String.raw`\frac{d}{dt}\frac{\partial T}{\partial \dot q_j}-\frac{\partial T}{\partial q_j}`,
+    why: 'Because $\\dot{\\mathbf r}_i$ depends on $q$ and $\\dot q$, one has $\\partial\\dot{\\mathbf r}_i/\\partial\\dot q_j=\\partial\\mathbf r_i/\\partial q_j$. Differentiating $\\partial T/\\partial\\dot q_j=\\sum_i m_i\\dot{\\mathbf r}_i\\cdot\\partial\\mathbf r_i/\\partial q_j$ and using $d(\\partial\\mathbf r_i/\\partial q_j)/dt=\\partial\\dot{\\mathbf r}_i/\\partial q_j$ gives the identity. Here $T=\\tfrac12\\sum_i m_i|\\dot{\\mathbf r}_i|^2$.',
+    identity: String.raw`\frac{d}{dt}\frac{\partial T}{\partial\dot q_j}-\frac{\partial T}{\partial q_j}=\sum_i m_i\ddot{\mathbf r}_i\cdot\frac{\partial\mathbf r_i}{\partial q_j}`,
+  },
+  {
+    op: 'Assemble the general equation of motion',
+    from: String.raw`\frac{d}{dt}\frac{\partial T}{\partial\dot q_j}-\frac{\partial T}{\partial q_j}=Q_j`,
+    to: String.raw`\frac{d}{dt}\frac{\partial L}{\partial\dot q_j}-\frac{\partial L}{\partial q_j}=0,\qquad L=T-V`,
+    why: 'If all active forces are conservative, $Q_j=-\\partial V/\\partial q_j$ with $V$ independent of velocities. Substituting into the previous line and setting $L=T-V$ turns the left side into the Euler–Lagrange expression.',
+  },
+];
+
+export const noetherSteps = [
+  {
+    op: 'Transform coordinates infinitesimally',
+    from: String.raw`q_i(t)\;\mapsto\;q_i(t)+\varepsilon\,\eta_i(q,t),\qquad \dot q_i\;\mapsto\;\dot q_i+\varepsilon\,\dot\eta_i`,
+    to: String.raw`\delta L=\varepsilon\sum_i\left(\frac{\partial L}{\partial q_i}\,\eta_i+\frac{\partial L}{\partial\dot q_i}\,\dot\eta_i\right)`,
+    why: 'For a one-parameter family of transformations, expand $L$ to first order in $\\varepsilon$. The variation of the velocity is $\\varepsilon\\dot\\eta_i$, because $d/dt$ and the variation commute.',
+  },
+  {
+    op: 'Use the equations of motion',
+    from: String.raw`\frac{\partial L}{\partial q_i}=\frac{d}{dt}\frac{\partial L}{\partial\dot q_i}`,
+    to: String.raw`\delta L=\varepsilon\sum_i\left[\dot p_i\,\eta_i+p_i\,\dot\eta_i\right]=\varepsilon\,\frac{d}{dt}\sum_i p_i\eta_i`,
+    why: 'On a trajectory solving Euler–Lagrange, the two terms combine into a total time derivative of $\\sum_i p_i\\eta_i$, with $p_i=\\partial L/\\partial\\dot q_i$. The identity is the product rule in reverse.',
+    identity: String.raw`\frac{d}{dt}(p_i\eta_i)=\dot p_i\,\eta_i+p_i\,\dot\eta_i`,
+  },
+  {
+    op: 'Compare with the assumed symmetry',
+    from: String.raw`\delta L=\varepsilon\,\dot F,\qquad Q\equiv\sum_i p_i\eta_i-F`,
+    to: String.raw`\frac{dQ}{dt}=\frac{d}{dt}\sum_i p_i\eta_i-\dot F=0`,
+    why: 'A symmetry of the action may change $L$ by a total time derivative $\\varepsilon\\dot F$ rather than leave it unchanged; the action and its stationarity are unaffected by boundary terms. Equating the two expressions for $\\delta L$ gives conservation of $Q$.',
+  },
+];
+
+export const legendreSteps = [
+  {
+    op: 'Differentiate the Lagrangian and eliminate its coordinate slopes',
+    from: String.raw`dL=\sum_j\left(\frac{\partial L}{\partial q_j}\,dq_j+\frac{\partial L}{\partial \dot q_j}\,d\dot q_j\right)+\frac{\partial L}{\partial t}\,dt`,
+    to: String.raw`dL=\sum_j\left(\dot p_j\,dq_j+p_j\,d\dot q_j\right)+\frac{\partial L}{\partial t}\,dt`,
+    why: 'Replace $\\partial L/\\partial q_j$ by $\\dot p_j$ using Euler–Lagrange and $\\partial L/\\partial\\dot q_j$ by the definition of canonical momentum $p_j$.',
+  },
+  {
+    op: 'Form the Legendre transform',
+    from: String.raw`H(q,p,t)=\sum_j p_j\dot q_j-L(q,\dot q,t)`,
+    to: String.raw`dH=\sum_j\left(\dot q_j\,dp_j+p_j\,d\dot q_j-\dot p_j\,dq_j-p_j\,d\dot q_j\right)-\frac{\partial L}{\partial t}\,dt`,
+    why: 'Differentiate the definition and use the expression for $dL$ above. The $p_j\\,d\\dot q_j$ terms cancel, which is the point of the Legendre transform: $H$ is naturally a function of $q,p,t$, not $\\dot q$.',
+  },
+  {
+    op: 'Match differentials',
+    from: String.raw`dH=\sum_j\left(\dot q_j\,dp_j-\dot p_j\,dq_j\right)-\frac{\partial L}{\partial t}\,dt`,
+    to: String.raw`\dot q_j=\frac{\partial H}{\partial p_j},\qquad \dot p_j=-\frac{\partial H}{\partial q_j},\qquad \frac{\partial H}{\partial t}=-\frac{\partial L}{\partial t}`,
+    why: 'Write $dH=\\sum_j(\\partial H/\\partial q_j\\,dq_j+\\partial H/\\partial p_j\\,dp_j)+(\\partial H/\\partial t)dt$ and compare the coefficients of the independent differentials $dq_j$, $dp_j$, and $dt$.',
+  },
+  {
+    op: 'Specialize to a natural mechanical system',
+    from: String.raw`T=\tfrac12\sum_{jk}M_{jk}(q)\,\dot q_j\dot q_k,\qquad V=V(q)`,
+    to: String.raw`H=\tfrac12\sum_{jk}(M^{-1})_{jk}\,p_jp_k+V(q)=E`,
+    why: 'For a standard Lagrangian $L=T-V$ with $T$ homogeneous of degree two in the velocities and $V$ independent of velocities, Euler\'s theorem for homogeneous functions gives $\\sum_j p_j\\dot q_j=2T$, so $H=2T-(T-V)=T+V$. If $L$ has no explicit time dependence, $H$ is conserved.',
+  },
+];
+
+<PrereqNote>
+You should be comfortable with Newton's second law, partial derivatives, and integration by parts. The companion re-derives the Euler–Lagrange equation from both D'Alembert's principle and Hamilton's principle, so a prior course in variational calculus is helpful but not required. Familiarity with the harmonic oscillator, the pendulum, and the inverse-square force makes the examples easier to follow.
+</PrereqNote>
+
+This companion accompanies M. G. Calkin's *Lagrangian and Hamiltonian Mechanics: Solutions to the Exercises*. It does not restate any individual exercise from the manual. Instead it builds the working method behind each of the manual's ten chapters: how to recognize which principle applies, how to set up the algebra so that constraints and signs take care of themselves, and how to check an answer without the back of the book. Each of the ten sections below corresponds to one chapter and its exercise block, from Newton's laws (exercises 1.01–1.18) to non-integrable systems (10.01–10.04), and each is built around a model problem solved from scratch.
+
+<SourceRef>Calkin, Lagrangian and Hamiltonian Mechanics: Solutions to the Exercises, Chapters I–X, exercise blocks 1.01–10.04, pp. 1–238</SourceRef>
+
+## 1. A five-step routine for every exercise
+
+The exercises in a solutions manual look varied, but almost every one yields to the same routine. Writing the five steps down explicitly saves time in an exam and prevents the two most common mistakes: using more coordinates than there are degrees of freedom, and dropping a sign that comes from a constraint.
+
+1. **Count the degrees of freedom.** Start from the number of particles in space and subtract one for each independent holonomic constraint. A bead on a wire has one coordinate; a rigid body in free space has six.
+2. **Choose coordinates that respect the constraints.** For a bead on a hoop, use the angle. For a rolling cylinder, use the arc length and impose $x=R\varphi$ before writing the kinetic energy. Constraint forces then never appear in the equations.
+3. **Write the kinetic and potential energies, or the virtual work.** Keep track of every moving part. If a support accelerates or a hoop rotates, the kinetic energy of the bead in the inertial frame contains a cross term.
+4. **Apply the appropriate principle.** Virtual work and D'Alembert for statics and simple dynamics, Lagrange's equations for holonomic systems, Hamilton's principle for field-like or variable-endpoint problems, Hamilton's equations when phase-space structure matters.
+5. **Check the result.** Verify dimensions, examine limiting cases (zero mass, zero friction, small amplitude), confirm energy consistency, and compare with a direct Newtonian calculation when one is available.
+
+<Definition term="Generalized coordinates and holonomic constraints" symbol="q_j, \quad g_\alpha(q,t)=0">
+A **holonomic constraint** is a relation among coordinates (and possibly time) that can be used to eliminate one coordinate before the equations of motion are written. The remaining independent variables $q_1,\dots,q_n$ are **generalized coordinates**. A non-holonomic constraint, such as rolling without slipping on a curved path, restricts velocities without being integrable; it must be handled with Lagrange multipliers or by a careful choice of quasi-coordinates. All exercise blocks through Chapter IX of the manual use holonomic constraints unless stated otherwise.
+</Definition>
+
+<Intuition>
+Think of the routine as bookkeeping for energy. Every term in $T$ and $V$ is a receipt for a physical contribution: a mass moving with speed $v$, a spring stretched by $x$, a charge sitting at potential $\phi$. If a constraint silently removes a coordinate, the receipts for the removed direction must also disappear. Choosing minimal coordinates is simply refusing to list receipts for motions that are impossible.
+</Intuition>
+
+## 2. Chapter I — Newton's laws as a coordinate discipline
+
+The first chapter of the manual is a long block of exercises (1.01–1.18) that look like a review of elementary mechanics: blocks on inclines, Atwood machines, projectiles, beads on wires, particles in magnetic fields, and motion seen from rotating frames. What they have in common is not a formula but a discipline: choose a frame, write every force with a vector arrow, and keep track of what is constrained.
+
+In a frame rotating at constant angular velocity $\boldsymbol\Omega$, Newton's second law for a particle of mass $m$ reads
+$$m\mathbf a_{\text{rot}}=\mathbf F-2m\boldsymbol\Omega\times\mathbf v_{\text{rot}}-m\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf r),$$
+where $\mathbf a_{\text{rot}}$ and $\mathbf v_{\text{rot}}$ are measured relative to the rotating axes. The last two terms are the Coriolis and centrifugal forces. They are inertial bookkeeping, not new interactions: if you work in an inertial frame they are absent, and if you transform back to the rotating frame the same physical answer appears.
+
+A second standard situation from Chapter I is a charged particle of charge $q$ moving in electric field $\mathbf E$ and magnetic field $\mathbf B$:
+$$m\ddot{\mathbf r}=q\left(\mathbf E+\dot{\mathbf r}\times\mathbf B\right).$$
+The magnetic force is always perpendicular to the velocity, so it does no work and the speed is constant in a pure magnetic field. For uniform $\mathbf B$, the motion is a helix whose cyclotron frequency is $\omega_c=qB/m$. The exercise block pairs this calculation with the rotating-frame problem, because both require choosing the axis correctly and remembering the direction of a cross product.
+
+<WorkedExample title="A bead on a hoop rotating at constant angular speed" difficulty="Intermediate">
+
+A frictionless hoop of radius $R$ lies in a vertical plane and rotates about its vertical diameter with constant angular speed $\Omega$. A bead of mass $m$ slides on the hoop. The angle $\theta$ is measured from the bottom of the hoop. Find all equilibrium positions of the bead relative to the hoop and determine which are stable.
+
+<Step n={1} title="Set up the rotating frame">
+Work in the frame rotating with the hoop. The bead has velocity $\mathbf v_{\text{rot}}=R\dot\theta\,\mathbf e_\theta$ along the hoop. Because the hoop rotates at constant $\Omega$, the only fictitious force present at an instantaneous rest point is the centrifugal force $m\Omega^2\rho$ directed horizontally outward from the rotation axis, where $\rho=R\sin\theta$ is the distance to the axis. Gravity acts vertically downward.
+</Step>
+
+<Step n={2} title="Resolve forces along the tangent">
+Place the origin at the centre of the hoop with $x$ horizontal and $z$ upward. The bead sits at $\mathbf r=R(\sin\theta,-\cos\theta)$, so the unit tangent in the direction of increasing $\theta$ is $\mathbf e_\theta=(\cos\theta,\sin\theta)$. Gravity is $(0,-mg)$, giving tangential component $-mg\sin\theta$. The centrifugal force is $(m\Omega^2R\sin\theta,0)$, giving tangential component $m\Omega^2R\sin\theta\cos\theta$. The normal force is perpendicular to the tangent and does no tangential work.
+</Step>
+
+<Step n={3} title="Impose equilibrium and solve">
+Equilibrium requires the tangential force to vanish:
+$$-mg\sin\theta+m\Omega^2R\sin\theta\cos\theta=\sin\theta\left(m\Omega^2R\cos\theta-mg\right)=0.$$
+Thus either $\sin\theta=0$ (the bead rests at the bottom or exactly at the top) or
+$$\cos\theta^*=\frac{g}{\Omega^2R}.$$
+The interior angle exists only when $\Omega^2R>g$, that is, $\Omega>\Omega_c=\sqrt{g/R}$.
+</Step>
+
+<Step n={4} title="Check stability with the effective potential">
+In the rotating frame the conserved energy-like quantity for relative motion is
+$$\tilde E=\tfrac12mR^2\dot\theta^2+U_{\text{eff}}(\theta),\qquad U_{\text{eff}}(\theta)=-mgR\cos\theta-\tfrac12m\Omega^2R^2\sin^2\theta.$$
+At $\theta=0$, $U''(0)=mR(g-\Omega^2R)$, so the bottom is stable below $\Omega_c$ and unstable above it. At the interior equilibrium, using $\cos\theta^*=g/(\Omega^2R)$,
+$$U''(\theta^*)=mgR\cos\theta^*-m\Omega^2R^2\cos 2\theta^*=m\Omega^2R^2\sin^2\theta^*>0.$$
+The interior equilibrium is therefore stable. This is a pitchfork bifurcation: the single stable equilibrium at the bottom splits into two symmetric equilibria as the hoop spins faster.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Rotating hoop: where does the bead settle?"
+  formula={String.raw`\cos\theta^*=\frac{g}{\Omega^2R}\quad\text{for}\quad \Omega^2R>g`}
+  symbols={[
+    { symbol: '\\Omega', label: 'Hoop angular speed', meaning: 'The hoop rotates about its vertical diameter at this rate, measured in rad/s.' },
+    { symbol: 'R', label: 'Hoop radius', meaning: 'Distance from the centre of the hoop to the bead.' },
+    { symbol: '\\theta^*', label: 'Equilibrium angle', meaning: 'Angle measured from the bottom of the vertical hoop, where the tangential forces balance.' },
+  ]}
+  controls={[
+    { key: 'omega', label: 'Angular speed Ω', min: 1, max: 12, step: 0.1, defaultValue: 6, unit: 'rad/s' },
+    { key: 'R', label: 'Hoop radius R', min: 0.2, max: 2, step: 0.05, defaultValue: 0.5, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const g = 9.81;
+    const ratio = (v.omega * v.omega * v.R) / g;
+    if (ratio <= 1) {
+      return [
+        { label: 'Critical speed Ω_c = √(g/R)', value: `${Math.sqrt(g / v.R).toFixed(3)} rad/s` },
+        { label: 'Drive parameter Ω²R/g', value: ratio.toFixed(3) },
+        { label: 'Equilibrium angle θ*', value: '0° at the bottom (stable)', tone: 'green' },
+      ];
+    }
+    const c = 1 / ratio;
+    const theta = (Math.acos(c) * 180) / Math.PI;
+    return [
+      { label: 'Critical speed Ω_c = √(g/R)', value: `${Math.sqrt(g / v.R).toFixed(3)} rad/s` },
+      { label: 'Drive parameter Ω²R/g', value: ratio.toFixed(3) },
+      { label: 'Equilibrium angle θ*', value: `${theta.toFixed(2)}°`, tone: 'accent' },
+      { label: 'Check cos θ* = g/(Ω²R)', value: c.toFixed(4) },
+      { label: 'Stability U″(θ*)', value: 'positive, hence stable', tone: 'green' },
+    ];
+  }}
+  note="Raise Ω past the critical speed and watch the stable position jump continuously from the bottom to the interior angle. The reading is recomputed from the balance condition on every slider move."
+/>
+
+<Misconception belief="Centrifugal force is a real interaction, so a bead in a rotating hoop can be analyzed as a statics problem without mentioning the frame.">
+The centrifugal term is an inertial effect that appears only in a rotating frame. It is proportional to $m\Omega^2R\sin\theta$ and points away from the rotation axis with no reaction partner from another body. In an inertial frame the same equilibrium follows from the horizontal acceleration $-\Omega^2\rho$ needed to keep the bead moving on a circle around the vertical axis; the hoop's normal force supplies it. The rotating frame is a legitimate shortcut, not a different physical mechanism. Using it correctly requires including the frame's rotation explicitly, as the worked example does.
+</Misconception>
+
+## 3. Chapter II — Virtual work and D'Alembert's principle
+
+Exercises 2.01–2.10 sit at the hinge between Newtonian mechanics and the Lagrangian formalism. The central idea is to compare forces through **virtual displacements**: infinitesimal changes of coordinates made at a frozen instant of time, in directions allowed by the constraints. A system is in static equilibrium if and only if the total virtual work of the active forces vanishes for every admissible virtual displacement. For dynamics, subtract the inertial term $m_i\ddot{\mathbf r}_i$ from each applied force and the same statement holds: this is **D'Alembert's principle**,
+$$\sum_i\left(\mathbf F_i-m_i\ddot{\mathbf r}_i\right)\cdot\delta\mathbf r_i=0.$$
+The sum runs over all particles; constraint forces are omitted because ideal constraints do no net virtual work.
+
+<Definition term="Ideal constraint" symbol="\sum_i \mathbf F_i^{\text{constr}}\cdot\delta\mathbf r_i=0">
+A constraint is **ideal** when the forces that enforce it do zero total virtual work on every displacement consistent with the constraint. A frictionless surface, an inextensible string, and a rigid rod are ideal. Static friction in rolling without slipping is also ideal for virtual displacements that respect the rolling relation, because the contact point has zero virtual displacement.
+</Definition>
+
+<Derivation title="From D'Alembert to Lagrange's equations" steps={dAlembertSteps} />
+
+The resulting equation,
+$$\frac{d}{dt}\frac{\partial T}{\partial\dot q_j}-\frac{\partial T}{\partial q_j}=Q_j,$$
+is more general than the Euler–Lagrange equation because it allows non-conservative generalized forces such as friction or external drives. When $Q_j$ comes from a potential $V(q)$, the Lagrangian $L=T-V$ absorbs both sides.
+
+<WorkedExample title="Two blocks on a double incline by virtual work" difficulty="Foundational">
+
+Two blocks of masses $m_1$ and $m_2$ rest on frictionless inclined planes of angles $\alpha$ and $\beta$ that meet at an apex. A massless inextensible string over a frictionless pulley at the apex connects them, with the first block on the $\alpha$-plane and the second on the $\beta$-plane. Find the acceleration of block 1 down its plane and the string tension.
+
+<Step n={1} title="Choose one coordinate consistent with the string">
+Let $s$ be the distance of block 1 from the apex measured down the $\alpha$-plane. The string length is fixed, so when block 1 moves $\delta s$ down its plane, block 2 moves $\delta s$ up the $\beta$-plane. There is one degree of freedom.
+</Step>
+
+<Step n={2} title="Write the virtual work of the active forces">
+Gravity does work $m_1g\sin\alpha\,\delta s$ on block 1 and $-m_2g\sin\beta\,\delta s$ on block 2. The tension does work $-T\delta s+T\delta s=0$, and the normal forces are perpendicular to the displacements. The total active virtual work is $\left(m_1g\sin\alpha-m_2g\sin\beta\right)\delta s$.
+</Step>
+
+<Step n={3} title="Add the inertial terms and solve">
+D'Alembert's principle gives
+$$\left[m_1g\sin\alpha-m_2g\sin\beta-(m_1+m_2)\ddot s\right]\delta s=0.$$
+Since $\delta s$ is arbitrary,
+$$\ddot s=\frac{m_1\sin\alpha-m_2\sin\beta}{m_1+m_2}\,g.$$
+</Step>
+
+<Step n={4} title="Recover the tension from one block alone">
+For block 1, Newton's law along its plane reads $m_1g\sin\alpha-T=m_1\ddot s$. Substituting $\ddot s$ gives
+$$T=\frac{m_1m_2\,g\left(\sin\alpha+\sin\beta\right)}{m_1+m_2}.$$
+For equal angles and equal masses the acceleration vanishes and $T=mg\sin\alpha$, as expected for a symmetric arrangement.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Constraint forces do no work, so tension and normal forces can simply be ignored everywhere.">
+They do no net virtual work in directions allowed by the constraints, which is why they never appear in the reduced generalized equations. They are not zero, and they matter whenever a physical question asks for them: string tension, normal force, or the reading of a scale. The tension in the double-incline example is recovered by reinstating one block alone and using its known acceleration. The rule is to ignore constraint forces in the equations of motion, not to forget they exist.
+</Misconception>
+
+## 4. Chapter III — Lagrange's equations in practice
+
+Exercises 3.01–3.15 are the main workout of the manual. Typical systems include a pendulum whose pivot moves, a bead on a rotating wire, a spring pendulum, a double pendulum, a cylinder rolling inside or outside a surface, a spherical pendulum, and charged particles in electromagnetic fields. Every one yields to the same recipe: write $T$ in minimal coordinates, write $V$, form $L=T-V$, and evaluate
+$$\frac{d}{dt}\frac{\partial L}{\partial\dot q_j}-\frac{\partial L}{\partial q_j}=0.$$
+Three practical rules prevent most errors. First, express every velocity in the same inertial frame before squaring it; for a pivot moving horizontally with $x_p(t)$, a pendulum bob has velocity components $\dot x_p+\ell\dot\theta\cos\theta$ and $-\ell\dot\theta\sin\theta$. Second, differentiate explicitly with the product rule, then simplify using the equations you already wrote. Third, inspect cyclic coordinates before expanding: a coordinate that does not appear in $L$ has a conserved conjugate momentum $p_j=\partial L/\partial\dot q_j$.
+
+<Definition term="Cyclic coordinate and conjugate momentum" symbol="\dot q_j \text{ absent from } L \;\Rightarrow\; p_j=\frac{\partial L}{\partial\dot q_j}=\text{const}">
+A coordinate missing from $L$ is called **cyclic** (or ignorable). Its conjugate momentum is conserved. This is the simplest instance of Noether's theorem: the cyclic coordinate is a direction in which the Lagrangian is invariant, and the conserved momentum is the generator of that translation. The momentum is defined by the Lagrangian, not by $m\dot q$; for a charged particle in a magnetic field it includes the vector potential.
+</Definition>
+
+<WorkedExample title="A solid cylinder rolling down an incline" difficulty="Foundational">
+
+A uniform solid cylinder of mass $m$ and radius $R$ rolls without slipping down a plane inclined at angle $\alpha$ to the horizontal. Find the acceleration of its centre of mass and the minimum static friction coefficient needed to prevent slipping.
+
+<Step n={1} title="Choose one coordinate and impose rolling">
+Let $x$ be the distance down the incline. Rolling without slipping means the rotation angle satisfies $\varphi=x/R$ (measuring the rotation that rolls the cylinder downhill). The moment of inertia about the cylinder axis is $I=\tfrac12mR^2$.
+</Step>
+
+<Step n={2} title="Write the kinetic and potential energies">
+The centre of mass translates with speed $\dot x$ and the cylinder rotates with angular speed $\dot\varphi=\dot x/R$, so
+$$T=\tfrac12m\dot x^2+\tfrac12I\dot\varphi^2=\tfrac12\left(m+\frac{I}{R^2}\right)\dot x^2=\tfrac34m\dot x^2.$$
+With height measured along the plane, $V=-mgx\sin\alpha$ up to an additive constant. Hence $L=\tfrac34m\dot x^2+mgx\sin\alpha$.
+</Step>
+
+<Step n={3} title="Apply the Euler–Lagrange equation">
+The only $x$-dependence is in $V$, so
+$$\frac{\partial L}{\partial\dot x}=\frac32m\dot x,\qquad \frac{\partial L}{\partial x}=mg\sin\alpha \quad\Longrightarrow\quad \ddot x=\frac23g\sin\alpha.$$
+</Step>
+
+<Step n={4} title="Recover friction and check the no-slip condition">
+Newton's law for the centre of mass along the plane gives $mg\sin\alpha-f=m\ddot x$, so the static friction force is $f=\tfrac13mg\sin\alpha$. The normal force is $N=mg\cos\alpha$, so no slipping requires $\mu_s\ge\tan\alpha/3$. As a check, energy conservation gives $mgh=\tfrac12m\dot x^2+\tfrac12I(\dot x/R)^2=\tfrac34m\dot x^2$; differentiating with $\dot h=\dot x\sin\alpha$ reproduces $\ddot x=\tfrac23g\sin\alpha$.
+</Step>
+
+</WorkedExample>
+
+The same setup appears in Exercise 7 below. Compare the rolling acceleration $\tfrac23g\sin\alpha$ with the sliding value $g\sin\alpha$: rolling is slower because part of the gravitational energy goes into rotation. If the cylinder were a hollow hoop ($I=mR^2$), the factor would be $\tfrac12$; for a solid sphere ($I=\tfrac25mR^2$), it would be $\tfrac57$. The pattern is always $g\sin\alpha/(1+I/(mR^2))$.
+
+For a charged particle in an electric potential $\phi(\mathbf r,t)$ and vector potential $\mathbf A(\mathbf r,t)$, the Lagrangian is
+$$L=\tfrac12m\dot{\mathbf r}^{\,2}-q\phi+q\mathbf A\cdot\dot{\mathbf r}.$$
+The vector-potential term is linear in velocity, so the canonical momentum $\mathbf p=m\dot{\mathbf r}+q\mathbf A$ differs from the mechanical momentum $m\dot{\mathbf r}$. Evaluating the Euler–Lagrange equation component by component reproduces the Lorentz force $q(\mathbf E+\dot{\mathbf r}\times\mathbf B)$. This calculation is worth doing once by hand: it explains why the canonical momentum, not $m\mathbf v$, is the variable that enters Hamilton's equations in Chapter VI.
+
+## 5. Chapter IV — Hamilton's principle and the meaning of stationarity
+
+Exercises 4.01–4.12 turn from differential equations to a single global principle. A mechanical system moving between two configurations at times $t_1$ and $t_2$ follows a path for which the **action**
+$$S[q]=\int_{t_1}^{t_2}L(q,\dot q,t)\,dt$$
+is stationary under all smooth variations that vanish at the endpoints: $\delta S=0$. This is **Hamilton's principle**, and for a standard Lagrangian it is equivalent to Lagrange's equations.
+
+<Definition term="Action and Hamilton's principle" symbol="S[q]=\int_{t_1}^{t_2}L\,dt,\qquad \delta S=0">
+The **action** is a functional of the whole trajectory. **Hamilton's principle** states that the physical trajectory makes $S$ stationary with respect to variations $\delta q_j(t)$ that vanish at the initial and final times. The principle is global: it compares an entire path with neighboring paths sharing the same endpoints, rather than relating forces at a single instant.
+</Definition>
+
+<Derivation title="Euler–Lagrange equations from Hamilton's principle" steps={actionSteps} />
+
+<ActionExplorer />
+
+The lab shows the simplest case: a free particle of mass $m$ moving from $x=0$ at $t=0$ to $x=1$ at $t=1$. The trial family $x(t)=t+\varepsilon\sin(\pi t)$ reproduces the true path at $\varepsilon=0$, and the action is exactly $S(\varepsilon)=\tfrac12m(1+\tfrac12\pi^2\varepsilon^2)$. The linear term vanishes because the true path is stationary; the positive quadratic term makes it a minimum for this free-particle problem. Dragging the distortion slider away from zero raises the action.
+
+<WorkedExample title="Adding a total time derivative to a Lagrangian" difficulty="Intermediate">
+
+Show that replacing $L$ by $L'=L+\dfrac{dF(q,t)}{dt}$ leaves the Euler–Lagrange equations unchanged, and find how the canonical momenta and Hamiltonian change.
+
+<Step n={1} title="Expand the total derivative">
+For $F=F(q,t)$,
+$$\frac{dF}{dt}=\frac{\partial F}{\partial t}+\sum_j\frac{\partial F}{\partial q_j}\,\dot q_j.$$
+Call this sum $G(q,\dot q,t)$. It is linear in the velocities.
+</Step>
+
+<Step n={2} title="Compute the new Euler–Lagrange expression">
+The new Lagrangian is $L'=L+G$. Its derivatives are
+$$\frac{\partial G}{\partial\dot q_j}=\frac{\partial F}{\partial q_j},\qquad \frac{\partial G}{\partial q_j}=\frac{\partial^2F}{\partial q_j\partial t}+\sum_k\frac{\partial^2F}{\partial q_j\partial q_k}\,\dot q_k.$$
+Differentiating the first with respect to time gives exactly the second: $\dfrac{d}{dt}\dfrac{\partial F}{\partial q_j}=\dfrac{\partial^2F}{\partial t\,\partial q_j}+\sum_k\dfrac{\partial^2F}{\partial q_k\partial q_j}\dot q_k$, assuming mixed partials commute. Therefore
+$$\frac{d}{dt}\frac{\partial G}{\partial\dot q_j}-\frac{\partial G}{\partial q_j}=0$$
+identically, and the Euler–Lagrange equations of $L'$ are the same as those of $L$.
+</Step>
+
+<Step n={3} title="Track the canonical momentum and Hamiltonian">
+The canonical momentum shifts:
+$$p_j'=\frac{\partial L'}{\partial\dot q_j}=p_j+\frac{\partial F}{\partial q_j}.$$
+The new Hamiltonian becomes $H'=\sum_j p_j'\dot q_j-L'=H-\partial F/\partial t$. The extra term is the exact one needed so that the new equations of motion are still Hamiltonian in the new variables.
+</Step>
+
+<Step n={4} title="Interpret the result">
+Two Lagrangians differing by a total time derivative describe the same physical trajectories. The action changes only by the endpoint term $F(q(t_2),t_2)-F(q(t_1),t_1)$, which vanishes under variations with fixed endpoints. In Chapter VII this freedom becomes the simplest example of a canonical transformation: $F(q,t)$ is the generating function of a gauge transformation of the action.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A stationary path need not be a minimum of the action">
+
+For a harmonic oscillator of mass $m$ and frequency $\omega$, consider paths that start at $x(0)=0$ and return to $x(T)=0$. The identically zero path $x(t)=0$ is stationary because it solves the equation of motion $\ddot x+\omega^2x=0$. Now compare it with the trial path $x(t)=\varepsilon\sin(\pi t/T)$, which also has the same endpoints. Substituting into $S=\int_0^T\left[\tfrac12m\dot x^2-\tfrac12m\omega^2x^2\right]dt$ gives
+$$S[\varepsilon\sin(\pi t/T)]=\frac{m\varepsilon^2}{4T}\left(\pi^2-\omega^2T^2\right).$$
+If $T>\pi/\omega$, the coefficient of $\varepsilon^2$ is negative: every nonzero deformation of this form lowers the action below the stationary value $S=0$. The zero path is a saddle, not a minimum. The time $T=\pi/\omega$ is the first conjugate point, where a family of stationary paths with the same endpoints bifurcates. For $T$ large enough, the true classical path fails to be a local minimum of the action, even though it remains stationary. Hamilton's principle is a principle of stationary action.
+
+</Counterexample>
+
+<Misconception belief="Each physical system has exactly one correct Lagrangian, so changing a term in L always changes the motion.">
+Many Lagrangians give the same equations of motion. Adding a total time derivative $dF(q,t)/dt$ changes $L$ and the action's boundary value but not the Euler–Lagrange equations; multiplying $L$ by a nonzero constant rescales the action without changing stationary paths. The Hamiltonian and canonical momenta are not invariant under these changes, so you must specify the Lagrangian when you report $p_j$ or $H$. Conversely, changing a term in $L$ that is not a total derivative, such as replacing $\tfrac12m\omega^2x^2$ by a different potential, genuinely changes the physics.
+</Misconception>
+
+Two further topics in the exercise block build on the same variation. For **variable endpoints**, the boundary term $\left[\sum_j(\partial L/\partial\dot q_j)\delta q_j\right]$ no longer vanishes, and setting it to zero yields the natural boundary conditions $\partial L/\partial\dot q_j=0$ at a free endpoint. For **isoperimetric constraints** (such as a fixed period or a fixed area), one adds a Lagrange multiplier $\lambda$ times the constraint functional to the integrand; the multiplier is fixed along with the path. Both ideas recur in Hamilton–Jacobi theory and in action–angle variables.
+
+## 6. Chapter V — Invariance transformations and constants of the motion
+
+Exercises 5.01–5.04 are short in number but conceptually central: they ask you to extract conservation laws from symmetries. The result is **Noether's theorem** in its mechanical form: if an infinitesimal transformation $q_i\to q_i+\varepsilon\eta_i$ changes $L$ by at most a total time derivative, $\delta L=\varepsilon\,dF/dt$, then the quantity
+$$Q=\sum_i\frac{\partial L}{\partial\dot q_i}\,\eta_i-F$$
+is constant along solutions of the equations of motion.
+
+<Derivation title="Noether's theorem for a one-parameter symmetry" steps={noetherSteps} />
+
+The theorem turns four familiar conservation laws into a single calculation:
+
+- **Time translation:** $\eta_i=\dot q_i$ and $F=L$ give $Q=\sum_i p_i\dot q_i-L=h$, the Jacobi integral. When $T$ is quadratic in velocities and $V$ depends only on coordinates, $h=T+V=E$.
+- **Spatial translation:** $\eta_i$ constant along an axis, $F=0$, give $Q=\sum_i p_i$, the total momentum along that axis.
+- **Rotation about an axis $\hat{\mathbf n}$:** $\eta_i=\hat{\mathbf n}\times\mathbf r_i$ give $Q=\sum_i(\mathbf r_i\times\mathbf p_i)\cdot\hat{\mathbf n}$, the total angular momentum.
+- **Galilean boost:** $\delta\mathbf r_i=\varepsilon\mathbf v_0 t$ for a free system gives the conserved charge $t\mathbf P-M\mathbf R_{\text{cm}}$, whose constancy is the statement that the centre of mass moves uniformly.
+
+<WorkedExample title="Galilean boost and the centre-of-mass theorem" difficulty="Advanced">
+
+For $N$ particles with Lagrangian $L=\sum_i\tfrac12m_i\dot{\mathbf r}_i^{\,2}-U(\mathbf r_i-\mathbf r_j)$, show that an infinitesimal boost $\mathbf r_i\to\mathbf r_i+\varepsilon\mathbf v_0t$ is a symmetry of the action and identify the conserved charge.
+
+<Step n={1} title="Compute the change in L">
+Under the boost, $\dot{\mathbf r}_i\to\dot{\mathbf r}_i+\varepsilon\mathbf v_0$, while all relative coordinates $\mathbf r_i-\mathbf r_j$ are unchanged. Expand the kinetic energy to first order in $\varepsilon$:
+$$\delta L=\varepsilon\sum_i m_i\dot{\mathbf r}_i\cdot\mathbf v_0=\varepsilon\frac{d}{dt}\left(\mathbf v_0\cdot\sum_i m_i\mathbf r_i\right).$$
+So the symmetry is of the total-derivative type with $F=\mathbf v_0\cdot\sum_i m_i\mathbf r_i$.
+</Step>
+
+<Step n={2} title="Assemble the Noether charge">
+Here $\eta_i=\mathbf v_0t$ and $\mathbf p_i=m_i\dot{\mathbf r}_i$, so
+$$Q=\mathbf v_0\cdot\left[t\sum_i m_i\dot{\mathbf r}_i-\sum_i m_i\mathbf r_i\right]=\mathbf v_0\cdot\left(t\mathbf P-M\mathbf R_{\text{cm}}\right),$$
+where $M=\sum_i m_i$ is the total mass, $\mathbf P=\sum_i m_i\dot{\mathbf r}_i$ the total momentum, and $\mathbf R_{\text{cm}}$ the centre of mass.
+</Step>
+
+<Step n={3} title="Read off the centre-of-mass theorem">
+Conservation of $Q$ for every boost direction $\mathbf v_0$ gives $\dfrac{d}{dt}(t\mathbf P-M\mathbf R_{\text{cm}})=0$, that is $\mathbf P+t\dot{\mathbf P}-M\dot{\mathbf R}_{\text{cm}}=0$. Since $\mathbf P=M\dot{\mathbf R}_{\text{cm}}$, this reduces to $\dot{\mathbf P}=0$: the total momentum is constant and the centre of mass moves with constant velocity. The conserved charge that produces this theorem is not the momentum itself but the combination $t\mathbf P-M\mathbf R_{\text{cm}}$, because the boost transformation depends explicitly on time.
+</Step>
+
+</WorkedExample>
+
+<Definition term="Jacobi integral" symbol="h=\sum_j\dot q_j\frac{\partial L}{\partial\dot q_j}-L">
+The **Jacobi integral** (also called the energy function) is conserved whenever $L$ has no explicit time dependence. It equals the Hamiltonian expressed in terms of $q,\dot q$. For $L=T_2+T_1+T_0-V$, where $T_2$ is quadratic, $T_1$ linear, and $T_0$ free of velocities, the theorem of homogeneous functions gives $h=2T_2+T_1-(T_2+T_1+T_0-V)=T_2-T_0+V$. Only when $T_1=T_0=0$, as for a natural system with a stationary constraint, does $h$ equal the mechanical energy $T+V$. Coordinates with explicit time dependence make $T_1$ and $T_0$ nonzero.
+</Definition>
+
+This distinction matters for one of the most instructive exercises in the chapter: a bead on a hoop rotating at a prescribed constant rate $\Omega$. The motor driving the hoop does work on the bead, so the bead's mechanical energy in the inertial frame is not conserved. Because $\Omega$ is constant, the reduced one-coordinate Lagrangian nevertheless has no explicit time dependence, and its Jacobi integral $h$ is conserved. It includes the centrifugal term with a minus sign and is not the inertial energy. If the prescribed rate varied with time, the reduced Lagrangian would depend explicitly on $t$ and $h$ would not be conserved.
+
+<InteractiveEquation
+  title="Rotating hoop: Jacobi integral versus mechanical energy"
+  formula={String.raw`h=\tfrac12mR^2\dot\theta^2-\tfrac12mR^2\Omega^2\sin^2\theta-mgR\cos\theta`}
+  symbols={[
+    { symbol: 'h', label: 'Jacobi integral', meaning: 'The conserved energy function of the reduced Lagrangian for the bead relative to the hoop.' },
+    { symbol: '\\Omega', label: 'Hoop angular speed', meaning: 'Prescribed rotation rate about the vertical diameter.' },
+    { symbol: '\\dot\\theta', label: 'Relative angular speed', meaning: 'Rate of change of the bead angle measured from the bottom of the hoop.' },
+    { symbol: 'm', label: 'Bead mass', meaning: 'Mass of the sliding bead.' },
+  ]}
+  controls={[
+    { key: 'm', label: 'Bead mass m', min: 0.1, max: 3, step: 0.1, defaultValue: 1, unit: 'kg' },
+    { key: 'R', label: 'Hoop radius R', min: 0.2, max: 2, step: 0.05, defaultValue: 0.5, unit: 'm' },
+    { key: 'omega', label: 'Hoop speed Ω', min: 0, max: 10, step: 0.1, defaultValue: 6, unit: 'rad/s' },
+    { key: 'theta', label: 'Bead angle θ', min: 0, max: 170, step: 1, defaultValue: 57, unit: '°' },
+    { key: 'thetaDot', label: 'Relative rate θ̇', min: -5, max: 5, step: 0.1, defaultValue: 1.5, unit: 'rad/s' },
+  ]}
+  readout={(v) => {
+    const g = 9.81;
+    const th = (v.theta * Math.PI) / 180;
+    const kinetic = 0.5 * v.m * v.R * v.R * v.thetaDot * v.thetaDot;
+    const centrifugal = -0.5 * v.m * v.R * v.R * v.omega * v.omega * Math.sin(th) * Math.sin(th);
+    const gravity = -v.m * g * v.R * Math.cos(th);
+    const h = kinetic + centrifugal + gravity;
+    const frameKinetic = -centrifugal;
+    const mech = kinetic + frameKinetic + gravity;
+    const stable = v.omega * v.omega * v.R > g ? Math.acos(g / (v.omega * v.omega * v.R)) * 180 / Math.PI : 0;
+    return [
+      { label: 'Jacobi integral h', value: `${h.toFixed(3)} J`, tone: 'accent' },
+      { label: 'Inertial mechanical energy T + V', value: `${mech.toFixed(3)} J` },
+      { label: 'Difference h − (T + V)', value: `${(h - mech).toFixed(3)} J`, hint: 'Equals −mR²Ω²sin²θ, twice the negative centrifugal potential.' },
+      { label: 'Stable equilibrium angle', value: `${stable.toFixed(1)}°`, tone: 'green' },
+    ];
+  }}
+  note="At fixed θ and Ω, the two energies differ by the centrifugal contribution. Only h is conserved along the actual motion; the inertial energy changes as the hoop motor does work."
+/>
+
+<Rigor>
+The Noether argument assumes the transformation is a differentiable one-parameter group acting on the configuration space and that $L$ is invariant up to a total derivative, which is the appropriate notion of symmetry for a Lagrangian. Boundary terms in the action do not affect the variational principle with fixed endpoints, so they qualify. In Hamiltonian language the same statement reads: if $G$ generates a canonical transformation and $\{G,H\}=0$ with $\partial G/\partial t=0$, then $G$ is conserved. The bracket formulation, developed in Chapters VI and VII, extends to symmetries that mix coordinates and momenta rather than shifting coordinates alone.
+</Rigor>
+
+## 7. Chapter VI — Hamilton's equations
+
+Exercises 6.01–6.15 move the description from configuration space to **phase space**, whose coordinates are pairs $(q_j,p_j)$. The Hamiltonian is the Legendre transform of the Lagrangian,
+$$H(q,p,t)=\sum_j p_j\dot q_j-L(q,\dot q,t),$$
+where the velocities $\dot q_j$ on the right must be expressed in terms of $p_j$ using $p_j=\partial L/\partial\dot q_j$.
+
+<Derivation title="Hamilton's equations from the Legendre transform" steps={legendreSteps} />
+
+<Definition term="Canonical momentum" symbol="p_j=\frac{\partial L}{\partial \dot q_j}">
+The **canonical momentum** conjugate to $q_j$ is the partial derivative of the Lagrangian with respect to the corresponding velocity. It equals the mechanical momentum $m\dot q_j$ for a particle in a potential, but differs when the Lagrangian contains velocity-dependent potentials, as for a charge in a magnetic field where $\mathbf p=m\dot{\mathbf r}+q\mathbf A$.
+</Definition>
+
+A Hamiltonian system has several structural properties that the exercises exploit. First, the flow is deterministic in both directions: specifying $(q(0),p(0))$ determines the trajectory. Second, **Liouville's theorem** holds: the flow preserves phase-space volume. For a Hamiltonian vector field $\dot q_j=\partial H/\partial p_j$, $\dot p_j=-\partial H/\partial q_j$, its divergence is
+$$\sum_j\left(\frac{\partial}{\partial q_j}\frac{\partial H}{\partial p_j}+\frac{\partial}{\partial p_j}\left(-\frac{\partial H}{\partial q_j}\right)\right)=0,$$
+so an initial volume in phase space is merely deformed, not compressed. Third, a standard Hamiltonian $H=\tfrac12p^2/m+V(q)$ lets you read off the motion from the equipotentials of $H$: the energy surface is a curve in the $(q,p)$ plane, and trajectories run along it.
+
+<WorkedExample title="Hamilton's equations for the rotating-hoop bead" difficulty="Intermediate">
+
+Starting from the Lagrangian $L=\tfrac12mR^2\dot\theta^2+\tfrac12mR^2\Omega^2\sin^2\theta+mgR\cos\theta$, construct the Hamiltonian and use Hamilton's equations to find the equilibrium angles.
+
+<Step n={1} title="Find the canonical momentum">
+Only $\dot\theta$ appears, so $p_\theta=\partial L/\partial\dot\theta=mR^2\dot\theta$. Inverting gives $\dot\theta=p_\theta/(mR^2)$.
+</Step>
+
+<Step n={2} title="Form the Hamiltonian">
+Substitute into $H=p_\theta\dot\theta-L$:
+$$H=\frac{p_\theta^2}{mR^2}-\left(\frac{p_\theta^2}{2mR^2}+\frac12mR^2\Omega^2\sin^2\theta+mgR\cos\theta\right)=\frac{p_\theta^2}{2mR^2}-\frac12mR^2\Omega^2\sin^2\theta-mgR\cos\theta.$$
+The momentum term is the usual kinetic energy; the rest is the effective potential $U_{\text{eff}}(\theta)$ of Chapter I.
+</Step>
+
+<Step n={3} title="Write and combine Hamilton's equations">
+$$\dot\theta=\frac{\partial H}{\partial p_\theta}=\frac{p_\theta}{mR^2},\qquad \dot p_\theta=-\frac{\partial H}{\partial\theta}=mR^2\Omega^2\sin\theta\cos\theta-mgR\sin\theta.$$
+Differentiating the first equation and substituting the second gives
+$$mR^2\ddot\theta=mR^2\Omega^2\sin\theta\cos\theta-mgR\sin\theta,$$
+which is exactly the Euler–Lagrange equation for $\theta$.
+</Step>
+
+<Step n={4} title="Read off the equilibria">
+Equilibrium requires $\dot p_\theta=0$ with $p_\theta=0$, so $\sin\theta\left(mR^2\Omega^2\cos\theta-mgR\right)=0$. Hence $\theta=0$, or $\cos\theta=g/(\Omega^2R)$ when the hoop spins fast enough. The Hamiltonian value at equilibrium is $H=-\tfrac12mR^2\Omega^2\sin^2\theta^*-mgR\cos\theta^*$, which equals the Jacobi integral $h$ evaluated at rest. It is conserved but is not the mechanical energy of the bead in the inertial frame.
+</Step>
+
+</WorkedExample>
+
+For a charged particle in an electromagnetic field the Hamiltonian is
+$$H=\frac{\left(\mathbf p-q\mathbf A\right)^2}{2m}+q\phi,$$
+where again $\mathbf p=m\dot{\mathbf r}+q\mathbf A$. The combination $\mathbf p-q\mathbf A$ is the mechanical momentum; Hamilton's equations with this $H$ reproduce the Lorentz force. A common exam mistake is to write $\mathbf p^2/(2m)$ and drop the vector potential after already using it in $L$.
+
+## 8. Chapter VII — Canonical transformations
+
+Exercises 7.01–7.11 ask when a change of phase-space variables $(q,p)\to(Q,P)$ preserves the form of Hamilton's equations. Such a change is **canonical**. If a generating function produces it, the transformation is guaranteed to be canonical, and the new Hamiltonian $K$ follows from the generating function's time derivative.
+
+The four standard generating functions contain different mixtures of old and new variables:
+
+- **Type 1:** $F_1(q,Q,t)$ with $p_j=\partial F_1/\partial q_j$, $P_j=-\partial F_1/\partial Q_j$, and $K=H+\partial F_1/\partial t$.
+- **Type 2:** $F_2(q,P,t)$ with $p_j=\partial F_2/\partial q_j$, $Q_j=\partial F_2/\partial P_j$, and $K=H+\partial F_2/\partial t$.
+- **Type 3:** $F_3(p,Q,t)$ with $q_j=-\partial F_3/\partial p_j$, $P_j=-\partial F_3/\partial Q_j$.
+- **Type 4:** $F_4(p,P,t)$ with $q_j=-\partial F_4/\partial p_j$, $Q_j=\partial F_4/\partial P_j$.
+
+The label of the type is fixed by which pair of variables are its arguments: the two arguments are always one old and one new variable, one coordinate-like and one momentum-like. In matrix form, a transformation is canonical when its Jacobian $M=\partial(Q,P)/\partial(q,p)$ is symplectic:
+$$M\,\mathbb J\,M^{\mathsf T}=\mathbb J,\qquad \mathbb J=\begin{pmatrix}0&I\\-I&0\end{pmatrix}.$$
+This condition is equivalent to the preservation of the fundamental Poisson brackets.
+
+<Definition term="Poisson bracket" symbol="\{f,g\}=\sum_j\left(\frac{\partial f}{\partial q_j}\frac{\partial g}{\partial p_j}-\frac{\partial f}{\partial p_j}\frac{\partial g}{\partial q_j}\right)">
+The **Poisson bracket** makes the algebra of observables into a Lie algebra. Hamilton's equations read $\dot f=\{f,H\}+\partial f/\partial t$ for any function $f(q,p,t)$. A transformation is canonical exactly when it preserves all Poisson brackets: $\{Q_i,Q_j\}=0$, $\{P_i,P_j\}=0$, $\{Q_i,P_j\}=\delta_{ij}$. In particular, a quantity $G$ is conserved when $\partial G/\partial t=0$ and $\{G,H\}=0$.
+</Definition>
+
+An **infinitesimal canonical transformation** generated by $G$ acts as $\delta q_j=\varepsilon\,\partial G/\partial p_j$, $\delta p_j=-\varepsilon\,\partial G/\partial q_j$. Translation, rotation, and time evolution are all of this form: $G=p_x$ shifts $x$, $G=L_z$ rotates in the plane, and $G=H$ advances time. This is why the Hamiltonian is called the generator of time evolution.
+
+<WorkedExample title="Action–angle transformation for the harmonic oscillator" difficulty="Advanced">
+
+Use the type-1 generating function $F_1(q,Q)=\tfrac12m\omega q^2\cot Q$ to transform the harmonic oscillator $H=\tfrac{p^2}{2m}+\tfrac12m\omega^2q^2$ into new variables $(Q,P)$, and solve the motion.
+
+<Step n={1} title="Compute the old and new variables">
+Differentiate $F_1$ with respect to $q$ and $Q$:
+$$p=\frac{\partial F_1}{\partial q}=m\omega q\cot Q,\qquad P=-\frac{\partial F_1}{\partial Q}=\frac{m\omega q^2}{2}\csc^2Q.$$
+</Step>
+
+<Step n={2} title="Invert for q and p in terms of Q and P">
+From $P=\tfrac12m\omega q^2\csc^2Q$ we get $q^2=\dfrac{2P}{m\omega}\sin^2Q$, so
+$$q=\sqrt{\frac{2P}{m\omega}}\sin Q,\qquad p=m\omega q\cot Q=\sqrt{2m\omega P}\cos Q.$$
+</Step>
+
+<Step n={3} title="Transform the Hamiltonian">
+Substitute into $H$:
+$$H=\frac{2m\omega P\cos^2Q}{2m}+\frac12m\omega^2\frac{2P}{m\omega}\sin^2Q=\omega P\left(\cos^2Q+\sin^2Q\right)=\omega P.$$
+Since $F_1$ has no explicit time dependence, $K=H=\omega P$. The new Hamiltonian depends only on $P$.
+</Step>
+
+<Step n={4} title="Solve in the new variables and transform back">
+Hamilton's equations give $\dot Q=\partial K/\partial P=\omega$ and $\dot P=-\partial K/\partial Q=0$. Hence $P$ is a constant equal to $E/\omega$, $Q=\omega t+Q_0$, and
+$$q(t)=\sqrt{\frac{2E}{m\omega^2}}\sin(\omega t+Q_0).$$
+The type-1 function is singular on the nodal lines of $\sin Q$, but away from them it is a valid local canonical transformation. It is the prototype of the action–angle transformation developed in Chapter IX.
+</Step>
+
+</WorkedExample>
+
+<WorkedExample title="Verifying a point transformation and a momentum shift" difficulty="Foundational">
+
+Decide whether the following transformations of a one-degree-of-freedom system are canonical: (a) $Q=q^2$, $P=p/(2q)$ for $q>0$; (b) $Q=q$, $P=p+\varepsilon q$ for constant $\varepsilon$.
+
+<Step n={1} title="Test case (a) with the Poisson bracket">
+Compute $\{Q,P\}_{q,p}=\dfrac{\partial Q}{\partial q}\dfrac{\partial P}{\partial p}-\dfrac{\partial Q}{\partial p}\dfrac{\partial P}{\partial q}=2q\cdot\dfrac{1}{2q}-0=1$. The fundamental bracket is preserved, so this transformation is canonical wherever $q>0$.
+</Step>
+
+<Step n={2} title="Find the generating function of (a)">
+Try the type-2 generator $F_2(q,P)=q^2P$. Its derivatives give $p=\partial F_2/\partial q=2qP$ and $Q=\partial F_2/\partial P=q^2$. Solving the first relation for the new momentum gives $P=p/(2q)$, exactly the transformation in (a). The mapping is a point transformation: the new coordinate depends only on the old coordinate, and the new momentum rescales to keep the canonical one-form invariant.
+</Step>
+
+<Step n={3} title="Test case (b)">
+Here $\{Q,P\}=\dfrac{\partial Q}{\partial q}\dfrac{\partial P}{\partial p}-\dfrac{\partial Q}{\partial p}\dfrac{\partial P}{\partial q}=1\cdot1-0\cdot\varepsilon=1$, so the momentum shift is canonical as well. It is generated by $F_2(q,P)=qP-\tfrac12\varepsilon q^2$, which gives $p=\partial F_2/\partial q=P-\varepsilon q$ and $Q=\partial F_2/\partial P=q$, hence $P=p+\varepsilon q$. The new Hamiltonian is $K=H(q,P-\varepsilon q)$.
+</Step>
+
+</WorkedExample>
+
+## 9. Chapter VIII — Hamilton–Jacobi theory
+
+Exercises 8.01–8.13 ask for the Hamilton–Jacobi equation and for solutions of specific systems by separation of variables. The method treats Hamilton's principal function $S(q,t)$ as the generating function of a type-2 canonical transformation that makes the new Hamiltonian vanish. The condition $K=H+\partial S/\partial t=0$ with $p_j=\partial S/\partial q_j$ is the **Hamilton–Jacobi equation**:
+$$H\!\left(q_1,\dots,q_n;\frac{\partial S}{\partial q_1},\dots,\frac{\partial S}{\partial q_n};t\right)+\frac{\partial S}{\partial t}=0.$$
+
+<Definition term="Complete integral" symbol="S(q,\alpha,t),\quad \det\!\left(\frac{\partial^2S}{\partial q_i\partial\alpha_j}\right)\ne0">
+A **complete integral** of the Hamilton–Jacobi equation is a solution $S(q,\alpha,t)$ depending on $n$ independent constants $\alpha_1,\dots,\alpha_n$ (plus an additive constant that does not affect the physics). The constants label the new momenta. Along the physical motion the conjugate coordinates are constant, $\beta_j=\partial S/\partial\alpha_j$, and the old momenta are $p_j=\partial S/\partial q_j$.
+</Definition>
+
+When $H$ does not depend explicitly on time, write $S(q,t)=W(q)-Et$. Then $E$ is one of the constants and $W$ satisfies the time-independent equation
+$$H\!\left(q_1,\dots,q_n;\frac{\partial W}{\partial q_1},\dots,\frac{\partial W}{\partial q_n}\right)=E.$$
+If the Hamiltonian is separable, $W=\sum_j W_j(q_j)$ and each term solves an ordinary one-dimensional equation. The characteristic function $W$ is the abbreviated action $\int\sum_j p_j\,dq_j$ evaluated along the trajectory, so the Hamilton–Jacobi method builds a bridge to the action–angle variables of Chapter IX.
+
+<WorkedExample title="Harmonic oscillator by the Hamilton–Jacobi method" difficulty="Intermediate">
+
+Solve $H=\tfrac{p^2}{2m}+\tfrac12m\omega^2q^2$ using separation of variables, and recover $q(t)$.
+
+<Step n={1} title="Separate time and space">
+With $S(q,t)=W(q)-Et$, the Hamilton–Jacobi equation becomes $\tfrac{1}{2m}(W')^2+\tfrac12m\omega^2q^2=E$, so
+$$W'(q)=\sqrt{m^2\omega^2A^2-m^2\omega^2q^2}=m\omega\sqrt{A^2-q^2},\qquad A^2=\frac{2E}{m\omega^2}.$$
+</Step>
+
+<Step n={2} title="Integrate to find W">
+Using the standard integral $\int\sqrt{A^2-q^2}\,dq=\tfrac12\left[q\sqrt{A^2-q^2}+A^2\arcsin(q/A)\right]$,
+$$W(q)=\frac{m\omega}{2}\left[q\sqrt{A^2-q^2}+A^2\arcsin\frac{q}{A}\right].$$
+</Step>
+
+<Step n={3} title="Apply the constant-coordinate condition">
+Take $\alpha=E$ and compute $\beta=\partial S/\partial E=\partial W/\partial E$. Differentiating with respect to $E$ through $A^2=2E/(m\omega^2)$ gives
+$$\frac{\partial W}{\partial E}=\frac{1}{\omega}\arcsin\frac{q}{A}=\text{const}.$$
+Setting the constant to $t+t_0$ yields
+$$q(t)=A\sin\left[\omega(t+t_0)\right].$$
+</Step>
+
+<Step n={4} title="Recover momentum and energy">
+The old momentum is $p=\partial S/\partial q=W'(q)=m\omega\sqrt{A^2-q^2}=m\omega A\cos[\omega(t+t_0)]$, consistent with $\dot q$. Squaring and adding gives $p^2+m^2\omega^2q^2=m^2\omega^2A^2=2mE$, so $E=\tfrac12m\omega^2A^2$, the familiar oscillator energy for amplitude $A$.
+</Step>
+
+</WorkedExample>
+
+The same separation works for the Kepler problem. For motion in a fixed plane through the centre of force, using polar coordinates with angular coordinate $\varphi$, the characteristic function separates as
+$$W(r,\varphi)=-Et+L\varphi+\int\sqrt{2m\left(E+\frac{k}{r}\right)-\frac{L^2}{r^2}}\,dr,$$
+where $L$ and $E$ are separation constants. In full three-dimensional spherical coordinates the angular part also contains a polar term $W_\theta(\theta)$, with the total angular momentum replacing $L$ in the centrifugal term. Differentiating with respect to $E$ and $L$ gives the time dependence and the orbit. For the Coulomb potential $V=-k/r$, the resulting orbit is a closed ellipse whose orientation does not precess at the Newtonian level, a direct consequence of the special $1/r$ potential.
+
+## 10. Chapter IX — Action–angle variables
+
+Exercises 9.01–9.12 exploit the periodicity of bounded integrable motion. For a system with $n$ degrees of freedom that admits $n$ independent conserved actions, define
+$$J_i=\frac{1}{2\pi}\oint_{\mathcal C_i}p_i\,dq_i,$$
+where each integral runs over one full cycle of the $i$-th independent motion. The conjugate **angle** variables are $w_i=\partial S/\partial J_i$, in terms of which the Hamiltonian depends only on the actions: $H=H(J_1,\dots,J_n)$. Hamilton's equations then give
+$$\dot J_i=0,\qquad \dot w_i=\frac{\partial H}{\partial J_i}\equiv\omega_i(J).$$
+The angles advance linearly in time: $w_i=\omega_i t+\beta_i$. Every coordinate is a periodic function of the angles with period $1$. If all frequency ratios $\omega_i/\omega_j$ are rational, the motion closes on itself and is periodic; if some ratio is irrational, the trajectory winds densely around the invariant torus.
+
+<Definition term="Action and angle variables" symbol="J_i=\frac{1}{2\pi}\oint p_i\,dq_i,\qquad w_i=\frac{\partial S}{\partial J_i}">
+**Action variables** are phase-space areas divided by $2\pi$. They are adiabatic invariants: a slow change of a system parameter leaves them unchanged to leading order. The **angle variables** are canonically conjugate to the actions and increase uniformly with frequencies $\omega_i=\partial H/\partial J_i$. Some texts omit the factor $1/2\pi$ from the definition of $J_i$; with $J_i^{\text{alt}}=\oint p_i\,dq_i=2\pi J_i$, the conserved frequency in cycles per unit time is $\partial H/\partial J_i^{\text{alt}}$, which equals $\omega_i/(2\pi)$.
+</Definition>
+
+For the harmonic oscillator, $H=\tfrac{p^2}{2m}+\tfrac12m\omega^2q^2=E$ gives $p=\sqrt{2mE-m^2\omega^2q^2}$ and
+$$J=\frac{1}{2\pi}\oint p\,dq=\frac{E}{\omega},\qquad H=\omega J,\qquad \omega=\frac{\partial H}{\partial J}.$$
+The frequency is independent of the action, which is the familiar isochronism of the harmonic oscillator: the period does not depend on amplitude. A generic one-dimensional potential does not have this property: as the energy rises, the frequency changes, and the derivative $\partial H/\partial J$ evaluates it for the corresponding orbit.
+
+<InteractiveEquation
+  title="Pendulum: exact action, frequency, and period from elliptic integrals"
+  formula={String.raw`J=\frac{8mL^2\omega_0}{\pi}\left[E(k)-(1-k^2)K(k)\right],\qquad \omega=\frac{\partial H}{\partial J}=\frac{\pi\omega_0}{2K(k)}`}
+  symbols={[
+    { symbol: 'k', label: 'Elliptic modulus', meaning: 'k = sin(θ₀/2), where θ₀ is the angular amplitude measured from the downward vertical.' },
+    { symbol: 'K(k), E(k)', label: 'Complete elliptic integrals', meaning: 'First and second kind: K(k)=∫₀^{π/2} dφ/√(1−k²sin²φ) and E(k)=∫₀^{π/2} √(1−k²sin²φ) dφ.' },
+    { symbol: '\\omega_0', label: 'Small-angle frequency', meaning: 'ω₀ = √(g/L), the frequency of infinitesimal oscillations.' },
+    { symbol: 'J', label: 'Action variable', meaning: 'The phase-space area enclosed by the libration orbit, divided by 2π.' },
+  ]}
+  controls={[
+    { key: 'theta0', label: 'Amplitude θ₀', min: 5, max: 175, step: 1, defaultValue: 60, unit: '°' },
+    { key: 'm', label: 'Bob mass m', min: 0.2, max: 5, step: 0.1, defaultValue: 1, unit: 'kg' },
+    { key: 'L', label: 'Pendulum length L', min: 0.2, max: 3, step: 0.05, defaultValue: 1, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const g = 9.81;
+    const k = Math.sin((v.theta0 * Math.PI) / 360);
+    const { K, E } = ellipticKE(k);
+    const omega0 = Math.sqrt(g / v.L);
+    const T = (4 * K) / omega0;
+    const Tsmall = (2 * Math.PI) / omega0;
+    const J = (8 / Math.PI) * v.m * Math.sqrt(g * Math.pow(v.L, 3)) * (E - (1 - k * k) * K);
+    const omega = (Math.PI * omega0) / (2 * K);
+    return [
+      { label: 'Elliptic modulus k = sin(θ₀/2)', value: k.toFixed(4) },
+      { label: 'Complete elliptic integral K(k)', value: K.toFixed(4) },
+      { label: 'Action J = (1/2π)∮p dθ', value: `${J.toFixed(4)} J·s`, tone: 'accent' },
+      { label: 'Frequency ω = ∂H/∂J', value: `${omega.toFixed(4)} rad/s` },
+      { label: 'Exact period T = 4K/ω₀', value: `${T.toFixed(4)} s` },
+      { label: 'Small-angle period 2π/ω₀', value: `${Tsmall.toFixed(4)} s` },
+      { label: 'Period stretch T / T_small', value: (T / Tsmall).toFixed(4), tone: 'green' },
+    ];
+  }}
+  note="The elliptic integrals are evaluated by the arithmetic–geometric mean on every change of amplitude. Raise θ₀ toward 180°: the period grows without bound as the pendulum approaches the separatrix, where E tends to 2mgL and the action remains finite."
+/>
+
+<WorkedExample title="The Coulomb problem: two actions, one frequency" difficulty="Advanced">
+
+For a particle of reduced mass $m$ in the attractive potential $V(r)=-k/r$, compute the angular and radial actions and show that the frequencies are equal.
+
+<Step n={1} title="Angular action for planar motion">
+Restrict first to motion in a plane through the centre of force. There is one angular coordinate $\theta$ and its conjugate momentum is the conserved angular momentum $L$. One cycle is a full turn $\theta:0\to2\pi$, so
+$$J_\theta=\frac{1}{2\pi}\int_0^{2\pi}L\,d\theta=L.$$
+In full three-dimensional motion the two angular actions combine to $J_\theta+J_\varphi=L$, and the argument below carries over with $J_r+J_\theta+J_\varphi$ in place of $J_r+J_\theta$.
+</Step>
+
+<Step n={2} title="Radial action">
+Bound orbits have $E<0$. The radial momentum is $p_r=\sqrt{2m\left(E+\dfrac{k}{r}\right)-\dfrac{L^2}{r^2}}$, and the radial action is
+$$J_r=\frac{1}{2\pi}\oint p_r\,dr=\frac{1}{\pi}\int_{r_-}^{r_+}\sqrt{2mE+\frac{2mk}{r}-\frac{L^2}{r^2}}\,dr,$$
+where $r_\pm$ are the turning points where $p_r=0$. Evaluating the standard integral gives
+$$J_r=-L+k\sqrt{\frac{m}{2|E|}}.$$
+</Step>
+
+<Step n={3} title="Express the Hamiltonian in terms of the actions">
+Combining the two results, $J_r+J_\theta=k\sqrt{m/(2|E|)}$, so
+$$E=H=-\frac{mk^2}{2\left(J_r+J_\theta\right)^2}.$$
+The energy depends only on the sum of the actions, not on each separately.
+</Step>
+
+<Step n={4} title="Compute the frequencies">
+Differentiate with respect to each action:
+$$\omega_r=\frac{\partial H}{\partial J_r}=\frac{mk^2}{\left(J_r+J_\theta\right)^3},\qquad \omega_\theta=\frac{\partial H}{\partial J_\theta}=\frac{mk^2}{\left(J_r+J_\theta\right)^3}.$$
+The frequencies are equal: $\omega_r=\omega_\theta$. Consequently the radial oscillation and the angular revolution keep in step, the orbit closes into an ellipse, and the orientation of the ellipse is fixed in the Newtonian problem. This degeneracy is the dynamical signature of an extra symmetry generated by the Runge–Lenz vector. In the old quantum theory it produced the accidental degeneracy of hydrogen energy levels in $l$.
+</Step>
+
+</WorkedExample>
+
+## 11. Chapter X — Non-integrable systems
+
+Exercises 10.01–10.04 close the manual with systems that cannot be reduced to action–angle variables. A Hamiltonian system with $n$ degrees of freedom is **Liouville integrable** if it possesses $n$ independent conserved quantities $F_1=H,F_2,\dots,F_n$ that are in involution, meaning $\{F_i,F_j\}=0$ for all pairs. Then bounded motion is confined to $n$-dimensional invariant tori in the $2n$-dimensional phase space, and each torus can be parametrized by action–angle variables.
+
+Generic systems with two or more degrees of freedom lack enough independent integrals. The standard laboratory example is the **Hénon–Heiles Hamiltonian**
+$$H=\tfrac12\left(p_x^2+p_y^2\right)+\tfrac12\left(x^2+y^2\right)+x^2y-\frac{y^3}{3},$$
+originally introduced as a model of stars moving in an axisymmetric galactic potential. It is autonomous, so $H$ is conserved, but for energies above the escape threshold $E=1/6$ the potential has channels through which orbits escape; below that threshold motion stays bounded. Numerical Poincaré sections at moderate energies show a mixed phase space: regular islands filled with quasiperiodic invariant curves coexist with a chaotic sea, and the fractions change as energy increases.
+
+<Why question="Why does integrability require n independent commuting conserved quantities, and what replaces them when they are absent?">
+  <WhyLevel title="Intuition" depth={1}>
+    Picture the phase space of a system with two degrees of freedom as four-dimensional. Each conserved quantity cuts out a three-dimensional surface, and two independent ones cut out a two-dimensional surface. When the two quantities commute in the Poisson sense, that surface is a torus, like the inner tube of a tyre. Motion on a torus can be wound up in two directions at constant rates; if the rates are incommensurate the path fills the torus densely without ever intersecting itself. Without enough conserved quantities there is no such torus to confine the motion, and nearby trajectories can stretch and fold around each other chaotically.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The Liouville–Arnold theorem states that if $F_1,\dots,F_n$ are independent, smooth, and in involution on a $2n$-dimensional symplectic manifold, then each compact connected component of a common level set is diffeomorphic to an $n$-torus. On a neighborhood of that torus one can construct angle coordinates $\phi_i$ that evolve linearly with frequencies $\omega_i=\partial H/\partial J_i$. The flow is quasiperiodic and never leaves the torus. If the frequency vector is rationally independent, the orbit is dense on the torus; if the frequencies have rational ratios, every orbit closes. Integrability does not require that the motion be periodic, only that it be systematically winding without chaotic wandering.
+  </WhyLevel>
+  <WhyLevel title="Formal setting" depth={3}>
+    Integrability is a property of a foliation of phase space by Lagrangian tori, on which the symplectic form vanishes and the actions provide local coordinates. The frequency map $J\mapsto\omega(J)=\partial H/\partial J$ is locally invertible when the non-degeneracy condition $\det(\partial^2H/\partial J_i\partial J_j)\ne0$ holds. Perturb an integrable Hamiltonian by $\varepsilon H_1$: the Kolmogorov–Arnold–Moser (KAM) theorem proves that, for sufficiently small $\varepsilon$ and Diophantine frequencies, a large measure of the tori survives, only slightly deformed. Resonant tori break up and produce islands and chaotic layers, while for $n\ge3$ Arnold diffusion permits slow drift across the surviving tori. Non-integrability itself is not decidable by a single formula; it is established by numerical Poincaré sections, divergence of nearby trajectories, or analytic obstructions such as the non-existence of additional formal integrals.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The breakdown of tori is the mechanism behind chaos in celestial mechanics, particle accelerators, and plasma devices, where long-term stability is estimated from frequency maps and Lyapunov exponents. The Chirikov standard map, $p_{k+1}=p_k+K\sin\theta_k$, $\theta_{k+1}=\theta_k+p_{k+1}$, is the canonical numerical laboratory: it shows invariant curves for small $K$ and global diffusion for large $K$. Quantum mechanically, classically integrable systems have level statistics described by Poisson statistics, while chaotic systems show Wigner–Dyson statistics and thermalize according to the eigenstate thermalization hypothesis; scars and periodic-orbit corrections connect the quantum spectrum back to the classical phase-space structure. Symplectic integrators preserve these structures, which is why geometric numerical methods are preferred for long integrations of Hamiltonian systems.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="A system with conserved energy is integrable, so chaos only appears when energy is not conserved.">
+Energy conservation supplies one integral for a system with $n$ degrees of freedom. Liouville integrability needs $n$ independent integrals in involution. The Hénon–Heiles Hamiltonian is autonomous and conserves energy exactly, yet its two-degree-of-freedom motion is chaotic at sufficiently high energy inside the bounded region. Dissipation is not required for chaos: stretching and folding can occur in a volume-preserving map on a constant-energy surface. The right statement is that chaos needs at least three phase-space dimensions after fixing energy (or a non-autonomous drive), not a failure of energy conservation.
+</Misconception>
+
+<Research>
+Non-integrable Hamiltonian dynamics is an active computational and theoretical field. In celestial mechanics, symplectic integrators and frequency analysis map the stability of asteroids and exoplanets over millions of orbits. In accelerator and plasma physics, chaotic diffusion sets beam lifetime and heat transport. In quantum many-body physics, the interplay of integrability and chaos distinguishes systems that thermalize from those that remember their initial conditions, and tools from random matrix theory quantify the difference. The exercises of Chapter X are an invitation to numerical experimentation: integrate the equations of motion yourself, record the sign of $y$ each time the trajectory crosses $p_y=0$ with $\dot p_y>0$, and plot $(y,p_y)$ to see the tori, islands, and chaotic sea appear.
+</Research>
+
+## 12. Exercises
+
+<Exercise
+  id="calkin-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit="°"
+  answer={56.98}
+  tolerance={0.5}
+  hints={[
+    'In the rotating frame the bead feels gravity, the normal force, and a centrifugal force of magnitude $m\\Omega^2R\\sin\\theta$ directed horizontally outward.',
+    'Along the tangent to the hoop, gravity contributes $-mg\\sin\\theta$ and the centrifugal force contributes $m\\Omega^2R\\sin\\theta\\cos\\theta$. Set the sum to zero.',
+    'The nonzero solution obeys $\\cos\\theta^*=g/(\\Omega^2R)$ with $g=9.81$, $\\Omega=6$, $R=0.5$.',
+  ]}
+  solution={'Tangential equilibrium in the rotating frame requires $m\\Omega^2R\\sin\\theta\\cos\\theta=mg\\sin\\theta$. Besides the bottom $\\theta=0$, an interior equilibrium exists when $\\cos\\theta^*=g/(\\Omega^2R)$. With $g=9.81$, $\\Omega=6$ and $R=0.5$, $\\Omega^2R=18$ and $\\cos\\theta^*=9.81/18=0.545$, so $\\theta^*=\\arccos(0.545)\\approx 57.0^\\circ$. The second derivative of the effective potential at $\\theta^*$ equals $m\\Omega^2R^2\\sin^2\\theta^*$, which is positive, so the tilted equilibrium is stable.'}
+  wrongAnswers={[
+    { value: 33.0, explanation: 'That is the complement of the answer. The balance condition gives $\\cos\\theta^*=g/(\\Omega^2R)$; check that you solved for $\\theta$ with the cosine rather than the sine.' },
+    { value: 90.0, explanation: 'At $90^\\circ$ the tangent is vertical, so gravity pulls fully along the tangent while the horizontal centrifugal force has zero tangential component; the bead is not in equilibrium there.' },
+  ]}
+>
+A bead of mass $m$ slides without friction on a circular hoop of radius $R=0.5$ m rotating about its vertical diameter at constant angular speed $\Omega=6$ rad/s. Measuring $\theta$ from the bottom of the hoop, find the stable equilibrium angle in degrees. Take $g=9.81$ m/s².
+</Exercise>
+
+<Exercise
+  id="calkin-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Multiplying $L$ by an arbitrary time-dependent function $f(t)$.',
+    'Adding an arbitrary function of the coordinates $V(q)$ that is not already in $L$.',
+    'Adding a total time derivative $\\dfrac{dF(q,t)}{dt}$ for a differentiable function $F$.',
+    'Rescaling every coordinate by the same constant $q_j\\to\\lambda q_j$ with $\\lambda\\ne1$.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'A time-dependent multiplicative factor rescales the Euler–Lagrange expression unevenly and introduces terms involving $\\dot f$, so it changes the equations of motion.',
+    1: 'Adding a coordinate-dependent function changes the generalized forces and therefore the dynamics; it is a genuine change of potential.',
+    3: 'Rescaling coordinates changes the kinetic energy relative to the potential and yields different trajectories unless the transformation is accompanied by a compensating change of parameters.',
+  }}
+  hints={[
+    'Which change contributes the same boundary term to the action for every path?',
+    'Compute the Euler–Lagrange expression of $G=dF/dt$ and use equality of mixed partial derivatives.',
+  ]}
+  solution={'Adding $dF(q,t)/dt=\\partial F/\\partial t+\\sum_j(\\partial F/\\partial q_j)\\dot q_j$ shifts the canonical momentum by $\\partial F/\\partial q_j$. Differentiating that shift with respect to time reproduces the coordinate derivative of the added term, so the Euler–Lagrange expression is unchanged. The action changes only by the endpoint value $F(q(t_2),t_2)-F(q(t_1),t_1)$, which does not alter the stationarity condition. The other options change the equations of motion.'}
+>
+Which modification of a Lagrangian $L(q,\dot q,t)$ always leaves the Euler–Lagrange equations unchanged?
+</Exercise>
+
+<Exercise
+  id="calkin-3-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit="s"
+  answer={2.1529}
+  tolerance={0.005}
+  hints={[
+    'For amplitude $\\theta_0$, the elliptic modulus is $k=\\sin(\\theta_0/2)$. Here $\\theta_0=60^\\circ$, so $k=\\sin30^\\circ=0.5$.',
+    'The exact period of a simple pendulum is $T=4\\sqrt{L/g}\\,K(k)$, where $K(k)=\\int_0^{\\pi/2}(1-k^2\\sin^2\\varphi)^{-1/2}d\\varphi$.',
+    'For $k=0.5$, $K=1.68575$ to five decimals. Take $g=9.81$ m/s² and $L=1$ m.',
+  ]}
+  solution={'The pendulum released from angle $\\theta_0=60^\\circ=\\pi/3$ has elliptic modulus $k=\\sin(\\theta_0/2)=\\sin30^\\circ=0.5$. Its exact period is $T=4\\sqrt{L/g}\\,K(k)$. With $L=1$ m and $g=9.81$ m/s², $\\sqrt{L/g}=0.31928$ s, and the complete elliptic integral at $k=0.5$ is $K=1.68575$. Hence $T=4(0.31928)(1.68575)\\approx 2.1529$ s. The small-angle approximation gives $2\\pi\\sqrt{L/g}\\approx 2.0064$ s, about seven percent smaller.'}
+  wrongAnswers={[
+    { value: 2.0064, explanation: 'That is the small-angle period $2\\pi\\sqrt{L/g}$. At a 60-degree amplitude the nonlinear correction is about seven percent.' },
+    { value: 4.3057, explanation: 'That is twice the period. The formula $T=4\\sqrt{L/g}K(k)$ already covers a full back-and-forth swing.' },
+  ]}
+>
+A simple pendulum of length $L=1$ m is released from rest at an angle $\theta_0=60^\circ$ from the downward vertical. Using $g=9.81$ m/s², find its exact period in seconds to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calkin-4-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The mechanical energy $\\tfrac12mR^2\\dot\\theta^2+mgR(1-\\cos\\theta)$ is conserved because $L$ has no explicit time dependence.',
+    'The quantity $h=\\tfrac12mR^2\\dot\\theta^2-\\tfrac12mR^2\\Omega^2\\sin^2\\theta-mgR\\cos\\theta$ is conserved; it is not the inertial-frame mechanical energy of the bead.',
+    'The canonical momentum $p_\\theta=mR^2\\dot\\theta$ is conserved because the angle $\\theta$ does not appear in the driven kinetic energy.',
+    'The quantity $H=\\tfrac{p_\\theta^2}{2mR^2}+\\tfrac12mR^2\\Omega^2\\sin^2\\theta+mgR\\cos\\theta$ is conserved and equals the bead energy.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The hoop motor does work on the bead through the constraint, so the bead inertial energy is not conserved once the hoop rotation is prescribed.',
+    2: 'The angle does appear in the Lagrangian through the centrifugal term $\\tfrac12mR^2\\Omega^2\\sin^2\\theta$, so $\\theta$ is not cyclic.',
+    3: 'Both signs are wrong: $H=\\dot\\theta\\,\\partial L/\\partial\\dot\\theta-L$ gives a negative centrifugal term and $-mgR\\cos\\theta$. The positive signs belong to the Lagrangian $L$, not to the Hamiltonian.',
+  }}
+  hints={[
+    'Write $L$ for $\\theta$ and identify which terms contain $\\dot\\theta$.',
+    'Compute $H=\\dot\\theta\\,\\partial L/\\partial\\dot\\theta-L$ carefully, keeping the sign of the centrifugal term.',
+  ]}
+  solution={'For fixed $\\Omega$, the reduced Lagrangian is $L=\\tfrac12mR^2\\dot\\theta^2+\\tfrac12mR^2\\Omega^2\\sin^2\\theta+mgR\\cos\\theta$, which has no explicit time dependence. Its Jacobi integral is $h=\\dot\\theta\\,\\partial L/\\partial\\dot\\theta-L=\\tfrac12mR^2\\dot\\theta^2-\\tfrac12mR^2\\Omega^2\\sin^2\\theta-mgR\\cos\\theta$. Because the constraint is time dependent in the inertial frame, the term $T_0$ does not vanish and $h$ is not the mechanical energy; the motor exchanges energy with the bead. The angle is not cyclic because of the $\\sin^2\\theta$ term.'}
+>
+A bead slides on a smooth hoop of radius $R$ rotating at fixed angular speed $\Omega$ about its vertical diameter. The reduced Lagrangian for $\theta$ has no explicit time dependence. Which statement is correct?
+</Exercise>
+
+<Exercise
+  id="calkin-5-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from $H=\\sum_j p_j\\dot q_j-L$ and differentiate, using $p_j=\\partial L/\\partial\\dot q_j$.',
+    'On a trajectory, replace $\\partial L/\\partial q_j$ by $\\dot p_j$ and watch the $p_j\\,d\\dot q_j$ terms cancel.',
+  ]}
+  solution={'Let $H(q,p,t)=\\sum_j p_j\\dot q_j-L(q,\\dot q,t)$ with $p_j=\\partial L/\\partial\\dot q_j$. On a trajectory satisfying Euler–Lagrange, $dL=\\sum_j(\\dot p_j\\,dq_j+p_j\\,d\\dot q_j)+(\\partial L/\\partial t)dt$. Differentiating the definition of $H$ gives $dH=\\sum_j(\\dot q_j\\,dp_j+p_j\\,d\\dot q_j)-dL=\\sum_j(\\dot q_j\\,dp_j-\\dot p_j\\,dq_j)-(\\partial L/\\partial t)dt$. Regard $H$ as a function of the independent variables $q,p,t$, so $dH=\\sum_j(\\partial H/\\partial q_j\\,dq_j+\\partial H/\\partial p_j\\,dp_j)+(\\partial H/\\partial t)dt$. Comparing coefficients of $dq_j$, $dp_j$, and $dt$ gives $\\dot q_j=\\partial H/\\partial p_j$, $\\dot p_j=-\\partial H/\\partial q_j$, and $\\partial H/\\partial t=-\\partial L/\\partial t$.'}
+>
+Derive Hamilton's equations $\\dot q_j=\\partial H/\\partial p_j$ and $\\dot p_j=-\\partial H/\\partial q_j$ from the Legendre transform $H=\\sum_j p_j\\dot q_j-L$.
+</Exercise>
+
+<Exercise
+  id="calkin-6-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Treat $F_1(q,Q)=\\tfrac12m\\omega q^2\\cot Q$ as a type-1 generating function with $p=\\partial F_1/\\partial q$ and $P=-\\partial F_1/\\partial Q$.',
+    'Express $q$ and $p$ in terms of $Q$ and $P$, then substitute into $H$. Show $P=E/\\omega$ and $Q=\\omega t+Q_0$.',
+  ]}
+  solution={'For $F_1(q,Q)=\\tfrac12m\\omega q^2\\cot Q$, the type-1 relations give $p=\\partial F_1/\\partial q=m\\omega q\\cot Q$ and $P=-\\partial F_1/\\partial Q=\\tfrac12m\\omega q^2\\csc^2Q$. Hence $q^2=(2P/(m\\omega))\\sin^2Q$ and $p=\\sqrt{2m\\omega P}\\cos Q$. Substituting into $H=p^2/(2m)+\\tfrac12m\\omega^2q^2$ gives $H=\\omega P(\\cos^2Q+\\sin^2Q)=\\omega P$. Because $F_1$ has no explicit time dependence, the new Hamiltonian is $K=H=\\omega P$. Hamilton equations give $\\dot Q=\\partial K/\\partial P=\\omega$ and $\\dot P=-\\partial K/\\partial Q=0$, so $P=E/\\omega$ is constant and $Q=\\omega t+Q_0$. Transforming back, $q(t)=\\sqrt{2E/(m\\omega^2)}\\sin(\\omega t+Q_0)$.'}
+>
+Use the generating function $F_1(q,Q)=\tfrac12m\omega q^2\cot Q$ to transform the harmonic oscillator into action–angle form. Show that $P=E/\omega$, find the new Hamiltonian, and solve for $q(t)$.
+</Exercise>
+
+<Exercise
+  id="calkin-7-numeric"
+  kind="numeric"
+  difficulty={1}
+  unit="m/s²"
+  answer={3.2667}
+  tolerance={0.01}
+  hints={[
+    'Rolling without slipping ties the rotation angle to the centre-of-mass position: $\\varphi=x/R$.',
+    'For a uniform solid cylinder $I=\\tfrac12mR^2$, so the kinetic energy is $T=\\tfrac12(m+I/R^2)\\dot x^2=\\tfrac34m\\dot x^2$.',
+    'The Euler–Lagrange equation gives $\\ddot x=\\tfrac23g\\sin\\alpha$. Use $g=9.8$ m/s² and $\\alpha=30^\\circ$.',
+  ]}
+  solution={'With $x$ measured down the incline and rolling imposed as $\\varphi=x/R$, the kinetic energy is $T=\\tfrac12m\\dot x^2+\\tfrac12(\\tfrac12mR^2)(\\dot x/R)^2=\\tfrac34m\\dot x^2$, and the potential is $V=-mgx\\sin\\alpha$. Then $L=\\tfrac34m\\dot x^2+mgx\\sin\\alpha$ and Euler–Lagrange gives $\\tfrac32m\\ddot x=mg\\sin\\alpha$, so $\\ddot x=\\tfrac23g\\sin\\alpha$. With $g=9.8$ m/s² and $\\sin30^\\circ=0.5$, $\\ddot x=\\tfrac23(9.8)(0.5)=3.2667$ m/s².'}
+  wrongAnswers={[
+    { value: 4.9, explanation: 'That is $g\\sin30^\\circ$, the acceleration of a block sliding without friction. Rolling sends part of the energy into rotation and reduces the acceleration.' },
+    { value: 2.45, explanation: 'That factor $\\tfrac12g\\sin\\alpha$ would apply to a hollow hoop with $I=mR^2$, not a solid cylinder with $I=\\tfrac12mR^2$.' },
+  ]}
+>
+A uniform solid cylinder rolls without slipping down a plane inclined at $30^\circ$ to the horizontal. Taking $g=9.8$ m/s², find the acceleration of its centre of mass down the plane in m/s².
+</Exercise>
+
+## 13. Synthesis
+
+The ten chapters of the manual form one continuous argument. Newton's laws give the equations of motion directly, but constraint forces clutter the algebra. Virtual work and D'Alembert's principle eliminate those forces by projecting onto admissible displacements. Lagrange's equations turn that projection into a routine in minimal coordinates and expose cyclic coordinates. Hamilton's principle places the result in a single variational statement, valid for fields and variable endpoints, and shows that Lagrangians are defined only up to total derivatives. Noether's theorem converts the symmetries of that variational statement into conserved momenta, energy, and angular momentum. The Legendre transform moves the dynamics to phase space, where Hamilton's equations reveal the symplectic structure, Liouville's theorem, and the flow of observables under Poisson brackets. Canonical transformations and Hamilton–Jacobi theory solve integrable systems by finding variables in which the flow is linear. Action–angle variables package the periodic case into conserved areas and frequencies, explaining isochronism of the oscillator, the amplitude dependence of the pendulum, and the hidden degeneracy of the Kepler problem. Non-integrable systems break the tori, and the Hénon–Heiles model, Poincaré sections, and KAM theory describe what remains.
+
+<Synthesis title="The solution toolkit, chapter by chapter">
+- **Newton (I):** choose a frame, list forces, resolve along tangents; watch centrifugal and Coriolis terms.
+- **Virtual work (II):** δW of active forces plus inertial terms vanishes for every admissible virtual displacement; ideal constraints drop out.
+- **Lagrange (III):** $L=T-V$ in minimal coordinates, then $d(\partial L/\partial\dot q_j)/dt-\partial L/\partial q_j=0$; cyclic coordinates give conserved conjugate momenta.
+- **Hamilton's principle (IV):** δ∫L dt = 0 with fixed endpoints; Lagrangians equivalent up to $dF/dt$; stationary is not automatically minimal.
+- **Symmetry (V):** Noether charge $Q=\sum p_i\eta_i-F$ for δL = ε dF/dt; Jacobi integral versus mechanical energy.
+- **Hamilton (VI):** $\dot q=\partial H/\partial p$, $\dot p=-\partial H/\partial q$; canonical momentum may include vector potential.
+- **Canonical transformations (VII):** generating functions F1–F4, symplectic Jacobian, Poisson brackets; the oscillator maps to H = ωP.
+- **Hamilton–Jacobi (VIII):** $H(q,\partial S/\partial q,t)+\partial S/\partial t=0$; separate variables, then differentiate the complete integral with respect to the constants.
+- **Action–angle (IX):** $J_i=(1/2π)\oint p_i\,dq_i$, $\omega_i=\partial H/\partial J_i$; oscillator H = ωJ, pendulum elliptic integrals, Kepler degeneracy.
+- **Non-integrable (X):** n commuting integrals → tori; Hénon–Heiles, Poincaré sections, Lyapunov exponents, KAM survival of most tori.
+</Synthesis>
+
+For the next step, compare these methods with the Lagrangian and variational treatments in <Link to="/read/landau-mechanics/least-action">The Principle of Least Action</Link> and <Link to="/read/hamill-lagrangians/calculus-of-variations">The Calculus of Variations</Link>, and explore the <Link to="/graph?concept=euler-lagrange">concept graph</Link> to see how symmetry, the Lagrangian, and Hamilton's equations connect.

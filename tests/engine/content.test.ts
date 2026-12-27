@@ -26,16 +26,16 @@ describe('curriculum manifests', () => {
     expect(curriculum.totals.pages).toBe(11093);
   });
 
-  it('has 12 implemented modules mapped to real TOC nodes', () => {
-    expect(library.modules).toHaveLength(12);
+  it('has 14 implemented modules mapped to real TOC nodes', () => {
+    expect(library.modules).toHaveLength(14);
     const implementedBooks = new Set(library.modules.map((m: { bookId: string }) => m.bookId));
-    expect(implementedBooks.size).toBe(12);
+    expect(implementedBooks.size).toBe(14);
     for (const mod of library.modules) {
       expect(mod.coveredNodeIds.length).toBeGreaterThan(0);
       const book = library.books.find((b: { id: string }) => b.id === mod.bookId);
       expect(book).toBeTruthy();
       expect(book.implementedModules).toContain(mod.id);
-      // A book is complete only when every TOC node is covered (currently the single-article Avicenna paper).
+      // A book is complete only when every TOC node is covered and every module is complete.
       if (book.coverageStats.coveredNodes >= book.stats.totalNodes) expect(book.status).toBe('complete');
       else expect(book.status).toBe('in-progress');
     }
@@ -43,7 +43,7 @@ describe('curriculum manifests', () => {
     for (const b of library.books) {
       if (b.status === 'complete') expect(b.coverageStats.coveredNodes).toBeGreaterThanOrEqual(b.stats.totalNodes);
     }
-    expect(library.books.filter((b: { status: string }) => b.status === 'complete').map((b: { id: string }) => b.id)).toEqual(['avicenna-infinity']);
+    expect(library.books.filter((b: { status: string }) => b.status === 'complete').map((b: { id: string }) => b.id)).toEqual(['avicenna-infinity', 'calkin-solutions', 'griffiths-qm-solutions']);
   });
 });
 
@@ -112,7 +112,7 @@ describe('chapter metadata and MDX', () => {
       // Why levels: 4 depth levels
       expect((mdx.match(/<WhyLevel\b/g) ?? []).length).toBeGreaterThanOrEqual(4);
     }
-    expect(exerciseIds.size).toBe(36);
+    expect(exerciseIds.size).toBe(50);
   });
 
   it('every narration script is complete, spoken-language, and has active recall + controls', () => {

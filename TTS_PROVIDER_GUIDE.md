@@ -12,7 +12,7 @@ class TTSProvider:
 
 | Provider | Status | Requirements | Notes |
 |---|---|---|---|
-| `piper` (**default**) | Implemented and exercised for all 12 lectures | `piper` CLI from `piper-tts`, a voice `.onnx` + `.onnx.json` | Offline, CPU or CUDA, deterministic WAV output; medium model is fast on CPU, high model ~4× slower |
+| `piper` (**default**) | Implemented and exercised for all 14 lectures | `piper` CLI from `piper-tts`, a voice `.onnx` + `.onnx.json` | Offline, CPU or CUDA, deterministic WAV output; medium model is fast on CPU, high model ~4× slower |
 | `openai-compatible` | Implemented, optional, not exercised offline | `TTS_API_KEY`, optional `TTS_API_BASE`, `TTS_MODEL` | POSTs to `/audio/speech` with `response_format: wav`; supports any OpenAI-compatible endpoint |
 | `kokoro` | Interface + CLI adapter implemented; optional, not installed | `KOKORO_BIN`, `KOKORO_MODEL`, voice | Raises an actionable `TTSUnavailable` when absent; does not fall back silently |
 | `browser` | Client playback fallback only | Web Speech API in browser | Cannot export files or give reliable timestamps; never used for batch export |

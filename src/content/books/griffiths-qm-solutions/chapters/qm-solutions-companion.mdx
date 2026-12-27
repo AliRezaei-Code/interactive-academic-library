@@ -1,0 +1,928 @@
+export const separationSteps = [
+  {
+    op: 'Separate space and time in the Schrödinger equation',
+    from: String.raw`i\hbar\,\frac{\partial\Psi}{\partial t}=-\frac{\hbar^2}{2m}\frac{\partial^2\Psi}{\partial x^2}+V(x)\Psi`,
+    to: String.raw`\Psi(x,t)=\psi(x)f(t),\qquad i\hbar\,\frac{1}{f}\frac{df}{dt}=\frac{1}{\psi}\left(-\frac{\hbar^2}{2m}\psi''+V\psi\right)=E`,
+    why: 'Assume the potential depends only on position. The left side depends only on $t$ and the right side only on $x$, so both must equal the same separation constant $E$.',
+  },
+  {
+    op: 'Solve the time factor',
+    from: String.raw`i\hbar\,\frac{df}{dt}=Ef`,
+    to: String.raw`f(t)=e^{-iEt/\hbar}`,
+    why: 'Integrating gives a pure phase that rotates at the angular frequency $E/\hbar$. Because $|f(t)|=1$, the probability density $|\Psi|^2=|\psi|^2$ does not depend on time.',
+  },
+  {
+    op: 'Obtain the time-independent Schrödinger equation',
+    from: String.raw`\frac{1}{\psi}\left(-\frac{\hbar^2}{2m}\psi''+V\psi\right)=E`,
+    to: String.raw`-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}+V(x)\psi=E\psi,\qquad \psi\in L^2(\mathbb R)`,
+    why: 'Multiplying by $\psi$ gives the eigenvalue problem for the Hamiltonian operator $\hat H$. Normalizability selects a discrete set of energies when the particle is confined, or a continuous spectrum for unbound motion.',
+  },
+  {
+    op: 'Assemble the general solution',
+    from: String.raw`\psi_n\ \text{orthonormal eigenfunctions},\quad \hat H\psi_n=E_n\psi_n`,
+    to: String.raw`\Psi(x,t)=\sum_n c_n\,\psi_n(x)\,e^{-iE_nt/\hbar},\qquad c_n=\int \psi_n^*(x)\Psi(x,0)\,dx`,
+    why: 'Hermitian operators have a complete orthonormal eigenbasis, so any initial state expands uniquely in the $\psi_n$. Each term then evolves with its own phase, which is why interference between different energy components oscillates in time.',
+  },
+];
+
+export const perturbationSteps = [
+  {
+    op: 'Introduce a bookkeeping parameter and expand',
+    from: String.raw`\hat H=\hat H_0+\lambda\hat H',\qquad \hat H_0\psi_n^{(0)}=E_n^{(0)}\psi_n^{(0)}`,
+    to: String.raw`\psi_n=\psi_n^{(0)}+\lambda\psi_n^{(1)}+\lambda^2\psi_n^{(2)}+\cdots,\qquad E_n=E_n^{(0)}+\lambda E_n^{(1)}+\lambda^2 E_n^{(2)}+\cdots`,
+    why: 'The perturbation is assumed to be controlled by a small dimensionless parameter $\lambda$; at the end set $\lambda=1$. Non-degenerate perturbation theory assumes the unperturbed level $E_n^{(0)}$ is separated from all other levels.',
+  },
+  {
+    op: 'Collect the first-order equation and take the diagonal matrix element',
+    from: String.raw`\hat H_0\psi_n^{(1)}+\hat H'\psi_n^{(0)}=E_n^{(0)}\psi_n^{(1)}+E_n^{(1)}\psi_n^{(0)}`,
+    to: String.raw`E_n^{(1)}=\langle n^{(0)}|\hat H'|n^{(0)}\rangle`,
+    why: 'Project onto $\langle n^{(0)}|$. The $\hat H_0$ terms cancel against $E_n^{(0)}$ on the left, and normalization fixes $\langle n^{(0)}|\psi_n^{(1)}\rangle=0$, leaving the expectation value of the perturbation in the unperturbed state. Off-diagonal matrix elements vanish by orthogonality.',
+  },
+  {
+    op: 'Expand the first-order correction and project onto another level',
+    from: String.raw`\psi_n^{(1)}=\sum_{m\ne n} c_m^{(n)}\psi_m^{(0)}`,
+    to: String.raw`c_m^{(n)}=\frac{\langle m^{(0)}|\hat H'|n^{(0)}\rangle}{E_n^{(0)}-E_m^{(0)}},\qquad m\ne n`,
+    why: 'Project the first-order equation onto $\langle m^{(0)}|$ with $m\ne n$. The energy correction drops out of that projection, and the energy denominator measures how strongly states mix: nearby levels mix strongly and the expansion loses accuracy.',
+  },
+  {
+    op: 'Collect the second-order energy',
+    from: String.raw`\hat H_0\psi_n^{(2)}+\hat H'\psi_n^{(1)}=E_n^{(0)}\psi_n^{(2)}+E_n^{(1)}\psi_n^{(1)}+E_n^{(2)}\psi_n^{(0)}`,
+    to: String.raw`E_n^{(2)}=\sum_{m\ne n}\frac{\left|\langle m^{(0)}|\hat H'|n^{(0)}\rangle\right|^2}{E_n^{(0)}-E_m^{(0)}}`,
+    why: 'Project onto $\langle n^{(0)}|$. The cross term with $E_n^{(1)}$ vanishes by the intermediate normalization convention, and the remaining sum is the second-order shift. For the ground state every denominator is negative, so $E_0^{(2)}\le 0$. If $E_n^{(0)}$ is degenerate, diagonalize $\hat H\'$ inside the degenerate subspace before using this formula.',
+  },
+];
+
+export const variationalSteps = [
+  {
+    op: 'Expand a normalized trial state in the true eigenbasis',
+    from: String.raw`|\psi\rangle=\sum_n c_n|\psi_n\rangle,\qquad \sum_n |c_n|^2=1`,
+    to: String.raw`\langle\psi|\hat H|\psi\rangle=\sum_n |c_n|^2E_n`,
+    why: 'The eigenstates of the Hamiltonian form a complete orthonormal basis. Inserting the expansion and using $\hat H|\psi_n\rangle=E_n|\psi_n\rangle$ reduces the expectation value to a weighted average of exact energies.',
+  },
+  {
+    op: 'Bound the weighted average below by the ground-state energy',
+    from: String.raw`\sum_n |c_n|^2E_n=E_0+\sum_{n>0}|c_n|^2(E_n-E_0)`,
+    to: String.raw`\frac{\langle\psi|\hat H|\psi\rangle}{\langle\psi|\psi\rangle}\ge E_0`,
+    why: 'Every excitation energy satisfies $E_n\ge E_0$, so the second sum is non-negative. Equality holds only when $c_n=0$ for every $n>0$, meaning the trial state is the true ground state. For a non-normalized trial state divide by its norm.',
+  },
+  {
+    op: 'Optimize the variational parameters',
+    from: String.raw`E(\alpha)=\frac{\langle\psi_\alpha|\hat H|\psi_\alpha\rangle}{\langle\psi_\alpha|\psi_\alpha\rangle}`,
+    to: String.raw`\frac{\partial E}{\partial\alpha_k}=0\quad\text{for all }k,\qquad E_{\text{best}}=\min_\alpha E(\alpha)\ge E_0`,
+    why: 'Minimizing the Rayleigh quotient over a parameter family gives the best upper bound within that family. A good trial state captures the correct boundary conditions, symmetry, and short-distance behavior; the remaining error is second order in the wave-function error because the energy is stationary at the exact ground state.',
+  },
+  {
+    op: 'Enforce orthogonality for excited states',
+    from: String.raw`\langle\psi|\psi_k\rangle=0,\qquad k=0,1,\dots,n-1`,
+    to: String.raw`E_n^{\text{var}}=\min_{\psi\perp\psi_0,\dots,\psi_{n-1}} \frac{\langle\psi|\hat H|\psi\rangle}{\langle\psi|\psi\rangle}\ge E_n`,
+    why: 'An unconstrained trial state collapses toward the ground state. Requiring orthogonality to the lower exact states (or to accurate approximations of them) makes the same weighted-average argument start at $E_n$, providing an upper bound for each excited level.',
+  },
+];
+
+export const wkbSteps = [
+  {
+    op: 'Write the wave function as a complex exponential with an amplitude and phase',
+    from: String.raw`\psi(x)=\exp\!\left(\frac{i}{\hbar}S(x)\right)`,
+    to: String.raw`\frac{1}{2m}\left(S'\right)^2-\frac{i\hbar}{2m}S''+V(x)=E,\qquad \left(S'\right)^2=p(x)^2+i\hbar\,S''`,
+    why: 'Substitute into the time-independent Schrödinger equation and collect terms. Define $p(x)=\sqrt{2m(E-V(x))}$, which is real where $E>V$ (classically allowed) and imaginary where $E<V$ (classically forbidden).',
+  },
+  {
+    op: 'Expand S in powers of ħ',
+    from: String.raw`S=S_0+\hbar S_1+\hbar^2 S_2+\cdots`,
+    to: String.raw`(S_0')^2=p^2,\qquad 2S_0'S_1'-iS_0''=0`,
+    why: String.raw`At leading order $\hbar^0$, the phase derivative is the classical momentum, $S_0=\pm\int p\,dx$. At order $\hbar$, the amplitude equation gives $S_1'=\tfrac{i}{2}(\ln p)'$, so $\exp(iS_1)\propto p^{-1/2}$.`,
+  },
+  {
+    op: 'Assemble the WKB wave function and identify tunnelling',
+    from: String.raw`S_1=\frac{i}{2}\ln p`,
+    to: String.raw`\psi(x)\approx\frac{1}{\sqrt{p(x)}}\left[Ae^{\frac{i}{\hbar}\int^x p\,dx'}+Be^{-\frac{i}{\hbar}\int^x p\,dx'}\right]`,
+    why: 'In an allowed region $p$ is real and the two terms are travelling waves with slowly varying amplitude. In a forbidden region $p=i\kappa$ with $\kappa=\sqrt{2m(V-E)}/\hbar$, the solutions become real exponentials: the decaying one gives barrier transmission $T\approx\exp(-2\int\kappa\,dx)$.',
+  },
+  {
+    op: 'Apply the connection formulas at turning points',
+    from: String.raw`\int_{x_1}^{x_2}p(x)\,dx=\left(n+\tfrac12\right)\pi\hbar`,
+    to: String.raw`T\approx\exp\!\left(-\frac{2}{\hbar}\int_{x_1}^{x_2}\sqrt{2m(V(x)-E)}\,dx\right)`,
+    why: 'The connection formula links an oscillatory wave in $x_1\le x\le x_2$ to decaying exponentials outside the classical turning points $p(x_i)=0$. Single-valuedness of the wave function then gives the Bohr–Sommerfeld quantization condition. Near a turning point $p$ vanishes and the approximation fails in a narrow boundary layer, but the phase shift is captured universally.',
+  },
+];
+
+<PrereqNote>
+This companion assumes a first course in quantum mechanics at the level of Griffiths' textbook: the Schrödinger equation, separation of variables, Dirac notation, and linear algebra. It also uses multivariable calculus, partial derivatives, and elementary complex numbers. Whenever an approximation is introduced, the goal is to show what small parameter controls it and how to check the result against an exact solvable limit.
+</PrereqNote>
+
+This companion accompanies the solutions manual for the second edition of Griffiths' *Introduction to Quantum Mechanics*. It does not reproduce any exercise statement or worked answer from the manual. Instead it distills the problem-solving method behind each of the manual's twelve chapters: how to recognize which formalism applies, how to set up a calculation so that normalization, boundary conditions, and signs take care of themselves, and how to test an answer without the back of the book. Each chapter section below corresponds to one chapter of the manual and its exercise block, from the wave function (pp. 3–13) to the afterword on entanglement and Bell's theorem (pp. 282–299).
+
+<SourceRef>Griffiths, Introduction to Quantum Mechanics, 2nd ed., Solutions Manual, Chapters 1–12, pp. 3–300</SourceRef>
+
+## 1. How to work through a quantum mechanics solution
+
+Solutions in this subject look intimidating because three different languages appear side by side: wave mechanics in position space, abstract linear algebra in Dirac notation, and approximation schemes with controlled errors. The chapters of the manual move through those languages in order, and nearly every exercise yields to a short routine.
+
+1. **Identify the chapter's toolkit.** Is the problem asking for an exact stationary state, an expectation value, a matrix element, a symmetry argument, or a controlled approximation? Write down the appropriate equation before touching algebra.
+2. **Fix the Hilbert space and boundary conditions.** A bound state must be normalizable; a particle in a box must have $\psi=0$ at the walls; a scattering state is normalized to a delta function or a unit flux. Boundary conditions quantize energies and select the allowed angular momenta.
+3. **Choose a representation that respects the symmetry.** Use position space for wells and tunnelling, momentum space for translations, spherical harmonics for central potentials, and the energy eigenbasis for time evolution. In perturbation theory, choose the unperturbed basis that diagonalizes the part of the Hamiltonian you can solve exactly.
+4. **Non-dimensionalize and track scales.** Express energies in units of $\hbar\omega$, $\hbar^2/(mL^2)$, or $13.6\ \text{eV}$; lengths in units of $a_0$ or $L$. Dimensionless ratios such as $V/\Delta E$ or $\hbar\omega/(k_BT)$ reveal whether an approximation is justified.
+5. **Check limits, dimensions, and sum rules.** Verify that the answer reduces to a known result when a parameter vanishes or becomes large, that it has the right units, and that probabilities lie between zero and one. Normalization, completeness, and the uncertainty relation are quick consistency checks.
+
+<Definition term="Stationary state" symbol="\Psi_n(x,t)=\psi_n(x)e^{-iE_nt/\hbar}">
+A **stationary state** is an eigenstate of the Hamiltonian. Its wave function factorizes into a spatial eigenfunction times a uniform phase rotating at angular frequency $E_n/\hbar$. Every expectation value of an operator without explicit time dependence is constant in a stationary state, and the probability density $|\Psi_n|^2=|\psi_n|^2$ does not change with time. A superposition of distinct stationary states is generally not stationary because the relative phases oscillate.
+</Definition>
+
+<Intuition>
+Think of the Hamiltonian as a musical instrument and the energy eigenstates as its normal modes. A struck string vibrates in a superposition of modes; each mode rings at its own frequency $\omega_n=E_n/\hbar$ without transferring energy to the others. Boundary conditions determine which notes the instrument can play, and a perturbation slightly detunes or couples those notes. Most of quantum mechanics is learning to hear which modes are excited and how they interfere.
+</Intuition>
+
+## 2. Chapter 1 — The wave function and the Born rule
+
+The first chapter is an introduction to the meaning of the wave function and to the probability interpretation. For a normalized state $\Psi(x,t)$, the Born rule states that
+$$\rho(x,t)=|\Psi(x,t)|^2,\qquad P(a\le x\le b)=\int_a^b|\Psi(x,t)|^2\,dx,$$
+and the normalization condition is $\int_{-\infty}^{\infty}|\Psi|^2dx=1$. Position and momentum are represented by operators $\hat x=x$ and $\hat p=-i\hbar\,\partial_x$. Their expectation values are
+$$\langle x\rangle=\int\Psi^*x\Psi\,dx,\qquad \langle p\rangle=\int\Psi^*\left(-i\hbar\frac{\partial\Psi}{\partial x}\right)dx,$$
+and the spread in a measurement is the standard deviation $\sigma_A=\sqrt{\langle A^2\rangle-\langle A\rangle^2}$.
+
+Momentum is encoded in the spatial variation of the wave function through the Fourier transform
+$$\Phi(p,t)=\frac{1}{\sqrt{2\pi\hbar}}\int_{-\infty}^{\infty}e^{-ipx/\hbar}\Psi(x,t)\,dx,$$
+so $|\Phi(p,t)|^2dp$ is the probability of finding momentum in the interval $(p,p+dp)$. A narrow wave packet in position is necessarily broad in momentum. This is the content of the Heisenberg uncertainty relation, derived in Chapter 3 but already visible in every Gaussian wave packet.
+
+<WavefunctionExplorer />
+
+The interactive lab compares a Gaussian packet with the eigenstates of an infinite square well. For the Gaussian, $|\psi|^2$ is a normal distribution whose area in the shaded region is the probability of finding the particle there. For the well states, the number of nodes equals $n-1$ and the uncertainty product
+$$\frac{\sigma_x\sigma_p}{\hbar}=\sqrt{\frac{n^2\pi^2}{12}-\frac12}$$
+approaches $n\pi/\sqrt{12}$ for large $n$; only the ground state comes close to the minimum value $1/2$, and even it sits at $0.568$.
+
+<WorkedExample title="Normalizing a Gaussian wave packet and computing its uncertainty" difficulty="Foundational">
+
+A particle at $t=0$ has wave function $\Psi(x,0)=A e^{-x^2/(2a^2)}$. Find $A$, the probability of finding the particle in $|x|\lt a$, and the uncertainty product $\sigma_x\sigma_p$.
+
+<Step n={1} title="Normalize in position space">
+The density is $|\Psi|^2=A^2e^{-x^2/a^2}$. Using $\int_{-\infty}^{\infty}e^{-x^2/a^2}dx=a\sqrt{\pi}$ gives $A^2a\sqrt{\pi}=1$, so
+$$A=\left(\pi a^2\right)^{-1/4}.$$
+The dimensions are inverse square root of length, as required for a one-dimensional wave function.
+</Step>
+
+<Step n={2} title="Integrate the probability over the interval">
+Substitute $u=x/a$:
+$$P(|x|\lt a)=\frac{1}{\sqrt{\pi}}\int_{-1}^{1}e^{-u^2}du=\operatorname{erf}(1)\approx0.8427.$$
+About 84.3 percent of the probability lies within one scale length $a$ of the origin. The result is dimensionless and independent of $a$.
+</Step>
+
+<Step n={3} title="Compute the position spread">
+By symmetry $\langle x\rangle=0$. Then
+$$\langle x^2\rangle=\frac{1}{a\sqrt{\pi}}\int_{-\infty}^{\infty}x^2e^{-x^2/a^2}dx=\frac{a^2}{2},$$
+so $\sigma_x=a/\sqrt{2}$.
+</Step>
+
+<Step n={4} title="Transform to momentum space and compute the momentum spread">
+Substitute $u=x/a$, so $dx=a\,du$ and the Fourier transform of a Gaussian is again a Gaussian:
+$$\Phi(p)=\frac{Aa}{\sqrt{2\pi\hbar}}\int_{-\infty}^{\infty}e^{-u^2/2}e^{-i(a p/\hbar)u}du=\left(\frac{a^2}{\pi\hbar^2}\right)^{1/4}e^{-a^2p^2/(2\hbar^2)}.$$
+This is normalized because $\int|\Phi|^2dp=1$, and it is even in $p$, so $\langle p\rangle=0$. Its variance is $\sigma_p^2=\hbar^2/(2a^2)$, giving $\sigma_p=\hbar/(\sqrt{2}a)$. Multiplying,
+$$\sigma_x\sigma_p=\frac{a}{\sqrt{2}}\cdot\frac{\hbar}{\sqrt{2}a}=\frac{\hbar}{2},$$
+the minimum allowed by the uncertainty principle. The Gaussian is the unique minimum-uncertainty state.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="A wave function is a smeared-out particle cloud, and a measurement merely reveals where the cloud was concentrated.">
+The wave function is a complex probability amplitude, not a material density. It encodes the statistics of outcomes through interference, and the Born rule assigns probabilities to measurement results. A single measurement yields one definite outcome; the wave function is updated to the corresponding state, and repeated measurements on identically prepared systems reproduce the distribution $|\Psi|^2$. Global phase is unobservable, while relative phase between branches is physically measurable through interference.
+</Misconception>
+
+## 3. Chapter 2 — The time-independent Schrödinger equation
+
+When the potential is independent of time, the method of separation of variables reduces the Schrödinger equation to an eigenvalue problem. The exercises of Chapter 2 focus on the standard solvable potentials: the infinite square well, the harmonic oscillator, the free particle, and the delta-function well. The pattern is always the same: write the differential equation in each region, impose normalizability and continuity of $\psi$ and $\psi'$ (where the potential is finite), and solve the resulting quantization condition for the energy.
+
+<Definition term="Time-independent Schrödinger equation" symbol="\hat H\psi=E\psi">
+The **time-independent Schrödinger equation** is the eigenvalue equation $-\frac{\hbar^2}{2m}\psi''+V(x)\psi=E\psi$. Its normalizable solutions exist only at discrete energies for confining potentials, or for a continuous range of energies for scattering potentials. Together with the phase factor $e^{-iEt/\hbar}$, each solution gives a stationary state of the full time-dependent equation.
+</Definition>
+
+<Derivation title="Separation of variables and stationary states" steps={separationSteps} />
+
+<WorkedExample title="A particle in an infinite square well" difficulty="Foundational">
+
+A particle of mass $m$ is confined to $0\lt x\lt L$ by infinitely high walls. Solve for the normalized stationary states and the allowed energies, and interpret the result.
+
+<Step n={1} title="Solve inside the well">
+Inside the well $V=0$, so $-\frac{\hbar^2}{2m}\psi''=E\psi$, or $\psi''=-k^2\psi$ with $k=\sqrt{2mE}/\hbar$. The general solution is $\psi(x)=A\sin(kx)+B\cos(kx)$.
+</Step>
+
+<Step n={2} title="Impose the boundary conditions">
+Normalizability and infinite walls require $\psi(0)=\psi(L)=0$. The condition at $x=0$ gives $B=0$. The condition at $x=L$ requires $\sin(kL)=0$, so $kL=n\pi$ for a positive integer $n$. Negative integers give the same state up to an overall sign, and $n=0$ gives the zero wave function. Thus
+$$E_n=\frac{\hbar^2k_n^2}{2m}=\frac{n^2\pi^2\hbar^2}{2mL^2},\qquad \psi_n(x)=A_n\sin\!\left(\frac{n\pi x}{L}\right).$$
+</Step>
+
+<Step n={3} title="Normalize">
+The integral of $\sin^2(n\pi x/L)$ over the well is $L/2$, so $A_n=\sqrt{2/L}$. The eigenfunctions are orthonormal:
+$$\int_0^L\psi_m(x)\psi_n(x)\,dx=\delta_{mn}.$$
+</Step>
+
+<Step n={4} title="Check limits and interpretation">
+The ground-state energy $E_1=\pi^2\hbar^2/(2mL^2)$ is strictly positive, as quantum confinement requires. As $m$ or $L$ increases, the level spacing shrinks and the spectrum becomes dense, approaching the classical continuum. The probability density has $n$ humps, so the classical turning points and nodes are purely quantum features; the wave function vanishes at the walls where the potential is infinite.
+</Step>
+
+</WorkedExample>
+
+For the harmonic oscillator, $V(x)=\tfrac12m\omega^2x^2$, solving the differential equation gives the spectrum $E_n=(n+\tfrac12)\hbar\omega$ and Hermite–Gaussian eigenfunctions. The operator method of Chapter 3 produces the same spectrum more elegantly from the algebra of the raising and lowering operators $\hat a^\pm$ defined by
+$$\hat x=\sqrt{\frac{\hbar}{2m\omega}}\left(\hat a+\hat a^\dagger\right),\qquad \hat p=i\sqrt{\frac{m\hbar\omega}{2}}\left(\hat a^\dagger-\hat a\right).$$
+The free particle has a continuous spectrum for every $E\gt0$, and a delta-function well always has exactly one bound state with energy $E=-\frac{m\alpha^2}{2\hbar^2}$ when $V(x)=-\alpha\delta(x)$ with $\alpha\gt0$. These three models recur throughout the later chapters as zeroth-order Hamiltonians for perturbation theory.
+
+<InteractiveEquation
+  title="Infinite square well: levels, photons, and uncertainty"
+  formula={String.raw`E_n=\frac{n^2\pi^2\hbar^2}{2mL^2}=\frac{n^2h^2}{8mL^2},\qquad \frac{\Delta x\,\Delta p}{\hbar}=\sqrt{\frac{n^2\pi^2}{12}-\frac12}`}
+  symbols={[
+    { symbol: String.raw`n`, label: 'Quantum number', meaning: 'Positive integer labelling the stationary state; it equals the number of probability humps.' },
+    { symbol: String.raw`L`, label: 'Well width', meaning: 'Width of the infinite square well in nanometres.' },
+    { symbol: String.raw`m`, label: 'Particle mass', meaning: 'Mass of the confined particle; here an electron.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Level n', min: 1, max: 6, step: 1, defaultValue: 1 },
+    { key: 'L', label: 'Well width L', min: 0.5, max: 5, step: 0.1, defaultValue: 1, unit: 'nm' },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const e1 = 0.37603 / (v.L * v.L);
+    const en = n * n * e1;
+    const prod = Math.sqrt((n * n * Math.PI * Math.PI) / 12 - 0.5);
+    const rows = [
+      { label: 'Ground energy E₁', value: `${e1.toFixed(4)} eV` },
+      { label: `Level energy E_${n}`, value: `${en.toFixed(4)} eV`, tone: 'accent' },
+      { label: 'Nodes in ψ_n', value: `${n - 1}` },
+      { label: 'Uncertainty product σ_x σ_p / ħ', value: prod.toFixed(4), tone: 'green' },
+    ];
+    if (n > 1) {
+      const dE = en - e1;
+      rows.push({ label: `Photon E_${n} − E₁`, value: `${dE.toFixed(4)} eV` });
+      rows.push({ label: 'Emission wavelength n → 1', value: `${(1239.84 / dE).toFixed(1)} nm` });
+    }
+    return rows;
+  }}
+  note="Energies use the electron mass and h = 4.1357 × 10⁻¹⁵ eV·s, so E₁ = 0.3760 eV at L = 1 nm. Every transition wavelength is recomputed from the level difference."
+/>
+
+<Misconception belief="A stationary state is a state in which nothing moves or changes, so the particle must be at rest.">
+Stationary refers to the observable probability density, not to the absence of motion. A stationary state has a time-independent $|\Psi|^2$ because the wave function carries a uniform phase $e^{-iE_nt/\hbar}$. The particle has a definite energy, a nonzero kinetic energy for any confined well, and a momentum distribution with spread; what vanishes is the time dependence of expectation values. A superposition of two stationary states generally produces oscillating probability density and is not stationary.
+</Misconception>
+
+## 4. Chapter 3 — Formalism and the structure of quantum theory
+
+Chapter 3 recasts wave mechanics as linear algebra on a Hilbert space. States are vectors $|\psi\rangle$; observables are Hermitian operators; measurements yield eigenvalues with probabilities $|\langle a_n|\psi\rangle|^2$. Two bases are especially important: the position basis, where $\langle x|\psi\rangle=\psi(x)$, and the momentum basis, where $\langle p|\psi\rangle=\Phi(p)$. The completeness relations
+$$\int |x\rangle\langle x|\,dx=\hat 1,\qquad \int |p\rangle\langle p|\,dp=\hat 1,\qquad \langle x|p\rangle=\frac{1}{\sqrt{2\pi\hbar}}e^{ipx/\hbar}$$
+convert between them.
+
+<Definition term="Hermitian operator" symbol="\hat A^\dagger=\hat A">
+An operator is **Hermitian** when it equals its adjoint, $\langle f|\hat A g\rangle=\langle \hat A f|g\rangle$ for all states. Hermitian operators have real eigenvalues, orthogonal eigenvectors for distinct eigenvalues, and a complete eigenbasis. They represent physical observables, and the spectral decomposition $\hat A=\sum_n a_n|a_n\rangle\langle a_n|$ expresses the measurement outcome probabilities as $P(a_n)=|\langle a_n|\psi\rangle|^2$.
+</Definition>
+
+The matrix elements of an operator depend on the basis, but its eigenvalues do not. The commutator $[\hat A,\hat B]=\hat A\hat B-\hat B\hat A$ measures whether two observables can be measured simultaneously with arbitrary precision. If $[\hat A,\hat B]=0$, they share a complete set of eigenstates. For any two observables, the generalized uncertainty relation is
+$$\sigma_A^2\sigma_B^2\ge\left(\frac{1}{2i}\langle[\hat A,\hat B]\rangle\right)^2.$$
+In the Schrödinger picture the state evolves while operators are fixed; in the Heisenberg picture operators evolve according to $d\hat A_H/dt=\frac{i}{\hbar}[\hat H,\hat A_H]+\partial\hat A_H/\partial t$. Both pictures give the same matrix elements.
+
+<WorkedExample title="The canonical commutator and the energy–time scale" difficulty="Intermediate">
+
+Starting from $\hat x=x$ and $\hat p=-i\hbar\,d/dx$, prove $[\hat x,\hat p]=i\hbar$. Then use the generalized uncertainty relation to derive $\sigma_x\sigma_p\ge\hbar/2$, and explain what $\Delta E\,\Delta t\gtrsim\hbar/2$ means for a superposition of energy eigenstates.
+
+<Step n={1} title="Compute the commutator on a test function">
+Acting on any differentiable $f(x)$,
+$$[\hat x,\hat p]f=x\left(-i\hbar f'\right)+i\hbar\frac{d}{dx}(xf)=-i\hbar xf'+i\hbar f+i\hbar xf'=i\hbar f.$$
+Since this holds for every $f$, $[\hat x,\hat p]=i\hbar$. This is the algebraic origin of the position–momentum uncertainty relation.
+</Step>
+
+<Step n={2} title="Insert into the uncertainty relation">
+With $\sigma_A=\sigma_x$ and $\sigma_B=\sigma_p$, the right side is $\left(\frac{1}{2i}i\hbar\right)^2=\frac{\hbar^2}{4}$, so
+$$\sigma_x\sigma_p\ge\frac{\hbar}{2}.$$
+Equality requires a Gaussian wave function, as shown in Chapter 1.
+</Step>
+
+<Step n={3} title="Interpret the energy–time scale">
+A single stationary state has definite energy, $\Delta E=0$, and its overall phase $e^{-iEt/\hbar}$ is unobservable; time is a parameter, not a self-adjoint operator conjugate to $\hat H$. The uncertainty relation becomes a statement about dynamics when a state is a superposition of levels with energy spread $\Delta E$: the relative phases rotate at frequencies of order $\Delta E/\hbar$, so the probability density changes appreciably over a time $\Delta t\sim\hbar/\Delta E$. Thus $\Delta E\,\Delta t\gtrsim\hbar/2$ sets the minimum time scale on which interference between energy components can develop, not a bound on measuring the absolute phase of one stationary state.
+</Step>
+
+<Step n={4} title="Check the classical limit">
+Take the expectation value of the Heisenberg equation for $\hat x$ in a harmonic oscillator. Using $[\hat x,\hat H]=i\hbar\hat p/m$ gives $d\langle x\rangle/dt=\langle p\rangle/m$, which is Ehrenfest's theorem. The classical trajectory is recovered by expectation values, while the quantum spread obeys the uncertainty relation.
+</Step>
+
+</WorkedExample>
+
+## 5. Chapter 4 — Quantum mechanics in three dimensions
+
+In three dimensions the Hamiltonian is $\hat H=-\frac{\hbar^2}{2m}\nabla^2+V(\mathbf r)$, and the stationary equation separates in Cartesian coordinates for rectangular wells and in spherical coordinates for central potentials $V(r)$. Separation in spherical coordinates writes $\psi(r,\theta,\phi)=R(r)Y_\ell^m(\theta,\phi)$, where $Y_\ell^m$ are the spherical harmonics with $\ell=0,1,2,\dots$ and $m=-\ell,\dots,\ell$. The radial equation contains the centrifugal barrier $\hbar^2\ell(\ell+1)/(2mr^2)$ and yields radial quantum numbers $n_r=0,1,2,\dots$.
+
+<Definition term="Hydrogen eigenstates" symbol="\psi_{n\ell m}(r,\theta,\phi)=R_{n\ell}(r)Y_\ell^m(\theta,\phi)">
+For the Coulomb potential $V(r)=-e^2/(4\pi\epsilon_0 r)$ with reduced mass $m$, the bound-state energies are $E_n=-13.606\ \text{eV}/n^2$, where $n=n_r+\ell+1$. The orbital angular momentum is quantized as $L^2=\hbar^2\ell(\ell+1)$ and $L_z=m\hbar$. Each level has $\ell=0,\dots,n-1$ and $2\ell+1$ values of $m$, giving $n^2$ degenerate spatial states (or $2n^2$ including spin). The Bohr radius is $a_0=4\pi\epsilon_0\hbar^2/(m_e e^2)\approx0.0529\ \text{nm}$.
+</Definition>
+
+<WorkedExample title="The hydrogen ground state: normalization, size, and Coulomb energy" difficulty="Foundational">
+
+The ground-state spatial wave function is $\psi_{100}(r)=A e^{-r/a_0}$. Find $A$, the expectation value $\langle r\rangle$, and the expectation value of the potential energy. Compare with the virial theorem.
+
+<Step n={1} title="Normalize over all space">
+$$\int|\psi|^2d^3r=4\pi A^2\int_0^\infty r^2e^{-2r/a_0}dr=4\pi A^2\cdot\frac{2}{(2/a_0)^3}=A^2\pi a_0^3=1,$$
+so $A=(\pi a_0^3)^{-1/2}$, as quoted in Chapter 4. The factor $4\pi r^2$ is the volume of a thin spherical shell.
+</Step>
+
+<Step n={2} title="Compute the radius">
+The radial probability density is $P(r)=4r^2e^{-2r/a_0}/a_0^3$, and
+$$\langle r\rangle=\frac{4}{a_0^3}\int_0^\infty r^3e^{-2r/a_0}dr=\frac{4}{a_0^3}\cdot\frac{3!}{(2/a_0)^4}=\frac{3}{2}a_0\approx0.0794\ \text{nm}.$$
+The most probable radius is $a_0$, while the average is $1.5a_0$ because the distribution has a long tail.
+</Step>
+
+<Step n={3} title="Compute the potential energy">
+$$\left\langle-\frac{e^2}{4\pi\epsilon_0r}\right\rangle=-\frac{e^2}{4\pi\epsilon_0}\frac{4}{a_0^3}\int_0^\infty re^{-2r/a_0}dr=-\frac{e^2}{4\pi\epsilon_0a_0}.$$
+Using $a_0=4\pi\epsilon_0\hbar^2/(m_ee^2)$, this equals $-m_e\left(\frac{e^2}{4\pi\epsilon_0\hbar}\right)^2=-27.2\ \text{eV}$, in atomic units $-\alpha^2m_ec^2$.
+</Step>
+
+<Step n={4} title="Check the virial theorem">
+For a $1/r$ potential the virial theorem says $\langle T\rangle=-\tfrac12\langle V\rangle$ and $E=\tfrac12\langle V\rangle$. Hence $\langle V\rangle=2E_1=2(-13.606\ \text{eV})=-27.21\ \text{eV}$, matching the direct integral, and $\langle T\rangle=+13.606\ \text{eV}$. The positive kinetic energy balances the negative potential energy to give a finite, negative total energy.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Hydrogen levels: orbit size, binding energy, and photon wavelength"
+  formula={String.raw`E_n=-\frac{13.606\ \text{eV}}{n^2},\qquad r_n=n^2a_0,\qquad \lambda_{n\to1}=\frac{hc}{E_n-E_1}`}
+  symbols={[
+    { symbol: String.raw`n`, label: 'Principal quantum number', meaning: 'Energy level label; n = n_r + ℓ + 1.' },
+    { symbol: String.raw`E_n`, label: 'Bound-state energy', meaning: 'Nonrelativistic Coulomb energy of level n, negative for bound states.' },
+    { symbol: String.raw`a_0`, label: 'Bohr radius', meaning: '0.0529 nm, the characteristic length scale of the hydrogen ground state.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Level n', min: 1, max: 8, step: 1, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const en = -13.6057 / (n * n);
+    const rn = n * n * 0.0529;
+    const rows = [
+      { label: `Energy E_${n}`, value: `${en.toFixed(4)} eV`, tone: 'accent' },
+      { label: 'Binding energy |E_n|', value: `${Math.abs(en).toFixed(4)} eV` },
+      { label: 'Most probable radius n²a₀', value: `${rn.toFixed(3)} nm` },
+      { label: 'Orbital degeneracy n²', value: `${n * n}` },
+      { label: 'Degeneracy with spin 2n²', value: `${2 * n * n}` },
+    ];
+    if (n > 1) {
+      const dE = -13.6057 / (n * n) + 13.6057;
+      rows.push({ label: `Photon E_${n} − E₁`, value: `${dE.toFixed(4)} eV` });
+      rows.push({ label: 'Lyman-series wavelength', value: `${(1239.84 / dE).toFixed(1)} nm` });
+    } else {
+      rows.push({ label: 'Lower level', value: 'none; ground state', tone: 'green' });
+    }
+    return rows;
+  }}
+  note="The radius n²a₀ is the most probable radius for the state with the same n and maximum ℓ, and gives the scale of the n-th shell. Fine structure and reduced-mass corrections are neglected."
+/>
+
+The spin-$\tfrac12$ operators $\hat S_i=\tfrac12\hbar\sigma_i$ are built from the Pauli matrices, and the addition of angular momenta couples individual spins or orbital and spin angular momenta into total $J$ multiplets. The rules $\Delta\ell=\pm1$ for electric dipole radiation and the Clebsch–Gordan coefficients for combining two spins recur in the perturbation theory and identical-particle chapters.
+
+## 6. Chapter 5 — Identical particles and exchange symmetry
+
+When a system contains two particles of the same species, no measurement can label which is which. The Hamiltonian commutes with the exchange operator $\hat P_{12}$, and the state must transform under exchange with a definite eigenvalue. In three spatial dimensions, the spin-statistics theorem connects the exchange symmetry to spin: particles with integer spin are **bosons** and have symmetric states; particles with half-integer spin are **fermions** and have antisymmetric states. The Pauli exclusion principle follows immediately: two fermions cannot occupy the same single-particle state.
+
+<Definition term="Slater determinant" symbol="\Psi(1,\dots,N)=\frac{1}{\sqrt{N!}}\det\begin{pmatrix}\phi_1(1)&\cdots&\phi_1(N)\\ \vdots&&\vdots\\ \phi_N(1)&\cdots&\phi_N(N)\end{pmatrix}">
+A **Slater determinant** builds a normalized, fully antisymmetric $N$-fermion state from orthonormal single-particle states $\phi_a$. Interchanging two particle labels swaps two columns and flips the sign, while choosing two identical orbitals makes the determinant vanish. For bosons the analogous construction is a permanent with all plus signs.
+</Definition>
+
+<WorkedExample title="Two electrons in two spin orbitals" difficulty="Foundational">
+
+Two electrons occupy two distinct orthonormal spatial orbitals $\phi_a$ and $\phi_b$, each with spin-$\tfrac12$. Construct the antisymmetric two-electron states and identify the spin symmetry of each.
+
+<Step n={1} title="Count the available product states">
+Each electron has a spatial label $a$ or $b$ and a spin label $\uparrow$ or $\downarrow$, so there are four product spin-orbitals: $\phi_a\uparrow,\phi_a\downarrow,\phi_b\uparrow,\phi_b\downarrow$. Two-electron antisymmetry restricts the total spin state.
+</Step>
+
+<Step n={2} title="Separate spin singlet and triplet">
+The total spin can be $S=0$ (singlet, antisymmetric) or $S=1$ (triplet, symmetric):
+$$\chi_{\text{singlet}}=\frac{1}{\sqrt2}\left(\uparrow_1\downarrow_2-\downarrow_1\uparrow_2\right),\qquad \chi_{\text{triplet}}=\begin{cases}\uparrow_1\uparrow_2,\\ \frac{1}{\sqrt2}\left(\uparrow_1\downarrow_2+\downarrow_1\uparrow_2\right),\\ \downarrow_1\downarrow_2.\end{cases}$$
+</Step>
+
+<Step n={3} title="Combine spin and space with the right symmetry">
+Because electrons are fermions, the total wave function must be antisymmetric. The singlet spin state is already antisymmetric, so it pairs with the symmetric spatial combination
+$$\Phi_+=\frac{1}{\sqrt2}\left[\phi_a(\mathbf r_1)\phi_b(\mathbf r_2)+\phi_b(\mathbf r_1)\phi_a(\mathbf r_2)\right].$$
+The triplet spin states are symmetric, so they pair with the antisymmetric spatial combination
+$$\Phi_-=\frac{1}{\sqrt2}\left[\phi_a(\mathbf r_1)\phi_b(\mathbf r_2)-\phi_b(\mathbf r_1)\phi_a(\mathbf r_2)\right].$$
+</Step>
+
+<Step n={4} title="Interpret the exchange effect">
+In the triplet, $\Phi_-$ vanishes when $\mathbf r_1=\mathbf r_2$, so the electrons are kept apart by antisymmetry and their Coulomb repulsion is reduced; the triplet typically lies lower in energy for helium excited states. This is an exchange correlation, not a new force. If $a=b$, only the singlet combination survives and the Pauli principle is saturated.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="The Pauli exclusion principle comes from a repulsive force between electrons, so two electrons in the same orbital would be pushed apart classically.">
+There is no additional Pauli force in the Hamiltonian. The Hamiltonian contains ordinary Coulomb interactions; the exclusion arises from the antisymmetry of the fermionic wave function under exchange. A Slater determinant with two identical columns is identically zero, so no antisymmetric state exists with two fermions in the same complete single-particle state. The resulting exchange energy and the Pauli pressure in dense matter are consequences of the antisymmetry combined with the kinetic and Coulomb energies, not an extra classical repulsion.
+</Misconception>
+
+## 7. Chapter 6 — Time-independent perturbation theory
+
+Most realistic Hamiltonians cannot be solved exactly. When a system is close to a solvable one, write $\hat H=\hat H_0+\lambda\hat H'$ and expand the energies and states in powers of $\lambda$. For a non-degenerate level the results are
+$$E_n^{(1)}=\langle n^{(0)}|\hat H'|n^{(0)}\rangle,\qquad E_n^{(2)}=\sum_{m\ne n}\frac{|\langle m^{(0)}|\hat H'|n^{(0)}\rangle|^2}{E_n^{(0)}-E_m^{(0)}}.$$
+The first-order shift is simply the average perturbation in the unperturbed state. The second-order shift is negative for the ground state because every denominator is negative, and positive or negative for excited states depending on whether lower or higher levels dominate.
+
+<Definition term="Degenerate perturbation theory" symbol="\hat H'\text{ diagonalized in the degenerate subspace}">
+When the unperturbed level $E_n^{(0)}$ has degeneracy $g$, the first-order correction is not obtained by taking expectation values in an arbitrary basis. Construct the $g\times g$ matrix $W_{ij}=\langle i|\hat H'|j\rangle$ using any orthonormal basis of the degenerate subspace, diagonalize $W$, and the eigenvalues are the first-order energy shifts. The corresponding eigenvectors are the correct zeroth-order states. Only after this diagonalization do you apply the non-degenerate formulas to the remaining small splittings.
+</Definition>
+
+<Derivation title="Non-degenerate perturbation theory to second order" steps={perturbationSteps} />
+
+<WorkedExample title="A delta-function perturbation in the infinite square well" difficulty="Intermediate">
+
+A particle in the infinite well $0\lt x\lt L$ is perturbed by $H'=\alpha\,\delta(x-L/2)$ with $\alpha\gt0$ small. Find the first-order energy shifts for all levels and describe the effect on degeneracies.
+
+<Step n={1} title="Insert the unperturbed eigenstates">
+The unperturbed states are $\psi_n(x)=\sqrt{2/L}\sin(n\pi x/L)$ with $E_n^{(0)}=n^2\pi^2\hbar^2/(2mL^2)$. The first-order shift is
+$$E_n^{(1)}=\alpha\left|\psi_n(L/2)\right|^2=\frac{2\alpha}{L}\sin^2\!\left(\frac{n\pi}{2}\right).$$
+</Step>
+
+<Step n={2} title="Separate odd and even states">
+For odd $n$, $\sin(n\pi/2)=\pm1$, so $E_n^{(1)}=2\alpha/L$. For even $n$, $\sin(n\pi/2)=0$, so $E_n^{(1)}=0$. The perturbation is even about the centre, while the even-$n$ states are odd about the centre and vanish there.
+</Step>
+
+<Step n={3} title="Explain the selection rule">
+The parity of the well is $x\to L-x$. The unperturbed wave functions satisfy $\psi_n(L-x)=(-1)^{n+1}\psi_n(x)$, and the delta perturbation is symmetric. Its matrix elements are
+$$\langle m|H'|n\rangle=\alpha\,\psi_m(L/2)\psi_n(L/2)=\frac{2\alpha}{L}\sin\!\left(\frac{m\pi}{2}\right)\sin\!\left(\frac{n\pi}{2}\right),$$
+which vanish unless both $m$ and $n$ are odd. Every even-$n$ state has a node at the perturbation point and is annihilated by the delta potential, so it is an exact eigenstate of the perturbed Hamiltonian and its energy is unshifted at every order. Parity alone would only forbid mixing between even and odd states, but the vanishing at $L/2$ removes the even-state coupling completely.
+</Step>
+
+<Step n={4} title="Check the size and sign">
+The first-order shift for odd states is positive, as expected for a repulsive delta potential. The factor $2/L$ has dimensions of inverse length, so $\alpha/L$ has dimensions of energy, matching the perturbation. As $L\to\infty$, the shift vanishes like $1/L$, consistent with the perturbation's strength being spread over an ever larger volume.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Two-level system: exact avoided crossing versus second-order perturbation theory"
+  formula={String.raw`H=\begin{pmatrix}\Delta/2 & V\\ V & -\Delta/2\end{pmatrix},\qquad \delta E_{\text{exact}}=\frac{\Delta}{2}-\sqrt{\frac{\Delta^2}{4}+V^2},\qquad \delta E^{(2)}=-\frac{V^2}{\Delta}`}
+  symbols={[
+    { symbol: String.raw`\Delta`, label: 'Unperturbed gap', meaning: 'Energy difference between the excited and ground levels before coupling.' },
+    { symbol: String.raw`V`, label: 'Coupling matrix element', meaning: 'Off-diagonal perturbation matrix element connecting the two states.' },
+    { symbol: String.raw`\delta E`, label: 'Ground-state shift', meaning: 'Difference between the perturbed ground energy and the unperturbed value −Δ/2.' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Coupling V', min: 0.01, max: 1, step: 0.01, defaultValue: 0.1, unit: 'eV' },
+    { key: 'Delta', label: 'Gap Δ', min: 0.05, max: 2, step: 0.05, defaultValue: 1, unit: 'eV' },
+  ]}
+  readout={(v) => {
+    const half = v.Delta / 2;
+    const root = Math.sqrt(half * half + v.V * v.V);
+    const exactGround = -root;
+    const exactShift = half - root;
+    const ptShift = -(v.V * v.V) / v.Delta;
+    const ratio = Math.abs(v.V) / v.Delta;
+    const breakdown = ratio > 0.25;
+    return [
+      { label: 'Exact ground energy', value: `${exactGround.toFixed(5)} eV`, tone: 'accent' },
+      { label: 'Exact ground shift', value: `${exactShift.toFixed(5)} eV` },
+      { label: 'Second-order shift −V²/Δ', value: `${ptShift.toFixed(5)} eV` },
+      { label: 'Error |perturbative − exact|', value: `${Math.abs(ptShift - exactShift).toFixed(5)} eV`, tone: breakdown ? 'red' : 'green' },
+      { label: 'Control ratio |V|/Δ', value: ratio.toFixed(3), tone: breakdown ? 'red' : 'green' },
+    ];
+  }}
+  note="At small |V|/Δ the second-order formula tracks the exact avoided crossing. Once the coupling becomes comparable to the gap, the series loses accuracy and near |V| = Δ/2 the levels mix strongly."
+/>
+
+<Rigor>
+The denominator $E_n^{(0)}-E_m^{(0)}$ in the second-order formula controls the size of state mixing. The perturbative wave function is reliable only when the total admixture $\sum_{m\ne n}|c_m^{(n)}|^2$ is much smaller than one, which requires $|\langle m^{(0)}|H'|n^{(0)}\rangle|\ll|E_n^{(0)}-E_m^{(0)}|$ for every nearby level. For a degenerate pair the denominator vanishes and the expansion breaks down completely: one must diagonalize the perturbation in the degenerate subspace first. In the two-level panel the exact splitting $2\sqrt{(\Delta/2)^2+V^2}$ is analytic in $V$ around $V=0$ for any nonzero gap, but at $\Delta=0$ the ground-state shift is $-|V|$, which has a cusp at the degeneracy. That non-analyticity is why the Taylor series in the coupling fails when levels are degenerate.
+</Rigor>
+
+<Misconception belief="For a degenerate level, the first-order energy shift is always just the expectation value of the perturbation in any convenient basis state.">
+Choosing an arbitrary basis inside the degenerate subspace can give the wrong eigenvalues and leaves nonzero off-diagonal matrix elements that mix the states. The perturbation matrix must be diagonalized within the degenerate subspace; its eigenvalues are the physical first-order splittings and its eigenvectors are the correct zeroth-order states. For example, a perturbation that is off-diagonal in a basis of two degenerate states produces shifts $\pm|V|$, not zero.
+</Misconception>
+
+## 8. Chapter 7 — The variational principle
+
+The variational principle turns the ground-state energy into a minimization problem. For any normalized trial state $|\psi\rangle$,
+$$E_{\text{trial}}=\langle\psi|\hat H|\psi\rangle\ge E_0,$$
+with equality only if the trial state is the true ground state (or a state in the ground-state subspace). The proof is a one-line expansion in the exact eigenbasis. The practical work lies in choosing a family of trial states flexible enough to approximate the true ground state and simple enough that the integrals can be evaluated.
+
+<Definition term="Rayleigh quotient" symbol="E[\psi]=\frac{\langle\psi|\hat H|\psi\rangle}{\langle\psi|\psi\rangle}">
+The **Rayleigh quotient** is the expectation value of the Hamiltonian for a trial state that need not be normalized. Its minimum over all normalizable states is the ground-state energy, and its stationary points with respect to variations of $\psi$ are precisely the eigenstates of $\hat H$. Restricting the trial state to a parameter family produces a variational upper bound $E(\alpha_1,\dots)\ge E_0$.
+</Definition>
+
+<Derivation title="Why the Rayleigh quotient bounds the ground-state energy" steps={variationalSteps} />
+
+<WorkedExample title="Gaussian trial state for the harmonic oscillator" difficulty="Foundational">
+
+Use the trial family $\psi_\alpha(x)=(\alpha/\pi)^{1/4}e^{-\alpha x^2/2}$ for the one-dimensional harmonic oscillator $\hat H=\hat p^2/(2m)+\tfrac12m\omega^2x^2$. Find the best upper bound for the ground-state energy and compare with the exact value.
+
+<Step n={1} title="Verify normalization and moments">
+The density is $|\psi_\alpha|^2=(\alpha/\pi)^{1/2}e^{-\alpha x^2}$, so $\int|\psi_\alpha|^2dx=1$. By symmetry $\langle x\rangle=\langle p\rangle=0$. The second moments are
+$$\langle x^2\rangle=\frac{1}{2\alpha},\qquad \langle p^2\rangle=\frac{\hbar^2\alpha}{2},$$
+where the momentum variance follows from $\langle p^2\rangle=\hbar^2\int|\psi_\alpha'|^2dx=\hbar^2\alpha^2\langle x^2\rangle$, or from the Fourier transform.
+</Step>
+
+<Step n={2} title="Evaluate the energy functional">
+$$\langle T\rangle=\frac{\langle p^2\rangle}{2m}=\frac{\hbar^2\alpha}{4m},\qquad \langle V\rangle=\frac12m\omega^2\langle x^2\rangle=\frac{m\omega^2}{4\alpha}.$$
+Hence
+$$E(\alpha)=\frac{\hbar^2\alpha}{4m}+\frac{m\omega^2}{4\alpha}.$$
+Both terms are positive; the first grows with $\alpha$ because a narrower packet has more kinetic energy, while the second falls.
+</Step>
+
+<Step n={3} title="Minimize with respect to alpha">
+Set the derivative to zero:
+$$\frac{dE}{d\alpha}=\frac{\hbar^2}{4m}-\frac{m\omega^2}{4\alpha^2}=0\quad\Longrightarrow\quad\alpha_*=\frac{m\omega}{\hbar}.$$
+The second derivative is $m\omega^2/(2\alpha^3)\gt0$, so this is a minimum. Substituting,
+$$E(\alpha_*)=\frac{\hbar^2}{4m}\frac{m\omega}{\hbar}+\frac{m\omega^2}{4}\frac{\hbar}{m\omega}=\frac{\hbar\omega}{4}+\frac{\hbar\omega}{4}=\frac{\hbar\omega}{2}.$$
+</Step>
+
+<Step n={4} title="Compare with the exact answer">
+The exact ground-state energy is $E_0=\tfrac12\hbar\omega$, and the exact ground-state wave function is precisely $\psi_{\alpha_*}(x)$. Because the trial family contains the exact eigenstate, minimizing over $\alpha$ recovers the exact energy and wave function, not merely a bound. For a less flexible family the result would satisfy $E_{\text{trial}}\ge E_0$ strictly.
+</Step>
+
+</WorkedExample>
+
+For the helium atom, a variational trial with two electrons in a screened hydrogenic orbital of effective charge $Z_{\text{eff}}$ gives $E(Z_{\text{eff}})=Z_{\text{eff}}^2-2Z Z_{\text{eff}}+\tfrac58 Z_{\text{eff}}$ Hartree with nuclear charge $Z$. For helium ($Z=2$) this is $Z_{\text{eff}}^2-\tfrac{27}{8}Z_{\text{eff}}$, minimized at $Z_{\text{eff}}=27/16$ with energy $-729/256\approx-2.848$ Hartree. That is roughly two percent above the experimental $-2.904$ Hartree, and it already captures electron screening. The missing correlation energy is recovered only by trial states that depend explicitly on the interelectronic distance.
+
+<Misconception belief="A variational calculation gives an upper bound on every energy level, so any trial state can be used for an excited state.">
+Without a symmetry or orthogonality constraint, the Rayleigh quotient of any trial state is bounded below by the ground-state energy, not the excited one, and minimization simply collapses toward the ground state. To bound the $n$-th level, the trial state must be orthogonal to the lower exact eigenstates (or lie in a symmetry sector that excludes them). Only then does the weighted-average argument start at $E_n$.
+</Misconception>
+
+## 9. Chapter 8 — The WKB approximation
+
+The WKB approximation treats the Schrödinger equation in the semiclassical regime where the potential varies slowly compared with the de Broglie wavelength. In a classically allowed region the wave function oscillates as
+$$\psi(x)\approx\frac{1}{\sqrt{p(x)}}\left[Ae^{\frac{i}{\hbar}\int p\,dx'}+Be^{-\frac{i}{\hbar}\int p\,dx'}\right],\qquad p(x)=\sqrt{2m(E-V(x))},$$
+while in a forbidden region $p=i\kappa$ and the solutions grow or decay exponentially with $\kappa=\sqrt{2m(V-E)}/\hbar$. Matching across a smooth turning point gives the quantization condition
+$$\int_{x_1}^{x_2}p(x)\,dx=\left(n+\tfrac12\right)\pi\hbar,\qquad n=0,1,2,\dots,$$
+and the tunnelling probability
+$$T\approx\exp\!\left(-\frac{2}{\hbar}\int_{x_1}^{x_2}\sqrt{2m(V(x)-E)}\,dx\right).$$
+
+<Definition term="Classical turning point" symbol="p(x_t)=\sqrt{2m(E-V(x_t))}=0">
+A **classical turning point** is a point where the particle's kinetic energy would vanish, $V(x_t)=E$. In classical mechanics motion is reflected there. In quantum mechanics the turning point separates an oscillatory allowed region from an evanescent forbidden region, and the WKB amplitude $1/\sqrt{p}$ diverges there, so the approximation must be patched with a connection formula valid in a linear neighbourhood of $x_t$.
+</Definition>
+
+<Derivation title="From the eikonal expansion to WKB quantization and tunnelling" steps={wkbSteps} />
+
+<WorkedExample title="WKB quantization of the harmonic oscillator" difficulty="Intermediate">
+
+Apply the WKB quantization condition to the harmonic oscillator $V(x)=\tfrac12m\omega^2x^2$ and compare the resulting spectrum with the exact one.
+
+<Step n={1} title="Locate the turning points">
+For energy $E\gt0$, the turning points satisfy $\tfrac12m\omega^2x_t^2=E$, so $x_t=\pm A$ with $A=\sqrt{2E/(m\omega^2)}$.
+</Step>
+
+<Step n={2} title="Write the momentum inside the well">
+$$p(x)=\sqrt{2m\left(E-\tfrac12m\omega^2x^2\right)}=m\omega\sqrt{A^2-x^2}.$$
+</Step>
+
+<Step n={3} title="Evaluate the action integral">
+Use the standard integral $\int_{-A}^{A}\sqrt{A^2-x^2}\,dx=\pi A^2/2$:
+$$\int_{-A}^{A}p(x)\,dx=m\omega\frac{\pi A^2}{2}=m\omega\frac{\pi}{2}\frac{2E}{m\omega^2}=\frac{\pi E}{\omega}.$$
+Setting this equal to $(n+\tfrac12)\pi\hbar$ gives
+$$\frac{\pi E}{\omega}=\left(n+\tfrac12\right)\pi\hbar\quad\Longrightarrow\quad E_n=\left(n+\tfrac12\right)\hbar\omega.$$
+</Step>
+
+<Step n={4} title="Explain why the result is exact here">
+The WKB quantization reproduces the exact harmonic-oscillator spectrum for every $n$, including the zero-point energy. This is a happy accident: the harmonic oscillator has a quadratic potential and the connection-formula phase shift happens to combine with the exact action integral to give the exact answer. For a general smooth potential WKB is an approximation that improves as the quantum number increases.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Soft-wall quantization applied to a hard wall gives the wrong spectrum">
+
+The connection formula at a smooth turning point shifts the quantization condition by $\pi/2$. If one applies that soft-wall phase shift to an infinite square well with hard walls at $x=0$ and $x=L$, one would impose
+$$\int_0^L\sqrt{2mE}\,dx=\left(n+\tfrac12\right)\pi\hbar\quad\Longrightarrow\quad E_n^{\text{naive}}=\frac{(n+\tfrac12)^2\pi^2\hbar^2}{2mL^2}.$$
+But at an infinite wall the wave function must vanish exactly at the boundary, and the reflection phase is $\pi$, not $\pi/2$. The correct condition is $kL=n\pi$, giving $E_n=n^2\pi^2\hbar^2/(2mL^2)$. The naive formula misses the ground-state energy by a factor $(3/2)^2=2.25$; it approaches the correct result only as $n$ becomes large, where the difference between $n+\tfrac12$ and $n$ becomes relatively small. Matching phases requires knowing which kind of boundary the wave function meets.
+</Counterexample>
+
+The WKB method also yields the Bohr–Sommerfeld quantization of hydrogen and the Gamow theory of alpha decay. In tunneling problems the exponent is the key quantity: because the decay is exponential, a forty-percent error in the action integral produces an enormous error in the transmission probability, so the approximation should be used for order-of-magnitude estimates or for smooth, slowly varying barriers. It fails near sharp potential steps, at low energy near a turning point, and whenever the de Broglie wavelength varies rapidly on the scale of the barrier.
+
+## 10. Chapter 9 — Time-dependent perturbation theory
+
+When the perturbation depends on time, the system can absorb or emit energy and make transitions between levels. In the interaction picture the amplitude for a transition from initial eigenstate $|i\rangle$ to final eigenstate $|f\rangle$ is, to first order in the perturbation,
+$$c_f^{(1)}(t)=-\frac{i}{\hbar}\int_0^t\langle f|\hat H'(t')|i\rangle\,e^{i\omega_{fi}t'}\,dt',\qquad \omega_{fi}=\frac{E_f-E_i}{\hbar}.$$
+The transition probability is $P_{i\to f}=|c_f^{(1)}|^2$, valid when $P\ll1$. For a harmonic perturbation $H'(t)=V\cos(\omega t)$ switched on adiabatically, the long-time transition rate for energy-conserving absorption is **Fermi's golden rule**,
+$$\Gamma_{i\to f}=\frac{2\pi}{\hbar}\left|\langle f|V|i\rangle\right|^2\rho(E_f),$$
+where $\rho(E_f)$ is the density of final states and the matrix element is evaluated for the resonant part of the drive. The delta function in energy conservation and the factor of $2\pi/\hbar$ are the standard signatures of a first-order time-dependent calculation.
+
+<Definition term="Transition amplitude" symbol="c_f(t)=\langle f|\hat U_I(t,0)|i\rangle">
+The **transition amplitude** in the interaction picture is the matrix element of the evolution operator generated by the interaction-picture perturbation $\hat H_I'(t)=e^{i\hat H_0t/\hbar}\hat H'(t)e^{-i\hat H_0t/\hbar}$. Expanding the time-ordered exponential to first order gives the integral above. Probabilities are $|c_f|^2$, and unitarity $\sum_f|c_f|^2=1$ holds when all orders are retained and the perturbation is switched off at late times.
+</Definition>
+
+<WorkedExample title="Sudden constant perturbation and the sinc-squared line shape" difficulty="Intermediate">
+
+A system with eigenstates $|i\rangle$ and $|f\rangle$ is subjected to a constant perturbation $H'$ switched on abruptly at $t=0$ and off at $t=T$. Find the first-order transition probability and its short-time and long-time limits.
+
+<Step n={1} title="Evaluate the first-order amplitude">
+Insert the constant matrix element $V_{fi}=\langle f|H'|i\rangle$:
+$$c_f^{(1)}(T)=-\frac{i}{\hbar}V_{fi}\int_0^T e^{i\omega_{fi}t'}dt'=-\frac{iV_{fi}}{\hbar}\frac{e^{i\omega_{fi}T}-1}{i\omega_{fi}}=-\frac{V_{fi}}{\hbar\omega_{fi}}\left(e^{i\omega_{fi}T}-1\right).$$
+</Step>
+
+<Step n={2} title="Square the amplitude">
+Using $|e^{i\theta}-1|^2=4\sin^2(\theta/2)$ and $\omega_{fi}=\Delta E/\hbar$,
+$$P_{i\to f}(T)=\frac{4|V_{fi}|^2}{\Delta E^2}\sin^2\!\left(\frac{\Delta E\,T}{2\hbar}\right).$$
+</Step>
+
+<Step n={3} title="Examine the limits">
+For very short times $\Delta E\,T/\hbar\ll1$, expand the sine: $P\approx |V_{fi}|^2T^2/\hbar^2$, independent of $\Delta E$ and quadratic in $T$, as required by a smooth unitary evolution starting from $P(0)=0$. For long times the probability oscillates and peaks when $\Delta E\,T/(2\hbar)=\pi/2,3\pi/2,\dots$, with peak height $4|V|^2/\Delta E^2$. The first-order result is trustworthy only while this peak height is much less than one.
+</Step>
+
+<Step n={4} title="Connect to the golden rule">
+A continuum of final states with density $\rho(E_f)$ averages the rapidly oscillating $\sin^2$ factor over a window of order $\hbar/T$. The average of $\sin^2(\Delta E\,T/(2\hbar))$ is $1/2$, and converting the energy window to a delta function gives
+$$\Gamma=\frac{2\pi}{\hbar}|V_{fi}|^2\rho(E_f).$$
+The golden rule emerges when the continuum is dense compared with $\hbar/T$ and the perturbation is weak over the duration of the measurement.
+</Step>
+
+</WorkedExample>
+
+For a two-level system driven by a resonant harmonic field, the rotating-wave approximation reduces the equations to the Rabi problem. The probability of being in the excited state oscillates as $\sin^2(\Omega_R t/2)$ with Rabi frequency $\Omega_R=|V_{fi}|/\hbar$ at resonance. Perturbation theory reproduces this result for short times when the oscillation probability is small, while the exact rotating-wave solution remains valid through complete population transfer. For an off-resonant drive the transition probability is suppressed by the factor $\Omega_R^2/\Delta^2$, which is also the origin of the AC Stark shift.
+
+## 11. Chapter 10 — The adiabatic approximation and Berry phase
+
+Suppose the Hamiltonian depends slowly on time through a set of parameters $\mathbf R(t)$. The **adiabatic theorem** states that if the initial state is the $n$-th eigenstate of $H(\mathbf R(0))$ and the gap to other levels remains nonzero, the state remains in the instantaneous $n$-th eigenstate, up to a phase. After a closed cycle in parameter space over a time $\tau$, the state acquires two phases:
+$$\gamma_n^{\text{dynamic}}=-\frac{1}{\hbar}\int_0^\tau E_n(\mathbf R(t))\,dt,\qquad \gamma_n^{\text{Berry}}=i\oint\left\langle n(\mathbf R)\right|\nabla_{\mathbf R}n(\mathbf R)\rangle\cdot d\mathbf R.$$
+The dynamic phase depends on how long the cycle takes; the **geometric phase** is independent of the speed, depends only on the path in parameter space, and is gauge invariant modulo $2\pi$ for a closed loop.
+
+<Definition term="Berry phase" symbol="\gamma_n=i\oint\langle n|\nabla_{\mathbf R}n\rangle\cdot d\mathbf R">
+The **Berry phase** is the geometric phase accumulated by an eigenstate transported adiabatically around a closed loop in parameter space. Writing the Berry connection $\mathbf A_n(\mathbf R)=i\langle n(\mathbf R)|\nabla_{\mathbf R}n(\mathbf R)\rangle$, the phase is the loop integral of $\mathbf A_n$, equal to the surface integral of the Berry curvature $\nabla_{\mathbf R}\times\mathbf A_n$ by Stokes' theorem. A gauge transformation $|n\rangle\to e^{i\chi(\mathbf R)}|n\rangle$ changes $\mathbf A_n$ by $-\nabla\chi$, which shifts $\gamma_n$ by an integer multiple of $2\pi$ around a closed loop.
+</Definition>
+
+<WorkedExample title="Spin one-half in a slowly rotating magnetic field" difficulty="Intermediate">
+
+A spin-$\tfrac12$ particle sits in a magnetic field of fixed magnitude $B$ whose direction $\hat{\mathbf n}(t)$ moves slowly around a cone of polar angle $\theta$ and returns to its starting direction after one revolution. Find the Berry phase of the ground state and verify the sign for a field pointing near the north pole.
+
+<Step n={1} title="Write the instantaneous Hamiltonian and its ground state">
+Take $H=-\mu B\,\hat{\mathbf n}\cdot\boldsymbol\sigma$ with $\mu\gt0$, so the ground state is spin aligned with $\hat{\mathbf n}$. In the standard up/down basis,
+$$|n_+\rangle=\begin{pmatrix}\cos(\theta/2)\\ e^{i\phi}\sin(\theta/2)\end{pmatrix}.$$
+When $\hat{\mathbf n}$ points along the north pole ($\theta=0$), this is the up state $(1,0)$, which has zero Berry phase for the loop shrinking to a point.
+</Step>
+
+<Step n={2} title="Compute the Berry connection">
+Only the azimuthal derivative contributes:
+$$\langle n_+|\partial_\phi n_+\rangle=\left(\cos\tfrac{\theta}{2},e^{-i\phi}\sin\tfrac{\theta}{2}\right)\cdot\begin{pmatrix}0\\ ie^{i\phi}\sin\tfrac{\theta}{2}\end{pmatrix}=i\sin^2\tfrac{\theta}{2}.$$
+Therefore $A_\phi=i\langle n_+|\partial_\phi n_+\rangle=-\sin^2(\theta/2)$.
+</Step>
+
+<Step n={3} title="Integrate around the loop">
+For one full revolution $\phi:0\to2\pi$,
+$$\gamma_+=i\int_0^{2\pi}\langle n_+|\partial_\phi n_+\rangle\,d\phi=-\sin^2\frac{\theta}{2}\cdot2\pi=-2\pi\sin^2\frac{\theta}{2}=-\pi(1-\cos\theta)=-\frac{\Omega}{2},$$
+where $\Omega=2\pi(1-\cos\theta)$ is the solid angle enclosed by the cone traced by $\hat{\mathbf n}$.
+</Step>
+
+<Step n={4} title="Check signs and the excited state">
+At small $\theta$, $\gamma_+\approx-\pi\theta^2/2$, which tends continuously to zero as the loop shrinks toward the north pole. The excited state $|n_-\rangle$ has opposite spin and curvature; its Berry phase is $+\Omega/2$ modulo $2\pi$. The two geometric phases therefore sum to zero modulo $2\pi$, consistent with the trace of the Hamiltonian vanishing for this two-level system and with the determinant of the adiabatic evolution carrying no geometric phase.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="The Berry phase is merely a gauge choice and therefore has no physical consequences.">
+A gauge transformation changes the Berry connection by a gradient, which shifts the Berry phase of a closed loop only by an integer multiple of $2\pi$; the geometric phase modulo $2\pi$ is gauge invariant. It produces interference shifts between paths that traverse different parameter-space loops, and the associated Berry curvature acts like a magnetic field in parameter space. It is observed in molecular conical intersections, in the Aharonov–Bohm-like phases of spins, and in topological band theory, where the integral of Berry curvature over a closed surface is quantized as a Chern number and explains the integer quantum Hall effect.
+</Misconception>
+
+The adiabatic approximation also justifies the Born–Oppenheimer separation of electronic and nuclear motion in molecules: the electrons follow the slow nuclear coordinates adiabatically. Where two electronic potential surfaces approach, the gap becomes small, the adiabatic theorem breaks down, and nonadiabatic transitions occur at conical intersections. Berry's geometric phase appears there as a sign change of the electronic wave function around the intersection.
+
+## 12. Chapter 11 — Scattering theory
+
+Scattering experiments probe the continuum states of a potential. A beam of particles with energy $E=\hbar^2k^2/(2m)$ incident along $z$ produces a far-field wave function
+$$\psi(\mathbf r)\approx e^{ikz}+f(\theta,\phi)\frac{e^{ikr}}{r},$$
+where $f(\theta,\phi)$ is the scattering amplitude. The differential cross section is $d\sigma/d\Omega=|f(\theta,\phi)|^2$, and the total cross section is $\sigma=\int|f|^2d\Omega$. In the first Born approximation,
+$$f_B(\theta)=-\frac{m}{2\pi\hbar^2}\int e^{-i\mathbf q\cdot\mathbf r'}V(\mathbf r')\,d^3r',\qquad q=2k\sin\frac{\theta}{2},$$
+which is the Fourier transform of the potential evaluated at the momentum transfer $\mathbf q=\mathbf k_i-\mathbf k_f$.
+
+<Definition term="Differential cross section" symbol="\frac{d\sigma}{d\Omega}=|f(\theta,\phi)|^2">
+The **differential cross section** is the number of particles scattered into a unit solid angle per unit incident flux per unit time. The **total cross section** $\sigma$ is its integral over all solid angles and has dimensions of area. In a collision of two particles the reduced mass replaces $m$ and the cross section is measured in the centre-of-mass frame.
+</Definition>
+
+<WorkedExample title="Born approximation for a Yukawa and Coulomb potential" difficulty="Intermediate">
+
+Compute the Born scattering amplitude for $V(r)=\frac{V_0}{\mu r}e^{-\mu r}$ and take the limit $\mu\to0$ with $V_0/\mu=-k_C$ fixed to obtain the Rutherford cross section.
+
+<Step n={1} title="Evaluate the Fourier transform">
+Using spherical coordinates with $q$ along the polar axis, $\mathbf q\cdot\mathbf r=qr\cos\theta$:
+$$\int e^{-i\mathbf q\cdot\mathbf r'}V(r')\,d^3r'=\frac{V_0}{\mu}\int_0^\infty r^2\frac{e^{-\mu r}}{r}dr\int_0^\pi e^{-iqr\cos\theta}2\pi\sin\theta\,d\theta.$$
+The angular integral is $2\pi\int_{-1}^{1}e^{-iqru}\,du=\frac{4\pi\sin(qr)}{qr}$.
+</Step>
+
+<Step n={2} title="Perform the radial integral">
+$$\int_0^\infty e^{-\mu r}\sin(qr)\,dr=\frac{q}{q^2+\mu^2},$$
+so the Fourier transform is $\frac{V_0}{\mu}\cdot\frac{4\pi}{q^2+\mu^2}$. Hence
+$$f_B(\theta)=-\frac{2mV_0}{\hbar^2\mu}\frac{1}{q^2+\mu^2}.$$
+</Step>
+
+<Step n={3} title="Take the Coulomb limit">
+Set $V_0/\mu=-k_C$ with $k_C=Z_1Z_2e^2/(4\pi\epsilon_0)$ and let $\mu\to0$:
+$$f_B(\theta)=\frac{2mk_C}{\hbar^2q^2},\qquad q=2k\sin\frac{\theta}{2}.$$
+Using $k^2=2mE/\hbar^2$, this becomes
+$$f_B(\theta)=\frac{k_C}{4E\sin^2(\theta/2)},\qquad \frac{d\sigma}{d\Omega}=\frac{k_C^2}{16E^2\sin^4(\theta/2)}.$$
+</Step>
+
+<Step n={4} title="Identify the Coulomb divergence and its meaning">
+The total cross section $\sigma=\int d\Omega\,k_C^2/(16E^2\sin^4(\theta/2))$ diverges at small angles: near $\theta=0$ the integrand behaves as $d\theta/\theta^3$, so cutting off at $\theta_{\min}$ gives a contribution proportional to $1/\theta_{\min}^2$. The divergence reflects the long-range Coulomb potential, for which deflections occur at arbitrarily large impact parameters. Rutherford's formula is nevertheless correct for the differential cross section and was the historical evidence for the nuclear atom. Screening cuts off the divergence at small angles, giving a finite total cross section.
+</Step>
+
+</WorkedExample>
+
+<Why question="Why does the Born approximation work at high energy, and what replaces it when the potential is strong or long-range?">
+  <WhyLevel title="Physical picture" depth={1}>
+    A fast particle spends little time in the scattering region, so the scattered wave is a small correction to the incident plane wave. The first Born approximation assumes the wave function inside the potential is close to $e^{i\mathbf k_i\cdot\mathbf r}$ and computes the outgoing wave generated by the potential acting on that undistorted incident wave. When the potential is weak or the kinetic energy large compared with the potential depth, the phase shift accumulated across the interaction region is small and the approximate wave function stays close to the incident one.
+  </WhyLevel>
+  <WhyLevel title="Mathematical origin" depth={2}>
+    The exact Lippmann–Schwinger equation for the scattering state is $|\psi^{(+)}\rangle=|\mathbf k_i\rangle+G_0^{(+)}\hat V|\psi^{(+)}\rangle$, where the retarded free Green's function $G_0^{(+)}=(E-\hat H_0+i0)^{-1}$ converts a source into an outgoing spherical wave. Iterating gives the Born series $|\psi\rangle=|\mathbf k_i\rangle+G_0 V|\mathbf k_i\rangle+G_0 V G_0 V|\mathbf k_i\rangle+\cdots$. The first Born amplitude comes from the first iterate. The series converges when the norm of the second term is less than one, roughly $|V|\ll\hbar^2k^2/(2m)\sim E$ for a local potential of range $R$ with $kR\gg1$. Low-energy scattering satisfies the same expansion in the scattering length once the potential is integrated out.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and failure modes" depth={3}>
+    The Born amplitude is the Fourier transform of the potential at momentum transfer $\mathbf q$. For a Yukawa potential it gives a finite, analytic amplitude $f\propto-(q^2+\mu^2)^{-1}$. For the Coulomb potential the limit $\mu\to0$ produces a clean differential cross section but a divergent total cross section because the potential falls off too slowly for the scattered wave to be asymptotically free. Outside the Born regime one uses partial-wave expansions, in which each angular momentum $\ell$ is described by a phase shift $\delta_\ell$ and the amplitude is $f(\theta)=(1/k)\sum_\ell(2\ell+1)e^{i\delta_\ell}\sin\delta_\ell\,P_\ell(\cos\theta)$. Unitarity bounds each partial wave by $|\sin\delta_\ell|\le1$ and yields the optical theorem $\sigma_{\text{tot}}=(4\pi/k)\operatorname{Im}f(0)$.
+  </WhyLevel>
+  <WhyLevel title="Research uses" depth={4}>
+    Scattering amplitudes are the bridge between quantum field theory and experiment. In atomic and nuclear physics, partial-wave analysis extracts phase shifts from angular distributions and separates spin channels; in condensed matter, neutron and X-ray scattering measure structure factors and pair correlations in liquids and magnets. The Born series reappears in effective field theory as a systematic low-energy expansion, where contact interactions and pion exchange replace a detailed potential. Modern amplitude methods use unitarity and analyticity to constrain the high-energy limit, and inverse scattering reconstructs potentials from measured cross sections. Every one of these techniques starts from the same distinction between short-range and long-range behaviour that the Born approximation makes explicit.
+  </WhyLevel>
+</Why>
+
+For identical particles the cross section includes exchange interference: bosons add the amplitudes symmetrically and fermions subtract them, which changes the angular distribution even when the interaction is spin-independent. In the low-energy limit only the $\ell=0$ partial wave survives and $\sigma\to4\pi a^2$, where $a$ is the scattering length. The optical theorem relates the total cross section to the imaginary part of the forward amplitude, a consequence of flux conservation: particles removed from the forward beam must reappear in the scattered waves.
+
+## 13. Chapter 12 — Afterword: entanglement, Bell, and the meaning of the formalism
+
+The final chapter steps back from calculation to interpret the formalism. Consider two spin-$\tfrac12$ particles in the singlet state
+$$|\Psi^-\rangle=\frac{1}{\sqrt2}\left(|\uparrow\downarrow\rangle-|\downarrow\uparrow\rangle\right).$$
+Measuring spin along any direction $\hat{\mathbf a}$ on the first particle and along $\hat{\mathbf b}$ on the second yields correlations
+$$\langle(\boldsymbol\sigma_1\cdot\hat{\mathbf a})(\boldsymbol\sigma_2\cdot\hat{\mathbf b})\rangle=-\hat{\mathbf a}\cdot\hat{\mathbf b}.$$
+No signal travels between the particles: the outcome probabilities on one side are $1/2$ regardless of the distant measurement. Yet the correlations cannot be reproduced by any local hidden-variable theory. The CHSH combination
+$$S=E(\hat{\mathbf a},\hat{\mathbf b})-E(\hat{\mathbf a},\hat{\mathbf b}')+E(\hat{\mathbf a}',\hat{\mathbf b})+E(\hat{\mathbf a}',\hat{\mathbf b}')$$
+satisfies $|S|\le2$ for local hidden variables, while quantum mechanics allows up to $2\sqrt2$ (Tsirelson's bound), attained by the singlet with suitable measurement angles.
+
+<Definition term="Density operator" symbol="\hat\rho=\sum_i p_i|\psi_i\rangle\langle\psi_i|">
+A **density operator** describes a statistical mixture: $p_i\ge0$, $\sum_i p_i=1$, and $\operatorname{Tr}\hat\rho=1$. A pure state has $\operatorname{Tr}\hat\rho^2=1$, while a mixed state has $\operatorname{Tr}\hat\rho^2\lt1$. The expectation value of an observable is $\langle\hat A\rangle=\operatorname{Tr}(\hat\rho\hat A)$. Tracing out one particle of an entangled pair leaves a mixed reduced density operator for the other, which is why local measurements on one side cannot reveal the distant outcome.
+</Definition>
+
+<WorkedExample title="CHSH violation with a singlet pair" difficulty="Advanced">
+
+Verify that the singlet correlation $E(\hat{\mathbf a},\hat{\mathbf b})=-\hat{\mathbf a}\cdot\hat{\mathbf b}$ gives $|S|=2\sqrt2$ for coplanar angles $a=0^\circ$, $a'=90^\circ$, $b=45^\circ$, $b'=135^\circ$.
+
+<Step n={1} title="Evaluate the four correlation functions">
+For spin measurements along unit vectors separated by an angle $\theta_{ab}$, the singlet correlation is $E(a,b)=-\cos\theta_{ab}$. The four angles are $45^\circ$, $135^\circ$, $45^\circ$, and $45^\circ$:
+$$E(a,b)=-\frac{\sqrt2}{2},\quad E(a,b')=+\frac{\sqrt2}{2},\quad E(a',b)=-\frac{\sqrt2}{2},\quad E(a',b')=-\frac{\sqrt2}{2}.$$
+</Step>
+
+<Step n={2} title="Combine into S">
+$$S=E(a,b)-E(a,b')+E(a',b)+E(a',b')=-\frac{\sqrt2}{2}-\frac{\sqrt2}{2}-\frac{\sqrt2}{2}-\frac{\sqrt2}{2}=-2\sqrt2.$$
+Thus $|S|=2\sqrt2\approx2.828$, exceeding the local bound $2$ by the maximal amount allowed by quantum mechanics.
+</Step>
+
+<Step n={3} title="Contrast with a local hidden-variable model">
+In a deterministic local model each particle carries a pre-assigned answer $A(a,\lambda)=\pm1$ and $B(b,\lambda)=\pm1$ depending on the measurement direction and hidden variable $\lambda$. Write the combination as $A(a,\lambda)\,[B(b,\lambda)-B(b',\lambda)]+A(a',\lambda)\,[B(b,\lambda)+B(b',\lambda)]$. For each $\lambda$, one of the two brackets vanishes and the other equals $\pm2$, so $|S|\le2$ after averaging over $\lambda$. Quantum correlations violate this bound and have been confirmed in loophole-free Bell experiments.
+</Step>
+
+<Step n={4} title="Explain what is and is not nonlocal">
+The violation establishes that no theory satisfying locality and realism simultaneously can reproduce quantum predictions. It does not allow faster-than-light signalling: the marginal statistics on each side are unaffected by the other side's setting. The nonlocality is a correlation beyond local hidden variables, not a controllable communication channel; the no-signalling theorem and the reduced density operator make that precise.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Entanglement means measuring one particle instantly changes the other, so quantum mechanics permits faster-than-light communication.">
+The correlations are established when the two measurement records are compared through an ordinary classical channel. For any measurement on particle one alone, the outcome probabilities on particle two are completely independent of the distant setting; the reduced density matrix of particle two is unchanged. The collapse rule is a bookkeeping device for updating conditional probabilities once the distant result is communicated, not a physical signal sent between the particles. Bell's theorem rules out local hidden-variable descriptions of the correlations, while no-signalling is a separate, equally rigorous theorem that preserves relativistic causality in the operational sense.
+</Misconception>
+
+<Research>
+Entanglement is now a physical resource rather than a philosophical curiosity. Bell tests with superconducting detectors, trapped ions, atomic ensembles, and photons have closed the locality, detection, and freedom-of-choice loopholes, culminating in the 2022 Nobel Prize in Physics for Aspect, Clauser, and Zeilinger. Quantum key distribution uses entanglement or prepare-and-measure protocols whose security rests on the no-cloning theorem and on the monogamy of entanglement. Quantum computers exploit entanglement and interference to simulate correlated many-body states that classical computers cannot represent compactly, while quantum error correction uses entanglement across code blocks to protect information from decoherence. Decoherence theory explains how entanglement with an environment selects a preferred classical basis and suppresses off-diagonal interference terms in the reduced density matrix, connecting the measurement problem to open quantum systems. Interpretations of quantum mechanics continue to be debated, but operational predictions are shared and tested to remarkable precision.
+</Research>
+
+<Rigor>
+The mathematical formulation used in this companion is the Dirac–von Neumann axiomatization: states are rays in a complex Hilbert space, observables are self-adjoint operators, time evolution is unitary, and composite systems are described by tensor products with the appropriate exchange symmetry. Subtleties appear for unbounded operators such as position and momentum, where domain issues matter, and for continuous spectra, where delta-function normalization replaces the discrete completeness relation. Bell's theorem is a statistical statement about correlations; loophole-free experiments close the main alternative explanations, while the interpretation of the formalism remains open. In approximation chapters, error control comes from the variational upper bound, the WKB expansion parameter, or the convergence of the Born series, not from analogical reasoning alone.
+</Rigor>
+
+## 14. Exercises
+
+<Exercise
+  id="griffiths-qm-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit="nm"
+  answer={1099}
+  tolerance={20}
+  hints={[
+    String.raw`The energy of the n-th state in a well of width L is $E_n=n^2h^2/(8mL^2)$. For an electron and L = 1.0 nm, the ground-state energy is about 0.376 eV.`,
+    String.raw`The n = 2 to n = 1 transition has energy $\Delta E=3E_1$, about 1.128 eV.`,
+    String.raw`Convert energy to wavelength with $\lambda=hc/\Delta E\approx1240\ \text{eV}\cdot\text{nm}/\Delta E$.`,
+  ]}
+  solution={String.raw`For L = 1.0 nm and an electron mass m = 9.109 × 10⁻³¹ kg, $E_1=h^2/(8mL^2)=6.025\times10^{-20}\ \text{J}=0.3760\ \text{eV}$. The transition n = 2 to n = 1 releases $\Delta E=3E_1=1.1281\ \text{eV}$. The photon wavelength is $\lambda=hc/\Delta E=(1239.84\ \text{eV}\cdot\text{nm})/(1.1281\ \text{eV})=1099\ \text{nm}$, in the near infrared.`}
+  wrongAnswers={[
+    { value: 3297, explanation: String.raw`That is $hc/E_1$, treating the full ground-state energy as the photon energy. The n = 2 to n = 1 gap is three times E₁, so the wavelength is one third as long.` },
+    { value: 1648, explanation: String.raw`That uses an energy gap of only $2E_1$ instead of $3E_1$; for the n = 2 to n = 1 transition the energy is $4E_1-E_1=3E_1$.` },
+  ]}
+>
+An electron is confined to an infinite square well of width $L=1.0$ nm. Find the wavelength in nanometres of the photon emitted when the electron drops from the $n=2$ state to the $n=1$ ground state. Use $hc=1239.84$ eV·nm and electron mass $m_e=9.109\times10^{-31}$ kg.
+</Exercise>
+
+<Exercise
+  id="griffiths-qm-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`The particle is at rest, so its probability density is constant in time and its momentum is zero.`,
+    String.raw`The wave function is real and time-independent, so the particle has a definite position.`,
+    String.raw`The probability density is time-independent while the wave function carries an overall phase $e^{-iE_1t/\hbar}$, and the momentum has a spread about zero.`,
+    String.raw`Every measurement of momentum gives zero because the state has no nodes.`,
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: String.raw`Stationary does not mean at rest: the ground state has positive kinetic energy and a nonzero momentum spread.`,
+    1: String.raw`The wave function varies with position inside the well, so the particle does not have a definite position; a definite position would be a delta function.`,
+    3: String.raw`The momentum-space wave function of the ground state is broad around zero, not a delta function at zero.`,
+  }}
+  hints={[
+    String.raw`Recall $\Psi_n(x,t)=\psi_n(x)e^{-iE_nt/\hbar}$.`,
+    String.raw`The initial spatial state of the infinite square well is $\psi_1=\sqrt{2/L}\sin(\pi x/L)$, which is not a momentum eigenstate.`,
+  ]}
+  solution={String.raw`A stationary state has the form $\Psi_1(x,t)=\psi_1(x)e^{-iE_1t/\hbar}$, so $|\Psi_1|^2=|\psi_1|^2$ is independent of time. The wave function is complex for $t>0$ and carries the phase factor, but the phase is unobservable in a single energy eigenstate. The ground-state wave function has no nodes, yet its momentum-space representation is a broad distribution symmetric about zero, so the momentum is not definite and the kinetic energy is positive.`}
+>
+A particle of mass $m$ is in the ground state of an infinite square well of width $L$. Which statement is correct?
+</Exercise>
+
+<Exercise
+  id="griffiths-qm-3-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit="nm"
+  answer={656.3}
+  tolerance={3}
+  hints={[
+    String.raw`For hydrogen $E_n=-13.606\ \text{eV}/n^2$.`,
+    String.raw`The $n=3$ to $n=2$ gap is $13.606(1/4-1/9)\ \text{eV}$.`,
+    String.raw`Use $\lambda=hc/\Delta E$ with $hc=1239.84\ \text{eV}\cdot\text{nm}$.`,
+  ]}
+  solution={String.raw`The Balmer-alpha transition is n = 3 to n = 2, so $\Delta E=13.606\ \text{eV}\times(1/4-1/9)=13.606\times(5/36)=1.8897\ \text{eV}$. The photon wavelength is $\lambda=1239.84/1.8897\ \text{nm}=656.1\ \text{nm}$, the red H-alpha line.`}
+  wrongAnswers={[
+    { value: 410.2, explanation: String.raw`That is the n = 6 to n = 2 (H-delta) Balmer line, not the n = 3 to n = 2 transition.` },
+    { value: 486.1, explanation: String.raw`That is the n = 4 to n = 2 H-beta transition, not the n = 3 to n = 2 line.` },
+  ]}
+>
+Find the wavelength in nanometres of the photon emitted in the $n=3$ to $n=2$ transition of hydrogen. Use the nonrelativistic energy formula with $13.606$ eV and $hc=1239.84$ eV·nm.
+</Exercise>
+
+<Exercise
+  id="griffiths-qm-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Expand the trial state in the complete orthonormal eigenbasis of $\hat H$: $|\psi\rangle=\sum_n c_n|\psi_n\rangle$.`,
+    String.raw`Use $\langle\psi|\hat H|\psi\rangle=\sum_n |c_n|^2E_n$ and subtract $E_0\sum_n|c_n|^2$.`,
+  ]}
+  solution={String.raw`Let $\hat H|\psi_n\rangle=E_n|\psi_n\rangle$ with $E_0\le E_1\le\cdots$ and normalized eigenstates. Expand a normalized trial state as $|\psi\rangle=\sum_n c_n|\psi_n\rangle$, so $\sum_n|c_n|^2=1$. Then $\langle\psi|\hat H|\psi\rangle=\sum_n |c_n|^2E_n=E_0+\sum_{n>0}|c_n|^2(E_n-E_0)\ge E_0$ because every term in the sum is non-negative. Equality holds only if every $c_n$ with $n>0$ vanishes (or if those levels are also degenerate with E₀), so the trial state is a ground state. For an unnormalized trial state, divide both sides by $\langle\psi|\psi\rangle$.`}
+>
+Prove the variational principle: for any normalizable trial state $|\psi\rangle$, the Rayleigh quotient $\langle\psi|\hat H|\psi\rangle/\langle\psi|\psi\rangle$ is greater than or equal to the ground-state energy $E_0$, with equality only when $|\psi\rangle$ is a ground state.
+</Exercise>
+
+<Exercise
+  id="griffiths-qm-5-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit=""
+  answer={0.00596}
+  tolerance={0.0006}
+  hints={[
+    String.raw`For a rectangular barrier of height $V_0$ and width $a$, the WKB transmission is $T\approx\exp(-2\kappa a)$ with $\kappa=\sqrt{2m(V_0-E)}/\hbar$.`,
+    String.raw`Use $\hbar=1.0546\times10^{-34}\ \text{J}\cdot\text{s}$ and $1\ \text{eV}=1.6022\times10^{-19}\ \text{J}$.`,
+    String.raw`Here V₀ − E = 1.0 eV and a = 0.50 nm; compute κ a first, whose value is about 2.56.`,
+  ]}
+  solution={String.raw`The decay constant is $\kappa=\sqrt{2m(V_0-E)}/\hbar$. With $m=9.109\times10^{-31}$ kg and $V_0-E=1.0\ \text{eV}=1.6022\times10^{-19}$ J, $\kappa=\sqrt{2(9.109\times10^{-31})(1.6022\times10^{-19})}/(1.0546\times10^{-34})=5.123\times10^9\ \text{m}^{-1}$. For $a=0.50\times10^{-9}$ m, $2\kappa a=5.123$, so $T\approx e^{-5.123}=5.96\times10^{-3}$.`}
+  wrongAnswers={[
+    { value: 0.0772, explanation: String.raw`That is $\exp(-\kappa a)$ instead of $\exp(-2\kappa a)$; the probability is the square of the decaying amplitude.` },
+    { value: 0.00014, explanation: String.raw`That uses $V_0+E=3.0$ eV inside the square root instead of the forbidden-region difference $V_0-E=1.0$ eV.` },
+  ]}
+>
+An electron of energy $E=1.0$ eV approaches a rectangular potential barrier of height $V_0=2.0$ eV and width $a=0.50$ nm. Estimate the transmission probability using the WKB formula $T\approx e^{-2\kappa a}$ with $\kappa=\sqrt{2m(V_0-E)}/\hbar$.
+</Exercise>
+
+<Exercise
+  id="griffiths-qm-6-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Write $\hat L_i=\epsilon_{ijk}\hat x_j\hat p_k$ and use $[\hat x_j,\hat p_k]=i\hbar\delta_{jk}$ with all other commutators zero.`,
+    String.raw`The identity $[AB,C]=A[B,C]+[A,C]B$ helps organize the products.`,
+  ]}
+  solution={String.raw`Using $\hat L_i=\epsilon_{ijk}\hat x_j\hat p_k$ (sum over repeated indices) and $[\hat x_j,\hat p_k]=i\hbar\delta_{jk}$, compute $[\hat L_x,\hat L_y]=[\hat y\hat p_z-\hat z\hat p_y,\hat z\hat p_x-\hat x\hat p_z]$. The only nonzero commutators are $[\hat y\hat p_z,\hat z\hat p_x]=\hat y\hat p_x[\hat p_z,\hat z]+\hat z\hat p_z[\hat y,\hat p_x]=-i\hbar\hat y\hat p_x$ and $[-\hat z\hat p_y,-\hat x\hat p_z]=\hat x\hat p_y[\hat z,\hat p_z]=i\hbar\hat x\hat p_y$. All other cross terms vanish because they involve different coordinates and momenta. Thus $[\hat L_x,\hat L_y]=i\hbar(\hat x\hat p_y-\hat y\hat p_x)=i\hbar\hat L_z$.`}
+>
+Using the canonical commutation relations $[\hat x_i,\hat p_j]=i\hbar\delta_{ij}$, prove that the orbital angular momentum operators satisfy $[\hat L_x,\hat L_y]=i\hbar\hat L_z$.
+</Exercise>
+
+<Exercise
+  id="griffiths-qm-7-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit=""
+  answer={2.828}
+  tolerance={0.01}
+  hints={[
+    String.raw`For a singlet pair the correlation is $E(\hat a,\hat b)=-\hat a\cdot\hat b$.`,
+    String.raw`Choose measurements in a plane at angles 0°, 45°, 90°, and 135° and combine the four correlations with the CHSH signs.`,
+  ]}
+  solution={String.raw`With a = 0°, a' = 90°, b = 45°, and b' = 135°, the singlet correlation gives $E(a,b)=-\sqrt2/2$, $E(a,b')=+\sqrt2/2$, $E(a',b)=-\sqrt2/2$, and $E(a',b')=-\sqrt2/2$. Therefore $S=E(a,b)-E(a,b')+E(a',b)+E(a',b')=-2\sqrt2$, so $|S|=2\sqrt2\approx2.828$. This is Tsirelson's bound, the maximum quantum violation of the CHSH inequality $|S|\le2$.`}
+>
+A pair of spin-$\tfrac12$ particles is prepared in the singlet state. Find the maximum value of $|S|$ in the CHSH combination over all choices of coplanar measurement directions.
+</Exercise>
+
+## 15. Synthesis
+
+The twelve chapters of the solutions manual form a single arc from interpretation to approximation to foundations. Chapter 1 establishes that the wave function encodes probabilities through $|\Psi|^2$ and that position and momentum are conjugate operators. Chapter 2 solves the time-independent Schrödinger equation for the standard wells and potentials, introducing quantization and stationary states. Chapter 3 recasts those results in Hilbert-space language: Hermitian observables, commutators, uncertainty relations, and the two pictures of time evolution. Chapter 4 extends the formalism to three dimensions, where central potentials separate into radial functions and spherical harmonics and yield the hydrogen spectrum. Chapter 5 applies the tensor-product structure to identical particles, where exchange symmetry distinguishes bosons from fermions and produces the Pauli principle and Slater determinants. Chapters 6 through 8 build the three controlled approximation schemes: time-independent perturbation theory for weak couplings, the variational principle for ground-state bounds, and WKB for slowly varying potentials and tunnelling. Chapters 9 and 10 add time dependence: transitions driven by weak fields and the geometric phase accumulated under adiabatic cycles. Chapter 11 connects to experiment through scattering cross sections and the Born approximation, and Chapter 12 closes with entanglement, Bell's theorem, and the density operator.
+
+<Synthesis title="The problem-solving toolkit, chapter by chapter">
+- **Wave function (Ch. 1):** normalize $\int|\Psi|^2dx=1$, use the Born rule for probabilities, Fourier transform to momentum space, and check $\sigma_x\sigma_p\ge\hbar/2$.
+- **Schrödinger equation (Ch. 2):** separate variables, solve in each region, impose normalizability and continuity, and check limits such as $E_1\gt0$ and the classical limit.
+- **Formalism (Ch. 3):** represent states in Dirac notation, test Hermiticity and commutation relations, use completeness and the generalized uncertainty relation, and move between Schrödinger and Heisenberg pictures.
+- **Three dimensions (Ch. 4):** separate in spherical coordinates, label states by $n,\ell,m$, use spherical harmonics and spin, and check degeneracies and virial identities.
+- **Identical particles (Ch. 5):** antisymmetrize fermion states with Slater determinants, symmetrize boson states, couple spins to total $S$ and $J$, and remember that exchange symmetry is not a force.
+- **Perturbation theory (Ch. 6):** compute $E_n^{(1)}=\langle n|H'|n\rangle$, sum second-order terms, diagonalize the perturbation in degenerate subspaces, and monitor the ratio $|V|/\Delta$.
+- **Variational principle (Ch. 7):** choose a physically motivated trial state, evaluate the Rayleigh quotient, minimize, and orthogonalize for excited states.
+- **WKB (Ch. 8):** expand the phase in powers of $\hbar$, match at turning points, quantize $\int p\,dx=(n+\tfrac12)\pi\hbar$ for soft walls, and compute tunnelling exponents with the right phase shifts.
+- **Time-dependent perturbation (Ch. 9):** integrate $c_f^{(1)}=-(i/\hbar)\int\langle f|H'(t)|i\rangle e^{i\omega_{fi}t}dt$, average over a continuum to get the golden rule, and stay within $P\ll1$.
+- **Adiabatic theorem (Ch. 10):** track instantaneous eigenstates, compute dynamic and Berry phases, verify gauge invariance modulo $2\pi$, and watch for gap closings where nonadiabatic transitions occur.
+- **Scattering (Ch. 11):** relate $f(\theta)$ to $d\sigma/d\Omega$, use partial waves for strong or low-energy scattering, Fourier transform the potential in the Born approximation, and check unitarity and the optical theorem.
+- **Foundations (Ch. 12):** use singlet correlations and CHSH to test local realism, use density operators for mixtures and subsystems, and remember that entanglement correlations obey no-signalling.
+</Synthesis>
+
+To see how these methods connect to the rest of the library, compare the operator and perturbation treatments with <Link to="/read/griffiths-qm/wave-function">The Wave Function</Link>, explore the variational action methods in <Link to="/read/hamill-lagrangians/calculus-of-variations">The Calculus of Variations</Link>, and follow the concept links in the <Link to="/graph?concept=schrodinger-equation">concept graph</Link>.

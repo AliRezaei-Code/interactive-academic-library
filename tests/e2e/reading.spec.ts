@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { gotoHash, readLibrary, trackErrors, expectNoKaTeXErrors } from './helpers';
 
 test.describe('reading experience', () => {
-  test('all 12 implemented chapters render with exercises, widgets, no KaTeX errors and no console errors', async ({ page }) => {
+  test('all implemented chapters render with exercises, widgets, no KaTeX errors and no console errors', async ({ page }) => {
     test.setTimeout(120_000);
     const lib = readLibrary();
     const allErrors: string[] = [];

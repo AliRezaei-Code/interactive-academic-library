@@ -4,7 +4,7 @@
 
 Every implemented chapter has a **dedicated spoken lecture** — not a text-to-speech rendering of the written chapter. Narration scripts teach conversationally for a listener away from the screen, then synchronise with equations, transcripts and live widgets when the learner is at a computer.
 
-Totals at the time of writing: **12 lectures · 133 segments · 18,185 words · ~121 min estimated at 150 wpm**, with generated MP3s and verified timestamps for all 12 (see `AUDIOBOOK_MANIFEST.json`, `AUDIO_QUALITY_REPORT.md`).
+Current totals: **14 lectures · 194 segments · 25,250 words · ~168.3 min estimated at 150 wpm**, with generated MP3s and verified timestamps for all 14 totaling 185.05 min and 63.54 MB (see `AUDIOBOOK_MANIFEST.json`, `AUDIO_QUALITY_REPORT.md`).
 
 ## 1. Structured narration (`src/content/books/<book>/narration/<lecture>.json`)
 
@@ -109,7 +109,7 @@ Checks and records in `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json`, `AUD
 - peak and mean volume via FFmpeg `volumedetect`; clipping warning if peak > −0.05 dB;
 - status per lecture: `audio-generated`, `narration-ready`, or `audio-qa-failed` (plus stage definitions in `AUDIOBOOK_PROGRESS.json`).
 
-`--require-all-audio` exits non-zero if any implemented chapter lacks validated audio. The current build passes with 12/12 generated lectures.
+`--require-all-audio` exits non-zero if any implemented chapter lacks validated audio. The current build passes with 14/14 generated lectures.
 
 ## 8. Offline listening & limitations
 
