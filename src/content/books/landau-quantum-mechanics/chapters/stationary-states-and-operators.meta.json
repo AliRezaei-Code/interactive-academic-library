@@ -1,0 +1,134 @@
+{
+  "id": "stationary-states-and-operators",
+  "bookId": "landau-quantum-mechanics",
+  "title": "Stationary States and the Dynamics of Operators",
+  "subtitle": "The Hamiltonian, Heisenberg's equation of motion, and why energy eigenstates evolve by a pure phase",
+  "chapterLabel": "Chapter II · Energy and Momentum (§§8, 10)",
+  "pageRefs": "Chapter II, §§8 and 10, pp. 27–33 (3rd English ed.)",
+  "estimatedMinutes": 42,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "II"
+    ],
+    "sections": [
+      "8",
+      "10"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "The wave function, Born rule, and the time-dependent Schrödinger equation"
+    },
+    {
+      "label": "Linear operators, Hermitian matrices, eigenvalues, and orthonormal bases"
+    },
+    {
+      "label": "Partial derivatives, commutators, and complex exponentials"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "hamiltonian-operator",
+      "label": "Hamiltonian operator",
+      "description": "The Hermitian operator corresponding to total energy; in the coordinate representation it replaces the classical momentum by -iħ∇."
+    },
+    {
+      "id": "operator-time-evolution",
+      "label": "Heisenberg equation of motion",
+      "description": "The rule dA/dt = ∂A/∂t + (i/ħ)[H,A] governing the time dependence of Heisenberg-picture operators and their expectation values."
+    },
+    {
+      "id": "stationary-state",
+      "label": "Stationary state",
+      "description": "A state with a definite energy whose wave function is an eigenfunction of H multiplied by the phase exp(-iEt/ħ); all probability densities and expectation values of time-independent observables are constant."
+    },
+    {
+      "id": "bohr-frequency",
+      "label": "Bohr frequency",
+      "description": "The angular frequency ω_mn = (E_m - E_n)/ħ at which the interference between two energy components of a superposition oscillates."
+    },
+    {
+      "id": "commuting-conserved-observable",
+      "label": "Commuting conserved observable",
+      "description": "A time-independent operator that commutes with the Hamiltonian; its expectation value and its probabilities are constant in time."
+    }
+  ],
+  "objectives": [
+    "Write down the Hamiltonian operator for a particle in a potential and explain why it is Hermitian.",
+    "Derive the operator equation of motion from the time-dependent Schrödinger equation and interpret the commutator term.",
+    "Show that a separable solution of the Schrödinger equation with a time-independent Hamiltonian evolves by the phase exp(-iEt/ħ).",
+    "Expand an arbitrary initial state in energy eigenstates and predict the oscillation frequencies of its probability density.",
+    "Use Ehrenfest's theorem to recover Newton's second law for the expectation values and identify when it fails to close."
+  ],
+  "definitions": [
+    {
+      "term": "Hamiltonian operator",
+      "symbol": "Ĥ",
+      "meaning": "The energy operator. For a particle of mass m in a real potential V(r) it reads H = -ħ²∇²/(2m) + V(r). Its eigenvalues are the allowed energies and its orthonormal eigenfunctions form a basis."
+    },
+    {
+      "term": "Stationary state",
+      "symbol": "Ψ_E(q,t) = ψ_E(q) e^(−iEt/ħ)",
+      "meaning": "A solution of the Schrödinger equation with a time-independent Hamiltonian that has definite energy E, so that Ĥψ_E = Eψ_E. The phase winds uniformly and no observable distribution changes with time."
+    },
+    {
+      "term": "Commutator",
+      "symbol": "[Â, B̂] = ÂB̂ − B̂Â",
+      "meaning": "A measure of the failure of two operators to commute. It controls which observables can be sharp together and how operators evolve in time."
+    },
+    {
+      "term": "Heisenberg equation of motion",
+      "symbol": "dÂ/dt = ∂_tÂ + (i/ħ)[Ĥ, Â]",
+      "meaning": "The equation for an operator in the Heisenberg picture, where the state is held fixed and operators carry the time dependence. Expectation values obey the same equation."
+    },
+    {
+      "term": "Bohr frequency",
+      "symbol": "ω_mn = (E_m − E_n)/ħ",
+      "meaning": "The angular frequency of the relative phase between energy eigenstates m and n. It sets the period of interference terms in a superposition."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Hamiltonian operator",
+      "latex": "\\hat H = -\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf r)",
+      "note": "Coordinate representation for a single spinless particle in a real potential."
+    },
+    {
+      "label": "Time-independent Schrödinger equation",
+      "latex": "\\hat H\\psi_n = E_n\\psi_n, \\qquad \\langle\\psi_m|\\psi_n\\rangle = \\delta_{mn}",
+      "note": "Hermitian H gives real eigenvalues and orthogonal eigenfunctions that form a complete basis."
+    },
+    {
+      "label": "Stationary state",
+      "latex": "\\Psi_n(q,t) = \\psi_n(q)\\,e^{-iE_n t/\\hbar}",
+      "note": "The probability density |Ψ_n|² = |ψ_n|² and every expectation of a time-independent operator are constant."
+    },
+    {
+      "label": "Heisenberg equation of motion",
+      "latex": "\\frac{d\\hat A}{dt} = \\frac{\\partial \\hat A}{\\partial t} + \\frac{i}{\\hbar}[\\hat H,\\hat A]",
+      "note": "With [H,A] = HA − AH and [x_i, p_j] = iħδ_ij."
+    },
+    {
+      "label": "Ehrenfest's theorem",
+      "latex": "\\frac{d\\langle \\mathbf r\\rangle}{dt} = \\frac{\\langle \\mathbf p\\rangle}{m}, \\qquad \\frac{d\\langle \\mathbf p\\rangle}{dt} = -\\langle\\nabla V(\\mathbf r)\\rangle",
+      "note": "Expectation values follow classical equations plus quantum corrections from averaging the force."
+    },
+    {
+      "label": "Superposition evolution",
+      "latex": "\\Psi(q,t) = \\sum_n c_n \\psi_n(q)e^{-iE_n t/\\hbar}, \\qquad c_n = \\langle\\psi_n|\\Psi(0)\\rangle",
+      "note": "Measurement probability of energy E_n is |c_n|², independent of time; relative phases rotate at (E_m − E_n)/ħ."
+    }
+  ],
+  "researchConnections": [
+    "The Heisenberg-picture equation of motion is the starting point for quantum simulation with trapped ions and superconducting qubits, where evolving observables rather than states reduces gate overhead.",
+    "Periodically driven Hamiltonians have no stationary states in general; their Floquet quasienergies and Floquet engineering underpin topological pumps and time crystals.",
+    "The eigenstate thermalization hypothesis explains when an isolated interacting system's energy eigenstates look thermal even though they are stationary and never relax."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "stationary-states-and-operators",
+  "status": "implemented"
+}

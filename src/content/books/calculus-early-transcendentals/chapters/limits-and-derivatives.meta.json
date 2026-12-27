@@ -1,0 +1,142 @@
+{
+  "id": "limits-and-derivatives",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Limits and Derivatives: From Secant Lines to Instantaneous Change",
+  "subtitle": "A rigorous first pass through limits, continuity, epsilon–delta arguments, and the derivative as a limit of difference quotients",
+  "chapterLabel": "Chapter 2 · Sections 2.1–2.8",
+  "pageRefs": "pp. 112–200 (ch. 2: §§2.1–2.8, Review p. 201)",
+  "estimatedMinutes": 55,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Functions, function notation, and reading graphs"
+    },
+    {
+      "label": "Algebra with factoring, rationalizing, and absolute-value inequalities"
+    },
+    {
+      "label": "Basic graphs of polynomials, roots, exponentials, and trigonometric functions"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "secant-and-tangent",
+      "label": "Secant and tangent lines",
+      "description": "A secant joins two points on a curve; the tangent at a point is the limiting line of secants as the second point approaches the first."
+    },
+    {
+      "id": "limit-of-a-function",
+      "label": "Limit of a function",
+      "description": "The value L that f(x) approaches as x approaches a, independent of the value or existence of f at a, made precise by the epsilon–delta condition."
+    },
+    {
+      "id": "limit-laws",
+      "label": "Limit laws and squeeze theorem",
+      "description": "Rules that combine known limits and techniques such as factoring, rationalizing, and sandwiching to evaluate new limits."
+    },
+    {
+      "id": "continuity",
+      "label": "Continuity",
+      "description": "A function is continuous at a when its limit there exists and equals its value, enabling direct substitution and the Intermediate Value Theorem."
+    },
+    {
+      "id": "derivative",
+      "label": "Derivative",
+      "description": "The limit of the difference quotient, measuring instantaneous rate of change and giving the slope of the tangent line."
+    },
+    {
+      "id": "differentiability",
+      "label": "Differentiability and its failures",
+      "description": "Existence of a finite derivative; differentiability implies continuity, while corners, cusps, discontinuities, and vertical tangents prevent it."
+    }
+  ],
+  "objectives": [
+    "Explain how secant slopes and average velocities motivate the limit of a difference quotient.",
+    "State the epsilon–delta definition of a limit and use it to prove simple linear and quadratic limits.",
+    "Evaluate limits using limit laws, algebra, the squeeze theorem, and leading-term analysis at infinity.",
+    "Determine where a function is continuous and apply the Intermediate Value Theorem to bracket roots.",
+    "Compute derivatives from the definition, interpret them as tangent slopes and instantaneous rates, and distinguish continuity from differentiability."
+  ],
+  "definitions": [
+    {
+      "term": "Limit of a function",
+      "symbol": "\\lim_{x\\to a} f(x) = L",
+      "meaning": "For every \\varepsilon > 0 there is \\delta > 0 such that 0 < |x-a| < \\delta implies |f(x)-L| < \\varepsilon. The point a itself is excluded."
+    },
+    {
+      "term": "Continuity at a point",
+      "symbol": "f \\text{ continuous at } a",
+      "meaning": "f(a) is defined, \\lim_{x\\to a} f(x) exists, and the limit equals f(a)."
+    },
+    {
+      "term": "Derivative at a point",
+      "symbol": "f'(a)",
+      "meaning": "The limit f'(a) = \\lim_{h\\to 0} (f(a+h)-f(a))/h = \\lim_{x\\to a}(f(x)-f(a))/(x-a), when it exists as a finite number."
+    },
+    {
+      "term": "Tangent line",
+      "symbol": "y = f(a) + f'(a)(x-a)",
+      "meaning": "The line through (a, f(a)) with slope f'(a); it is the best linear approximation to f near a."
+    },
+    {
+      "term": "Horizontal asymptote",
+      "symbol": "\\lim_{x\\to\\infty} f(x) = L",
+      "meaning": "A line y = L that the graph approaches as x grows without bound; for rational functions it is found from leading terms."
+    },
+    {
+      "term": "Intermediate Value Theorem",
+      "symbol": "f(c) = N",
+      "meaning": "If f is continuous on [a,b] and N lies between f(a) and f(b), then some c in (a,b) satisfies f(c) = N."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Difference quotient and derivative",
+      "latex": "f'(a) = \\lim_{h\\to 0}\\frac{f(a+h)-f(a)}{h} = \\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}",
+      "note": "The limit of secant slopes gives the tangent slope and the instantaneous rate of change."
+    },
+    {
+      "label": "Epsilon–delta definition of a limit",
+      "latex": "\\forall \\varepsilon > 0\\ \\exists \\delta > 0:\\ 0 < |x-a| < \\delta \\implies |f(x)-L| < \\varepsilon",
+      "note": "The order of quantifiers is essential: delta may depend on epsilon but must work for every x in the punctured window."
+    },
+    {
+      "label": "Continuity criterion",
+      "latex": "\\lim_{x\\to a} f(x) = f(a)",
+      "note": "Requires existence of the limit, definition at a, and equality of the two."
+    },
+    {
+      "label": "Limit at infinity of a rational function",
+      "latex": "\\lim_{x\\to\\infty}\\frac{3x^2+2}{x^2-5} = 3",
+      "note": "Divide by the highest power in the denominator; lower-order terms vanish."
+    },
+    {
+      "label": "Tangent line at a point",
+      "latex": "y = f(a) + f'(a)(x-a)",
+      "note": "For f(x) = \\sqrt{x} at a = 4, f'(4) = 1/4 and the tangent is y = x/4 + 1."
+    },
+    {
+      "label": "Derivatives from the definition",
+      "latex": "\\frac{d}{dx}(x^2) = 2x, \\qquad \\frac{d}{dx}\\sqrt{x} = \\frac{1}{2\\sqrt{x}}\\ (x > 0)",
+      "note": "Computed by expanding or rationalizing the difference quotient and letting h approach zero."
+    }
+  ],
+  "researchConnections": [
+    "Automatic differentiation evaluates exact derivatives of computer programs to working precision by applying the chain rule, avoiding both symbolic limit computations and finite-difference truncation error.",
+    "Numerical differentiation with forward or central differences trades truncation error against round-off error, a trade-off analysed directly through limits and Taylor expansions.",
+    "Gradient descent and modern optimization rely on derivatives and gradients of loss functions; non-smooth pieces such as ReLU require subgradients or surrogates because the derivative fails to exist at the kink.",
+    "The epsilon–delta formulation generalises to continuity of linear operators and Fréchet derivatives in functional analysis, and to tangent maps on manifolds in differential geometry."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "limits-and-derivatives",
+  "status": "implemented"
+}

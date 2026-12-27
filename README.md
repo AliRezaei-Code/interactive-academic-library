@@ -4,9 +4,9 @@
 
 🔗 **Live site:** <https://alirezaei-code.github.io/interactive-academic-library/> · **Repository:** <https://github.com/AliRezaei-Code/interactive-academic-library>
 
-Theoria turns a curated shelf of 39 classic and applied works into one research environment: original interactive chapters mapped to real tables of contents, live mathematical widgets that compute every number they show, three reading modes, a concept graph, graded exercises, and a full audiobook studio with synchronized transcripts and visuals.
+Theoria turns a curated shelf of 74 classic and applied works into one research environment: original interactive chapters mapped to real tables of contents, live mathematical widgets that compute every number they show, three reading modes, a concept graph, graded exercises, and a full audiobook studio with synchronized transcripts and visuals.
 
-> **Honest scope:** the engine, audiobook system and 14 deep reference modules (one per book across 14 works) are complete and tested. 14 of 39 works have a written module; 117 of 4,042 catalogued TOC sections (2.9%) are covered. Three short works are fully covered; every other section stays visible and opens an explicit "catalogued, not yet written" panel. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+> **Honest scope:** the engine, audiobook system and **74 implemented modules — at least one for every one of the 74 catalogued works** — build and pass the test suite. 14 modules are `complete` (mathematically reviewed, browser-tested and backed by generated MP3 lectures); the other 60 are `implemented` with full chapters, exercises, live computed widgets and validated narration scripts voiced by the browser until audio is generated. 399 of 7,012 catalogued TOC sections (5.7%) are mapped to chapters; three works are fully covered and complete, and every remaining section stays visible and opens an explicit "catalogued, not yet written" panel. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
 ![Theoria home](docs/screenshots/01-home.png)
 
@@ -14,8 +14,8 @@ Theoria turns a curated shelf of 39 classic and applied works into one research 
 
 - **Read three ways** — *Complete* for the full treatment, *Intuition first* for physical pictures and analogies, *Rigor first* for definitions, derivations and proofs. Layer blocks (`Intuition`, `Rigor`, `Research`) collapse or expand without losing your scroll position.
 - **Manipulate real mathematics** — 18 dedicated interactive visualizations (plus the concept graph) built on a pure TypeScript math engine: least-action path deformer, Lorentz boost explorer, vector-field divergence/curl quadrature, double-slit electron detector, Landauer erasure cost + reversible gate lab, wave-function and uncertainty explorer, Three.js Bloch sphere, quantum circuit simulator (Bell/GHZ), Avicennan correspondence explorer, brachistochrone variational lab and more.
-- **Learn actively** — 50 exercises with hints, worked solutions, wrong-answer diagnostics and local mastery tracking; interactive equations with symbol glossaries; derivation players with revealed steps; "why" ladders; misconception/counterexample boxes; a JavaScript notebook (and optional lazy Python/Pyodide lab).
-- **Listen like a course** — 14 dedicated lecture scripts (not text read aloud), 3 h 5 min of generated audio, a persistent global player, six listening modes, active-recall pauses, synchronized transcript-to-visual pinning, sleep timer, queue, bookmarks and Media Session support.
+- **Learn actively** — 272 exercises with hints, worked solutions, wrong-answer diagnostics and local mastery tracking; interactive equations with symbol glossaries; derivation players with revealed steps; "why" ladders; misconception/counterexample boxes; a JavaScript notebook (and optional lazy Python/Pyodide lab).
+- **Listen like a course** — 74 dedicated lecture scripts (not text read aloud; 159,278 words), 14 generated MP3 lectures (3 h 5 min) plus 60 browser-voice lectures, a persistent global player, six listening modes, active-recall pauses, synchronized transcript-to-visual pinning, sleep timer, queue, bookmarks and Media Session support.
 - **Works offline, no keys** — static HashRouter build, no backend required. An optional server-side AI tutor proxy supports DeepSeek or any OpenAI-compatible API without ever exposing keys to the browser.
 - **Honest progress** — generated coverage manifests, evidence-gated module statuses, 44 unit/content tests and 29 real-browser integration tests.
 
@@ -49,7 +49,7 @@ Everything except the optional AI tutor runs locally with no environment variabl
 
 | Route | Purpose |
 |---|---|
-| `/#/` | Library home: featured reference chapters, shelves for all 39 works, progress and stats |
+| `/#/` | Library home: featured reference chapters, shelves for all 74 works, progress and stats |
 | `/#/book/:bookId` | Book overview: coverage, implemented modules, searchable full TOC with honest status per entry |
 | `/#/read/:bookId/:chapterId` | MDX chapter reader with modes, objectives, outline, definitions, notes, bookmarks, exercises |
 | `/#/audiobook` | Lecture library with filters, queueing, download and per-lecture listening modes |
@@ -62,7 +62,18 @@ Global shortcuts: `⌘/Ctrl+K` opens the search palette (`Esc` closes overlays);
 
 ## The shelf and coverage
 
-39 catalogued works: Feynman *Lectures on Physics* Vols I–III, *Lectures on Computation*, *Lectures on Gravitation*; Griffiths *Introduction to Electrodynamics* 4e and *Introduction to Quantum Mechanics* (+ solutions manual); Landau & Lifshitz *Course of Theoretical Physics* Vols 1–10; Nielsen & Chuang *Quantum Computation and Quantum Information*; Hamill *Student's Guide to Lagrangians and Hamiltonians*; Calkin *Lagrangian and Hamiltonian Mechanics* solutions; Avicenna *On Mathematical Infinity* (translation); CanadaCOIN and Canada LandOps technical books. A new **Philosophy** shelf adds primary and secondary works: Hegel's collected works; Heidegger's *Nietzsche I & II*, *What Is Called Thinking?*, *The Question Concerning Technology*, and the Loyola Heidegger Collection finding aid; Deleuze & Guattari's *A Thousand Plateaus*; CCRU's *Writings 1997–2003*; Lévi's *Transcendental Magic*; Girard's *Evolution and Conversion* and Jeffrey's review essay on Girard; and Avicenna studies — *On Theology* (Arberry), Afnan's *Avicenna: His Life and Works*, Caminada's thesis on Avicenna's *Categories*, *The Physics of the Healing*, and Gruner's translation of the *Canon of Medicine*.
+74 catalogued works across eight shelves:
+
+- **Physics** — Feynman *Lectures on Physics* Vols I–III, *Lectures on Gravitation*; Griffiths *Introduction to Electrodynamics* 4e; Griffiths & Schroeter *Introduction to Quantum Mechanics* and the solutions manual; Landau & Lifshitz *Course of Theoretical Physics* Vols 1–10.
+- **Computation** — Feynman *Lectures on Computation*; Nielsen & Chuang *Quantum Computation and Quantum Information*; Hennessy & Patterson *Computer Architecture* (5th ed.); Stokes *Inside the Machine*; Cormen et al. *Introduction to Algorithms* (4th ed.); Edmonds *How to Think about Algorithms*; Stevens *TCP/IP Illustrated, Vol. 1*; Bishop *Pattern Recognition and Machine Learning*; Shalev-Shwartz & Ben-David *Understanding Machine Learning*; Rasmussen & Williams *Gaussian Processes for Machine Learning*; Skansi *Introduction to Deep Learning*; Zai & Brown *Deep Reinforcement Learning in Action*; Ligh et al. *The Art of Memory Forensics*; Hadnagy *Social Engineering*; Seacord *Secure Coding in C and C++* (Chapter 2 excerpt).
+- **Mathematics & Philosophy** — Stewart, Clegg & Watson *Calculus: Early Transcendentals*; Tourlakis *Mathematical Logic*; Jackson *Social and Economic Networks*; Avicenna *On Mathematical Infinity* (Zarepour translation).
+- **Philosophy** — Hegel's *Collected Works*; Heidegger's *Nietzsche I & II*, *What Is Called Thinking?*, *The Question Concerning Technology*, and the Loyola Heidegger Collection finding aid; Deleuze & Guattari *A Thousand Plateaus*; CCRU *Writings 1997–2003*; Lévi *Transcendental Magic*; Girard *Evolution and Conversion*; Jeffrey's review essay on Girard; Avicenna *On Theology* (Arberry); Afnan *Avicenna: His Life and Works*; Caminada's thesis on Avicenna's *Categories*; Avicenna *The Physics of the Healing*; Gruner's translation of the *Canon of Medicine*; *Introduction to Memeticism*.
+- **Engineering** — Lynch *An Introduction to RF Stealth*; Salih (ed.) *Fourier Transform: Signal Processing and Physical Sciences*; Unpingco *Python for Signal Processing*; the Series I milling machines service manual (M-450); AFRL's *Generic Hypersonic Vehicles for Conceptual Design Analyses*.
+- **History** — *The Cambridge History of Iran*, Volumes 1, 2, 3(1), 4, 6 and 7 (Volume 5 was not supplied).
+- **Life Sciences** — Vernadsky *The Biosphere* and *The Biosphere and the Noösphere*.
+- **Professional Reading** — Canadian Army *Counter-Insurgency Operations* and *Land Operations*; *Canadian Armed Forces Arctic Operations, 1941–2015*; MCWP 3-40.5 and FM 3-36 *Electronic Warfare*; the Russian FPV drone tactics handbook; *How to Succeed in MrBeast Production*.
+
+The 14 original reference modules — each with a generated MP3 lecture — are:
 
 | Work | Module written | TOC nodes covered | Featured widget(s) | Lecture |
 |---|---|---:|---|---|
@@ -81,17 +92,17 @@ Global shortcuts: `⌘/Ctrl+K` opens the search palette (`Esc` closes overlays);
 | Calkin, *Lagrangian and Hamiltonian Mechanics* solutions | Lagrangian and Hamiltonian Mechanics: A Solutions Companion | 20 | ActionExplorer, InteractiveEquation | 20.1 min |
 | Griffiths, *Quantum Mechanics* solutions manual | Introduction to Quantum Mechanics: A Solutions Companion | 12 | WavefunctionExplorer, InteractiveEquation | 23.9 min |
 
-Three works are completely covered by their single companion module: Avicenna's short article, Calkin's exercise manual, and Griffiths' quantum mechanics solutions manual. The 25 remaining works — eight Landau volumes (QM, Statistical Physics 1–2, Fluid Mechanics, Elasticity, Electrodynamics of Continua, Physical Kinetics, QED), CanadaCOIN, LandOps, and the fifteen newly catalogued philosophy and Avicenna works — have ingested TOCs, page counts and browsable catalogues, with status `not-started`.
+Every catalogued work now has at least one implemented chapter. The 14 works listed above are `complete` (with generated MP3 audio); **60 further modules** — one each for the remaining 25 works from the earlier catalogue (eight Landau volumes, CanadaCOIN, LandOps and the fifteen philosophy/Avicenna works) and the 35 works newly added to Computation, Mathematics, Philosophy, Engineering, History, Life Sciences and Professional Reading — are `implemented`: each has an original MDX chapter with a derivation, worked example, counterexample, misconception, four-level "why" ladder, two live `InteractiveEquation` widgets and three or four exercises, plus a validated narration script. Their audio is currently browser-voice only; no MP3 has been generated, so they are not marked complete. Three works are fully covered and complete (Avicenna's short article, Calkin's exercise manual, Griffiths' quantum mechanics solutions manual); Jeffrey's four-page review essay and Vernadsky's 1945 essay are also fully covered, but their modules remain `implemented` without audio. Across the whole shelf, 399 of 7,012 catalogued TOC nodes (5.7%) are mapped to chapters; all other entries remain navigable and show their honest "catalogued, not yet written" status.
 
 Chapter content is **100% original** — explanations, examples, exercises and narration scripts were written for Theoria and aligned to each book's structure and page numbers. No copyrighted textbook prose is reproduced.
 
 ## The audiobook system
 
-- **Dedicated listening scripts** in `src/content/books/<book>/narration/<lecture>.json`: 194 segments, 25,250 words, structured as opening → intuition → rigor → worked example → misconception → research → active recall (question, pause, answer) → revision → synthesis. Spoken math uses words ("d omega equals …"), never raw LaTeX.
+- **Dedicated listening scripts** in `src/content/books/<book>/narration/<lecture>.json`: 74 lectures, 1,068 segments, 159,278 words, structured as opening → intuition → rigor → worked example → misconception → research → active recall (question, pause, answer) → revision → synthesis. Spoken math uses words ("d omega equals …"), never raw LaTeX.
 - **Resumable, cached synthesis**: each segment is hashed from its text, voice, speed and provider; changing one paragraph regenerates only that segment. `.audio-cache/` stores intermediate WAVs; `public/audio/<book>/<lecture>.{mp3,json}` are the committed outputs.
 - **Providers**: Piper (default, local, free), optional Kokoro, optional OpenAI-compatible TTS, and browser SpeechSynthesis as a zero-asset fallback. See [`TTS_PROVIDER_GUIDE.md`](TTS_PROVIDER_GUIDE.md).
 - **Quality gates**: `scripts/validate_audiobooks.py` decodes every MP3, verifies timestamps against the narration segments and the audio duration, checks gaps and loudness, and writes `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json` and `AUDIO_QUALITY_REPORT.md`.
-- **Current inventory**: 14 lectures · 194 segments · 25,250 words · 185.05 min (3.08 h) · 63.54 MB at 48 kbps mono · −18.2 to −18.5 LUFS mean · 0 errors, 0 warnings (per-lecture stats in the report).
+- **Current inventory**: 74 lectures · 1,068 segments · 159,278 words. **14 lectures have generated audio**: 185.05 min (3.08 h) · 63.54 MB at 48 kbps mono · −18.2 to −18.5 LUFS mean · 0 errors, 0 warnings. **60 lectures are narration-ready** (browser voice; ~1,061.9 min estimated). Per-lecture stats are in `AUDIO_QUALITY_REPORT.md`.
 
 Read more in [`AUDIOBOOK_ARCHITECTURE.md`](AUDIOBOOK_ARCHITECTURE.md) and [`NARRATION_GUIDELINES.md`](NARRATION_GUIDELINES.md); human-readable script exports live in [`docs/narration-scripts/`](docs/narration-scripts/).
 
@@ -166,14 +177,14 @@ Stack: Vite 8, React 19, TypeScript 5.9, MDX 3 + KaTeX, Zustand 5, raw Three.js 
 
 ## Testing & validation
 
-- **44 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 39 manifests, 14 modules mapped to real TOC nodes, three fully covered complete books, required chapter blocks, narration schema, connected concept graph).
-- **29 Playwright tests** in real Chrome drive every embedded widget and lab with assertions against independently known values, all 14 chapters for zero KaTeX/console/page errors, reading modes, exercises, notes/bookmarks persistence, command palette, concept graph, mobile layout, and the complete audiobook lifecycle (playback, seeking, speed, volume, queue, sleep timer, bookmarks, transcript sync, listening modes, contextual controls, visual pinning, recall pause, MP3 download).
+- **44 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 74 manifests, 74 modules mapped to real TOC nodes, three fully covered complete books, required chapter blocks, 272 unique exercises, narration schema, connected concept graph).
+- **29 Playwright tests** in real Chrome drive every embedded widget and lab with assertions against independently known values, all 74 chapters for zero KaTeX/console/page errors, reading modes, exercises, notes/bookmarks persistence, command palette, concept graph, mobile layout, and the complete audiobook lifecycle (playback, seeking, speed, volume, queue, sleep timer, bookmarks, transcript sync, listening modes, contextual controls, visual pinning, recall pause, MP3 download).
 - Full details, per-module math review and explicit caveats: [`MATHEMATICAL_VALIDATION.md`](MATHEMATICAL_VALIDATION.md).
 - Audio: [`AUDIO_QUALITY_REPORT.md`](AUDIO_QUALITY_REPORT.md).
 
 ## Limitations
 
-- **Not a finished 39-book textbook.** 14 modules, 117/4,042 TOC nodes (2.9%). Only three works are fully covered: Avicenna's short article, Calkin's exercise companion and Griffiths' QM solutions companion. The 15 philosophy/Avicenna works are catalogued from their tables of contents only.
+- **Not a finished 74-book textbook.** 74 modules (one per work), 399/7,012 TOC nodes (5.7%). Only three works are fully covered and complete: Avicenna's short article, Calkin's exercise companion and Griffiths' QM solutions companion. The 60 newer modules are `implemented` (reviewed structurally and rendered in Chrome, but not individually mathematically reviewed end to end and without generated MP3 audio); all remaining TOC sections show explicit "catalogued, not yet written" panels.
 - **Audio is synthetic and machine-validated**, not human-reviewed end to end. Piper `en_US-ryan-medium` is clear but noticeably TTS; spoken equation phrasing is worth spot-checking.
 - **Numerical engine, not a proof assistant.** Widgets evaluate numerically at the given inputs and state their idealisations; unsupported inputs raise explanatory errors.
 - **Python lab needs network on first use** (lazy Pyodide CDN). JavaScript notebooks run fully offline.

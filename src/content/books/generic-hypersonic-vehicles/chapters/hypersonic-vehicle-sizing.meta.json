@@ -1,0 +1,141 @@
+{
+  "id": "hypersonic-vehicle-sizing",
+  "bookId": "generic-hypersonic-vehicles",
+  "title": "Sizing a Hypersonic Cruise Vehicle: Mission, Thrust, Range, and Engine Scaling",
+  "subtitle": "How a conceptual design loop closes around the Breguet range equation and scramjet capture area",
+  "chapterLabel": "Chapter 2 · Approach of the Design Process",
+  "pageRefs": "Ch. 2, pp. 2–6; context Ch. 1 p. 1, Ch. 3 pp. 7–10",
+  "estimatedMinutes": 45,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Level-flight aerodynamics: lift, drag, dynamic pressure, and lift-to-drag ratio"
+    },
+    {
+      "label": "Air-breathing propulsion: mass flow, exhaust velocity, and specific impulse"
+    },
+    {
+      "label": "Natural logarithms and mass ratios"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "mission-block",
+      "label": "Mission block",
+      "description": "The set of requirements — cruise Mach and altitude, range, payload, and launch constraints — that fixes the flight condition and the design point."
+    },
+    {
+      "id": "thrust-drag-balance",
+      "label": "Cruise thrust–drag balance",
+      "description": "In steady level flight lift equals weight and thrust equals drag, so required thrust is weight divided by lift-to-drag ratio."
+    },
+    {
+      "id": "breguet-range",
+      "label": "Breguet range equation",
+      "description": "The cruise range of an air-breathing vehicle expressed through speed, specific impulse, lift-to-drag ratio, and the logarithm of the initial-to-final mass ratio."
+    },
+    {
+      "id": "capture-area",
+      "label": "Engine capture area",
+      "description": "The inlet frontal area that sets captured air mass flow and therefore thrust at a given flight condition; it sizes the engine and couples to the forebody."
+    },
+    {
+      "id": "engine-scaling",
+      "label": "Engine scaling",
+      "description": "Rules for growing a reference scramjet flowpath to the required thrust, trading capture area against engine length and mass."
+    },
+    {
+      "id": "mass-closure",
+      "label": "Mass closure",
+      "description": "The fixed-point requirement that take-off mass equals dry mass plus fuel, with fuel fraction determined by the range requirement."
+    }
+  ],
+  "objectives": [
+    "Define a hypersonic cruise mission block and identify the variables that set the cruise design point.",
+    "Derive and apply the cruise Breguet range equation from lift–weight and thrust–drag balance and fuel flow.",
+    "Estimate the engine capture area needed to supply cruise thrust at a given Mach number, altitude, and vehicle mass.",
+    "Explain how geometric similarity and two-dimensional scaling produce different thrust-to-weight trends for a scramjet engine.",
+    "Close a conceptual sizing loop by coupling range, fuel fraction, dry mass, thrust, and engine scaling, and evaluate its sensitivities.",
+    "Recognise the assumptions and failure modes of Breguet-based sizing for accelerating or strongly coupled hypersonic vehicles."
+  ],
+  "definitions": [
+    {
+      "term": "Conceptual sizing",
+      "meaning": "The early design phase in which mission requirements are translated into vehicle mass, geometry, and propulsion scale using low-order physics models before detailed analysis."
+    },
+    {
+      "term": "Cruise design point",
+      "symbol": "(M, h)",
+      "meaning": "The Mach number and altitude at which the vehicle spends most of its range; cruise speed and ambient density follow from the standard atmosphere."
+    },
+    {
+      "term": "Lift-to-drag ratio",
+      "symbol": "L/D",
+      "meaning": "Lift divided by drag in the cruise condition; in level flight it equals weight divided by thrust, so higher L/D reduces fuel flow per unit weight."
+    },
+    {
+      "term": "Specific impulse",
+      "symbol": "Isp",
+      "meaning": "Thrust divided by the weight flow of fuel, measured in seconds; equivalently the effective exhaust velocity divided by standard gravity."
+    },
+    {
+      "term": "Capture area",
+      "symbol": "Ac",
+      "meaning": "Projected inlet area that determines captured air mass flow (density times speed times area) and hence scramjet thrust at a flight condition."
+    },
+    {
+      "term": "Fuel fraction",
+      "symbol": "ζ",
+      "meaning": "Initial fuel mass divided by initial vehicle mass; the mass ratio is W0/W1 = 1/(1−ζ)."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Cruise force balance",
+      "latex": "L = W, \\qquad T = D = \\frac{W}{L/D}",
+      "note": "Steady level flight: lift supports weight and thrust overcomes drag."
+    },
+    {
+      "label": "Breguet range for cruise",
+      "latex": "R = V I_{\\mathrm{sp}} \\frac{L}{D} \\ln\\frac{W_0}{W_1} = V I_{\\mathrm{sp}} \\frac{L}{D}\\ln\\frac{1}{1-\\zeta}",
+      "note": "Range is linear in speed, specific impulse, and lift-to-drag ratio and logarithmic in mass ratio."
+    },
+    {
+      "label": "Engine thrust and capture area",
+      "latex": "T = \\rho V A_c\\bigl[(1+f)V_e - V\\bigr] \\approx \\rho V A_c (V_e - V)",
+      "note": "Scramjet thrust scales with captured air mass flow and the velocity increment imparted to it; f is the fuel-to-air ratio."
+    },
+    {
+      "label": "Capture area required for cruise",
+      "latex": "A_c = \\frac{W}{(L/D)\\,\\rho(h)\\,V\\,(V_e - V)}, \\qquad V = M\\,a(h)",
+      "note": "Combines thrust–drag balance with the air-breathing thrust relation."
+    },
+    {
+      "label": "Mass closure",
+      "latex": "W_0 = \\frac{W_{\\mathrm{dry}}}{1-\\zeta}, \\qquad W_{\\mathrm{dry}} = W_{\\mathrm{payload}} + W_{\\mathrm{structure}} + W_{\\mathrm{engine}} + W_{\\mathrm{thermal}}",
+      "note": "Fuel fraction and dry-mass buildup must close at the same take-off mass."
+    },
+    {
+      "label": "Engine scaling",
+      "latex": "T \\propto A_c, \\qquad W_{\\mathrm{engine}} \\propto A_c^{\\alpha}, \\quad 1 \\le \\alpha \\le \\frac{3}{2}",
+      "note": "Two-dimensional spanwise scaling gives alpha near 1; geometric similarity with constant-stress wall thickness gives alpha = 3/2."
+    }
+  ],
+  "researchConnections": [
+    "AFRL's Road Runner 1X–5X generic hypersonic cruise vehicle concepts use a common sizing process so that mission requirements, engine scale, waverider geometry, mass properties, and trajectory can be compared across a family.",
+    "Scramjet flowpath scaling, inlet–forebody integration, and thermal-protection mass are central uncertainties in multidisciplinary design optimization and uncertainty quantification for air-breathing hypersonics.",
+    "The Breguet range equation remains the first-order sizing tool in aircraft and cruise-missile conceptual design, and its sensitivities guide which technologies — specific impulse, lift-to-drag, or structural mass — are worth pursuing."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "hypersonic-vehicle-sizing",
+  "status": "implemented"
+}

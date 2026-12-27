@@ -1,0 +1,358 @@
+export const continuitySteps = [
+  {
+    op: 'Balance mass in an arbitrary fixed control volume',
+    from: String.raw`\frac{d}{dt}\int_V \rho\,dV = -\oint_S \rho\,\mathbf v\cdot\mathbf n\,dA`,
+    to: String.raw`\int_V \frac{\partial \rho}{\partial t}\,dV + \int_V \nabla\cdot(\rho\mathbf v)\,dV = 0`,
+    why: String.raw`The volume $V$ is fixed in space, so the time derivative may be moved inside the integral and becomes a partial derivative $\partial\rho/\partial t$. The outward mass flux through the closed boundary $S$ is $\oint_S \rho\mathbf v\cdot\mathbf n\,dA$; the divergence theorem converts it into a volume integral.`,
+    identity: String.raw`\oint_S \rho\,\mathbf v\cdot\mathbf n\,dA = \int_V \nabla\cdot(\rho\mathbf v)\,dV`,
+    geometry: 'A control volume is a window fixed in the laboratory. Mass inside changes only because fluid crosses the window boundary.',
+  },
+  {
+    op: 'Use the arbitrariness of the control volume',
+    from: String.raw`\int_V \left[\frac{\partial \rho}{\partial t} + \nabla\cdot(\rho\mathbf v)\right]dV = 0 \quad\text{for every } V`,
+    to: String.raw`\frac{\partial \rho}{\partial t} + \nabla\cdot(\rho\mathbf v) = 0`,
+    why: String.raw`If a continuous function integrates to zero over every possible region, it must vanish at every point. Shrinking $V$ around a point gives the local continuity equation.`,
+    geometry: 'The local law says that density at a point falls in proportion to the divergence of mass flux there: a net outflow depletes the neighbourhood.',
+  },
+  {
+    op: 'Expand the divergence and collect derivatives of density',
+    from: String.raw`\frac{\partial \rho}{\partial t} + \mathbf v\cdot\nabla\rho + \rho\,\nabla\cdot\mathbf v = 0`,
+    to: String.raw`\frac{D\rho}{Dt} + \rho\,\nabla\cdot\mathbf v = 0`,
+    why: String.raw`The product rule gives $\nabla\cdot(\rho\mathbf v) = \mathbf v\cdot\nabla\rho + \rho\nabla\cdot\mathbf v$. Grouping the first two terms produces the material derivative $\frac{D\rho}{Dt} = \frac{\partial\rho}{\partial t} + \mathbf v\cdot\nabla\rho$, the rate of change seen by a moving particle.`,
+    identity: String.raw`\frac{D}{Dt} = \frac{\partial}{\partial t} + \mathbf v\cdot\nabla`,
+    geometry: 'A material element keeps its mass as it moves. Its density can change only if its volume changes, and $\nabla\cdot\mathbf v$ is the fractional rate of volume expansion per unit time.',
+  },
+  {
+    op: 'Specialise to an incompressible fluid',
+    from: String.raw`\frac{D\rho}{Dt} + \rho\,\nabla\cdot\mathbf v = 0`,
+    to: String.raw`\nabla\cdot\mathbf v = 0 \qquad (\rho = \text{constant along each particle path})`,
+    why: String.raw`An incompressible fluid is defined by $D\rho/Dt = 0$: each material element maintains its density even when pressure changes. Since $\rho \gt 0$, the equation forces $\nabla\cdot\mathbf v = 0$.`,
+    geometry: 'Every small material box preserves its volume as it is carried along, although it may shear and rotate.',
+  },
+];
+
+export const bernoulliSteps = [
+  {
+    op: 'Start from the steady Euler equation',
+    from: String.raw`\rho(\mathbf v\cdot\nabla)\mathbf v = -\nabla p - \rho\nabla\Phi`,
+    to: String.raw`\rho\nabla\!\left(\tfrac12 v^2\right) - \rho\,\mathbf v\times(\nabla\times\mathbf v) = -\nabla p - \rho\nabla\Phi`,
+    why: String.raw`Steady flow drops $\partial\mathbf v/\partial t$. The convective acceleration is rewritten with the vector identity $(\mathbf v\cdot\nabla)\mathbf v = \nabla(\tfrac12 v^2) - \mathbf v\times(\nabla\times\mathbf v)$, and a conservative body force per unit mass is written as $\mathbf g = -\nabla\Phi$.`,
+    identity: String.raw`(\mathbf v\cdot\nabla)\mathbf v = \nabla\!\left(\tfrac12 v^2\right) - \mathbf v\times(\nabla\times\mathbf v)`,
+  },
+  {
+    op: 'Divide by density and introduce the specific enthalpy',
+    from: String.raw`\nabla\!\left(\tfrac12 v^2 + \Phi\right) + \frac{1}{\rho}\nabla p = \mathbf v\times(\nabla\times\mathbf v)`,
+    to: String.raw`\nabla\!\left(\tfrac12 v^2 + \Phi + h\right) = \mathbf v\times(\nabla\times\mathbf v) + T\nabla s`,
+    why: String.raw`For a fluid in local thermodynamic equilibrium, the specific enthalpy $h = \varepsilon + p/\rho$ satisfies $dh = T\,ds + dp/\rho$. Hence $(1/\rho)\nabla p = \nabla h - T\nabla s$ identically, where $s$ is specific entropy.`,
+    identity: String.raw`dh = T\,ds + \frac{dp}{\rho}`,
+  },
+  {
+    op: 'Project onto the streamline direction',
+    from: String.raw`\nabla\!\left(\tfrac12 v^2 + \Phi + h\right) = \mathbf v\times(\nabla\times\mathbf v) + T\nabla s`,
+    to: String.raw`\mathbf v\cdot\nabla\!\left(\tfrac12 v^2 + \Phi + h\right) = T\,\mathbf v\cdot\nabla s`,
+    why: String.raw`Take the dot product with $\mathbf v$, which is tangent to the streamline. The mixed product $\mathbf v\cdot(\mathbf v\times(\nabla\times\mathbf v))$ vanishes because it contains two equal factors.`,
+    geometry: 'Only the component of the pressure and gravity forces along the streamline changes the speed; forces perpendicular to the streamline turn the flow instead.',
+  },
+  {
+    op: 'Use that steady ideal flow is adiabatic along streamlines',
+    from: String.raw`\mathbf v\cdot\nabla\!\left(\tfrac12 v^2 + \Phi + h\right) = T\,\mathbf v\cdot\nabla s`,
+    to: String.raw`\mathbf v\cdot\nabla\!\left(\tfrac12 v^2 + h + \Phi\right) = 0`,
+    why: String.raw`An ideal fluid has no heat conduction and no viscous dissipation, so each particle keeps its entropy: $Ds/Dt = \partial s/\partial t + \mathbf v\cdot\nabla s = 0$. In steady flow $\partial s/\partial t = 0$, leaving $\mathbf v\cdot\nabla s = 0$. Therefore $\frac12 v^2 + h + \Phi$ is constant along each streamline.`,
+    geometry: 'If the flow is also irrotational, the right-hand side $\mathbf v\times(\nabla\times\mathbf v)$ before projection vanishes as a vector, so the gradient of $H$ is zero and the constant is shared by all streamlines.',
+  },
+];
+
+<PrereqNote>
+You need the gradient and divergence operators, the divergence theorem, and the product rule for derivatives. From mechanics you need Newton's second law applied to a small parcel of mass. From thermodynamics, remember that specific enthalpy is $h = \varepsilon + p/\rho$ and that for an adiabatic, reversible change $dh = dp/\rho$. If any of these are rusty, review the vector-calculus chapter on divergence and the divergence theorem before continuing.
+</PrereqNote>
+
+How does a river know to speed up when its channel narrows? Why does the pressure in a fire hose drop when the nozzle is opened? Both questions are answered by the equations of an **ideal fluid**, the simplest model of a flowing continuous medium. An ideal fluid has no viscosity and conducts no heat. It cannot support shear stress, so the only force one part of the fluid exerts on another is normal pressure. Within that idealisation, two local conservation laws — mass and momentum — determine the velocity and pressure fields, and a third relation along streamlines turns those equations into a practical energy theorem.
+
+This chapter develops the three pillars of Landau and Lifshitz's opening chapter on ideal fluids: the continuity equation, Euler's equation, and Bernoulli's equation. We derive each from a balance law on a small volume, check dimensions and signs, and use live calculators to see how cross-sectional area, speed, height, and pressure trade off. The derivations also expose the boundaries of the model: viscosity, shock waves, unsteady flow, and vorticity all leave visible signatures in the equations.
+
+<SourceRef>Landau and Lifshitz, Fluid Mechanics, Chapter I, §§1, 2, 5, pp. 1–4 and 8–9</SourceRef>
+
+## 1. What makes a fluid ideal
+
+A fluid is treated as a continuum: at every point $\mathbf r$ and time $t$ we define a velocity field $\mathbf v(\mathbf r,t)$, a density $\rho(\mathbf r,t)$, and a pressure $p(\mathbf r,t)$. These are averages over a volume small compared with the scale of the flow but large compared with the spacing of molecules. The **ideal fluid** is defined by two constitutive simplifications. First, there is no viscosity: the stress tensor on any surface with unit normal $\mathbf n$ is
+$$
+\sigma_{ik} = -p\,\delta_{ik}, \qquad f_i = \sigma_{ik}n_k = -p\,n_i,
+$$
+where $f_i$ is the force per unit area exerted across the surface. The minus sign says that pressure pushes inward, opposite to the outward normal. Second, there is no thermal conduction and no dissipation, so the motion of each fluid particle is adiabatic. Entropy is then carried along with the fluid: $Ds/Dt = 0$.
+
+<Definition term="Ideal fluid" symbol="σᵢₖ = -p δᵢₖ">
+An **ideal fluid** is a continuous medium in local thermodynamic equilibrium whose stress tensor is isotropic pressure, $\sigma_{ik} = -p\delta_{ik}$, and whose internal energy changes only by reversible compression. It has zero viscosity and zero thermal conductivity. Its complete system of equations consists of the continuity equation, Euler's equation, the adiabatic condition $Ds/Dt = 0$, and an equation of state $p = p(\rho, s)$.
+</Definition>
+
+<Intuition>
+Stir a glass of honey and the spoon drags a thick wake; stir a glass of water and the swirl keeps moving long after you stop. The ideal fluid is a third extreme: a liquid that slides past every surface with zero friction and never leaks heat. It is not a description of real water at the wall of a pipe, where a thin viscous boundary layer always forms. It is the description of the bulk motion when viscous effects are negligible over the scales of interest. For air flowing past a wing at high speed, or water moving through a wide nozzle, the ideal model captures the pressure and velocity pattern remarkably well; it misses drag, boundary layers, and turbulence.
+</Intuition>
+
+<Rigor>
+The reduction to a single scalar pressure assumes the fluid has no memory of shear and no internal torques. In a Newtonian viscous fluid the stress acquires an extra term proportional to velocity gradients, $-\eta(\partial_i v_k + \partial_k v_i - \tfrac23\delta_{ik}\nabla\cdot\mathbf v)$, and momentum balance becomes the Navier–Stokes equation. Setting $\eta = 0$ gives Euler's equation. Setting thermal conductivity to zero removes the heat equation, leaving entropy constant along particle paths. The ideal model is mathematically consistent as a hyperbolic system of conservation laws, but smooth solutions can develop discontinuities — shocks — in finite time, so entropy advection must be supplemented by an entropy jump condition across shocks.
+</Rigor>
+
+## 2. Mass conservation and the continuity equation
+
+Pick an arbitrary region $V$ fixed in the laboratory, with closed boundary $S$ and outward unit normal $\mathbf n$. The mass inside is $\int_V \rho\,dV$. Its rate of change equals the mass entering through the boundary, so
+$$
+\frac{d}{dt}\int_V \rho\,dV = -\oint_S \rho\,\mathbf v\cdot\mathbf n\,dA .
+$$
+The vector $\mathbf j = \rho\mathbf v$ is the **mass flux density**: its flux across a surface is the mass crossing unit area per unit time. Applying the divergence theorem converts the surface integral into $\int_V \nabla\cdot(\rho\mathbf v)\,dV$. Because $V$ is arbitrary, the integrand vanishes pointwise.
+
+<Definition term="Continuity equation" symbol="∂ρ/∂t + ∇·(ρv) = 0">
+The **continuity equation** expresses conservation of mass in a fluid: $\frac{\partial \rho}{\partial t} + \nabla\cdot(\rho\mathbf v) = 0$. Expanding the divergence gives $\frac{D\rho}{Dt} + \rho\,\nabla\cdot\mathbf v = 0$, where $\frac{D}{Dt} = \frac{\partial}{\partial t} + \mathbf v\cdot\nabla$ is the derivative following a fluid particle.
+</Definition>
+
+<Derivation title="From a control-volume mass balance to the continuity equation" intro="Each step uses a standard integral theorem or a product rule; no flow assumption beyond smoothness is made." steps={continuitySteps} />
+
+<Definition term="Material derivative" symbol="D/Dt = ∂/∂t + v·∇">
+For a scalar field $\phi(\mathbf r,t)$, the **material derivative** $\frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + \mathbf v\cdot\nabla\phi$ is the time derivative measured by an observer riding on a fluid particle. The first term is the change at a fixed location; the second is the change caused by the particle moving into a region where $\phi$ differs.
+</Definition>
+
+For an incompressible fluid, each material element keeps a constant density, so $D\rho/Dt = 0$ and the continuity equation reduces to $\nabla\cdot\mathbf v = 0$. This is a kinematic constraint on the velocity field: there are no sources or sinks of volume. A useful integral consequence follows for a **streamtube**, the surface formed by streamlines passing through a small closed curve. No fluid crosses the tube walls, so in steady flow the mass flux $\rho A v$ is the same through every cross-section, where $A$ is the cross-sectional area and $v$ the speed normal to it. For constant density this becomes
+$$
+A_1 v_1 = A_2 v_2 .
+$$
+If the tube narrows by a factor of four in area, the fluid must move four times faster. If it widens, the fluid slows down.
+
+<InteractiveEquation
+  title="Continuity in a variable-area duct"
+  formula={String.raw`A_1 v_1 = A_2 v_2 = Q, \qquad \dot m = \rho Q`}
+  symbols={[
+    { symbol: 'A_1', label: 'inlet area', meaning: 'Cross-sectional area of the duct at section 1, in square metres.' },
+    { symbol: 'A_2', label: 'outlet area', meaning: 'Cross-sectional area at section 2. Smaller area forces larger speed for the same volume flux.' },
+    { symbol: 'v_1', label: 'inlet speed', meaning: 'Speed of the incompressible fluid at section 1, in metres per second.' },
+    { symbol: 'Q', label: 'volume flux', meaning: 'Volume of fluid passing a section per unit time, A_1 v_1 = A_2 v_2, in cubic metres per second.' },
+    { symbol: '\\dot m', label: 'mass flux', meaning: 'Mass passing per unit time, rho times Q. Computed here with rho = 1000 kg/m^3, the density of water.' },
+  ]}
+  controls={[
+    { key: 'A1', label: 'Inlet area A₁', min: 0.005, max: 0.05, step: 0.001, defaultValue: 0.02, unit: 'm²' },
+    { key: 'A2', label: 'Outlet area A₂', min: 0.002, max: 0.05, step: 0.001, defaultValue: 0.008, unit: 'm²' },
+    { key: 'v1', label: 'Inlet speed v₁', min: 0.5, max: 8, step: 0.1, defaultValue: 2, unit: 'm/s' },
+  ]}
+  readout={(v) => {
+    const Q = v.A1 * v.v1;
+    const v2 = Q / v.A2;
+    const ratio = v.A1 / v.A2;
+    return [
+      { label: 'Volume flux Q', value: `${Q.toFixed(4)} m³/s` },
+      { label: 'Outlet speed v₂', value: `${v2.toFixed(2)} m/s`, tone: ratio > 1 ? 'accent' : undefined },
+      { label: 'Area ratio A₁ / A₂', value: ratio.toFixed(2) },
+      { label: 'Mass flux ρQ (water)', value: `${(1000 * Q).toFixed(1)} kg/s` },
+      { label: 'Mass flux check ρA₂v₂', value: `${(1000 * v.A2 * v2).toFixed(1)} kg/s`, tone: 'green' },
+    ];
+  }}
+  note="The two mass-flux readouts agree identically because v₂ is computed from A₁v₁ = A₂v₂. Move A₂ above A₁ to turn the duct into a diffuser: the flow slows down and the volume flux is unchanged."
+/>
+
+Notice what does **not** appear in the continuity equation: pressure. Mass conservation alone fixes the speed ratio from the area ratio; it says nothing about whether the pressure rises or falls. To learn that, we need momentum balance.
+
+## 3. Newton's second law for a fluid: Euler's equation
+
+Consider a material volume: a blob of fluid that moves with the flow and always contains the same particles. Its momentum is $\int \rho\mathbf v\,dV$. Newton's second law says its rate of change equals the net body force plus the net surface force. Because the ideal stress is $-p\delta_{ik}$, the surface force on a closed boundary with outward normal $\mathbf n$ is $-\oint p\,\mathbf n\,dA = -\int \nabla p\,dV$. If $\mathbf g$ is the body force per unit mass, the balance is
+$$
+\frac{d}{dt}\int_{V(t)} \rho\mathbf v\,dV = -\int_{V(t)} \nabla p\,dV + \int_{V(t)} \rho\mathbf g\,dV .
+$$
+For a material volume the transport theorem turns the left side into $\int \rho\,\frac{D\mathbf v}{Dt}\,dV$. Since the resulting equation holds for every material volume, the integrands must match at each point.
+
+<Definition term="Euler's equation" symbol="ρ Dv/Dt = -∇p + ρg">
+For an ideal fluid with body force per unit mass $\mathbf g$ (for gravity, $\mathbf g = -\nabla\Phi$ with $\Phi = gz$), $\rho\left(\frac{\partial\mathbf v}{\partial t} + (\mathbf v\cdot\nabla)\mathbf v\right) = -\nabla p + \rho\mathbf g$. This is **Euler's equation**, the inviscid limit of the Navier–Stokes momentum equation.
+</Definition>
+
+Each term has the dimensions of force per unit volume: $\rho\,\partial\mathbf v/\partial t$ is the local acceleration of the fluid at a fixed point, $\rho(\mathbf v\cdot\nabla)\mathbf v$ is the acceleration of a particle entering a region of different velocity, $-\nabla p$ is the pressure force from regions of higher pressure toward lower pressure, and $\rho\mathbf g$ is the body force. Divide by $\rho$:
+$$
+\frac{\partial\mathbf v}{\partial t} + (\mathbf v\cdot\nabla)\mathbf v = -\frac{1}{\rho}\nabla p + \mathbf g .
+$$
+The convective term $(\mathbf v\cdot\nabla)\mathbf v$ is the source of the nonlinear richness of fluid mechanics: even with no viscosity, the velocity field advects its own momentum. In one dimension it reads $v\,\partial v/\partial x$, the familiar derivative of $\tfrac12 v^2$; in three dimensions the vector identity $(\mathbf v\cdot\nabla)\mathbf v = \nabla(\tfrac12 v^2) - \mathbf v\times(\nabla\times\mathbf v)$ splits acceleration into a gradient piece tied to speed and a rotational piece tied to vorticity $\boldsymbol\omega = \nabla\times\mathbf v$.
+
+<Intuition>
+Picture a short cylinder of fluid in a pipe. If pressure is higher on its left face than on its right face, the net pressure force pushes it rightward and accelerates it. If the cylinder moves into a narrower section where the speed must increase, it stretches and accelerates even if the pressure is momentarily uniform. Euler's equation simply records both effects on the same footing: pressure gradients push, and motion through a velocity gradient also changes velocity.
+</Intuition>
+
+Two familiar limits check the signs. For a fluid at rest, $\mathbf v = \mathbf 0$ and Euler's equation reduces to hydrostatic balance $\nabla p = \rho\mathbf g$. With $\mathbf g = -g\hat{\mathbf z}$ and constant density, this gives $p = p_0 - \rho g z$: pressure increases with depth. For steady one-dimensional flow along a horizontal streamline with no body force, Euler's equation gives $\rho v\,dv/dx = -dp/dx$, so where $p$ decreases the speed increases.
+
+<Rigor>
+Euler's equation requires the flow to be differentiable. At a solid boundary an ideal fluid satisfies the no-penetration condition $\mathbf v\cdot\mathbf n = 0$ but not the no-slip condition $\mathbf v\cdot\mathbf t = 0$: it slips freely along the wall. Real fluids form a viscous boundary layer in which the tangential velocity drops to zero, and the ideal solution is matched to the outer edge of that layer. At a shock front, pressure, density, and velocity jump discontinuously and Euler's differential form is replaced by Rankine–Hugoniot jump conditions derived from the same conservation laws in integral form. Between shocks the differential equations hold.
+</Rigor>
+
+## 4. Bernoulli's equation along a streamline
+
+Euler's equation is a vector equation. Dotting it with the tangent direction and integrating along a streamline turns it into a scalar energy statement. The kinetic energy per unit mass is $\tfrac12 v^2$; the body force per unit mass is $-\nabla\Phi$; and the pressure work per unit mass of an adiabatically compressed fluid is $dp/\rho = dh$, where $h = \varepsilon + p/\rho$ is the specific enthalpy. The result is Bernoulli's theorem.
+
+<Definition term="Bernoulli's theorem" symbol="½v² + h + Φ = constant">
+In **steady** flow of an **ideal** (inviscid, non-conducting) fluid, the quantity $H = \tfrac12 v^2 + h + \Phi$ is constant along every streamline, where $h$ is the specific enthalpy and $\Phi$ is the potential energy per unit mass of the body force. Along the streamline the pressure and density are related adiabatically by $dh = dp/\rho$. If in addition the flow is **irrotational** ($\nabla\times\mathbf v = 0$), $H$ has the same value everywhere in the connected fluid.
+</Definition>
+
+<Derivation title="From steady Euler to Bernoulli's theorem" intro="Track where each assumption enters: steadiness, conservative body force, thermodynamic identity, projection along the streamline, and zero heat conduction." steps={bernoulliSteps} />
+
+<InteractiveEquation
+  title="Bernoulli balance between two sections of a streamline"
+  formula={String.raw`p_2 = p_1 + \tfrac12\rho\left(v_1^2 - v_2^2\right) - \rho g\left(z_2 - z_1\right)`}
+  symbols={[
+    { symbol: 'p_1', label: 'inlet pressure', meaning: 'Fixed at 101.325 kPa (standard atmosphere) at section 1.' },
+    { symbol: 'v_1', label: 'inlet speed', meaning: 'Speed at section 1, in metres per second.' },
+    { symbol: 'v_2', label: 'outlet speed', meaning: 'Speed at section 2 along the same streamline.' },
+    { symbol: 'z_2 - z_1', label: 'elevation change', meaning: 'Height of section 2 above section 1, in metres. Negative values mean a downhill section.' },
+    { symbol: '\\rho', label: 'density', meaning: 'Fixed at 1000 kg/m^3 for water; g = 9.81 m/s^2.' },
+  ]}
+  controls={[
+    { key: 'v1', label: 'Inlet speed v₁', min: 0, max: 15, step: 0.5, defaultValue: 2, unit: 'm/s' },
+    { key: 'v2', label: 'Outlet speed v₂', min: 0, max: 25, step: 0.5, defaultValue: 6, unit: 'm/s' },
+    { key: 'dz', label: 'Elevation change z₂ − z₁', min: -5, max: 10, step: 0.5, defaultValue: 0, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const p1 = 101325;
+    const rho = 1000;
+    const g = 9.81;
+    const dynamic = 0.5 * rho * (v.v1 * v.v1 - v.v2 * v.v2);
+    const hydro = -rho * g * v.dz;
+    const p2 = p1 + dynamic + hydro;
+    return [
+      { label: 'Pressure p₂', value: `${(p2 / 1000).toFixed(2)} kPa`, tone: p2 <= 0 ? 'red' : 'accent' },
+      { label: 'Dynamic term ½ρ(v₁² − v₂²)', value: `${(dynamic / 1000).toFixed(2)} kPa` },
+      { label: 'Elevation term −ρg(z₂ − z₁)', value: `${(hydro / 1000).toFixed(2)} kPa` },
+      { label: 'Pressure change p₂ − p₁', value: `${((p2 - p1) / 1000).toFixed(2)} kPa`, tone: p2 <= 0 ? 'red' : undefined },
+    ];
+  }}
+  note="Set v₁ = 2 m/s, v₂ = 6 m/s and z₂ − z₁ = 0: the speed increase costs 16.0 kPa of pressure. Raise the outlet by 5 m with equal speeds and the elevation term alone costs 49.05 kPa. If p₂ turns negative the calculation is flagging cavitation: a real liquid cannot sustain negative absolute pressure and vapour bubbles would form, breaking the assumptions of the model."
+/>
+
+For an incompressible fluid, $h = \varepsilon + p/\rho$ with constant $\varepsilon$ absorbs the internal energy into a constant, and Bernoulli's equation becomes the form familiar from introductory physics:
+$$
+p + \tfrac12\rho v^2 + \rho g z = \text{constant along a streamline}.
+$$
+For a compressible barotropic fluid we keep the integral $\int dp/\rho$ in place of $p/\rho$: along a streamline, $\tfrac12 v^2 + \Phi + \int dp/\rho$ is constant. For an ideal gas undergoing an isentropic change, $\int dp/\rho = c^2/(\gamma-1)$ with $c$ the local sound speed and $\gamma = c_p/c_v$, so Bernoulli reads $\tfrac12 v^2 + gz + c^2/(\gamma-1) = \text{constant}$. A large reservoir at rest with surface pressure $p_0$ feeding a small outlet at depth $h$ below the surface gives Torricelli's law: $v = \sqrt{2gh}$ when the reservoir surface moves negligibly slowly and the outlet discharges into the same atmosphere.
+
+<Why question="Why does faster flow along a streamline come with lower pressure?">
+  <WhyLevel title="Intuition" depth={1}>
+    A fluid particle speeding up must be pushed forward by a net force. Along a streamline, gravity and pressure are the only forces available in an ideal fluid. If the particle is not falling downhill, the pressure behind it must exceed the pressure ahead of it. That pressure difference is what pays for the increase in kinetic energy. In a pipe that narrows, the fluid speeds up only because the upstream pressure is higher than the downstream pressure.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Take the steady Euler equation, assume the body force is conservative, and dot with the unit tangent $\hat{\mathbf t} = \mathbf v/v$. Then $\rho\,\hat{\mathbf t}\cdot(\mathbf v\cdot\nabla)\mathbf v = \rho v\,dv/ds$, where $s$ is arclength, while $-\hat{\mathbf t}\cdot\nabla p = -dp/ds$ and $-\rho\,\hat{\mathbf t}\cdot\nabla\Phi = -\rho\,d\Phi/ds$. The equation becomes $d(\tfrac12\rho v^2 + p + \rho\Phi)/ds = 0$ for constant density. Speed and pressure trade off monotonically along the streamline.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation and scope" depth={3}>
+    For compressible flow the work done by pressure on a unit mass is not $p/\rho$ but $\int dp/\rho$, which equals the change in specific enthalpy for an adiabatic process because $dh = T\,ds + dp/\rho$ and $ds = 0$. The gradient of the Bernoulli function satisfies $\nabla H = \mathbf v\times\boldsymbol\omega + T\nabla s$. Only the component of this along $\mathbf v$ vanishes automatically. Therefore the constant is fixed along a streamline individually; it can differ between streamlines when $\boldsymbol\omega$ or $\nabla s$ has a component crossing them. Irrotationality plus uniform entropy makes $\nabla H = 0$ throughout.
+  </WhyLevel>
+  <WhyLevel title="Research and engineering connections" depth={4}>
+    The same enthalpy relation drives compressible-flow engineering: stagnation enthalpy $h_0 = h + \tfrac12 v^2$ is conserved in steady adiabatic flow and sets the stagnation temperature measured by a Pitot probe. In astrophysics, Bernoulli's theorem separates bound from unbound gas in accretion and wind models, where the Bernoulli parameter decides whether matter escapes a gravitational potential. In viscous or unsteady settings the balance acquires extra terms: the Bernoulli function decreases along streamlines by viscous dissipation and is no longer constant when $\partial\mathbf v/\partial t$ is significant.
+  </WhyLevel>
+</Why>
+
+## 5. Worked example: measuring flow with a Venturi tube
+
+<WorkedExample title="A horizontal Venturi meter carrying water" difficulty="Intermediate">
+
+Water of density $\rho = 1000\ \mathrm{kg/m^3}$ flows steadily through a horizontal Venturi tube. The upstream section has diameter $d_1 = 6.0$ cm, the throat has diameter $d_2 = 3.0$ cm, and the upstream speed is $v_1 = 1.5$ m/s. Treat the water as incompressible and inviscid and find the volume flux, throat speed, and pressure drop between the sections.
+
+<Step n={1} title="Compute the two cross-sectional areas and their ratio">
+The areas are $A_1 = \pi(d_1/2)^2 = \pi(0.030\ \mathrm m)^2 = 2.827\times10^{-3}\ \mathrm{m^2}$ and $A_2 = \pi(0.015\ \mathrm m)^2 = 7.069\times10^{-4}\ \mathrm{m^2}$. Their ratio is $A_1/A_2 = (d_1/d_2)^2 = (6.0/3.0)^2 = 4.000$.
+</Step>
+
+<Step n={2} title="Apply continuity">
+The volume flux is $Q = A_1 v_1 = 2.827\times10^{-3}\times1.5 = 4.241\times10^{-3}\ \mathrm{m^3/s}$, which is $4.24$ litres per second. The mass flux is $\rho Q = 4.241\ \mathrm{kg/s}$. By continuity $v_2 = A_1 v_1/A_2 = 4.000\times1.5 = 6.00$ m/s. Checking the other side, $A_2 v_2 = 7.069\times10^{-4}\times6.00 = 4.241\times10^{-3}\ \mathrm{m^3/s}$, as required.
+</Step>
+
+<Step n={3} title="Apply Bernoulli along the centre streamline">
+The tube is horizontal, so $z_1 = z_2$, and the flow is steady and ideal. Bernoulli's equation gives $p_1 + \tfrac12\rho v_1^2 = p_2 + \tfrac12\rho v_2^2$, hence $p_1 - p_2 = \tfrac12\rho\left(v_2^2 - v_1^2\right) = 500\left(36.00 - 2.25\right) = 1.6875\times10^4\ \mathrm{Pa}$. The pressure drops by $16.9$ kPa from the wide section to the throat.
+</Step>
+
+<Step n={4} title="Check scaling, units, and limits of the model">
+If $p_1 = 130$ kPa absolute, then $p_2 = 113.1$ kPa absolute. Doubling the upstream speed to $3.0$ m/s makes $v_2 = 12.0$ m/s and raises the pressure drop by a factor of four to $67.5$ kPa. The result has units of pascals because $\rho v^2$ is $\mathrm{kg\,m^{-3}\,m^2\,s^{-2}} = \mathrm{kg\,m^{-1}\,s^{-2}} = \mathrm{Pa}$. Real water has viscosity, so the measured pressure drop in a laboratory Venturi is slightly larger than $16.9$ kPa and a discharge coefficient near $0.98$ corrects the ideal prediction. If the downstream pressure fell below the vapour pressure of water (about $2.3$ kPa at $20^\circ$C), cavitation would invalidate the incompressible ideal model.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Solid-body rotation: one Bernoulli constant per streamline, not one for the whole flow">
+Consider water rotating steadily like a rigid body inside a cylindrical tank, with velocity field $\mathbf v = \Omega r\,\hat{\mathbf e}_\theta$ and angular speed $\Omega$. The streamlines are concentric circles. Euler's equation in cylindrical coordinates gives $\partial p/\partial r = \rho\Omega^2 r$, so $p(r) = p(0) + \tfrac12\rho\Omega^2 r^2$. Along each circle $r$ is constant and the speed is constant, so $H = \tfrac12\Omega^2 r^2 + p(r)/\rho$ is indeed constant along that circle. But $H(r) = p(0)/\rho + \Omega^2 r^2$ increases with radius: it has a different value on every streamline. Comparing a point near the axis with a point near the wall using a single Bernoulli constant gives the wrong answer. The flow is rotational, with vorticity $\nabla\times\mathbf v = 2\Omega\,\hat{\mathbf z}$ pointing along the axis, so the hypothesis that makes $H$ global fails.
+</Counterexample>
+
+<Misconception belief="Bernoulli's equation says that wherever the speed is higher the pressure is lower, throughout any flow, so a fast stream always has low pressure compared with every slow region.">
+Speed and pressure are linked only when the points compared lie on the same streamline in steady, inviscid, adiabatic flow, and even then elevation and enthalpy must be held in the balance. Different streamlines in rotational flow can carry different Bernoulli constants, as the rotating-tank counterexample shows. In unsteady potential flow a term $\partial\phi/\partial t$ shifts the constant in time. In viscous flow mechanical energy is dissipated, so pressure can fall downstream even where the speed is unchanged, as in a long straight pipe. The statement "faster means lower pressure" is a memorable shorthand for one term of a conditional energy theorem, not a universal law.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From Euler's equations to shock-capturing CFD and open regularity problems">
+The ideal-fluid equations remain a central object of modern research. In compressible aerodynamics and astrophysics, finite-volume codes solve the Euler equations in conservation form, using approximate Riemann solvers and limiters to capture shocks cleanly; the entropy condition supplied by the second law selects the physically admissible weak solution. In geophysical fluid dynamics, reduced versions of Euler's equation (with rotation and stratification) drive weather and climate models. Mathematically, the question of whether smooth solutions of the three-dimensional incompressible Euler equations stay smooth for all time is open; finite-time blow-up would signal a singularity of the ideal model, while viscous Navier–Stokes regularity is a Millennium Prize problem. On the computational side, physics-informed neural networks and differentiable fluid solvers often use continuity and Bernoulli relations as soft constraints to reconstruct velocity and pressure fields from sparse measurements, such as particle-image velocimetry in experiments.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="lfluid-ideal-1"
+  kind="numeric"
+  difficulty={2}
+  answer={76.125}
+  tolerance={0.5}
+  unit="kPa"
+  hints={[
+    'For an incompressible fluid in a horizontal pipe, continuity gives v₂ = v₁(A₁/A₂) and the area ratio is the square of the diameter ratio.',
+    'Along a horizontal streamline Bernoulli becomes p₁ − p₂ = ½ρ(v₂² − v₁²) for water of density 1000 kg/m³.',
+  ]}
+  solution={String.raw`The diameter ratio is $d_1/d_2 = 10/4 = 2.5$, so the area ratio is $A_1/A_2 = 2.5^2 = 6.25$. Continuity gives $v_2 = 6.25\times2.0 = 12.5$ m/s. For horizontal steady ideal flow, Bernoulli's equation gives $p_1 - p_2 = \tfrac12\rho\left(v_2^2 - v_1^2\right) = 500\left(12.5^2 - 2.0^2\right) = 500\left(156.25 - 4.00\right) = 7.6125\times10^4\ \mathrm{Pa}$. Converting to kilopascals, $p_1 - p_2 = 76.125$ kPa, about $76.1$ kPa.`}
+  wrongAnswers={[
+    { value: 10.5, explanation: 'You scaled the speed by the diameter ratio (2.5) instead of the area ratio (6.25), which gives v₂ = 5.0 m/s and a much smaller pressure drop.' },
+    { value: 152.25, explanation: 'You forgot the factor of one half in the kinetic energy, so the pressure drop came out twice as large.' },
+    { value: 55.125, explanation: 'You treated the pressure drop as ½ρ(v₂ − v₁)² using the speed difference squared instead of the difference of squares.' },
+  ]}
+>
+Water flows steadily and horizontally through a pipe that narrows from diameter $d_1 = 10$ cm to diameter $d_2 = 4$ cm. The upstream speed is $v_1 = 2.0$ m/s. Treating water as an ideal incompressible fluid with $\rho = 1000\ \mathrm{kg/m^3}$, find the pressure drop $p_1 - p_2$ between the wide and narrow sections, in kPa.
+</Exercise>
+
+<Exercise
+  id="lfluid-ideal-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Any steady flow, including viscous flow, provided the streamline is smooth.',
+    'Unsteady irrotational flow, with one constant shared by every streamline at every instant.',
+    'Steady, inviscid, adiabatic flow along a streamline, where h is the specific enthalpy and Φ is the body-force potential; the constant can differ between streamlines when vorticity or entropy varies across them.',
+    'Only incompressible flow; compressible ideal fluids obey no Bernoulli relation along streamlines.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Viscosity destroys mechanical energy along a streamline, so a steady viscous flow does not keep ½v² + h + Φ constant; in a straight pipe of constant area the pressure falls while the speed stays the same.',
+    1: 'Unsteady irrotational flow satisfies a different relation, ∂φ/∂t + ½v² + h + Φ = C(t), with a time-dependent constant. The extra ∂φ/∂t term is not zero in general.',
+    2: '',
+    3: 'Compressible ideal fluids do obey Bernoulli along streamlines; the pressure term is replaced by the enthalpy h, or equivalently by the integral of dp/ρ. For an isentropic ideal gas this is c²/(γ − 1).',
+  }}
+  hints={[
+    'Check each assumption used in the derivation: steady flow removes ∂v/∂t, zero viscosity removes dissipation, zero heat conduction keeps entropy constant along a streamline.',
+    'Ask whether the gradient of H can have a component perpendicular to the velocity.',
+  ]}
+  solution={String.raw`Along a streamline in steady, inviscid, adiabatic flow, Euler's equation projects to $\mathbf v\cdot\nabla(\tfrac12 v^2 + h + \Phi) = 0$ because $dh = dp/\rho$ along the particle path and $\mathbf v\cdot\nabla s = 0$. Hence the quantity is constant along that streamline. Because $\nabla(\tfrac12 v^2 + h + \Phi) = \mathbf v\times(\nabla\times\mathbf v) + T\nabla s$, the constant may vary from one streamline to the next when the flow has vorticity or entropy gradients. Irrotational flow with uniform entropy makes the constant global.`}
+>
+Which statement correctly describes when the quantity $\tfrac12 v^2 + h + \Phi$ is constant along a streamline of an ideal fluid?
+</Exercise>
+
+<Exercise
+  id="lfluid-ideal-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from the integral momentum balance for a material volume V(t): rate of change of momentum equals the pressure force on its boundary plus the body force.',
+    'Use the transport theorem to move the time derivative inside the material integral, then apply the divergence theorem to the pressure term.',
+    'The resulting volume integral must vanish for every material volume, so the integrand is zero; expand the material derivative to reach the Eulerian form.',
+  ]}
+  solution={String.raw`Let $V(t)$ be a material volume with boundary $S(t)$ moving with the fluid. Its momentum is $\int_{V(t)}\rho\mathbf v\,dV$, and Newton's second law for the blob is $\frac{d}{dt}\int_{V(t)}\rho\mathbf v\,dV = -\oint_{S(t)} p\,\mathbf n\,dA + \int_{V(t)}\rho\mathbf g\,dV$. For a material volume with conserved mass, the transport theorem gives $\frac{d}{dt}\int_{V(t)}\rho\mathbf v\,dV = \int_{V(t)}\rho\,\frac{D\mathbf v}{Dt}\,dV$, because the boundary moves with the fluid and no mass crosses it. The divergence theorem turns the pressure term into $-\int_{V(t)}\nabla p\,dV$. Thus $\int_{V(t)}\left(\rho\frac{D\mathbf v}{Dt} + \nabla p - \rho\mathbf g\right)dV = 0$. Since this holds for every material volume, the integrand vanishes at each point: $\rho D\mathbf v/Dt = -\nabla p + \rho\mathbf g$. Expanding $D\mathbf v/Dt = \partial\mathbf v/\partial t + (\mathbf v\cdot\nabla)\mathbf v$ yields Euler's equation $\rho(\partial_t\mathbf v + (\mathbf v\cdot\nabla)\mathbf v) = -\nabla p + \rho\mathbf g$. The assumptions are that the only surface force is pressure (inviscid fluid) and that the body force is $\rho\mathbf g$ per unit volume.`}
+>
+Derive Euler's equation $\rho(\partial\mathbf v/\partial t + (\mathbf v\cdot\nabla)\mathbf v) = -\nabla p + \rho\mathbf g$ from the integral momentum balance for a material volume of an ideal fluid. State clearly where the ideal-fluid stress assumption enters and why the local form follows from the integral form.
+</Exercise>
+
+## 7. Synthesis
+
+The ideal-fluid model rests on three interlocking statements. **Continuity** is mass conservation: $\partial_t\rho + \nabla\cdot(\rho\mathbf v) = 0$, or $D\rho/Dt + \rho\nabla\cdot\mathbf v = 0$, and for constant density it reduces to the kinematic constraint $\nabla\cdot\mathbf v = 0$. It converts area ratios into speed ratios along streamtubes. **Euler's equation** is momentum conservation with isotropic pressure as the only stress: $\rho(\partial_t\mathbf v + (\mathbf v\cdot\nabla)\mathbf v) = -\nabla p + \rho\mathbf g$. Its convective term carries the nonlinearity of fluid motion, and its curl encodes how vorticity is transported. **Bernoulli's theorem** is the streamline projection of steady Euler combined with adiabatic thermodynamics: $\tfrac12 v^2 + h + \Phi$ is constant along each streamline, becomes global when the flow is irrotational, and reduces to $p + \tfrac12\rho v^2 + \rho gz = \text{constant}$ for incompressible flow.
+
+These three equations are the foundation on which the rest of fluid mechanics is built. Viscosity adds a diffusive stress and turns Bernoulli's balance into an inequality; vorticity dynamics and potential flow classify when the flow is rotational; compressible flow replaces enthalpy with integrals of $dp/\rho$ and introduces sound waves and shocks; and unsteady potential flow acquires the $\partial\phi/\partial t$ term. Whenever you apply Bernoulli, check that the points lie on one streamline in steady, inviscid, adiabatic flow, and remember that continuity alone is what fixes the speed change.
+
+<Synthesis title="Ideal fluid equations at a glance">
+- **Continuity:** $\partial_t\rho + \nabla\cdot(\rho\mathbf v) = 0$; for incompressible flow $\nabla\cdot\mathbf v = 0$ and $A_1v_1 = A_2v_2$ along a streamtube.
+- **Material derivative:** $D/Dt = \partial/\partial t + \mathbf v\cdot\nabla$ measures change following a fluid particle.
+- **Euler:** $\rho\,D\mathbf v/Dt = -\nabla p + \rho\mathbf g$; ideal stress is pure pressure $\sigma_{ik} = -p\delta_{ik}$.
+- **Bernoulli along a streamline:** $\tfrac12 v^2 + h + \Phi = \text{const}$ for steady, inviscid, adiabatic flow; global for irrotational flow.
+- **Incompressible Bernoulli:** $p + \tfrac12\rho v^2 + \rho gz = \text{const}$; Venturi meters and Torricelli's law follow directly.
+- **Limits:** viscosity, shocks, unsteady flow, and rotational flow across streamlines each break a distinct hypothesis.
+
+Use the <Link to="/graph?concept=divergence">concept graph</Link> to connect divergence and the divergence theorem to continuity and Euler's equation, and revisit the <Link to="/read/landau-mechanics/least-action">least-action chapter</Link> for the variational view of continuum dynamics.
+</Synthesis>

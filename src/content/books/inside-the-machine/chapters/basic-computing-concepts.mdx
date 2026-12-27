@@ -1,0 +1,354 @@
+export const registerSteps = [
+  {
+    op: 'Count the patterns one register field can encode',
+    from: String.raw`r \text{ bits in a register field}`,
+    to: String.raw`2^r \text{ distinct bit patterns}`,
+    why: 'A field of $r$ binary bits has $2^r$ possible values: each additional bit doubles the number of patterns. If each pattern names exactly one register, the field can distinguish $2^r$ registers.',
+  },
+  {
+    op: 'Assign one pattern to each register',
+    from: String.raw`2^r \text{ patterns}`,
+    to: String.raw`N_{\text{reg}} = 2^r`,
+    why: 'The register file is indexed by the bit pattern in the field. With $r = 5$, the field names $2^5 = 32$ registers; with $r = 6$, it names 64.',
+  },
+  {
+    op: 'Count the register bits in a three-register instruction',
+    from: String.raw`\text{three register operands}`,
+    to: String.raw`3r \text{ bits for register fields}`,
+    why: 'A typical arithmetic instruction names two source registers and one destination register. Each name costs $r$ bits, so the operand fields consume $3r$ bits of the instruction word.',
+  },
+  {
+    op: 'Add the opcode to obtain the instruction width',
+    from: String.raw`o \text{ opcode bits} + 3r \text{ register bits}`,
+    to: String.raw`W = o + 3r`,
+    why: 'The opcode tells the decoder which operation to perform. Adding its $o$ bits to the operand fields gives the total width of the instruction format.',
+  },
+  {
+    op: 'Solve the width budget for the register-field width',
+    from: String.raw`o + 3r \le W_{\max}`,
+    to: String.raw`r \le \left\lfloor \frac{W_{\max} - o}{3} \right\rfloor`,
+    why: 'For a fixed instruction budget $W_{\max}$, every extra register bit costs three bits in the instruction. The floor enforces an integer number of bits, exposing the trade-off between register count and format width.',
+  },
+];
+
+<PrereqNote>
+You need binary numbers and powers of two: $2^5 = 32$, $2^6 = 64$, and a 32-bit word is 4 bytes. A byte is 8 bits, so a 32-bit register holds four bytes. You should also be comfortable with the idea of an algorithm as a finite ordered sequence of steps. No prior assembly language or digital logic is assumed; every architectural term is introduced where it is used.
+</PrereqNote>
+
+A modern processor contains billions of transistors, yet the conceptual gap between a pocket calculator and a general-purpose computer is crossed with a handful of ideas. A calculator performs arithmetic on numbers supplied by a person, one operation at a time. A computer performs arithmetic automatically on numbers stored in its own memory, following a program that is stored in that same memory. The two mental models in this chapter separate those achievements. The **calculator model** explains the arithmetic unit and the flow of operands. The **file-clerk model** explains how a control unit fetches instructions, keeps intermediate values close at hand, consults a large filing cabinet of memory, and repeats the process at billions of steps per second.
+
+The chapter follows the opening of *Inside the Machine*: it shows why the calculator model cannot run a program by itself, builds the file-clerk picture, introduces the register file and random-access memory, and shows how a load or store computes an address. Later chapters refine this basic loop with pipelines, superscalar execution, caches, and out-of-order engines.
+
+<SourceRef>Jon Stokes, Inside the Machine: An Illustrated Introduction to Microprocessors and Computer Architecture, Chapter 1, pp. 23–39</SourceRef>
+
+## 1. The calculator model: arithmetic without a sequence
+
+Start with an ordinary four-function calculator. You press digits to enter a number, press an operator such as plus or multiply, enter a second number, and press equals. Inside the device, a small arithmetic circuit reads the operands, produces a result, and drives the display. If the calculation has several steps, you must remember intermediate results yourself, either in the display or on paper, and decide which button to press next.
+
+<Definition term="Calculator model of computing">
+The calculator model treats computation as a sequence of arithmetic operations on explicitly entered operands. A person supplies the numbers, chooses the operation, records intermediate values, and decides when to stop. The machine provides fast arithmetic and a display, but it contains no stored sequence of instructions and no automatic mechanism for picking its next operation.
+</Definition>
+
+The model is not wrong; it isolates one part of a computer accurately. It shows that an arithmetic logic unit needs operands, an operation selector, and a place to put the result. It also makes the bottlenecks vivid: a person can press only a few buttons per second, human memory holds only a few intermediate numbers reliably, and nothing in the calculator can repeat a loop or branch on a condition by itself.
+
+<Intuition>
+The calculator model is a superb hammer with no carpenter. It can hit any nail offered to it, but the hand holding it decides where and when to strike. A computer becomes general-purpose only when the plan for using the hammer, the order of strikes, and the addresses of the nails are themselves stored inside the machine so that a control mechanism can follow the plan without a human pressing each button.
+</Intuition>
+
+## 2. The file-clerk model and the stored program
+
+Now picture an office. A clerk sits at a desk with a small scratch pad and an adding machine. Behind the clerk stands a large filing cabinet whose drawers are filled with numbered folders. Some folders contain data values; others contain instruction slips describing a single operation such as “add the numbers in drawers A and B” or “copy the contents of drawer C into drawer D.” The clerk keeps a bookmark that tells which instruction slip comes next. At each step the clerk fetches the slip at the bookmark, reads it, carries out the operation using the scratch pad and the drawers, and then advances the bookmark.
+
+<Definition term="File-clerk model and the stored-program concept">
+In the file-clerk model the processor has three parts: a **control unit** (the clerk) that fetches and decodes instructions, a **register file** (the scratch pad) that holds a few values at hand, and **memory** (the filing cabinet) that holds both instructions and data in numbered locations. A **program counter** holds the address of the next instruction. Instructions and data share the same memory; the path by which a word is fetched determines whether it is decoded as an instruction or used as a data operand.
+</Definition>
+
+The stored-program idea is the crucial step beyond the calculator. When instructions live in the same memory as data, the machine can load an instruction from memory, decode it, and execute it automatically. It can also manipulate instructions or addresses as values if a program needs to, and a program can be loaded, saved, and moved as easily as any other block of data. In the clerk picture, the bookmark is the **program counter** (PC). Fetching a slip means reading the memory word at the address in the PC; decoding means examining the slip's opcode field to see what operation is requested.
+
+A single pass through the loop has four phases. **Fetch:** read the instruction at the PC from memory and increment the PC so it points to the next instruction. **Decode:** interpret the opcode and the register or address fields of the instruction. **Execute:** read source operands from the register file, perform an arithmetic or logical operation, or compute a memory address for a load or store. **Write back:** store any result in a destination register or memory location. Then the loop begins again. A branch instruction changes the sequence by overwriting the PC with a new address instead of letting it advance linearly.
+
+<Intuition>
+The clerk's desk is small on purpose. Reaching the filing cabinet across the room takes much longer than using the scratch pad already on the desk, so the clerk keeps the handful of values needed right now within arm's reach. Most of what makes a real processor fast comes from managing that desk-and-cabinet traffic sensibly.
+</Intuition>
+
+## 3. The register file: operands at arm's length
+
+The **register file** is the hardware counterpart of the clerk's scratch pad. It is a small array of registers, each holding one machine word, usually 32 or 64 bits. Arithmetic instructions do not reach directly into the filing cabinet; they name registers inside the processor. A typical instruction contains an opcode and fields that identify source registers and a destination register. The register file has several read ports to supply operands to the arithmetic unit in the same cycle and one or more write ports to store results at the end of the cycle.
+
+<Definition term="Register file" symbol="R_0, R_1, \dots, R_{2^r - 1}">
+The register file is a small, fast storage array inside the processor, indexed by bit fields in instructions. If each register number field has $r$ bits, the file can contain at most $2^r$ registers. Registers supply operands directly to the arithmetic logic unit and receive its results; memory values must first be loaded into a register before arithmetic can use them in a load-store architecture.
+</Definition>
+
+The number of registers is a design trade-off, not an arbitrary constant. With $r$ bits per register name there are $2^r$ addressable registers, so widening the field by one bit doubles the register count. But each extra bit also costs one bit in every register field of every instruction. A three-register instruction with an $o$-bit opcode therefore occupies $W = o + 3r$ bits. If an instruction set is constrained to a 32-bit instruction word, then adding registers forces choices about opcode space, immediate fields, or the number of register operands.
+
+<Derivation title="From register-field width to instruction width" steps={registerSteps} />
+
+<InteractiveEquation
+  title="Register fields, register count, and instruction width"
+  formula={String.raw`W = o + 3r, \qquad N_{\text{reg}} = 2^r`}
+  symbols={[
+    { symbol: 'r', label: 'Bits per register field', meaning: 'Width of each register name in the instruction; controls how many registers can be named.' },
+    { symbol: 'o', label: 'Opcode bits', meaning: 'Bits reserved for the operation code.' },
+    { symbol: 'W', label: 'Instruction width', meaning: 'Total bits in the instruction: opcode plus three register fields.' },
+    { symbol: 'N_{\\text{reg}}', label: 'Registers addressable', meaning: 'Number of distinct registers the field can name: 2 to the r.' },
+  ]}
+  controls={[
+    { key: 'r', label: 'Bits per register field r', min: 2, max: 8, step: 1, defaultValue: 5 },
+    { key: 'o', label: 'Opcode bits o', min: 3, max: 10, step: 1, defaultValue: 6 },
+  ]}
+  readout={(v) => {
+    const r = Math.round(v.r);
+    const o = Math.round(v.o);
+    const regBits = 3 * r;
+    const W = o + regBits;
+    const nreg = Math.pow(2, r);
+    const encodings = Math.pow(2, W);
+    const fits16 = 16 - W >= 0;
+    return [
+      { label: 'Register-field bits (3 × r)', value: `${regBits} bits` },
+      { label: 'Instruction width W', value: `${W} bits`, tone: fits16 ? 'green' : 'accent' },
+      { label: 'Registers addressable', value: `${nreg}` },
+      { label: 'Distinct W-bit instruction words', value: encodings.toLocaleString('en-US') },
+      { label: 'Field layout', value: `[${o} opcode | ${r} rs | ${r} rt | ${r} rd]` },
+    ];
+  }}
+  note="At the default r = 5 and o = 6, a three-register instruction is 21 bits wide and addresses 32 registers. Moving to 6-bit register fields raises the count to 64 but widens the same format to 24 bits."
+/>
+
+The register file is also the reason a load-store architecture can keep its instructions simple. Arithmetic instructions only read registers, perform an operation, and write a register. Memory traffic is isolated in separate **load** and **store** instructions, which is why the next section needs a separate mechanism for computing a memory address.
+
+## 4. RAM and effective addresses
+
+A processor cannot hold a real program in thirty-two registers. Data structures, images, arrays, and the instruction stream itself live in **random-access memory**, a large array of words indexed by address. “Random access” means any word can be read or written in roughly the same time regardless of its address; it does not mean the access is random. The array is huge compared with the register file, and each access is much slower.
+
+<Definition term="Random-access memory (RAM)" symbol="M[0], M[1], \dots">
+RAM is a large addressable array of fixed-size words (or bytes) that stores both instructions and data. Each location has an address, and reading or writing location $a$ takes approximately the same time for every $a$. In a byte-addressed 32-bit machine, each word contains four bytes and word addresses are multiples of four. RAM is far larger than the register file but has much longer access latency, so values must be brought into registers before arithmetic uses them.
+</Definition>
+
+A load instruction must specify which memory location to read. Modern load-store instruction formats avoid putting a full memory address inside a fixed-width instruction, because a 32-bit or 64-bit address would consume the entire instruction word. Instead they use **register-relative addressing**: the instruction supplies a small immediate offset, and the processor adds that offset to a base address held in a register. The resulting sum is the **effective address** used for the memory access. Some instructions also use an **immediate value** directly as an operand, which is useful for small constants and for offsets.
+
+An effective address combines a base register and an offset:
+
+$$
+\mathrm{EA} = B + \text{offset}.
+$$
+
+For a byte-addressed machine with 32-bit words, the word containing byte address $\mathrm{EA}$ is $\lfloor \mathrm{EA}/4 \rfloor$, and the byte position inside that word is $\mathrm{EA} \bmod 4$. When the remainder is zero the access is aligned; otherwise a 32-bit word load reads bytes that straddle two words and may require special handling.
+
+<InteractiveEquation
+  title="Effective address and word alignment"
+  formula={String.raw`\mathrm{EA} = B + \text{offset}, \qquad \text{word} = \left\lfloor \frac{\mathrm{EA}}{4} \right\rfloor, \qquad \text{byte} = \mathrm{EA} \bmod 4`}
+  symbols={[
+    { symbol: 'B', label: 'Base register value', meaning: 'Byte address held in the base register, usually aligned to a 4-byte boundary.' },
+    { symbol: '\\text{offset}', label: 'Immediate offset', meaning: 'Small signed or unsigned value encoded in the load or store instruction.' },
+    { symbol: '\\mathrm{EA}', label: 'Effective address', meaning: 'Sum of base and offset, the byte address actually sent to memory.' },
+    { symbol: '\\text{word}', label: 'Word index', meaning: 'Which 32-bit word contains the byte: floor of EA divided by four.' },
+  ]}
+  controls={[
+    { key: 'B', label: 'Base address B (bytes)', min: 0, max: 2040, step: 4, defaultValue: 1024 },
+    { key: 'offset', label: 'Offset (bytes)', min: 0, max: 64, step: 1, defaultValue: 6 },
+  ]}
+  readout={(v) => {
+    const B = Math.round(v.B);
+    const off = Math.round(v.offset);
+    const ea = B + off;
+    const wordIndex = Math.floor(ea / 4);
+    const wordStart = wordIndex * 4;
+    const byteIn = ea - wordStart;
+    const aligned = byteIn === 0;
+    return [
+      { label: 'Effective address', value: `${ea} (0x${ea.toString(16).toUpperCase()})`, tone: 'accent' },
+      { label: '32-bit word index', value: `word ${wordIndex}` },
+      { label: 'Byte address of word start', value: `${wordStart}` },
+      { label: 'Byte inside the word', value: `${byteIn}${aligned ? ' (aligned)' : ' (unaligned for a 32-bit access)'}` },
+    ];
+  }}
+  note="At B = 1024 and offset = 6, the effective address is 1030 = 0x406, which lies two bytes into word 257. That word begins at byte 1028 and spans bytes 1028 through 1031; a 32-bit access at 1030 is unaligned."
+/>
+
+Register-relative addressing explains why a compiler can keep one register pointing at the start of an array and reach element after element with small constant offsets. An immediate value, by contrast, is a constant embedded directly in the instruction rather than fetched from a register or memory. Both mechanisms reduce the number of bits needed in an instruction and keep address generation fast.
+
+An instruction therefore has three common ways to obtain an operand, and telling them apart is the main skill in reading machine code. A **register operand** names a register whose contents supply the value. An **immediate operand** carries the value itself in a field of the instruction, so no extra memory access is needed; typical uses are adding one to a loop counter, comparing against zero, or forming the small offset of a load. A **memory operand** names neither the value nor its address directly but a rule for computing an effective address, usually base plus offset. In the common three-operand arithmetic format, the opcode is followed by three register identifiers; in a load or store format, the same bits are reorganized into a destination or source register, a base register, and an offset field.
+
+This organization explains why fixed-width instruction sets are possible at all. A 32-bit word can hold an opcode, a few register names, and a short constant or offset, with each field assigned a fixed position so the decoder can separate them in parallel without searching. The immediate field is deliberately narrow because large constants are rare in the operations that dominate real programs. The book's illustrative DLW-1 machine, like commercial reduced instruction set processors, separates arithmetic instructions that work on registers from memory instructions that compute a register-relative address. Real instruction sets differ in field names, instruction widths, and addressing modes, but the information needed by the clerk is always the same: what operation to perform, which registers supply or receive values, and how to form an address when memory is involved.
+
+## 5. Putting instructions in motion
+
+We can now trace a complete operation the way the file-clerk model describes it. Consider a byte-addressed machine with 32-bit registers and 32-bit fixed-width instructions. Memory locations 100, 104, and 108 hold three words: $M[100] = 17$, $M[104] = 25$, and $M[108] = 0$. Register $R_0$ holds 0, and a short program begins at byte address 2000:
+
+- `2000: LOAD R1, 100(R0)`
+- `2004: LOAD R2, 104(R0)`
+- `2008: ADD R3, R1, R2`
+- `2012: STORE R3, 108(R0)`
+
+<WorkedExample title="Tracing LOAD, LOAD, ADD, STORE" difficulty="Introductory">
+
+Follow the program counter, the register file, and memory through one pass of the fetch-decode-execute loop. The program counter starts at 2000.
+
+<Step n={1} title="Fetch and execute the first load">
+The clerk fetches the 32-bit instruction at byte address 2000 and advances the PC to 2004. The decoder sees a load into $R_1$, with base register $R_0$ and offset 100. The address adder computes the effective address $EA = R_0 + 100 = 0 + 100 = 100$. Memory returns $M[100] = 17$, which is written into $R_1$.
+</Step>
+
+<Step n={2} title="Fetch and execute the second load">
+The next fetch reads address 2004 and moves the PC to 2008. This load targets $R_2$ with base $R_0$ and offset 104, so $EA = 0 + 104 = 104$. The word $M[104] = 25$ is copied into $R_2$.
+</Step>
+
+<Step n={3} title="Execute the register-register addition">
+The fetch at 2008 advances the PC to 2012. The ADD instruction names source registers $R_1$ and $R_2$ and destination $R_3$. The arithmetic unit reads 17 and 25, computes 42, and writes 42 into $R_3$. No memory access occurs in this step; both operands were already in the register file.
+</Step>
+
+<Step n={4} title="Store the result and check the final state">
+The fetch at 2012 advances the PC to 2016. The store computes $EA = R_0 + 108 = 108$ and writes $M[108] = 42$. At the end, $R_1 = 17$, $R_2 = 25$, $R_3 = 42$, $M[108] = 42$, and the PC is 2016. Four 4-byte instructions occupied bytes 2000 through 2015, which matches the PC advancing by 16 bytes.
+</Step>
+
+</WorkedExample>
+
+Notice how the storage limits shape the program. Each instruction is four bytes, and the two loads and one store travel to memory while the addition stays inside the register file. To add a thousand numbers, we would loop with one register as a pointer and another as a running sum, loading one word per iteration. The loop instructions themselves live in the same RAM and are fetched through the same program counter.
+
+<Rigor>
+A stored-program machine can be described as a state machine whose state is the triple $(PC, R, M)$: the program counter, the register file, and memory. One instruction cycle maps the state through fetch, decode, execute, and write-back. Fetch reads the four bytes at $M[PC]$ and updates $PC$ to $PC + 4$ for a sequential instruction. Decode interprets the opcode and field bits. Execute either performs a register-register operation, computes an effective address $B + \text{offset}$ for a memory operation, or evaluates a branch condition. Write-back updates at most one register or memory word per instruction in this simple model. A taken branch replaces the incremented PC with the branch target, which is why control flow is simply a write to the program counter. The same memory array serves instructions and data; nothing in the bits themselves marks a word as one or the other. Modern processors often split instruction and data caches so that fetch and load/store traffic do not contend for one port, but the programmer-visible stored-program model remains the same.
+</Rigor>
+
+## 6. Why two kinds of memory?
+
+The file-clerk model raises an obvious question: why keep both a tiny, expensive register file and a large, slow RAM? Why not give the processor one memory that is both fast and large?
+
+<Why question="Why does a computer need both registers and RAM instead of one uniform memory?">
+  <WhyLevel title="Intuition" depth={1}>
+    The clerk's desk holds only the papers needed at this moment, while the filing cabinet across the room holds everything else. Walking to the cabinet is slow, but the desk cannot hold every folder in the office. A good clerk keeps the current working set on the desk and fetches other folders only when needed. Registers are the desktop; RAM is the cabinet.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Suppose a fast memory answers fraction $h$ of accesses and slow memory handles the rest. The average access time is $h\, t_{\text{fast}} + (1-h)\, t_{\text{slow}}$. If $h$ is close to one, the average sits near the fast time even though $t_{\text{slow}}$ is much larger. Real programs show locality: loops reuse the same instructions and the same variables repeatedly, so a small fast memory can serve most accesses. Meanwhile capacity must hold the whole program and data, and a memory big enough for that cannot be built entirely from multi-ported registers without becoming slower, larger, and more power-hungry.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    An instruction that names registers spends $r$ bits per register operand, allowing at most $2^r$ registers; with five-bit fields that is 32 registers, and every extra bit triples the cost across a three-operand instruction. A memory address, by contrast, is a value held in a register or formed as a base plus offset, so a 32-bit register can address $2^{32}$ bytes even though the instruction format never contains a 32-bit address field. The register file sits at the top of a hierarchy ordered by speed, cost per bit, and capacity. Cache memory generalizes the same idea: a small fast level intercepts accesses to a larger slow level, and average memory access time is $T_{\text{avg}} = t_{\text{hit}} + m\, t_{\text{miss}}$, where $m$ is the miss rate and $t_{\text{miss}}$ is the penalty of going to the next level.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The gap between processor clock rates and DRAM latency, often called the memory wall, is a central constraint in computer architecture. Modern CPUs spend much of their area on multi-level caches and register renaming. Graphics processors and machine-learning accelerators use very large register files and software-managed scratchpads to keep data close to thousands of arithmetic lanes, while near-memory computing and high-bandwidth memory stacks try to move computation closer to RAM.
+  </WhyLevel>
+</Why>
+
+<Counterexample title="Registers alone cannot hold a working set">
+A register file with 32 registers of 32 bits each holds $32 \times 4 = 128$ bytes. A single array of 1,000 32-bit integers needs $1{,}000 \times 4 = 4{,}000$ bytes, which is $4{,}000 / 128 = 31.25$ register files. A modest 64 KiB block of memory is $65{,}536$ bytes, or 512 times the capacity of that register file, and it does not include the program instructions themselves. Even if one tried to build a larger register file, fixed-width instruction fields limit how many names can be encoded, and adding read ports and storage cells increases access delay and silicon area. Registers alone are not merely inconvenient; they cannot hold the data the program manipulates.
+</Counterexample>
+
+<Misconception belief="Because instructions and data share the same RAM, the processor treats every word in memory as an instruction and cannot tell them apart.">
+The shared storage medium does not mean the words are interchangeable in use. A word becomes an instruction when it is fetched through the instruction path at the address in the program counter and sent to the decoder. A word becomes data when a load instruction computes an effective address and reads it into a register, or when a store writes a register value into memory. The same bit pattern could be valid under either interpretation, which is exactly why a bad branch target can turn data into nonsense instructions. Modern systems also enforce memory-protection rules that mark pages as writable or executable to prevent accidental or malicious confusion of the two roles.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From the file-clerk model to modern microarchitectures">
+The simple clerk has evolved into one of the most complex devices ever built, but the conceptual anatomy is unchanged. A modern out-of-order processor fetches instructions from an instruction cache, decodes them into internal operations, renames architectural registers onto a larger physical register file to remove false dependencies, and keeps a reorder buffer so results commit in program order. Loads and stores still compute effective addresses from base registers and offsets, and a hierarchy of L1, L2, and L3 caches hides DRAM latency. The load-store format described here underlies ARM, RISC-V, and similar instruction sets, while GPUs and tensor processors pair big register files and scratchpads with thousands of arithmetic lanes.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="insidemachine-basic-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={1060}
+  tolerance={0.01}
+  unit="byte address"
+  hints={[
+    'A load computes effective address as base register value plus the immediate offset.',
+    'Substitute $B = 1024$ and offset $= 36$ into $EA = B + \text{offset}$.',
+  ]}
+  wrongAnswers={[
+    { value: 988, explanation: 'This subtracts the offset from the base. The offset is added to the base register value.' },
+    { value: 1168, explanation: 'This treats the offset as a count of 32-bit words and multiplies it by four: $1024 + 36 \times 4 = 1168$. The offset field in this instruction is already a byte offset.' },
+  ]}
+  solution={String.raw`Using $\mathrm{EA} = B + \text{offset}$ with $B = 1024$ and byte offset $36$ gives $1024 + 36 = 1060$. The word containing this byte is $\lfloor 1060/4 \rfloor = 265$, and the byte is aligned because $1060 \bmod 4 = 0$.`}
+>
+A load instruction uses register-relative addressing with base register value 1024 and immediate byte offset 36. What is the effective address of the memory access?
+</Exercise>
+
+<Exercise
+  id="insidemachine-basic-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={256}
+  tolerance={0.01}
+  unit="registers"
+  hints={[
+    'The opcode uses 8 of the 32 bits; the remaining bits are split equally among three register fields.',
+    'If $r$ bits are available for each register name, the number of registers is $2^r$.',
+  ]}
+  wrongAnswers={[
+    { value: 8, explanation: 'That is the number of bits in each register field, not the number of registers. Each bit pattern names a register, so 8 bits name $2^8$ registers.' },
+    { value: 24, explanation: 'That is the total number of bits used by all three register fields combined ($3 \times 8$), not the count of registers.' },
+    { value: 16777216, explanation: 'That is $2^{24}$, as if all 24 operand bits formed one register field. The bits are split into three fields of 8 bits each.' },
+  ]}
+  solution={String.raw`Subtract the 8-bit opcode from the 32-bit instruction: $32 - 8 = 24$ bits remain for three register fields. Equal fields use $24/3 = 8$ bits each. A register field of $r = 8$ bits can encode $2^8 = 256$ distinct names, so the format can address 256 registers.`}
+>
+A 32-bit instruction format uses an 8-bit opcode followed by three equal-width register fields. How many registers can this format address?
+</Exercise>
+
+<Exercise
+  id="insidemachine-basic-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The calculator is the control unit, and RAM is optional once registers exist.',
+    'Instructions and data share one addressable memory, and a program counter sequences instruction fetches.',
+    'The register file stores both the program and its data, so RAM is only a backup.',
+    'Every instruction is fetched directly from RAM into the arithmetic logic unit, which decodes and executes it without registers.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The calculator model has no automatic instruction sequencing and no stored program. RAM is not optional; it holds the program and the data that do not fit in registers.',
+    2: 'Registers hold only a small working set of operands and results. The program and large data structures live in RAM and are moved through registers by load and store instructions.',
+    3: 'The control unit decodes instructions, while the arithmetic logic unit performs operations on operands read from the register file. Registers sit between memory and the arithmetic unit.',
+  }}
+  hints={[
+    'Think about the clerk with instruction slips and data folders in one filing cabinet.',
+    'Which option names both the shared memory and the mechanism that sequences instructions?',
+  ]}
+  solution={String.raw`The file-clerk model says that instructions and data reside in the same addressable memory. A program counter holds the address of the next instruction; the control unit fetches and decodes it, operands pass through the register file, and results are written back. The other options confuse the roles of memory, registers, control, and arithmetic.`}
+>
+Which statement best captures the stored-program idea in the file-clerk model of computing?
+</Exercise>
+
+<Exercise
+  id="insidemachine-basic-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Name the parts of the calculator model and say which part a human supplies that the file-clerk model moves inside the machine.',
+    'Then assign the program counter, register file, and RAM to their roles in one fetch-decode-execute cycle.',
+  ]}
+  solution={String.raw`The calculator model supplies fast arithmetic on operands entered by a human and chosen operations, but the human must remember intermediate values and decide every next step. The file-clerk model keeps the arithmetic unit, adds a control unit that fetches and decodes instructions automatically, and stores both instructions and data in one addressable memory. The program counter holds the address of the next instruction and advances after each fetch; a branch overwrites it to change control flow. RAM holds the program and large data arrays and is accessed through load and store instructions that compute an effective address from a base register plus offset. The register file is the small fast scratch pad named directly by instruction fields: it supplies operands to the arithmetic unit and receives results, reducing most memory traffic. In one cycle the control unit fetches the instruction at the program counter from RAM, increments the program counter, decodes the opcode and fields, reads source registers, executes an arithmetic operation or effective-address calculation, and writes any result back to a register or RAM.`}
+>
+Explain how the file-clerk model extends the calculator model, and identify the roles of the program counter, the register file, and RAM during one fetch-decode-execute cycle.
+</Exercise>
+
+## 8. Synthesis
+
+The chapter's two models fit together like the parts of a single machine. The calculator model isolates arithmetic: operands go in, an operation is selected, and a result comes out. The file-clerk model adds a program counter to choose the next instruction, a control unit to fetch and decode it, a register file to hold operands close to the arithmetic unit, and RAM to store the program and the data that do not fit on the desk. The stored-program concept is the link: instructions and data share one addressable memory, and the path by which a word is fetched determines how it is used.
+
+<WorkedExample title="Reading a tiny program through all three lenses" difficulty="Intermediate">
+
+Suppose a loop sums the first $n$ words of an array. Describe one iteration in terms of the three lenses from this chapter.
+
+<Step n={1} title="Register file lens">
+The program keeps the running sum in $R_1$, a pointer to the current array element in $R_2$, and the loop bound or counter in $R_3$. The addition `ADD R1, R1, R4` reads two registers and writes one, requiring no memory access.
+</Step>
+
+<Step n={2} title="RAM and addressing lens">
+Each iteration begins with `LOAD R4, 0(R2)`, which computes $EA = R_2 + 0$ and brings one array word into $R_4$, followed later by an add-immediate or pointer update such as `ADDI R2, R2, 4` to advance to the next 32-bit word. The loop's own instructions also live in RAM and are fetched through the program counter.
+</Step>
+
+<Step n={3} title="Control lens">
+A conditional branch compares the pointer against the end address held in $R_3$ and overwrites the program counter with the loop start address while the condition holds. When the condition fails, the PC advances to the next instruction after the loop. The branch changes only the program counter.
+</Step>
+
+</WorkedExample>
+
+<Synthesis title="Basic computing concepts at a glance">
+- **Calculator model:** arithmetic on supplied operands; no stored program and no automatic sequencing.
+- **File-clerk model:** control unit fetches and decodes instructions, program counter sequences them, register file holds working operands, RAM holds instructions and data.
+- **Stored program:** one addressable memory for instructions and data; the fetch path and program counter determine interpretation and order.
+- **Register file trade-off:** $N_{\text{reg}} = 2^r$ and $W = o + 3r$; more registers cost instruction bits, and memory access is separated into explicit loads and stores.
+- **Memory addressing:** $\mathrm{EA} = B + \text{offset}$, with word index $\lfloor \mathrm{EA}/4 \rfloor$ and byte position $\mathrm{EA} \bmod 4$; registers are fast and small, RAM is large and slow, and caches will generalize this hierarchy in later chapters.
+</Synthesis>

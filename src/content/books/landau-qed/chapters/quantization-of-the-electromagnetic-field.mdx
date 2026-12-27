@@ -1,0 +1,389 @@
+export const qedSteps = [
+  {
+    op: 'Start from the classical free-field energy in Coulomb gauge',
+    from: String.raw`\mathcal H=\frac{\varepsilon_0}{2}\int\bigl(\mathbf E^2+c^2\mathbf B^2\bigr)\,d^3r,\qquad \mathbf E=-\frac{\partial \mathbf A}{\partial t},\quad \mathbf B=\nabla\times\mathbf A`,
+    to: String.raw`\mathbf A(\mathbf r,t)=\sum_{\mathbf k,\lambda}\sqrt{\frac{\hbar}{2\varepsilon_0 V\omega_k}}\,\mathbf e_{\mathbf k\lambda}\bigl[a_{\mathbf k\lambda}e^{i(\mathbf k\cdot\mathbf r-\omega_kt)}+a^\dagger_{\mathbf k\lambda}e^{-i(\mathbf k\cdot\mathbf r-\omega_kt)}\bigr]`,
+    why: 'In free space the scalar potential can be set to zero and the Coulomb condition $\\nabla\\cdot\\mathbf A=0$ imposed. The fields are $\\mathbf E=-\\partial_t\\mathbf A$ and $\\mathbf B=\\nabla\\times\\mathbf A$. Because $\\mathbf A$ is transverse, it can be expanded in plane waves whose polarization vectors $\\mathbf e_{\\mathbf k\\lambda}$ ($\\lambda=1,2$) are orthogonal to $\\mathbf k$ and to each other, with $\\omega_k=c|\\mathbf k|$. Periodic boundary conditions in a box of volume $V$ make the allowed wavevectors discrete.',
+    geometry: 'For each arrow $\\mathbf k$ in momentum space there is a two-dimensional plane perpendicular to it in which the electric field can oscillate. The pair of orthogonal unit vectors $\\mathbf e_{\\mathbf k1},\\mathbf e_{\\mathbf k2}$ is a basis of that plane.',
+  },
+  {
+    op: 'Compute the electric and magnetic fields mode by mode',
+    from: String.raw`\mathbf A\ \text{above}`,
+    to: String.raw`\mathbf E=i\sum_{\mathbf k,\lambda}\sqrt{\frac{\hbar\omega_k}{2\varepsilon_0 V}}\,\mathbf e_{\mathbf k\lambda}\bigl[ae^{i\theta}-a^\dagger e^{-i\theta}\bigr],\quad \mathbf B=i\sum_{\mathbf k,\lambda}\sqrt{\frac{\hbar}{2\varepsilon_0 V\omega_k}}\,(\mathbf k\times\mathbf e_{\mathbf k\lambda})\bigl[ae^{i\theta}-a^\dagger e^{-i\theta}\bigr]`,
+    why: 'Differentiating $\\mathbf A$ with respect to time multiplies each travelling wave by $\\mp i\\omega_k$, giving $\\mathbf E$. Taking the curl replaces $\\mathbf k$ by $i\\mathbf k\\times$ for the positive-frequency wave and by $-i\\mathbf k\\times$ for the negative-frequency wave, giving $\\mathbf B$. By construction $\\mathbf k\\cdot\\mathbf e_{\\mathbf k\\lambda}=0$, so both fields are transverse and $|\\mathbf k\\times\\mathbf e_{\\mathbf k\\lambda}|^2=k^2$.',
+    identity: String.raw`\theta=\mathbf k\cdot\mathbf r-\omega_k t,\qquad \omega_k=ck,\qquad \mathbf k\cdot\mathbf e_{\mathbf k\lambda}=0`,
+  },
+  {
+    op: 'Integrate the field energy over the box',
+    from: String.raw`\frac{\varepsilon_0}{2}\int \mathbf E^2\,d^3r+\frac{1}{2\mu_0}\int \mathbf B^2\,d^3r`,
+    to: String.raw`H=\sum_{\mathbf k,\lambda}\frac{\hbar\omega_k}{2}\bigl(a_{\mathbf k\lambda}a^\dagger_{\mathbf k\lambda}+a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}\bigr)`,
+    why: 'Products of two waves with different wavevectors oscillate in space and integrate to zero over the periodic box; products with $2\\mathbf k$ also integrate to zero for every nonzero $\\mathbf k$. For a fixed mode, the electric contribution is $(\\varepsilon_0 V/2)\\,(\\hbar\\omega_k/2\\varepsilon_0 V)(a a^\\dagger+a^\\dagger a)=(\\hbar\\omega_k/4)(a a^\\dagger+a^\\dagger a)$. The magnetic contribution is $(V/2\\mu_0)(\\hbar/2\\varepsilon_0 V\\omega_k)k^2(a a^\\dagger+a^\\dagger a)=(\\hbar\\omega_k/4)(a a^\\dagger+a^\\dagger a)$, where $k^2/(\\mu_0\\varepsilon_0)=k^2c^2=\\omega_k^2$. Adding the two gives the displayed per-mode energy. The $\\mathbf k=0$ mode is absent in the Coulomb gauge.',
+    identity: String.raw`\int_V e^{i(\mathbf k-\mathbf k')\cdot\mathbf r}\,d^3r=V\delta_{\mathbf k\mathbf k'},\qquad \frac{k^2}{\mu_0\varepsilon_0}=\omega_k^2`,
+  },
+  {
+    op: 'Quantize the mode amplitudes as harmonic-oscillator operators',
+    from: String.raw`a_{\mathbf k\lambda},\ a^\dagger_{\mathbf k\lambda}\quad\text{(classical amplitudes, complex conjugates)}`,
+    to: String.raw`[a_{\mathbf k\lambda},a^\dagger_{\mathbf k'\lambda'}]=\delta_{\mathbf k\mathbf k'}\delta_{\lambda\lambda'},\qquad [a_{\mathbf k\lambda},a_{\mathbf k'\lambda'}]=0`,
+    why: 'Each pair of real canonical variables for a mode is a harmonic oscillator of unit mass and frequency $\\omega_k$. Promoting them to operators with the canonical commutator $[q,p]=i\\hbar$ is equivalent to the bosonic algebra displayed, where $a$ lowers and $a^\\dagger$ raises the oscillator quantum number. The factor $\\sqrt{\\hbar/(2\\varepsilon_0V\\omega_k)}$ in the mode expansion was chosen precisely so that the oscillator coordinate is dimensionless and the commutator is $1$. Different modes and polarizations are independent, so their operators commute.',
+    identity: String.raw`[\hat q,\hat p]=i\hbar\ \Longleftrightarrow\ [\hat a,\hat a^\dagger]=1`,
+  },
+  {
+    op: 'Read off the energy spectrum and the photon interpretation',
+    from: String.raw`H=\sum_{\mathbf k,\lambda}\frac{\hbar\omega_k}{2}\bigl(a_{\mathbf k\lambda}a^\dagger_{\mathbf k\lambda}+a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}\bigr)`,
+    to: String.raw`H=\sum_{\mathbf k,\lambda}\hbar\omega_k\left(N_{\mathbf k\lambda}+\tfrac12\right),\qquad N_{\mathbf k\lambda}=a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}=0,1,2,\dots`,
+    why: 'The bosonic commutator gives $a a^\\dagger=a^\\dagger a+1$, so the per-mode Hamiltonian becomes $\\hbar\\omega_k(a^\\dagger a+1/2)$. The number operator $N=a^\\dagger a$ has non-negative integer eigenvalues because $\\langle\\psi|N|\\psi\\rangle=\\|a|\\psi\\rangle\\|^2\\ge0$ and $[N,a^\\dagger]=a^\\dagger$ raises the eigenvalue by one. Increasing $N$ by one adds one unit of energy $\\hbar\\omega_k$, one unit of momentum $\\hbar\\mathbf k$, and preserves the mode label $(\\mathbf k,\\lambda)$: that quantum is a photon. The occupation number is unrestricted, which is Bose-Einstein statistics.',
+    geometry: 'A state of the field is a list of non-negative integers, one for every arrow $\\mathbf k$ and polarization $\\lambda$. The vacuum has every integer equal to zero; a one-photon state has a single entry equal to one.',
+  },
+];
+
+<PrereqNote>
+You should know Maxwell's equations in potential form, the transverse plane-wave solutions in vacuum, the quantum harmonic oscillator with ladder operators, and what a gauge transformation does to $(\phi,\mathbf A)$. We will recall each ingredient as it is used. No prior course in quantum field theory is required; the quantization here is canonical quantization of a collection of oscillators.
+</PrereqNote>
+
+Classical electromagnetism describes light as a continuous field, yet the photoelectric effect, Compton scattering, and the spectrum of blackbody radiation show that the free field exchanges energy in discrete quanta. Landau and Lifshitz open *Quantum Electrodynamics* by closing that gap: they resolve the free field in a finite box into plane waves, identify each wave as a harmonic oscillator, quantize those oscillators, and read off the photons. Two features make the story subtler than “quantize every component of the vector potential.” First, each oscillator has a ground-state energy $\tfrac12\hbar\omega$ that never vanishes, and the sum over infinitely many modes diverges. Second, the four-component potential contains components that are not physical at all: gauge invariance and Gauss’s law eliminate the scalar and longitudinal modes, leaving exactly two transverse polarizations per wavevector. This chapter develops both features and connects them to the modern picture of the photon as a massless, helicity-$\pm1$ boson.
+
+<SourceRef>Landau &amp; Lifshitz, Quantum Electrodynamics, Chapter I, §§2–4, pp. 5–14</SourceRef>
+
+## 1. The free electromagnetic field as a collection of oscillators
+
+We use SI units throughout, so $\varepsilon_0$ and $\mu_0$ appear explicitly; Landau and Lifshitz use Gaussian units with $\hbar=c=1$, which absorbs these constants. In vacuum, far from charges and currents, the electric and magnetic fields satisfy Maxwell’s equations with $\rho=0$ and $\mathbf j=0$. Introduce the scalar potential $\phi$ and vector potential $\mathbf A$:
+
+$$
+\mathbf E=-\nabla\phi-\frac{\partial\mathbf A}{\partial t},\qquad \mathbf B=\nabla\times\mathbf A.
+$$
+
+The potentials are not unique. For any sufficiently smooth function $\chi(\mathbf r,t)$ the transformation
+
+$$
+\mathbf A\to\mathbf A+\nabla\chi,\qquad \phi\to\phi-\frac{\partial\chi}{\partial t}
+$$
+
+leaves $\mathbf E$ and $\mathbf B$, and therefore all field strengths and forces on charges, unchanged. In four-vector notation $A^\mu=(\phi/c,\mathbf A)$ with $\partial^\mu=(\partial_t/c,-\nabla)$, the same transformation is $A^\mu\to A^\mu-\partial^\mu\chi$. The antisymmetric field tensor $F_{\mu\nu}=\partial_\mu A_\nu-\partial_\nu A_\mu$ is gauge invariant by construction; the potential is a convenient but redundant label for the physical field.
+
+We may use this freedom to simplify the equations. In free space we choose the **Coulomb gauge**
+
+$$
+\nabla\cdot\mathbf A=0,\qquad \phi=0.
+$$
+
+The remaining Maxwell equations reduce to the wave equation for the transverse vector potential,
+
+$$
+\left(\nabla^2-\frac{1}{c^2}\frac{\partial^2}{\partial t^2}\right)\mathbf A=0,
+$$
+
+subject to $\nabla\cdot\mathbf A=0$. Because the divergence is zero, the electric field is $\mathbf E=-\partial_t\mathbf A$ and is also transverse; the magnetic field is $\mathbf B=\nabla\times\mathbf A$. The physical field at each instant is thus specified by a divergence-free vector field, which has two independent components at each point rather than three.
+
+<Definition term="Transverse mode" symbol="(k, λ)">
+Place the field in a large cubic box of volume $V$ with periodic boundary conditions. The allowed wavevectors are $\mathbf k=(2\pi/L)(n_x,n_y,n_z)$ with integer $n_i$. For each $\mathbf k$ choose two real unit vectors $\mathbf e_{\mathbf k1},\mathbf e_{\mathbf k2}$ that are perpendicular to $\mathbf k$ and to each other. A transverse mode is a plane wave with wavevector $\mathbf k$, angular frequency $\omega_k=c|\mathbf k|$, and polarization $\lambda\in\{1,2\}$.
+</Definition>
+
+The two polarization vectors span the plane perpendicular to the propagation direction. A real classical wave can be written as a superposition $a_{\mathbf k\lambda}\mathbf e_{\mathbf k\lambda}e^{i(\mathbf k\cdot\mathbf r-\omega_kt)}+\text{c.c.}$; the coefficient $a_{\mathbf k\lambda}$ is complex and time-dependent as $e^{-i\omega_kt}$. The full field is a sum over all $\mathbf k$ and $\lambda$:
+
+$$
+\mathbf A(\mathbf r,t)=\sum_{\mathbf k,\lambda}\mathcal N_k\,\mathbf e_{\mathbf k\lambda}\Bigl[a_{\mathbf k\lambda}(0)e^{i(\mathbf k\cdot\mathbf r-\omega_kt)}+a_{\mathbf k\lambda}^*(0)e^{-i(\mathbf k\cdot\mathbf r-\omega_kt)}\Bigr].
+$$
+
+The normalization constant $\mathcal N_k$ is fixed once we decide how the canonical coordinate is normalized; in the quantum theory it becomes $\sqrt{\hbar/(2\varepsilon_0V\omega_k)}$. What matters now is the structure: each mode is a standing travelling wave whose time dependence is harmonic with frequency $\omega_k$.
+
+<Intuition>
+A guitar string fixed at both ends supports a discrete set of standing waves, and each standing wave behaves like an independent harmonic oscillator. The electromagnetic field in a box is the same idea in three dimensions, with two strings per wavevector — the two polarization directions. Maxwell's equations supply the wave equation and the dispersion $\omega_k=ck$; the geometry of transverse waves supplies the two oscillators. Quantizing the field means quantizing each of these oscillators, exactly as one quantizes the vibration of a molecule.
+</Intuition>
+
+<Rigor>
+The Coulomb gauge is not merely a convenient calculation trick; it is a way of solving the constraint structure of Maxwell’s theory before quantization. In the canonical formalism the Lagrangian density for the free field is $\mathcal L=(\varepsilon_0/2)(\mathbf E^2-c^2\mathbf B^2)$. The field $\phi$ has no time derivative in $\mathcal L$, so its canonical momentum vanishes identically: $\pi^0=0$. This is a primary constraint, a signal that $A^0$ is not a dynamical degree of freedom. The equation that would follow from varying $A^0$ is Gauss’s law $\nabla\cdot\mathbf E=0$, a constraint on the remaining canonical variables rather than an evolution equation. Choosing $\nabla\cdot\mathbf A=0$ and $\phi=0$ solves both constraints explicitly and leaves the two transverse components of $\mathbf A$ as the only independent canonical fields. Each transverse component at each $\mathbf k$ carries a coordinate $Q_{\mathbf k\lambda}$ and momentum $P_{\mathbf k\lambda}$ with $[Q,P]=i\hbar$; the modes decouple. In a covariant formalism one can keep all four components of $A^\mu$ and impose the constraint on states instead; we turn to that route when discussing Gupta-Bleuler quantization.
+</Rigor>
+
+## 2. Quantizing the oscillators: photons
+
+We now promote the mode amplitudes to operators. The classical energy of the free field,
+
+$$
+H=\frac{\varepsilon_0}{2}\int\bigl(\mathbf E^2+c^2\mathbf B^2\bigr)\,d^3r,
+$$
+
+is evaluated by inserting the mode expansion. Because different wavevectors and polarizations are orthogonal in the box, the integral becomes a sum of independent oscillator energies. Choosing the normalization so that the oscillator coordinate is dimensionless gives the expansion
+
+$$
+\mathbf A(\mathbf r,t)=\sum_{\mathbf k,\lambda}\sqrt{\frac{\hbar}{2\varepsilon_0V\omega_k}}\,\mathbf e_{\mathbf k\lambda}\Bigl[a_{\mathbf k\lambda}e^{i(\mathbf k\cdot\mathbf r-\omega_kt)}+a^\dagger_{\mathbf k\lambda}e^{-i(\mathbf k\cdot\mathbf r-\omega_kt)}\Bigr],
+$$
+
+with $a_{\mathbf k\lambda}$ and $a^\dagger_{\mathbf k\lambda}$ promoted to operators obeying
+
+$$
+[a_{\mathbf k\lambda},a^\dagger_{\mathbf k'\lambda'}]=\delta_{\mathbf k\mathbf k'}\delta_{\lambda\lambda'},\qquad [a_{\mathbf k\lambda},a_{\mathbf k'\lambda'}]=0.
+$$
+
+The mode expansion then yields the field operators $\mathbf E$ and $\mathbf B$ and the Hamiltonian. The algebra is summarized in the progressive derivation below.
+
+<Derivation title="Canonical quantization of the free electromagnetic field" steps={qedSteps} />
+
+The resulting Hamiltonian and momentum operators are
+
+$$
+H=\sum_{\mathbf k,\lambda}\hbar\omega_k\left(a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}+\frac12\right),\qquad \mathbf P=\sum_{\mathbf k,\lambda}\hbar\mathbf k\,a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}.
+$$
+
+The number operator $N_{\mathbf k\lambda}=a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}$ counts how many quanta occupy mode $(\mathbf k,\lambda)$. A state is written $|n_{\mathbf k\lambda}\rangle$ with every $n$ a non-negative integer, and
+
+$$
+H|n_{\mathbf k\lambda}\rangle=\sum_{\mathbf k,\lambda}\hbar\omega_k\left(n_{\mathbf k\lambda}+\frac12\right)|n_{\mathbf k\lambda}\rangle.
+$$
+
+Because a single mode can be occupied by any number of quanta, photons are bosons. Because the creation operator $a^\dagger_{\mathbf k\lambda}$ adds energy $\hbar\omega_k$ and momentum $\hbar\mathbf k$, the quanta are massless relativistic particles with the dispersion relation
+
+$$
+E_\gamma=\hbar\omega=\hbar ck=pc,\qquad p^\mu p_\mu=\left(\frac{E_\gamma}{c}\right)^2-|\mathbf p|^2=0.
+$$
+
+<Definition term="Photon" symbol="γ">
+A quantum of excitation of a transverse mode of the free electromagnetic field. A photon in mode $(\mathbf k,\lambda)$ carries energy $E_\gamma=\hbar\omega_k$, momentum $\mathbf p=\hbar\mathbf k$ with $|\mathbf p|=E_\gamma/c$, zero rest mass, and one of two helicity states $\pm\hbar$ along $\mathbf k$. Its position is not described by a conserved one-particle probability density; the appropriate classical limit is a coherent state with large occupation number.
+</Definition>
+
+<Definition term="Zero-point energy" symbol="E₀">
+The contribution $\sum_{\mathbf k,\lambda}\tfrac12\hbar\omega_k$ to the ground-state energy of the field. It is formally divergent in an unbounded box because every mode contributes $\tfrac12\hbar\omega_k$ even in the vacuum. Normal ordering removes it from transition energies, while differences of zero-point energy between different boundary conditions are finite and physically observable, as in the Casimir effect.
+</Definition>
+
+A few consequences deserve emphasis. First, the vacuum $|0\rangle$ is not an empty classical state: each oscillator sits in its ground state with energy $\tfrac12\hbar\omega_k$ and has fluctuating fields. Second, the zero-point energy is the same for every state of a fixed mode and drops out of energy differences between states of the same spatial geometry; in perturbation theory the subtraction of this infinite constant is called normal ordering. Third, the photon is its own antiparticle: the real field operator is Hermitian, and creating or annihilating one photon corresponds to adding or removing a quantum from the same mode.
+
+<InteractiveEquation
+  title="Photon energy, momentum, and photon flux"
+  formula={String.raw`E_\gamma=\frac{hc}{\lambda}=pc,\qquad f=\frac{c}{\lambda},\qquad \dot N=\frac{P}{E_\gamma}`}
+  symbols={[
+    { symbol: '\\lambda', label: 'Wavelength', meaning: 'Wavelength of the light in nanometres; hc = 1239.84 eV·nm.' },
+    { symbol: 'P', label: 'Beam power', meaning: 'Total power carried by a monochromatic beam in milliwatts.' },
+    { symbol: 'E_\\gamma', label: 'Photon energy', meaning: 'Energy of one photon, equal to hc/λ in electronvolts or joules.' },
+    { symbol: '\\dot N', label: 'Photon flux', meaning: 'Average number of photons passing per second: power divided by photon energy.' },
+  ]}
+  controls={[
+    { key: 'lambda', label: 'Wavelength λ', min: 300, max: 2000, step: 1, defaultValue: 532, unit: 'nm' },
+    { key: 'P', label: 'Power P', min: 0.1, max: 100, step: 0.1, defaultValue: 10, unit: 'mW' },
+  ]}
+  readout={(v) => {
+    const hc = 1239.841984;
+    const E_eV = hc / v.lambda;
+    const E_J = E_eV * 1.602176634e-19;
+    const freq = 299.792458 / v.lambda;
+    const flux = (v.P * 1e-3) / E_J;
+    return [
+      { label: 'Photon energy E = hc/λ', value: `${E_eV.toFixed(3)} eV`, tone: 'accent' },
+      { label: 'Energy in joules', value: `${E_J.toExponential(3)} J` },
+      { label: 'Frequency f = c/λ', value: `${freq.toFixed(1)} THz` },
+      { label: 'Photon flux P/E', value: `${flux.toExponential(2)} s^-1` },
+    ];
+  }}
+  note="A 10 mW beam at 532 nm emits about 2.68×10^16 photons per second, each with energy 2.331 eV. Doubling the wavelength halves the photon energy and frequency; for fixed power it doubles the photon flux."
+/>
+
+## 3. Gauge invariance and the disappearance of two modes
+
+The vector potential has four spacetime components, and even after setting $\phi=0$ the three-vector $\mathbf A$ has three components. Why does the photon have only two polarizations? The answer is gauge invariance combined with the absence of electric charge in the free-field problem. A longitudinal plane wave, with $\mathbf e\parallel\mathbf k$, would have $\nabla\cdot\mathbf A\ne0$ and is excluded by the Coulomb condition. More conceptually, the Gauss law $\nabla\cdot\mathbf E=0$ is a constraint that eliminates the longitudinal component of $\mathbf E$ at every point, while the scalar potential $\phi$ is non-dynamical. Of the four components of $A^\mu$, one is removed by the gauge condition $\partial_\mu A^\mu=0$ (or by $\nabla\cdot\mathbf A=0$ in Coulomb gauge), one is constrained by Gauss's law, and two remain as physical transverse oscillators.
+
+<Definition term="Coulomb gauge" symbol="∇·A = 0,  φ = 0">
+The gauge in which the free vector potential is purely transverse and the scalar potential vanishes. It is achieved from an arbitrary potential by choosing $\chi$ with $\nabla^2\chi=-\nabla\cdot\mathbf A$, so that $\nabla\cdot(\mathbf A+\nabla\chi)=0$, and adjusting $\phi$; in vacuum one may further set the harmonic part to zero. The two remaining components of $\mathbf A$ in the plane perpendicular to $\mathbf k$ are the physical photon degrees of freedom.
+</Definition>
+
+In a manifestly Lorentz-covariant treatment one prefers to keep all four components of $A^\mu$ and impose the Lorenz condition $\partial_\mu A^\mu=0$ after quantization. This is the route of Gupta and Bleuler. Canonical quantization of four components produces four oscillators per mode: two transverse, one longitudinal, and one scalar (timelike). The quantization necessarily uses an indefinite metric, so the scalar modes have negative norm. The physical state condition is imposed on the positive-frequency part of the Lorenz constraint:
+
+$$
+\bigl(a_0(\mathbf k)-a_L(\mathbf k)\bigr)|\Psi\rangle=0.
+$$
+
+The constraint ensures that the expectation value of the gauge condition vanishes for all physical states. Longitudinal and scalar photons can still appear as intermediate unphysical modes inside computations, but their contributions cancel in every observable matrix element. The cancellation is guaranteed by the **Ward identity**, the quantum statement of gauge invariance, which relates it to the conservation of the electromagnetic current, $\partial_\mu j^\mu=0$. For example, in any scattering amplitude $M=M^\mu\varepsilon_\mu$ involving an external photon of polarization $\varepsilon_\mu$, replacing $\varepsilon_\mu$ by $k_\mu$ (the longitudinal polarization) gives $k_\mu M^\mu=0$. Thus the longitudinal polarization does not couple to a conserved current.
+
+<Why question="Why does the free electromagnetic field have only two photon polarizations even though the potential has four spacetime components?">
+  <WhyLevel title="Intuition" depth={1}>
+    Shake a charge up and down and you radiate transverse waves: the electric and magnetic fields oscillate perpendicular to the direction in which the wave travels. A purely longitudinal electromagnetic wave in vacuum would be a compression wave in the electric field, with no magnetic analogue that satisfies Faraday’s and Ampère’s laws in empty space. The scalar potential is not a propagating wave at all; it is fixed instantaneously by the charge distribution through Gauss’s law. So of the four potential components, only the two transverse directions can carry energy through empty space.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    In Coulomb gauge $\phi=0$ and $\nabla\cdot\mathbf A=0$. Fourier transforming in space, $\mathbf k\cdot\tilde{\mathbf A}(\mathbf k)=0$, so $\tilde{\mathbf A}(\mathbf k)$ lies in the two-dimensional plane perpendicular to $\mathbf k$. For each $\mathbf k$ there are exactly two real amplitudes, which become two harmonic oscillators after quantization. The longitudinal component of $\mathbf A$ is not independent: it is fixed by the requirement of zero divergence. The scalar potential is eliminated by choosing the gauge and is anyway non-dynamical because its canonical momentum vanishes. Every physical polarization vector therefore satisfies $\varepsilon^\mu k_\mu=0$ with $\varepsilon^0=0$ in the Coulomb frame, leaving two polarization states.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: constraints and the massless little group" depth={3}>
+    Dirac’s constraint analysis of the Maxwell Lagrangian gives a primary constraint $\pi^0=0$ and a secondary constraint from Gauss’s law, both first class. First-class constraints generate gauge transformations and remove two canonical pairs, so four field components yield $4-2=2$ physical degrees of freedom per wavevector. In covariant Gupta-Bleuler quantization, the indefinite-metric Fock space contains four mode operators per $\mathbf k$; the physical-state condition $(a_0(\mathbf k)-a_L(\mathbf k))|\Psi\rangle=0$ identifies states differing by a gauge transformation and ensures that negative-norm scalar quanta are always paired with longitudinal quanta so that their norm cancels in expectation values. Group-theoretically, a massless spin-1 particle is classified by representations of the little group $ISO(2)$; gauge invariance eliminates the continuous “continuous-spin” representations, leaving the two one-dimensional helicity representations $h=\pm1$. A massive spin-1 particle has little group $SO(3)$ and therefore three spin states, the extra one being the longitudinal helicity-zero mode that appears when gauge invariance is broken by a mass term.
+  </WhyLevel>
+  <WhyLevel title="Research connections: from Ward identities to quantum technologies" depth={4}>
+    Gauge invariance is not a technicality confined to free fields. In QED it fixes the form of the interaction vertex, enforces current conservation, and yields the Ward-Takahashi identities that make the renormalized theory consistent. In the Standard Model the photon is the massless gauge boson of the unbroken $U(1)$ electromagnetic subgroup; its masslessness is protected by gauge invariance, and experimental bounds constrain any photon rest mass to be far below the electron mass. In quantum optics and photonic quantum information, the two transverse modes are the physical qubits: polarization encoding uses horizontal and vertical (or left and right circular) states of a single photon, and dual-rail encoding uses two spatial modes. The absence of a third polarization is also why the electromagnetic field cannot be quantized as a massive Proca field without introducing a longitudinal mode that would couple differently to matter.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="Thermal and zero-point energy of a CO2 laser mode" difficulty="Intermediate">
+
+A single mode of a carbon-dioxide laser has wavelength $\lambda=10.6\ \mu\mathrm m$ and is in thermal equilibrium at room temperature $T=300\ \mathrm K$. Estimate its mean photon number, its zero-point energy, its thermal energy, and the total mean energy. Use $hc=1239.84\ \mathrm{eV\,nm}$ and $hc/k_B=1.4388\times10^{-2}\ \mathrm{m\,K}$.
+
+<Step n={1} title="Compute ħω in electronvolts">
+$\hbar\omega=E_\gamma=hc/\lambda=1239.84\ \mathrm{eV\,nm}/10600\ \mathrm{nm}=0.11697\ \mathrm{eV}$. In joules this is $0.11697\times1.6022\times10^{-19}=1.8740\times10^{-20}\ \mathrm J$.
+</Step>
+
+<Step n={2} title="Compute the dimensionless ratio ħω/(k_BT)">
+$\hbar\omega/(k_BT)=(hc/\lambda)/(k_BT)=(hc/k_B)/(\lambda T)=1.4388\times10^{-2}\ \mathrm{m\,K}/(1.06\times10^{-5}\ \mathrm m\times300\ \mathrm K)=4.5245$. The mode is far into the Wien tail: one photon costs about four and a half times the thermal energy $k_BT$.
+</Step>
+
+<Step n={3} title="Compute the mean photon number">
+$\bar n=1/(e^{4.5245}-1)=1/(92.25-1)=1/91.25\approx0.01096$. So the mode contains, on average, about one photon in ninety-one even though the laser wavelength is in the thermal infrared.
+</Step>
+
+<Step n={4} title="Compare zero-point and thermal energy">
+The zero-point energy is $\tfrac12\hbar\omega=0.05848\ \mathrm{eV}$. The thermal part is $\bar n\,\hbar\omega=0.01096\times0.11697\ \mathrm{eV}=1.282\times10^{-3}\ \mathrm{eV}$, only about $2.2\%$ of the zero-point energy ($2\bar n=0.0219$). The total mean energy is $U=\hbar\omega(\bar n+\tfrac12)=0.05977\ \mathrm{eV}$. At room temperature the infrared mode is overwhelmingly in its vacuum state; thermal photons become abundant only when $k_BT$ is comparable to or larger than $\hbar\omega$.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Thermal photon occupation and mean energy of a single mode"
+  formula={String.raw`x=\frac{\hbar\omega}{k_BT}=\frac{hc}{\lambda k_BT},\qquad \bar n=\frac{1}{e^{x}-1},\qquad U=\hbar\omega\left(\bar n+\tfrac12\right)`}
+  symbols={[
+    { symbol: '\\lambda', label: 'Mode wavelength', meaning: 'Wavelength of the single radiation mode in micrometres.' },
+    { symbol: 'T', label: 'Temperature', meaning: 'Absolute temperature of the cavity walls in kelvin.' },
+    { symbol: '\\bar n', label: 'Mean photon number', meaning: 'Bose-Einstein average occupation of the mode at thermal equilibrium.' },
+    { symbol: 'U', label: 'Mean mode energy', meaning: 'Thermal energy plus the zero-point energy ½ħω, in electronvolts.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Temperature T', min: 100, max: 1000, step: 5, defaultValue: 300, unit: 'K' },
+    { key: 'lambda', label: 'Wavelength λ', min: 1, max: 50, step: 0.5, defaultValue: 10, unit: 'μm' },
+  ]}
+  readout={(v) => {
+    const hcOverK = 14387.76877;
+    const x = hcOverK / (v.lambda * v.T);
+    const nbar = 1 / (Math.exp(x) - 1);
+    const E_eV = 1239.841984 / (v.lambda * 1000);
+    const U = E_eV * (nbar + 0.5);
+    return [
+      { label: 'Dimensionless ratio x = ħω/kT', value: x.toFixed(4), tone: 'accent' },
+      { label: 'Mean photon number n̄', value: nbar.toFixed(4) },
+      { label: 'Photon energy ħω', value: `${E_eV.toFixed(4)} eV` },
+      { label: 'Mean mode energy U', value: `${U.toFixed(4)} eV` },
+      { label: 'Thermal / zero-point ratio 2n̄', value: (2 * nbar).toFixed(4) },
+    ];
+  }}
+  note="At T = 300 K and λ = 10 μm, x ≈ 4.796 and n̄ ≈ 0.00833: the mode is mostly vacuum. At λ = 1 μm and T = 300 K, x ≈ 47.96 and n̄ is about 1.5×10^-21. In the long-wavelength limit x is small, n̄ ≈ 1/x, and U ≈ k_BT, recovering the classical equipartition result for a harmonic oscillator."
+/>
+
+<Counterexample title="A massive spin-1 field keeps a third polarization">
+Suppose electromagnetism were modified by adding a mass term to the vector field, the Proca Lagrangian $\mathcal L=-\tfrac14 F_{\mu\nu}F^{\mu\nu}+\tfrac12 m^2 A_\mu A^\mu$. The mass term is not invariant under $A_\mu\to A_\mu-\partial_\mu\chi$; the theory is no longer gauge invariant. Its field equation $\partial_\nu F^{\nu\mu}+m^2A^\mu=0$ implies the constraint $\partial_\mu A^\mu=0$, which removes one of the four components, leaving three dynamical degrees of freedom. In the rest frame of a massive quantum, the three spin states correspond to two transverse polarizations and one longitudinal polarization along the momentum. As $m\to0$ the longitudinal mode does not disappear abruptly; it decouples from conserved currents because its couplings are proportional to $m$ or to $k_\mu$, which conservation forces to zero. The contrast shows that the photon’s missing third polarization is a direct consequence of masslessness plus gauge invariance, not an accident of choosing a particular gauge in classical optics.
+</Counterexample>
+
+<Misconception belief="Because a photon has energy E = hν, it must have rest mass m = hν/c² via E = mc², just like a tiny billiard ball of light.">
+The relation $E=mc^2$ refers to energy in the rest frame, where a massive particle has $E_0=mc^2$. A photon has no rest frame: it moves at $c$ in every inertial frame. The correct relativistic dispersion relation is $E^2=(pc)^2+(mc^2)^2$; for a photon $E=pc$, which forces $m=0$. The quantity $h\nu/c^2$ is the inertial mass equivalent of the photon’s energy (gravity and inertia respond to its energy-momentum four-vector), not a rest mass. Because the photon is massless, its helicity $\pm1$ is Lorentz invariant and it has only two spin states rather than three. Experimental bounds on a photon rest mass are extraordinarily tight, but even a tiny nonzero mass would break gauge invariance and add a longitudinal polarization.
+</Misconception>
+
+## 4. Photons in thermal equilibrium and the classical limit
+
+A single mode at temperature $T$ is a harmonic oscillator in contact with a heat bath. Its occupation number follows the Bose-Einstein distribution
+
+$$
+\bar n(\omega,T)=\frac{1}{e^{\hbar\omega/(k_BT)}-1},
+$$
+
+and its mean energy is $U=\hbar\omega(\bar n+\tfrac12)$. In the long-wavelength limit $\hbar\omega\ll k_BT$, expanding the exponential gives $\bar n\approx k_BT/(\hbar\omega)-1/2+\cdots$ and $U\approx k_BT$, the classical equipartition value for one oscillator. In the short-wavelength limit $\hbar\omega\gg k_BT$, $\bar n\approx e^{-\hbar\omega/(k_BT)}$ is exponentially suppressed: high-frequency modes freeze out into their vacuum state. Summing the mode occupations over all wavevectors with the density of states $V\,d^3k/(2\pi)^3$ and two polarizations reproduces Planck’s blackbody spectrum, including the factor $\hbar\omega$ per photon rather than the classical Rayleigh-Jeans equipartition.
+
+The classical electromagnetic field emerges from a quantum state with large occupation numbers. A coherent state of a single mode, $|\alpha\rangle=e^{-|\alpha|^2/2}\sum_n \alpha^n/\sqrt{n!}\,|n\rangle$, has $\langle a\rangle=\alpha$ and relative number fluctuations $1/|\alpha|$, which become negligible when $|\alpha|\gg1$. Its expectation values of $\mathbf E$ and $\mathbf B$ oscillate sinusoidally with amplitude proportional to $|\alpha|$, and the quantum fluctuations of the quadratures are the vacuum noise $\tfrac12\hbar\omega$ spread symmetrically. Lasers, radio waves, and sunlight are all in this semiclassical regime: their mean fields are accurately classical, while their shot noise and photon-counting statistics require the quantized description.
+
+<Research>
+<ResearchConnection title="From mode quantization to cavity QED, Casimir forces, and quantum information">
+The oscillator-mode picture developed in §§2–3 is the working model of modern quantum optics. Placing an atom or a superconducting qubit inside a resonator isolates a few electromagnetic modes and couples them to a two-level system; the Jaynes-Cummings model, built from the same $a,a^\dagger$ algebra, describes vacuum Rabi oscillations and single-photon blockades observed in cavity and circuit QED. The zero-point energy $\tfrac12\hbar\omega$ of each mode becomes physically meaningful when boundary conditions change the allowed mode spectrum: two parallel conducting plates exclude certain wavelengths between them, and the resulting difference in vacuum energy produces the attractive Casimir force, measured to high precision. Gauge invariance shapes how photons interact with matter through the minimal coupling prescription $\mathbf p\to\mathbf p-q\mathbf A$ and constrains the structure of the Standard Model; in photonic quantum technologies, the two transverse polarizations and the freedom to superpose them form the physical basis of polarization and dual-rail qubits. The same mode algebra reappears in quantum field theory in curved spacetimes, where different observers disagree about which modes are empty and which are thermally populated, the physics behind Hawking radiation and the Unruh effect.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="lqed-photons-1"
+  kind="numeric"
+  difficulty={1}
+  answer={1.959}
+  tolerance={0.01}
+  unit="eV"
+  hints={[
+    'Use $E_\\gamma=hc/\\lambda$ with $hc=1239.84\\ \\mathrm{eV\\,nm}$.',
+    'The wavelength is $632.8\\ \\mathrm{nm}$; divide $1239.84$ by $632.8$ directly in electronvolts.',
+  ]}
+  solution={String.raw`With hc = 1239.841984 eV·nm and λ = 632.8 nm:
+E_γ = hc/λ = 1239.841984 / 632.8 eV = 1.9593 eV.
+In joules, E_γ = 1.9593 × 1.602176634×10^-19 = 3.139×10^-19 J.
+The frequency is f = c/λ = 2.99792458×10^8 / 6.328×10^-7 = 4.738×10^14 Hz = 473.8 THz,
+and the momentum is p = E_γ/c = 1.9593 eV/c.`}
+  wrongAnswers={[
+    { value: 0.980, explanation: 'This is half the photon energy; check that you did not accidentally double the wavelength or halve hc.' },
+    { value: 1.240, explanation: 'This is the energy of a 1000 nm photon. Since 632.8 nm is shorter, its photons carry more energy, about 1.96 eV.' },
+  ]}
+>
+A helium-neon laser emits red light at wavelength $\lambda=632.8\ \mathrm{nm}$. What is the energy of one photon in electronvolts?
+</Exercise>
+
+<Exercise
+  id="lqed-photons-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'One, because a massless particle can only spin along its direction of motion.',
+    'Two, because the two transverse directions perpendicular to the wavevector are the independent physical modes after gauge constraints eliminate the scalar and longitudinal components.',
+    'Three, because the vector potential has three spatial components and each corresponds to one polarization of a spin-1 particle.',
+    'Four, because the four-potential has one component for each spacetime direction and covariant quantization keeps all of them as physical photons.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'A massless spin-1 particle has helicity +1 and -1, which are two states (related by parity), not one. The two transverse polarization directions are the corresponding two physical modes.',
+    2: 'A massive spin-1 particle has three spin states, but the photon is massless and gauge invariance eliminates the longitudinal mode. The Coulomb condition forces k·A = 0, leaving only the two components perpendicular to k.',
+    3: 'Covariant quantization introduces four oscillator types per mode, but the scalar and longitudinal components are unphysical: the Gupta-Bleuler condition and the Ward identity ensure they cancel from all physical amplitudes.',
+  }}
+  hints={[
+    'Impose the Coulomb gauge condition $\\mathbf k\\cdot\\mathbf A=0$ on a plane wave and count the independent components of $\\mathbf A$ perpendicular to $\\mathbf k$.',
+    'Remember that Gauss’s law is a constraint and that gauge transformations remove one further canonical pair.',
+  ]}
+  solution={String.raw`In Coulomb gauge φ = 0 and ∇·A = 0. For a plane wave with wavevector k, the condition k·A = 0 restricts A to the two-dimensional plane perpendicular to k, so there are two independent real mode amplitudes, corresponding to two polarization vectors e_{k1} and e_{k2}. The scalar potential is not dynamical (its canonical momentum vanishes) and Gauss's law eliminates the longitudinal electric field. In covariant Gupta-Bleuler quantization there are four mode operators per k, but the physical-state condition (a_0 - a_L)|Ψ⟩ = 0 and the Ward identity k_μ M^μ = 0 remove the scalar and longitudinal quanta from observables. Hence the free photon has two physical polarization states per wavevector, with helicity ±1.`}
+>
+How many independent physical polarization states does a free photon of wavevector $\mathbf k$ have, and why?
+</Exercise>
+
+<Exercise
+  id="lqed-photons-3"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Start from the bosonic algebra $[a,a^\\dagger]=1$ and rewrite $a a^\\dagger=a^\\dagger a+1$.',
+    'The Hamiltonian is a sum of independent mode terms, so computing $[H,a^\\dagger_{\\mathbf k\\lambda}]$ only requires the commutator for the single mode $(\\mathbf k,\\lambda)$.',
+    'Use $[A,BC]=[A,B]C+B[A,C]$ with $A=a^\\dagger$ to evaluate $[a^\\dagger a,a^\\dagger]$.',
+  ]}
+  solution={String.raw`For a single mode with frequency ω_k, the Hamiltonian is
+H_k = (ħω_k/2)(a a† + a† a).
+Using the bosonic commutator a a† − a† a = 1, rewrite a a† = a† a + 1, so a a† + a† a = 2 a† a + 1 and
+H_k = ħω_k (a† a + 1/2).
+Since different modes commute, the total Hamiltonian is the sum over (k, λ) of such single-mode terms. For the spectrum, evaluate the commutator
+[H_k, a†] = ħω_k [a† a, a†] = ħω_k (a† a a† − a† a† a) = ħω_k a†(a a† − a† a) = ħω_k a† [a, a†] = ħω_k a†.
+Therefore, if |E⟩ is an eigenstate of H_k with energy E, then
+H_k (a†|E⟩) = a† H_k |E⟩ + [H_k, a†]|E⟩ = (E + ħω_k)(a†|E⟩).
+So a† raises the energy by exactly ħω_k. Iterating gives E_N = ħω_k(N + 1/2) with N = 0, 1, 2, ... . Similarly, [H_k, a] = −ħω_k a, so a lowers the energy by ħω_k; the ladder must terminate at a ground state |0⟩ satisfying a|0⟩ = 0, whose energy is ħω_k/2. The zero-point constant ħω_k/2 is the same for every N and cancels from every transition or scattering energy difference within a fixed set of modes; subtracting it is normal ordering. Summing over modes gives E = Σ ħω_k (N_k + 1/2), and each quantum of a mode is a photon of energy ħω_k and momentum ħk.`}
+>
+Starting from the mode expansion and the bosonic commutators $[a_{\mathbf k\lambda},a^\dagger_{\mathbf k'\lambda'}]=\delta_{\mathbf k\mathbf k'}\delta_{\lambda\lambda'}$, derive $H=\sum_{\mathbf k,\lambda}\hbar\omega_k(a^\dagger_{\mathbf k\lambda}a_{\mathbf k\lambda}+\tfrac12)$ and show that $a^\dagger_{\mathbf k\lambda}$ raises the energy by $\hbar\omega_k$. Explain why the zero-point term drops out of physical transition energies.
+</Exercise>
+
+<Exercise
+  id="lqed-photons-4"
+  kind="numeric"
+  difficulty={2}
+  answer={20.36}
+  tolerance={0.25}
+  hints={[
+    'Compute $x=\\hbar\\omega/(k_BT)=hc/(\\lambda k_BT)$ with $\\lambda=1.00\\times10^{-3}\\ \\mathrm m$ and $T=300\\ \\mathrm K$.',
+    'Use $hc/k_B=1.4388\\times10^{-2}\\ \\mathrm{m\\,K}$ and then $\\bar n=1/(e^x-1)$.',
+  ]}
+  solution={String.raw`Convert the wavelength to metres: λ = 1.00 mm = 1.00×10^-3 m. Then
+x = hc/(λ k_B T) = (1.4388×10^-2 m·K)/(1.00×10^-3 m × 300 K) = 0.04796.
+Since x is small, expand e^x - 1 ≈ x + x²/2 + ... = 0.04796 + 0.00115 = 0.04911, accurate enough here. Thus
+n̄ = 1/(e^x - 1) ≈ 1/0.04911 ≈ 20.36.
+Equivalently, the Rayleigh-Jeans leading term gives n̄ ≈ 1/x - 1/2 + x/12 ≈ 20.85 - 0.50 + 0.004 = 20.35. The mode contains about 20 thermal photons on average, and its mean energy is close to the classical equipartition value k_BT = 0.02585 eV.`}
+>
+A single electromagnetic mode of wavelength $\lambda=1.00\ \mathrm{mm}$ is in thermal equilibrium at $T=300\ \mathrm K$. Compute its mean photon number $\bar n=1/(e^{\hbar\omega/(k_BT)}-1)$.
+</Exercise>
+
+## 6. Synthesis
+
+Quantization of the free electromagnetic field proceeds by reducing a continuous classical field to a discrete set of transverse plane-wave oscillators, one for each wavevector and polarization, and then applying the harmonic-oscillator algebra to each. The resulting field Hamiltonian is a sum of independent mode terms $\hbar\omega_k(a^\dagger a+\tfrac12)$, with integer occupation numbers that we identify as photons of energy $\hbar\omega_k$, momentum $\hbar\mathbf k$, and zero rest mass. The zero-point constant $\tfrac12\hbar\omega_k$ per mode is physically unobservable in isolation but produces measurable Casimir energy differences when boundary conditions change the mode spectrum. Gauge invariance is the thread that ties the whole construction together: the potentials are redundant descriptions of the same field, Gauss’s law and the scalar-potential constraint remove two of the four potential components, and the two remaining transverse modes are the physical photon helicities $\pm1$. In covariant language the unphysical scalar and longitudinal quanta cancel from observables through the Gupta-Bleuler condition and Ward identities. From this free-field foundation, the next steps in quantum electrodynamics are to couple the quantized field to charged matter through $\mathbf p\to\mathbf p-q\mathbf A$ and to build the interaction operators that govern emission, absorption, and scattering of photons.
+
+<Synthesis title="Free-field quantization at a glance">
+- **Classical modes:** Coulomb gauge $\nabla\cdot\mathbf A=0$, $\phi=0$; plane waves with $\omega_k=ck$ and two transverse polarizations $\mathbf e_{\mathbf k1},\mathbf e_{\mathbf k2}$.
+- **Quantization:** $[a_{\mathbf k\lambda},a^\dagger_{\mathbf k'\lambda'}]=\delta_{\mathbf k\mathbf k'}\delta_{\lambda\lambda'}$; each mode is an oscillator of frequency $\omega_k$.
+- **Photons:** $H=\sum\hbar\omega_k(a^\dagger a+\tfrac12)$, $\mathbf P=\sum\hbar\mathbf k\,a^\dagger a$; quanta are bosons with $E=pc$ and rest mass zero.
+- **Zero point:** $\tfrac12\hbar\omega_k$ per mode; divergent in total, removed by normal ordering, physically manifest in Casimir energy differences.
+- **Gauge invariance:** removes scalar and longitudinal modes; two physical helicities $\pm1$; Ward identity $k_\mu M^\mu=0$ protects gauge invariance of amplitudes; a Proca mass would add a third, longitudinal polarization.
+</Synthesis>

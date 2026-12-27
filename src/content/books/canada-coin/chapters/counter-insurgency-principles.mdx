@@ -1,0 +1,349 @@
+export const coinSteps = [
+  {
+    op: 'Convert the population from thousands to residents',
+    from: String.raw`P_{\rm k}\ \text{(population in thousands)}`,
+    to: String.raw`P_{\rm total}=1000\,P_{\rm k}\ \text{(residents)}`,
+    why: String.raw`Throughout the illustrative models on this page the slider reports population in thousands, written $P_{\rm k}$. Multiplying by one thousand gives the number of residents $P_{\rm total}$ used in ratios per $100{,}000$ people. Keeping this conversion explicit prevents the common error of comparing an insurgent count with a population expressed in thousands.`,
+  },
+  {
+    op: 'Express the aggregate insurgent-to-population ratio per 100,000 residents',
+    from: String.raw`r=\frac{10^5\,I}{P_{\rm total}}`,
+    to: String.raw`r=\frac{10^5\,I}{1000\,P_{\rm k}}=\frac{100\,I}{P_{\rm k}}`,
+    why: String.raw`The ratio $r$ answers a descriptive question: if the whole population were exposed uniformly, how many active insurgents would there be per $100{,}000$ residents? Substituting $P_{\rm total}=1000P_{\rm k}$ gives $10^5/1000=100$. For example, $3{,}000$ insurgents among $2{,}000$ thousand residents give $r=100\times3000/2000=150$ per $100{,}000$.`,
+  },
+  {
+    op: 'Suppose effective security and governance cover a fraction s of the population',
+    from: String.raw`P_{\rm total}=1000\,P_{\rm k}`,
+    to: String.raw`U=1000\,P_{\rm k}(1-s),\qquad 0\le s<1`,
+    why: String.raw`Doctrine speaks of protecting and separating the population, not merely counting it. Let $s$ be the fraction of residents living where security and lawful governance are effective enough to count as protected. The remaining fraction $1-s$ is exposed. This is a deliberately crude two-compartment picture; real coverage is uneven and contested, and the model is a teaching device, not a measurement prescription.`,
+  },
+  {
+    op: 'Compute the insurgent-to-population ratio among the exposed residents',
+    from: String.raw`r_{\rm u}=\frac{10^5\,I}{U}`,
+    to: String.raw`r_{\rm u}=\frac{10^5\,I}{1000\,P_{\rm k}(1-s)}=\frac{100\,I}{P_{\rm k}(1-s)}`,
+    why: String.raw`If active insurgents concentrate where protection is weak, the relevant exposure is insurgents per unprotected resident. Dividing the same count $I$ by the exposed population $U$ instead of the total population raises the ratio by the factor $1/(1-s)$. The aggregate ratio $r$ is unchanged by $s$; the exposure ratio $r_{\rm u}$ is the one that responds to coverage.`,
+  },
+  {
+    op: 'Read off the concentration factor and its limits',
+    from: String.raw`\frac{r_{\rm u}}{r}=\frac{100\,I/[P_{\rm k}(1-s)]}{100\,I/P_{\rm k}}`,
+    to: String.raw`\frac{r_{\rm u}}{r}=\frac{1}{1-s}`,
+    why: String.raw`Cancelling common factors gives the concentration factor $1/(1-s)$. With $s=0.4$ the exposed population sees $1/0.6\approx1.67$ times the aggregate ratio; with $s=0.75$ it sees four times the aggregate ratio. The algebra is exact for the model, but the interpretation has limits: insurgent numbers $I$ may respond to coverage, protection may fail in pockets rather than uniformly, and counting who is an insurgent is contested. The model exposes why aggregate ratios mislead; it does not predict campaign outcomes.`,
+    geometry: 'A bar of length one represents the population. Shading the protected fraction $s$ leaves a shorter exposed segment $1-s$ carrying the same insurgent count, so density on that segment rises.',
+  },
+];
+
+<PrereqNote>
+No military experience or advanced mathematics is assumed. You should be comfortable reading a simple proportional formula and distinguishing a definition or doctrine from a quantitative model. Key terms from Chapters 1 and 2 are recalled here so the argument stands on its own.
+</PrereqNote>
+
+Counter-insurgency is often pictured through patrols and raids, yet Canadian Army doctrine opens Chapter 3 with a different premise: an insurgency is a political struggle, so a counter-insurgency campaign is as much a political contest as an armed one. The chapter’s eight principles and six conditioning factors translate that premise into coherent campaign design. Here we read them analytically: what each principle asks of a campaign, how the principles constrain one another, which ethical and cultural factors condition their application, and why simple numerical indicators such as troops per thousand residents can mislead.
+
+<SourceRef>Canadian Army Land Force Doctrine, Counter-Insurgency Operations, B-GL-323-004/FP-003 (2008), Chapter 3, pp. 3-1–3-20</SourceRef>
+
+## 1. The political starting point: why COIN is not a purely military problem
+
+The chapter’s organizing claim is that insurgency is not primarily a military activity, so there can be no purely military solution. An insurgent movement may fight with weapons, but its purpose is to contest political authority, mobilize or intimidate a population, and reshape the existing order. A government facing such a challenge must combine security measures with political, economic, legal, administrative, and informational instruments. The armed forces are one instrument in that combination; doctrine assigns them a supporting role, creating the security space in which political progress becomes possible but not supplying legitimate governance or resolving the grievances on which insurgency feeds.
+
+<Definition term="Counter-insurgency (COIN)">
+A comprehensive political, security, economic, and informational effort by a legitimate authority and its partners to defeat an insurgency, protect the population, and establish a durable political order consistent with the rule of law. In Canadian doctrine the campaign is directed by political objectives and is not reducible to destroying armed groups.
+</Definition>
+
+<Definition term="Legitimacy of governance">
+The population’s acceptance that a governing authority has the right to govern and is effective, accountable, and lawful. Legitimacy is relational: people compare what the government and the insurgents deliver — security, justice, services, respectful treatment — and can withdraw it quickly when abuse occurs. It is built slowly through consistent lawful performance and eroded quickly by arbitrary action.
+</Definition>
+
+The consequence is a shift in the centre of gravity. In conventional warfare the aim is often the destruction of an opponent’s armed forces; in counter-insurgency the decisive question is whether the population accepts the government’s authority and effectiveness rather than the insurgents’. People are the prize, and their choices depend on fear, interest, identity, grievance, and who can provide safety and a tolerable life. A campaign that defeats insurgents in battle while alienating the population may be winning engagements and losing the war.
+
+<Intuition>
+Imagine two competing authorities in one neighbourhood. One has better weapons but appears mainly to search houses and detain people; the other intimidates residents but also settles disputes and punishes those who cooperate with the government. Residents decide whom to obey, inform, and shelter based on concrete experience: who keeps the market open, who treats people fairly, who can be trusted. Counter-insurgency tries to make the legitimate authority win that everyday contest, so force must serve a political plan and be constrained by law.
+</Intuition>
+
+<Rigor>
+Chapter 3 is doctrine, not a causal theory: a normative framework stating what ends to serve, what principles to observe, and how instruments should be coordinated, without proving that any campaign will succeed. Its claims are conditional prescriptions. If the political aim is legitimate and the government protects the population while addressing grievances, a supporting military effort can help; if force destroys legitimacy, military activity can be counterproductive. The six factors discussed later are side constraints on every principle, which is why pursuing any principle in isolation distorts the campaign.
+</Rigor>
+
+## 2. The eight principles of Canadian counter-insurgency doctrine
+
+The second section of the chapter sets out eight principles. They form a chain of reasoning: a campaign needs a political aim, coordinated organization, understanding of the environment, intelligence, a strategy for separating insurgents from the population, a plan for neutralizing the insurgent organization, patient commitment, and preparation for what follows. The headings below paraphrase the doctrine’s eight principles and explain their logic.
+
+**1. Political primacy in pursuit of a strategic aim.** Legitimate political authority defines the campaign’s purpose, not the commander’s preference for decisive engagement. Every operation is judged by whether it advances the political aim and preserves legitimacy; tactical success that breeds resentment or destabilizes lawful institutions is a strategic debit. The campaign must also specify what a better political order looks like and how military activity supports it.
+
+**2. Unity of purpose and coordinated control.** Counter-insurgency mobilizes the host government, security forces, police, civilian agencies, international partners, and non-governmental organizations. Without coordination they undercut one another, as when a development project is spoiled by a security operation or a police action contradicts diplomacy. Doctrine calls for unity of purpose through coordinated control and clear overall direction. A shared campaign plan and directing headquarters align effort while respecting each actor’s mandate.
+
+**3. Understanding the complex dynamics of the insurgency and its wider environment.** An insurgency is embedded in a society and in regional politics. Grievances, economic conditions, identities, criminal networks, neighbouring states, and historical memory shape how it recruits and survives. Doctrine calls for systemic understanding and continuous reassessment, not a static order of battle. Actions produce reactions: a raid may remove a leader and create recruits; a development project may improve welfare and also empower local elites.
+
+**4. Intelligence and information as central enablers.** Intelligence is an overarching requirement, not a specialist sideshow. Counter-insurgency needs knowledge of the population, local power structures, insurgent networks, and the effects of government action. Intelligence must be fused from military, police, civilian, and partner sources; human relationships in the population are a major source. It must also be tested and separated from mere information operations or wishful narrative.
+
+**5. Separating the insurgents from their physical and moral sources of strength.** Insurgents need material support — recruits, money, weapons, shelter, sanctuary — and moral or political support — sympathy, legitimacy, silence, tolerance. Physical separation secures populated areas, controls movement, and denies access to people and resources. Intellectual and moral separation reduces the appeal of the insurgent cause by addressing genuine grievances, exposing coercion, protecting peaceful dissent, and offering a credible lawful alternative. Pursuing only one half is unstable: security without a political alternative leaves a vacuum, while persuasion without protection exposes cooperating civilians to retaliation.
+
+**6. Neutralizing the insurgent.** Neutralization targets the insurgent organization’s ability to coerce and operate: leadership, networks, financing, and support. It includes intelligence-led disruption, lawful detention, financial and border measures, and reintegration where appropriate, not unrestricted force. It must be proportional, discriminate, and legally grounded, because heavy-handed methods create grievances and replace one insurgent generation with another.
+
+**7. Sustaining commitment over a long period.** Counter-insurgency is slow: networks rebuild, reform takes time, and confidence responds to consistency over months and years. Doctrine calls for political and material commitment that can endure, including a willingness to expend political capital and resources. Commitment must be credible to the host government, the population, and the wider public; signals of imminent abandonment encourage hedging and empower spoilers. Sustainability also means planning for transition rather than indefinite dependency.
+
+**8. Conducting longer-term post-insurgency planning.** Planning for the end must begin early. Durable peace requires functioning governance, rule of law, police and local security institutions, public services, and some reconciliation. Planning should avoid structures that collapse when external forces leave, clarify who assumes responsibility for each function, and set a conditions-based end-state rather than an arbitrary deadline.
+
+<Definition term="Physical separation">
+Denying insurgents access to the population and material resources by securing communities, controlling key routes and borders, and disrupting recruitment, financing, and sanctuary. It is measured by whether residents feel protected and can go about their lawful lives, not only by enemy casualties.
+</Definition>
+
+<Definition term="Intellectual and moral separation">
+Detaching the population from the insurgent narrative and cause by addressing legitimate grievances, offering a credible lawful alternative, exposing coercion and abuse, and conducting lawful information and reconciliation activities. It is the political counterpart to physical protection.
+</Definition>
+
+<Definition term="Neutralization">
+The lawful, intelligence-led reduction of an insurgent organization’s capacity to coerce, recruit, and operate, encompassing disruption, detention, prosecution, and reintegration, bounded by law, proportionality, and the aim of preserving legitimacy.
+</Definition>
+
+## 3. Factors that bear on the application of the principles
+
+The chapter’s third section lists six factors conditioning how the principles are applied. They are cross-cutting constraints rather than additional steps, each guarding against a characteristic way a formally correct plan can go wrong.
+
+**Popular support.** Support is the central variable, but it is not a single switch: people may support actively, acquiesce, hedge, cooperate under duress, or oppose both sides. Doctrine warns against assuming silence means consent or reading a village’s attitude from one source. Grievances may be legitimate and change over time, so understanding support requires local engagement and attention to how government actions themselves create or reduce it.
+
+**Avoidance of moral relativism.** Moral relativism here means excusing conduct that violates fundamental standards of human dignity because local culture, custom, or the other side’s behaviour is different. Doctrine rejects that move: constraints on torture, indiscriminate force, collective punishment, and abuse are not culturally negotiable. Abandoning them destroys the government’s claim to legitimacy and the mission’s legal rationale.
+
+**Avoidance of cultural absolutism.** The opposite error treats one’s own society’s customs and institutions as a universal template and imposes them without understanding local context. Cultural absolutism produces irrelevant or offensive projects, misreads local disputes through foreign categories, and generates resentment. Doctrine calls for cultural humility: local communities should have a genuine voice in shaping governance, education, and development within fundamental legal and ethical limits.
+
+**Political awareness.** Personnel need to understand the political landscape: who holds power, which rivalries exist, which groups are marginalized, who benefits from the status quo, and how actions will be perceived. A technically successful operation can destabilize a fragile bargain or strengthen a spoiler. Political awareness does not make soldiers partisan; it makes them recognize that actions have political consequences.
+
+**Acting within the law.** Law is both constraint and source of legitimacy. Host-nation law, international humanitarian law, human rights norms, and the force’s mandate limit detention, use of force, search, and treatment of civilians. Compliance signals that the government is bound by rules rather than arbitrary power, distinguishing it from an insurgent movement that governs by coercion. A state whose security forces routinely violate the law cannot become a durable constitutional order.
+
+**Minimum necessary force.** Force must be proportionate to the threat and political objective, discriminate between combatants and civilians, and stop when the objective is achieved. This is not passivity or a demand that forces accept avoidable risk. Every use of force is also a political event: excessive force kills civilians, creates grievances, generates recruits, and erodes legitimacy. Force protection and population trust must be balanced deliberately rather than solved by defaulting to maximum force.
+
+Taken together, the paired warnings against moral relativism and cultural absolutism define a narrow path: universal constraints on means, combined with culturally grounded variation in how lawful political and social goods are realized.
+
+<Definition term="Minimum necessary force">
+The smallest degree, duration, and kind of force required to accomplish a lawful military objective, applied with discrimination and precaution and consistent with the political aim of preserving legitimacy. It constrains the neutralization principle; it is not a licence for inaction.
+</Definition>
+
+## 4. Reading the principles together: tensions and trade-offs
+
+The eight principles are not a checklist. Political primacy sets the aim within which the others operate; unity of purpose makes it actionable across agencies; understanding and intelligence supply knowledge without which force and development are blind; separation and neutralization are the two sides of the security effort; sustained commitment supplies the time horizon; and post-insurgency planning keeps the end state in view.
+
+Three tensions recur. First, **force versus legitimacy**: neutralization is necessary because insurgents use coercion, yet forceful action risks harming civilians and eroding legitimacy. Legality, minimum necessary force, intelligence, and political awareness keep neutralization from consuming the campaign’s political purpose. Second, **culture versus universal standards**: avoiding both moral relativism and cultural absolutism requires case-by-case judgment. Third, **local ownership versus external support**: a legitimate government must eventually stand on its own, yet may need sustained help while building capacity; too little lets the state collapse, while too much and too long creates dependency and weakens local legitimacy.
+
+These tensions explain why simple indicators are tempting and dangerous. Troop ratios, enemy casualties, and raid totals are inputs or activities, not political outcomes; a campaign can score well on all of them while losing the contest for legitimacy. Later doctrine therefore emphasizes measures of effectiveness focused on population security, governance quality, rule of law, and whether insurgent influence is receding. None is easy to measure and every measure can be gamed, so the answer is a balanced set of indicators, independent assessment, and qualitative political judgment.
+
+<Why question="Why does Canadian doctrine place political primacy at the centre and treat military force as a supporting effort?">
+  <WhyLevel title="Intuition" depth={1}>
+    An insurgency is a contest over who governs. Insurgents may risk their lives to change the political order, and the population chooses whom to obey, inform, and shelter based on who offers safety, justice, and a tolerable future. Killing insurgents does not make the government legitimate; it may create grievances and recruits. The military can clear space and protect people, but political and civilian work must fill that space with legitimate governance.
+  </WhyLevel>
+  <WhyLevel title="Doctrinal reasoning" depth={2}>
+    Chapter 3 derives the supporting role of force from three claims. Insurgency is political, so defeating it requires a political end state. The population is the decisive arena, so separating insurgents from the population requires both physical security and moral-political legitimacy. The instruments that build legitimacy — lawful governance, services, justice, diplomacy, economic opportunity — belong mainly to civilian authorities and partners. Unity of purpose and the factors of law and minimum force keep military actions supporting that effort. Force remains necessary: without security, governance and development cannot proceed.
+  </WhyLevel>
+  <WhyLevel title="Analytic structure: a contest for compliance" depth={3}>
+    The doctrine can be represented as a contest over population compliance. Residents choose among obedience, acquiescence, flight, or support for the insurgency, weighing security, material interests, normative beliefs, and expected treatment. Security shifts the expected costs of insurgent coercion; governance and reform raise the value of lawful compliance and reduce the appeal of the insurgent alternative. A force ratio is only an input into the first channel and says nothing about legitimacy or how force is used. Because the two sides respond to each other, actions feed back into recruitment. Political primacy means choosing actions by their net effect on this contest.
+  </WhyLevel>
+  <WhyLevel title="Research and contemporary debate" depth={4}>
+    Comparative scholarship debates population-centric and enemy-centric approaches and finds that outcomes are strongly conditioned by political settlement, local governance, and legitimacy; troop ratios correlate weakly with outcomes once these factors are considered. Quantitative researchers use geocoded violence data, surveys, and quasi-experiments to study how operations, aid, and governance affect attitudes and recruitment, though selection effects and measurement problems are severe. Organization scholars study coordination failures among agencies, and legal scholars examine how compliance with humanitarian and human rights norms serves both normative and strategic functions. Doctrine is best treated as a reasoned framework requiring contextual judgment and empirical scrutiny, not a mechanical formula for victory.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Counter-insurgency is simply conventional warfare against a weaker opponent, so more firepower and higher enemy casualties are the surest route to victory.">
+That is the enemy-centric picture doctrine rejects as a complete strategy. Firepower may matter in specific engagements, but it is subordinate to the political aim. Insurgent organizations can absorb losses and recruit replacements from an aggrieved population; indiscriminate force tends to increase grievances and make the government look like a predator rather than a protector. Doctrine does not deny the need for force: neutralizing insurgent networks and physically separating them from the population are core principles. It insists that force be lawful, proportionate, intelligence-led, and tied to a political strategy that offers the population a credible and legitimate alternative.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From doctrine to evidence: what research can and cannot tell a COIN planner">
+Chapter 3 is a doctrinal synthesis, not a report of experiments. Political science examines how legitimacy, local governance, and security shape civilian collaboration and insurgent recruitment; development economics studies how aid and services affect attitudes and violence, with context-dependent results. Organization theory analyses the coordination problem behind unity of purpose: agencies with different mandates and information cannot be coordinated merely by announcing a common goal. Legal scholarship explains why compliance is both a moral requirement and a condition for legitimacy. The analyst should ask what evidence would count for or against a doctrinal claim and whether a metric measures the political outcome rather than the activity of the intervening force.
+</ResearchConnection>
+</Research>
+
+## 5. Two illustrative models — and what they cannot tell us
+
+The rest of this chapter uses two deliberately simple numerical models. Neither is a formula from Chapter 3 or an empirical claim about any real conflict. They are transparent arithmetic devices for examining planning heuristics and seeing why aggregate numbers mislead when read without the doctrine’s political framework.
+
+### Model 1: a security-force ratio heuristic
+
+A familiar rule of thumb assumes a number $R$ of security personnel per thousand residents. If the population is $P_{\rm k}$ thousand people, the required force is $N=R\,P_{\rm k}$.
+
+<InteractiveEquation
+  title="Illustrative security-force ratio model (not doctrine, not a prediction)"
+  formula={String.raw`N=R\,P_{\rm k},\qquad \text{share of population}=\frac{N}{1000\,P_{\rm k}}`}
+  symbols={[
+    { symbol: 'P_{\\rm k}', label: 'Population (thousands)', meaning: 'Number of residents divided by 1000; 2000 means two million residents.' },
+    { symbol: 'R', label: 'Troops per 1000 residents', meaning: 'An assumed planning ratio, not a doctrinal standard. Real requirements vary with task, terrain, threat, and institutions.' },
+    { symbol: 'N', label: 'Illustrative force size', meaning: 'R times P_k; the number of security personnel implied by the chosen ratio.' },
+  ]}
+  controls={[
+    { key: 'P', label: 'Population P_k', min: 100, max: 5000, step: 50, defaultValue: 2000, unit: 'thousand' },
+    { key: 'R', label: 'Ratio R', min: 5, max: 40, step: 1, defaultValue: 20, unit: 'per 1000' },
+  ]}
+  readout={(v) => {
+    const N = v.R * v.P;
+    return [
+      { label: 'Illustrative force N = R·P_k', value: `${N.toLocaleString()} personnel`, tone: 'accent' },
+      { label: 'Share of population', value: `${(v.R / 10).toFixed(1)}%` },
+      { label: 'Residents per security member', value: `${(1000 / v.R).toFixed(1)}` },
+      { label: 'Groupings of 600 personnel', value: `${(N / 600).toFixed(1)}` },
+    ];
+  }}
+  note="This is a transparent arithmetic heuristic, not a doctrine formula or empirical claim. Two million residents at 20 personnel per 1,000 implies 40,000 personnel, or 2% of the population. Whether any such number is adequate depends on the mission, governance, local forces, terrain, threat, and how force is used — none of which this model contains."
+/>
+
+The model shows only that a force ratio is linear in population and defines an input, not an outcome. Raising $R$ increases security personnel but may also increase the visible foreign footprint and the perception of occupation. The model cannot tell us whether 20 per thousand is adequate, excessive, or irrelevant in a given setting.
+
+### Model 2: insurgent-to-population exposure
+
+Let $I$ be the number of active insurgents, $P_{\rm k}$ the population in thousands, and $s$ the fraction of residents under effective security and governance. The aggregate ratio per $100{,}000$ residents and the exposure ratio among the unprotected are $r=100I/P_{\rm k}$ and $r_{\rm u}=100I/[P_{\rm k}(1-s)]$.
+
+<Derivation title="Deriving the exposure-ratio model in five steps" steps={coinSteps} />
+
+<InteractiveEquation
+  title="Illustrative insurgent-to-population exposure model (not an empirical claim)"
+  formula={String.raw`r=\frac{100\,I}{P_{\rm k}},\qquad r_{\rm u}=\frac{100\,I}{P_{\rm k}(1-s)},\qquad \frac{r_{\rm u}}{r}=\frac{1}{1-s}`}
+  symbols={[
+    { symbol: 'I', label: 'Active insurgents', meaning: 'An illustrative count of active members; the model does not define who counts or how the count is obtained.' },
+    { symbol: 'P_{\\rm k}', label: 'Population (thousands)', meaning: 'Total residents divided by 1000.' },
+    { symbol: 's', label: 'Effective coverage', meaning: 'Fraction of the population enjoying effective security and lawful governance, entered as a percentage in the slider.' },
+    { symbol: 'r_{\\rm u}', label: 'Exposure ratio', meaning: 'Insurgents per 100,000 unprotected residents; rises as coverage leaves a smaller unprotected population.' },
+  ]}
+  controls={[
+    { key: 'P', label: 'Population P_k', min: 100, max: 5000, step: 50, defaultValue: 2000, unit: 'thousand' },
+    { key: 'I', label: 'Active insurgents I', min: 100, max: 20000, step: 100, defaultValue: 3000 },
+    { key: 's', label: 'Effective coverage s', min: 0, max: 90, step: 1, defaultValue: 40, unit: '%' },
+  ]}
+  readout={(v) => {
+    const s = v.s / 100;
+    const r = (100 * v.I) / v.P;
+    const unprotected = 1000 * v.P * (1 - s);
+    const ru = unprotected > 0 ? (1e5 * v.I) / unprotected : Infinity;
+    return [
+      { label: 'Aggregate ratio r (per 100,000)', value: r.toFixed(1), tone: 'accent' },
+      { label: 'Unprotected residents', value: Math.round(unprotected).toLocaleString() },
+      { label: 'Exposure ratio r_u (per 100,000)', value: ru.toFixed(1) },
+      { label: 'Concentration factor 1/(1 − s)', value: (1 / (1 - s)).toFixed(3) },
+    ];
+  }}
+  note="Illustrative arithmetic only. At P_k = 2000 (two million residents), I = 3000, and s = 40%, the aggregate ratio is 150 per 100,000 while the exposure ratio among the 1.2 million unprotected residents is 250 per 100,000. The aggregate ratio does not change when coverage changes, which is why it can hide the distribution of risk. Real coverage is uneven and contested, and insurgent numbers respond to protection rather than staying fixed."
+/>
+
+The insight is narrow and precise. With fixed $I$, reducing the unprotected population raises the density of insurgents among those still exposed. That does not mean protection causes concentration; it means a strategy protecting some areas while leaving others ungoverned should expect the contest to continue, perhaps intensify, where protection is absent. The aggregate ratio is blind to this because it divides by everyone.
+
+<WorkedExample title="Forces, ratios, and exposure in a hypothetical district" difficulty="Intermediate">
+
+Consider a hypothetical district of $P_{\rm k}=2000$ thousand residents with $I=3000$ active insurgents, a heuristic $R=20$ personnel per thousand, and effective security and governance for $s=40\%$ of the population.
+
+<Step n={1} title="Apply the force-ratio heuristic">
+$N=RP_{\rm k}=20\times2000=40{,}000$ personnel, which is $2\%$ of two million residents, or one per 50 residents. This is an arithmetic implication of the chosen ratio, not evidence of adequacy.
+</Step>
+
+<Step n={2} title="Compute the aggregate insurgent ratio">
+$r=100I/P_{\rm k}=100\times3000/2000=150$ insurgents per $100{,}000$ residents. Equivalently, $3000/2{,}000{,}000=0.0015$, and multiplying by $100{,}000$ gives 150.
+</Step>
+
+<Step n={3} title="Compute unprotected residents and the exposure ratio">
+With $s=0.40$, coverage reaches $800{,}000$ residents, leaving $1{,}200{,}000$ unprotected. Then $r_{\rm u}=100\times3000/(2000\times0.60)=250$ per $100{,}000$. The concentration factor is $1/(1-0.40)=1.667$, matching $250/150$.
+</Step>
+
+<Step n={4} title="Test sensitivity to coverage">
+If $s=75\%$, the unprotected population is $500{,}000$ and $r_{\rm u}=600$ per $100{,}000$, four times the aggregate figure. If $s=25\%$, $r_{\rm u}=200$. The aggregate $r=150$ never changes because population and insurgent count were held fixed. The model shows why distribution matters; $s$, $I$, and $R$ are illustrative inputs, and the other principles tell us what protection and legitimate governance mean.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A high force ratio can coexist with failing counter-insurgency">
+Suppose a hypothetical district has two million residents and forty thousand security personnel, matching $R=20$ per thousand. If personnel stay in fortified bases, patrols rely on arbitrary detention and collective punishment, and the local government is seen as corrupt, meaningful coverage $s$ may remain low in contested neighbourhoods. Residents who might inform fear retaliation; aggrieved families supply recruits; the insurgent narrative gains credibility. Input metrics such as personnel, raids, and casualties look healthy while the political outcome deteriorates. Force ratios do not measure legitimacy, protection, or willingness to cooperate, and can create conditions for insurgent regeneration when divorced from political primacy, law, and minimum necessary force.
+</Counterexample>
+
+## 6. Exercises
+
+<Exercise
+  id="coin-principles-1"
+  kind="numeric"
+  difficulty={1}
+  answer={333.3}
+  tolerance={1}
+  unit="per 100,000"
+  hints={[
+    'Convert the population to residents: $P_{\\rm total}=1000\\times P_{\\rm k}$. Then the unprotected population is $P_{\\rm total}(1-s)$ with $s=0.55$.',
+    'Use $r_{\\rm u}=10^5 I/[1000\\,P_{\\rm k}(1-s)]$. First find the unprotected population, then divide the number of insurgents by it and multiply by 100,000.',
+  ]}
+  solution={String.raw`With P_k = 1800 thousand residents, the total population is 1000 × 1800 = 1,800,000. Coverage is s = 55% = 0.55, so the unprotected population is
+U = 1,800,000 × (1 − 0.55) = 1,800,000 × 0.45 = 810,000 residents.
+The exposure ratio per 100,000 unprotected residents is
+r_u = (I / U) × 100,000 = (2700 / 810,000) × 100,000 = 333.33... ≈ 333.3 per 100,000.
+Check: the aggregate ratio per 100,000 all residents is 2700/1,800,000 × 100,000 = 150, and 150/(1 − 0.55) = 150/0.45 = 333.3, which matches.`}
+  wrongAnswers={[
+    { value: 150, explanation: 'You computed the aggregate ratio using the total population. The question asks for insurgents per 100,000 unprotected residents, so divide by the unprotected population P_total(1 − s).' },
+    { value: 272.7, explanation: 'You multiplied the population by 0.55 instead of 0.45, treating the coverage fraction as the unprotected fraction. Since s = 55%, the unprotected share is 1 − 0.55 = 0.45.' },
+  ]}
+>
+In the illustrative exposure model, a hypothetical district has population $P_{\rm k}=1800$ thousand residents, $I=2700$ active insurgents, and effective security and governance coverage $s=55\%$. Compute the number of insurgents per 100,000 unprotected residents.
+</Exercise>
+
+<Exercise
+  id="coin-principles-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Military commanders set the political objectives once troops are deployed, and civilian agencies then support the security plan.',
+    'Military force is one supporting instrument among many, judged by whether it advances a legitimate political aim and preserves the government’s legitimacy.',
+    'Political considerations become relevant only after the insurgent armed forces have been destroyed.',
+    'Political primacy means that military force should never be used in counter-insurgency, since all problems are political.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Doctrine places legitimate political authority in the lead. Military commanders advise on and execute the military instrument; they do not set the political end state.',
+    2: 'Political primacy operates throughout the campaign, not after a military victory. Every operation is evaluated against the political aim, and military success can undermine that aim if it alienates the population.',
+    3: 'Doctrine calls military force a supporting effort, not an unnecessary one. Neutralizing insurgent networks and providing physical security are among the eight principles; political primacy governs how force is used.',
+  }}
+  hints={[
+    'Look at the chapter’s first principle and the conditioning factor of minimum necessary force together.',
+    'The correct option must give the military a real but subordinate role, not eliminate or absolutize it.',
+  ]}
+  solution={String.raw`Political primacy means that the campaign is directed by a legitimate political aim and civilian authority, and that military actions are evaluated by whether they advance that aim while preserving legitimacy. The military remains essential: physical separation and neutralization require security, and the conditioning factors of lawful action and minimum necessary force constrain how it is applied. Options 0 and 2 invert the ends–means relationship, while option 3 turns a principle of restraint into a false claim that force is unnecessary.`}
+>
+Which statement best captures the meaning of political primacy in Canadian counter-insurgency doctrine?
+</Exercise>
+
+<Exercise
+  id="coin-principles-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Define physical separation and intellectual/moral separation separately, then give a concrete mechanism by which each supports the other.',
+    'Consider what happens if one half is missing: security without a political alternative, or a persuasive narrative without protection.',
+    'Connect the answer to political primacy and to the factors of law and minimum necessary force.',
+  ]}
+  solution={String.raw`Physical separation denies insurgents access to the population and to material resources: protection of communities, control of key routes and finances, and disruption of sanctuary make it harder to recruit, extort, and coerce. Intellectual and moral separation detaches the population from the insurgent narrative and cause: addressing legitimate grievances, exposing insurgent coercion, offering a lawful political alternative, and conducting lawful information and reconciliation work reduce willingness to shelter or support insurgents. Both are needed because they reinforce each other. Physical security without moral separation leaves the government with force but no positive political vision; if it relies on arbitrary detention or collective punishment, it creates grievances and recruits. Moral separation without physical security exposes cooperating civilians to retaliation, so persuasion is hollow when the government cannot protect those who respond. Together they support political primacy: neutralization of insurgent networks is necessary to reduce coercion, but if it is carried out without one or both forms of separation, it can alienate the population, inflame the insurgent narrative, and undermine legitimate governance. Lawful, proportionate, intelligence-led action and a credible political alternative keep neutralization serving the political aim rather than displacing it.`}
+>
+Explain why physical separation and intellectual/moral separation must be pursued together, and why neutralizing insurgents without either can undermine the political primacy of the campaign.
+</Exercise>
+
+<Exercise
+  id="coin-principles-4"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Minimum necessary force and political awareness.',
+    'Avoidance of moral relativism and avoidance of cultural absolutism.',
+    'Unity of purpose and sustaining commitment.',
+    'Physical separation and longer-term post-insurgency planning.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Minimum necessary force concerns proportionality in the use of force, and political awareness concerns understanding power structures and consequences. Neither is primarily about how to handle cultural difference and universal moral limits.',
+    2: 'Unity of purpose concerns coordination across agencies, and sustaining commitment concerns the time horizon. The scenario is about cultural humility paired with non-negotiable moral limits.',
+    3: 'Physical separation concerns denying insurgents access to people and resources, and post-insurgency planning concerns transition. The scenario concerns cultural and ethical judgment.',
+  }}
+  hints={[
+    'The scenario has two parts: refusing to impose a foreign curriculum (respecting local voice) and refusing to excuse abuse as “local custom” (holding a universal line).',
+    'Match each half to one of the paired factors in Section 3 of Chapter 3.',
+  ]}
+  solution={String.raw`The first half of the scenario — not imposing a foreign school curriculum and allowing the village council to shape its own educational choices within lawful bounds — avoids cultural absolutism, the error of treating one’s own customs and institutions as a universal template. The second half — refusing to excuse abuse or discrimination on the grounds that it is local custom — avoids moral relativism, the error of treating fundamental moral and legal standards as culturally negotiable. Doctrine holds both simultaneously: universal constraints on means, plus cultural humility about how legitimate political and social goods are realized.`}
+>
+A hypothetical commander declines to impose a foreign school curriculum on a village, letting the local council choose a lawful curriculum that fits its community, while also refusing to excuse a local official’s abusive treatment of detainees as “just their custom.” Which pair of factors bearing on the application of COIN principles does this illustrate?
+</Exercise>
+
+## 7. Synthesis
+
+Chapter 3 is an integrated argument, not a list of slogans. Its premise is political: insurgency contests legitimate authority, so counter-insurgency must be directed by a political aim and conducted through several instruments, with military force supporting rather than supplanting political and civilian efforts. From that premise follow eight principles — political primacy; unity of purpose; systemic understanding; intelligence and information; physical plus intellectual and moral separation; lawful, proportionate neutralization; sustained commitment; and early post-insurgency planning — conditioned by six factors: differentiated popular support, avoidance of moral relativism and cultural absolutism, political awareness, legality, and minimum necessary force. The illustrative models are not doctrine: $N=RP_{\rm k}$ shows that troop numbers are an input needing political and contextual judgment, while $r_{\rm u}=100I/[P_{\rm k}(1-s)]$ shows that aggregate ratios can conceal how protection distributes risk. Indicators help ask better questions; they do not replace political judgment, lawful conduct, and population-centred understanding.
+
+<Synthesis title="COIN principles at a glance">
+- **Starting premise:** insurgency is political; legitimate governance and the population are the centre of the contest, and military force is a supporting instrument.
+- **Eight principles:** political primacy; unity of purpose; understanding the environment; intelligence and information; physical and moral separation; lawful neutralization; sustained commitment; post-insurgency planning.
+- **Six conditioning factors:** popular support; avoid moral relativism; avoid cultural absolutism; political awareness; act within the law; use minimum necessary force.
+- **Key tension:** neutralization is necessary but can destroy legitimacy; legality, proportionality, and a credible political alternative keep force aligned with the political aim.
+- **Models are not doctrine:** a force ratio is an input, not an outcome; aggregate ratios hide local exposure; political outcomes require qualitative as well as quantitative assessment.
+</Synthesis>

@@ -154,14 +154,15 @@ export function sync() {
     const book = books.find((b) => b.id === mod.bookId);
     if (!book) continue;
     const cov = mod.coverage || { chapters: mod.coverageRefs || [], sections: [] };
-    const chapterNumbers = new Set(cov.chapters.map(String));
-    const sectionNumbers = new Set((cov.sections || []).map(String));
+    const chapterKeys = new Set(cov.chapters.map(String));
+    const sectionKeys = new Set((cov.sections || []).map(String));
+    const matchesNode = (node, keys) => (node.number != null && keys.has(String(node.number))) || keys.has(node.title);
     const covered = new Set();
     // Chapters may live at depth 1 (most books) or depth 2 under a Part (Nielsen & Chuang, Hamill).
-    // A node qualifies as a chapter if its number is listed and it has children (or is a top-level leaf).
+    // They are matched by TOC number, or by exact title for works whose chapters are unnumbered.
     const topChapters = [];
     walkNodes(book.toc, (node) => {
-      if (chapterNumbers.has(String(node.number)) && (node.children?.length > 0 || node.depth === 1)) {
+      if (matchesNode(node, chapterKeys) && (node.children?.length > 0 || node.depth === 1)) {
         topChapters.push(node);
       }
     });
@@ -169,7 +170,7 @@ export function sync() {
       covered.add(ch.id);
       ch.moduleId = mod.id;
       walkNodes(ch.children || [], (node) => {
-        if (sectionNumbers.size === 0 || sectionNumbers.has(String(node.number))) {
+        if (sectionKeys.size === 0 || matchesNode(node, sectionKeys)) {
           covered.add(node.id);
           node.moduleId = mod.id;
         }

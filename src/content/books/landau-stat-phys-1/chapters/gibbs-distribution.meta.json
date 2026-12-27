@@ -1,0 +1,134 @@
+{
+  "id": "gibbs-distribution",
+  "bookId": "landau-stat-phys-1",
+  "title": "The Gibbs Distribution, Free Energy, and Thermodynamic Perturbation Theory",
+  "subtitle": "How a heat bath weights microstates by exp(-E/kT), why F = -kT ln Z organizes thermodynamics, and how small perturbations renormalize the free energy",
+  "chapterLabel": "Chapter III · The Gibbs Distribution (§§28, 31)",
+  "pageRefs": "Chapter III, §§28 and 31 (3rd English ed., pp. 73–85)",
+  "estimatedMinutes": 46,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "III"
+    ],
+    "sections": [
+      "28",
+      "31"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Discrete microstates, probability distributions, expectation values, and variance"
+    },
+    {
+      "label": "Temperature, entropy, and the first and second laws of thermodynamics"
+    },
+    {
+      "label": "Elementary calculus: exponential functions, derivatives, and Taylor expansions"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "gibbs-distribution",
+      "label": "Gibbs (canonical) distribution",
+      "description": "The probability law for a system in thermal contact with a large heat bath: a microstate of energy E has weight proportional to exp(-E/kT), normalizing to one over all accessible microstates."
+    },
+    {
+      "id": "heat-bath",
+      "label": "Heat bath and thermostat",
+      "description": "A macroscopic body at fixed temperature T whose energy spectrum is so dense that the weight it induces on a small subsystem depends only on the subsystem energy and T."
+    },
+    {
+      "id": "partition-function",
+      "label": "Partition function",
+      "description": "The normalization sum Z = sum over microstates of exp(-E/kT), or the corresponding phase-space integral. It encodes the entire spectrum and degeneracy of a system."
+    },
+    {
+      "id": "helmholtz-free-energy",
+      "label": "Helmholtz free energy",
+      "description": "The thermodynamic potential F = -kT ln Z = E - TS at fixed temperature and volume. Its temperature derivative gives the entropy and its derivative with respect to volume gives minus the pressure."
+    },
+    {
+      "id": "thermodynamic-perturbation",
+      "label": "Thermodynamic perturbation theory",
+      "description": "An expansion of the free energy in powers of a small perturbation λV around an exactly solvable Hamiltonian H0. The first-order term is the unperturbed thermal average of V; the second-order term is proportional to the variance of V."
+    }
+  ],
+  "objectives": [
+    "Derive the Gibbs weight exp(-E/kT) by expanding the entropy of a macroscopic heat bath whose energy changes by the subsystem energy.",
+    "Normalize the Gibbs distribution with the partition function Z and express the probability of a microstate as exp((F - E)/kT).",
+    "Obtain the Helmholtz free energy F = -kT ln Z and derive the entropy, mean energy, and heat capacity from its derivatives.",
+    "Compute Z, F, mean energy, and heat capacity for two-level systems and harmonic oscillators, and check limiting cases.",
+    "Expand the free energy to second order in a perturbation λV and interpret the second-order term through the connected fluctuation of V."
+  ],
+  "definitions": [
+    {
+      "term": "Gibbs distribution",
+      "symbol": "w_n = e^(−E_n/kT) / Z",
+      "meaning": "For a quantum system in a heat bath, the probability that it occupies microstate n with energy E_n. For classical systems the discrete index is replaced by a point in phase space and the sum by a properly normalized integral."
+    },
+    {
+      "term": "Partition function",
+      "symbol": "Z = Σ_n e^(−E_n/kT)",
+      "meaning": "The sum of Boltzmann weights over all microstates. It is dimensionless in the quantum case and depends on temperature, volume, and any external parameters of the Hamiltonian."
+    },
+    {
+      "term": "Free energy",
+      "symbol": "F = −kT ln Z",
+      "meaning": "The Helmholtz thermodynamic potential at fixed temperature and volume, with F = E - TS. It is the natural quantity to minimize for a system held at fixed T and V."
+    },
+    {
+      "term": "Thermal average",
+      "symbol": "⟨A⟩ = (1/Z) Σ_n A_n e^(−E_n/kT)",
+      "meaning": "The average of an observable in the Gibbs ensemble. For an operator, the sum is the trace of A times the Gibbs density operator."
+    },
+    {
+      "term": "Thermodynamic perturbation theory",
+      "symbol": "F = F₀ + λ⟨V⟩₀ − λ² Var₀(V)/(2kT) + O(λ³)",
+      "meaning": "Expansion of the free energy when H = H0 + λV. The first-order shift is the thermal mean of V; the second-order shift involves the variance of V in the unperturbed Gibbs state."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Gibbs (canonical) distribution",
+      "latex": "w_n = \\frac{1}{Z}e^{-E_n/kT}, \\qquad Z = \\sum_n e^{-E_n/kT}",
+      "note": "Probability of microstate n for a system with a discrete spectrum in contact with a thermostat."
+    },
+    {
+      "label": "Classical Gibbs distribution",
+      "latex": "dw = \\frac{1}{Z}\\,e^{-E(p,q)/kT}\\,\\frac{d^{3N}q\\,d^{3N}p}{(2\\pi\\hbar)^{3N}N!}",
+      "note": "Phase-space form for N identical particles; the Gibbs factor 1/N! and (2πħ)^{-3N} fix the classical counting of states."
+    },
+    {
+      "label": "Free energy from the partition function",
+      "latex": "F = -kT\\ln Z, \\qquad w_n = e^{(F-E_n)/kT}",
+      "note": "The logarithm of Z is the bridge between the microscopic sum and thermodynamics."
+    },
+    {
+      "label": "Thermodynamic quantities from F",
+      "latex": "S = -\\frac{\\partial F}{\\partial T}, \\qquad E = F + TS = -\\frac{\\partial\\ln Z}{\\partial\\beta}",
+      "note": "Derivatives at fixed volume and particle number; β = 1/(kT)."
+    },
+    {
+      "label": "Two-level partition function",
+      "latex": "Z = 1 + e^{-\\beta\\Delta}, \\qquad F = -kT\\ln\\!\\left(1+e^{-\\beta\\Delta}\\right)",
+      "note": "Energies 0 and Δ with unit degeneracy; excited probability is 1/(1+e^{βΔ})."
+    },
+    {
+      "label": "Thermodynamic perturbation expansion",
+      "latex": "F = F_0 + \\lambda\\langle V\\rangle_0 - \\frac{\\lambda^2}{2kT}\\left(\\langle V^2\\rangle_0 - \\langle V\\rangle_0^2\\right) + O(\\lambda^3)",
+      "note": "In Landau's units k = 1 the factor 1/(2kT) reads 1/(2T)."
+    }
+  ],
+  "researchConnections": [
+    "Free-energy perturbation methods (Zwanzig's exponential averaging) and the Jarzynski equality connect equilibrium free-energy differences to non-equilibrium work protocols in molecular simulation.",
+    "The variational free energy — an average energy minus temperature times an entropy — is the object minimized by variational inference and the evidence lower bound in probabilistic machine learning, and it defines Boltzmann machines.",
+    "Quantum Gibbs states prepared by finite-depth circuits and the resource theory of thermal operations study how much of the canonical distribution survives when the bath is finite or quantum-coherent."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "gibbs-distribution",
+  "status": "implemented"
+}

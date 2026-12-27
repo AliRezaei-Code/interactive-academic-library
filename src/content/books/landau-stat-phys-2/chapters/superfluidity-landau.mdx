@@ -1,0 +1,440 @@
+export const landauCriterionSteps = [
+  {
+    op: 'Work in the rest frame of the liquid at zero temperature',
+    from: String.raw`\text{liquid at rest},\qquad \text{body of mass } M \text{ moves with velocity } \mathbf v`,
+    to: String.raw`E_{\text{initial}} = \tfrac12 M v^2, \qquad \mathbf P_{\text{initial}} = M\mathbf v`,
+    why: String.raw`Suppose the liquid is in its ground state and a heavy impurity or wall moves through it with velocity $\mathbf v$. If the motion is frictionless, the body keeps its velocity forever. The first possible dissipative event is the creation of one elementary excitation of energy $\varepsilon(p)$ and momentum $\mathbf p$.`,
+    geometry: 'In the liquid rest frame the body is a moving perturber. Any radiation it emits must satisfy the same energy and momentum conservation laws as radiation from a moving atom, with the liquid playing the role of the medium.',
+  },
+  {
+    op: 'Impose conservation of momentum and energy',
+    from: String.raw`M\mathbf v = M\mathbf v' + \mathbf p, \qquad \tfrac12 Mv^2 = \tfrac12 Mv'^2 + \varepsilon(p)`,
+    to: String.raw`\mathbf v' = \mathbf v - \frac{\mathbf p}{M}, \qquad \tfrac12 Mv^2 - \tfrac12 M\left(\mathbf v - \frac{\mathbf p}{M}\right)^2 = \varepsilon(p)`,
+    why: String.raw`The final state contains the body moving at $\mathbf v'$ plus the excitation. Momentum conservation fixes $\mathbf v'$ in terms of $\mathbf p$. Substituting into the energy balance gives an exact equation for a single-excitation process; the term $p^2/(2M)$ is the recoil energy of the body.`,
+  },
+  {
+    op: 'Take the heavy-body limit',
+    from: String.raw`\tfrac12 Mv^2 - \tfrac12 M\left(\mathbf v - \frac{\mathbf p}{M}\right)^2 = \mathbf v\cdot\mathbf p - \frac{p^2}{2M}`,
+    to: String.raw`\mathbf v\cdot\mathbf p \ge \varepsilon(p) \qquad (M\to\infty)`,
+    why: String.raw`Expand the square to get $\mathbf v\cdot\mathbf p - p^2/(2M)$. For a macroscopic body $M$ is enormous, so the recoil term is negligible and the excitation must be paid for entirely out of the work done by the moving body against the liquid: $\mathbf v\cdot\mathbf p \ge \varepsilon(p)$.`,
+    identity: String.raw`\mathbf v\cdot\mathbf p = vp\cos\theta`,
+  },
+  {
+    op: 'Optimize over momentum direction and magnitude',
+    from: String.raw`\mathbf v\cdot\mathbf p \ge \varepsilon(p)`,
+    to: String.raw`v \ge \frac{\varepsilon(p)}{p} \quad\text{is necessary for some } p \;\Longrightarrow\; v_c = \min_p \frac{\varepsilon(p)}{p}`,
+    why: String.raw`The left side is largest when $\mathbf p$ is parallel to $\mathbf v$, so a necessary condition for creating an excitation is $v \ge \varepsilon(p)/p$ for at least one momentum. Define $v_c$ as the minimum of $\varepsilon(p)/p$ over the spectrum. If $v \lt v_c$, no momentum satisfies the inequality, so no single excitation can be created and the flow is dissipationless.`,
+    geometry: 'Draw the line ε = v p through the origin. It intersects or touches the dispersion curve exactly when v is at least the smallest slope of a chord from the origin to the curve.',
+  },
+  {
+    op: 'Evaluate the minimum on the phonon and roton branches',
+    from: String.raw`\varepsilon(p) = cp \ (p\to 0), \qquad \varepsilon(p) = \Delta + \frac{(p-p_0)^2}{2\mu}\ (p\approx p_0)`,
+    to: String.raw`p_* = \sqrt{p_0^2 + 2\mu\Delta}, \qquad v_c = \frac{\Delta + (p_*-p_0)^2/(2\mu)}{p_*} \approx 58.1\ \text{m/s}`,
+    why: String.raw`On the phonon branch $\varepsilon/p = c \approx 238\ \text{m/s}$ is constant. On the roton branch set the derivative of $[\Delta+(p-p_0)^2/(2\mu)]/p$ to zero; this gives $p_*^2 - p_0^2 = 2\mu\Delta$. Evaluating the ratio at $p_*$ with the helium parameters gives $v_c \approx 58.1\ \text{m/s}$, slightly below $\Delta/p_0 = 59.0\ \text{m/s}$.`,
+    identity: String.raw`\frac{d}{dp}\left[\frac{\Delta}{p} + \frac{(p-p_0)^2}{2\mu p}\right] = 0 \;\Longleftrightarrow\; p^2 - p_0^2 = 2\mu\Delta`,
+  },
+];
+
+export const excitationGasSteps = [
+  {
+    op: 'Drift the quasiparticle gas relative to the superfluid',
+    from: String.raw`n(\varepsilon) = \frac{1}{e^{\varepsilon(p)/kT}-1}`,
+    to: String.raw`n(\varepsilon - \mathbf p\cdot\mathbf v_n)`,
+    why: String.raw`Let the normal component move slowly with velocity $\mathbf v_n$ relative to the superfluid rest frame. A Galilean boost shifts the energy of a quasiparticle by $-\mathbf p\cdot\mathbf v_n$, so the occupation becomes $n(\varepsilon-\mathbf p\cdot\mathbf v_n)$. Expanding to first order in $\mathbf v_n$ captures the linear response that defines the normal density.`,
+  },
+  {
+    op: 'Compute the momentum density of the drifting gas',
+    from: String.raw`\mathbf g = \int \mathbf p\,n(\varepsilon - \mathbf p\cdot\mathbf v_n)\,\frac{d^3p}{(2\pi\hbar)^3}`,
+    to: String.raw`g_i = -\int p_i p_j \frac{\partial n}{\partial \varepsilon} v_{n,j}\,\frac{d^3p}{(2\pi\hbar)^3} = \frac{v_{n,i}}{3}\int p^2\left(-\frac{\partial n}{\partial \varepsilon}\right)\frac{d^3p}{(2\pi\hbar)^3}`,
+    why: String.raw`Expand $n(\varepsilon-\mathbf p\cdot\mathbf v_n)\approx n(\varepsilon) - (\partial n/\partial\varepsilon)\,\mathbf p\cdot\mathbf v_n$. The zeroth-order integral vanishes by isotropy. In the remaining integral, rotational symmetry replaces $p_i p_j$ by $\delta_{ij}p^2/3$. Since momentum density equals mass density times velocity, the coefficient is $\rho_n$.`,
+    identity: String.raw`\int p_i p_j f(p^2)\,d^3p = \frac{\delta_{ij}}{3}\int p^2 f(p^2)\,d^3p`,
+  },
+  {
+    op: 'Evaluate the phonon contribution',
+    from: String.raw`\rho_n^{\text{ph}} = \frac{1}{3}\int p^2\left(-\frac{\partial n}{\partial \varepsilon}\right)\frac{d^3p}{(2\pi\hbar)^3}, \qquad \varepsilon = cp`,
+    to: String.raw`\rho_n^{\text{ph}} = \frac{2\pi^2(kT)^4}{45\hbar^3 c^5}`,
+    why: String.raw`Use spherical coordinates $d^3p = 4\pi p^2dp$ and substitute $p=\varepsilon/c$. With $x=\varepsilon/(kT)$ the integral becomes $\int_0^\infty x^4 e^x(e^x-1)^{-2}dx = 4\pi^4/15$. Collecting factors of $4\pi/(2\pi\hbar)^3$ and dividing by three gives the $T^4$ law.`,
+    identity: String.raw`\int_0^\infty \frac{x^4 e^x}{(e^x-1)^2}\,dx = \frac{4\pi^4}{15}`,
+  },
+  {
+    op: 'Evaluate the roton contribution in the Boltzmann limit',
+    from: String.raw`n_r = \int e^{-\varepsilon(p)/kT}\,\frac{d^3p}{(2\pi\hbar)^3}, \qquad \varepsilon \approx \Delta + \frac{q^2}{2\mu},\quad q=p-p_0`,
+    to: String.raw`n_r = \frac{4\pi p_0^2}{(2\pi\hbar)^3}\sqrt{2\pi\mu kT}\;e^{-\Delta/kT} = \frac{p_0^2\sqrt{2\pi\mu kT}}{2\pi^2\hbar^3}\,e^{-\Delta/kT}`,
+    why: String.raw`When $kT$ is much less than the gap $\Delta$, the Bose occupation is well approximated by the Boltzmann factor $e^{-\varepsilon/kT}$. Near the roton minimum $p^2\approx p_0^2$ and $d^3p\approx 4\pi p_0^2\,dq$, with $q$ extending over both signs. The Gaussian integral over $q$ gives $\sqrt{2\pi\mu kT}$.`,
+  },
+  {
+    op: 'Convert roton density into normal mass density',
+    from: String.raw`\rho_n^{\text{rot}} = \frac{1}{3}\int p^2\left(-\frac{\partial n}{\partial \varepsilon}\right)\frac{d^3p}{(2\pi\hbar)^3}`,
+    to: String.raw`\rho_n^{\text{rot}} = \frac{p_0^2}{3kT}\,n_r, \qquad \rho_n = \rho_n^{\text{ph}} + \rho_n^{\text{rot}}`,
+    why: String.raw`In the same Boltzmann regime $-\partial n/\partial\varepsilon \approx e^{-\varepsilon/kT}/(kT)$, so replacing $p^2$ by $p_0^2$ turns the integral into $(p_0^2/(3kT)) n_r$. The phonon and roton contributions add because the excitations form a dilute weakly interacting gas; at higher temperature their interactions and the full dispersion curve require numerical integration.`,
+  },
+];
+
+<PrereqNote>
+You need the Bose–Einstein occupation formula $n(\varepsilon)=1/(e^{\varepsilon/kT}-1)$, the interpretation of the Gibbs factor $e^{-E/kT}$ as a weight for a state of energy $E$, and the de Broglie relation $p=\hbar k$. You should also be able to change variables in a three-dimensional integral and to recall that an irrotational vector field has zero curl. The physics of helium-4 as a quantum liquid is introduced as we go; the only quantum input is that identical bosons can share a single ground state and that low-lying modes of a fluid are quantized waves.
+</PrereqNote>
+
+Below 2.17 K at ordinary pressure, liquid helium-4 enters the superfluid phase known as He II. It flows through narrow capillaries without measurable pressure drop, climbs the walls of its container in a thin film, and supports two distinct sound modes. Kapitza's discovery of this frictionless flow in 1938 confronted theorists with a macroscopic quantum phenomenon that no classical viscosity could explain. Landau's answer, developed in 1941 and sharpened after the discovery of the roton in 1947, was structural: the low-lying states of a quantum Bose liquid are a gas of weakly interacting collective excitations, and their dispersion curve determines both the thermodynamics and the breakdown of superfluidity.
+
+This chapter builds that answer in two stages. Section 22 introduces the elementary excitations and the phonon–roton spectrum. Section 23 derives the Landau criterion for superfluidity, explains why a sufficiently slow body cannot create excitations, and develops the two-fluid model in which thermally excited quasiparticles form the normal component.
+
+<SourceRef>Landau and Lifshitz, Statistical Physics, Part 2, 2nd English ed., Chapter III, §§22 and 23</SourceRef>
+
+## 1. A quantum liquid with elementary excitations
+
+A Bose liquid at zero temperature has a unique ground state in which every particle participates in a coherent quantum state. Its lowest excited states are not states with one particle promoted to a higher single-particle orbital, as in an ideal gas; interactions mix the particles strongly. Instead, the excitations are **collective modes**: long-wavelength density waves carry momentum $\hbar k$ and form the liquid's sound. At shorter wavelengths, where the wavelength is comparable to the interparticle spacing, the excitation spectrum develops a local minimum at finite momentum. Landau called quanta near this minimum **rotons**.
+
+<Definition term="Elementary excitation" symbol="\varepsilon(p)">
+An elementary excitation (or quasiparticle) of a quantum liquid is a low-lying eigenstate labelled by momentum $\mathbf p$ with an energy $\varepsilon(p)$ measured from the ground state. For a Bose liquid the excitations are bosonic, their number is not conserved, and in thermal equilibrium at temperature $T$ their occupation is $n(\varepsilon)=1/(e^{\varepsilon/kT}-1)$. A weakly excited liquid is described as a dilute gas of these excitations whose total energy and momentum are the sums of the individual $\varepsilon(p)$ and $\mathbf p$.
+</Definition>
+
+Why can a strongly interacting liquid be described by a gas of independent excitations? The reason is energetic. At low temperature only excitations with energy of order $kT$ are present, and in helium their density is tiny compared with the density of atoms. For example, at $T=1\ \text{K}$ the number density of rotons is about $9.4\times10^{24}\ \text{m}^{-3}$, smaller than the atomic density $2.2\times10^{28}\ \text{m}^{-3}$ by a factor of about 2300. Excitations therefore meet one another rarely compared with their lifetime, and their interactions produce only small corrections to the ideal-gas thermodynamics. Landau's genius was to treat the spectrum $\varepsilon(p)$ as an input to be determined by experiment and thermodynamics, rather than trying to compute it from first principles.
+
+<Intuition>
+Think of the liquid's ground state as a crowded dance floor in which every dancer is locked into a collective pattern. You cannot move one dancer without disturbing the neighbours. The cheapest ways to disturb the whole floor are organized waves that travel across it. A long wave is a phonon; a localized short-wavelength swirl or density oscillation is a roton. At low temperature there are only a few such waves excited, and they pass through one another like ripples on a pond, so the liquid behaves as a gas of waves rather than a gas of atoms.
+</Intuition>
+
+<Definition term="Phonon and roton" symbol="\varepsilon(p)">
+A **phonon** is a long-wavelength longitudinal density wave with linear dispersion $\varepsilon(p)=cp$, where $c$ is the speed of sound. A **roton** is an excitation near the minimum of the dispersion at finite momentum $p_0$, described by
+$$
+\varepsilon(p) \approx \Delta + \frac{(p-p_0)^2}{2\mu},
+$$
+where $\Delta$ is the energy gap at the minimum and $\mu$ is the roton effective mass. For helium-II, $\Delta/k \approx 8.65\ \text{K}$ (about $0.745\ \text{meV}$), $p_0/\hbar \approx 1.92\ \text{\AA}^{-1}$, and $\mu \approx 0.16\,m_{\text{He}}$. Rotons are collective modes of the liquid, not bound pairs of helium atoms, and they are created and destroyed freely in thermal equilibrium.
+</Definition>
+
+<Rigor>
+The ideal-gas description of excitations is an approximation whose accuracy is controlled by the small parameter $n_{\text{exc}}/n_{\text{atoms}}$ and by the ratio of the excitation energy to the chemical potential scale of the liquid. In helium-4 the interaction between rotons is weak at low temperature but not zero; it gives rotons a finite lifetime and produces corrections to the specific heat. Close to the lambda transition at 2.17 K the density of excitations becomes comparable to the atomic density, the quasiparticle gas becomes strongly interacting, and the simple Landau picture breaks down. The full spectrum is measured by inelastic neutron scattering: the bare phonon–roton curve is the dispersion of a single excitation, and thermodynamic quantities are obtained by summing over the Bose distribution of those excitations.
+</Rigor>
+
+## 2. The Landau phonon–roton spectrum
+
+Landau wrote the excitation spectrum in piecewise form to capture two limits seen in the thermodynamic data. At long wavelengths, translational invariance and completeness of the density mode force a phonon with $\varepsilon=cp$; the sound speed $c$ is related to the compressibility of the liquid. Near the roton minimum at $p_0$ the curve is parabolic to leading order, with curvature fixed by an effective mass $\mu$. Combining the two pieces gives the celebrated phonon–roton dispersion:
+$$
+\varepsilon(p) = \begin{cases} cp, & p \ll p_0, \\[4pt] \Delta + \dfrac{(p-p_0)^2}{2\mu}, & p \approx p_0. \end{cases}
+$$
+The full measured curve joins these regimes smoothly, rises to a maxon near $p\approx 1.1\ \text{\AA}^{-1}$ (roughly $0.6\,p_0$), dips to the roton minimum near $1.92\ \text{\AA}^{-1}$, and then flattens at large momentum where single-particle recoil dominates. Landau's original 1947 fit inferred the roton gap from the exponential rise of the specific heat; later neutron-scattering measurements confirmed the predicted minimum directly. Feynman's variational wave function gives a physical picture: the static structure factor of the liquid has a peak at the wave vector corresponding to the average interparticle spacing, and a single-excitation wave function built from density fluctuations has its lowest energy per unit momentum near that peak. Feynman's simple ansatz overestimates the roton gap; including backflow correlations brings it close to the measured value.
+
+The parameters of the roton minimum control how easily the liquid can absorb energy and momentum. The interactive widget below computes the minimum of $\varepsilon(p)/p$ on the roton branch for arbitrary gap, momentum, and effective mass, and compares it with the value at the roton minimum itself.
+
+<InteractiveEquation
+  title="Roton dispersion and the minimum of ε(p)/p"
+  formula={String.raw`\varepsilon(p) = \Delta + \frac{(p-p_0)^2}{2\mu}, \qquad v_c = \min_p\frac{\varepsilon(p)}{p}, \qquad p_* = \sqrt{p_0^2 + 2\mu\Delta}`}
+  symbols={[
+    { symbol: '\\Delta', label: 'roton gap', meaning: 'Energy at the bottom of the roton minimum, sliders set Δ/k in kelvin.' },
+    { symbol: 'p_0', label: 'roton momentum', meaning: 'Momentum at the minimum of the dispersion, set by p₀/ħ in inverse ångström.' },
+    { symbol: '\\mu', label: 'roton effective mass', meaning: 'Curvature of the minimum, expressed as a fraction of the helium-4 atomic mass.' },
+    { symbol: 'p_*', label: 'optimal momentum', meaning: 'Momentum where ε(p)/p is smallest, slightly above p₀.' },
+    { symbol: 'v_c', label: 'critical velocity', meaning: 'Minimum of ε(p)/p on the roton branch, in metres per second.' },
+  ]}
+  controls={[
+    { key: 'dK', label: 'Gap Δ/k', min: 6, max: 12, step: 0.05, defaultValue: 8.65, unit: 'K' },
+    { key: 'p0hat', label: 'Roton momentum p₀/ħ', min: 1.5, max: 2.3, step: 0.02, defaultValue: 1.92, unit: 'Å⁻¹' },
+    { key: 'muRatio', label: 'Effective mass μ/m_He', min: 0.08, max: 0.4, step: 0.01, defaultValue: 0.16 },
+  ]}
+  readout={(v) => {
+    const hbar = 1.054571817e-34;
+    const kB = 1.380649e-23;
+    const eV = 1.602176634e-19;
+    const mHe = 6.6464790716e-27;
+    const Delta = kB * v.dK;
+    const p0 = v.p0hat * 1e10 * hbar;
+    const mu = v.muRatio * mHe;
+    const ps = Math.sqrt(p0 * p0 + 2 * mu * Delta);
+    const epsStar = Delta + Math.pow(ps - p0, 2) / (2 * mu);
+    const vc = epsStar / ps;
+    return [
+      { label: 'Roton gap Δ', value: (Delta / eV * 1000).toFixed(4) + ' meV' },
+      { label: 'Roton momentum p₀', value: (p0 / 1e-24).toFixed(3) + ' × 10⁻²⁴ kg·m/s' },
+      { label: 'Slope at minimum Δ/p₀', value: (Delta / p0).toFixed(2) + ' m/s' },
+      { label: 'Optimal momentum p*/p₀', value: (ps / p0).toFixed(4) },
+      { label: 'Critical velocity v_c', value: vc.toFixed(2) + ' m/s', tone: 'accent' },
+    ];
+  }}
+  note="With the helium-II parameters Δ/k = 8.65 K, p₀/ħ = 1.92 Å⁻¹, and μ = 0.16 m_He, the minimum of ε(p)/p sits at p* = 1.0305 p₀ and gives v_c = 58.1 m/s, just below Δ/p₀ = 59.0 m/s. The phonon branch has ε/p = c ≈ 238 m/s, so the roton minimum sets the Landau critical velocity."
+/>
+
+## 3. Landau's criterion for superfluidity
+
+Why does a moving object experience friction in an ordinary liquid? It creates ripples, vortices, and sound waves, transferring momentum to the fluid. In a superfluid at zero temperature there is no thermal bath to absorb energy, so the only way to dissipate is to create one or more elementary excitations. Energy and momentum conservation then impose a sharp kinematic threshold. The following derivation is Landau's argument in its cleanest form.
+
+<Derivation title="Deriving the Landau critical velocity" intro="Balance energy and momentum for a heavy body that emits one excitation into a liquid at rest, then minimize over the excitation momentum." steps={landauCriterionSteps} />
+
+<Definition term="Landau critical velocity" symbol="v_c = \min_p \varepsilon(p)/p">
+The Landau critical velocity is the largest speed at which a body can move through a zero-temperature superfluid without creating a single elementary excitation. It equals the minimum of $\varepsilon(p)/p$ over the excitation spectrum. For a spectrum with a phonon branch and a roton minimum, the phonon branch contributes $c$, while the roton branch contributes a value slightly below $\Delta/p_0$.
+</Definition>
+
+<Why question="Why is there a threshold speed at all, and what does it mean physically?">
+  <WhyLevel title="Intuition" depth={1}>
+    To create a ripple carrying momentum p, the moving body has to supply not only the ripple's energy but also its momentum. In the frame where the body moves with speed v, the work it can do on a ripple of momentum p is at most v times p, because it is dragging the ripple along. If the ripple's energy is larger than v times p, the transaction cannot balance. The cheapest ripple relative to its momentum determines the threshold speed.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Energy conservation for a body of mass M moving at v and emitting one excitation of momentum p and energy ε(p) reads ½Mv² = ½M|v − p/M|² + ε(p). Expanding gives v·p − p²/(2M) = ε(p). For macroscopic M the recoil term is negligible, so creation requires v·p ≥ ε(p). Maximizing the left side over the direction of p gives v ≥ ε(p)/p. If v is smaller than the minimum of this ratio, no p can satisfy the inequality and the process is forbidden. If v exceeds the minimum, at least the excitation at the minimizing momentum can be emitted.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    The criterion is a statement about the spectrum of the many-body Hamiltonian in a moving frame. A Galilean boost changes the energy of a state of total momentum P by P·V + ½ M_total V². For a homogeneous superfluid, the ground state in the lab frame carries zero momentum, while a uniformly moving superfluid state is not an eigenstate but a metastable branch whose energy grows with velocity. The first level crossing with a state containing one excitation occurs when the Doppler-shifted excitation energy ε(p) − v·p reaches zero, which is exactly v = ε(p)/p. Below this velocity the moving state is the lowest state in its momentum sector, so it cannot decay; above it, the branch is unstable to emitting quasiparticles. The criterion therefore identifies a metastability boundary, not merely a kinematic coincidence.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    In ultracold Bose–Einstein condensates the Bogoliubov spectrum is linear at small momentum, ε(p) ≈ cp, so the Landau critical velocity equals the sound speed, which is millimetres per second in typical traps. Moving obstacles and stirring beams have been used to measure the onset of dissipation and to create vortices and solitons. In dipolar quantum gases the spectrum develops a roton-like minimum at a tunable momentum, allowing experiments to soften the roton gap toward zero and study the transition to a supersolid. In neutron stars the analogue of the Landau criterion helps estimate how fast superfluidity can persist against vortex-mediated dissipation.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="Computing the Landau critical velocity of helium-II from roton parameters" difficulty="Advanced">
+
+Use $\Delta/k = 8.65\ \text{K}$, $p_0/\hbar = 1.92\ \text{\AA}^{-1}$, and $\mu = 0.16\,m_{\text{He}}$ with $m_{\text{He}} = 6.6465\times10^{-27}\ \text{kg}$. Find the roton gap in joules, the roton momentum, the minimum of $\varepsilon(p)/p$, and compare with $\Delta/p_0$ and the sound speed $c=238\ \text{m/s}$.
+
+<Step n={1} title="Convert the gap and momentum to SI units">
+The gap is
+$$
+\Delta = k(8.65\ \text{K}) = (1.380649\times10^{-23}\ \text{J/K})(8.65\ \text{K}) = 1.19426\times10^{-22}\ \text{J},
+$$
+which is $0.7454\ \text{meV}$. The roton momentum is
+$$
+p_0 = \hbar\,(1.92\times10^{10}\ \text{m}^{-1}) = (1.05457\times10^{-34})(1.92\times10^{10}) = 2.02478\times10^{-24}\ \text{kg·m/s}.
+$$
+The effective mass is $\mu = 0.16\times6.6465\times10^{-27} = 1.06344\times10^{-27}\ \text{kg}$.
+</Step>
+
+<Step n={2} title="Evaluate the slope at the roton minimum">
+At $p=p_0$ the ratio is $\Delta/p_0 = 1.19426\times10^{-22}/2.02478\times10^{-24} = 58.98\ \text{m/s}$. This is already much smaller than the sound speed $c=238\ \text{m/s}$; on the phonon branch $\varepsilon/p = c$ everywhere.
+</Step>
+
+<Step n={3} title="Find the true minimum of ε(p)/p">
+Minimizing $[\Delta+(p-p_0)^2/(2\mu)]/p$ gives $p_*^2 = p_0^2 + 2\mu\Delta$. The dimensionless ratio is
+$$
+\frac{2\mu\Delta}{p_0^2} = \frac{2(1.06344\times10^{-27})(1.19426\times10^{-22})}{(2.02478\times10^{-24})^2} = 0.06196,
+$$
+so $p_* = p_0\sqrt{1.06196} = 1.03051\,p_0 = 2.08656\times10^{-24}\ \text{kg·m/s}$.
+</Step>
+
+<Step n={4} title="Compute the critical velocity">
+The excitation energy at $p_*$ is
+$$
+\varepsilon(p_*) = \Delta + \frac{(p_*-p_0)^2}{2\mu} = 1.21221\times10^{-22}\ \text{J} = 0.7566\ \text{meV}.
+$$
+Therefore
+$$
+v_c = \frac{\varepsilon(p_*)}{p_*} = \frac{1.21221\times10^{-22}}{2.08656\times10^{-24}} = 58.10\ \text{m/s}.
+$$
+</Step>
+
+<Step n={5} title="Interpret the result and its limits">
+The critical velocity is about $58.1\ \text{m/s}$, only 1.5 percent below the naive $\Delta/p_0$ estimate and about one quarter of the speed of sound. Slow flow below this speed cannot create even a single roton or phonon, so the liquid is superfluid with respect to single-excitation creation. The value is an upper limit for the metastability of uniform superflow: in finite geometries, quantized vortices or phase slips can nucleate at lower velocities, and thermal excitations at nonzero temperature blur the sharp threshold.
+</Step>
+
+</WorkedExample>
+
+## 4. The normal component: excitations as a gas
+
+At nonzero temperature some density of phonons and rotons is always present. These excitations carry energy, entropy, and momentum. When they drift with a mean velocity $\mathbf v_n$ relative to the superfluid background, they carry a net mass current even though the condensate itself may be at rest. This observation is the basis of the **two-fluid model**: the total mass density splits into a superfluid part $\rho_s$ and a normal part $\rho_n$, with
+$$
+\rho = \rho_s + \rho_n, \qquad \mathbf j = \rho_s\mathbf v_s + \rho_n\mathbf v_n .
+$$
+The normal component behaves like an ordinary viscous fluid and carries all the entropy; the superfluid component has zero viscosity and zero entropy. Because $\mathbf v_s$ is the gradient of the phase of a macroscopic condensate wave function, $\nabla\times\mathbf v_s = 0$, and its circulation around any closed loop is quantized in units of $h/m_{\text{He}}$:
+$$
+\oint \mathbf v_s\cdot d\mathbf l = \frac{n h}{m_{\text{He}}}, \qquad n\in\mathbb Z .
+$$
+This quantization follows from single-valuedness of the condensate phase and applies to each vortex line, whose core is a normal region.
+
+The normal density is computed by letting the excitation gas drift at velocity $\mathbf v_n$. A Galilean boost shifts the excitation energy by $-\mathbf p\cdot\mathbf v_n$, so the occupation is $n(\varepsilon-\mathbf p\cdot\mathbf v_n)$. The resulting momentum density is linear in $\mathbf v_n$, and its coefficient defines $\rho_n$.
+
+<Derivation title="Normal fluid density as the momentum density of a drifting quasiparticle gas" intro="Expand the boosted Bose distribution to first order in the drift velocity, evaluate the integral for phonons, and use the Boltzmann approximation for rotons." steps={excitationGasSteps} />
+
+The resulting formulas make a sharp prediction: at low temperature phonons dominate the normal density with a $T^4$ law, while rotons contribute a factor $T^{-1/2}e^{-\Delta/kT}$ that is exponentially suppressed at very low temperature but grows quickly with $T$. For helium-II, taking total density $\rho = 145\ \text{kg/m}^3$ and $c=238\ \text{m/s}$,
+
+- at $T=0.5\ \text{K}$, $\rho_n^{\text{rot}} = 2.31\times10^{-4}\ \text{kg/m}^3$ while $\rho_n^{\text{ph}} = 1.11\times10^{-3}\ \text{kg/m}^3$, so phonons dominate;
+- the two contributions cross near $T\approx 0.57\ \text{K}$;
+- at $T=1.0\ \text{K}$, $n_r = 9.42\times10^{24}\ \text{m}^{-3}$, $\rho_n^{\text{rot}} = 0.932\ \text{kg/m}^3$, $\rho_n^{\text{ph}} = 0.0178\ \text{kg/m}^3$, and the normal fraction is only about 0.66 percent;
+- at $T=1.5\ \text{K}$ the roton contribution reaches $13.6\ \text{kg/m}^3$ and the normal fraction is about 9.4 percent;
+- at $T=2.0\ \text{K}$, still within the crude ideal-roton approximation, $\rho_n$ is about $50\ \text{kg/m}^3$, roughly one third of the total density, and near the lambda point the excitation gas description breaks down as $\rho_n\to\rho$.
+
+The temperature dependence was first inferred by Landau from the exponential specific heat and then confirmed by Andronikashvili's torsional oscillator, in which a stack of closely spaced disks drags only the normal component and measures $\rho_n(T)$ directly. The two-fluid equations also predict **second sound**, a temperature wave in which superfluid and normal components oscillate out of phase; it was observed shortly afterward and remains a precision probe of superfluid hydrodynamics.
+
+<InteractiveEquation
+  title="Roton and phonon contributions to the normal fluid density"
+  formula={String.raw`n_r = \frac{4\pi p_0^2}{(2\pi\hbar)^3}\sqrt{2\pi\mu kT}\,e^{-\Delta/kT}, \qquad \rho_n^{\text{rot}} = \frac{p_0^2}{3kT}n_r, \qquad \rho_n^{\text{ph}} = \frac{2\pi^2(kT)^4}{45\hbar^3 c^5}`}
+  symbols={[
+    { symbol: 'T', label: 'temperature', meaning: 'Temperature of the helium-II bath in kelvin.' },
+    { symbol: '\\Delta', label: 'roton gap', meaning: 'Gap Δ/k in kelvin, controlling the exponential suppression of rotons.' },
+    { symbol: 'p_0', label: 'roton momentum', meaning: 'Momentum at the roton minimum, set by p₀/ħ in inverse ångström.' },
+    { symbol: 'n_r', label: 'roton number density', meaning: 'Number of rotons per cubic metre in the Boltzmann approximation.' },
+    { symbol: '\\rho_n', label: 'normal density', meaning: 'Mass density kg/m³ of the normal component, equal to the sum of roton and phonon contributions.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Temperature T', min: 0.5, max: 2, step: 0.05, defaultValue: 1, unit: 'K' },
+    { key: 'dK', label: 'Roton gap Δ/k', min: 6, max: 12, step: 0.05, defaultValue: 8.65, unit: 'K' },
+    { key: 'p0hat', label: 'Roton momentum p₀/ħ', min: 1.5, max: 2.3, step: 0.02, defaultValue: 1.92, unit: 'Å⁻¹' },
+  ]}
+  readout={(v) => {
+    const hbar = 1.054571817e-34;
+    const kB = 1.380649e-23;
+    const mHe = 6.6464790716e-27;
+    const c = 238;
+    const mu = 0.16 * mHe;
+    const T = v.T;
+    const Delta = kB * v.dK;
+    const p0 = v.p0hat * 1e10 * hbar;
+    const kT = kB * T;
+    const nr = 4 * Math.PI * p0 * p0 / Math.pow(2 * Math.PI * hbar, 3) * Math.sqrt(2 * Math.PI * mu * kT) * Math.exp(-v.dK / T);
+    const rhoRot = p0 * p0 / (3 * kT) * nr;
+    const rhoPh = 2 * Math.PI * Math.PI * Math.pow(kT, 4) / (45 * Math.pow(hbar, 3) * Math.pow(c, 5));
+    const rhoTot = rhoRot + rhoPh;
+    return [
+      { label: 'Roton density n_r', value: (nr / 1e24).toFixed(2) + ' × 10²⁴ m⁻³', tone: 'accent' },
+      { label: 'Roton normal density', value: rhoRot.toFixed(4) + ' kg/m³' },
+      { label: 'Phonon normal density', value: rhoPh.toFixed(5) + ' kg/m³' },
+      { label: 'Total normal density', value: rhoTot.toFixed(4) + ' kg/m³' },
+      { label: 'Normal fraction ρ_n/ρ', value: (rhoTot / 145 * 100).toFixed(3) + ' %' },
+      { label: 'Ratio ρ_n(rot)/ρ_n(ph)', value: (rhoRot / rhoPh).toFixed(1) },
+    ];
+  }}
+  note="At T = 1 K with the standard roton parameters, rotons supply 0.932 kg/m³ and phonons only 0.0178 kg/m³, about 0.66 percent of the total density 145 kg/m³. Lower the temperature: the exponential gap suppression makes rotons fall faster than the T⁴ phonons, so phonons dominate below about 0.57 K. Raise T toward 2 K: the roton density grows so rapidly that the ideal-roton approximation starts to strain toward the lambda transition."
+/>
+
+<Intuition>
+The superfluid component is the coherent background that moves without resistance, while the normal component is the gas of thermal ripples riding on top of it. At absolute zero the ripples disappear and the whole liquid is superfluid. As the temperature rises, rotons and phonons multiply; they scatter off walls and impurities and carry entropy, so the fraction of liquid that behaves like an ordinary viscous fluid grows. In the two-fluid picture the two components are not chemically distinct fluids; they are two aspects of one quantum liquid, and their relative motion is what makes second sound and thermal counterflow possible.
+</Intuition>
+
+## 5. Counterexample and misconception
+
+<Counterexample title="An ideal Bose gas has zero Landau critical velocity">
+Take a non-interacting Bose gas with dispersion $\varepsilon(p)=p^2/(2m)$. Then $\varepsilon(p)/p = p/(2m)$, whose minimum over all positive momenta is zero at $p=0$. The Landau criterion gives $v_c=0$: any moving body can create arbitrarily soft excitations carrying small momentum, so the ideal condensate offers no frictionless protection at all. Interactions change the long-wavelength spectrum qualitatively. In a weakly interacting Bose gas the Bogoliubov dispersion is $\varepsilon(p)=\sqrt{(p^2/2m)(p^2/2m+2gn)}$, which is linear at small momentum with sound speed $c=\sqrt{gn/m}$. The linear branch makes $\varepsilon(p)/p\to c$ as $p\to0$, so $v_c$ becomes the positive sound speed and low-velocity superflow is protected. Superfluidity in the Landau sense is therefore an interaction effect: repulsion turns the quadratic free-particle dispersion into acoustic phonons.
+</Counterexample>
+
+<Misconception belief="Superfluidity means the liquid has zero viscosity at every flow speed, so once helium enters the superfluid phase it can never dissipate energy.">
+Superfluidity is a statement about the low-energy spectrum and metastability, not a blanket absence of dissipation. A body moving slower than the Landau critical velocity cannot create a single elementary excitation, so its motion is frictionless. Above that velocity, rotons and phonons can be emitted and friction reappears; the fluid also heats itself through the excitations it creates. At any nonzero temperature the normal component is present and carries entropy and viscosity, so only the superfluid fraction is frictionless. In finite geometries the sharp single-excitation threshold is not the whole story: quantized vortices and phase slips can nucleate at much lower velocities than 58 m/s, which is why flow experiments through pores and around vibrating wires often observe critical velocities far below the Landau value. Landau's criterion is a necessary condition for instability of uniform superflow, not a guarantee that every container geometry will sustain it up to that speed.
+</Misconception>
+
+## 6. Research connections
+
+<Research>
+Landau's quasiparticle theory of superfluid helium remains a template for modern quantum fluids. Ultracold atomic Bose–Einstein condensates realize the Bogoliubov phonon spectrum with tunable interactions, and moving obstacles, stirring lasers, and optical lattices have been used to observe the onset of dissipation near the sound-speed critical velocity and to generate quantized vortices and solitons. Dipolar quantum gases add long-range anisotropic interactions that reshape the dispersion; by tuning the interaction strength, experimentalists have produced a roton-like minimum at a finite momentum and even a soft roton mode that signals the approach to a supersolid phase, as reported in dipolar condensate experiments such as Chomaz and collaborators in Nature Physics in 2018. In astrophysics, the interior of a neutron star is expected to contain neutron and proton superfluids; quantized vortices pinned to the crust and their sudden unpinning are a leading model for pulsar glitches. On Earth, quantum turbulence in helium-II and in atomic condensates studies how a tangle of quantized vortices decays, combining the two-fluid equations with the quantization of circulation.
+</Research>
+
+<ResearchConnection title="From rotons to supersolids and neutron stars">
+The roton is the clearest example of a dispersion curve engineered by interactions. In a dipolar Bose–Einstein condensate the competition between contact repulsion and dipolar attraction produces a minimum at finite momentum; when the roton gap softens toward zero, the uniform condensate becomes unstable to a periodic density modulation, the hallmark of a supersolid. The same criterion — compare the excitation energy to the momentum times velocity — reappears in the stability analysis of superfluid flow in neutron stars, in analogue-gravity experiments with acoustic horizons, and in the design of waveguides for polaritons and magnons where a roton-like minimum controls scattering and condensation.
+</ResearchConnection>
+
+## 7. Exercises
+
+<Exercise
+  id="lstat2-superfluid-1"
+  kind="numeric"
+  difficulty={2}
+  unit="m/s"
+  answer={58.1}
+  tolerance={0.3}
+  hints={[
+    String.raw`Minimize $\varepsilon(p)/p$ on the roton branch $\varepsilon = \Delta + (p-p_0)^2/(2\mu)$. The condition is $p_*^2 = p_0^2 + 2\mu\Delta$.`,
+    String.raw`Convert $\Delta/k = 8.65\ \text{K}$ to joules with $k = 1.380649\times10^{-23}\ \text{J/K}$ and $p_0/\hbar = 1.92\ \text{\AA}^{-1}$ to $p_0 = \hbar\times1.92\times10^{10}\ \text{m}^{-1}$. Use $\mu = 0.16\,m_{\text{He}}$ with $m_{\text{He}} = 6.6465\times10^{-27}\ \text{kg}$.`,
+    String.raw`You should find $p_*/p_0 = 1.0305$ and $\varepsilon(p_*) = 0.7566\ \text{meV}$. Divide that energy in joules by $p_*$ in kg·m/s.`,
+  ]}
+  solution={String.raw`With $\Delta = k(8.65\ \text{K}) = 1.19426\times10^{-22}\ \text{J}$, $p_0 = 2.02478\times10^{-24}\ \text{kg·m/s}$, and $\mu = 1.06344\times10^{-27}\ \text{kg}$, the optimal momentum satisfies $p_*^2 = p_0^2 + 2\mu\Delta$, giving $2\mu\Delta/p_0^2 = 0.06196$ and $p_* = 2.08656\times10^{-24}\ \text{kg·m/s}$. The energy at that point is $\varepsilon(p_*)=\Delta + (p_*-p_0)^2/(2\mu) = 1.21221\times10^{-22}\ \text{J} = 0.7566\ \text{meV}$. Thus $v_c = \varepsilon(p_*)/p_* = 58.10\ \text{m/s}$, which rounds to $58.1\ \text{m/s}$. The naive ratio $\Delta/p_0 = 58.98\ \text{m/s}$ is slightly larger because the optimal momentum lies above $p_0$.`}
+  wrongAnswers={[
+    { value: 59.0, explanation: 'That is Δ/p₀ evaluated at the roton minimum itself, not the minimum of ε(p)/p. Since p* = 1.0305 p₀, the true value is slightly lower, 58.1 m/s.' },
+    { value: 238, explanation: 'That is the speed of sound on the phonon branch. The roton minimum gives a much smaller ratio ε/p, so it sets the critical velocity.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Assuming the minimum of ε(p)/p occurs exactly at p = p₀', why: 'Dividing by p favors momenta slightly above p₀, shifting the optimum by Δ/(μc) corrections.' },
+    { mistake: 'Mixing ångström and metre units in p₀', why: '1 Å⁻¹ = 10¹⁰ m⁻¹; forgetting this factor makes p₀ 10¹⁰ times too large.' },
+  ]}
+>
+Using the helium-II roton parameters $\Delta/k = 8.65\ \text{K}$, $p_0/\hbar = 1.92\ \text{\AA}^{-1}$, and $\mu = 0.16\,m_{\text{He}}$, compute the Landau critical velocity $v_c = \min_p \varepsilon(p)/p$ in metres per second.
+</Exercise>
+
+<Exercise
+  id="lstat2-superfluid-2"
+  kind="numeric"
+  difficulty={2}
+  unit="10^24 m^-3"
+  answer={9.42}
+  tolerance={0.2}
+  hints={[
+    String.raw`Use the Boltzmann-approximation roton density $n_r = \frac{4\pi p_0^2}{(2\pi\hbar)^3}\sqrt{2\pi\mu kT}\,e^{-\Delta/kT}$.`,
+    String.raw`At $T=1.0\ \text{K}$ and $\Delta/k = 8.65\ \text{K}$, the exponential factor is $e^{-8.65} = 1.749\times10^{-4}$. With $p_0 = 2.0248\times10^{-24}\ \text{kg·m/s}$ and $\mu = 1.0634\times10^{-27}\ \text{kg}$, the prefactor before the exponential is $5.385\times10^{28}\ \text{m}^{-3}$.`,
+  ]}
+  solution={String.raw`At $T=1\ \text{K}$, $kT = 1.380649\times10^{-23}\ \text{J}$ and $\sqrt{2\pi\mu kT} = 3.037\times10^{-25}\ \text{kg·m/s}$. The momentum-space factor is
+$$
+\frac{4\pi p_0^2}{(2\pi\hbar)^3} = \frac{4\pi(2.02478\times10^{-24})^2}{(6.62607\times10^{-34})^3} = 1.771\times10^{53}\ \text{m}^{-3}(\text{kg·m/s})^{-3}.
+$$
+Multiplying by the Gaussian factor and by $e^{-8.65} = 1.749\times10^{-4}$ gives $n_r = (1.771\times10^{53})(3.037\times10^{-25})(1.749\times10^{-4}) = 9.42\times10^{24}\ \text{m}^{-3}$. Equivalently the compact form $p_0^2\sqrt{2\pi\mu kT}/(2\pi^2\hbar^3)e^{-\Delta/kT}$ gives the same value, $9.42\times10^{24}\ \text{m}^{-3}$.`}
+  wrongAnswers={[
+    { value: 0.932, explanation: 'That is the roton contribution to the normal mass density in kg/m³, not the roton number density in 10²⁴ m⁻³.' },
+    { value: 0.0178, explanation: 'That is the phonon contribution to the normal density in kg/m³; phonons are negligible compared with rotons at 1 K.' },
+    { value: 0.000175, explanation: 'That is only the Boltzmann factor exp(−Δ/kT); the momentum-space prefactor is missing.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using the Bose distribution instead of the Boltzmann factor', why: 'At T = 1 K, kT is about 0.086 meV while the roton gap is 0.745 meV, so n(ε) ≈ e^{−ε/kT} to better than one percent.' },
+    { mistake: 'Integrating only positive q = p − p₀', why: 'The roton minimum is a local quadratic well over q of both signs; the Gaussian integral runs from −∞ to +∞.' },
+  ]}
+>
+At $T = 1.0\ \text{K}$, using $\Delta/k = 8.65\ \text{K}$, $p_0/\hbar = 1.92\ \text{\AA}^{-1}$, and $\mu = 0.16\,m_{\text{He}}$, compute the roton number density $n_r$ in units of $10^{24}\ \text{m}^{-3}$.
+</Exercise>
+
+<Exercise
+  id="lstat2-superfluid-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The critical velocity is the minimum of ε(p)/p over the spectrum; for helium-II the roton branch gives about 58 m/s.',
+    'The critical velocity is the maximum of ε(p)/p, so phonons with speed 238 m/s set the threshold.',
+    'Rotons are tightly bound helium dimers that carry the superfluid mass without resistance.',
+    'The superfluid density equals the total density at every temperature below the lambda point.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Energy and momentum conservation require v to exceed ε(p)/p for at least one mode, so the threshold is the minimum of that ratio, not the maximum.',
+    2: 'Rotons are collective excitations near a local minimum of the dispersion curve. They are not bound dimers, and they belong to the normal component when thermally excited.',
+    3: 'At any nonzero temperature thermal excitations form the normal component, so ρ_n is nonzero and ρ_s = ρ − ρ_n is less than the total density until T = 0.',
+  }}
+  hints={[
+    'Recall the energy-momentum balance v·p ≥ ε(p) for creating one excitation.',
+    'Remember which component carries entropy and which component is the coherent background.',
+  ]}
+  solution={String.raw`A is correct. A heavy body moving at speed $v$ can emit a single excitation only if $v \ge \varepsilon(p)/p$ for some momentum; the threshold is therefore $v_c = \min_p \varepsilon(p)/p$. For helium-II the phonon branch gives $\varepsilon/p = c \approx 238\ \text{m/s}$, while the roton branch minimum lies near $p_* = 1.0305\,p_0$ and gives $v_c \approx 58.1\ \text{m/s}$. B reverses minimum and maximum. C is wrong because rotons are collective modes near $p_0$, not dimers. D is wrong because thermal excitations carry a normal density $\rho_n$ that grows with temperature; $\rho_s = \rho - \rho_n \lt \rho$ for every $T \gt 0$.`}
+  commonMistakes={[
+    { mistake: 'Thinking faster phonons set the critical velocity', why: 'The threshold is a minimum, so the slowest available excitation mode relative to its momentum matters.' },
+    { mistake: 'Confusing the superfluid with the normal component', why: 'Only the superfluid component is inviscid and irrotational; entropy travels with the normal component.' },
+  ]}
+>
+Which statement about Landau's theory of superfluidity is **true**?
+</Exercise>
+
+<Exercise
+  id="lstat2-superfluid-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Work in the rest frame of the liquid and write conservation of energy and momentum for a body of mass M moving at velocity v before and at velocity v′ after emitting one excitation.',
+    'Expand to first order in 1/M and maximize v·p over the direction of p.',
+  ]}
+  solution={String.raw`Consider a body of mass $M$ moving through a zero-temperature liquid initially at rest. Suppose it emits one elementary excitation of momentum $\mathbf p$ and energy $\varepsilon(p)$, ending with velocity $\mathbf v'$. Momentum conservation gives $M\mathbf v = M\mathbf v' + \mathbf p$, so $\mathbf v' = \mathbf v - \mathbf p/M$. Energy conservation gives
+$$
+\tfrac12 M v^2 = \tfrac12 M\left|\mathbf v - \frac{\mathbf p}{M}\right|^2 + \varepsilon(p).
+$$
+Expanding the square yields
+$$
+\tfrac12 M v^2 = \tfrac12 M v^2 - \mathbf v\cdot\mathbf p + \frac{p^2}{2M} + \varepsilon(p)
+\quad\Longrightarrow\quad
+\mathbf v\cdot\mathbf p = \varepsilon(p) + \frac{p^2}{2M}.
+$$
+For a macroscopic body the recoil term $p^2/(2M)$ is negligible, leaving $\mathbf v\cdot\mathbf p \ge \varepsilon(p)$. Since $\mathbf v\cdot\mathbf p = vp\cos\theta \le vp$, a necessary condition for emitting an excitation of momentum $p$ is $v \ge \varepsilon(p)/p$. This condition can be met for some $p$ only when $v$ reaches the smallest value of that ratio, so $v_c = \min_p \varepsilon(p)/p$. If $v \lt v_c$, no single excitation can be produced by energy-momentum conservation, and the motion is dissipationless at zero temperature.`}
+>
+Derive the Landau criterion for superfluidity: show that a body of mass $M$ moving with velocity $v$ through a zero-temperature liquid can create an elementary excitation of energy $\varepsilon(p)$ and momentum $p$ only if $v \ge \varepsilon(p)/p$, and conclude that frictionless motion occurs for $v$ below $\min_p \varepsilon(p)/p$.
+</Exercise>
+
+## 8. Synthesis
+
+Landau's theory of superfluidity rests on one structural insight: the low-lying states of a quantum Bose liquid are a dilute gas of collective excitations with a characteristic dispersion curve. The phonon–roton spectrum rises linearly at small momentum with slope equal to the sound speed, dips to a roton minimum at finite momentum, and thereby creates a low-energy channel for absorbing momentum. Energy and momentum conservation for a moving body then yield the Landau criterion $v_c = \min_p \varepsilon(p)/p$, which for helium-II is set by the roton branch and equals about $58\ \text{m/s}$.
+
+At nonzero temperature the same excitations form the normal component. Their drift carries momentum with density $\rho_n$, which receives a $T^4$ contribution from phonons and an exponentially activated contribution from rotons; the total density splits as $\rho = \rho_s + \rho_n$, with the superfluid component irrotational and carrying quantized circulation. The two-fluid model organizes second sound, thermal counterflow, and the measured temperature dependence of the superfluid fraction.
+
+<Synthesis title="Elementary excitations and superfluidity at a glance">
+- **Excitations:** low-lying states are bosonic quasiparticles with momentum p and energy ε(p), occupation 1/(exp(ε/kT) − 1), zero chemical potential.
+- **Spectrum:** phonons ε = cp at long wavelength; rotons ε ≈ Δ + (p−p₀)²/(2μ) near p₀; for He II, Δ/k = 8.65 K, p₀/ħ = 1.92 Å⁻¹, μ = 0.16 m_He, c = 238 m/s.
+- **Landau criterion:** v_c = min ε(p)/p; phonon branch gives c; roton branch gives p* = √(p₀² + 2μΔ) and v_c ≈ 58.1 m/s.
+- **Normal density:** ρ_n = (1/3)∫p²(−∂n/∂ε)d³p/(2πħ)³; phonons scale as T⁴, rotons scale as T^(−1/2) times exp(−Δ/kT); rotons dominate near 1 K.
+- **Two-fluid model:** j = ρ_s v_s + ρ_n v_n; entropy travels with v_n; curl v_s = 0 and ∮v_s·dl = n h/m.
+- **Limits:** ideal Bose gas gives v_c = 0; interactions are essential for acoustic phonons; vortices and finite geometry lower actual critical velocities.
+
+The next sections develop phonons in a liquid (§24), the weakly interacting Bose gas (§25), the condensate wave function (§26), and quantized vortex filaments (§29). Use the <Link to="/graph?concept=superfluidity">concept graph</Link> to connect quasiparticles, Bose condensation, and phase transitions.
+</Synthesis>

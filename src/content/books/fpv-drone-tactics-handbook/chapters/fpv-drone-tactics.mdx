@@ -1,0 +1,420 @@
+export const searchSteps = [
+  {
+    op: 'Write the sweep rate of the sensor',
+    from: String.raw`A,\; W,\; v,\; t`,
+    to: String.raw`r = \frac{Wv}{A}\quad\text{(fraction of area swept per unit time)}`,
+    why: String.raw`A sensor of effective swath width $W$ moving at speed $v$ sweeps new area at rate $Wv$ (square metres per second). Dividing by the search area $A$ gives the fraction of the area covered per second if the search path never repeats itself.`,
+    geometry: 'Picture a transparent strip of width W dragged behind the drone at speed v; the strip covers area at the rate Wv.',
+  },
+  {
+    op: 'Model the detection hazard',
+    from: String.raw`P(t+\Delta t) - P(t)`,
+    to: String.raw`\Delta P = r\,\Delta t\,(1-P(t))`,
+    why: String.raw`Let $P(t)$ be the probability that a randomly placed target has been seen by time $t$. The fraction of target locations not yet covered is $1-P$. In the random-search idealization, a short interval of sweeping converts that remaining fraction at rate $r$, so the gain in detection probability is proportional to $r(1-P)$.`,
+  },
+  {
+    op: 'Take the continuum limit',
+    from: String.raw`\frac{P(t+\Delta t)-P(t)}{\Delta t} = r\,(1-P(t))`,
+    to: String.raw`\frac{dP}{dt} = r\,(1-P), \qquad P(0)=0`,
+    why: 'Letting the time step shrink to zero turns the difference quotient into a derivative. The initial condition says that before any search time has elapsed the target has not been detected.',
+  },
+  {
+    op: 'Separate variables and integrate',
+    from: String.raw`\int_0^{P} \frac{dP'}{1-P'} = \int_0^t r\,dt'`,
+    to: String.raw`-\ln(1-P) = rt`,
+    why: String.raw`The integral of $1/(1-P)$ with respect to $P$ is $-\ln(1-P)$; the integral of the constant $r$ over time is $rt$. At the lower limit $P=0$ the logarithm vanishes, so no additive constant remains.`,
+  },
+  {
+    op: 'Solve for the detection probability',
+    from: String.raw`-\ln(1-P) = rt`,
+    to: String.raw`P_d(t) = 1 - e^{-Wvt/A}`,
+    why: String.raw`Exponentiate both sides, solve for $1-P$, and substitute $r=Wv/A$. The detection curve rises steeply at first and then flattens: each extra minute covers a smaller share of the remaining uncertainty.`,
+  },
+  {
+    op: 'Find the time for 90 percent detection',
+    from: String.raw`0.9 = 1 - e^{-Wv t_{90}/A}`,
+    to: String.raw`t_{90} = \frac{A\ln 10}{Wv}`,
+    why: String.raw`Rearrange to $e^{-Wv t_{90}/A}=0.1$, take natural logarithms, and solve for $t_{90}$. Because $\ln 10 \approx 2.3026$, reaching 90 percent takes about 2.30 times the time constant $A/(Wv)$; reaching 50 percent takes only $0.693$ time constants.`,
+  },
+];
+
+export const swarmSteps = [
+  {
+    op: 'Let q be the single-attacker leakage probability',
+    from: String.raw`p + q = 1`,
+    to: String.raw`q = 1-p`,
+    why: String.raw`If a single attacker is stopped with probability $p$, it survives with the complementary probability $q$. These are the only two outcomes.`,
+  },
+  {
+    op: 'Assume independent engagements across attackers',
+    from: String.raw`E_i = \{\text{attacker } i \text{ is stopped}\}`,
+    to: String.raw`P(E_1\cap E_2\cap\cdots\cap E_n) = p^n`,
+    why: String.raw`Independence multiplies probabilities. The intersection is the event that every attacker is stopped, which is what the defender needs.`,
+  },
+  {
+    op: 'Take the complement for at least one leaker',
+    from: String.raw`P(\text{all stopped}) = p^n`,
+    to: String.raw`P_{\text{breach}} = 1 - p^n`,
+    why: String.raw`The complement of "all stopped" is "at least one survives." This is the quantity that matters when even a single warhead arriving is a mission failure for the defender.`,
+  },
+  {
+    op: 'Compute the expected number of leakers',
+    from: String.raw`L = \sum_{i=1}^n \mathbf{1}_{i\text{ survives}}`,
+    to: String.raw`\mathbb{E}[L] = n(1-p)`,
+    why: String.raw`Linearity of expectation does not require independence. Each indicator has expectation $1-p$, so the expected number of survivors grows linearly in $n$.`,
+  },
+];
+
+export const jammingSteps = [
+  {
+    op: 'Write the received power of the control signal at the drone',
+    from: String.raw`S`,
+    to: String.raw`S = P_S G_S G_r \left(\frac{\lambda}{4\pi d_S}\right)^2`,
+    why: String.raw`This is the Friis transmission formula. $P_S$ is the controller transmit power, $G_S$ and $G_r$ are the transmit and receive antenna gains in the link direction, $\lambda$ is the wavelength, and $d_S$ is the controller-to-drone distance.`,
+  },
+  {
+    op: 'Write the received power of the jammer at the same receiver',
+    from: String.raw`J`,
+    to: String.raw`J = P_J G_J G_r \left(\frac{\lambda}{4\pi d_J}\right)^2`,
+    why: String.raw`The jammer radiates in the same frequency band and is received by the same drone antenna, so the receive gain $G_r$ and wavelength are unchanged. The jammer power at the receiver grows as the drone gets closer to the jammer, that is, as $d_J$ shrinks.`,
+  },
+  {
+    op: 'Divide the two received powers',
+    from: String.raw`\frac{J}{S} = \frac{P_J G_J G_r \left(\frac{\lambda}{4\pi d_J}\right)^2}{P_S G_S G_r \left(\frac{\lambda}{4\pi d_S}\right)^2}`,
+    to: String.raw`\frac{J}{S} = \frac{P_J G_J}{P_S G_S}\left(\frac{d_S}{d_J}\right)^2`,
+    why: String.raw`The common receive gain $G_r$ and the common propagation factor $(\lambda/4\pi)^2$ cancel. What remains is the transmitter power-gain product ratio multiplied by the squared geometry ratio.`,
+  },
+  {
+    op: 'Convert to decibels',
+    from: String.raw`\frac{J}{S}`,
+    to: String.raw`\left(\frac{J}{S}\right)_{\mathrm{dB}} = 10\log_{10}\frac{P_J G_J}{P_S G_S} + 20\log_{10}\frac{d_S}{d_J}`,
+    why: String.raw`A tenfold power ratio is 10 dB, and a squared distance ratio becomes twenty times the base-ten logarithm. This is why moving a jammer ten times closer improves its margin by 20 dB.`,
+  },
+  {
+    op: 'Evaluate a representative geometry',
+    from: String.raw`\frac{P_J G_J}{P_S G_S} = 1, \qquad d_S = 5\,\mathrm{km}, \qquad d_J = 1\,\mathrm{km}`,
+    to: String.raw`\frac{J}{S} = 25 = 14\,\mathrm{dB}`,
+    why: String.raw`With equal power-gain products and a controller five kilometres away while the jammer is one kilometre away, the squared ratio is 25. A 14 dB margin at the receiver is substantial, but it says nothing about a fiber-optic drone, which has no radio link to jam, or about a drone whose terminal guidance is autonomous.`,
+  },
+];
+
+<PrereqNote>
+You need only distance equals speed times time, the complement rule $P(\text{not }A)=1-P(A)$ for independent events, and the natural logarithm. If integration is rusty, read the search derivation as a differential equation whose solution you can verify by differentiating $1-e^{-rt}$. No electronics background is assumed; the jamming section derives every factor it uses.
+</PrereqNote>
+
+The source handbook is organised from the attacker's point of view: it lists basic FPV characteristics, nineteen tactical employment patterns, and a final chapter of countermeasures. This chapter takes the defensive reading. It concentrates on the first three patterns of Chapter III — the direct **Classic** strike, **Free Hunt**, and the **FPV swarm** — and asks what each pattern requires from the attacker, where its timing and information bottlenecks lie, and which countermeasures act on those bottlenecks. The treatment stays at the conceptual and analytical level: patterns are treated as threat archetypes and planning models, not as operational instructions.
+
+Numbers for FPV range, speed, payload, and endurance vary widely between airframes, conflicts, and sources; the figures quoted here are illustrative bands meant to build intuition. Every quantitative result below is a simplified planning model: time-to-impact kinematics, an idealised random-search curve, a jamming margin, and an independent-interception model for saturation. These formulas describe the structure of the problem and help compare defenses; real systems require measured parameters and field validation.
+
+<SourceRef>Справочник: Тактика применения противником FPV-дронов (в схемах) и способы противодействия, 2024, Ch. II–IV, pp. 4–5, 6–8, 25–31</SourceRef>
+
+## 1. What an FPV drone is, and what makes it fragile
+
+A first-person-view drone is a small remotely piloted aircraft whose operator flies through a live camera feed. The airframe may be a multirotor — quadcopter, hexacopter, or octocopter — or a fixed-wing aircraft. A flight controller stabilises the airframe using gyroscopes and accelerometers, electronic speed controllers drive the motors, a battery supplies energy, and a payload is carried on a hardpoint or in the nose. The operator wears video goggles or watches a screen, moves two control sticks, and receives an on-screen display of battery, signal, and attitude. In the tactical role described by the handbook, the same airframe is flown one-way into a target: the pilot is the guidance law, and the video link is the sensor that closes the loop.
+
+<Definition term="First-person-view (FPV) drone">
+An FPV drone is a remotely piloted aircraft whose operator flies via a live onboard camera feed. A typical tactical airframe combines a flight controller, a video transmitter, a command-and-control receiver, a battery, and a warhead. The operator may be kilometres away, and the aircraft may be expendable after a single mission.
+</Definition>
+
+The characteristic bands in Table 1 explain both why the weapon is useful and why it is vulnerable. Battery energy limits endurance; small airframes carry modest payloads; radio links are line-of-sight and sensitive to terrain, interference, and jamming. Cost is low enough that a drone can be treated as an attritable munition, which turns mass and coordination into tactical variables.
+
+| Subsystem | Typical band for a tactical FPV drone | Consequence |
+| --- | --- | --- |
+| Take-off mass | about 0.5–5 kg | small radar and acoustic signature, limited payload |
+| Warhead | about 0.5–3 kg | effective against vehicles, shelters, and equipment |
+| Speed | about 60–200 km/h | impact in tens of seconds at front-line distances |
+| Endurance | about 5–30 min | limited loiter time and search radius |
+| Control and video link | about 5–20 km line-of-sight; fibre-optic tether often about 10–20 km | radio link is jammable; fibre removes radio emissions |
+| Video latency | about 20–50 ms for analogue links | operator can close the loop, but with visible lag |
+| Unit cost | hundreds to low thousands of dollars | mass employment and cost-exchange pressure |
+
+<Intuition>
+Think of an FPV drone as a small, cheap aircraft wrapped around a radio link and a human controller. The airframe is not the hard part; the hard part is keeping the pilot connected to the camera and the controls all the way to the target. That is why the handbook's threat patterns differ mainly in how they use terrain, surprise, numbers, and observation — and why countermeasures that attack the link, the pilot's picture, or the defender's reaction time can matter as much as shooting the airframe down.
+</Intuition>
+
+<Rigor>
+Control-theoretically, an FPV drone is a feedback loop in which a human operator, a video channel with latency $\tau_v$, and a command link with latency $\tau_c$ close around an unstable, underactuated airframe. The loop works only while the operator can see, orient, and correct faster than the airframe departs from the desired path. For a target moving across the screen, classical control estimates the phase lag as roughly $\omega(\tau_v+\tau_c)$ plus human reaction delay; the effective bandwidth shrinks as range, interference, and pilot workload grow. From a systems perspective, the radio link is a single point of failure, but only for radio-controlled variants: fibre-optic variants replace it with a physical tether, and terminal autonomy replaces the human loop with onboard sensing and computation.
+</Rigor>
+
+## 2. The defensive time budget
+
+Air defence is a sequence: detect, identify, decide, and engage. The classic pattern and the free-hunt pattern both compress that sequence by making the final leg fast and low. If a drone is first detected at range $R_d$ and closes at speed $v$, the defender has at most
+
+$$
+T_w = \frac{R_d}{v}
+$$
+
+seconds before arrival, ignoring acceleration and altitude changes. A reaction chain that needs $t_{\text{react}}$ seconds requires a detection range of at least $R_{\min}=v\,t_{\text{react}}$. This is a kinematic bound, not a promise: detection may be intermittent because of terrain masking, acoustic clutter, or a small radar cross-section.
+
+<Definition term="Engagement window">
+The engagement window is the time between first reliable detection of an attacker and its arrival at the defended asset. It must cover the defender's full chain: sensor confirmation, classification, decision, assignment, fly-out or effect delivery, and assessment. Any latency in the chain shortens the usable range at which engagement can begin.
+</Definition>
+
+<InteractiveEquation
+  title="Warning time and the reaction budget"
+  formula={String.raw`T_w = \frac{R_d}{v}, \qquad T_{go} = \frac{R}{v}, \qquad R_{\min} = v\,(20\,\mathrm{s})`}
+  symbols={[
+    { symbol: 'R_d', label: 'detection range', meaning: 'Distance from the defended asset at which the drone is first reliably detected.' },
+    { symbol: 'v', label: 'closing speed', meaning: 'Drone speed toward the defended asset; for a head-on approach roughly its airspeed.' },
+    { symbol: 'R', label: 'current range', meaning: 'Remaining distance to the asset at the moment the operator or defender is looking.' },
+    { symbol: 'T_w', label: 'warning time', meaning: 'Total seconds between first detection and arrival at constant speed.' },
+  ]}
+  controls={[
+    { key: 'Rd', label: 'Detection range Rd', min: 0.5, max: 6, step: 0.1, defaultValue: 1.5, unit: 'km' },
+    { key: 'v', label: 'Closing speed v', min: 15, max: 60, step: 1, defaultValue: 40, unit: 'm/s' },
+    { key: 'Rrem', label: 'Current range R', min: 0.1, max: 2, step: 0.05, defaultValue: 0.2, unit: 'km' },
+  ]}
+  readout={(v) => {
+    const Rd = v.Rd * 1000;
+    const speed = v.v;
+    const R = v.Rrem * 1000;
+    const tw = Rd / speed;
+    const tgo = R / speed;
+    const rmin = speed * 20;
+    return [
+      { label: 'Closing speed', value: `${speed.toFixed(0)} m/s = ${(speed * 3.6).toFixed(0)} km/h` },
+      { label: 'Warning time from detection', value: `${tw.toFixed(1)} s`, tone: tw >= 20 ? 'green' : 'red' },
+      { label: 'Time to impact at current range', value: `${tgo.toFixed(1)} s` },
+      { label: 'Detection range for a 20 s chain', value: `${rmin.toFixed(0)} m = ${(rmin / 1000).toFixed(2)} km` },
+      { label: 'Reaction budget', value: tw >= 20 ? 'A 20 s reaction chain fits inside the warning time' : 'Warning time is shorter than a 20 s reaction chain', tone: tw >= 20 ? 'accent' : 'red' },
+    ];
+  }}
+  note="At the default values a drone detected at 1.5 km at 40 m/s gives 37.5 s of warning, but once it is 200 m away only 5 s remain. A 20 s reaction chain therefore needs detection by about 800 m."
+/>
+
+The widget shows why early detection dominates all later heroics. Doubling detection range doubles warning time; doubling speed halves it. A countermeasure that adds ten seconds to the defender's chain is equivalent, at 40 m/s, to moving the detection line 400 m farther out. This equivalence is the first tool for comparing defensive investments.
+
+## 3. The Classic pattern: one observer, one vector, one target
+
+In the handbook's first section, «Классика» is the baseline employment pattern: reconnaissance detects a target, an FPV drone is launched, and the pilot flies it to that target, usually with a relatively direct terminal leg and often with a second drone observing or recording. The target is typically fixed or temporarily stopped — a vehicle under cover, a shelter, a firing position, a dugout, or equipment. The strength of the pattern is precision at short reaction time: a cheap airframe can strike a point target that would require many unguided rounds, and the pilot can correct the final approach against a live picture.
+
+Analytically, the Classic pattern is a chain with five links: find the target, communicate its location to the launch crew, launch and fly to the area, reacquire the target visually, and guide to impact. Each link has a failure mode a defender can exploit. Finding can be defeated by camouflage, concealment, decoys, and light, heat, and radio discipline. Communication and launch can be disrupted by attacking the observer or the launch team, but that is a targeting problem rather than a purely defensive one. Reacquisition can be degraded by smoke, obscuration, movement, and decoys. Terminal guidance can be affected by electronic warfare if the link is radio-controlled, and by physical protection such as overhead netting, cages, berms, and hardened roofs.
+
+The pattern also has a predictable geometry. Because a single drone carries one warhead and the pilot must see the target, the terminal path is short and the approach corridor is chosen for observation and cover, not for surprise across a wide front. This does not make the Classic strike easy to stop — a low, slow multirotor can appear from behind terrain with only seconds of warning — but it does mean that the defender's leverage lies in denying observation, shortening exposure, and adding layers around valuable assets. A single point defense placed at the target is the last resort; detection forward of the target is what buys time for it to act.
+
+## 4. Free hunt as a search problem
+
+The handbook's second section, «Свободная охота» or Free Hunt, describes a drone that does not fly to a pre-selected target. It patrols a route, loiters near a road junction or tree line, or searches an area for a target of opportunity. This is a search problem rather than a guidance problem. The defender wants to know how long a patrolling drone must search before it is likely to find something, and which defensive measures change that probability most.
+
+Model a drone searching an area $A$ with an effective sensor swath of width $W$ at speed $v$. The area swept per unit time is $Wv$. If the target's position is unknown and roughly uniform over the area, and if each pass over new ground has the same chance of revealing the target, the detection probability obeys the random-search law.
+
+<Derivation title="Why random search gives an exponential detection curve" steps={searchSteps} />
+
+<InteractiveEquation
+  title="Free-hunt search: detection probability and time to 90 percent"
+  formula={String.raw`P_d(t) = 1 - e^{-Wvt/A}, \qquad t_{90} = \frac{A\ln 10}{Wv}`}
+  symbols={[
+    { symbol: 'W', label: 'sensor swath width', meaning: 'Effective width of terrain the sensor can detect a target across during one pass.' },
+    { symbol: 'v', label: 'search speed', meaning: 'Ground speed of the patrolling drone.' },
+    { symbol: 'A', label: 'search area', meaning: 'Area in which the target is assumed to be located with uniform prior probability.' },
+    { symbol: 't', label: 'search time', meaning: 'Elapsed patrol time; the readout evaluates detection at 5, 15, and 30 minutes.' },
+  ]}
+  controls={[
+    { key: 'W', label: 'Swath width W', min: 20, max: 300, step: 10, defaultValue: 120, unit: 'm' },
+    { key: 'v', label: 'Search speed v', min: 10, max: 50, step: 1, defaultValue: 25, unit: 'm/s' },
+    { key: 'A', label: 'Search area A', min: 0.5, max: 10, step: 0.5, defaultValue: 2, unit: 'km²' },
+  ]}
+  readout={(v) => {
+    const W = v.W;
+    const speed = v.v;
+    const A = v.A * 1e6;
+    const rate = W * speed;
+    const t90 = (A * Math.log(10)) / rate;
+    const pAt = (minutes) => 1 - Math.exp(-(rate * minutes * 60) / A);
+    return [
+      { label: 'Sweep rate W·v', value: `${rate.toFixed(0)} m²/s = ${((rate * 60) / 1e6).toFixed(3)} km²/min` },
+      { label: 'Time to 90% detection', value: `${(t90 / 60).toFixed(1)} min`, tone: 'accent' },
+      { label: 'P(detect) at 5 min', value: `${(pAt(5) * 100).toFixed(1)}%` },
+      { label: 'P(detect) at 15 min', value: `${(pAt(15) * 100).toFixed(1)}%` },
+      { label: 'P(detect) at 30 min', value: `${(pAt(30) * 100).toFixed(1)}%` },
+    ];
+  }}
+  note="Doubling swath width, speed, or search time doubles the exponent and roughly doubles the initial detection rate. Because the curve saturates, the last few percent of detection probability are very expensive in flight time."
+/>
+
+<WorkedExample title="How long does a free-hunt drone need to find a target in a sector?" difficulty="Basic">
+
+A drone patrols a sector of area $A=2.0\ \mathrm{km}^2$ at $v=25\ \mathrm{m/s}$ with an effective swath width $W=120\ \mathrm{m}$. The target's location is assumed uniform in the sector. Estimate the detection probability after five minutes and the time needed to reach 90 percent detection.
+
+<Step n={1} title="Convert units and compute the sweep rate">
+The area is $A=2.0\times 10^6\ \mathrm{m}^2$. The sweep rate is $Wv=120\times 25=3000\ \mathrm{m}^2/\mathrm{s}$, and the dimensionless rate is $r=Wv/A=3000/(2.0\times 10^6)=1.5\times 10^{-3}\ \mathrm{s}^{-1}$.
+</Step>
+
+<Step n={2} title="Evaluate detection at five minutes">
+Five minutes is $t=300\ \mathrm{s}$, so the exponent is $rt=1.5\times 10^{-3}\times 300=0.45$. Therefore $P_d=1-e^{-0.45}=1-0.6376=0.3624$, about 36 percent.
+</Step>
+
+<Step n={3} title="Solve for 90 percent detection">
+Set $1-e^{-rt_{90}}=0.9$. Then $e^{-rt_{90}}=0.1$ and $t_{90}=\ln 10/r=2.3026/(1.5\times 10^{-3})=1535\ \mathrm{s}$, which is 25.6 minutes. The same time follows directly from $t_{90}=A\ln 10/(Wv)$.
+</Step>
+
+<Step n={4} title="Read the model critically">
+The calculation assumes every square metre has the same detection probability, no false targets, and no terrain masking. In practice, camouflage and overhead cover reduce the effective swath $W$, while decoys create false detections. The model is most useful for comparing exposures: halving the sensor swath, or keeping targets under cover and motionless, roughly doubles the time needed to find them.
+</Step>
+
+</WorkedExample>
+
+For the defender, the random-search model turns passive measures into quantitative levers. Camouflage and concealment shrink $W$; movement discipline and decoys add false targets; dispersion enlarges the effective area $A$ that the searcher must cover; and threatening the searcher shortens the usable patrol time $t$. Because the detection curve is exponential, reducing $W$ by half doubles $t_{90}$, which is often a larger effect than adding a single point-defense gun at the target. The model also shows the cost of endurance: if the drone can patrol for only 15 minutes, then even the default sector reaches only about 74 percent detection probability before the battery forces a return.
+
+## 5. The FPV swarm: mass and saturation
+
+The handbook's third pattern, «FPV-рой» or the FPV swarm, employs several drones together, often from different directions or in timed waves. The intent is not merely to add warheads. It is to overload the defender's detection, decision, and engagement capacity, to force simultaneous choices, and to make it more likely that at least one airframe gets through. Some drones may be decoys or carry different effects; some may be observed or relayed by a reconnaissance drone.
+
+The simplest probabilistic model isolates the core mechanism. Suppose $n$ attackers each approach independently and the defense intercepts any given attacker with probability $p$, with unlimited capacity and independent engagements. Each attacker leaks through with probability $1-p$. The event that no attacker leaks is the intersection of $n$ independent events, each of probability $p$, so it has probability $p^n$. Taking the complement gives the breach probability
+
+$$
+P_{\text{breach}} = 1 - p^n.
+$$
+
+This is the same reasoning used for reliability of parallel systems, inverted. Even a strong single-shot defense with $p=0.95$ leaves $1-0.95^6=0.265$, a 26.5 percent chance that at least one of six drones gets through. With $p=0.80$, six drones give $1-0.8^6=0.738$, a 73.8 percent breach probability. Swarm tactics exploit exactly this nonlinearity: the defender must stop nearly all attackers, while the attacker only needs one.
+
+<Derivation title="Why saturation probabilities are exponential in the number of attackers" steps={swarmSteps} />
+
+In reality, defenders do not have unlimited capacity. A fire team, interceptor battery, or jamming sector can handle only a limited number of targets in the engagement window. If the defense can take at most $k$ engagements against $n$ attackers, then at least $\max(0,n-k)$ attackers survive regardless of how good each shot is. If each of the $k$ shots succeeds independently with probability $p$ and shots are assigned to distinct attackers, the expected number of survivors is $n-kp$ for $k\le n$. Capacity, not accuracy, becomes the binding constraint once $n$ exceeds $k$; this is the quantitative meaning of saturation. Electronic warfare can partly relax the capacity limit because one jammer can affect several links at once, but only for radio-controlled drones and only within its geometry and bandwidth.
+
+<Definition term="Swarm saturation">
+A swarm attack is saturating when the number of simultaneous or near-simultaneous attackers exceeds the defender's number of available engagements in the window, or when the product of independent survival probabilities makes at least one leaker likely. Countering saturation means raising effective $p$ through layers, increasing $k$ through distributed defense, and reducing the number of attackers that arrive together by disrupting coordination, timing, or launch.
+</Definition>
+
+## 6. Countermeasures as a layered system
+
+The handbook's final chapter surveys countermeasures. Analytically, they act on different links of the threat chain, which is why no single measure is sufficient.
+
+Detection and warning come first. Passive radio-frequency sensors can notice video or control emissions before a drone is visible; acoustic arrays can detect the characteristic motor and propeller tones of small multirotors; radar can detect larger airframes and micro-Doppler propeller signatures; optical and infrared cameras help near the target; observers with binoculars remain a cheap layer. Fusing several sensors reduces false alarms and covers gaps caused by terrain. The purpose is to move the first detection out to a range that creates an engagement window.
+
+Electronic warfare attacks the radio link or navigation. Jamming can raise the noise floor at the drone receiver, corrupt video, or block command traffic; spoofing can inject false navigation or control information. Its effectiveness depends on geometry, power, bandwidth, antenna direction, and the drone's receiver and autonomy. The jamming-to-signal ratio at the receiver summarises the contest.
+
+<Derivation title="Why jamming margin grows as the drone approaches the jammer" steps={jammingSteps} />
+
+For a radio-controlled drone, a jammer near the defended target generally enjoys a geometric advantage as the drone closes, because the controller is far away while the jammer is close. With equal power-gain products at 5 km controller distance and 1 km jammer distance, $J/S=25$, or about 14 dB. If the controller has ten times the effective power or antenna gain of the jammer, the ratio drops below unity at that geometry, and the defender needs more jammer power, a closer position, or a different frequency band. Because the jammer itself emits, it can be detected and attacked; because receivers adapt, jamming is a contest rather than a switch.
+
+<Counterexample title="A powerful jammer near the target is not a universal shield">
+Suppose a jammer is placed beside the defended asset, while the drone's operator is 10 km away with a directional antenna. Even if the jammer radiates the same power, the geometry ratio $(10/1)^2=100$ helps the jammer; but if the operator uses a high-gain antenna and frequency hopping while the jammer is broadband and omnidirectional, the power-gain product can easily reverse the advantage. Meanwhile, a fibre-optic FPV drone ignores the entire radio-frequency contest. Jamming effectiveness is therefore a property of a specific link, a specific geometry, and a specific drone variant, not a general property of the airspace.
+</Counterexample>
+
+Passive protection changes the target rather than the drone. Camouflage and concealment reduce observation; overhead netting, cages, and berms reduce the effect of a small warhead; dispersion limits the consequences of any single strike; decoys absorb attacker effort and complicate target selection; and strict emissions and movement discipline reduce the signatures free-hunt drones search for. Kinetic and directed-energy defenses provide the last layer: interceptors, guns, nets, or high-power radio-frequency effects, depending on the threat and the rules of engagement. The design logic is redundancy: if radio jamming fails against a fibre-optic or autonomous drone, detection and physical protection still work; if netting stops one pattern, early warning still supports interception of another.
+
+<Misconception belief="Electronic warfare is a universal off switch for FPV drones.">
+Correction: electronic warfare only works through a susceptible channel. It cannot sever a fibre-optic tether, and it may not stop a drone using inertial or visual terminal guidance once the link is lost. Radio-controlled drones themselves vary in frequency agility, receiver robustness, and home-on-jam behaviour, and jamming geometry changes from minute to minute. Effective counter-UAS defense layers detection, electronic attack, passive protection, physical hardening, and kinetic or soft-kill options; each layer covers failure modes of the others.
+</Misconception>
+
+## 7. Why cheap mass changes the defense problem
+
+<Why question="Why do low-cost FPV drones and swarms change the economics of defending a position?">
+  <WhyLevel title="Intuition" depth={1}>
+    A defender must protect every valuable asset, every day, from many directions. An attacker can choose the time, place, and number of drones and only needs one to get through. When a drone costs hundreds to a few thousand dollars and a defender's interceptor or radar may cost far more, the exchange can favour the attacker even if the defender wins most engagements. Cheap mass turns defense from a duel into a resource-allocation problem.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Two inequalities capture the shift. First, breach probability $1-p^n$ approaches one as $n$ grows unless $p$ is extremely close to one; a 95 percent single-shot defense still leaks against a handful of drones. Second, stopping an attacker with repeated engagements costs on average $c_d/p$ when each engagement costs $c_d$. Adding a layer that raises effective $p$ from 0.8 to 0.95 reduces the expected number of leakers among six attackers from about 1.2 to 0.3, but it also multiplies defense capacity requirements at the peak of a swarm. Cost per stopped attacker, expected leaked probability, and engagements available in a window must therefore be assessed together.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Let the defense have capacity $k$ in an engagement window and let effective single-shot survival be $q=1-p$. For $n$ independent attackers the number of leakers is at most $\max(0,n-k)$ even before accounting for misses, and in expectation $n-kp$ when $k\le n$. To guarantee a breach probability below $\varepsilon$ with unlimited capacity requires $1-p^n\le\varepsilon$, or $p^n\ge 1-\varepsilon$. For example, with $\varepsilon=0.1$ and $p=0.95$, $p^n\ge 0.9$ holds only up to $n=2$; handling six attackers at that standard needs a higher effective $p$ or layers that change the independence assumptions. The detection time budget $T_w=R_d/v$ links sensor placement to the capacity $k$ that can be brought to bear in the window: early warning increases the number of sequential engagements available, while saturation collapses it.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Modern counter-UAS research treats this as a multi-sensor, multi-effect allocation problem. Passive RF detection and fingerprinting, acoustic arrays, radar micro-Doppler classification, and computer-vision tracking feed fusion and cueing systems; electronic attack, interceptors, and hardened targets are allocated under uncertainty about the number and type of attackers. Operations research models use queuing, reliability theory, and cost-exchange analysis to compare architectures. Autonomy and fibre-optic control shift the balance between electronic and kinetic layers, while civilian protection and rules of engagement constrain where and how effects can be used. The handbook's threat taxonomy is a starting point for these models, not a substitute for measured performance.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From tactical taxonomy to counter-UAS systems engineering">
+Open analyses of recent conflicts converge on a layered picture: cheap FPV airframes evolve quickly, so defenses that depend on one signature or one frequency age badly. Research on passive radio-frequency sensing asks how early a control or video transmitter can be detected and localised; acoustic sensing asks how wind, terrain, and motor design change the detection range of a small multirotor; radar work focuses on micro-Doppler signatures of propellers; and control work explores how autonomous terminal guidance changes the value of jamming. The common thread is quantification under uncertainty: detection ranges are distributions, kill probabilities are conditional on geometry, and swarm size is itself a random variable. The simple models in this chapter — timing, random search, jamming margin, and saturation probability — are the building blocks of those richer models.
+</ResearchConnection>
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="fpv-tactics-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={35.98}
+  tolerance={0.15}
+  unit="minutes"
+  hints={[
+    String.raw`Start from $t_{90} = A\ln 10/(Wv)$ and convert $1.5\ \mathrm{km}^2$ to square metres.`,
+    String.raw`The sweep rate is $Wv = 80\times 20 = 1600\ \mathrm{m}^2/\mathrm{s}$ and $\ln 10 \approx 2.3026$.`,
+  ]}
+  solution={String.raw`The area is $A=1.5\times10^6\ \mathrm{m}^2$. The sweep rate is $Wv=80\times20=1600\ \mathrm{m}^2/\mathrm{s}$. Then $t_{90}=A\ln 10/(Wv)=1.5\times10^6\times2.3026/1600=2158.7\ \mathrm{s}$. Dividing by 60 gives $35.98$ minutes.`}
+  wrongAnswers={[
+    { value: 15.63, explanation: 'You used log base ten of ten (which is 1) instead of the natural logarithm ln 10 = 2.3026. For 90 percent detection the exponent must equal ln 10.' },
+    { value: 10.83, explanation: 'You solved for 50 percent detection using ln 2 = 0.693 instead of solving for 90 percent, which requires ln 10 = 2.3026.' },
+  ]}
+>
+A free-hunt drone searches a sector of area $1.5\ \mathrm{km}^2$ with an effective sensor swath of $W=80\ \mathrm{m}$ at speed $v=20\ \mathrm{m/s}$. Under the random-search model, how many minutes are needed to reach a 90 percent probability of detection?
+</Exercise>
+
+<Exercise
+  id="fpv-tactics-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.5563}
+  tolerance={0.01}
+  hints={[
+    'Use $P_{\text{breach}} = 1 - p^n$ with $n=5$ and $p=0.85$.',
+    'First compute $0.85^2=0.7225$, then square that for $0.85^4$, and multiply by $0.85$ once more.',
+  ]}
+  solution={String.raw`$p^5 = 0.85^5 = 0.4437$. The probability that at least one of the five drones survives is $1 - 0.4437 = 0.5563$, or about 55.6 percent.`}
+  wrongAnswers={[
+    { value: 0.4437, explanation: 'That is $p^5$, the probability that all five attackers are intercepted. The breach probability is the complement, $1-p^5$.' },
+    { value: 0.15, explanation: 'That is the single-drone leakage probability $1-p$. With five independent attackers the breach probability is $1-p^5$, which is much larger.' },
+  ]}
+>
+Five independent FPV drones attack a position. The defense has unlimited engagement capacity and stops each drone independently with probability $p=0.85$. What is the probability that at least one drone reaches its target? Give a decimal.
+</Exercise>
+
+<Exercise
+  id="fpv-tactics-3-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'It removes the radio control and video links, so RF jamming cannot break the operator link; its reach is bounded by the fibre spool, and it is still detectable and can be defeated kinetically.',
+    'It is invisible to acoustic and radar sensors because the airframe emits no radio waves.',
+    'It must rely on satellite navigation for terminal guidance, so satellite-navigation denial always defeats it.',
+    'It makes the drone fully autonomous, so electronic warfare becomes the only effective defense.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Radio silence does not make the airframe invisible. Motors and propellers produce acoustic and radar signatures, and the fibre itself is physical.',
+    2: 'A fibre-optic drone can be piloted directly through the fibre; satellite navigation is not required for basic control.',
+    3: 'The operator remains in the loop through the fibre, and electronic warfare against the radio link is mostly ineffective because that link has been removed.',
+  }}
+  hints={[
+    'What signal travels through the fibre, and what signal is no longer transmitted through the air?',
+    'Separate the link question from the detection and kinetic questions.',
+  ]}
+  solution={String.raw`A fibre-optic FPV drone replaces the radio control and video channels with a thin optical fibre. RF jammers cannot disrupt that link, but the drone is still a physical aircraft with acoustic, visual, and possibly radar signatures, and it can be intercepted or physically blocked. The tether limits range and adds operational constraints, so fibre-optic variants change the balance of countermeasures rather than making the drone invulnerable.`}
+>
+A fibre-optic FPV drone plays out a thin optical fibre as it flies. Which statement best captures how this changes the countermeasure problem?
+</Exercise>
+
+<Exercise
+  id="fpv-tactics-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'For the first part, write the probability that all n attackers are stopped, then take the complement.',
+    'For the capacity part, count how many attackers can possibly be engaged and subtract from n; then use linearity of expectation for k shots.',
+  ]}
+  solution={String.raw`Let $E_i$ be the event that attacker $i$ is stopped, with $P(E_i)=p$. Under independence, the probability that all $n$ attackers are stopped is $P(E_1\cap\cdots\cap E_n)=p^n$. The event that at least one attacker gets through is the complement, so $P_{\text{breach}}=1-p^n$.
+
+Now suppose the defense can make at most $k$ engagements during the attack window, with $k \le n$, and can assign each engagement to a different attacker. At most $k$ attackers can be stopped, so at least $n-k$ attackers survive regardless of the value of $p$. If each of the $k$ shots stops its target independently with probability $p$, let $K_i$ be the indicator that shot $i$ succeeds; the number of kills is $\sum_{i=1}^k K_i$ with expectation $kp$ by linearity. The number of survivors is $n-\sum_{i=1}^k K_i$, so its expectation is $n-kp$. The key point is that raising $p$ cannot compensate for $k \lt n$: capacity sets a floor on the number of leakers.`}
+>
+Derive the independent-interception breach probability $P_{\text{breach}}=1-p^n$ for $n$ attackers and per-attacker interception probability $p$. Then explain what changes when the defense can make only $k$ engagements in the attack window, including the minimum number of leakers and the expected number of leakers when $k\le n$ shots are each assigned to a distinct attacker and succeed with probability $p$.
+</Exercise>
+
+## 9. Synthesis
+
+The first three patterns of the handbook are not three unrelated tricks; they are three ways of exploiting the same defender constraints. The Classic pattern compresses the engagement window by pairing reconnaissance with a fast, precise one-way strike, so warning time and target exposure are the defender's main levers. Free Hunt turns time into detection probability: the random-search law $P_d=1-e^{-Wvt/A}$ shows why camouflage, cover, decoys, and movement discipline can be worth more than another weapon at the target. The FPV swarm attacks capacity and probability together: even a strong single-shot defense leaks with probability $1-p^n$ against several independent attackers, and a fixed number of engagements imposes a hard floor of $n-k$ leakers.
+
+Countermeasures mirror the chain. Detection and warning buy time; understanding the geometry of radio links determines when electronic warfare can break the operator's loop; passive protection and physical hardening reduce the value of a hit; and interception or directed energy provides the last layer. Because radio-controlled, fibre-optic, and autonomous variants fail in different ways, a single countermeasure is always fragile. The quantitative habit to keep is to ask which term in the model a proposed measure changes — detection range $R_d$, speed $v$, swath $W$, area $A$, interception probability $p$, or capacity $k$ — and by how much.
+
+<Synthesis title="FPV tactics and countermeasures at a glance">
+- **Character of the threat:** small, cheap, pilot-in-the-loop airframes with short endurance, modest warheads, and a jammable radio link unless fibre-optic or autonomous.
+- **Timing:** warning time is $T_w=R_d/v$; a reaction chain needing $t_{\text{react}}$ requires detection at $R_{\min}=v\,t_{\text{react}}$.
+- **Classic strike:** observation plus a fast terminal leg; counter by denying observation, moving, hardening, and forward detection.
+- **Free Hunt:** random-search detection $P_d=1-e^{-Wvt/A}$; counter by shrinking effective swath, adding decoys, dispersing, and shortening loiter time.
+- **Swarm:** breach probability $1-p^n$ and capacity floor $\max(0,n-k)$; counter by layered defense that raises effective $p$ and distributed capacity that raises $k$.
+- **Electronic warfare:** the jamming margin $J/S=(P_JG_J/P_SG_S)(d_S/d_J)^2$ is geometry- and link-specific; fibre-optic and autonomous variants require different layers.
+
+Return to the <Link to="/graph">concept graph</Link> to connect these models to probability, search theory, and reliability, or review the timing calculation in the interactive equation above before attempting the exercises.
+</Synthesis>

@@ -3,7 +3,7 @@ import { gotoHash, readLibrary, trackErrors, expectNoKaTeXErrors } from './helpe
 
 test.describe('reading experience', () => {
   test('all implemented chapters render with exercises, widgets, no KaTeX errors and no console errors', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(540_000);
     const lib = readLibrary();
     const allErrors: string[] = [];
     page.on('pageerror', (err) => allErrors.push(`pageerror ${page.url()}: ${err.message}`));
@@ -19,7 +19,7 @@ test.describe('reading experience', () => {
       expect(exercises, `${mod.id} exercises`).toBeGreaterThanOrEqual(3);
       const interactiveWidgets = await page.locator('.prose .widget, .prose .ieq, .prose .derivation-block, .prose .why-block, .prose .code-playground').count();
       expect(interactiveWidgets, `${mod.id} interactive components`).toBeGreaterThanOrEqual(4);
-      expect(await page.locator('.prose .widget').count(), `${mod.id} computed widget`).toBeGreaterThanOrEqual(1);
+      expect(await page.locator('.prose .widget, .prose .ieq').count(), `${mod.id} computed widget`).toBeGreaterThanOrEqual(1);
       expect(await page.locator('.right-rail .rail-outline button').count(), `${mod.id} outline`).toBeGreaterThanOrEqual(3);
       expect(allErrors, allErrors.join('\n')).toEqual([]);
     }

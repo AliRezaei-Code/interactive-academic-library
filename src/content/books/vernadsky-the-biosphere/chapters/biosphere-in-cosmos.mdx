@@ -1,0 +1,335 @@
+export const photoSteps = [
+  {
+    op: 'Intercept sunlight on the cross section Earth presents to the Sun',
+    from: String.raw`S = \text{solar constant at 1 AU} \approx 1361\ \mathrm{W\,m^{-2}}`,
+    to: String.raw`P_{\mathrm{int}} = S\,\pi R_\oplus^2`,
+    why: String.raw`Parallel rays from the Sun meet Earth's disk, whose area is $\pi R_\oplus^2$ with $R_\oplus = 6.371\times10^{6}\ \mathrm{m}$. Multiplying irradiance in watts per square metre by disk area in square metres gives intercepted power in watts, about $1.735\times10^{17}\ \mathrm{W}$, or $173{,}549\ \mathrm{TW}$.`,
+    identity: String.raw`\pi R_\oplus^2 = \pi (6.371\times10^{6}\ \mathrm{m})^2 \approx 1.275\times10^{14}\ \mathrm{m^2}`,
+  },
+  {
+    op: 'Subtract the fraction reflected back to space by clouds, air and surface',
+    from: String.raw`P_{\mathrm{int}} = S\,\pi R_\oplus^2`,
+    to: String.raw`P_{\mathrm{after}} = (1-A)\,S\,\pi R_\oplus^2`,
+    why: String.raw`Earth's Bond albedo $A$ is about $0.30$: roughly 30 percent of incoming shortwave radiation is reflected without heating the surface or driving photosynthesis. The factor $1-A$ leaves the power actually absorbed by the Earth system, about $1.215\times10^{17}\ \mathrm{W}$ for $A=0.30$. Albedo is a single number here; in reality it varies with clouds, ice, vegetation and season.`,
+  },
+  {
+    op: 'Restrict to photosynthetically active radiation and to light actually absorbed by photosynthetic surfaces',
+    from: String.raw`P_{\mathrm{after}} = (1-A)\,S\,\pi R_\oplus^2`,
+    to: String.raw`P_{\mathrm{PAR,abs}} = f_{\mathrm{PAR}}\,f_{\mathrm{abs}}\,(1-A)\,S\,\pi R_\oplus^2`,
+    why: String.raw`Only the visible band, roughly 45 percent of shortwave energy, drives photosynthesis; call this fraction $f_{\mathrm{PAR}}$. Not all of it reaches chlorophyll: some falls on desert, ice or open ocean, and some is reflected or transmitted through leaves and water. The slider $f_{\mathrm{abs}}$ combines these losses. With $f_{\mathrm{PAR}}=0.45$ and $f_{\mathrm{abs}}=0.35$, absorbed photosynthetically active power is about $1.913\times10^{16}\ \mathrm{W}$, or $19{,}134\ \mathrm{TW}$.`,
+  },
+  {
+    op: 'Convert absorbed light into stored chemical energy at efficiency eta',
+    from: String.raw`P_{\mathrm{PAR,abs}} = f_{\mathrm{PAR}}\,f_{\mathrm{abs}}\,(1-A)\,S\,\pi R_\oplus^2`,
+    to: String.raw`P_{\mathrm{chem}} = \eta\,f_{\mathrm{PAR}}\,f_{\mathrm{abs}}\,(1-A)\,S\,\pi R_\oplus^2`,
+    why: String.raw`Photosynthesis stores only part of the absorbed light energy as carbohydrate bonds. The overall efficiency $\eta$ here is a planetary average that folds together quantum losses, photorespiration, respiration by plants and consumers, and incomplete canopy use. A representative value is $0.6$ percent, so $\eta=0.006$; multiplying gives $P_{\mathrm{chem}}\approx 1.148\times10^{14}\ \mathrm{W}$, or $114.8\ \mathrm{TW}$ of chemical power.`,
+  },
+  {
+    op: 'Integrate over one year and express the result as dry biomass',
+    from: String.raw`P_{\mathrm{chem}} \approx 1.148\times10^{14}\ \mathrm{W}`,
+    to: String.raw`E_{\mathrm{yr}} = P_{\mathrm{chem}}\,t_{\mathrm{yr}}, \qquad M_{\mathrm{dry}} = \frac{E_{\mathrm{yr}}}{\varepsilon}`,
+    why: String.raw`A Julian year contains $t_{\mathrm{yr}} = 365.25\times 86{,}400 = 3.15576\times10^{7}\ \mathrm{s}$, so the annual chemical energy is $E_{\mathrm{yr}}\approx 3.62\times10^{21}\ \mathrm{J}$, or about $3{,}623\ \mathrm{EJ}$. Taking $\varepsilon = 17\ \mathrm{MJ\,kg^{-1}} = 1.7\times10^{7}\ \mathrm{J\,kg^{-1}}$ as the energy content of dry organic matter gives $M_{\mathrm{dry}}\approx 2.13\times10^{14}\ \mathrm{kg}$, or about $213\ \mathrm{Gt}$ of dry biomass per year. This is an illustrative budget, consistent in order of magnitude with modern estimates of global net primary production.`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable with energy and power units (a watt is one joule per second, and one exajoule is $10^{18}$ joules), with the idea that photosynthesis uses light to build organic matter from carbon dioxide and water, and with the difference between an observed regularity and a conjecture that explains it. No specialist biogeochemistry is assumed; every constant used in the calculations is stated with its units and treated as an explicit assumption.
+</PrereqNote>
+
+Vladimir Vernadsky's *The Biosphere* (1926) opens by placing life in the cosmos. Earth is not a closed stage on which biology happens to occur; it is a planet bathed in radiation from the Sun and formed from cosmic matter, and its outer envelope of life is an active transformer of that incoming energy. Vernadsky's first part, "The Biosphere in the Cosmos", develops two closely linked claims that this chapter reconstructs. First, the biosphere is a planetary geological envelope, the region where living matter is continuously present and works on the planet's chemistry. Second, that envelope is a region of transformation of cosmic energy: radiant energy, overwhelmingly sunlight, is captured by living matter and converted into chemical, mechanical and thermal energy that drives the migration of atoms through the crust, oceans and atmosphere.
+
+The chapter follows Vernadsky's own movement from the cosmic setting (Part I, section 1) to the energy-transformation picture that section 2 develops, and then adds a quantitative accounting of the solar-to-biomass chain so that the scale of the claim can be checked rather than merely admired. It also explains Vernadsky's methodological distinction between an empirical generalization and a hypothesis, because that distinction governs how he argues for the continuity of life. By the end you will be able to compute an order-of-magnitude biospheric energy budget from stated assumptions, explain why a small standing mass of living matter can be a dominant geochemical force, and separate what Vernadsky treats as observed fact from what he treats as open hypothesis.
+
+<SourceRef>Vernadsky, The Biosphere, Part I, §1, pp. 43–47 (and §2, pp. 47–51), English edition revised by M. A. S. McMenamin</SourceRef>
+
+## 1. A thin film on a planetary surface
+
+Start with a simple observation. Life on Earth is confined to a surprisingly thin shell: a few kilometres into the atmosphere at most, the ocean's illuminated surface layer and its deeper waters, and the upper few kilometres of the crust. Yet within that shell living matter is not scattered here and there like a rare mineral. It forms continuous films and concentrations wherever liquid water, suitable chemistry and an energy supply meet. Vernadsky calls this envelope the **biosphere**. For him the word names a geological body: it has a definite extent, a mass, a chemical composition and a history, and its most striking property is that it is everywhere active.
+
+<Definition term="Biosphere">
+The **biosphere** is the planetary envelope in which living matter is continuously present and operates, together with the products of its activity. It extends wherever life can exist and work: the lower atmosphere, the hydrosphere and the upper lithosphere. In Vernadsky's usage it is not a passive habitat or a list of ecosystems but a geological shell whose chemistry and energy flows are shaped by life.
+</Definition>
+
+<Definition term="Living matter" symbol="B">
+**Living matter** is the totality of living organisms considered as one natural body: its total mass, its elemental and chemical composition, and its energy. The category is quantitative and geochemical. Vernadsky asks how much living matter exists, how fast it renews, and how much chemical work it performs, rather than cataloguing species. Individual organisms matter because they reproduce, respire, build shells and photosynthesise, but the object of study is the living film as a whole.
+</Definition>
+
+<Intuition>
+Imagine looking at Earth from far away through a filter that shows only chlorophyll. You would see a thin, uneven green skin on parts of the land and a faint green veil over the ocean margins, permanently facing and processing sunlight. The planet's solid body and its oceans are enormous reservoirs of matter, but the green skin is where incoming radiant energy is captured and turned into chemical work. The Sun supplies the power; the green film is the transducer; the atmosphere, oceans and rocks are the chemical reservoirs that the transducer stirs.
+</Intuition>
+
+Vernadsky's claim that the biosphere is a cosmic formation follows from this picture. A biosphere is not something a planet possesses by accident in isolation; it is a planetary mechanism for capturing and transforming energy arriving from outside. The same sunlight that heats the surface also drives the great cycles of carbon, oxygen, nitrogen and sulfur through the action of living matter. On Vernadsky's account, life is therefore not a late ornament on a geologically finished Earth. It is one of the forces that make Earth's surface chemically what it is.
+
+<Rigor>
+Two features of Vernadsky's method matter for everything that follows. First, he insists on **empirical generalizations**: compact statements distilled from a large body of reproducible observations, which remain valid regardless of which explanatory hypothesis one accepts. Second, he separates such generalizations sharply from **hypotheses**, which propose mechanisms or histories not directly observed. This discipline cuts both ways. It lets him treat the continuity of life as a secure empirical finding, and it stops him from smuggling a speculative story about life's origin into science as if it were an established fact. Section 5 returns to this distinction in detail.
+</Rigor>
+
+## 2. Cosmic energy and the work of living matter
+
+What does Vernadsky mean by cosmic energy? Energy that reaches Earth from outside or that Earth carries because it is a cosmic body. The dominant input is solar radiation, a continuous stream of radiant energy arriving at the top of the atmosphere. Smaller contributions include cosmic rays, the extremely energetic particles arriving from outside the solar system, and the radioactive energy of unstable elements in Earth's interior, which is part of the planet's inheritance from its formation. At the surface and in the ocean's upper layers, solar radiation overwhelms the rest by orders of magnitude: Earth's internal heat flow is roughly 47 terawatts, under 0.04 percent of the 121,485 terawatts of post-albedo solar power absorbed by the Earth system.
+
+<Definition term="Cosmic energy">
+**Cosmic energy** is the energy of cosmic origin that enters or constitutes the biosphere: solar radiation above all, together with cosmic rays and the radioactive energy bound up with Earth's formation. For Vernadsky the biosphere is the region of the planet where this energy is transformed into terrestrial forms of work.
+</Definition>
+
+The transformation is carried out by living matter, and its best-understood entry point is photosynthesis by green organisms. Chlorophyll-bearing plants, algae and cyanobacteria absorb light and use it to drive a chemical reaction that is, in overall summary, the reduction of carbon dioxide with water to carbohydrate and oxygen:
+
+$$
+6\,\mathrm{CO_2} + 6\,\mathrm{H_2O} + \text{light energy} \;\longrightarrow\; \mathrm{C_6H_{12}O_6} + 6\,\mathrm{O_2}
+$$
+
+The reaction stores part of the absorbed radiant energy as chemical bond energy. When the organic matter is eaten, respired, burned or decomposed, the reaction runs in reverse and that energy is released as heat and used to do biological and geochemical work. Photosynthesis therefore does not create energy; it converts a flow of high-quality radiant energy into a stock of chemical energy and a flux of chemical work. Oxygen is the other great product: the biosphere's oxygen-rich atmosphere is a standing chemical disequilibrium maintained by the capture of solar energy.
+
+<Definition term="Geochemical energy" symbol="W">
+**Geochemical energy** is the work performed by living matter in moving chemical elements and transforming materials: building biomass, pumping carbon and oxygen between atmosphere, water and rock, precipitating minerals, and driving the cycles on which the biosphere depends. It is continually replenished by captured cosmic energy, chiefly sunlight.
+</Definition>
+
+In Vernadsky's vocabulary, the biosphere is a region of transformation of cosmic energy because radiant energy is absorbed, converted into chemical energy, and then spent in the migration of atoms. The transformation is not a one-way pipeline that ends in heat. It is coupled to cycles: carbon fixed by photosynthesis is returned to the atmosphere by respiration and decay; oxygen produced by photosynthesis is consumed by respiration, weathering and fire; nutrients are lifted from deep water and soil and redeposited. Life keeps these cycles running by supplying the energy that opposes their tendency to settle into equilibrium.
+
+## 3. From sunlight to biomass: a quantitative energy budget
+
+Vernadsky argues with orders of magnitude, and modern learners can make his argument quantitative with a simple chain of factors. Every step below states its assumption explicitly, so the result is an illustrative model rather than a claim of exact planetary measurement. The constants are the solar constant $S = 1361\ \mathrm{W\,m^{-2}}$ at one astronomical unit, Earth's radius $R_\oplus = 6.371\times10^{6}\ \mathrm{m}$, a planetary albedo $A = 0.30$, a photosynthetically active fraction $f_{\mathrm{PAR}} = 0.45$, an absorbed fraction $f_{\mathrm{abs}} = 0.35$, a conversion efficiency $\eta = 0.006$, and an energy content of dry biomass $\varepsilon = 17\ \mathrm{MJ\,kg^{-1}}$.
+
+<Derivation title="From solar flux to annual biomass: the biospheric energy budget" steps={photoSteps} />
+
+<InteractiveEquation
+  title="Photosynthetic capture of solar energy"
+  formula={String.raw`P_{\mathrm{chem}} = \eta\,f_{\mathrm{PAR}}\,f_{\mathrm{abs}}\,(1-A)\,S\,\pi R_\oplus^2`}
+  symbols={[
+    { symbol: 'S', label: 'Solar constant', meaning: 'Irradiance at 1 AU, fixed at 1361 W/m² in this model.' },
+    { symbol: String.raw`R_\oplus`, label: 'Earth radius', meaning: '6.371 million metres; the disk area intercepting sunlight is pi times R squared.' },
+    { symbol: 'A', label: 'Planetary albedo', meaning: 'Fraction of incoming sunlight reflected by clouds, air and surface before absorption.' },
+    { symbol: String.raw`f_{\mathrm{PAR}}`, label: 'PAR fraction', meaning: 'Fraction of post-albedo shortwave radiation that is photosynthetically active, fixed here at 0.45.' },
+    { symbol: String.raw`f_{\mathrm{abs}}`, label: 'Absorbed fraction', meaning: 'Fraction of photosynthetically active radiation actually absorbed by photosynthetic tissues or cells.' },
+    { symbol: String.raw`\eta`, label: 'Conversion efficiency', meaning: 'Fraction of absorbed light energy stored as chemical energy, entered as a percentage.' },
+  ]}
+  controls={[
+    { key: 'albedo', label: 'Planetary albedo A', min: 0.1, max: 0.5, step: 0.01, defaultValue: 0.3, unit: '' },
+    { key: 'fabs', label: 'Absorbed PAR fraction', min: 0.05, max: 0.9, step: 0.05, defaultValue: 0.35, unit: '' },
+    { key: 'eta', label: 'Conversion efficiency', min: 0.1, max: 3, step: 0.1, defaultValue: 0.6, unit: '%' },
+  ]}
+  readout={(v) => {
+    const S = 1361;
+    const R = 6.371e6;
+    const fPAR = 0.45;
+    const yr = 365.25 * 86400;
+    const eDry = 17e6;
+    const incoming = S * Math.PI * R * R;
+    const after = incoming * (1 - v.albedo);
+    const chem = after * fPAR * v.fabs * (v.eta / 100);
+    const annual = chem * yr;
+    const biomass = annual / eDry;
+    const fmt = (x) => Math.round(x).toLocaleString('en-US');
+    return [
+      { label: 'Intercepted solar power', value: `${fmt(incoming / 1e12)} TW` },
+      { label: 'Post-albedo solar power', value: `${fmt(after / 1e12)} TW` },
+      { label: 'Chemical power captured', value: `${(chem / 1e12).toFixed(1)} TW`, tone: 'accent' },
+      { label: 'Share of intercepted sunlight', value: `${((100 * chem) / incoming).toFixed(4)}%` },
+      { label: 'Annual chemical energy', value: `${fmt(annual / 1e18)} EJ/yr` },
+      { label: 'Dry biomass equivalent', value: `${fmt(biomass / 1e12)} Gt dry mass/yr` },
+    ];
+  }}
+  note="Illustrative steady-state model. Assumptions: solar constant 1361 W/m², Earth radius 6371 km, 45 percent of post-albedo shortwave radiation is PAR, dry biomass energy content 17 MJ/kg, Julian year of 365.25 days. Clouds, seasons, ocean and land differences, and respiration are folded into the three sliders; this is an order-of-magnitude budget, not a full Earth-system model."
+/>
+
+<WorkedExample title="How much cosmic energy becomes biomass each year?" difficulty="Medium">
+
+Take the chapter's illustrative constants: albedo $A = 0.30$, photosynthetically active fraction $f_{\mathrm{PAR}} = 0.45$, absorbed fraction $f_{\mathrm{abs}} = 0.35$, conversion efficiency $\eta = 0.60$ percent, dry-biomass energy content $17\ \mathrm{MJ\,kg^{-1}}$. Find the chemical power captured, the annual chemical energy, the equivalent dry biomass, and the fraction of intercepted sunlight that ends up stored.
+
+<Step n={1} title="Intercepted and post-albedo solar power">
+Earth intercepts $S\pi R_\oplus^2 = 1361 \times \pi \times (6.371\times10^{6})^2 = 1.735\times10^{17}\ \mathrm{W}$, or about $173{,}549\ \mathrm{TW}$. With albedo $0.30$, the absorbed power is $0.70 \times 173{,}549 = 121{,}485\ \mathrm{TW}$.
+</Step>
+
+<Step n={2} title="Photosynthetically active and absorbed power">
+Multiplying by the PAR fraction gives $0.45 \times 121{,}485 = 54{,}668\ \mathrm{TW}$. Multiplying by the absorbed fraction gives $0.35 \times 54{,}668 = 19{,}134\ \mathrm{TW}$ of photosynthetically active radiation actually absorbed by photosynthetic tissues.
+</Step>
+
+<Step n={3} title="Chemical power captured">
+Converting efficiency to a decimal, $0.60$ percent is $0.006$. The captured chemical power is $0.006 \times 19{,}134 = 114.8\ \mathrm{TW}$. As a share of the $173{,}549\ \mathrm{TW}$ intercepted, that is $114.8/173{,}549 = 0.0006615$, or about $0.066$ percent.
+</Step>
+
+<Step n={4} title="Annual energy and biomass">
+A Julian year has $3.15576\times10^{7}$ seconds, so $E_{\mathrm{yr}} = 1.148\times10^{14} \times 3.15576\times10^{7} = 3.62\times10^{21}\ \mathrm{J}$, which is $3{,}623$ exajoules per year. Dividing by $17\ \mathrm{MJ\,kg^{-1}} = 1.7\times10^{7}\ \mathrm{J\,kg^{-1}}$ gives $2.13\times10^{14}\ \mathrm{kg}$, or about $213$ gigatonnes of dry biomass per year. Modern estimates of global net primary production are of the same order, roughly 100 gigatonnes of carbon per year, which is a reassuring sanity check on the accounting.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Not all ecosystems run directly on sunlight">
+It is tempting to conclude from the solar-dominance calculation that every ecosystem is powered directly by photosynthesis. Deep-sea hydrothermal vent communities are a concrete exception: there is no sunlight at those depths, so the food web rests on chemosynthetic microbes that oxidise hydrogen sulfide, methane or hydrogen and use the energy released by those chemical reactions to fix carbon. Similar lithoautotrophic communities exist in deep subsurface rocks, and radioactive decay contributes to sustaining some of them. The exception refines the cosmic-energy picture rather than destroying it. The total biomass and production of chemosynthesis-based ecosystems are tiny compared with solar-driven primary production, and the chemical energy they use is itself part of Earth's internal, radioactively and gravitationally supplied energy budget. Vernadsky acknowledged non-solar energy sources; the accounting above simply shows why sunlight dominates the surface biosphere.
+</Counterexample>
+
+## 4. Why a small mass does large geochemical work
+
+Living matter makes up a tiny fraction of Earth's mass. A planet of $6\times10^{24}$ kilograms supports a living carbon stock measured in hundreds of gigatonnes, some twelve orders of magnitude smaller. A reader might therefore conclude that life is a negligible geological ingredient. Vernadsky's answer is that standing mass is the wrong measure of geological significance. What matters is how quickly the stock turns over and how much chemical work each unit of mass performs.
+
+<Definition term="Turnover time" symbol="τ">
+The **turnover time** of a reservoir is its standing stock $B$ divided by the rate $P$ at which material enters or leaves it, $\tau = B/P$. For living matter, $B$ is the mass of the standing stock and $P$ is the rate of net primary production. A short turnover time means the stock is renewed rapidly and can process a large flow even when the stock itself is small.
+</Definition>
+
+<InteractiveEquation
+  title="Turnover time of living matter"
+  formula={String.raw`\tau = \frac{B}{P}`}
+  symbols={[
+    { symbol: 'B', label: 'Standing stock', meaning: 'Total mass of living matter, expressed in gigatonnes of carbon (Gt C). Modern estimates put total living biomass near 550 Gt C.' },
+    { symbol: 'P', label: 'Net production', meaning: 'Rate at which photosynthesis adds living matter after subtracting plant respiration, in Gt C per year.' },
+    { symbol: String.raw`\tau`, label: 'Turnover time', meaning: 'Average time a unit of living carbon spends in the living stock before being respired, eaten or decomposed, in years.' },
+  ]}
+  controls={[
+    { key: 'stock', label: 'Standing biomass B', min: 400, max: 900, step: 10, defaultValue: 550, unit: 'Gt C' },
+    { key: 'prod', label: 'Net production P', min: 40, max: 160, step: 5, defaultValue: 105, unit: 'Gt C/yr' },
+  ]}
+  readout={(v) => {
+    const tau = v.stock / v.prod;
+    return [
+      { label: 'Turnover time B/P', value: `${tau.toFixed(2)} years`, tone: 'accent' },
+      { label: 'Fraction of stock renewed per year', value: `${(100 / tau).toFixed(1)}%` },
+      { label: 'Carbon cycling through the stock', value: `${v.prod.toFixed(0)} Gt C/yr` },
+      { label: 'Carbon leaving stock each second', value: `${((v.prod * 1e12) / (365.25 * 86400) / 1e6).toFixed(1)} million kg C/s` },
+    ];
+  }}
+  note="Illustrative modern accounting, not Vernadsky's own figures. Global living biomass is roughly 550 Gt C and global net primary production roughly 105 Gt C/yr, with substantial uncertainty. The ratio is the point: living matter is a rapidly renewed transformer, not a static reservoir."
+/>
+
+At the default values, $\tau = 550/105 \approx 5.24$ years: on average, a carbon atom in the living stock returns to the atmosphere or enters the detrital pool within a few years, while about 19 percent of the standing stock is renewed each year. Over a century, a living stock of a few hundred gigatonnes processes many times its own mass in carbon, oxygen and nutrients. That is why Vernadsky can treat living matter as a geochemical force: the work is done by the throughput, not by the warehouse.
+
+<Misconception belief="Because living matter is only a tiny fraction of Earth's mass, Vernadsky regards it as a negligible geological factor.">
+The opposite is his central point. Vernadsky defines living matter by its activity and its rate of renewal as much as by its mass. A small stock with a turnover time of a few years moves a huge mass of chemical elements and maintains the atmosphere's oxygen and carbon dioxide far from thermodynamic equilibrium. He compares the work of the living film to the work of geological erosion or volcanic outgassing and argues that it is a comparable, indeed often dominant, agent in the chemistry of the surface. Mass fraction measures a reservoir; it does not measure a flux.
+</Misconception>
+
+## 5. Empirical generalizations versus hypotheses
+
+Vernadsky's methodological vocabulary can sound old-fashioned to a modern reader, but the distinction it draws is sharp and useful. An **empirical generalization** is a statement distilled from many observations that stays valid no matter which mechanism one believes in. A **hypothesis** is a proposed explanation or historical account that goes beyond the observations. Science needs both, but they have different evidential status, and confusing them is a common source of overclaiming.
+
+<Definition term="Empirical generalization">
+An **empirical generalization** is a concise statement induced from reproducible observations that holds independently of any particular explanatory hypothesis. Vernadsky's chief example is the principle that life arises only from life: every observed case of new living matter comes from pre-existing living matter.
+</Definition>
+
+Vernadsky calls this principle **biogenesis** and traces it to the experimental tradition of Redi and Pasteur: sealed meat produces no maggots; sterilised broth remains sterile until living contamination enters. In the nineteenth century spontaneous generation was a live hypothesis; controlled experiments closed it as an observed regular occurrence. What remains is an empirical generalization: in all observed cases, living matter comes from living matter, and there is no verified exception. That does not by itself prove that spontaneous generation is impossible under any conceivable conditions, and it does not explain how life first appeared. Those are different questions.
+
+<Definition term="Hypothesis">
+A **hypothesis** is a proposed explanation or mechanism that exceeds the directly observed regularities, such as a specific account of how life first originated from non-living matter, or the proposal that life arrived on Earth from elsewhere. Hypotheses guide research and can be tested, but their acceptance always rests on evidence and argument rather than on direct observation alone.
+</Definition>
+
+This distinction explains why Vernadsky can say two things that sound contradictory. He treats the continuity of life as an empirical fact of the biosphere: every living organism we observe descends from living matter, and the living film has persisted through geological time. At the same time, he treats the origin of life as an open hypothesis. Whether life arose on the early Earth from chemical evolution, or arrived from elsewhere, is a question of a different order; the available evidence in his time did not decide it, and he refused to present any such narrative as an empirical generalization. The same caution applies to the question of whether life has existed on Earth since its formation: that, too, is a hypothesis constrained by geology, not a direct observation.
+
+<Why question="Why does Vernadsky call the biosphere a cosmic phenomenon rather than merely a collection of living things?">
+  <WhyLevel title="Intuition" depth={1}>
+    Look at the biosphere as a process rather than a list of organisms. Sunlight arrives from space, is caught by the green film, and is spent on chemistry that reshapes the planet's air, water and rocks. A collection of organisms could be a curiosity on a dead planet; a transducer that runs on an external energy supply and reorganises a planetary surface is a cosmic phenomenon. The biosphere exists because a planet sits in a radiation field and life has evolved a way to tap it.
+  </WhyLevel>
+  <WhyLevel title="Quantitative energy accounting" depth={2}>
+    The numbers make the dependence concrete. Earth intercepts about $1.735\times10^{17}$ watts of solar radiation, absorbs about $1.215\times10^{17}$ watts after reflection, and living matter captures on the order of $10^{14}$ watts as chemical power. Earth's internal heat flow, about $4.7\times10^{13}$ watts, is less than four hundredths of a percent of absorbed sunlight. Any explanation of the biosphere's chemical activity that ignores the solar flux misses the dominant energy source by four orders of magnitude.
+  </WhyLevel>
+  <WhyLevel title="Formal thermodynamic structure" depth={3}>
+    Treat the biosphere as an open thermodynamic system with a boundary at the top of the atmosphere. A flux of low-entropy radiant energy enters, and an approximately equal flux of degraded thermal radiation leaves. Writing the steady-state energy balance, $P_{\mathrm{in}} \approx P_{\mathrm{out}} + P_{\mathrm{chem}} + P_{\mathrm{heat}}$, shows that the biosphere cannot accumulate energy indefinitely; it passes it through. Living matter lowers the entropy of the surface by building ordered organic molecules and an oxygen-rich atmosphere, exporting entropy to space in the outgoing infrared radiation. The geochemical cycles are the internal machinery that uses the incoming energy flux to maintain this state.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Modern Earth system science quantifies the same open-system view: global net primary production is estimated near 105 gigatonnes of carbon per year, ocean colour satellites map its seasonal geography, and ice-core records tie the oxygen atmosphere to billions of years of photosynthetic energy capture. Exoplanet science takes the thermodynamic criterion further: a distant planet whose atmosphere shows coexisting gases far from chemical equilibrium, sustained by a stellar energy flux, would be a candidate biosphere. Vernadsky's program of treating life as a planetary energy transformer anticipates both fields.
+  </WhyLevel>
+</Why>
+
+## 6. Research connections
+
+<Research>
+<ResearchConnection title="From a 1926 synthesis to Earth system science and the noosphere">
+Vernadsky's biosphere is now the ordinary framework of Earth system science, but the quantitative tools are new. Remote sensing measures solar-induced chlorophyll fluorescence, eddy-covariance towers track carbon exchange at ecosystem scale, and ocean-colour satellites estimate marine primary production from space. Earth system models now represent the coupling Vernadsky described qualitatively: photosynthesis changes the atmosphere, the atmosphere changes climate, and climate changes the biosphere. The same logic reaches beyond Earth. Exoplanet atmosphere studies search for chemical disequilibrium maintained by a stellar energy flux, and the question of how a biosphere stabilises a planet's surface is central to habitability research. Vernadsky's later idea of the noosphere, developed in the essay studied in the next module, extends the picture: once scientific thought becomes a planetary force, the biosphere acquires a new energy-transforming agent in the form of human technology.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="vernadsky-bio-1"
+  kind="numeric"
+  difficulty={1}
+  answer={0.06615}
+  tolerance={0.002}
+  unit="%"
+  wrongAnswers={[
+    { value: 0.0006615, explanation: 'That is the fraction of intercepted sunlight, not a percentage. Multiply by 100 to report the percentage: 0.06615 percent.' },
+    { value: 0.315, explanation: 'You multiplied albedo and PAR fraction only: 0.70 times 0.45. You still need the absorbed fraction 0.35 and the efficiency 0.006.' },
+    { value: 0.11025, explanation: 'That is the percentage of sunlight absorbed by photosynthetic tissues, before converting light to chemical energy. Multiply by the efficiency 0.006 to get the chemical share.' },
+  ]}
+  hints={[
+    'The chain of factors is (1 minus albedo) times PAR fraction times absorbed fraction times efficiency.',
+    'Convert the final decimal fraction to a percentage by multiplying by 100.',
+  ]}
+  solution={String.raw`With albedo $0.30$, the fraction not reflected is $0.70$. Of that, $0.45$ is photosynthetically active, $0.35$ is absorbed by photosynthetic tissues, and $0.60$ percent equals $0.006$ is converted to chemical energy. The product is $0.70 \times 0.45 \times 0.35 \times 0.006 = 0.0006615$ as a fraction of intercepted sunlight. Multiplying by $100$ gives $0.06615$ percent.`}
+>
+Using the chapter's illustrative model, 45 percent of post-albedo sunlight is photosynthetically active. With planetary albedo 0.30, absorbed fraction 0.35, and conversion efficiency 0.60 percent, what percentage of the solar power intercepted by Earth's disk ends up as chemical energy? Report a percentage, not a fraction.
+</Exercise>
+
+<Exercise
+  id="vernadsky-bio-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Living matter is a passive store of solar energy that accumulates without cycling chemical elements.',
+    'Radiant solar energy is captured mainly by photosynthetic living matter and converted into chemical and other forms of energy that drive the migration of atoms and the work of the biosphere.',
+    'Cosmic energy reaches Earth only as radioactive decay in rocks, while sunlight has no geochemical role.',
+    'The biosphere converts terrestrial heat into cosmic rays that escape to space.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Vernadsky stresses transformation and cycling, not static storage. Living matter captures energy, performs chemical work, and renews itself rapidly; its stock is small but its throughput is large.',
+    2: 'Radioactive energy is a minor contributor compared with sunlight. Earth\'s internal heat flow is under 0.04 percent of post-albedo solar power, and solar-driven photosynthesis powers the dominant surface cycles.',
+    3: 'The direction is reversed: cosmic energy arrives from outside and from Earth\'s cosmic inheritance, and living matter transforms it into terrestrial chemical and mechanical work, with degraded energy leaving as heat.',
+  }}
+  hints={[
+    'Which energy source dominates the surface biosphere by orders of magnitude?',
+    'What role does living matter play in the transformation?',
+  ]}
+  solution={'Vernadsky describes the biosphere as a region where cosmic energy, chiefly solar radiation, is transformed. Photosynthetic living matter absorbs radiant energy and stores it in chemical bonds, and that chemical energy drives the migration of atoms and the geochemical cycles of the biosphere. The other choices deny the dominant energy source, reduce the biosphere to passive storage, or reverse the direction of energy flow.'}
+>
+Which statement best captures Vernadsky's description of the biosphere as a region of transformation of cosmic energy?
+</Exercise>
+
+<Exercise
+  id="vernadsky-bio-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Define empirical generalization and hypothesis in your own words.',
+    'Use the fate of spontaneous generation after Redi and Pasteur: what was observed, and what was excluded?',
+    'Explain why the origin of life is a different kind of question from the observed continuity of life.',
+  ]}
+  solution={'An empirical generalization is a concise statement distilled from reproducible observations that holds regardless of which explanatory mechanism one adopts. The principle that life comes only from life is Vernadsky\'s example: controlled experiments, from Redi\'s sealed meat to Pasteur\'s sterilised broth, repeatedly showed that new living matter appears only where pre-existing living matter or contamination is present, and no verified counterexample is known. Vernadsky therefore treats biogenesis as an observed regularity of the biosphere. A hypothesis, by contrast, proposes a mechanism or history that goes beyond the observations, such as a particular chemical pathway by which the first living systems arose from non-living matter, or the proposal that life arrived from elsewhere. The continuity of life is directly supported by observation, while the origin of life concerns an unrepeated past event that the available evidence does not decide. Keeping the two apart prevents a speculative origin story from being presented as an empirical result, and it also prevents the empirical regularity from being mistaken for a metaphysical proof that abiogenesis is impossible under any conditions.'}
+>
+Vernadsky distinguishes empirical generalizations from hypotheses. Using the principle that life comes only from life, explain the difference between the two and why the origin of life remained a hypothesis for him.
+</Exercise>
+
+<Exercise
+  id="vernadsky-bio-4"
+  kind="numeric"
+  difficulty={2}
+  answer={3786.9}
+  tolerance={5}
+  unit="EJ"
+  wrongAnswers={[
+    { value: 3.787, explanation: 'You treated 120 TW as 120 gigawatts or otherwise lost a factor of 1000. One terawatt is 10 to the 12 watts, so the annual energy is about 3787 exajoules.' },
+    { value: 120, explanation: 'You reported the power as energy. Power must be multiplied by the number of seconds in a year to obtain energy.' },
+    { value: 378.7, explanation: 'Check the unit conversion: 120 TW equals 1.20 times 10 to the 14 watts, and multiplying by 3.15576 times 10 to the 7 seconds gives 3.787 times 10 to the 21 joules, which is 3787 EJ.' },
+  ]}
+  hints={[
+    'One terawatt is $10^{12}$ watts, that is $10^{12}$ joules per second.',
+    'A Julian year has $365.25 \times 86{,}400 = 3.15576 \times 10^{7}$ seconds.',
+    'One exajoule is $10^{18}$ joules.',
+  ]}
+  solution={String.raw`Chemical power is $120\ \mathrm{TW} = 1.20\times10^{14}\ \mathrm{W} = 1.20\times10^{14}\ \mathrm{J\,s^{-1}}$. A Julian year contains $3.15576\times10^{7}\ \mathrm{s}$, so the energy is $1.20\times10^{14} \times 3.15576\times10^{7} = 3.787\times10^{21}\ \mathrm{J}$. Since $1\ \mathrm{EJ} = 10^{18}\ \mathrm{J}$, this is about $3787\ \mathrm{EJ}$ per year.`}
+>
+Suppose an illustrative model biosphere captures 120 TW of solar power as chemical energy. How much chemical energy is captured in one Julian year (365.25 days), expressed in exajoules (EJ)? Recall that 1 EJ equals $10^{18}$ joules.
+</Exercise>
+
+## 8. Synthesis
+
+Vernadsky's opening move in *The Biosphere* is to relocate biology onto a cosmic and geological stage. The biosphere is a thin planetary envelope, yet it is the place where solar radiation and a smaller share of cosmic and terrestrial energy are captured by living matter and converted into chemical work. Photosynthesis is the main gateway: green organisms store radiant energy in organic bonds and release oxygen, and the cycling of carbon, oxygen and nutrients redistributes that energy through the atmosphere, oceans and crust. The quantitative model in this chapter makes the scale tangible: of roughly 173,500 terawatts of sunlight intercepted by Earth, about 0.066 percent ends up as captured chemical power under the stated illustrative assumptions, roughly 115 terawatts, which corresponds to several thousand exajoules and a couple of hundred gigatonnes of dry biomass per year.
+
+The energy budget also clarifies why a small mass can be a great geological force. With a turnover time of only a few years, living matter renews itself rapidly and processes far more material than its standing stock suggests. Vernadsky's methodological discipline completes the argument: the continuity of life is an empirical generalization grounded in observation, while the first origin of life remains a hypothesis. That combination — a planetary envelope, a solar-powered transformation of matter, and a cautious separation of fact from conjecture — is the foundation on which the later idea of the noösphere is built.
+
+<Synthesis title="The biosphere in the cosmos at a glance">
+- **Biosphere:** Earth's thin planetary envelope of living matter and its products, understood as a geological body rather than a passive habitat.
+- **Living matter:** the total mass, composition and energy of organisms; its geochemical importance lies in rapid turnover and chemical work.
+- **Cosmic energy:** solar radiation dominates; Earth's internal heat flow is under 0.04 percent of post-albedo solar power.
+- **Energy chain:** intercepted solar power $S\pi R_\oplus^2$; after albedo; PAR and absorbed fractions; conversion efficiency $\eta$; annual energy and dry biomass.
+- **Turnover:** $\tau = B/P$; a few hundred gigatonnes of living carbon renewed every few years drives large-scale cycling.
+- **Method:** biogenesis and the continuity of life are empirical generalizations; the origin of life is a hypothesis.
+</Synthesis>

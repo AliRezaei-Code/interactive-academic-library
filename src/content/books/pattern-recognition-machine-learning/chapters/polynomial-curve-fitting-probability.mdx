@@ -1,0 +1,421 @@
+export const normalEquationsSteps = [
+  {
+    op: 'Write the objective with a linear-in-parameters model',
+    from: String.raw`E(\mathbf{w}) = \frac{1}{2}\sum_{i=1}^{N}\left(y(x_i,\mathbf{w}) - t_i\right)^{2}`,
+    to: String.raw`E(\mathbf{w}) = \frac{1}{2}\sum_{i=1}^{N}\left(\boldsymbol{\phi}(x_i)^{\mathsf{T}}\mathbf{w} - t_i\right)^{2}`,
+    why: String.raw`Every polynomial is linear in its coefficients, so $y(x,\mathbf{w}) = \sum_{j=0}^{M} w_j x^j = \boldsymbol{\phi}(x)^{\mathsf{T}}\mathbf{w}$ with the basis vector $\boldsymbol{\phi}(x) = (1, x, \ldots, x^{M})^{\mathsf{T}}$. The same algebra applies to any fixed set of basis functions.`,
+    geometry: 'Each observation contributes a vertical squared residual between the data point and the curve; the objective adds the areas of squares built on those residuals.',
+  },
+  {
+    op: 'Differentiate with respect to one weight and set the derivative to zero',
+    from: String.raw`\frac{\partial E}{\partial w_j} = \sum_{i=1}^{N}\left(\boldsymbol{\phi}(x_i)^{\mathsf{T}}\mathbf{w} - t_i\right)\phi_j(x_i)`,
+    to: String.raw`\sum_{i=1}^{N}\left(\boldsymbol{\phi}(x_i)^{\mathsf{T}}\mathbf{w} - t_i\right)\boldsymbol{\phi}(x_i) = \mathbf{0}`,
+    why: String.raw`For a single term $\frac{1}{2}(a^{\mathsf{T}}\mathbf{w}-t)^{2}$, the chain rule gives $(a^{\mathsf{T}}\mathbf{w}-t)\,a_j$. Setting all $M+1$ partial derivatives to zero and stacking them into a vector produces one equation per weight.`,
+    identity: String.raw`\frac{\partial}{\partial w_j}\left(\boldsymbol{\phi}^{\mathsf{T}}\mathbf{w}\right) = \phi_j`,
+  },
+  {
+    op: 'Collect the sums into matrix form',
+    from: String.raw`\sum_{i=1}^{N}\boldsymbol{\phi}(x_i)\boldsymbol{\phi}(x_i)^{\mathsf{T}}\,\mathbf{w} = \sum_{i=1}^{N} t_i\,\boldsymbol{\phi}(x_i)`,
+    to: String.raw`\Phi^{\mathsf{T}}\Phi\,\mathbf{w} = \Phi^{\mathsf{T}}\mathbf{t}`,
+    why: String.raw`Let $\Phi$ be the $N \times (M+1)$ design matrix whose $i$-th row is $\boldsymbol{\phi}(x_i)^{\mathsf{T}}$. Then $\Phi^{\mathsf{T}}\Phi$ is the sum of outer products $\sum_i \boldsymbol{\phi}(x_i)\boldsymbol{\phi}(x_i)^{\mathsf{T}}$, and $\Phi^{\mathsf{T}}\mathbf{t}$ is the sum $\sum_i t_i\boldsymbol{\phi}(x_i)$.`,
+  },
+  {
+    op: 'Solve the normal equations',
+    from: String.raw`\Phi^{\mathsf{T}}\Phi\,\mathbf{w} = \Phi^{\mathsf{T}}\mathbf{t}`,
+    to: String.raw`\mathbf{w}_{\mathrm{ML}} = \left(\Phi^{\mathsf{T}}\Phi\right)^{-1}\Phi^{\mathsf{T}}\mathbf{t}`,
+    why: String.raw`If $\Phi$ has full column rank, the symmetric matrix $\Phi^{\mathsf{T}}\Phi$ is positive definite and invertible, so the stationary point is the unique global minimum. Full column rank needs at least $M+1$ observations at at least $M+1$ distinct input values; otherwise many weight vectors produce the same fitted curve.`,
+    geometry: 'At the optimum the residual vector is orthogonal to every column of the design matrix: the data-minus-fit arrows have no component left along any basis direction.',
+  },
+  {
+    op: 'Add a quadratic penalty to obtain the regularised solution',
+    from: String.raw`E_{\lambda}(\mathbf{w}) = E(\mathbf{w}) + \frac{\lambda}{2}\lVert\mathbf{w}\rVert^{2}`,
+    to: String.raw`\left(\Phi^{\mathsf{T}}\Phi + \lambda I\right)\mathbf{w} = \Phi^{\mathsf{T}}\mathbf{t}`,
+    why: String.raw`The gradient of the penalty $\frac{\lambda}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w}$ is $\lambda\mathbf{w}$, which adds $\lambda I$ to the normal-equation matrix. For $\lambda \gt 0$ the matrix is positive definite even when $\Phi^{\mathsf{T}}\Phi$ is singular. Sending $\lambda \to 0$ recovers least squares; sending $\lambda \to \infty$ drives the weights toward zero.`,
+  },
+];
+
+<PrereqNote>
+You need single-variable derivatives and stationary points, basic matrix algebra (transpose, multiplication, inverse, and solving a small linear system), and the normal probability density with its mean and variance. If the phrase “maximise a likelihood” feels rusty, read it as “choose parameters that make the observed data as probable as possible under an assumed noise model.” Every step below is written out.
+</PrereqNote>
+
+Pattern recognition is about finding structure in data and using it to predict something useful about new observations. The simplest setting is regression: given pairs $(x_i, t_i)$ of inputs and continuous targets, learn a function that predicts $t$ for an unseen $x$. Polynomial curve fitting is the smallest example rich enough to show the central tensions of the field — fitting versus generalising, complexity versus data, and point estimates versus uncertainty — and it leads naturally to the probabilistic and Bayesian views of regression that organise the rest of the book.
+
+<SourceRef>Bishop, Pattern Recognition and Machine Learning, Chapter 1, pp. 21–86 (especially §1.1 pp. 24–31 and §1.2.5–1.2.6 pp. 48–52)</SourceRef>
+
+This chapter builds the argument from the ground up. We fit polynomials by least squares, derive the normal equations, diagnose overfitting and control it with regularisation, interpret the squared error as a Gaussian likelihood, and then treat the weights as uncertain quantities with a prior and a posterior. Along the way we connect the running example to the other themes of the opening chapter: model selection, the curse of dimensionality, decision theory, and information theory.
+
+## 1. Fitting a polynomial to data
+
+Suppose we observe $N$ input–target pairs $(x_1,t_1),\ldots,(x_N,t_N)$. A polynomial of order $M$ predicts
+
+$$
+y(x,\mathbf{w}) = w_0 + w_1 x + w_2 x^2 + \cdots + w_M x^M = \sum_{j=0}^{M} w_j x^j,
+$$
+
+where $\mathbf{w} = (w_0,\ldots,w_M)^{\mathsf{T}}$ collects the coefficients. The model is nonlinear in $x$ but linear in $\mathbf{w}$, which is why fitting it reduces to linear algebra.
+
+<Definition term="Polynomial regression model" symbol="y(x, w) = Σ w_j x^j">
+A **polynomial regression model** of order $M$ expresses the predicted target as a weighted sum of the powers $1, x, x^2, \ldots, x^M$. The coefficients $w_j$ are the parameters to be learned. Order $M=0$ is a constant, $M=1$ a straight line, $M=2$ a parabola, and so on; higher orders add flexibility.
+</Definition>
+
+How should the coefficients be chosen? A natural criterion is to make the predictions close to the observed targets across the training set. Define the sum-of-squares error
+
+$$
+E(\mathbf{w}) = \frac{1}{2}\sum_{i=1}^{N}\left(y(x_i,\mathbf{w}) - t_i\right)^2.
+$$
+
+<Definition term="Sum-of-squares error" symbol="E(w)">
+The **sum-of-squares error** adds the squared vertical distances between the curve and the observations, with a factor $\frac{1}{2}$ inserted so that differentiating the square cancels it. Its square root, scaled by $1/N$, is the root-mean-square error $\mathrm{RMS} = \sqrt{2E(\mathbf{w})/N}$, which is convenient for comparing datasets of different sizes.
+</Definition>
+
+Minimising $E(\mathbf{w})$ is a calculus problem: compute the gradient with respect to each coefficient, set the derivatives to zero, and solve the resulting linear system. The solution exists and is unique whenever the data determine all the coefficients.
+
+<Derivation title="Normal equations from the sum-of-squares objective" steps={normalEquationsSteps} />
+
+<Intuition>
+Picture the data as dots on a scatter plot and the polynomial as a flexible strip of metal laid through them. Squared error counts the area of the square built on each vertical gap between dot and strip. Shifting any coefficient moves the strip to balance the pulls from all the points, and at the least-squares position the pulls cancel: the residuals are orthogonal to every direction in which the strip can bend.
+</Intuition>
+
+<Rigor>
+At the least-squares solution the residual vector $\mathbf{r} = \mathbf{t} - \Phi\mathbf{w}$ satisfies $\Phi^{\mathsf{T}}\mathbf{r} = \mathbf{0}$. This orthogonality condition is equivalent to the normal equations and to the projection geometry of least squares: the fitted vector $\Phi\mathbf{w}$ is the orthogonal projection of the target vector $\mathbf{t}$ onto the column space of $\Phi$. Uniqueness holds exactly when the columns of $\Phi$ are linearly independent, which for polynomials requires at least $M+1$ observations at at least $M+1$ distinct $x$ values. When those conditions fail, the fitted values may still be unique while individual coefficients are not.
+</Rigor>
+
+The same derivation works for any fixed basis $\phi_0(x),\ldots,\phi_M(x)$ such as Gaussians or logistic functions; replace $x^j$ by $\phi_j(x)$ and the normal equations keep the same form. “Linear model” in this book therefore means linear in the weights, not linear in the input.
+
+## 2. Model complexity, overfitting, and regularisation
+
+What happens as the order $M$ grows? Polynomials of higher degree contain all lower-degree polynomials as special cases, so the training error can never increase with $M$: the extra coefficient simply absorbs part of what the lower-order model left unexplained. On held-out data the story is different. A very low-order model misses real curvature and underfits; a moderately flexible model captures the trend; a very high-order model bends to pass through noise and its predictions between or beyond the training points become wild.
+
+<Definition term="Overfitting" symbol="E_train → 0, E_test ↑">
+**Overfitting** occurs when a model uses its flexibility to fit fluctuations that belong to the noise rather than to the underlying relation. Training error falls as complexity rises, while validation or test error traces a U-shape: it decreases through useful flexibility, reaches a minimum near the true complexity, and then climbs.
+</Definition>
+
+The classical remedy is to control effective complexity. One way is to choose the order $M$ by comparing validation error across candidate models. Another is to keep a flexible basis and penalise large weights, adding a quadratic regulariser
+
+$$
+E_{\lambda}(\mathbf{w}) = \frac{1}{2}\sum_{i=1}^{N}\left(y(x_i,\mathbf{w}) - t_i\right)^2 + \frac{\lambda}{2}\lVert\mathbf{w}\rVert^{2}.
+$$
+
+<Definition term="Weight decay and ridge regression" symbol="λ">
+A penalty proportional to $\lVert\mathbf{w}\rVert^{2}$ is called **weight decay** in neural-network training and **ridge regression** in statistics. The coefficient $\lambda \ge 0$ trades training fit against small weights: $\lambda=0$ recovers ordinary least squares, and large $\lambda$ forces the curve toward a flat line. In practice the intercept $w_0$ is often left unpenalised so that the mean level of the data is not biased toward zero.
+</Definition>
+
+<InteractiveEquation
+  title="Ridge fit of a straight line to five points"
+  formula={String.raw`w_1 = \frac{S_{xt}}{S_{xx} + \lambda}, \qquad w_0 = \bar{t} - w_1 \bar{x}, \qquad S_{xt} = \sum_i (x_i - \bar{x})(t_i - \bar{t})`}
+  symbols={[
+    { symbol: String.raw`\lambda`, label: 'penalty strength', meaning: 'Weight shrinkage: zero gives ordinary least squares, larger values pull the slope toward zero.' },
+    { symbol: String.raw`S_{xx}`, label: 'input spread', meaning: 'Sum of squared deviations of the five inputs from their mean; equals 10 for these fixed inputs.' },
+    { symbol: String.raw`S_{xt}`, label: 'input–target covariance sum', meaning: 'Sum of products of centred inputs and centred targets.' },
+    { symbol: String.raw`w_1`, label: 'slope', meaning: 'Penalised least-squares slope.' },
+    { symbol: String.raw`w_0`, label: 'intercept', meaning: 'Chosen so the line passes through the sample means; the intercept is not penalised.' },
+    { symbol: String.raw`t_5`, label: 'last target', meaning: 'The observation at x = 4, adjustable to see how one endpoint shifts the fit.' },
+  ]}
+  controls={[
+    { key: 'lambda', label: 'Penalty strength λ', min: 0, max: 20, step: 0.5, defaultValue: 0 },
+    { key: 'tLast', label: 'Last target t₅', min: 0, max: 10, step: 0.5, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const xs = [0, 1, 2, 3, 4];
+    const ts = [1, 3, 2, 5, v.tLast];
+    const n = xs.length;
+    const xm = xs.reduce((a, b) => a + b, 0) / n;
+    const tm = ts.reduce((a, b) => a + b, 0) / n;
+    let sxx = 0;
+    let sxt = 0;
+    for (let i = 0; i < n; i += 1) {
+      sxx += (xs[i] - xm) * (xs[i] - xm);
+      sxt += (xs[i] - xm) * (ts[i] - tm);
+    }
+    const w1 = sxt / (sxx + v.lambda);
+    const w0 = tm - w1 * xm;
+    let sse = 0;
+    for (let i = 0; i < n; i += 1) {
+      const r = w0 + w1 * xs[i] - ts[i];
+      sse += r * r;
+    }
+    const rmse = Math.sqrt(sse / n);
+    return [
+      { label: 'Slope w₁', value: w1.toFixed(3) },
+      { label: 'Intercept w₀', value: w0.toFixed(3) },
+      { label: 'Training RMSE', value: rmse.toFixed(3) },
+      { label: 'Prediction at x = 5', value: (w0 + 5 * w1).toFixed(3), tone: 'accent' },
+    ];
+  }}
+  note="With the default data and λ = 0 the fit has slope 0.8, intercept 1.4, and training RMSE about 0.849. Raising λ shrinks the slope, raising the training RMSE because the line ignores some of the observed variation; moving the last target shows how strongly an endpoint observation pulls the fit."
+/>
+
+At the default settings of the interactive fit, the five targets $1,3,2,5,4$ at $x=0,1,2,3,4$ have mean $3$, input spread $S_{xx}=10$, and centred cross-sum $S_{xt}=8$. With $\lambda=0$ the slope is $8/10=0.8$ and the intercept is $1.4$. Raising $\lambda$ to $10$ halves the slope to $0.4$ and raises the intercept to $2.2$, so the fitted line flattens toward the sample mean and its training RMSE rises from about $0.849$ to about $1.020$. Moving the last target $t_5$ upward increases $S_{xt}$ and steepens the line: a single influential point can change the fit substantially, which is one reason to inspect residuals rather than trust a number alone.
+
+Choosing between models is part of the same problem. A validation set — data held out from fitting — estimates generalisation error, and $S$-fold cross-validation rotates which part of the data is held out so that every point is used for both fitting and assessment. Information criteria such as AIC and BIC add a complexity penalty to the training log-likelihood. The regulariser $\lambda$ can itself be selected by validation, or, in the Bayesian treatment below, by maximising the marginal likelihood.
+
+<Intuition>
+Penalising weights is like putting a short leash on each coefficient. A high-order polynomial has many coefficients; without a leash it can swing them to large positive and negative values so that neighbouring terms nearly cancel, producing violent oscillations between data points. The leash makes such canceling expensive, so the fit prefers moderate coefficients and a smoother curve unless the data demand otherwise.
+</Intuition>
+
+## 3. The probabilistic view: noise and the Gaussian likelihood
+
+So far the squared error looked like a convenient choice. Probability theory explains where it comes from and what it assumes. Suppose the observed target is the true curve plus independent random noise:
+
+$$
+t_i = y(x_i,\mathbf{w}) + \epsilon_i, \qquad \epsilon_i \sim \mathcal{N}(0,\sigma^2)\ \text{independently}.
+$$
+
+Then, given $x_i$, $\mathbf{w}$, and $\sigma^2$, the target is normally distributed around the model prediction:
+
+$$
+p(t_i \mid x_i,\mathbf{w},\sigma^2) = \mathcal{N}\!\left(t_i \mid y(x_i,\mathbf{w}),\sigma^2\right)
+= \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(t_i - y(x_i,\mathbf{w}))^2}{2\sigma^2}\right).
+$$
+
+<Definition term="Likelihood" symbol="p(t | w, σ²)">
+The **likelihood** is the joint density of the observed targets treated as a function of the parameters: $p(\mathbf{t}\mid\mathbf{w},\sigma^2) = \prod_{i=1}^{N}\mathcal{N}(t_i \mid y(x_i,\mathbf{w}),\sigma^2)$ under independent noise. Maximising the likelihood is the method of **maximum likelihood**; parameters that make the observed data most probable are preferred.
+</Definition>
+
+Taking logarithms turns the product into a sum:
+
+$$
+\ln p(\mathbf{t}\mid\mathbf{w},\sigma^2) = -\frac{N}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^{N}\left(y(x_i,\mathbf{w}) - t_i\right)^2.
+$$
+
+Only the last term depends on $\mathbf{w}$, and it is $-E(\mathbf{w})/\sigma^2$ with $E$ the sum-of-squares objective. Therefore, for any fixed $\sigma^2$, maximising the likelihood with respect to $\mathbf{w}$ gives exactly the least-squares solution derived earlier. The probabilistic model has not changed the estimate; it has explained why the squared error is natural under Gaussian noise and given the error scale a meaning.
+
+With $\mathbf{w}$ set to its least-squares value, differentiating the log-likelihood with respect to $\sigma^2$ and setting the derivative to zero gives the maximum-likelihood noise variance
+
+$$
+\sigma^2_{\mathrm{ML}} = \frac{1}{N}\sum_{i=1}^{N}\left(y(x_i,\mathbf{w}_{\mathrm{ML}}) - t_i\right)^2.
+$$
+
+This is the average squared residual. The corresponding predictive distribution for a new input $x$ is a Gaussian centred on the fitted curve with variance $\sigma^2_{\mathrm{ML}}$, so every prediction comes with an interval of the same width. Different noise models produce different objectives: Laplace noise yields a sum of absolute residuals, and a Bernoulli model for binary targets yields cross-entropy rather than squared error.
+
+<Rigor>
+The equivalence between least squares and maximum likelihood rests on three assumptions: errors are independent across observations, have zero mean, and share a constant Gaussian variance. If the noise variance depends on the input (heteroscedasticity), a single $\sigma^2$ misstates uncertainty; if the noise has heavy tails or outliers, the quadratic loss lets a few extreme points dominate the fit; if the errors are correlated, the log-likelihood gains cross terms and the normal equations change. The plug-in predictive distribution also ignores uncertainty in $\mathbf{w}$ itself, which is the gap the Bayesian treatment fills. Finally, when the model interpolates the data with $M=N-1$ free coefficients, the residuals vanish and the Gaussian likelihood increases without bound as $\sigma^2 \to 0$, so maximum likelihood breaks down unless the model is constrained or regularised.
+</Rigor>
+
+## 4. Bayesian curve fitting
+
+The Bayesian view treats the weights as random variables with a prior distribution that expresses what we believe before seeing data, updates that belief through the likelihood, and averages predictions over the remaining uncertainty. A convenient conjugate choice is an isotropic Gaussian prior with precision $\alpha$:
+
+$$
+p(\mathbf{w}\mid\alpha) = \mathcal{N}\!\left(\mathbf{w}\mid\mathbf{0},\alpha^{-1}I\right) = \left(\frac{\alpha}{2\pi}\right)^{(M+1)/2}\exp\!\left(-\frac{\alpha}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w}\right).
+$$
+
+<Definition term="Prior, posterior, and predictive distribution" symbol="p(w | α), p(w | t), p(t | x, t)">
+The **prior** $p(\mathbf{w}\mid\alpha)$ encodes belief about weights before observing data. The **posterior** $p(\mathbf{w}\mid\mathbf{t},\alpha,\beta)$ is proportional to the likelihood times the prior, with noise precision $\beta = 1/\sigma^2$. The **predictive distribution** $p(t\mid x,\mathbf{t},\alpha,\beta)$ averages the likelihood for a new target over the posterior: $\int p(t\mid x,\mathbf{w},\beta)\,p(\mathbf{w}\mid\mathbf{t},\alpha,\beta)\,d\mathbf{w}$.
+</Definition>
+
+For the Gaussian prior and Gaussian likelihood, the posterior is Gaussian with precision matrix and mean
+
+$$
+\mathbf{S}_N^{-1} = \alpha I + \beta\,\Phi^{\mathsf{T}}\Phi, \qquad \mathbf{m}_N = \beta\,\mathbf{S}_N\Phi^{\mathsf{T}}\mathbf{t}.
+$$
+
+The maximiser of the log posterior satisfies $(\alpha I + \beta\Phi^{\mathsf{T}}\Phi)\mathbf{w} = \beta\Phi^{\mathsf{T}}\mathbf{t}$. Dividing by $\beta$ shows that the maximum a posteriori (MAP) estimate is exactly the ridge solution with regulariser $\lambda = \alpha/\beta$. The prior precision and the noise precision together set how strongly weights are shrunk.
+
+Full Bayesian prediction goes one step further and integrates over $\mathbf{w}$ instead of substituting a single estimate. Because the integrand is a product of two Gaussians in $\mathbf{w}$, the integral has a closed form:
+
+$$
+p(t\mid x,\mathbf{t},\alpha,\beta) = \mathcal{N}\!\left(t \mid \mathbf{m}_N^{\mathsf{T}}\boldsymbol{\phi}(x),\; \beta^{-1} + \boldsymbol{\phi}(x)^{\mathsf{T}}\mathbf{S}_N\boldsymbol{\phi}(x)\right).
+$$
+
+The predictive variance has two parts. The first, $\beta^{-1}=\sigma^2$, is the irreducible observation noise. The second, $\boldsymbol{\phi}(x)^{\mathsf{T}}\mathbf{S}_N\boldsymbol{\phi}(x)$, is the uncertainty in the curve itself at input $x$: it shrinks as data accumulate because $\mathbf{S}_N$ shrinks, and it grows where the basis functions extrapolate beyond the observed region. This input-dependent uncertainty is the essential addition over the plug-in predictive distribution.
+
+The hyperparameters $\alpha$ and $\beta$ can be chosen by maximising the marginal likelihood, also called the **evidence**,
+
+$$
+p(\mathbf{t}\mid\alpha,\beta) = \int p(\mathbf{t}\mid\mathbf{w},\beta)\,p(\mathbf{w}\mid\alpha)\,d\mathbf{w}.
+$$
+
+Because the weights have been integrated out, the evidence rewards models that explain the data while penalising implausible weight magnitudes; this automatic Occam factor is how Bayesian model comparison discourages needless complexity. For the Gaussian model the integral evaluates to a Gaussian density in $\mathbf{t}$ with covariance $\beta^{-1}I + \alpha^{-1}\Phi\Phi^{\mathsf{T}}$, which can be optimised over $\alpha$ and $\beta$ directly.
+
+<InteractiveEquation
+  title="Bayesian predictive variance for an unknown mean"
+  formula={String.raw`p(t \mid x, \mathbf{t}) = \mathcal{N}\!\left(t \mid m_N,\; \beta^{-1} + \frac{1}{\alpha + N\beta}\right)`}
+  symbols={[
+    { symbol: String.raw`N`, label: 'number of observations', meaning: 'Each observation adds β to the posterior precision of the scalar mean.' },
+    { symbol: String.raw`\beta`, label: 'noise precision', meaning: 'Inverse of the observation noise variance; noise variance is 1/β.' },
+    { symbol: String.raw`\alpha`, label: 'prior precision', meaning: 'Inverse of the prior variance of the mean; larger α means a tighter prior around zero.' },
+    { symbol: String.raw`m_N`, label: 'posterior mean', meaning: 'Precision-weighted average of the prior mean and the sample mean; expressed here generically.' },
+    { symbol: String.raw`\beta^{-1}`, label: 'observation noise', meaning: 'Irreducible spread of a new target around the true mean.' },
+    { symbol: String.raw`(\alpha + N\beta)^{-1}`, label: 'parameter uncertainty', meaning: 'Posterior variance of the mean, which shrinks as N grows.' },
+  ]}
+  controls={[
+    { key: 'N', label: 'Observations N', min: 1, max: 50, step: 1, defaultValue: 5 },
+    { key: 'beta', label: 'Noise precision β', min: 0.5, max: 10, step: 0.5, defaultValue: 4 },
+    { key: 'alpha', label: 'Prior precision α', min: 0.1, max: 5, step: 0.1, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.N);
+    const noiseVar = 1 / v.beta;
+    const postVar = 1 / (v.alpha + n * v.beta);
+    const predVar = noiseVar + postVar;
+    return [
+      { label: 'Noise variance 1/β', value: noiseVar.toFixed(3) },
+      { label: 'Posterior variance', value: postVar.toFixed(4) },
+      { label: 'Predictive variance', value: predVar.toFixed(4), tone: 'accent' },
+      { label: 'Predictive std. dev.', value: Math.sqrt(predVar).toFixed(3) },
+    ];
+  }}
+  note="This scalar version takes a single basis function φ(x) = 1, so the posterior precision is α + Nβ. With the defaults (N = 5, β = 4, α = 1) the noise variance is 0.25, parameter uncertainty is 1/21 ≈ 0.0476, and predictive variance is about 0.2976. Increasing N shrinks parameter uncertainty toward zero, but predictive variance never falls below the noise floor 1/β."
+/>
+
+<Why question="Why does maximising a Gaussian likelihood reproduce least squares, and what does the Bayesian treatment add beyond a penalty term?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine each target as a noisy measurement of the curve, with noise spread symmetrically around the true value and mostly small. A curve passing near all observations is probable; one missing a point by many noise widths is improbable. Squaring the misses penalises large errors heavily. The Bayesian step adds a second ingredient: before seeing data we already prefer reasonable coefficient sizes, and after seeing data we keep a range of plausible curves instead of one.
+  </WhyLevel>
+  <WhyLevel title="Mathematical mechanism" depth={2}>
+    The log of a product of Gaussian densities separates into a constant depending on $\sigma^2$ and a sum of squared residuals divided by $2\sigma^2$. Changing $\mathbf{w}$ touches only the residual term, so maximum likelihood and least squares share the same optimum. The Gaussian prior adds $-\frac{\alpha}{2}\lVert\mathbf{w}\rVert^2$ to the log posterior, which is the ridge penalty with $\lambda=\alpha/\beta$. Integrating over $\mathbf{w}$ instead of maximising yields a predictive variance with an extra term $\boldsymbol{\phi}(x)^{\mathsf{T}}\mathbf{S}_N\boldsymbol{\phi}(x)$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    With $p(\mathbf{w})=\mathcal{N}(\mathbf{0},\alpha^{-1}I)$ and $p(\mathbf{t}\mid\mathbf{w})=\mathcal{N}(\Phi\mathbf{w},\beta^{-1}I)$, conjugacy gives $\mathbf{S}_N^{-1}=\alpha I+\beta\Phi^{\mathsf{T}}\Phi$ and $\mathbf{m}_N=\beta\mathbf{S}_N\Phi^{\mathsf{T}}\mathbf{t}$. The predictive density is Gaussian because the convolution of a Gaussian likelihood in $t$ with a Gaussian posterior in $\mathbf{w}$ is Gaussian; its variance is $\beta^{-1}+\boldsymbol{\phi}(x)^{\mathsf{T}}\mathbf{S}_N\boldsymbol{\phi}(x)$. The evidence $p(\mathbf{t}\mid\alpha,\beta)=\mathcal{N}(\mathbf{t}\mid\mathbf{0},\beta^{-1}I+\alpha^{-1}\Phi\Phi^{\mathsf{T}})$ balances data fit against prior volume, and its maximisation sets $\alpha$ and $\beta$ without a validation set.
+  </WhyLevel>
+  <WhyLevel title="Research and modern practice" depth={4}>
+    Replacing the finite vector of basis functions by a kernel gives a Gaussian process: the Bayesian linear model with an infinite basis. The same predictive mean and variance formula reappears with a kernel matrix $K$ in place of $\Phi\Phi^{\mathsf{T}}/\alpha$, and uncertainty grows away from data. In modern machine learning the decomposition into irreducible noise and epistemic uncertainty underlies calibrated regression, Bayesian optimisation, active learning, and scientific emulators. When the posterior is not conjugate — as in Bayesian logistic regression or neural networks — Laplace approximation, variational inference, Markov chain Monte Carlo, deep ensembles, and conformal prediction each approximate or calibrate the same predictive quantity.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From ten noisy points to Gaussian processes and calibrated uncertainty">
+The polynomial example is small, but its structure scales. A Gaussian process prior over functions is the limit of a Bayesian linear model with a basis of basis functions and a Gaussian weight prior; the covariance between two inputs becomes a kernel $k(x,x') = \alpha^{-1}\boldsymbol{\phi}(x)^{\mathsf{T}}\boldsymbol{\phi}(x')$. Conditioning on observations reproduces the posterior mean and the two-term predictive variance derived here. Modern regression systems use this machinery to report uncertainty alongside predictions, to decide where to sample next in Bayesian optimisation and active learning, and to detect when a test input lies outside the region supported by data. Ridge regression, weight decay, early stopping, and Gaussian priors are different views of the same complexity-control mechanism, while the evidence approximation and cross-validation are complementary ways to set hyperparameters. The chapter's later sections develop the same probabilistic language for classification, neural networks, kernels, and graphical models.
+</ResearchConnection>
+</Research>
+
+## 5. Connections across Chapter 1: dimensions, decisions, and information
+
+Curve fitting sits inside a broader map of pattern recognition. Three neighbouring themes from the opening chapter are worth naming explicitly, because they recur throughout the book.
+
+**Model selection and the curse of dimensionality.** The number of free parameters is not the only measure of complexity; regularisation, basis choice, and data size all matter. The danger grows quickly with input dimension. A polynomial of total degree up to $M$ in $D$ variables has
+
+$$
+\binom{M+D}{D}
+$$
+
+coefficients: with $D=10$ and $M=3$ there are $\binom{13}{3}=286$ weights, and with $M=6$ there are $\binom{16}{6}=8008$. Grid-based nonparametric methods fare worse: ten grid points per axis in ten dimensions require $10^{10}$ cells, so local averaging cannot cover the space with realistic data. Polynomials and other parametric models help because they share strength across the space, but their coefficients still must be learned and controlled.
+
+**Decision theory.** A fitted model becomes an action. For regression with squared loss, the optimal prediction is the conditional mean $\mathbb{E}[t\mid x]$, which is exactly what the Gaussian model estimates through its mean curve. For classification with the 0–1 loss, the optimal decision is the class with the largest posterior probability; more general loss functions weight different mistakes differently and lead to different decisions from the same posterior. The reject option allows a model to abstain when the posterior is too evenly split, and expected-loss calculations justify these rules.
+
+**Information theory.** Uncertainty about a random variable is measured by entropy $H[x] = -\sum_x p(x)\ln p(x)$, and the extra cost of coding data with a wrong distribution is the Kullback–Leibler divergence. The negative log-likelihood that we minimised for $\mathbf{w}$ is a coding cost in disguise: lower log-likelihood means a longer description under the model. Mutual information measures how much knowing one variable reduces uncertainty about another and connects naturally to feature selection and model comparison.
+
+## 6. Worked example: a line through three points, probabilistically
+
+<WorkedExample title="Least-squares line, Gaussian likelihood, and prediction" difficulty="Intermediate">
+Consider three observations: $(x_1,t_1)=(0,1)$, $(x_2,t_2)=(1,2)$, and $(x_3,t_3)=(2,4)$. Fit the straight-line model $y(x,\mathbf{w})=w_0+w_1x$ by least squares, interpret the fit as a Gaussian likelihood, and predict $t$ at $x=3$.
+
+<Step n={1} title="Assemble the sufficient sums">
+With $N=3$: $\sum x_i = 0+1+2=3$, $\sum x_i^2 = 0+1+4=5$, $\sum t_i = 1+2+4=7$, and $\sum x_it_i = 0\cdot1+1\cdot2+2\cdot4=10$.
+</Step>
+
+<Step n={2} title="Write and solve the normal equations">
+The design matrix has rows $(1,0)$, $(1,1)$, $(1,2)$, so $\Phi^{\mathsf{T}}\Phi$ has entries $N=3$, $\sum x_i=3$, and $\sum x_i^2=5$, while $\Phi^{\mathsf{T}}\mathbf{t}=(7,10)^{\mathsf{T}}$. Thus $3w_0+3w_1=7$ and $3w_0+5w_1=10$. Subtracting gives $2w_1=3$, so $w_1=3/2=1.5$ and $3w_0=7-4.5=2.5$, giving $w_0=5/6\approx0.833$.
+</Step>
+
+<Step n={3} title="Compute residuals and check orthogonality">
+Predictions are $5/6$ at $x=0$, $5/6+3/2=7/3$ at $x=1$, and $5/6+3=23/6$ at $x=2$. The residuals $y-t$ are $-1/6$, $1/3$, and $-1/6$. Their sum is zero and $\sum x_i(y_i-t_i)=0\cdot(-1/6)+1\cdot(1/3)+2\cdot(-1/6)=0$, confirming the normal equations. The sum of squared residuals is $1/36+1/9+1/36=1/6$, so $E(\mathbf{w}_{\mathrm{ML}})=1/12$ and the training RMSE is $\sqrt{(1/6)/3}=\sqrt{1/18}\approx0.236$.
+</Step>
+
+<Step n={4} title="Read the fit as a maximum-likelihood Gaussian model">
+Under independent noise $t_i\sim\mathcal{N}(y(x_i,\mathbf{w}),\sigma^2)$, the log-likelihood is maximised at the same weights $w_0=5/6$, $w_1=3/2$. The maximum-likelihood variance is the average squared residual, $\sigma^2_{\mathrm{ML}}=(1/6)/3=1/18\approx0.0556$, so $\sigma_{\mathrm{ML}}\approx0.236$. Dividing by $N-2=1$ instead would give the unbiased estimate $1/6\approx0.167$, showing how much the MLE underestimates variance in a tiny sample.
+</Step>
+
+<Step n={5} title="Predict at x = 3 and state the caveat">
+The fitted mean is $5/6+(3/2)\cdot3=5/6+9/2=16/3\approx5.333$. The plug-in Gaussian predictive distribution is $\mathcal{N}(16/3,1/18)$: a standard deviation of about $0.236$ gives an approximate 95% interval $5.333\pm1.96\times0.236$, or roughly $4.87$ to $5.80$. This interval includes only observation noise; it ignores uncertainty in the slope and intercept, and $x=3$ lies outside the observed range $[0,2]$, where a Bayesian predictive distribution would widen substantially.
+</Step>
+
+</WorkedExample>
+
+## 7. Pitfalls: singular designs and the illusion of zero error
+
+<Counterexample title="When the normal equations have no unique solution">
+Suppose two observations share the same input: $(x_1,t_1)=(0,1)$ and $(x_2,t_2)=(0,3)$, with a straight-line model $M=1$. The design matrix is $\Phi = \begin{pmatrix}1 & 0\\ 1 & 0\end{pmatrix}$, so $\Phi^{\mathsf{T}}\Phi = \begin{pmatrix}2 & 0\\ 0 & 0\end{pmatrix}$ is singular. Every line through the mean height $2$ at $x=0$, with any slope whatsoever, fits the training data equally well with SSE $=2$: the training data simply contain no information about the slope. Adding a ridge penalty with $\lambda \gt 0$ replaces the matrix by $\begin{pmatrix}2+\lambda & 0\\ 0 & \lambda\end{pmatrix}$, which is invertible and selects the specific solution with slope $0$ and intercept $2$. Singularity also occurs whenever the number of distinct inputs is smaller than $M+1$, no matter how large $N$ is.
+</Counterexample>
+
+<Misconception belief="If a polynomial makes the training error zero, it has captured the true pattern; adding parameters always produces a better model.">
+Zero training error means the curve passes through every observed point. When the data contain noise, that includes the noise. A degree-nine polynomial fitted to ten noisy samples has ten coefficients and can interpolate all ten points, driving the training residual to zero; yet between the points it oscillates, and on new data its error is typically far worse than a low-order fit. Worse still, with zero residuals the Gaussian likelihood grows without bound as $\sigma^2 \to 0$, so unregularised maximum likelihood has no finite optimum for $\sigma^2$ in this interpolating regime. The cure is to judge models on data they have not seen, to control effective complexity with regularisation or a prior, and to report predictive uncertainty rather than a single zero-residual curve.
+</Misconception>
+
+## 8. Exercises
+
+<Exercise
+  id="prml-curve-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.45}
+  tolerance={0.01}
+  hints={[
+    String.raw`Build the normal equations using $\sum x_i$, $\sum x_i^2$, $\sum t_i$, and $\sum x_i t_i$.`,
+    String.raw`After finding $\mathbf{w}_{\mathrm{ML}}$, compute each residual $y(x_i,\mathbf{w})-t_i$ and square it.`,
+    String.raw`The maximum-likelihood variance divides the sum of squared residuals by $N$, not by $N-2$.`,
+  ]}
+  solution={String.raw`For the four points $(0,2)$, $(1,1)$, $(2,3)$, $(3,4)$: $N=4$, $\sum x_i=6$, $\sum x_i^2=14$, $\sum t_i=10$, and $\sum x_i t_i=0+1+6+12=19$. The normal equations are $4w_0+6w_1=10$ and $6w_0+14w_1=19$. The determinant is $4\cdot14-36=20$, so $w_0=(14\cdot10-6\cdot19)/20=26/20=1.3$ and $w_1=(4\cdot19-6\cdot10)/20=16/20=0.8$. Predictions are $1.3$, $2.1$, $2.9$, and $3.7$; residuals $y-t$ are $-0.7$, $1.1$, $-0.1$, and $-0.3$. The sum of squared residuals is $0.49+1.21+0.01+0.09=1.80$, so $\sigma^2_{\mathrm{ML}}=1.80/4=0.45$.`}
+>
+Four observations are $(0,2)$, $(1,1)$, $(2,3)$, and $(3,4)$. Fit the model $y(x)=w_0+w_1x$ by least squares under independent Gaussian noise with constant variance, and report the maximum-likelihood noise variance $\sigma^2_{\mathrm{ML}}$.
+</Exercise>
+
+<Exercise
+  id="prml-curve-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.219}
+  tolerance={0.005}
+  hints={[
+    String.raw`With a scalar basis function $\phi(x)=1$, the posterior precision is $\alpha + N\beta$ because each observation contributes $\beta$.`,
+    String.raw`The predictive variance is the sum of the noise variance $1/\beta$ and the posterior variance $1/(\alpha+N\beta)$.`,
+  ]}
+  solution={String.raw`The noise variance is $\beta^{-1}=1/5=0.2$. The posterior precision of the scalar mean is $\alpha+N\beta=2+10\cdot5=52$, so the posterior variance is $1/52\approx0.01923$. The predictive variance is $0.2+0.01923=0.21923$, which rounds to $0.219$. Notice that increasing $N$ further can only remove the small parameter-uncertainty term; the noise floor of $0.2$ remains.`}
+>
+An intercept-only Bayesian model has prior precision $\alpha=2$, noise precision $\beta=5$, and $N=10$ observations. Compute the predictive variance $\beta^{-1}+(\alpha+N\beta)^{-1}$ for a new target.
+</Exercise>
+
+<Exercise
+  id="prml-curve-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The optimal weights change, because the Gaussian normalising factor depends on the weight vector.',
+    'The optimal weights are unchanged, because maximising the Gaussian likelihood is equivalent to minimising the sum of squared residuals; the likelihood additionally supplies an estimate of the noise variance.',
+    'The optimal weights all become negative, because the log-likelihood contains a minus sign.',
+    'The likelihood adds an L2 penalty with strength equal to the noise variance, so the weights shrink toward zero.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The Gaussian normalising factor depends only on σ² and N, not on w, so it cannot change the weight optimum.',
+    2: 'The minus sign in the log-likelihood flips maximisation into minimisation of the positive squared-residual term; it does not constrain the signs of the weights.',
+    3: 'The likelihood alone has no weight penalty; the L2 penalty comes from a Gaussian prior or an explicit regulariser, and its strength is not σ².',
+  }}
+  hints={[
+    'Write the log-likelihood and identify which term depends on the weight vector w.',
+  ]}
+  solution={String.raw`The log-likelihood is $-\frac{N}{2}\ln(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_i (y(x_i,\mathbf{w})-t_i)^2$. The first term is constant in $\mathbf{w}$, so maximising over $\mathbf{w}$ is the same as minimising the sum of squared residuals. The likelihood also yields $\sigma^2_{\mathrm{ML}}=(1/N)\sum_i (y(x_i,\mathbf{w}_{\mathrm{ML}})-t_i)^2$, which least squares alone does not provide.`}
+>
+Which statement best describes what changes when the sum-of-squares objective is replaced by the negative log-likelihood of independent Gaussian noise with variance $\sigma^2$?
+</Exercise>
+
+<Exercise
+  id="prml-curve-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write the likelihood as a product over observations, then take its logarithm.',
+    'Show that the terms involving σ² but not w drop out when differentiating with respect to w.',
+    'Differentiate with respect to τ = σ², set the derivative to zero, and multiply out the denominator.',
+  ]}
+  solution={String.raw`Assume $t_i = y(x_i,\mathbf{w})+\epsilon_i$ with $\epsilon_i\sim\mathcal{N}(0,\sigma^2)$ independent. The likelihood is
+
+$p(\mathbf{t}\mid\mathbf{w},\sigma^2)=\prod_{i=1}^{N}(2\pi\sigma^2)^{-1/2}\exp\!\left(-\frac{(t_i-y(x_i,\mathbf{w}))^2}{2\sigma^2}\right)$.
+
+Taking logarithms gives $\ln p = -\frac{N}{2}\ln(2\pi)-\frac{N}{2}\ln\sigma^2-\frac{1}{2\sigma^2}\sum_i (t_i-y(x_i,\mathbf{w}))^2$. For fixed $\sigma^2$, maximising over $\mathbf{w}$ minimises $\sum_i(y(x_i,\mathbf{w})-t_i)^2$, whose stationary condition is the normal-equation system $\Phi^{\mathsf{T}}\Phi\mathbf{w}=\Phi^{\mathsf{T}}\mathbf{t}$; at that optimum $y$ is linear in $\mathbf{w}$, so the stationary point is the global minimum.
+
+For the variance, write $\tau=\sigma^2$ and differentiate: $\frac{\partial \ln p}{\partial \tau} = -\frac{N}{2\tau} + \frac{1}{2\tau^2}\sum_i (y(x_i,\mathbf{w})-t_i)^2$. Setting this to zero and multiplying by $2\tau^2$ yields $\sigma^2_{\mathrm{ML}} = \frac{1}{N}\sum_i (y(x_i,\mathbf{w}_{\mathrm{ML}})-t_i)^2$. Because the log-likelihood tends to $-\infty$ as $\tau\to 0$ when the residual sum is nonzero and to $-\infty$ as $\tau\to\infty$, this stationary point is the maximum.`}
+>
+Starting from independent Gaussian noise with constant variance, derive the log-likelihood, show that maximising it over the weights gives the least-squares solution, and derive the maximum-likelihood estimate of $\sigma^2$.
+</Exercise>
+
+## 9. Synthesis
+
+<Synthesis title="From least squares to calibrated predictive uncertainty">
+Polynomial curve fitting begins with a simple objective, $E(\mathbf{w})=\frac{1}{2}\sum_i(y(x_i,\mathbf{w})-t_i)^2$, whose stationary points satisfy the normal equations $\Phi^{\mathsf{T}}\Phi\mathbf{w}=\Phi^{\mathsf{T}}\mathbf{t}$. That objective is not arbitrary: under independent Gaussian noise, maximising the likelihood produces the same weights and adds an estimate of the noise variance, $\sigma^2_{\mathrm{ML}}=\frac{1}{N}\sum_i r_i^2$. The probabilistic view exposes the assumptions and the limitations: the fitted curve is a mean, the plug-in prediction has constant width, and high-order unregularised models can interpolate noise and send the likelihood to infinity.
+
+Regularisation and Bayesian inference address the same tension from two directions. Adding $\frac{\lambda}{2}\lVert\mathbf{w}\rVert^2$ gives ridge regression with $\left(\Phi^{\mathsf{T}}\Phi+\lambda I\right)\mathbf{w}=\Phi^{\mathsf{T}}\mathbf{t}$. A Gaussian prior $p(\mathbf{w}\mid\alpha)$ makes the MAP estimate identical to ridge with $\lambda=\alpha/\beta$, while full Bayesian prediction integrates over weights and yields the two-part variance $\beta^{-1}+\boldsymbol{\phi}(x)^{\mathsf{T}}\mathbf{S}_N\boldsymbol{\phi}(x)$. The marginal likelihood sets $\alpha$ and $\beta$ and penalises unnecessary complexity.
+
+From here the book generalises each ingredient: basis functions lead to linear models for regression and classification; Gaussian processes arise as the infinite-basis limit; mixture models and graphical models extend the probabilistic language to latent variables and structured data. Use the <Link to="/graph">concept graph</Link> to follow the connections among regression, overfitting, regularisation, and Bayesian inference.
+</Synthesis>

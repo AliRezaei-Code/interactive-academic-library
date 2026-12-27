@@ -1,0 +1,136 @@
+{
+  "id": "gp-regression",
+  "bookId": "gaussian-processes-machine-learning",
+  "title": "Gaussian Process Regression: Weight-Space and Function-Space Views",
+  "subtitle": "From Bayesian linear regression to nonparametric posterior predictive distributions and the kernel trick",
+  "chapterLabel": "Chapter 2 · Regression",
+  "pageRefs": "Chapter 2 (Regression), pp. 7–32",
+  "estimatedMinutes": 48,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Multivariate Gaussian distributions: covariance, precision, marginalization, and conditioning"
+    },
+    {
+      "label": "Linear algebra: symmetric positive semidefinite matrices, inverses, determinants, and the matrix inversion lemma"
+    },
+    {
+      "label": "Bayesian inference for linear regression and elementary multivariable calculus"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "gaussian-process-prior",
+      "label": "Gaussian process prior",
+      "description": "A distribution over functions whose values at any finite collection of inputs are jointly Gaussian, determined by a mean function and a covariance function."
+    },
+    {
+      "id": "covariance-function",
+      "label": "Covariance function (kernel)",
+      "description": "A symmetric positive semidefinite function k(x, x') that specifies the prior covariance between function values and encodes smoothness, lengthscale, and amplitude."
+    },
+    {
+      "id": "weight-space-view",
+      "label": "Weight-space view",
+      "description": "Bayesian linear regression with an explicit finite feature map: place a Gaussian prior on weights, condition on data, and integrate the weights out for predictions."
+    },
+    {
+      "id": "function-space-view",
+      "label": "Function-space view",
+      "description": "Place a Gaussian process prior directly on function values; after observing noisy targets, the posterior is again a Gaussian process with closed-form mean and covariance functions."
+    },
+    {
+      "id": "posterior-predictive",
+      "label": "Posterior predictive distribution",
+      "description": "The Gaussian distribution of a noise-free function value or a noisy target at a test input after conditioning on the training data."
+    },
+    {
+      "id": "marginal-likelihood",
+      "label": "Marginal likelihood (evidence)",
+      "description": "The probability of the observed targets after integrating out the latent function; it balances data fit against a complexity penalty and is used to select kernel hyperparameters."
+    }
+  ],
+  "objectives": [
+    "Derive the posterior over weights and the predictive distribution in Bayesian linear regression, and rewrite them using the kernel k(x, x') = φ(x)^T Σ_p φ(x').",
+    "Define a Gaussian process through consistent finite-dimensional Gaussian marginals and state the role of the mean and covariance functions.",
+    "Derive the Gaussian process posterior predictive mean and variance by conditioning the joint Gaussian of training targets and a test function value.",
+    "Show that every Bayesian linear model with a Gaussian weight prior is a Gaussian process, and use the matrix inversion lemma to connect the weight-space and function-space predictive formulas.",
+    "Explain how the log marginal likelihood selects hyperparameters, why the posterior reverts to the prior far from data, and why symmetric kernels must be positive semidefinite."
+  ],
+  "definitions": [
+    {
+      "term": "Gaussian process",
+      "symbol": "f ∼ GP(m, k)",
+      "meaning": "A collection of random variables indexed by inputs such that every finite subset (f(x_1),…,f(x_n)) has a joint Gaussian distribution with mean (m(x_i)) and covariance matrix K_ij = k(x_i, x_j)."
+    },
+    {
+      "term": "Positive semidefinite kernel",
+      "symbol": "k: X × X → R",
+      "meaning": "A symmetric function such that for every finite set of inputs and every vector c, the quadratic form Σ_i Σ_j c_i c_j k(x_i, x_j) is nonnegative; equivalently, every kernel matrix K is positive semidefinite."
+    },
+    {
+      "term": "Weight-space view",
+      "symbol": "f(x) = φ(x)^T w, w ∼ N(0, Σ_p)",
+      "meaning": "A Bayesian linear model in a feature space: a Gaussian prior over weights induces a Gaussian prior over function values with kernel k(x, x') = φ(x)^T Σ_p φ(x')."
+    },
+    {
+      "term": "Posterior predictive mean and variance",
+      "symbol": "μ_*(x_*), σ_*²(x_*)",
+      "meaning": "After observing y at inputs X, the noise-free function value at x_* is Gaussian with mean k_*^T (K + σ_n² I)^{-1} y and variance k(x_*, x_*) − k_*^T (K + σ_n² I)^{-1} k_*."
+    },
+    {
+      "term": "Marginal likelihood",
+      "symbol": "p(y | X, θ)",
+      "meaning": "The Gaussian density N(y | m(X), K_θ + σ_n² I) obtained by integrating the latent function values out of the prior; used for type-II maximum likelihood over hyperparameters θ."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Gaussian process definition",
+      "latex": "f \\sim \\mathcal{GP}\\big(m(\\cdot),\\,k(\\cdot,\\cdot)\\big) \\iff \\big(f(x_1),\\dots,f(x_n)\\big)^\\top \\sim \\mathcal{N}\\big(m(X),\\,K\\big)",
+      "note": "Every finite collection of function values is jointly Gaussian with covariance K_ij = k(x_i, x_j); consistency across n follows from the Kolmogorov extension theorem."
+    },
+    {
+      "label": "Marginal likelihood of Gaussian process regression",
+      "latex": "p(\\mathbf{y}\\mid X,\\theta) = \\mathcal{N}\\big(\\mathbf{y}\\mid m(X),\\, K + \\sigma_n^2 I\\big)",
+      "note": "Integrating out f(X) from the GP prior and adding independent Gaussian observation noise yields a single n-dimensional Gaussian."
+    },
+    {
+      "label": "Posterior predictive distribution",
+      "latex": "\\mu_*(x_*) = \\mathbf{k}_*^\\top C^{-1}\\mathbf{y},\\qquad \\sigma_*^2(x_*) = k(x_*,x_*) - \\mathbf{k}_*^\\top C^{-1}\\mathbf{k}_*,\\qquad C = K + \\sigma_n^2 I",
+      "note": "Conditioning the joint Gaussian of y and f(x_*) on y; k_* has entries k(x_*, x_i)."
+    },
+    {
+      "label": "Noisy target prediction",
+      "latex": "y_*\\mid X,\\mathbf{y},x_* \\sim \\mathcal{N}\\big(\\mu_*(x_*),\\, \\sigma_*^2(x_*) + \\sigma_n^2\\big)",
+      "note": "The observation noise ε_* is independent of the latent function and of the training noise, so it adds σ_n² to the predictive variance."
+    },
+    {
+      "label": "Weight-space posterior",
+      "latex": "\\mathbf{w}\\mid X,\\mathbf{y} \\sim \\mathcal{N}\\big(\\sigma_n^{-2}A^{-1}\\Phi\\mathbf{y},\\, A^{-1}\\big),\\qquad A = \\sigma_n^{-2}\\Phi\\Phi^\\top + \\Sigma_p^{-1}",
+      "note": "Bayesian linear regression in feature space; Φ has columns φ(x_i). The posterior precision is prior precision plus data precision."
+    },
+    {
+      "label": "Log marginal likelihood",
+      "latex": "\\log p(\\mathbf{y}\\mid X,\\theta) = -\\tfrac12\\mathbf{y}^\\top C^{-1}\\mathbf{y} - \\tfrac12\\log|C| - \\tfrac{n}{2}\\log(2\\pi)",
+      "note": "The first term rewards data fit; the log-determinant term penalizes complexity and large noise variance."
+    }
+  ],
+  "researchConnections": [
+    "Bayesian optimization uses Gaussian process posterior means and variances as a surrogate model for expensive black-box functions, with acquisition rules such as expected improvement and upper confidence bounds.",
+    "Kriging in geostatistics is Gaussian process regression; Gaussian process priors also emerge as infinite-width limits of Bayesian neural networks and connect to neural tangent kernels.",
+    "Sparse and variational Gaussian process approximations (inducing points, FITC, variational free energy) scale posterior inference to large datasets, while Gaussian process classification relies on Laplace approximation or expectation propagation because the Bernoulli likelihood breaks conjugacy."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "gp-regression",
+  "status": "implemented"
+}

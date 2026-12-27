@@ -1,14 +1,14 @@
 # Audio Quality Report
 
-Generated: 2026-12-27T19:49:51.559908+00:00 by `scripts/validate_audiobooks.py`
+Generated: 2026-12-27T20:29:30.395116+00:00 by `scripts/validate_audiobooks.py`
 
 ## Summary
 
-- Implemented chapters: **14**
-- Lectures with narration scripts: **14**
+- Implemented chapters: **74**
+- Lectures with narration scripts: **74**
 - Lectures with generated audio: **14** (185.05 min, 3.084 h, 63.54 MB at 48 kbps mono MP3)
-- Narration-ready (browser voice fallback): **0**
-- Narration words: **25,250** (estimated 168.3 min at 150 wpm)
+- Narration-ready (browser voice fallback): **60**
+- Narration words: **159,278** (estimated 1061.9 min at 150 wpm)
 - Validation errors: **0** · warnings: **0**
 
 ## Automated checks
@@ -17,20 +17,80 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 
 | Lecture | Segments | Words | Est. min | Status | Audio duration | Provider / voice | Mean / peak dB | Decode | Timestamps |
 |---|---:|---:|---:|---|---:|---|---|---|---|
+| afnan-avicenna · Avicenna: His Life and Works in Afnan's Portrait | 15 | 2203 | 14.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| art-of-memory-forensics · Systems Overview: How Memory Forensics Reads a Running Machine | 16 | 2762 | 18.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| avicenna-canon-medicine · The Canon of Medicine, Book I: Structure and Medical Theory | 15 | 2411 | 16.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | avicenna-infinity · Avicenna's Mapping Argument and the Logic of Infinite Collections | 13 | 1679 | 11.2 | audio-generated | 742.71 s | piper / en_US-ryan-medium | -18.4 / -2.0 | OK | OK |
+| avicenna-physics-healing · Avicenna on Motion and the Categories | 16 | 2582 | 17.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| avicenna-theology · Avicenna on the Nature of God: Necessity, Unity, and Knowledge | 16 | 3292 | 21.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Limits and Derivatives: From Secant Lines to Instantaneous Change | 14 | 2459 | 16.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | calkin-solutions · Lagrangian and Hamiltonian Mechanics: A Solutions Companion | 16 | 2730 | 18.2 | audio-generated | 1205.34 s | piper / en_US-ryan-medium | -18.2 / -1.8 | OK | OK |
+| cambridge-history-iran-vol1 · The Land of Iran: Physical Geography and Environment | 15 | 2284 | 15.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| cambridge-history-iran-vol2 · The Rise of the Achaemenids and the Establishment of Their Empire | 16 | 2715 | 18.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| cambridge-history-iran-vol3 · Arsacid Iran: Kings, Nobles and the Long Struggle with Rome | 15 | 1864 | 12.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| cambridge-history-iran-vol4 · The Arab Conquest of Iran and Its Aftermath | 14 | 1846 | 12.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| cambridge-history-iran-vol6 · The Safavid Period: State, Religion and Empire | 17 | 2459 | 16.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| cambridge-history-iran-vol7 · Agha Muhammad Khan and the Founding of the Qajar Dynasty | 12 | 1662 | 11.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| caminada-avicenna-categories · Avicenna on the Categories: Homonymy, Predication, and Substance | 14 | 2444 | 16.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| canada-coin · COIN Principles: Political Primacy, Population, and the Logic of Counter-Insurgency | 14 | 1994 | 13.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| canada-land-ops · Generating Fighting Power and the Organizational Frameworks | 15 | 2087 | 13.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| canadian-arctic-operations · Arctic Operations: Lessons Learned, Lost, and Relearned | 13 | 2264 | 15.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| ccru-writings · Pandemonium and the Numogram: Hyperstition, Decimal Demonology, and Time Sorcery | 15 | 2594 | 17.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| computer-architecture-quantitative · Quantitative Principles of Computer Design | 13 | 1526 | 10.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| deep-reinforcement-learning-action · Modeling Reinforcement-Learning Problems with Markov Decision Processes | 17 | 2673 | 17.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| deleuze-guattari-atp · Introduction: Rhizome — The Principles of Rhizomatic Thought | 15 | 2563 | 17.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | feynman-computation · Reversible Computation and the Thermodynamics of Computing | 13 | 1462 | 9.7 | audio-generated | 655.93 s | piper / en_US-ryan-medium | -18.4 / -1.8 | OK | OK |
 | feynman-gravitation · The Principle of Equivalence | 12 | 1430 | 9.5 | audio-generated | 615.78 s | piper / en_US-ryan-medium | -18.4 / -2.0 | OK | OK |
 | feynman-lectures-vol1 · Conservation of Energy | 12 | 1178 | 7.9 | audio-generated | 510.56 s | piper / en_US-ryan-medium | -18.3 / -1.5 | OK | OK |
 | feynman-lectures-vol2 · Differential Calculus of Vector Fields | 13 | 1569 | 10.5 | audio-generated | 662.05 s | piper / en_US-ryan-medium | -18.2 / -1.4 | OK | OK |
 | feynman-lectures-vol3 · Quantum Behavior | 13 | 1516 | 10.1 | audio-generated | 673.36 s | piper / en_US-ryan-medium | -18.4 / -1.6 | OK | OK |
+| fm-3-36-electronic-warfare · Electronic Warfare in the Army: Three Divisions and the Logic of Spectrum Control | 14 | 1787 | 11.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fourier-transform-signal-processing · Jacket Matrices and Recursive Fast Fourier Analysis | 13 | 2251 | 15.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fpv-drone-tactics-handbook · FPV Drone Tactics: Classic Strikes, Free Hunt, and Swarms | 16 | 2260 | 15.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| gaussian-processes-machine-learning · Gaussian Process Regression: Weight-Space and Function-Space Views | 15 | 2731 | 18.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| generic-hypersonic-vehicles · Sizing a Hypersonic Cruise Vehicle: Mission, Thrust, Range, and Engine Scaling | 16 | 2696 | 18.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| girard-evolution · The Mimetic Mechanism: Desire, Rivalry, Crisis, and the Scapegoat | 15 | 1898 | 12.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | griffiths-electrodynamics · Vector Analysis | 12 | 1475 | 9.8 | audio-generated | 627.02 s | piper / en_US-ryan-medium | -18.2 / -1.6 | OK | OK |
 | griffiths-qm · The Wave Function | 13 | 1610 | 10.7 | audio-generated | 707.74 s | piper / en_US-ryan-medium | -18.2 / -1.7 | OK | OK |
 | griffiths-qm-solutions · Introduction to Quantum Mechanics: A Solutions Companion | 20 | 3109 | 20.7 | audio-generated | 1434.44 s | piper / en_US-ryan-medium | -18.3 / -2.0 | OK | OK |
 | hamill-lagrangians · The Calculus of Variations | 13 | 1559 | 10.4 | audio-generated | 676.31 s | piper / en_US-ryan-medium | -18.3 / -1.6 | OK | OK |
+| hegel-collected-works · Hegel's Phenomenology of Spirit and the Dialectic | 15 | 2328 | 15.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| heidegger-collection · The Loyola Heidegger Collection: Reading an Archival Finding Aid | 16 | 2035 | 13.6 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| heidegger-nietzsche · The Will to Power as Art: Heidegger's Reading of Nietzsche's Aesthetics | 15 | 2207 | 14.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| heidegger-technology · The Question Concerning Technology: Enframing, Standing-Reserve, and the Saving Power | 16 | 2203 | 14.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| heidegger-thinking · What Is Called Thinking? Lecture I and the Claim of the Thought-Provoking | 14 | 1888 | 12.6 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| how-to-think-about-algorithms · Iterative Algorithms, Measures of Progress, and Loop Invariants | 13 | 1920 | 12.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| inside-the-machine · Basic Computing Concepts: From Calculator to File Clerk | 14 | 1886 | 12.6 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| introduction-to-algorithms · The Role of Algorithms in Computing | 13 | 1710 | 11.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| introduction-to-deep-learning · Feedforward Neural Networks: Perceptron, Delta Rule, and Backpropagation | 15 | 3556 | 23.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| introduction-to-memeticism · Memeticism, Memæsis, and Soul Fragments: Identity in the Information Age | 13 | 1528 | 10.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| jeffrey-girard-review · Jeffrey Reviews Girard: Mimetic Violence, the Gospels, and the Modern Victim | 16 | 2151 | 14.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| landau-elasticity · Strain and Stress Tensors: Geometry and Forces of Elastic Deformation | 14 | 2594 | 17.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| landau-electrodynamics-continua · Electrostatics of Dielectrics: Polarization, Bound Charge, and Permittivity | 15 | 2914 | 19.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | landau-fields · The Principle of Relativity and the Spacetime Interval | 14 | 1743 | 11.6 | audio-generated | 729.63 s | piper / en_US-ryan-medium | -18.2 / -1.4 | OK | OK |
+| landau-fluid-mechanics · Ideal Fluid Equations: Continuity, Euler, and Bernoulli | 14 | 2528 | 16.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | landau-mechanics · The Principle of Least Action | 15 | 2337 | 15.6 | audio-generated | 1006.55 s | piper / en_US-ryan-medium | -18.2 / -1.5 | OK | OK |
+| landau-physical-kinetics · The Distribution Function, the Boltzmann Equation, and the H-Theorem | 15 | 1926 | 12.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| landau-qed · Quantization of the Free Electromagnetic Field: Photons and Gauge Invariance | 14 | 2089 | 13.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| landau-quantum-mechanics · Stationary States and the Dynamics of Operators | 14 | 1998 | 13.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| landau-stat-phys-1 · The Gibbs Distribution, Free Energy, and Thermodynamic Perturbation Theory | 15 | 2454 | 16.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| landau-stat-phys-2 · Elementary Excitations and Landau's Theory of Superfluidity | 15 | 2651 | 17.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| levi-transcendental-magic · Lévi's Doctrine of Transcendent Magic: Symbolic Method and the Two Pillars | 15 | 2013 | 13.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| mathematical-logic-tourlakis · Boolean Logic from the Ground Up: Formulae, Structural Induction, and the First Proofs | 13 | 1414 | 9.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| mcwp-3-40-5-electronic-warfare · Electronic Warfare in the Marine Corps: Support, Attack, Protection, and Spectrum Management | 15 | 1806 | 12.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| mrbeast-production-handbook · What Makes a YouTube Video Viral: CTR, Average View Duration, and Packaging | 13 | 1825 | 12.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | nielsen-chuang · Quantum Circuits: Qubits, Gates, and Entanglement | 15 | 1853 | 12.4 | audio-generated | 855.77 s | piper / en_US-ryan-medium | -18.5 / -1.8 | OK | OK |
+| pattern-recognition-machine-learning · Polynomial Curve Fitting and the Probabilistic View of Regression | 14 | 2269 | 15.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| python-for-signal-processing · The Sampling Theorem: Reconstruction, Aliasing, and Bandlimited Signals | 16 | 2857 | 19.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| rf-stealth · Stealth Systems: Survivability, the Fourth-Root Law, and LPI Radar | 14 | 1970 | 13.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| secure-coding-c-cpp · Character Strings, Overflow Errors, and String Mitigations in C and C++ | 12 | 1467 | 9.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| series-i-milling-machines-manual · Installing, Levelling, and Commissioning a Series I Milling Machine | 13 | 2031 | 13.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| social-economic-networks · Representing and Measuring Networks: Graphs, Paths, and Centrality | 14 | 2445 | 16.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| social-engineering-hadnagy · Social Engineering: The Human Attack Surface, Information Gathering, and Elicitation | 15 | 2824 | 18.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| tcp-ip-illustrated-vol1 · TCP/IP Layering and the Architecture of the Protocol Suite | 14 | 1745 | 11.6 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| understanding-machine-learning · PAC Learning and the Empirical-Error Framework | 15 | 2367 | 15.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| vernadsky-biosphere-noosphere · The Biosphere and the Noösphere: Thought as a Planetary Geological Force | 14 | 2066 | 13.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| vernadsky-the-biosphere · The Biosphere in the Cosmos and the Transformation of Cosmic Energy | 15 | 2056 | 13.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 
 ## Errors
 

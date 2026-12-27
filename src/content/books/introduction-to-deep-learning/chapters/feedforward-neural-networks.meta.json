@@ -1,0 +1,141 @@
+{
+  "id": "feedforward-neural-networks",
+  "bookId": "introduction-to-deep-learning",
+  "title": "Feedforward Neural Networks: Perceptron, Delta Rule, and Backpropagation",
+  "subtitle": "From single threshold neurons to multilayer sigmoid networks trained by gradient descent and the chain rule",
+  "chapterLabel": "Chapter 4 · Feedforward Neural Networks",
+  "pageRefs": "Chapter 4, pp. 90–116",
+  "estimatedMinutes": 46,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "4"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Multivariable calculus: partial derivatives, the chain rule, and gradient descent"
+    },
+    {
+      "label": "Linear algebra: vectors, matrices, matrix-vector products, transposes, and elementwise products"
+    },
+    {
+      "label": "Elementary probability and familiarity with the logistic sigmoid function"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "artificial-neuron",
+      "label": "Artificial neuron",
+      "description": "A unit that forms a weighted sum of its inputs plus a bias, then applies a scalar activation function to produce its output."
+    },
+    {
+      "id": "perceptron",
+      "label": "Perceptron",
+      "description": "A threshold neuron with a mistake-driven learning rule that adds a multiple of the misclassified input to the weight vector; it converges on linearly separable data."
+    },
+    {
+      "id": "delta-rule",
+      "label": "Delta rule",
+      "description": "Gradient descent on squared error for a linear neuron, updating weights in proportion to the difference between target and output times the input."
+    },
+    {
+      "id": "logistic-neuron",
+      "label": "Logistic neuron and cross-entropy",
+      "description": "A sigmoid output unit trained with binary cross-entropy, whose derivative with respect to its pre-activation simplifies to output minus target."
+    },
+    {
+      "id": "backpropagation",
+      "label": "Backpropagation",
+      "description": "Reverse-mode application of the chain rule to a feedforward computation graph, computing gradients of a scalar loss with respect to all weights in time proportional to the number of parameters."
+    },
+    {
+      "id": "vanishing-gradients",
+      "label": "Vanishing and exploding gradients",
+      "description": "The tendency of gradient magnitudes to shrink or grow exponentially with depth when many layers with small activation derivatives and unnormalized weight matrices are multiplied together."
+    }
+  ],
+  "objectives": [
+    "Describe a feedforward neural network in matrix notation and count its trainable parameters for a given architecture.",
+    "State the perceptron learning rule and prove the perceptron convergence bound in terms of the geometric margin and the radius of the input vectors.",
+    "Derive the delta rule as gradient descent on the squared error of a linear neuron and explain its convergence condition and limitations.",
+    "Derive the logistic delta rule from binary cross-entropy and explain why the gradient with respect to the pre-activation is free of the sigmoid derivative.",
+    "Derive the backpropagation recursion for output and hidden error signals, compute parameter gradients, and carry out a complete forward and backward pass on a small network."
+  ],
+  "definitions": [
+    {
+      "term": "Artificial neuron",
+      "symbol": "a = σ(wᵀx + b)",
+      "meaning": "A computational unit with weight vector w, bias b, pre-activation z = w^T x + b, and a scalar activation σ, such as a step function or the logistic sigmoid."
+    },
+    {
+      "term": "Feedforward neural network",
+      "symbol": "a⁽ˡ⁾ = σ(W⁽ˡ⁾a⁽ˡ⁻¹⁾ + b⁽ˡ⁾)",
+      "meaning": "A network of layers in which information flows from inputs through hidden layers to outputs without cycles; layer l applies an affine map followed by an elementwise nonlinearity."
+    },
+    {
+      "term": "Perceptron rule",
+      "symbol": "w ← w + η y_i x_i on mistakes",
+      "meaning": "For labels y_i in {−1,+1} and prediction sign(w^T x_i), whenever y_i w^T x_i ≤ 0 the weight vector is moved toward alignment with y_i x_i; correct examples leave the weights unchanged."
+    },
+    {
+      "term": "Delta rule",
+      "symbol": "δ_i = y_i − wᵀx_i",
+      "meaning": "The Widrow–Hoff or LMS update w ← w + η(y_i − w^T x_i) x_i, obtained by gradient descent on the per-example squared error 1/2 (y_i − w^T x_i)^2."
+    },
+    {
+      "term": "Logistic delta rule",
+      "symbol": "∂L/∂z = σ(z) − y",
+      "meaning": "For a logistic output unit and binary cross-entropy loss, the derivative of the loss with respect to the pre-activation equals the output minus the target, giving the update w ← w − η(ŷ − y)x."
+    },
+    {
+      "term": "Backpropagation error signal",
+      "symbol": "δ⁽ˡ⁾ = ∂C/∂z⁽ˡ⁾",
+      "meaning": "The sensitivity of the scalar loss to the pre-activations of layer l. Output signals come from the loss derivative; hidden signals combine downstream signals through transposed weights and multiply by the activation derivative."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Layer equations of a feedforward network",
+      "latex": "z^{(l)} = W^{(l)}a^{(l-1)} + b^{(l)},\\qquad a^{(l)} = \\sigma\\big(z^{(l)}\\big),\\qquad a^{(0)} = x",
+      "note": "Matrix form for layer l with n_l units; W^{(l)} has shape n_l × n_{l−1}."
+    },
+    {
+      "label": "Perceptron learning rule",
+      "latex": "\\mathbf{w} \\leftarrow \\mathbf{w} + \\eta\\,y_i\\,\\mathbf{x}_i \\quad\\text{if}\\quad y_i\\,\\mathbf{w}^\\top\\mathbf{x}_i \\le 0",
+      "note": "Labels are in {−1,+1}; the bias is included by augmenting x with a constant coordinate."
+    },
+    {
+      "label": "Perceptron convergence bound",
+      "latex": "k \\le \\frac{R^2}{\\gamma^2}",
+      "note": "Number of updates k before perfect separation, assuming ||x_i|| ≤ R and a unit-norm separator with margin γ > 0."
+    },
+    {
+      "label": "Delta rule (squared error gradient step)",
+      "latex": "\\mathbf{w} \\leftarrow \\mathbf{w} + \\eta\\,\\big(y_i - \\mathbf{w}^\\top\\mathbf{x}_i\\big)\\,\\mathbf{x}_i",
+      "note": "Stochastic gradient descent on 1/2 (y_i − w^T x_i)^2; for the batch version sum over all examples."
+    },
+    {
+      "label": "Logistic delta via binary cross-entropy",
+      "latex": "L = -\\big[y\\ln\\hat y + (1-y)\\ln(1-\\hat y)\\big],\\qquad \\frac{\\partial L}{\\partial z} = \\hat y - y,\\qquad \\sigma'(z) = \\hat y(1-\\hat y)",
+      "note": "The sigmoid derivative cancels the denominator from the log-likelihood derivative, leaving a simple error term."
+    },
+    {
+      "label": "Backpropagation recursions",
+      "latex": "\\delta^{(L)} = \\sigma'(z^{(L)})\\odot\\frac{\\partial C}{\\partial a^{(L)}},\\qquad \\delta^{(l)} = \\big(W^{(l+1)\\top}\\delta^{(l+1)}\\big)\\odot\\sigma'(z^{(l)}),\\qquad \\frac{\\partial C}{\\partial W^{(l)}} = \\delta^{(l)}a^{(l-1)\\top}",
+      "note": "For sigmoid outputs with binary cross-entropy, the output signal simplifies to δ^{(L)} = a^{(L)} − y."
+    }
+  ],
+  "researchConnections": [
+    "Backpropagation is reverse-mode automatic differentiation on a computation graph; modern frameworks such as PyTorch, TensorFlow, and JAX differentiate through layered networks using exactly this recursion.",
+    "Vanishing and exploding gradients arise from products of weight matrices and activation derivatives across layers; residual connections, normalization layers, ReLU activations, and careful initialization are the standard remedies.",
+    "Universal approximation theorems show that feedforward networks can represent continuous functions, while depth-separation results and neural tangent kernel theory study the gap between representability, trainability, and generalization."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "feedforward-neural-networks",
+  "status": "implemented"
+}

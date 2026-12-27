@@ -1,0 +1,272 @@
+export const hijriSteps = [
+  {
+    op: 'Compare the lengths of the lunar and solar years',
+    from: String.raw`L_{\mathrm{lunar}} \approx 354.37\ \text{days}, \qquad L_{\mathrm{solar}} \approx 365.25\ \text{days}`,
+    to: String.raw`r = \frac{L_{\mathrm{lunar}}}{L_{\mathrm{solar}}} \approx 0.9702`,
+    why: 'The Hijri calendar is purely lunar: twelve lunar months total about 354.37 days, while the solar year used by Roman and modern calendars is about 365.25 days. One Hijri year therefore advances the solar date by roughly 0.9702 of a year, about eleven days less than a full solar year.',
+  },
+  {
+    op: 'Count elapsed Hijri years from the epoch',
+    from: String.raw`Y_{\mathrm{AH}} = 1 \quad\text{marks the first Hijri year}`,
+    to: String.raw`N_{\mathrm{AH}} = Y_{\mathrm{AH}} - 1`,
+    why: 'Year 1 of the Hijri calendar began in 622 CE. By the start of year Y the calendar has completed Y - 1 full Hijri years, so the elapsed count is Y minus one. Using Y instead of Y minus one is the most common arithmetic slip in quick conversions.',
+  },
+  {
+    op: 'Multiply elapsed Hijri years by the lunar-to-solar ratio',
+    from: String.raw`\Delta Y_{\mathrm{CE}} \approx (Y_{\mathrm{AH}} - 1) \times 0.9702`,
+    to: String.raw`Y_{\mathrm{CE}} \approx 622 + 0.9702\,(Y_{\mathrm{AH}} - 1)`,
+    why: 'Each elapsed Hijri year corresponds to about 0.9702 solar years. Adding that span to the anchor date of 622 CE gives the approximate solar year in which the Hijri year begins.',
+  },
+  {
+    op: 'Check the approximation and state its limits',
+    from: String.raw`Y_{\mathrm{AH}} = 21 \;\Rightarrow\; Y_{\mathrm{CE}} \approx 622 + 0.9702 \times 20 = 641.4`,
+    to: String.raw`\text{start of } 21\ \mathrm{AH} \approx 641\text{–}642\ \mathrm{CE}`,
+    why: 'The result 641.4 agrees with the conventional dating of the battle of Nihavand to 641 or 642 CE. The approximation ignores the month and day, and the calendar has no leap-month correction, so a date late in a Hijri year can fall in the following solar year. Exact conversion requires a tabular calendar and the month and day from the source.',
+  },
+];
+
+<PrereqNote>
+You should know the broad outline of the Sasanian empire and the seventh-century war between Byzantium and Iran, and have a basic sense of the Rashidun caliphate that followed the death of the Prophet Muhammad in 632. The quantitative sections use only ratios and simple arithmetic; no economics or statistics background is required. Keep a mental map of Iraq, the Zagros mountains, Khuzistan and Khurasan, because the conquest moved along those corridors.
+</PrereqNote>
+
+In the 630s the Sasanian empire, which had dominated Iran and Mesopotamia for four centuries, lost its field armies and then its capital to Arab armies advancing from the Arabian peninsula. Within two decades Arab garrisons controlled Mesopotamia, Khuzistan, the Iranian plateau and the routes toward Central Asia. The speed of the collapse is striking, but the phrase Arab conquest conceals a long process: local treaties, resistance, revolts, slow conversion and the survival of Persian administrative and cultural institutions. This module follows the conquest from the last Sasanian kings through the battles of al-Qadisiyya and Nihavand, then examines how Arab rule was organised through garrison cities, tribute and the legal category of dhimma, and why Iranian society remained recognisably Persian even as it became part of a Muslim empire.
+
+Two questions guide the chapter. First, how did a state that had just fought the Roman empire to a standstill lose its heartland so quickly? Second, what changed after the fighting stopped? The answer to the first lies in the interaction of a severe Sasanian political crisis with the unexpected unity and mobility of the early caliphate. The answer to the second lies in the fact that conquest was not the same as conversion. For centuries after the battles, most Iranians were still non-Muslim, Middle Persian remained a language of administration and literature, and local notables continued to manage the land. Yet the conquest set in motion new tax categories, new cities, new religious communities and eventually new political dynasties that reshaped Iranian identity.
+
+## 1. Iran on the Eve of the Conquest
+
+The Sasanian empire reached its greatest territorial extent under Khusrau II, who reigned from 590 to 628. His long war with the Byzantine emperor Heraclius, which began in 602, initially went well for Iran: Sasanian armies took Syria, Egypt and parts of Anatolia and even besieged Constantinople. Then Heraclius counter-attacked through the Caucasus into Mesopotamia, disastrously for the Sasanians. In 628 Khusrau II was overthrown and killed by his own son and nobles. The peace settlement restored the old frontier, but the Sasanian state was exhausted. Between 628 and 632 a rapid succession of rulers, including the young Ardashir III and the queens Purandokht and Azarmidokht, was installed and removed by rival magnates. Yazdegerd III, a grandson of Khusrau II, was crowned in 632 at Istakhr in Persis when he was still a youth. He inherited an empire whose treasury was depleted, whose great families competed for control of the court, and whose legitimacy had been shaken by defeat and regicide.
+
+<Definition term="Conquest narrative (futuh)">
+Futuh is the Arabic term for openings or conquests and also names a genre of historical writing that narrates them. Works such as al-Baladhuri's ninth-century Book of the Conquests of the Lands and al-Tabari's universal history preserve earlier reports about battles, treaties and the settlement of taxes. These narratives are indispensable, but they were compiled long after the events, often from local traditions and legal concerns, so they cannot be read as neutral battle reports.
+</Definition>
+
+Other pressures compounded the political crisis. The Sasanian monarchs had long depended on great noble houses and on taxation drawn from Mesopotamian irrigation agriculture. The war had disrupted trade and agriculture, and the decades after 628 brought famine, plague and fiscal disorder according to later narratives whose reliability varies. On the western desert frontier the Sasanians relied on Arab client rulers, the Lakhmids of Hira, to guard against raids from the peninsula. Around the early seventh century the Lakhmids fell out with the Sasanian court and were displaced, removing a buffer just as a new power was forming in Arabia. A skirmish at Dhi Qar sometimes dated around 604 to 611, in which Arab tribes defeated a Sasanian force, was remembered later as a portent. It was not a decisive battle, but it showed that the frontier was permeable.
+
+<Intuition>
+Think about what an army from the Arabian desert could and could not do. It could move quickly across arid ground where large Sasanian armies depended on roads, fodder and supply trains. It could not easily capture walled cities or besiege mountain fortresses without local support. The Arab conquests succeeded where political authority had already fragmented: towns and local landowners often negotiated terms rather than fight to the last man. The Sasanian capital region fell after a few pitched battles because the central government had lost both its field army and the confidence of provincial magnates, not because every Iranian district was conquered at once.
+</Intuition>
+
+## 2. From Raids to Conquest, 633–651
+
+After the death of Muhammad in 632, the first caliph Abu Bakr (632–634) consolidated control over Arabia in the so-called wars of apostasy and then authorised raids into Iraq. Arab tribal groups had already been moving and fighting along the desert margins, and some settled Arab communities in lower Iraq were drawn into the struggle. The early campaign led by Khalid ibn al-Walid won several engagements in 633, but a larger confrontation went badly: at the battle of the Bridge, or al-Jisr, in 634, a Persian force defeated an Arab army and killed its commander. The setback did not end the advance. Under the second caliph Umar (634–644), Arab armies were reinforced and organised more systematically.
+
+The decisive battle in Iraq was al-Qadisiyya, traditionally dated to 15 or 16 AH, around 636 to 637 CE. Sa'd ibn Abi Waqqas commanded the Arab army; the Sasanian side was led by Rustam Farrukhzad, a general from the great noble families. The battle lasted several days and ended in a Sasanian defeat and the death of Rustam. The victory opened the way to al-Mada'in, the conurbation around Ctesiphon on the Tigris, which fell in 637. The Sasanian court fled east. Further fighting at Jalula and in Khuzistan followed, while Yazdegerd III tried to hold the plateau and rally provincial forces. In 641 or 642, at Nihavand in the Zagros region, an Arab army defeated a large Sasanian force often described in later sources as the last concerted royal resistance. The victory was remembered as the conquest of conquests. The resistance did not cease at once: Yazdegerd fled through Ray and Isfahan toward Kirman and Khurasan, where local rulers and Arab commanders continued to fight and negotiate. He was killed at Marv in 651, probably by a local miller, and his death became a symbol of the end of the dynasty. Campaigns under the caliph Uthman (644–656), especially those of Abd Allah ibn Amir from Basra, brought Khurasan and Sistan into the caliphate by the early 650s, though control in frontier regions remained loose.
+
+<Definition term="Sulh and 'anwa">
+Arabic legal and historical terminology distinguished lands taken by treaty (sulh) from lands taken by force ('anwa). In practice the difference blurred, but it mattered for taxation and land tenure: treaty terms could specify a fixed tribute and confirm local ownership, while land taken by force might be treated as conquered land subject to the kharaj. The many local treaties preserved in later narratives are partly legal documents and partly stories about legitimacy.
+</Definition>
+
+<Derivation title="Approximating a Hijri date in the common era" steps={hijriSteps} />
+
+<InteractiveEquation
+  title="Approximate Hijri-to-common-era conversion"
+  formula={String.raw`Y_{\mathrm{CE}} \approx 622 + 0.9702\,(Y_{\mathrm{AH}} - 1)`}
+  symbols={[
+    { symbol: 'Y_{\\mathrm{AH}}', label: 'Hijri year', meaning: 'The year number in the lunar Islamic calendar, counted from the migration to Medina.' },
+    { symbol: 'Y_{\\mathrm{CE}}', label: 'Common-era year', meaning: 'The approximate solar year in which the Hijri year begins.' },
+    { symbol: '0.9702', label: 'Year ratio', meaning: 'The ratio of the mean lunar year of 354.37 days to the solar year of 365.25 days.' },
+  ]}
+  controls={[{ key: 'ah', label: 'Hijri year (AH)', min: 1, max: 100, step: 1, defaultValue: 21 }]}
+  readout={(v) => {
+    const ah = Math.round(v.ah);
+    const ce = 622 + 0.9702 * (ah - 1);
+    return [
+      { label: 'Approximate solar year', value: `c. ${ce.toFixed(1)} CE`, tone: 'accent' },
+      { label: 'Elapsed Hijri years', value: String(ah - 1) },
+      { label: 'Elapsed solar years', value: (0.9702 * (ah - 1)).toFixed(1) },
+      { label: 'Nearest whole year', value: String(Math.round(ce)) },
+    ];
+  }}
+  note="The result locates the start of the Hijri year, not every event within it. Because a Hijri year is about eleven days shorter than a solar year, the same solar date moves earlier in the Hijri calendar over time; exact matching needs month and day."
+/>
+
+Notice how the slider responds to the missing year one. Setting it to 1 gives 622 CE, the year of the Hijra, while setting it to 21 gives about 641.4 CE for the start of 21 AH. The formula is deliberately simple: it ignores the extra days of individual years and the gap between a year's beginning and a specific battle date. Its value is that it makes the ~0.97 ratio visible and explains why events dated a few Hijri years apart are often a little less than that many solar years apart.
+
+<WorkedExample title="Dating three turning points of the conquest" difficulty="Beginner">
+
+Use the approximation $Y_{\mathrm{CE}} \approx 622 + 0.9702(Y_{\mathrm{AH}} - 1)$ to locate three famous dates: al-Qadisiyya in 16 AH, Nihavand in 21 AH, and the death of Yazdegerd III in 30 or 31 AH.
+
+<Step n={1} title="Convert 16 AH">
+For $Y_{\mathrm{AH}} = 16$, the calculation is $622 + 0.9702 \times 15 = 622 + 14.553 = 636.55$. The start of 16 AH therefore falls in the second half of 636 CE, and the year runs into 637 CE. This matches the conventional dating of al-Qadisiyya to about 636–637 CE. Note that some sources place the battle in 15 AH, which begins about one solar year earlier; the discrepancy reflects real uncertainty in the reports.
+</Step>
+
+<Step n={2} title="Convert 21 AH">
+For $Y_{\mathrm{AH}} = 21$, the calculation is $622 + 0.9702 \times 20 = 622 + 19.404 = 641.404$. The start of 21 AH is therefore late in 641 CE, and the year extends into 642 CE. Nihavand is conventionally dated to 641 or 642 CE, so the check succeeds within the promised one-year precision.
+</Step>
+
+<Step n={3} title="See why the death date of Yazdegerd is reported two ways">
+For 30 AH the start is $622 + 0.9702 \times 29 = 650.14$, and for 31 AH it is $622 + 0.9702 \times 30 = 651.11$. A death in 651 CE therefore sits close to the boundary between the two Hijri year labels. Without the month and day from the source, we cannot decide from the year number alone whether the event is in 30 or 31 AH. This is a concrete case where the approximation exposes a real chronological ambiguity rather than creating it.
+</Step>
+
+</WorkedExample>
+
+## 3. Garrison Cities, Taxes and the Dhimma
+
+The conquerors did not settle Iran in the manner of later colonial migrations. Arab fighters were concentrated in new or expanded garrison cities, the amsar. Basra and Kufa grew in Iraq in the 630s, and Fustat was founded in Egypt in 641. These cities housed soldiers and their families, paid stipends from the treasury, and served as bases for further campaigns into Khuzistan, Fars and Khurasan. They also became arenas of tribal politics and religious debate. Kufa in particular became a centre of Alid sympathy and of the revolts that troubled the Umayyad caliphs. Keeping the conquerors in garrison cities, at least in the first generations, limited their dispersal into the countryside and left much local administration in the hands of Persian notables, village headmen and tax officials.
+
+<Definition term="Dhimma">
+Dhimma is the protected relationship between a Muslim ruler and a non-Muslim community that has accepted his sovereignty. In exchange for loyalty, the community keeps its religion and internal law and receives protection of life and property. The jizya is the material marker of this relationship. In early Islamic practice Zoroastrians were normally treated as dhimmis, although jurists debated their exact scriptural status because they were not Jews or Christians.
+</Definition>
+
+Taxation was the hinge between conquest and everyday life. The early Islamic sources describe two principal charges on non-Muslim agricultural populations: the jizya, a poll tax on adult men, and the kharaj, a land tax on conquered farmland. The terms were not always used with the precision of later legal manuals. At first, existing Sasanian tax assessments were often preserved, and collection continued through local officials and registers. The caliph Umar is credited in later tradition with establishing the diwan, a register of stipends and soldiers, and with refusing to distribute conquered agricultural land as private booty to Arab fighters. Whether every detail of that policy is historical or partly idealised, the outcome was that land remained taxed and cultivators stayed on the land.
+
+<Definition term="Jizya and kharaj">
+The jizya is a poll tax on free adult male dhimmis, though early practice allowed variations and exemptions. The kharaj is a land tax assessed on conquered agricultural land. In later jurisprudence, liability for kharaj could remain with the land even after its owner converted to Islam, while the jizya ceased on conversion. In the first century of Muslim rule these rules were still developing, and local treaties often fixed sums in coin or kind.
+</Definition>
+
+<InteractiveEquation
+  title="A toy fiscal ledger for a conquered province"
+  formula={String.raw`T = N\,(j + \bar{k}), \qquad s_j = \frac{j}{j + \bar{k}}`}
+  symbols={[
+    { symbol: 'N', label: 'Taxpayers', meaning: 'Taxable adult males in thousands, treated as one unit for the poll tax and as the matching base for the land tax.' },
+    { symbol: 'j', label: 'Jizya rate', meaning: 'Poll tax in dinars per adult male taxpayer.' },
+    { symbol: '\\bar{k}', label: 'Average kharaj', meaning: 'Average land tax in dinars per taxable unit of land or taxpayer.' },
+    { symbol: 'T', label: 'Total revenue', meaning: 'Total assessed revenue in thousands of dinars.' },
+  ]}
+  controls={[
+    { key: 'N', label: 'Taxpayers N (thousands)', min: 10, max: 200, step: 10, defaultValue: 100 },
+    { key: 'j', label: 'Jizya j (dinars)', min: 1, max: 4, step: 0.5, defaultValue: 2 },
+    { key: 'kbar', label: 'Average kharaj k (dinars)', min: 1, max: 10, step: 0.5, defaultValue: 3 },
+  ]}
+  readout={(v) => {
+    const N = v.N;
+    const j = v.j;
+    const kbar = v.kbar;
+    const total = N * (j + kbar);
+    const share = (j / (j + kbar)) * 100;
+    return [
+      { label: 'Total assessed revenue', value: `${total.toFixed(0)} thousand dinars`, tone: 'accent' },
+      { label: 'Jizya component', value: `${(N * j).toFixed(0)} thousand dinars` },
+      { label: 'Kharaj component', value: `${(N * kbar).toFixed(0)} thousand dinars` },
+      { label: 'Poll-tax share', value: `${share.toFixed(1)} percent` },
+    ];
+  }}
+  note="This is a transparent arithmetic model, not a reconstruction of recorded revenue. Actual Sasanian and early Islamic assessments varied by treaty, region, crop, irrigation and coinage. Notice that the jizya share depends only on the ratio of the two rates, while the total scales with the taxpaying population."
+/>
+
+The model highlights a structural incentive. If converting to Islam removed the jizya but left the kharaj in place, a taxable household might still weigh the social and political benefits of conversion against the loss of protection or status. Since the poll tax fell on free adult men of the protected community, a state that depended on jizya receipts had a fiscal interest in orderly collection rather than instant mass conversion. Conversely, conversion could bring exemption from the jizya in some times and places, access to military stipends or government service, and escape from social stigma. The result was not a single policy of forced conversion but a patchwork of incentives, local bargains and legal debates.
+
+<Why question="Why did most Iranians become Muslim only over several centuries after a rapid military conquest?">
+  <WhyLevel title="Intuition" depth={1}>
+    Conquest changes who governs; conversion changes what people believe and how they belong. After the battles, the Arab-Muslim presence was concentrated in garrison cities and military camps. The vast majority of villages and towns continued under non-Muslim religious leaders and local notables. There was no modern state bureaucracy, school system or mass media capable of converting a whole plateau quickly, and the new rulers needed taxpayers more than they needed new believers.
+  </WhyLevel>
+  <WhyLevel title="Legal and fiscal structure" depth={2}>
+    The dhimma system preserved recognized communities in exchange for the jizya, while the kharaj tied revenue to land. Local treaties often guaranteed that existing customs and temples would continue. Converts became clients (mawali) attached to Arab tribes, which could mean new opportunities but also second-class status and social dependence. Fiscal officials sometimes resisted conversions that reduced the tax base, and jurists debated whether land tax should continue after conversion. These institutions slowed religious change at the same time as they made the conquest administratively durable.
+  </WhyLevel>
+  <WhyLevel title="Evidence and chronology" depth={3}>
+    The sources do not allow a precise count of conversions. Genealogical and biographical dictionaries mention some converts and scholars, coins and inscriptions give official names, and archaeological surveys show the slow appearance of mosques and Muslim burial practices alongside continued Zoroastrian sites. Richard Bulliet's quantitative study of name frequencies in medieval biographical dictionaries proposed S-shaped conversion curves and estimated that Iran's Muslim majority emerged only around the ninth or tenth century or later. Subsequent scholars have criticised the representativeness of biographical dictionaries and argued for regional variation, but the broad conclusion of gradual conversion is widely accepted.
+  </WhyLevel>
+  <WhyLevel title="Research frontiers" depth={4}>
+    Current work combines onomastics, prosopography, archaeology and environmental history. Researchers examine the names on coins, seals and inscriptions to track when distinctly Muslim names became common in different regions; they map the foundation and expansion of mosques and the decline or continuity of fire temples; and they study settlement patterns, irrigation and climate records to see how the conquest interacted with demographic and economic change. Because the surviving evidence is biased toward cities, officials and religious elites, historians now avoid forcing all of Iran into a single conversion timetable and speak instead about regional paths.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="The Arab conquest of Iran was followed by mass forced conversion, so Iranians became Muslim within a few generations of the battles.">
+The conquest established Muslim political rule, but conversion of the population was far slower. For centuries after 651 there were still substantial Zoroastrian, Christian and Jewish communities in Iran, and Middle Persian Zoroastrian literature continued to be copied and compiled under Muslim rule. The dhimma system, treaties and tax structures did not require conversion. Social and fiscal incentives did draw people toward Islam over time, and majority conversion did happen, but the process stretched across centuries and varied by region. The image of a single wave of forced conversion obscures both the persistence of non-Muslim communities and the gradual, uneven nature of Islamisation.
+</Misconception>
+
+## 4. Aftermath: Continuity, Conversion and Iranian Dynasties
+
+The first century of Arab rule preserved a striking amount of Sasanian infrastructure. Early Muslim governors in the east issued silver drachms that copied the portrait and reverse type of the late Sasanian king Khusrau II, adding Arabic inscriptions in the margins. These Arab-Sasanian coins show how the conquerors stepped into existing fiscal and monetary networks rather than inventing a new system from scratch. Persian-speaking officials kept tax registers; local notables (dihqans) retained land and authority in many districts; and the Sasanian bureaucratic vocabulary and practices entered Islamic administration. The caliph Abd al-Malik's coinage reforms in the 690s created a distinctly Islamic silver and gold coinage with only inscriptions, but in the east Sasanian-style types survived in use for a time before the new dirham became standard.
+
+<Counterexample title="Dhi Qar was a skirmish, not the conquest">
+Later Arabic tradition remembered the battle of Dhi Qar around 604 to 611 as an Arab triumph over Persia. Because the sources tell the story in heroic terms, it is tempting to treat it as the first decisive blow. The chronology and the sequence of conquests show otherwise: Sasanian power remained intact for another generation, Arab raids in 633 faced defeats such as the battle of the Bridge in 634, and the decisive campaigns came after the caliphate mobilised larger forces. Dhi Qar illustrates how later storytellers projected the meaning of the conquest backward onto earlier frontier clashes.
+</Counterexample>
+
+Religious and cultural change was gradual and uneven. Zoroastrian communities continued to worship in fire temples, pay taxes and adjudicate their own affairs, although discriminatory rules and the loss of royal patronage gradually reduced their public standing. Priests and lay scholars preserved ritual texts and composed works in Middle Persian, including large compilations and narratives that would be written down in the ninth and tenth centuries. Some Zoroastrians emigrated to Gujarat in western India, where later tradition traced the Parsi community to medieval refugees. Christians, Jews and Buddhists also remained part of the Iranian landscape. Meanwhile, Muslims in Iran were divided among Arab settlers, converts and their descendants, and the new religion was coloured by local ideas and conflicts. Kufa became a locus of Shi'i loyalty to the family of Ali, while Khurasan became a centre of anti-Umayyad mobilisation that helped bring the Abbasid dynasty to power in 750.
+
+<Definition term="Mawali">
+Mawali is the plural of mawla, a term with many meanings including client, freed person and ally. In early Islamic society non-Arab converts usually became clients of an Arab tribe, which provided protection and status but also implied dependency. By the late Umayyad period many mawali and their descendants had become soldiers, scholars and administrators, and they demanded equality with Arabs. Their complaints, combined with tribal and regional grievances in Khurasan, powered the Abbasid revolution of 747 to 750.
+</Definition>
+
+<Intuition>
+Imagine a Persian landlord in the Zagros in 700 and ask what changed. His village still pays tax, now assessed through an Arab governor and his local agents. He may have learned some Arabic, and some neighbours may have converted and taken Muslim names, but Persian is still spoken, Zoroastrian priests still perform rituals, and his family's claim to the land is older than the caliphate. Then ask a Persian convert in Kufa in the same decade: he speaks Arabic in public, prays toward Mecca, and resents being treated as a second-class client by Arab tribesmen. Both experiences belong to the same aftermath, which is why simple stories of complete rupture or complete continuity both fail.
+</Intuition>
+
+New Persian culture emerged from this world rather than from a pure survival of Sasanian forms. By the ninth and tenth centuries, writers in Khurasan and Transoxiana were composing court poetry in New Persian written in the Arabic script, supported by the Samanid dynasty and other eastern courts. Arabic remained the language of religion, law and scholarship, but Persian became a major literary and administrative language again. Politically, the weakening of the Abbasid caliphs allowed governors and local dynasties to assert themselves: the Tahirids in Khurasan, the Saffarids from Sistan, the Samanids in Transoxiana, and later the Buyids from Daylam, who entered Baghdad in 945. These dynasties were Muslim and often claimed descent from Iranian noble families or Sasanian heroes, while competing for legitimacy within the caliphate. This period, sometimes called the Iranian intermezzo, was not a national liberation but a restructuring of power in which Persian-speaking elites became central to Islamic governance.
+
+<Research>
+<ResearchConnection title="Documentary evidence and the quantitative history of conversion">
+Conquest history was once written almost entirely from later literary narratives such as al-Tabari and al-Baladhuri. Newer research draws on coins, inscriptions, papyri and documents. Arab-Sasanian drachms allow numismatists to identify governors, mints and the gradual adoption of Arabic legends, while Bactrian documents from northern Afghanistan preserve contracts and administrative correspondence from the centuries around the conquest. In the study of conversion, Richard Bulliet used name frequencies from biographical dictionaries to propose regional conversion curves, a method that sparked debate about sampling bias and has been refined with larger prosopographical databases and computational text analysis. Archaeologists map settlement shifts and religious buildings, and environmental historians examine plague, climate and irrigation evidence, often carefully qualifying earlier claims of a single environmental disaster. The result is a picture of gradual, regionally varied transformation rather than a sudden change of faith.
+</ResearchConnection>
+</Research>
+
+<Rigor>
+Periodisation matters. The military conquest of Iran is usually dated from the campaigns of 633 to the death of Yazdegerd III in 651 and the incorporation of Khurasan in the 650s, but Muslim rule over the plateau was consolidated through the Umayyad period (661–750). Conversion, urbanisation and the formation of a Persian Islamic culture are processes of the eighth to tenth centuries. Treating all three as one event produces two common errors: crediting the conquest with instant Islamisation, and ignoring the long military and fiscal history that followed the battles. A careful account distinguishes military control, administrative organisation and religious change, and uses different kinds of evidence for each.
+</Rigor>
+
+## 5. Exercises
+
+<Exercise
+  id="iran4-conquest-1"
+  kind="numeric"
+  difficulty={1}
+  answer={641.4}
+  tolerance={0.2}
+  unit="CE"
+  wrongAnswers={[
+    { value: 642.4, explanation: "This applies the 0.9702 factor to 21 full Hijri years instead of the 20 elapsed years between 1 AH and 21 AH." },
+    { value: 622, explanation: "This uses the Hijra anchor year without multiplying the elapsed Hijri years by the lunar-to-solar ratio." }
+  ]}
+  hints={[
+    "Use $Y_{\\mathrm{CE}} \\approx 622 + 0.9702(Y_{\\mathrm{AH}} - 1)$.",
+    "For 21 AH, the number of elapsed Hijri years is 20, not 21."
+  ]}
+  solution={String.raw`Substitute $Y_{\mathrm{AH}} = 21$ into the approximation: $Y_{\mathrm{CE}} \approx 622 + 0.9702 \times (21 - 1) = 622 + 19.404 = 641.404$. Rounded to one decimal place, this is 641.4 CE. The start of 21 AH therefore falls around 641.4 CE, consistent with the conventional dating of Nihavand to 641 or 642 CE.`}
+>
+Using the approximation $Y_{\mathrm{CE}} \approx 622 + 0.9702(Y_{\mathrm{AH}} - 1)$, what approximate common-era year marks the start of 21 AH? Give your answer to one decimal place.
+</Exercise>
+
+<Exercise
+  id="iran4-conquest-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    "They were expelled from Iran immediately, and their fire temples were all demolished during the conquest.",
+    "They were normally treated as protected dhimmis who could keep their religion in return for loyalty and the jizya, though jurists debated their scriptural status.",
+    "They were required to convert to Islam within one year of surrender or face execution.",
+    "They paid no taxes, because Zoroastrianism was classified as a branch of Islam."
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: "There was no general expulsion of Zoroastrians at the conquest, and many fire temples and communities survived for centuries under Muslim rule, even though patronage and legal status declined over time.",
+    2: "The dhimma did not impose a one-year ultimatum to convert. It preserved recognised non-Muslim communities in exchange for loyalty and taxation, although later discriminatory rules and social pressure could be severe.",
+    3: "Zoroastrians were generally taxed as dhimmis, including the jizya; their religion was not classified as a form of Islam, though jurists discussed how to fit them into the category of protected non-Muslims."
+  }}
+  hints={[
+    "Think about the legal category of dhimma and the tax called the jizya.",
+    "Recall the Qur'anic term Majus and the debates among jurists about whether Zoroastrians counted as People of the Book."
+  ]}
+  solution={String.raw`In early Islamic practice Zoroastrians were usually classed as dhimmis, or protected non-Muslims. In return for accepting Muslim sovereignty and paying the jizya, they could maintain their religion and internal community life. Because Zoroastrians were not Jews or Christians, jurists debated their precise scriptural status, sometimes linking them to the Majus named in the Quran. Practice was more inclusive than some strict legal theories, and Zoroastrian communities persisted for centuries.`}
+>
+After the Arab conquest, what was the usual legal and fiscal position of Zoroastrian communities that submitted to Muslim rule?
+</Exercise>
+
+<Exercise
+  id="iran4-conquest-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    "Explain why the Sasanian state was already weakened before 633, and why the early caliphate was able to mobilise effectively.",
+    "Describe how the fighting spread from al-Qadisiyya and al-Mada'in to Nihavand, the flight of Yazdegerd III, and the campaigns in Khurasan.",
+    "Explain why political conquest, tax arrangements and religious conversion happened on different timescales."
+  ]}
+  solution={String.raw`The Sasanian collapse of the 630s is best explained by a combination of prior exhaustion and rapid Arab mobilisation. Khusrau II's long war with Byzantium ended in a peace that restored frontiers but left the treasury depleted and the monarchy discredited. Between 628 and 632 a series of coups installed and removed rulers until the young Yazdegerd III was crowned; noble factions divided the court, and the Lakhmids of Hira, the old Arab buffer on the desert frontier, had been weakened. The early caliphate, after consolidating Arabia, sent armies into Iraq in 633. Despite a defeat at the battle of the Bridge in 634, it could reinforce and reorganise; at al-Qadisiyya in 636–637 the Sasanian field army was destroyed, and al-Mada'in fell in 637. Further victories at Jalula and Nihavand in 641–642 broke organised resistance on the plateau. Yazdegerd fled east and was killed at Marv in 651, while Arab commanders continued into Khurasan and Sistan in the 650s. Conquest was not a single event: local treaties and Persian officials kept administration running, communities remained non-Muslim under the dhimma and paid the jizya, and conversion to Islam proceeded gradually over centuries, driven by fiscal incentives, social mobility, urban life and religious change rather than a single forced campaign.`}
+>
+Why did the Sasanian state collapse so rapidly after 632, and why should the Arab conquest not be treated as the immediate conversion of Iran to Islam?
+</Exercise>
+
+## 6. Synthesis
+
+The Arab conquest of Iran began in the context of an exhausted Sasanian monarchy and a newly unified Arabian polity. Raids from 633 became conquest after al-Qadisiyya in 636–637 and Nihavand in 641–642, but local resistance, treaties and the death of Yazdegerd III at Marv in 651 show how long the process took. Chronology relies on comparing later Arabic conquest narratives with coins, documents and archaeology, and simple Hijri-to-solar conversion clarifies dates while exposing their uncertainty.
+
+The deeper aftermath was institutional and religious. Arab rule settled soldiers in garrison cities and adapted Sasanian taxation, coinage and local administration, while the dhimma framework allowed Zoroastrian, Christian and Jewish communities to persist. Conversion was slow, uneven and driven by a mixture of incentives, social pressure and urbanisation rather than a single forced event. Persian language and administrative culture survived, and by the ninth and tenth centuries New Persian literature, Arabic-Islamic scholarship and autonomous dynasties such as the Tahirids, Saffarids and Samanids were reshaping Iran within the Muslim world. The conquest was therefore both a sharp political rupture and the beginning of a long transformation that made Iran a Muslim society without erasing its Iranian inheritance.
+
+<Synthesis title="The conquest and its aftermath at a glance">
+- **Causes:** Byzantine war exhaustion, succession chaos after 628, noble factionalism, loss of the Lakhmid buffer, and effective caliphal mobilisation.
+- **Chronology:** raids from 633; al-Qadisiyya 636–637; al-Mada'in 637; Nihavand 641–642; Yazdegerd III killed at Marv 651; Khurasan campaigns in the 650s.
+- **Administration:** garrison cities (Basra, Kufa, Fustat), stipend registers, Perso-Sasanian fiscal continuity, Arab-Sasanian coinage.
+- **Religion and society:** dhimma, jizya and kharaj; Zoroastrian, Christian and Jewish communities persisted; conversion to Islam took centuries and varied by region.
+- **Longer aftermath:** mawali, Umayyad tensions, the Abbasid revolution, New Persian literature, and ninth–tenth century Iranian dynasties.
+</Synthesis>

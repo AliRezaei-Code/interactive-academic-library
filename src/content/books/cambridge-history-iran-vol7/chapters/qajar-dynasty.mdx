@@ -1,0 +1,292 @@
+export const marchSteps = [
+  {
+    op: 'Reduce base march speed by a passability factor',
+    from: String.raw`v\ \text{(km/day)},\qquad f\in(0,1]`,
+    to: String.raw`d_{\mathrm{eff}} = v\,f\ \text{(km/day)}`,
+    why: String.raw`A column cannot use its full road speed every day. Mountains, river crossings, baggage, weather and foraging consume time. Multiplying the base speed $v$ by a factor $f$ at or below one produces an effective advance of $v f$ kilometres per day. The factor is a modelling assumption chosen by the user, not a measured constant of Qajar warfare.`,
+  },
+  {
+    op: 'Divide the route length by the effective daily advance',
+    from: String.raw`T = \frac{D}{d_{\mathrm{eff}}}`,
+    to: String.raw`T = \frac{D}{v\,f}`,
+    why: String.raw`At a constant effective rate, the number of marching days equals total distance divided by distance per day. Substituting $d_{\mathrm{eff}} = v f$ gives $T = D/(v f)$. The units cancel: kilometres divided by kilometres per day leaves days.`,
+    identity: String.raw`\frac{\mathrm{km}}{\mathrm{km/day}} = \mathrm{day}`,
+  },
+  {
+    op: 'Rewrite the route length in farsakhs',
+    from: String.raw`D_{\mathrm{km}} \approx 6\,D_{\mathrm{farsakh}}`,
+    to: String.raw`T \approx \frac{6\,D_{\mathrm{farsakh}}}{v\,f}`,
+    why: String.raw`Pre-modern itineraries were often described in farsakhs, roughly an hour or two of travel on foot or by caravan. Using the common approximation of six kilometres per farsakh converts an itinerary into the same model. Because the farsakh varied regionally, every converted distance is approximate.`,
+  },
+  {
+    op: 'Test how the model scales',
+    from: String.raw`D \longrightarrow 2D,\qquad f \longrightarrow f/2`,
+    to: String.raw`T \longrightarrow \frac{2D}{v(f/2)} = 4\,\frac{D}{v f}`,
+    why: String.raw`Doubling the route doubles the time, and halving the passability factor doubles it again, so the combined change multiplies the estimate by four. This scaling check shows why the model is linear in distance and inversely proportional to speed and passability: it makes the assumptions visible instead of hiding them inside a single number.`,
+  },
+];
+
+<PrereqNote>
+No specialist knowledge of Iranian history is assumed. You will need a rough mental map of Iran — the Caspian coast and Alborz mountains in the north, Azerbaijan and the Caucasus to the north-west, Khorasan to the east, and the plateau cities of Isfahan, Shiraz and Kerman in the centre and south. Remember that the Safavid empire collapsed in 1722, that Nadir Shah reunified much of the country between 1736 and 1747, and that his assassination in 1747 opened decades of regional competition. We will also use two clearly labelled arithmetic models — march time and treasury centralisation — to make scale and incentives visible; they are illustrations, not statistics from the period.
+</PrereqNote>
+
+In 1796 a ruler who had spent much of his youth as a hostage in Shiraz was formally crowned shah of Iran. Agha Muhammad Khan Qajar had returned to his northern homeland only seventeen years earlier, when Karim Khan Zand died in 1779. Within fifteen years he had defeated the last Zand ruler, destroyed or absorbed rival Qajar competitors, brought the Caucasus khanates and Georgia into his orbit through a brutal campaign, and ended the remnant of the Afsharid dynasty in Khorasan. His coronation announced that the long fragmentation of Iran after the Safavid collapse was over — or at least that one man now claimed the whole inheritance.
+
+This chapter tells that story as political history rather than as a list of battles. Its central question is how a ruler from a divided tribal confederation, operating from the Caspian frontier, reassembled a monarchy after two generations of collapse. The answer lies in three overlapping processes: the collapse of the Zand order after Karim Khan's death; Agha Muhammad Khan's patient use of Qajar kinship networks, patronage and terror; and the wider geopolitical pressure of the Ottoman and Russian empires on Iran's frontiers. The chapter also asks what kind of state the Qajars founded. Calling the outcome a "restoration" of the Safavid empire would mislead: the Qajar monarchy was a new military-tribal order with its own capital, its own fiscal habits and its own unresolved weaknesses.
+
+<SourceRef>Cambridge History of Iran, Vol. VII, Chapter 3, "Agha Muhammad Khan and the Establishment of the Qajar Dynasty", pp. 104–143</SourceRef>
+
+## 1. Iran after the Safavids: A Fragmented Political Landscape
+
+The Safavid dynasty fell in 1722 after Afghan forces from Kandahar besieged and took Isfahan. What followed was not a single interregnum but a chain of reconstructions and collapses. Nadir Shah, a Khorasani military commander, expelled the invaders and declared himself shah in 1736. He campaigned as far as Delhi, reorganised the army and finance, and tried to turn a confederation of tribal and provincial forces into a centralised empire. His assassination in 1747 immediately undid much of that work. His Afsharid descendants held Khorasan, but real power fragmented among regional commanders, tribal chiefs and local dynasties.
+
+In the centre and south, Karim Khan Zand emerged as the most successful of Nadir's successors. From Shiraz he governed a broad belt of Iran for roughly two decades, presenting himself less as a new dynastic emperor than as a regent or protector of the realm. He rebuilt towns, encouraged trade and kept a relatively light fiscal hand in return for regular revenue. Yet his authority was personal and regional. The Caspian provinces, Azerbaijan and the Caucasus were never securely under his control, and Khorasan remained outside it. When he died in 1779, his relatives and commanders fought over the inheritance, turning the Zand camp into a series of short-lived rulers and rival claimants.
+
+The Qajar tribe occupied a different position in this landscape. Its households were a confederation of pastoral and military groups divided above all into the Davalu and Qavanlu branches, with estates, villages and political marriages tying them to Astarabad and Mazandaran. Their lands south-east of the Caspian lay between the Turkmen steppe, Khorasan and central Iran. That position made them useful to Nadir Shah, dangerous to the Zands and chronically prone to internal feuds: a successful Qajar ruler first had to defeat his own kinsmen.
+
+<Definition term="Zand interregnum">
+The period in which the Zands, under Karim Khan Zand and his successors, dominated central and southern Iran after the fall of the Afsharids. "Interregnum" is a later label rather than a contemporary name: contemporaries experienced it as a real monarchy centred on Shiraz. In this book's chronology it ends with the defeat of Lotf Ali Khan Zand in 1794, after which Agha Muhammad Khan claimed the sole royal title.
+</Definition>
+
+<Definition term="Qajar tribe">
+A Turkic tribal confederation of Oghuz descent, split into Davalu and Qavanlu branches, whose leaders held grazing lands and villages in Astarabad and Mazandaran. Its warriors formed the core of Agha Muhammad Khan's army, and its internal rivalries shaped the politics of the dynasty's first decade.
+</Definition>
+
+<Intuition>
+Picture the Iranian plateau in the 1770s as an archipelago of power rather than a single kingdom with a single capital. Shiraz, Isfahan, Mashhad, Tabriz, Tbilisi, Baku and Astarabad each sat at the centre of its own network of taxes, garrisons and local notables. Roads linked them, but a ruler could not simply command the distance between them. A successful conqueror had to move quickly with cavalry, negotiate with local elites, seize revenue stocks and then move on before rivals could combine. Geography therefore rewarded mobility and punished long sieges. The Qajar heartland south-east of the Caspian was poor in cash but rich in cavalry horses and tribal manpower, and it stood close to both the Turkmen raiding frontier and the wealthy cities of central Iran.
+</Intuition>
+
+## 2. Agha Muhammad Khan's Rise from Astarabad
+
+Agha Muhammad Khan was born in 1742, the son of Muhammad Hasan Khan, a leader of the Qajar Davalu. His childhood was destroyed by the wars of the 1740s. After Nadir Shah's assassination, the young Qajar prince was captured by forces loyal to Nadir's nephew Adil Shah, who ordered him castrated when he was about six years old. The operation was intended to end his dynastic prospects; it gave him the title Agha and left him permanently excluded from fathering an heir. His father continued to fight for power in northern Iran, was killed in 1759, and in 1763 Agha Muhammad Khan was taken as a hostage to Shiraz.
+
+The sixteen years he spent under Karim Khan Zand's watch were a political education. He was treated as a privileged captive rather than a condemned prisoner, allowed to keep retainers and to observe the Zand administration at close range. He learned how Karim Khan collected revenues, balanced tribal contingents and negotiated with towns. He also learned patience. When Karim Khan died in 1779, Agha Muhammad Khan escaped or was released from Shiraz and rode north to Astarabad, where his lineage and the Qajar tribes gave him a base.
+
+What followed was not a rapid march to the throne. Between 1779 and the early 1790s he fought a slow campaign to make himself master of his own people. Qavanlu rivals, local Mazandarani chiefs and other Qajar kinsmen contested his authority. He moved against them with a mixture of marriage alliances, punitive expeditions and summary executions, and he gradually converted his tribal following into a disciplined personal army of household troops, cavalry and allied contingents. In 1786 he fixed his capital at Tehran, a town near the ruins of Rayy on the southern slope of the Alborz. The choice was strategic: Tehran lay within reach of Mazandaran and the Caspian, of Azerbaijan to the north-west and of Khorasan and Isfahan to the east and south.
+
+<Definition term="Agha Muhammad Khan Qajar" symbol="1742–1797">
+The founder of the Qajar dynasty. Born into the Davalu branch of the Qajar tribe, he was castrated as a child and held as a hostage in Shiraz from 1763 to 1779. After returning to the north he defeated Qajar rivals, made Tehran his capital, destroyed the Zand dynasty at Kerman in 1794, campaigned in Georgia in 1795, ended the Afsharid remnant in Khorasan in 1796, and was formally crowned shah in March 1796. He was assassinated at Shusha in June 1797.
+</Definition>
+
+<InteractiveEquation
+  title="Illustrative march-time model"
+  formula={String.raw`T = \frac{D}{v\,f}`}
+  symbols={[
+    { symbol: 'T', label: 'Marching days', meaning: 'Estimated number of days needed to move a column along a route, excluding long rests or siege time.' },
+    { symbol: 'D', label: 'Route length', meaning: 'Distance in kilometres. You choose it on the slider; it is not drawn from an archival itinerary.' },
+    { symbol: 'v', label: 'Base speed', meaning: 'Hypothetical average kilometres per day on good terrain.' },
+    { symbol: 'f', label: 'Passability factor', meaning: 'A number between 0.4 and 1 that reduces the base speed for mountains, rivers, baggage and weather.' },
+  ]}
+  controls={[
+    { key: 'D', label: 'Route length D (km)', min: 100, max: 1500, step: 50, defaultValue: 600 },
+    { key: 'v', label: 'Base speed v (km/day)', min: 10, max: 40, step: 1, defaultValue: 25 },
+    { key: 'f', label: 'Passability factor f', min: 0.4, max: 1, step: 0.05, defaultValue: 0.8 },
+  ]}
+  readout={(v) => {
+    const D = v.D;
+    const speed = v.v;
+    const f = v.f;
+    const eff = speed * f;
+    const days = D / eff;
+    return [
+      { label: 'Effective advance', value: `${eff.toFixed(1)} km per day`, tone: 'accent' },
+      { label: 'Estimated marching days T', value: `${days.toFixed(1)} days` },
+      { label: 'Equivalent weeks', value: `${(days / 7).toFixed(1)} weeks` },
+      { label: 'Farsakhs at 6 km each', value: `${(D / 6).toFixed(0)} farsakhs (approximate)` },
+    ];
+  }}
+  note="A transparent logistics illustration, not a historical statistic. Distances, speeds and passability factors are hypothetical slider inputs chosen to expose how time scales with terrain. A slower speed or a lower passability factor raises the estimate sharply."
+/>
+
+<Derivation title="Deriving the illustrative march-time relation" steps={marchSteps} />
+
+The model is deliberately simple, and its simplicity is the point. A ruler moving an army across the plateau faced a trade-off between speed, supply and control. Fast cavalry could cover ground quickly but could not besiege a city; a slow column with baggage and artillery arrived late and consumed more food. Historical campaigns were determined by these constraints as much as by battles. When contemporaries wrote that a ruler "arrived before his enemies could unite," they were describing a logistics race as well as a diplomatic one.
+
+## 3. Victory over the Zands and the Reunification of Iran
+
+Karim Khan's death opened a decade of Zand quarrels. His sons, brothers and commanders succeeded one another in Shiraz while local governors chose sides. Agha Muhammad Khan watched from the north and moved south when the balance favoured him. By the late 1780s he controlled Tehran, Qom, Kashan and much of central Iran, and he had begun to demand tribute from towns that had previously looked to Shiraz. The decisive confrontation came with Lotf Ali Khan Zand, a capable but overmatched prince who fought a long rearguard campaign across southern Iran.
+
+In 1794 Qajar forces captured Kerman, where Lotf Ali Khan had taken refuge after a wide-ranging march through Fars and Yazd. Lotf Ali Khan was captured and executed, ending Zand dynastic claims. Contemporary and later chronicles record that Agha Muhammad Khan punished Kerman with exceptional severity, ordering killings, enslavement and the blinding of many inhabitants. Historians debate the exact scale of the massacre and the reliability of hostile chronicles, but the political logic is not in doubt: terror was a deliberate instrument for deterring future resistance in a state that lacked a dense administrative apparatus. Similar exemplary punishments and forced population transfers recur throughout his reign.
+
+With the Zands eliminated, Agha Muhammad Khan turned to the wider claims of the old Iranian monarchy. In 1795 he marched into Georgia, where King Erekle II had accepted Russian protection through the Treaty of Georgievsk in 1783. At the battle of Krtsanisi the Qajar army defeated the Georgian force, and Tbilisi was sacked. The campaign served several purposes at once: it punished a ruler who had transferred his allegiance to Russia, asserted the shah's claim to the Caucasus, and advertised to the khanates of Ganja, Karabakh, Shirvan and Baku that a new overlord was back. It also provoked Russia. In 1796 a Russian expedition under Valerian Zubov advanced into the eastern Caucasus and occupied Derbent; only the death of Catherine II and the recall ordered by Paul I prevented a wider war.
+
+In 1796 Agha Muhammad Khan marched east against the Afsharid remnant in Khorasan. Mashhad submitted, the aged Shah Rukh was removed, and the Afsharid line that had held Khorasan since Nadir Shah's time came to an end. Returning west, the ruler was formally crowned shah in March 1796, after years of ruling as the strongest military chief in Iran. The coronation was the constitutional moment of the dynasty: it transformed a successful Qajar chieftaincy into a monarchy with a capital, a court and a claim to the whole Iranian inheritance.
+
+<InteractiveEquation
+  title="Illustrative central-treasury model"
+  formula={String.raw`C = n\,R\,c,\qquad L = n\,R\,(1-c)`}
+  symbols={[
+    { symbol: 'n', label: 'Revenue units', meaning: 'A hypothetical number of provinces or fiscal districts contributing to the central government.' },
+    { symbol: 'R', label: 'Yield per unit', meaning: 'A hypothetical average revenue per district in arbitrary accounting units.' },
+    { symbol: 'c', label: 'Central share', meaning: 'The fraction of assessed revenue the centre actually collects after local governors, tax farmers and tribal intermediaries take their share.' },
+    { symbol: 'C', label: 'Central receipts', meaning: 'Revenue reaching the shah\'s treasury in this model.' },
+    { symbol: 'L', label: 'Local retention', meaning: 'Revenue kept at the local level, equal to the complement of C.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Revenue units n', min: 4, max: 24, step: 1, defaultValue: 12 },
+    { key: 'R', label: 'Yield per unit R (units)', min: 5, max: 50, step: 1, defaultValue: 10 },
+    { key: 'c', label: 'Central share c', min: 0.1, max: 0.9, step: 0.05, defaultValue: 0.4 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const R = v.R;
+    const c = v.c;
+    const total = n * R;
+    const central = total * c;
+    const local = total - central;
+    return [
+      { label: 'Total assessed revenue', value: `${total.toFixed(1)} units` },
+      { label: 'Central receipts C', value: `${central.toFixed(1)} units`, tone: 'accent' },
+      { label: 'Local retention L', value: `${local.toFixed(1)} units` },
+      { label: 'Share reaching the centre', value: `${(c * 100).toFixed(0)} percent` },
+    ];
+  }}
+  note="A transparent fiscal illustration, not a record of Qajar revenue. It shows why a monarchy that governed through tribal chiefs and provincial governors struggled to turn overall wealth into cash and soldiers at the centre. Raising c means closer collection or a larger crown domain; lowering it means empowered intermediaries."
+/>
+
+## 4. How the Qajar State Held Together
+
+The Qajar monarchy that emerged in 1796 was personal, military and mobile. Its core was the shah's household and the Qajar tribal cavalry, reinforced by allied contingents, military slaves or freedmen and provincial levies raised through governors. Agha Muhammad Khan did not inherit a professional bureaucracy comparable to the Ottoman scribal service. He worked through secretaries and financial officials, but loyalty to the ruler, fear of punishment and the expectation of reward bound the state together.
+
+Revenue came from the land tax on villages and estates, dues from pastoral tribes, customs, confiscations from defeated rivals and the shah's own crown lands. Because administration was thin, much revenue stuck to local intermediaries. The crown could increase its share by moving officials, confiscating estates, demanding extraordinary levies, or appearing with an army. The central share of revenue therefore depended as much on political leverage as on the nominal tax rate.
+
+Terror was part of the system. The treatment of Kerman, the sack of Tbilisi and the punishment of rebellious kinsmen showed provincial notables what resistance would cost and made surrender preferable to flight. Yet Agha Muhammad Khan also used clemency and patronage: towns that submitted on terms often kept their officials and paid a levy. His itinerant court turned submission into revenue and troops.
+
+Tehran embodied the new order. It was not an ancient metropolis like Isfahan or Shiraz, but its position at the junction of routes linking the Caspian, the plateau and the north-east, combined with the presence of the court, garrison and treasury, drew merchants and craftsmen. The city began the ascent that would make it the permanent capital of Iran.
+
+<Counterexample title="Why tribal unity alone does not explain the Qajar victory">
+It is tempting to say that Agha Muhammad Khan won because the Qajar tribe was united behind him. The record shows otherwise. The Qajar confederation was divided between Davalu and Qavanlu lineages, and Agha Muhammad Khan spent years defeating or outmanoeuvring Qajar rivals who did not accept his leadership. Nor did tribal loyalty automatically deliver central Iran. Had the Zand succession after 1779 produced a stable ruler, the Qajar chief might have remained one regional power among several. His victory required the Zand civil war, the defection or defeat of individual Zand commanders, the capture of cities and revenue, and the timely use of force. Tribal unity was an achievement of his reign, not its precondition.
+</Counterexample>
+
+<Misconception belief="Agha Muhammad Khan simply restored the Safavid empire, so his dynasty inherited a ready-made state.">
+The Safavid state had collapsed in 1722, and more than seventy years of fragmentation intervened. Nadir Shah's empire had also disintegrated after 1747. The Qajar monarchy was built out of new materials: a tribal military elite, a household retinue, a new capital at Tehran, and a fiscal system that depended heavily on coercion and negotiation with provincial notables. Its legitimacy was military and dynastic, not the sacred charisma of the Safavid shaykhs. Agha Muhammad Khan claimed the throne by conquest and coronation, and his successor Fath Ali Shah inherited a realm that still had to be defended, administered and legitimated. The Qajar founding is better understood as reunification under new management than as restoration.
+</Misconception>
+
+The patchwork nature of that monarchy also explains its fragility. Agha Muhammad Khan was assassinated in June 1797 at Shusha in Karabakh by two servants of his own camp. He had no sons, so his brother's son Baba Khan was brought from Shiraz and acclaimed as Fath Ali Shah. The dynasty survived because the Qajar elite preferred a single heir to a war of succession, and because the institutions of the court and capital had already begun to settle around Tehran. But the new ruler inherited a system in which personal relationships, tribal contingents and provincial bargaining remained decisive.
+
+## 5. Why Did the Qajar Founding Succeed?
+
+Two questions organise the historical interpretation of the chapter. First, why did the Qajar reconstruction succeed where earlier attempts after Nadir Shah's death had failed? Second, what kind of state did it create? The Why block below approaches both questions at four depths, from the military geography of the plateau to modern historical debates about state formation.
+
+<Why question="Why did the Qajar dynasty succeed in reunifying Iran, and how did its founding differ from a revived Safavid empire?">
+  <WhyLevel title="Intuition" depth={1}>
+    A fragmented realm is like a game in which several players hold pieces but none can see the whole board. After Karim Khan Zand died, the strongest pieces in the south belonged to quarrelling Zand relatives, while the north had no single master. Agha Muhammad Khan held a compact tribal base close to the Caspian and the central routes, waited for his rivals to weaken one another, and then struck. His early years as a hostage gave him a view of the Zand system from inside; his lack of a son made him dependent on the wider Qajar family, which shaped the succession but did not prevent the founding of a dynasty.
+  </WhyLevel>
+  <WhyLevel title="Conjuncture and political structure" depth={2}>
+    The Qajar takeover depended on a specific conjuncture: the Zand succession crisis after 1779, the absence of an effective Afsharid power in the west, and the willingness of many towns and provincial notables to accept a new overlord in exchange for order. Structurally, Agha Muhammad Khan combined tribal cavalry with household troops, personal patronage and exemplary violence. He did not build a central bureaucracy or a standing army on European lines; he ruled by moving between centres with a large armed court, extracting submission and revenue, and replacing or punishing uncooperative local rulers. This made the state effective at conquest but dependent on the shah's personal energy.
+  </WhyLevel>
+  <WhyLevel title="Evidence, chronology and the limits of the sources" depth={3}>
+    The main narrative sources are later chronicles written by or for Qajar officials and scholars, together with European travellers and diplomatic reports and the records of Russian and Ottoman neighbours. Court chronicles are panegyric and moralising: they magnify the shah's justice and victory and describe his enemies as rebels. Russian and Ottoman papers are hostile in a different way. That is why historians treat reported massacre figures, taxes and troop numbers with caution and use coins, decrees, waqf endowments, correspondence and buildings as controls. The chronology of the rise is reasonably secure — return from Shiraz in 1779, Kerman in 1794, Georgia in 1795, coronation in March 1796, murder in June 1797 — but exact dates of minor campaigns and administrative measures remain debated.
+  </WhyLevel>
+  <WhyLevel title="Historiography and comparative research" depth={4}>
+    Older accounts treated the Qajars as a story of decline before the constitutional revolution and the Pahlavis. Later scholarship, including the Cambridge History of Iran volume in which this chapter appears, treats the eighteenth and early nineteenth centuries as a period of reconstruction and state formation with its own logic. Comparative historians ask how post-nomadic and frontier states converted military power into durable taxation and legitimacy, comparing the Qajars with the Ottomans and the Russian empire. Recent work on the Caucasus stresses a frontier of alliances, trade, slavery and migration long before the nineteenth-century wars, and digital prosopography and mapping now help reconstruct elite networks and campaign routes.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="Planning an illustrative march from Astarabad toward Tehran" difficulty="Introductory">
+
+Suppose a column must cover an illustrative route of 50 farsakhs. Using the conventional approximation of six kilometres per farsakh, the route is about 300 km. Imagine a base march speed of 25 km per day and a passability factor of 0.8. Estimate the marching time and check how the answer changes if the passability factor falls to 0.4.
+
+<Step n={1} title="Convert the itinerary into kilometres">
+Using $D_{\mathrm{km}} \approx 6 D_{\mathrm{farsakh}}$, a 50-farsakh route gives $D \approx 6 \times 50 = 300$ km. This is a rough conversion: a farsakh was not a standardised modern kilometre, and itineraries rounded distances by travel time rather than surveying them.
+</Step>
+
+<Step n={2} title="Compute the effective daily advance">
+With base speed $v = 25$ km/day and passability $f = 0.8$, the effective advance is $d_{\mathrm{eff}} = 25 \times 0.8 = 20$ km per day. The factor degrades speed for terrain, baggage, weather and foraging; it is a chosen input of the model, not a historical constant.
+</Step>
+
+<Step n={3} title="Divide distance by daily advance">
+The estimated marching time is $T = 300 / 20 = 15$ days. The unit check is kilometres divided by kilometres per day, giving days. If halts or a siege are added, the total time must be computed separately; this model covers only movement.
+</Step>
+
+<Step n={4} title="Check sensitivity to the passability assumption">
+If $f$ falls to $0.4$, the effective advance is $10$ km/day and the time becomes $300 / 10 = 30$ days. Halving the passability factor doubles the estimate. This sensitivity is the point of the model: historical campaign timing depended heavily on terrain and season, and a small diary of assumptions can make a qualitative historical claim quantitatively explicit.
+</Step>
+
+</WorkedExample>
+
+## 6. Sources, Debates and Research Directions
+
+Historians of the Qajar founding work with an uneven documentary base. The fullest narrative sources are chronicles composed under Qajar patronage, which portray Agha Muhammad Khan as a stern but legitimate king who restored order. They preserve campaign sequences and names of officials, but they borrow from older Persian mirrors-for-princes and exaggerate the contrast between Zand chaos and Qajar justice. European accounts add outside observations, often shaped by diplomatic agendas, while Russian and Ottoman archives record frontier negotiations, refugee movements and military intelligence.
+
+The chapter's emphasis on reunification points toward four research directions: comparative state formation, the history of violence and how to weigh chronicle reports of massacres such as Kerman and Tbilisi, the Caucasus frontier where Qajar, Georgian, Armenian, Daghestani and Russian actors met, and environmental and economic history.
+
+<Rigor>
+A rigorous reconstruction keeps four kinds of claim separate. First, dates: the return from Shiraz in 1779, the move to Tehran in 1786, Kerman in 1794, the Georgian campaign in 1795, the Khorasan campaign and coronation in 1796, and the assassination in June 1797 are secure anchors, while the details of many smaller campaigns are not. Second, numbers: chronicles often give rounded or symbolic figures for troops and casualties, so quantitative claims require cross-checking and explicit assumptions. Third, causation: geography, Zand division, Qajar organisation and individual ruthlessness are interacting factors, not a single cause. Fourth, terminology: "tribe", "state" and "feudalism" are analytical labels that carry assumptions. The two arithmetic models in this chapter make their assumptions explicit so that they can be criticised rather than mistaken for evidence.
+</Rigor>
+
+<Research>
+<ResearchConnection title="From chronicle to state formation: reading the Qajar archive">
+The Cambridge History chapter sits within a broader historiography that shifted from dynastic narrative toward structural history. Researchers ask how the Qajar monarchy extracted revenue, recruited soldiers, adjudicated disputes and represented legitimacy. Alongside chronicles they use coins and mint output, court decrees, waqf endowment deeds, surviving tax registers, travellers' reports and foreign diplomatic archives. Comparative work places the Qajars alongside other post-nomadic and frontier polities, while digital prosopography and historical GIS help reconstruct elite marriage networks and campaign itineraries. These methods do not replace narrative political history; they make its claims testable.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="iran7-qajar-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={40}
+  tolerance={0.5}
+  hints={[
+    'First compute the effective daily advance $d_{\\mathrm{eff}} = v f$.',
+    'Then divide the route length by that daily advance: $T = D/(v f)$.',
+  ]}
+  solution={'The effective daily advance is $d_{\\mathrm{eff}} = 24 \\times 0.75 = 18$ km per day. The estimated marching time is $T = 720 / 18 = 40$ days. Check: $40$ days at $18$ km per day covers $720$ km, and the units kilometres divided by kilometres per day give days. This is an illustration of the logistics model, not a historical itinerary.'}
+  wrongAnswers={[
+    { value: 30, explanation: 'You divided 720 by 24 and ignored the passability factor. The column advances at 24 × 0.75 = 18 km per day, not 24 km per day.' },
+    { value: 22.5, explanation: 'You multiplied distance by the speed factor instead of dividing by effective speed. Time equals distance divided by (speed × passability).' },
+  ]}
+>
+A hypothetical Qajar column marches along a 720 km route at a base speed of 24 km per day with a passability factor of 0.75. Using the model $T = D/(v f)$, how many marching days does the estimate give?
+</Exercise>
+
+<Exercise
+  id="iran7-qajar-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Agha Muhammad Khan inherited the Safavid bureaucracy intact and simply restored its capital and administration.',
+    'The Qajar takeover exploited the Zand succession crisis after 1779 while building on a north Iranian tribal base, personal household troops and coercive campaigns.',
+    'The Qajar dynasty succeeded mainly because European trading companies financed Agha Muhammad Khan\'s army.',
+    'The Qajars owed their success to a single decisive battle in which the Ottomans defeated the Zands.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The Safavid state collapsed in 1722 and more than seventy years of fragmentation followed. The Qajars built a new military-tribal monarchy with a new capital at Tehran, not a restored Safavid administration.',
+    2: 'European trading companies had commercial and diplomatic interests in Iran, but they did not finance the Qajar conquest; Agha Muhammad Khan relied on tribal contingents, household troops, revenue from conquered towns and confiscations.',
+    3: 'The last Zand ruler, Lotf Ali Khan, was defeated by Qajar forces at Kerman in 1794, and the Ottomans were not the instrument of Qajar victory. The Qajar rise came from a long internal contest, not a single Ottoman battle.',
+  }}
+  hints={[
+    'What happened to the Zand order after Karim Khan Zand died in 1779?',
+    'Where was the Qajar tribal heartland, and what role did internal fragmentation among the Zands play?',
+  ]}
+  solution={'The Qajars did not restore a pre-existing state. After the Safavid collapse of 1722 and the disintegration of Nadir Shah\'s empire after 1747, Iran was divided among regional powers. Karim Khan Zand\'s death in 1779 produced a prolonged Zand succession struggle. Agha Muhammad Khan, based in the Qajar heartland south-east of the Caspian, first defeated his own tribal rivals, then moved into central Iran, took Tehran as his capital, and in 1794 eliminated the Zand claimant Lotf Ali Khan. He combined tribal cavalry, household troops, patronage and severe coercion; he did not inherit a functioning Safavid bureaucracy or rely on European financing.'}
+>
+Which statement best explains why the Qajar dynasty was able to establish itself as the ruling monarchy of Iran after 1779?
+</Exercise>
+
+<Exercise
+  id="iran7-qajar-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Explain first what happened to central authority between 1722 and 1779: Safavid collapse, Nadir Shah, the Afsharid succession and the Zand regional order.',
+    'Then identify the specific openings and resources Agha Muhammad Khan used: the Zand succession crisis after 1779, his north Iranian base, his own tribal rivals, and the role of Tehran.',
+    'Finally, assess the meaning of "reunification": which regions were brought under Qajar rule, by what methods, and why "restoration of the Safavid empire" is misleading.',
+  ]}
+  solution={'A strong answer makes four moves. First, it sets the scene: the Safavid empire fell in 1722; Nadir Shah reunified much of Iran but his assassination in 1747 fragmented the country again; Karim Khan Zand built a regional monarchy in central and southern Iran but never controlled the Caspian and Caucasus frontier, and his death in 1779 opened a damaging succession struggle. Second, it locates Agha Muhammad Khan: born into the Davalu branch of the Qajar tribe in 1742, he was castrated as a child on Adil Shah\'s orders and held in Shiraz as a hostage from 1763 until Karim Khan\'s death. Returning north in 1779, he had to defeat Qajars of the Qavanlu branch and other local rivals before he could turn outward. Third, it narrates the phases of reunification: consolidation in Mazandaran and at Tehran (capital from 1786); advance into central Iran; victory over Lotf Ali Khan Zand at Kerman in 1794; the Georgian campaign of 1795 and sack of Tbilisi; the end of the Afsharid remnant in Khorasan in 1796; formal coronation in March 1796. Fourth, it assesses the methods and limits: tribal cavalry, household troops, personal patronage, terror (Kerman, Tbilisi), confiscation and forced movement, with weak bureaucratic penetration and considerable local retention of revenue. The outcome is better called a new Qajar monarchy than a Safavid restoration: its legitimacy was military and dynastic, its capital was Tehran, and its elite was the Qajar tribal-military network. Acknowledging the fragility exposed by the 1797 assassination and the succession of his nephew Baba Khan, who reigned as Fath Ali Shah, strengthens the argument.'}
+>
+Why is the establishment of the Qajar dynasty by Agha Muhammad Khan better described as a reunification of Iran under a new military monarchy than as a restoration of the Safavid empire? In your answer, discuss the collapse of central authority after 1722, the Zand interregnum, Agha Muhammad Khan's methods and base of support, and the significance of Tehran.
+</Exercise>
+
+## 8. Synthesis
+
+<Synthesis title="The Qajar founding at a glance">
+The Qajar founding is a case study in how political order is rebuilt after imperial collapse. The Safavid collapse of 1722 and the disintegration of Nadir Shah's empire after 1747 left Iran divided among regional powers. Karim Khan Zand constructed a stable but regional monarchy from Shiraz; his death in 1779 opened the succession crisis that Agha Muhammad Khan exploited. From a Qajar tribal base south-east of the Caspian, he first mastered his own lineage and rivals, then advanced into central Iran, took Tehran as his capital and ended Zand rule at Kerman in 1794. The Georgian campaign of 1795, the end of the Afsharid remnant in Khorasan in 1796 and the coronation of March 1796 completed the reunification on his own terms.
+
+Three themes tie the chapter together. First, **geography and mobility**: the plateau rewarded rapid cavalry campaigns and punished slow, over-extended sieges. Second, **coalition and coercion**: Agha Muhammad Khan ruled through tribal loyalty, household retainers and exemplary violence; his state was strong at conquest and thinner in routine administration. Third, **legitimacy and succession**: the coronation of 1796 claimed the old royal title, but the new dynasty rested on a new capital, a new elite and a ruler with no direct heir. His assassination in 1797 did not undo the reunification, because the Qajar elite and the court at Tehran survived the transfer of power to Fath Ali Shah.
+
+The <Link to="/graph?concept=qajar-dynasty">concept graph</Link> connects this founding episode to the later Qajar chapters on Fath Ali Shah and Muhammad Shah, the nineteenth-century reforms, and the broader concepts of tribal confederacy, capital formation and post-imperial state reconstruction.
+</Synthesis>

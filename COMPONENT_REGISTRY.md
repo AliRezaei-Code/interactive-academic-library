@@ -106,7 +106,7 @@ All widgets accept optional `title`, `subtitle`, and expose Reset. They live in 
 | Component | Responsibilities |
 |---|---|
 | `Topbar` | Sidebar toggle, brand, breadcrumbs, search trigger (⌘K), AI tutor pill, audiobook link, theme toggle. |
-| `LeftSidebar` | Global shelves/continue card on non-book routes; on book/reader routes: book picker with filterable 39-work popover, implemented module links, expandable TOC tree with covered/uncovered markers and page numbers. |
+| `LeftSidebar` | Global shelves/continue card on non-book routes; on book/reader routes: book picker with filterable 74-work popover, implemented module links, expandable TOC tree with covered/uncovered markers and page numbers. |
 | `RightRail` | Reader-only: DOM outline with scroll spy, definitions, key equations, prerequisite links, related-concept chips, saved notes textarea, bookmark button. |
 | `SearchPalette` | ⌘K/Ctrl K modal; token-scored search across TOC + prose; arrow/Enter/Esc navigation; highlighted matches. |
 | `GlobalAudioPlayer` | Persistent bottom player: play/pause, previous/next lecture, ±15 s, seek, recall-pause chip, speed, volume/mute, repeat cycle, bookmark timestamp, sleep timer panel, queue panel, audio/browser badge, error retry, transcript link. |

@@ -1,0 +1,295 @@
+export const arsacidDateSteps = [
+  {
+    op: 'Anchor the Arsacid era in astronomical year numbering',
+    from: String.raw`n = 1 \quad\text{begins in } 247\ \mathrm{BC}`,
+    to: String.raw`y_{\mathrm{astro}}(1) = -246`,
+    why: 'In astronomical year numbering there is no year zero: 1 BC is year 0, so 2 BC is year -1 and 247 BC is year -246. The first year of the era therefore occupies astronomical year -246.',
+  },
+  {
+    op: 'Count forward year by year from the first era year',
+    from: String.raw`y_{\mathrm{astro}}(n) = -246 + (n - 1)`,
+    to: String.raw`y_{\mathrm{astro}}(n) = n - 247`,
+    why: 'Era year n is n - 1 years later than era year 1. Distributing gives -246 + n - 1 = n - 247. Check: n = 248 gives year 1, which is AD 1.',
+  },
+  {
+    op: 'Read the sign of the resulting year',
+    from: String.raw`y_{\mathrm{astro}} \le 0 \;\Rightarrow\; \mathrm{BC}; \qquad y_{\mathrm{astro}} \ge 1 \;\Rightarrow\; \mathrm{AD}`,
+    to: String.raw`Y_{\mathrm{BC}} = 1 - y_{\mathrm{astro}}, \qquad Y_{\mathrm{AD}} = y_{\mathrm{astro}}`,
+    why: 'Positive astronomical years are AD years without change. An astronomical year of zero is 1 BC, so a non-positive year y corresponds to the BC label 1 - y. For example y = -67 is the BC year 1 - (-67) = 68.',
+  },
+  {
+    op: 'Check the endpoint against the fall of the dynasty',
+    from: String.raw`n = 471`,
+    to: String.raw`y_{\mathrm{astro}} = 471 - 247 = 224 \;\Rightarrow\; \mathrm{AD}\ 224`,
+    why: 'The era year 471 begins in AD 224, the year of the battle of Hormozdgan. The elapsed interval from the start of year 1 in 247 BC is 470 years, while counting both endpoint calendar labels inclusively gives 471. Keeping elapsed time separate from inclusive labels prevents off-by-one errors in historical dates.',
+  },
+];
+
+<PrereqNote>
+This chapter uses BC and AD dates, often approximate. Remember that there was no year zero: the year after 1 BC is AD 1, so the elapsed time from 247 BC to AD 224 is 470 years, not 471. We will also distinguish a literary source (a text written by an author with a purpose) from a documentary source (a coin, tablet or inscription produced as part of administration or exchange). A rough map of the eastern Mediterranean, Mesopotamia, Armenia and the Iranian plateau will help; no prior knowledge of Parthian history is assumed.
+</PrereqNote>
+
+For almost five centuries, from the revolt of Arsaces in roughly 247 BC to the death of Artabanus IV in AD 224, the Arsacid dynasty dominated the Iranian plateau and Mesopotamia. Its rulers called themselves king of kings, struck silver coins with Greek legends, negotiated with nomad confederations on their northern frontier, and fought Rome longer than any other state in antiquity. Yet the Arsacids left no court chronicle and no surviving code of law. What we know of their political history is assembled from coin die sequences, dated Babylonian tablets, scattered Greek and Roman narratives, Armenian and Chinese notices, and excavations at palace sites such as Old Nisa. This module reconstructs that history from its fragmentary sources and shows how a political order built on negotiated loyalties weathered Roman invasions before collapsing in the third century AD.
+
+The central theme is not simply a list of kings. It is the relationship between a royal centre and the many holders of power around it: great noble houses such as the Surens and Karens, subordinate kings in Armenia, Adiabene, Osrhoene and Characene, and self-governing cities in Mesopotamia. Roman writers often portrayed the Arsacid realm as an unstable confederation that could be frightened into submission. In practice it repeatedly absorbed severe defeats and recovered because power was distributed, so that losing a battle or even a capital did not mean losing the Iranian plateau. Understanding that structure also explains why the dynasty eventually fell to a ruler from Persis rather than to Rome.
+
+## 1. A Dynasty Seen Through Coins and Fragments
+
+Arsaces I was a leader of the Parni, a group within the Dahae confederation of the Central Asian steppe. Around the middle of the third century BC he took advantage of the weakening Seleucid grip on the satrapy of Parthia and established himself in the region south-east of the Caspian Sea. The Arsacids counted their years from this event, fixing the start of their dynastic era in 247 BC. The date matters because later historians, modern as well as ancient, used the Arsacid era as a chronological spine for the whole region.
+
+<Definition term="Arsacid era" symbol="n = 1 in 247 BC">
+An era is a continuous count of years from a founding event. Arsacid era year n begins in astronomical year n − 247, so year 1 begins in 247 BC and year 248 in AD 1. Babylonian scribes continued to date legal and astronomical documents by local kings and by era counts, and modern numismatists use the same anchor to order coins.
+</Definition>
+
+<Derivation title="Converting an Arsacid era year into a calendar date" steps={arsacidDateSteps} />
+
+Literary evidence for the Arsacids falls into several unequal groups. The fullest continuous narrative in a Western language survives in Justin's epitome of Pompeius Trogus, a Latin summary written centuries later that compresses and moralises its source. Strabo, writing under Augustus, preserves geographical and ethnographic details. Plutarch, Cassius Dio, Tacitus and Herodian describe particular wars and embassies, usually from a Roman point of view. These authors knew Parthia mainly as an adversary; their explanations of court politics are often guesses dressed as reports. Armenian historians supply a separate tradition about the Arsacid branch that ruled Armenia. Chinese dynastic histories mention the western kingdom of Anxi, usually identified with Parthia, and describe its silver coinage and trading networks. Each of these texts tells us something, and none gives an unfiltered view of the Parthian court.
+
+Documentary and material evidence carries much of the chronological weight. Parthian silver drachms and bronze coins carry a royal bust, a Greek or Parthian legend, a mint mark and an epithet, though normally no regnal year. Because dies wore out and were recut, specialists can sometimes arrange issues into a relative sequence; hoards show which types circulated together, and overstrikes reveal which king's coins were still current when a later ruler restruck them. Babylonian cuneiform tablets, including astronomical diaries and legal contracts, carry precise dates and occasionally mention kings or events. Excavations at Old Nisa in Turkmenistan uncovered a royal treasury complex with inscribed wine jars and ostraca, while caravan cities such as Dura-Europos on the Euphrates preserve buildings and documents from a zone of Roman–Parthian interaction. A handful of parchment deeds from Avroman in Kurdistan show Greek and Parthian legal formulas in daily use. The evidence is richest for frontier zones and weakest for the Iranian interior.
+
+<Rigor>
+When a chapter of political history speaks of a ruler's accession or death, the date is a reconstruction. Coin typology gives order, but it does not always tell us whether two types belong to one king, to a co-regent, or to a rival. Babylonian tablets give precise dates in local calendars, but only where scribes chose to record them. Classical narratives preserve dramatic episodes while compressing decades. A defensible chronology therefore combines several independent chains of evidence and marks disputed intervals explicitly, as with the so-called Parthian Dark Age from about 91 to 55 BC. The uncertainty is not a defect of the method; it is a feature of a distributed empire that generated few central archives.
+</Rigor>
+
+<Definition term="Philhellene" symbol="ΦΙΛΕΛΛΗΝ">
+The Greek word literally means friend of the Greeks. On Arsacid coinage it appears alongside titles such as Great King, King of Kings and Epiphanes. It advertised a ruler's participation in the Hellenistic political world inherited from Alexander's successors, where Greek city institutions, Greek lettering and royal gift-giving were shared idioms of legitimacy.
+</Definition>
+
+## 2. From Arsaces to Mithridates II: The Making of an Empire
+
+The earliest Arsacid rulers are thin figures. Arsaces I was followed by a successor usually called Arsaces II, and then by Phriapatius and Phraates I. All took the throne name Arsaces, which Greek and Roman writers used as a dynastic label much as later Europeans spoke of Caesar or Augustus. The early state was centred on Parthia and Hyrcania, a region of oases, mountain valleys and pasturelands at the south-eastern corner of the Caspian. Expansion westward began in earnest under Mithridates I, who reigned from about 171 to 138 or 137 BC. He took Media, the strategic plateau west of Parthia, and then moved into Babylonia, capturing Seleucia on the Tigris and Babylon in 141 BC. In 139 or 138 BC he defeated and captured the Seleucid king Demetrius II, an event that announced the Arsacids as a great power of the Near East.
+
+Mithridates I adopted the title King of Kings and displayed it on his coins, together with portrait types that imitated Seleucid models before developing a distinctive Arsacid look: a bearded bust, a royal diadem, and later the high tiara. His successors faced a different threat. Phraates II, who succeeded him, was defeated and killed by steppe nomads, probably Sakas or related groups displaced from Central Asia. His successor, often numbered Artabanus I or II, also died fighting them around 123 BC. The pattern shows a structural feature of Arsacid politics: the dynasty had two turbulent frontiers, and success against the Seleucids or Rome could be undone if the eastern and northern nomad frontier broke loose.
+
+<Definition term="King of Kings" symbol="βασιλεὺς βασιλέων">
+A title asserting that the ruler stands above other kings. It did not imply that every subordinate ruler was a salaried official. In the Arsacid context it was a claim to supremacy over a hierarchy of vassal kings and noble dynasts, expressed through coin legends, diplomacy and the ceremonial of the court.
+</Definition>
+
+<Intuition>
+Picture the Arsacid realm not as a single pyramid with a bureaucrat in every village, but as a web of negotiated relationships. A vassal king in Edessa or Armenia sent troops or tribute and avoided independent foreign policy, yet kept his own palace and often his own coins. A great noble house such as the Surens held extensive lands, raised cavalry from its clients and could place a king on the throne or remove one. The Arsacid monarch was the largest shareholder in this partnership, not its sole owner. This explains why Roman envoys often found that winning over one noble or one vassal did not end the war.
+</Intuition>
+
+Mithridates II, whose reign ran from about 123 to 87 BC, restored Arsacid authority after the defeats on the eastern frontier. He campaigned in Mesopotamia, brought the kingdom of Characene and other small states into dependence, and sought to control Armenia and the northern trade routes. His reign also produced the first recorded diplomatic encounter between Rome and Parthia: according to Plutarch, the Roman commander Sulla, acting in the east about 96 BC, met an Arsacid envoy and took the seat of honour at their rendezvous, an incident that both sides remembered as a test of status. Under Mithridates II the coins carry an elaborate array of titles and the bust becomes more consistently Iranian in dress and headgear, even while the legends remain Greek.
+
+<InteractiveEquation
+  title="Arsacid era year to calendar year"
+  formula={String.raw`y_{\mathrm{astro}} = n - 247, \qquad Y_{\mathrm{BC}} = 1 - y_{\mathrm{astro}}`}
+  symbols={[
+    { symbol: 'n', label: 'Era year', meaning: 'The year number counted from the Arsacid era beginning in 247 BC.' },
+    { symbol: 'y_{\\mathrm{astro}}', label: 'Astronomical year', meaning: 'A continuous year count in which 1 BC is 0 and AD 1 is 1.' },
+    { symbol: 'Y_{\\mathrm{BC}}', label: 'BC label', meaning: 'The familiar BC year, equal to 1 minus a non-positive astronomical year.' },
+  ]}
+  controls={[{ key: 'n', label: 'Arsacid era year n', min: 1, max: 471, step: 1, defaultValue: 180 }]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const astro = n - 247;
+    const date = astro <= 0 ? `${1 - astro} BC` : `AD ${astro}`;
+    return [
+      { label: 'Era year n begins in', value: date, tone: 'accent' },
+      { label: 'Astronomical year', value: String(astro) },
+      { label: 'Elapsed years since 247 BC', value: String(n - 1) },
+      { label: 'Boundary check', value: n === 247 ? '1 BC, the year before AD 1' : n === 248 ? 'AD 1, immediately after 1 BC' : n === 471 ? 'AD 224, the year of Hormozdgan' : 'Within the Arsacid era' },
+    ];
+  }}
+  note="The readout assumes that era years begin in spring, matching the Babylonian New Year; the exact month depends on the document. Move n to 247 and 248 to see the missing year zero, and to 471 to reach AD 224."
+/>
+
+The widget makes the off-by-one problem visible. If you set n to 247, the beginning falls in 1 BC; set n to 248 and it jumps to AD 1 with no year in between. If you set n to 471, the era reaches AD 224, the year in which Ardashir I defeated Artabanus IV. The elapsed count of 470 years is different from the inclusive count of 471 calendar years, and both appear in textbooks depending on whether an author counts intervals or labels.
+
+## 3. How Arsacid Power Worked
+
+The Arsacid political order is best described as a confederation of unequal partners under a king of kings. At the centre stood the royal court, which moved between residences in Parthia, Media and Mesopotamia rather than sitting permanently in one capital. Ctesiphon, opposite Seleucia on the Tigris, became the principal winter residence and symbolic capital; Ecbatana in Media and sites in Hyrcania and Parthia served as summer or eastern centres. The court consisted of the king's household, Iranian noblemen, Greek-speaking secretaries and retainers, and representatives of subordinate rulers. There was no single administrative template that applied everywhere.
+
+<Definition term="Vassal king">
+A vassal king was a subordinate ruler who acknowledged the Arsacid king of kings as superior, normally providing military contingents and avoiding an independent foreign policy, while retaining local government. The kings of Osrhoene with their capital at Edessa, the kings of Adiabene around Arbela, the rulers of Characene at the head of the Persian Gulf and the Arsacid kings of Armenia are the best-known examples.
+</Definition>
+
+The great noble houses were not merely courtiers. The Surens, who controlled territory in Sakastan and eastern Iran, supplied the commander who destroyed Crassus at Carrhae in 53 BC; two centuries later the Sasanian inscriptions still list great houses as pillars of the realm. The Karens held lands in Media and Hyrcania, and the Mihrans appear in the western and northern marches. These houses raised cavalry from their estates and dependants, married into the royal family, and expected the king to consult them. When an Arsacid king died without a secure successor, noble factions could put forward rival brothers or cousins and fight a civil war while the Roman frontier was left to local commanders.
+
+<Why question="Why did Arsacid kings present themselves as both Iranian kings of kings and Hellenistic philhellenes?">
+  <WhyLevel title="Intuition" depth={1}>
+    A king who ruled many peoples needed a message that worked in more than one setting. On the Iranian plateau, noblemen expected a king with Iranian titles, a royal diadem and a claim to Achaemenid-scale supremacy. In Mesopotamia, Greek-speaking citizens of Seleucia and other cities were used to Hellenistic monarchs who patronised temples, issued Greek legends and called themselves friends of the Greeks. The Arsacids borrowed both languages of power because they ruled both audiences.
+  </WhyLevel>
+  <WhyLevel title="Political structure" depth={2}>
+    Arsacid authority depended on the cooperation of Greek city governments in Mesopotamia, Babylonian temple institutions, Iranian noble houses and vassal kings. A coin legend that combined Greek royal titulature with Aramaic or Parthian inscriptions, or a ruler who sponsored both Greek theatre and Iranian fire cults, could speak to several constituencies without creating a unified administration. Legitimacy was a portfolio of claims, each tailored to a different relationship.
+  </WhyLevel>
+  <WhyLevel title="Evidence from coins and monuments" depth={3}>
+    Arsacid silver coins carry the king's bust wearing a diadem or tiara and legends in Greek that name him as king, great king, king of kings and philhellene, sometimes with epithets such as Epiphanes or Theopator. The portraits shift over time from beardless Hellenistic types to heavily bearded, Iranian-style figures. From the first century AD onward some issues add Parthian language written in Aramaic script, and the Sasanian successors eventually replaced Greek titulature with Middle Persian inscriptions. Numismatists therefore read coin iconography as a record of shifting political vocabulary rather than as a simple mirror of personal taste.
+  </WhyLevel>
+  <WhyLevel title="Historical interpretation and current research" depth={4}>
+    Older scholarship treated the Greek element in Arsacid coinage as a superficial veneer over an essentially nomadic Iranian state. Later work stresses cultural hybridity: the Arsacids inherited Seleucid administrative forms, used Greek cities as fiscal and commercial hubs, and kept Greek as a language of coinage for two centuries. Whether a title such as philhellene expressed genuine cultural affinity, diplomatic calculation, or simply the conventions of the mint is debated. Digital die studies, hoard databases and syntheses of Babylonian tablets now allow scholars to map changes in titulature and iconography against campaigns and conquests more precisely than was possible from literary texts alone.
+  </WhyLevel>
+</Why>
+
+<Counterexample title="The 'feudal' label does not fit neatly">
+Calling the Arsacid order feudal invites a picture of fiefs granted by a king in exchange for fixed military service, with a hierarchy of contracts and courts. Parthian evidence shows something looser: hereditary noble houses held lands whose origins were not royal grants, vassal kings inherited their thrones and sometimes minted coins, and cities negotiated their own privileges. When the Suren commander defeated Crassus he was acting as a magnate with his own client army, not as a salaried officer performing a contract. The term feudal can be a useful shorthand for decentralised aristocratic power, but it misleads if it suggests European-style legal fiefs or a fixed chain of command.
+</Counterexample>
+
+<Misconception belief="The Arsacids were uncultured steppe nomads who rejected Hellenistic civilisation and only fought Rome.">
+Arsacid coinage, architecture and administration were deeply entangled with Hellenistic and Mesopotamian institutions. The dynasty began among steppe peoples, but it ruled cities such as Seleucia on the Tigris, employed Greek scribes and mints, called itself philhellene, and patronised local temples and cults. Warfare with Rome was one dimension of a much more complex political and cultural order. Equating the Arsacids with destruction of Hellenism also obscures how they preserved and transformed Iranian traditions, including the Zoroastrian cults that later Sasanian rulers systematised.
+</Misconception>
+
+<InteractiveEquation
+  title="Illustrative mean regnal tenure"
+  formula={String.raw`\bar{L} = \frac{D}{N}, \qquad D = 470\ \text{elapsed years}`}
+  symbols={[
+    { symbol: 'D', label: 'Dynastic span', meaning: 'Elapsed years from the start of Arsacid era year 1 in 247 BC to AD 224.' },
+    { symbol: 'N', label: 'Rulers in sequence', meaning: 'The number of rulers you choose to divide the span among; this is an illustrative count, not a canonical list.' },
+    { symbol: '\\bar{L}', label: 'Mean tenure', meaning: 'The arithmetic average obtained by dividing the span by the number of rulers.' },
+  ]}
+  controls={[{ key: 'N', label: 'Rulers in the sequence N', min: 10, max: 45, step: 1, defaultValue: 30 }]}
+  readout={(v) => {
+    const N = Math.max(1, Math.round(v.N));
+    const mean = 470 / N;
+    return [
+      { label: 'Mean years per ruler', value: `${mean.toFixed(1)} years`, tone: 'accent' },
+      { label: 'Fixed dynastic span', value: '470 elapsed years (247 BC to AD 224)' },
+      { label: 'Check: N times mean', value: `${(N * mean).toFixed(1)} years` },
+      { label: 'Historian\'s warning', value: 'Rival kings and co-regencies overlap, so a mean tenure is not a measured average of individuals' },
+    ];
+  }}
+  note="This is a transparent arithmetic exercise, not a statistical claim. With about thirty names in the royal sequence, the model gives 15.7 years, yet several reigns lasted a single winter and others covered decades, and rival Arsacid lines ruled at the same time."
+/>
+
+The average is a useful warning against reading the king list as a neat relay race. Several Arsacid kings were murdered by their own commanders, some ruled jointly as co-regents, and for stretches such as the 90s to 50s BC two or more claimants issued coins in different mints. The dynastic span of 470 years therefore does not mean thirty peaceful reigns of fifteen years each.
+
+## 4. A Century of Rival Kings and Roman Intrusion
+
+Mithridates II's death around 87 BC opened a period that historians once called the Parthian Dark Age. Its darkness is partly documentary: we have few literary narratives and many coins that are hard to assign to a single sequence of rulers. The names usually recovered include Gotarzes I, Orodes I, Sinatruces, Phraates III and Mithridates III, but their order and the extent of their territories remain debated. The coins show multiple mints striking for different kings at the same time, which indicates open competition within the dynasty rather than a smooth succession. External powers exploited the confusion. The Armenian king Tigranes II expanded into Syria and Mesopotamia with the encouragement of his father-in-law Mithridates VI of Pontus, while Roman commanders Lucullus and Pompey campaigned in the 70s and 60s BC and treated the Arsacid and Armenian thrones as pieces in a larger war.
+
+Phraates III, who emerged from this competition around 70 BC, tried to maintain a balance between Rome and Tigranes. His son Orodes II seized power around 57 BC with the help of the Suren magnate and killed or expelled rival brothers. Orodes' reign is famous for the battle of Carrhae in 53 BC, when the Roman triumvir Crassus invaded Mesopotamia to win military glory and plunder. The Arsacid force under Suren consisted largely of horse archers and cataphracts. It lured the Roman infantry onto open ground, enveloped it with cavalry, and destroyed it over several days. Crassus was killed and his eagles and standards captured. Carrhae became a symbol of Roman vulnerability in the east and gave the Arsacids a lasting bargaining counter, because the recovered standards would later become the centrepiece of Augustus' diplomacy.
+
+<WorkedExample title="Dating a Babylonian tablet and measuring the Arsacid span" difficulty="Intermediate">
+
+Suppose a cuneiform contract is dated to month Nisan of Arsacid era year 180. Convert that date into a BC year, compute the elapsed span of the dynasty, and compare it with an inclusive count.
+
+<Step n={1} title="Convert era year 180 to a calendar year">
+Using $y_{\mathrm{astro}} = n - 247$, year 180 gives $y_{\mathrm{astro}} = 180 - 247 = -67$. Since this is non-positive, the BC label is $1 - (-67) = 68$. The contract belongs to spring 68 BC in the standard convention, though the exact day depends on the Babylonian month and scribal calendar.
+</Step>
+
+<Step n={2} title="Compute the elapsed span of the dynasty">
+Era year 1 begins in 247 BC, astronomical year $-246$. AD 224 is astronomical year $224$. The elapsed difference is $224 - (-246) = 470$ years. Counting every calendar label from 247 BC through AD 224 inclusively gives $247 + 224 = 471$ year-labels; the extra label comes from counting both endpoints rather than from an extra year of time.
+</Step>
+
+<Step n={3} title="Interpret a derived mean with care">
+Dividing 470 by 30 gives about 15.7 years. This is a number about a hypothetical sequence of thirty rulers filling the span, not a fact about individual Arsacid kings. Because some mints strike for rival kings in the same years, the sum of individual tenures across all claimants can exceed the dynastic span. Dates reconstructed from coins should therefore be quoted with their uncertainty rather than treated as a single exact reign.
+</Step>
+
+</WorkedExample>
+
+## 5. Armenia and the Settlements with Rome
+
+After Carrhae, Roman–Parthian rivalry settled into a pattern that lasted for more than two centuries. The main flashpoint was Armenia. Its mountain plateau gave access to the upper Euphrates and the Caucasus passes, and its kings belonged to the Arsacid family from the first century AD. Rome wanted a friendly or client Armenia to protect its eastern provinces; Parthia wanted an Arsacid prince on the Armenian throne and an end to Roman interference. Mesopotamia mattered for its cities, tax revenues and the Euphrates corridor, but Armenia was the symbolic test of who held the initiative in the east.
+
+In 40 BC the Parthian crown prince Pacorus, with the Roman renegade Labienus, overran Syria and much of Asia Minor while Rome was distracted by civil wars. Mark Antony's generals pushed the Parthians out by 38 BC, and Antony's own invasion through Armenia and Atropatene in 36 BC ended in heavy losses. Meanwhile Orodes II was murdered by his son Phraates IV, who inherited a throne surrounded by rivals. Phraates IV faced a rebellion by a rival Tiridates and, in 20 BC, concluded an agreement with Augustus: he returned the Roman standards and prisoners taken since Carrhae in exchange for recognition and a dignified settlement. Augustus advertised the return of the standards as a great moral victory, while the Arsacids preserved their prestige in the east. The agreement showed that neither side could impose a lasting conquest on the other.
+
+The first century AD brought renewed conflict over Armenia and a remarkable experiment in dynastic compromise. Artabanus II, a ruler from Media Atropatene, ruled Parthia from about AD 10 to 38 after a period of confusion. He tried to expand Parthian influence in Armenia, provoking Rome. The emperor Tiberius backed a rival Arsacid prince, Tiridates, and the Roman commander Vitellius supported a campaign in Armenia and met Artabanus on the Euphrates in the mid-30s AD. Artabanus fled east, gathered support in Hyrcania, and returned; Tiridates withdrew with Roman support, and the episode ended inconclusively. Under Vologeses I, who took the throne about AD 51, the dispute came to a head again. Vologeses installed his brother Tiridates on the Armenian throne, and after Roman campaigns under Gnaeus Domitius Corbulo and a negotiated settlement at Rhandeia in AD 63, Tiridates travelled to Rome in AD 66. Nero crowned him king of Armenia in a public ceremony. The arrangement was a genuine compromise: the Armenian king came from the Arsacid house, but Rome supplied the crown and claimed the right to confirm him. Armenia thus became a shared client state rather than a province of either empire.
+
+## 6. Decline, Civil War and the Sasanian Takeover
+
+The compromise of AD 66 held, with interruptions, for half a century. Trajan's Parthian war of AD 114 to 117 went much further: Roman legions annexed Armenia, overran Mesopotamia, captured Ctesiphon and reached the Persian Gulf. Trajan received the title Parthicus and minted coins announcing the capture of Parthia. The conquest did not last. Revolts broke out behind the Roman lines, Trajan died in 117, and his successor Hadrian abandoned the new provinces. Roman power returned to the Euphrates frontier, and the Arsacid dynasty survived. The episode shows the asymmetry between the two empires: Rome could invade and sack Ctesiphon, but holding Mesopotamia and the Iranian plateau required resources and local cooperation that Rome could not sustain.
+
+<Definition term="Parthian Dark Age" symbol="c. 91–55 BC">
+A modern label for the poorly documented stretch of Arsacid history between the death of Mithridates II and the consolidation of Orodes II. The coin record reveals several competing kings and mints, but literary sources are scattered and often retrospective. The phrase should not be read as proof that government or urban life collapsed; Babylonian tablets and coins show continued local administration.
+</Definition>
+
+In the second century AD, warfare with Rome became more frequent and more destructive. The emperor Lucius Verus's campaign of AD 161 to 166 included the capture of Ctesiphon and the sack of Seleucia, and the returning Roman soldiers carried a devastating epidemic, often identified as the Antonine plague, back across the empire. Septimius Severus campaigned in 195 and again in 197 to 198, when his forces captured and plundered Ctesiphon. These invasions did not simply wear down a unified state; they interacted with the fact that Arsacid authority was always shared among rival lines. From about AD 208 two Arsacid kings, Vologeses VI and Artabanus IV, competed for supremacy in Mesopotamia and Media. Their struggle gave room to a new power in the south.
+
+Ardashir I was a ruler from Persis, the region around Istakhr, which had been governed for the Arsacids by local dynasts. He expanded from his base, defeated neighbouring rulers in Persis and Kirman, and then challenged Artabanus IV directly. At the battle of Hormozdgan in AD 224, Artabanus was defeated and killed. Ardashir entered Ctesiphon, and within a few years he controlled Mesopotamia and much of the Iranian plateau. Sasanian tradition presented him as a legitimate heir to a long Iranian monarchy and as a champion of Zoroastrian order against the divided Arsacids. Coins, rock reliefs and Middle Persian inscriptions announced the new dynasty's programme, and the Sasanians would rule until the Arab conquest of the seventh century.
+
+<Counterexample title="A gap in texts is not a collapse of government">
+The darkness of the so-called Dark Age around 90 to 55 BC is largely a gap in surviving narrative sources. Coins struck at Ecbatana, Rhagae, Seleucia and other mints continue through the period, sometimes in the names of rival kings, and Babylonian tablets record legal transactions and local officials. Far from proving that the state vanished, the evidence shows a contested but functioning set of administrations. Historians therefore distinguish between a crisis of royal authority and an absence of government.
+</Counterexample>
+
+<Why question="Why did the Arsacid dynasty fall to a local ruler from Persis rather than simply being conquered by Rome, despite repeated Roman sacks of Ctesiphon?">
+  <WhyLevel title="Intuition" depth={1}>
+    Rome could win battles and loot a capital, but it could not swallow the Iranian plateau. The Arsacids drew their strength from dispersed noble houses, vassal kings and mounted warriors who could survive the loss of a city. Their weakness was that the same dispersal made succession a contest. A determined ruler from a wealthy, culturally distinct province could build a local power base while the Arsacid princes exhausted each other.
+  </WhyLevel>
+  <WhyLevel title="Structure and political geography" depth={2}>
+    The Sasanian revolt began in Persis, near the old Achaemenid heartland and important fire temples. Ardashir combined the resources of a compact province, a dynastic claim through local priestly and noble networks, and a programme of elite expansion. He defeated other local rulers before meeting Artabanus, so he was not leading a spontaneous uprising but a consolidated regional state. In 224 he met a Parthian king already weakened by a civil war with a rival Arsacid line.
+  </WhyLevel>
+  <WhyLevel title="Detailed evidence" depth={3}>
+    Ardashir's coins abandon the long Arsacid combination of Greek legends and Parthian types in favour of sharply defined Sasanian icons and titles in Middle Persian, and his rock reliefs at sites such as Naqsh-i Rustam depict him receiving investiture from a fire altar or from the supreme god Ahura Mazda. Sources composed under the Sasanians, such as the inscription of Shapur I at Naqsh-i Rustam and later Arabic and Persian narratives, describe the end of the Arsacids as a transfer of sacred kingship. These sources are retrospective and partisan, so historians cross-check them with Parthian and Roman coin sequences.
+  </WhyLevel>
+  <WhyLevel title="Research debates" depth={4}>
+    Scholars no longer explain the fall as simple dynastic decay. Rome's repeated invasions, the Antonine plague, the concentration of wealth and military manpower in noble houses, and the Arsacid practice of dividing the realm among brothers all played a role. Environmental and economic historians ask whether late Arsacid cities suffered from currency debasement and agricultural stress, while archaeologists studying Sasanian foundations ask how much continuity there was with Parthian administration. The transition from Arsacid to Sasanian rule is now seen as a reorganisation of elite power, not a sharp break in Iranian society.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From coin cabinets to connected frontiers">
+Modern research on Arsacid history is increasingly collaborative and digital. Coin hoards and single finds are catalogued with weights, dies and find-spots, allowing scholars to test hypotheses about mint locations, royal chronology and the movement of silver between Mesopotamia and the Iranian plateau. Editions of Babylonian astronomical diaries and legal tablets give exact dates for Parthian control in the south, while excavations and remote-sensing surveys at Old Nisa, Merv and Dura-Europos illuminate fortified residences and caravan infrastructure. Historians also model the steppe and Silk Road networks that linked the Arsacids to Central Asia and Han China. Together these lines of evidence turn a story that was once written from Roman insults and a handful of coins into a multi-source investigation of how imperial power operated across mountains, deserts and cities.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="iran3-arsacid-1"
+  kind="numeric"
+  difficulty={1}
+  answer={53}
+  tolerance={0.5}
+  unit="AD"
+  hints={[
+    "Use the conversion $y_{\\mathrm{astro}} = n - 247$.",
+    "A positive astronomical year is an AD year without further change."
+  ]}
+  solution={String.raw`For $n = 300$, $y_{\mathrm{astro}} = 300 - 247 = 53$. Since 53 is positive, the astronomical year is AD 53. The same arithmetic can be checked from the first era year: $300 - 1 = 299$ elapsed years after 247 BC, and with no year zero this reaches AD 53.`}
+>
+An inscription is dated to year 300 of the Arsacid era. In which AD year does that era year begin, according to the elapsed-year convention?
+</Exercise>
+
+<Exercise
+  id="iran3-arsacid-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    "A centralised bureaucracy staffed by salaried governors appointed from Ctesiphon.",
+    "A king of kings who negotiated power with great noble houses, vassal kings and autonomous cities.",
+    "A tribal republic in which the king was elected each year by an assembly of horse archers.",
+    "A theocracy in which Zoroastrian priests selected the king and owned most of the revenue."
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: "The Arsacids did not have a salaried provincial civil service comparable to the Roman or later Sasanian bureaucracy. Administration depended heavily on local institutions and hereditary magnates.",
+    2: "The monarchy was hereditary within the Arsacid house, though noble approval and civil war often decided which claimant prevailed. There was no annual election.",
+    3: "Zoroastrian institutions existed, and kings claimed divine favour, but a priestly theocracy selecting the king is a later Sasanian and Islamic-era picture, not a description of Arsacid government."
+  }}
+  hints={[
+    "Think about who raised armies and who governed cities in Mesopotamia and Armenia.",
+    "Recall the evidence for the Surens, the vassal kings of Edessa and Adiabene, and Greek city governments."
+  ]}
+  solution={String.raw`Arsacid rule was a hierarchy of negotiated relationships. The king of kings claimed supremacy, issued coins and conducted foreign policy, but great houses such as the Surens and Karens held hereditary power and military followings, while vassal kings and city communities managed local affairs. This is why the realm could survive the loss of a capital or a battle, and why succession disputes could become civil wars.`}
+>
+Which statement best describes the structure of Arsacid political power?
+</Exercise>
+
+<Exercise
+  id="iran3-arsacid-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    "Explain why Armenia was strategically valuable to both Rome and Parthia.",
+    "Trace the sequence from Carrhae through the Augustan settlement to the settlement of AD 66 under Nero.",
+    "State what each side gained in AD 66 and what unresolved tensions remained."
+  ]}
+  solution={String.raw`Armenia sat between the Roman provinces of the east and the Iranian plateau, controlling routes from the upper Euphrates toward the Caucasus and Media. Rome wanted a reliable client kingdom to shield Syria and Anatolia; Parthia wanted an Arsacid prince there and resented Roman interference in what it saw as its own sphere. After Carrhae in 53 BC, mutual fear made direct annexation expensive. Augustus negotiated the return of the Roman standards in 20 BC, a settlement that traded recognition for prestige rather than territory. A century later, Vologeses I placed his brother Tiridates on the Armenian throne, provoking Roman campaigns under Corbulo. The settlement of AD 66, in which Nero crowned Tiridates in Rome, balanced both claims: the king came from the Arsacid family, but Rome conferred the crown and retained the right to confirm the ruler. Armenia remained a shared client kingdom and a recurring flashpoint, as Trajan's annexation attempt in AD 114 to 117 showed. The arrangement was stable because it satisfied Parthian dynastic claims and Roman honour without requiring either empire to occupy the plateau.`}
+>
+Explain why Armenia became the central issue in Roman–Parthian diplomacy, and assess how the settlement of AD 66 addressed the interests of both empires.
+</Exercise>
+
+## 8. Synthesis
+
+Arsacid political history runs from a local revolt in Parthia in the mid-third century BC to the battle of Hormozdgan in AD 224. Its early expansion under Mithridates I made the dynasty a Near Eastern great power, and Mithridates II stabilised its relations with vassals and with Rome's first envoys. The state was not a centralised bureaucracy but a negotiated confederation of the king of kings, great noble houses, vassal kingdoms and cities. That structure gave it resilience: Rome could invade Mesopotamia and sack Ctesiphon without destroying Arsacid rule on the plateau. The same structure produced recurring succession wars, visible in the rival coin issues of the so-called Dark Age and in the split between Vologeses VI and Artabanus IV that opened the way for Ardashir I.
+
+Chronology and source criticism are inseparable from this story. The Arsacid era provides a continuous anchor, but converting its years into modern dates requires care with the missing year zero. Coins, Babylonian tablets, archaeology and scattered literary reports each answer different questions, and the gaps between them are where historical interpretation lives. The dynasty's great cultural achievement was a durable hybrid order that absorbed Hellenistic, Mesopotamian and Iranian elements while keeping an Iranian kingship at its centre. Its eventual replacement by the Sasanians was less a collapse of civilisation than a reorganisation of aristocratic power around a new dynasty and a more explicit Zoroastrian royal ideology.
+
+<Synthesis title="Arsacid political history at a glance">
+- **Chronological frame:** Arsacid era year 1 begins in 247 BC; the dynasty ends at Hormozdgan in AD 224, an elapsed span of 470 years.
+- **Sources:** coins and Babylonian tablets anchor the sequence; Greek, Roman, Armenian and Chinese texts supply episodes and perspectives; archaeology reveals residences, caravan cities and administration.
+- **Structure:** a king of kings at the head of a hierarchy of great noble houses, vassal kings and cities, with little central bureaucracy.
+- **Frontiers:** the steppe nomad threat in the north-east and Rome in the west, above all over Armenia and Mesopotamia.
+- **Key settlements:** Augustus and Phraates IV in 20 BC; Rhandeia in AD 63 and Nero's crowning of Tiridates in AD 66; Trajan's temporary conquests of AD 114–117 and their abandonment.
+- **Transition:** rival Arsacid lines in the early third century allowed Ardashir I of Persis to defeat Artabanus IV in AD 224 and found the Sasanian dynasty.
+</Synthesis>

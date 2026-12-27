@@ -1,0 +1,362 @@
+export const boundChargeSteps = [
+  {
+    op: 'Average the dipole moments of many molecules in a small volume',
+    from: String.raw`\rho_{\text{micro}}(\mathbf r) = \sum_a q_a\,\delta(\mathbf r - \mathbf r_a)`,
+    to: String.raw`\rho = \rho_{\text{free}} + \rho_b, \qquad \mathbf P = \frac{1}{\Delta V}\sum_{a\in\Delta V}\mathbf p_a`,
+    why: String.raw`Each molecule is neutral overall but has a small dipole moment $\mathbf p_a = \sum q\,\mathbf r$ when its positive and negative charge centres separate. Summing over a volume $\Delta V$ that is small on the macroscopic scale yet contains many molecules defines the smooth vector field $\mathbf P$, the dipole moment per unit volume. The macroscopic charge density splits into free charge (mobile electrons or ions that can be placed or removed) and bound charge (displaced microscopic charge that stays attached to its molecule).`,
+    geometry: 'Picture each molecule as a tiny arrow pointing from negative to positive charge. Polarization is the density of these arrows, averaged so that individual molecules blur into a continuum.',
+  },
+  {
+    op: 'Relate bound charge in a region to the flux of polarization',
+    from: String.raw`Q_b = -\oint_{\partial V}\mathbf P\cdot\mathbf n\,dA`,
+    to: String.raw`\rho_b = -\nabla\cdot\mathbf P, \qquad \sigma_b = \mathbf P\cdot\mathbf n`,
+    why: String.raw`A dipole carries $+q$ to one side and $-q$ to the other. When dipoles straddle the boundary of $V$, the net charge that leaves the region is the integral of $\mathbf P\cdot\mathbf n$ over the boundary. The divergence theorem turns $-\oint \mathbf P\cdot\mathbf n\,dA$ into $-\int_V \nabla\cdot\mathbf P\,dV$, giving the volume density $\rho_b = -\nabla\cdot\mathbf P$. A jump of $\mathbf P$ at a surface, such as the face of a polarized slab in vacuum where $\mathbf P$ drops to zero, leaves the surface density $\sigma_b = \mathbf P\cdot\mathbf n$ measured with the outward normal from the dielectric.`,
+    identity: String.raw`\int_V \rho_b\,dV = -\oint_{\partial V}\mathbf P\cdot\mathbf n\,dA`,
+  },
+  {
+    op: 'Insert free plus bound charge into Gauss’s law',
+    from: String.raw`\nabla\cdot\mathbf E = \frac{\rho_{\text{free}} + \rho_b}{\varepsilon_0} = \frac{\rho_{\text{free}}}{\varepsilon_0} - \frac{1}{\varepsilon_0}\nabla\cdot\mathbf P`,
+    to: String.raw`\nabla\cdot(\varepsilon_0\mathbf E + \mathbf P) = \rho_{\text{free}}`,
+    why: String.raw`Move the polarization term to the left-hand side. The combination $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$ then obeys $\nabla\cdot\mathbf D = \rho_{\text{free}}$: only free charge is a source of $\mathbf D$. The bound charge is not ignored; it has been absorbed into the constitutive relation between $\mathbf P$ and $\mathbf E$.`,
+    identity: String.raw`\mathbf D = \varepsilon_0\mathbf E + \mathbf P`,
+  },
+  {
+    op: 'Close the system with a linear isotropic response',
+    from: String.raw`\mathbf P = \varepsilon_0\chi_e\mathbf E`,
+    to: String.raw`\mathbf D = \varepsilon_0(1 + \chi_e)\mathbf E = \varepsilon_0\varepsilon_r\mathbf E`,
+    why: String.raw`In a linear isotropic dielectric, the polarization is proportional and parallel to the electric field, with dimensionless susceptibility $\chi_e$. Defining the relative permittivity $\varepsilon_r = 1 + \chi_e$ gives $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$. Together with $\nabla\cdot\mathbf D = \rho_{\text{free}}$ and $\nabla\times\mathbf E = 0$, this closes the electrostatic problem inside the dielectric. In an anisotropic crystal, $\chi_e$ becomes a tensor $\chi_{ij}$ and $\varepsilon_{r,ij} = \delta_{ij} + \chi_{ij}$.`,
+    geometry: 'For weak fields the induced dipoles are stretched or aligned in proportion to E, so the arrows of P simply replicate the pattern of E, scaled by epsilon zero times chi.',
+  },
+  {
+    op: 'Read off the bound charge on the face of a polarized slab',
+    from: String.raw`\mathbf P = \varepsilon_0(\varepsilon_r - 1)\mathbf E`,
+    to: String.raw`\sigma_b = \mathbf P\cdot\mathbf n = -(\varepsilon_r - 1)\varepsilon_0 E \quad\text{on the face whose outward normal opposes }\mathbf E`,
+    why: String.raw`On the face of a dielectric slab adjacent to a positively charged plate, the outward normal of the dielectric points toward the plate, opposite to $\mathbf E$ and $\mathbf P$. Hence $\mathbf P\cdot\mathbf n = -P = -(\varepsilon_r - 1)\varepsilon_0 E$: negative bound charge accumulates there and screens the positive free charge. On the opposite face the bound charge is positive. The volume density vanishes because $\mathbf P$ is uniform inside the slab.`,
+    geometry: 'Dipoles line up with the field, putting their negative ends toward the positive plate and their positive ends toward the negative plate, like a row of tiny aligned magnets.',
+  },
+];
+
+export const boundarySteps = [
+  {
+    op: 'Apply the conservative-field condition around a thin loop crossing the interface',
+    from: String.raw`\oint \mathbf E\cdot d\mathbf l = 0`,
+    to: String.raw`E_{2t} = E_{1t}`,
+    why: String.raw`Take a rectangular loop with one long side in medium 1 and the other in medium 2, both parallel to the interface, separated by a vanishingly small height. The short sides contribute nothing in the limit, so the tangential component of $\mathbf E$ must be the same on both sides. Equivalently, the electrostatic potential is continuous across the interface.`,
+    identity: String.raw`\nabla\times\mathbf E = 0`,
+  },
+  {
+    op: 'Apply Gauss’s law for D to a thin pillbox crossing the interface',
+    from: String.raw`\oint_S \mathbf D\cdot\mathbf n\,dA = Q_{\text{free}}`,
+    to: String.raw`D_{2n} - D_{1n} = \sigma_{\text{free}}`,
+    why: String.raw`Let the pillbox have faces of area $A$ parallel to the interface and vanishing thickness, so the side flux is negligible. With $\mathbf n$ pointing from medium 1 into medium 2, the outward normals of the faces are $-\mathbf n$ and $+\mathbf n$, leaving $(D_{2n} - D_{1n})A = \sigma_{\text{free}}A$. If there is no free surface charge on the interface, the normal component of $\mathbf D$ is continuous.`,
+    identity: String.raw`D_{2n} - D_{1n} = \sigma_{\text{free}}`,
+  },
+  {
+    op: 'Combine the two conditions for isotropic linear dielectrics',
+    from: String.raw`E_1\sin\theta_1 = E_2\sin\theta_2, \qquad \varepsilon_1 E_1\cos\theta_1 = \varepsilon_2 E_2\cos\theta_2`,
+    to: String.raw`\frac{\tan\theta_1}{\tan\theta_2} = \frac{\varepsilon_1}{\varepsilon_2}`,
+    why: String.raw`Measure each angle $\theta$ from the interface normal. The tangential component is $E\sin\theta$ and the normal component of $\mathbf D$ is $\varepsilon E\cos\theta$. Dividing the ratio $\tan\theta = E\sin\theta/(E\cos\theta)$ in medium 1 by the same ratio in medium 2, and using the two interface conditions with no free surface charge, gives $\tan\theta_1/\tan\theta_2 = \varepsilon_1/\varepsilon_2$. Field lines bend away from the normal on entering a medium of larger permittivity.`,
+    geometry: 'In a high-permittivity medium the normal component of E is suppressed while the tangential component stays fixed, so the field direction tilts closer to the interface.',
+  },
+  {
+    op: 'Evaluate the field inside a thin disk-shaped empty cavity',
+    from: String.raw`D_{\text{cav},n} = \varepsilon_0 E_{\text{cav}}, \qquad D_{\text{diel},n} = \varepsilon_0\varepsilon_r E_{\text{diel}}`,
+    to: String.raw`E_{\text{cav}} = \varepsilon_r E_{\text{diel}}`,
+    why: String.raw`Slice an empty pancake cavity perpendicular to the field. Its walls carry no free charge, so the normal component of $\mathbf D$ is continuous across each face. In the vacuum cavity $\mathbf D = \varepsilon_0\mathbf E_{\text{cav}}$, while in the surrounding dielectric $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E_{\text{diel}}$. Equating the normal components gives $E_{\text{cav}} = \varepsilon_r E_{\text{diel}}$. A needle-shaped cavity parallel to the field instead has continuous tangential $\mathbf E$, so its internal field equals the bulk field.`,
+    geometry: 'Bound charge appears on the flat walls of the disk cavity and enhances the field in the gap; the cavity shape decides how much depolarization charge is exposed.',
+  },
+];
+
+<PrereqNote>
+You need vacuum electrostatics: Coulomb's law, Gauss's law in both integral and differential form, and the fact that the electrostatic field is conservative, $\nabla\times\mathbf E = 0$, so it derives from a potential. You also need the divergence theorem and Stokes' theorem (or the equivalent statement that a closed line integral of a gradient vanishes), and the definition of an electric dipole moment. No prior knowledge of dielectric media is assumed.
+</PrereqNote>
+
+Put a slab of glass between the plates of a charged capacitor and the capacitance increases several-fold. The total charge on the plates has not changed, nor has the geometry, yet the field inside the gap is weaker and the voltage smaller. Something in the glass responded to the field and partially cancelled it. The same effect explains why a salt dissolves readily in water, why light slows down in transparent media, and why an insulating layer only a few nanometres thick can hold back voltages of several volts in a transistor.
+
+The agent of this response is **polarization**: the slight displacement or alignment of microscopic charge within each neutral molecule. Landau and Lifshitz build the macroscopic theory in two steps. First, they average microscopic dipoles into a continuous polarization field $\mathbf P$ and show that its divergence acts as a bound charge density. Second, they introduce the electric displacement $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$, whose sources are only the free charges we control, and relate it to $\mathbf E$ through the permittivity. In this chapter we derive those relations, apply them to capacitors, point charges, and interfaces, and see how the permittivity becomes a tensor in a crystal and a frequency- and temperature-dependent response in real matter.
+
+<SourceRef>Landau and Lifshitz, Electrodynamics of Continuous Media, Chapter II, §§6–7, pp. 34–39</SourceRef>
+
+## 1. From microscopic dipoles to macroscopic polarization
+
+A dielectric is an insulating medium: it has no mobile charges that can travel across it, but its molecules contain positive nuclei and negative electrons that can shift a little relative to one another. A neutral molecule with a separation between its charge centres has an electric dipole moment $\mathbf p = \sum_a q_a\mathbf r_a$, where the sum runs over the charges in the molecule and $\mathbf r_a$ are measured from any convenient origin (the value is independent of the origin for a neutral molecule). Three mechanisms contribute. **Electronic polarization** displaces the electron cloud relative to the nuclei and responds at optical frequencies. **Ionic polarization** shifts positive and negative ions in opposite directions in an ionic crystal and responds up to infrared frequencies. **Orientational polarization** rotates molecules that carry a permanent dipole moment; it is slow, strongly temperature-dependent, and dominates the static permittivity of polar liquids such as water. In each case, for not too strong fields, the induced dipole is proportional to the local field: $\mathbf p = \alpha\mathbf E_{\text{loc}}$, where $\alpha$ is the molecular polarizability.
+
+<Definition term="Polarization" symbol="P">
+The **polarization** $\mathbf P(\mathbf r)$ of a dielectric is the electric dipole moment per unit volume,
+$$
+\mathbf P = \frac{1}{\Delta V}\sum_{a\in\Delta V}\mathbf p_a,
+$$
+where $\Delta V$ is macroscopically small but contains many molecules. Its SI unit is $\mathrm{C/m^2}$. In a linear isotropic medium $\mathbf P = \varepsilon_0\chi_e\mathbf E$, with $\chi_e$ the dielectric susceptibility.
+</Definition>
+
+<Intuition>
+Think of the dielectric as a dense forest of tiny arrows, each representing a molecule. With no field the arrows point randomly, or sum to zero by symmetry. Switch on a field and each arrow stretches a little in the direction of the field (electronic and ionic polarization) or turns to lean toward it (orientational polarization). The forest now has a net arrow density $\mathbf P$. If the arrows are parallel everywhere, their heads and tails cancel in the interior and only the front and back faces of the forest show uncompensated charge. If the arrows crowd together more in one region than another, a volume charge appears where the arrow density changes, exactly as $\rho_b = -\nabla\cdot\mathbf P$ describes.
+</Intuition>
+
+<Definition term="Bound charge density" symbol="ρ_b = -∇·P">
+The macroscopic charge density produced by polarization is
+$$
+\rho_b = -\nabla\cdot\mathbf P
+$$
+in the interior of a dielectric, together with a surface density $\sigma_b = \mathbf P\cdot\mathbf n$ on a boundary with outward unit normal $\mathbf n$ (or, more generally, $\sigma_b = (P_1 - P_2)\cdot\mathbf n$ across an interface with polarization jump). Bound charge is real charge, but it cannot be moved freely from one sample to another; it is the net uncompensated end of aligned molecular dipoles.
+</Definition>
+
+<Derivation title="From averaged molecular dipoles to bound charge and the D field" intro="This derivation keeps track of what is free and what is bound, then shows how D absorbs the bound part into a constitutive relation." steps={boundChargeSteps} />
+
+The total charge density in a dielectric is $\rho = \rho_{\text{free}} + \rho_b$. Gauss's law for the electric field refers to this total charge. Writing $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$, Gauss's law becomes $\nabla\cdot\mathbf D = \rho_{\text{free}}$. Notice what this does and does not say. $\mathbf E$ is the actual macroscopic electric field, generated by all charges, free and bound; it satisfies $\nabla\times\mathbf E = 0$ in electrostatics and can be written as $-\nabla\phi$. $\mathbf D$ is an auxiliary field whose flux through a closed surface measures only the free charge enclosed. In a linear isotropic medium the two are proportional, $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$ with $\varepsilon_r = 1 + \chi_e$, so solving for the field with free charges alone is legitimate once the constitutive relation is known.
+
+<Definition term="Electric displacement" symbol="D = ε0 E + P">
+The **electric displacement** is $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$. In a dielectric it obeys $\nabla\cdot\mathbf D = \rho_{\text{free}}$, while $\nabla\times\mathbf E = 0$ is unchanged. In Landau's Gaussian units the definition is $\mathbf D = \mathbf E + 4\pi\mathbf P$ and Gauss's law is $\nabla\cdot\mathbf D = 4\pi\rho_{\text{free}}$; the relative permittivity $\varepsilon_r$ is dimensionless and equals $1$ in vacuum in both systems. All numerical examples in this chapter use SI units with $\varepsilon_0 = 8.854\times10^{-12}\ \mathrm{F/m}$.
+</Definition>
+
+<InteractiveEquation
+  title="Parallel-plate capacitor filled with a linear dielectric"
+  formula={String.raw`C = \frac{\varepsilon_0\varepsilon_r A}{d},\qquad Q = CV,\qquad E = \frac{V}{d},\qquad D = \varepsilon_0\varepsilon_r E,\qquad U = \tfrac12 CV^2`}
+  symbols={[
+    { symbol: '\\varepsilon_0', label: 'vacuum permittivity', meaning: '8.854×10⁻¹² F/m, a constant of nature.' },
+    { symbol: '\\varepsilon_r', label: 'relative permittivity', meaning: 'Dielectric constant of the slab filling the gap; vacuum is 1.' },
+    { symbol: 'A', label: 'plate area', meaning: 'Fixed at 0.010 m² to keep the controls to three sliders.' },
+    { symbol: 'd', label: 'plate separation', meaning: 'Distance between the plates, in millimetres; the slab fills the gap completely.' },
+    { symbol: 'V', label: 'applied voltage', meaning: 'Potential difference maintained across the plates by a battery or source, in volts.' },
+    { symbol: 'E, D', label: 'fields in the slab', meaning: 'E = V/d is the electric field, D = ε₀ε_rE the displacement; on the plates the free surface charge density has magnitude D.' },
+    { symbol: 'U', label: 'stored energy', meaning: 'Electrostatic energy ½CV² stored in the capacitor, in nanojoules for these dimensions.' },
+  ]}
+  controls={[
+    { key: 'd', label: 'Plate separation d', min: 0.5, max: 5, step: 0.1, defaultValue: 1, unit: 'mm' },
+    { key: 'er', label: 'Relative permittivity εᵣ', min: 1, max: 10, step: 0.1, defaultValue: 2 },
+    { key: 'V', label: 'Voltage V', min: 1, max: 100, step: 1, defaultValue: 50, unit: 'V' },
+  ]}
+  readout={(v) => {
+    const EPS0 = 8.854e-12;
+    const A = 0.010;
+    const d = v.d * 1e-3;
+    const C = EPS0 * v.er * A / d;
+    const Q = C * v.V;
+    const E = v.V / d;
+    const D = EPS0 * v.er * E;
+    const U = 0.5 * C * v.V * v.V;
+    return [
+      { label: 'Capacitance C', value: `${(C * 1e12).toFixed(1)} pF`, tone: 'accent' },
+      { label: 'Free charge Q', value: `${(Q * 1e9).toFixed(2)} nC` },
+      { label: 'Field E in slab', value: `${(E / 1e3).toFixed(1)} kV/m` },
+      { label: 'Displacement D', value: `${(D * 1e6).toFixed(3)} µC/m²` },
+      { label: 'Stored energy U', value: `${(U * 1e9).toFixed(1)} nJ` },
+    ];
+  }}
+  note="At the defaults (d = 1.0 mm, ε_r = 2.0, V = 50 V, A = 0.010 m²), C = 177.1 pF, Q = 8.85 nC, E = 50.0 kV/m, D = 0.885 µC/m², and U = 221.4 nJ. Doubling ε_r doubles C, Q, D, and U at fixed voltage, while E = V/d stays unchanged. Halving d doubles E, C, Q, D, and the stored energy U = ½CV²."
+/>
+
+## 2. Permittivity, polarizability, and their microscopic origin
+
+The simplest constitutive law is a linear isotropic dielectric: $\mathbf P = \varepsilon_0\chi_e\mathbf E$ and $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$ with $\varepsilon_r = 1 + \chi_e$. The vacuum has $\chi_e = 0$ and $\varepsilon_r = 1$. How large is $\varepsilon_r$ and what does it depend on? The answer ties the macroscopic constant to molecular physics, and it explains why the permittivity is not a fixed label like an atomic number.
+
+For a dilute gas of nonpolar molecules with number density $n$ and polarizability $\alpha$, each molecule sees approximately the applied field, so $P \approx n\alpha E$ and $\chi_e = n\alpha/\varepsilon_0$. In a dense liquid or solid the field acting on a molecule differs from the macroscopic field because the surrounding dipoles also polarize. In a cubic or isotropic material, a celebrated result of Lorentz gives the local field inside a small spherical cavity as $\mathbf E_{\text{loc}} = \mathbf E + \mathbf P/(3\varepsilon_0)$. Combining $\mathbf P = n\alpha\mathbf E_{\text{loc}}$ with $\mathbf P = \varepsilon_0(\varepsilon_r - 1)\mathbf E$ yields the **Clausius–Mossotti relation**:
+$$
+\frac{\varepsilon_r - 1}{\varepsilon_r + 2} = \frac{n\alpha}{3\varepsilon_0}.
+$$
+The left side is a dimensionless function of $\varepsilon_r$ that, for a nonpolar material with roughly constant $\alpha$, should be proportional to the density $n$. Heating a nonpolar liquid lowers its density and therefore lowers its permittivity. The relation also predicts a catastrophe: if $n\alpha/(3\varepsilon_0)$ approached $1$, the local field would reinforce itself without bound and the linear response would break down. That instability is the mean-field signature of a ferroelectric transition, where a spontaneous polarization appears.
+
+<InteractiveEquation
+  title="Screening of free charge by a dielectric slab"
+  formula={String.raw`D = \sigma_f, \qquad E = \frac{\sigma_f}{\varepsilon_0\varepsilon_r}, \qquad P = \sigma_f\left(1 - \frac{1}{\varepsilon_r}\right), \qquad \sigma_b = -P`}
+  symbols={[
+    { symbol: '\\sigma_f', label: 'free surface charge density', meaning: 'Charge per area on the conducting plates of a parallel-plate capacitor, in microcoulombs per square metre.' },
+    { symbol: '\\varepsilon_r', label: 'relative permittivity', meaning: 'Dielectric constant of the slab completely filling the gap; vacuum is 1.' },
+    { symbol: 'D', label: 'electric displacement', meaning: 'Equals the free surface charge density in the slab by the boundary condition D_n = σ_f.' },
+    { symbol: 'E', label: 'field in the slab', meaning: 'Reduced from the vacuum value σ_f/ε₀ by the factor ε_r.' },
+    { symbol: 'P', label: 'polarization', meaning: 'Dipole moment per volume, ε₀(ε_r − 1)E = σ_f(1 − 1/ε_r).' },
+    { symbol: '\\sigma_b', label: 'bound surface charge', meaning: 'Negative on the face next to the positive plate, with magnitude P. Free plus bound charge density gives σ_f/ε_r = ε₀E.' },
+  ]}
+  controls={[
+    { key: 'sigma', label: 'Free charge density σf', min: 1, max: 20, step: 0.5, defaultValue: 8, unit: 'µC/m²' },
+    { key: 'er', label: 'Relative permittivity εᵣ', min: 1, max: 10, step: 0.1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const EPS0 = 8.854e-12;
+    const sf = v.sigma;
+    const P = sf * (1 - 1 / v.er);
+    const sb = -P;
+    const E0 = (sf * 1e-6) / EPS0;
+    const E = E0 / v.er;
+    const net = sf + sb;
+    return [
+      { label: 'Field inside dielectric E', value: `${(E / 1e6).toFixed(3)} MV/m`, tone: 'accent' },
+      { label: 'Vacuum field E₀ = σf/ε₀', value: `${(E0 / 1e6).toFixed(3)} MV/m` },
+      { label: 'Polarization P', value: `${P.toFixed(2)} µC/m²` },
+      { label: 'Bound charge σb', value: `${sb.toFixed(2)} µC/m²` },
+      { label: 'Net charge σf + σb', value: `${net.toFixed(2)} µC/m²` },
+      { label: 'Fraction of charge screened', value: `${((1 - 1 / v.er) * 100).toFixed(1)} %` },
+    ];
+  }}
+  note="At σf = 8.0 µC/m² and ε_r = 4.0, the vacuum field would be 0.904 MV/m; the dielectric reduces it to 0.226 MV/m by polarizing to P = 6.00 µC/m² and placing −6.00 µC/m² of bound charge on the face next to the positive plate. The net charge density that sources the reduced field is σf + σb = 2.00 µC/m² = ε₀E, exactly one quarter of the free charge."
+/>
+
+For molecules with a permanent dipole moment $p_0$, thermal agitation competes with the field. A statistical average over orientations gives the orientational contribution $\alpha_{\text{orient}} = p_0^2/(3kT)$ (in SI units), so the susceptibility of a dilute polar gas falls as $1/T$, a result known as the Debye or Curie–Debye law. In a liquid the strong local-field and dipolar correlations can enhance the static response far beyond the simple estimate: liquid water has $\varepsilon_r \approx 80$ at room temperature largely because of hydrogen-bonded orientational polarization, whereas at optical frequencies the slow orientational and ionic mechanisms cannot follow the field and only electronic polarization remains, giving $\varepsilon_r \approx n_{\text{opt}}^2 \approx 1.77$ (refractive index $1.333$). The permittivity therefore depends on density, temperature, and frequency, and a single number quoted for "the dielectric constant" is meaningless without specifying them.
+
+<Definition term="Permittivity and susceptibility" symbol="ε_r, χ_e">
+For a linear isotropic dielectric, $\mathbf P = \varepsilon_0\chi_e\mathbf E$, $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$, and $\varepsilon_r = 1 + \chi_e$. For an anisotropic linear dielectric, $\mathbf P_i = \varepsilon_0\chi_{ij}E_j$ and $\mathbf D_i = \varepsilon_{ij}E_j = \varepsilon_0\varepsilon_{r,ij}E_j$, where the susceptibility and permittivity tensors are symmetric. The principal values of $\varepsilon_{r,ij}$ are the principal relative permittivities.
+</Definition>
+
+In an anisotropic crystal the response is directional. Choose axes along the principal dielectric directions, so that $\varepsilon_{r,ij}$ is diagonal with entries $\varepsilon_1,\varepsilon_2,\varepsilon_3$. Then $D_1 = \varepsilon_0\varepsilon_1 E_1$ and similarly for the other axes. Because $\mathbf D$ is obtained from $\mathbf E$ by stretching its components by different factors, $\mathbf D$ is in general **not parallel** to $\mathbf E$. A uniaxial crystal has two equal principal values $\varepsilon_\perp$ (ordinary) and one different value $\varepsilon_\parallel$ (extraordinary) along the optic axis; calcite, quartz, and ice are familiar examples. In cubic crystals the permittivity tensor is isotropic, $\varepsilon_{r,ij} = \varepsilon_r\delta_{ij}$, because cubic symmetry does not single out any direction. Thermodynamics requires $\varepsilon_{ij}$ to be symmetric: the energy density $u = \tfrac12 E_i\varepsilon_{ij}E_j$ is a quadratic form, and its mixed second derivatives with respect to $E_i$ and $E_j$ are the components $\varepsilon_{ij}$; antisymmetric off-diagonal components would cancel out of the energy and correspond to a non-reciprocal response that cannot occur in equilibrium. For a passive linear dielectric in electrostatic equilibrium the energy is positive, so $\varepsilon_{ij}$ is positive definite and all principal relative permittivities exceed one in the static limit. At nonzero frequency the picture is richer: $\varepsilon_r(\omega)$ is complex, with its imaginary part describing absorption, and can even become negative below the plasma frequency of a conductor or in engineered metamaterials.
+
+The electrostatic energy stored in a linear dielectric is
+$$
+U = \tfrac12\int \mathbf E\cdot\mathbf D\,dV = \tfrac12\int \varepsilon_0\varepsilon_{ij}E_iE_j\,dV .
+$$
+This follows from assembling the free charges from zero: the work done on a small increment of free charge density is $\int \phi\,\delta\rho_{\text{free}}\,dV$, and integration by parts with $\nabla\cdot\mathbf D = \rho_{\text{free}}$ and $\mathbf E = -\nabla\phi$ converts it into $\int \mathbf E\cdot\delta\mathbf D\,dV$, which integrates to $\tfrac12\int\mathbf E\cdot\mathbf D\,dV$ for a linear medium. For a fixed free-charge configuration, the dielectric lowers the field, the voltage, and the field energy, which is why an isolated capacitor pulls a dielectric slab into its gap; equivalently, the capacitance $C = Q/V$ rises by the factor $\varepsilon_r$.
+
+<Rigor>
+The dielectric formalism rests on a clear separation of scales. The averaging volume $\Delta V$ must be large enough to contain many molecules and to define smooth fields, yet small compared with the macroscopic variation of $\mathbf E$ and $\rho_{\text{free}}$. Multipole moments beyond the dipole are dropped; this is accurate when the molecular spacing is much smaller than the field variation scale, but fails at atomic-scale gaps and at interfaces only a few nanometres thick. The linear relation $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$ is a weak-field expansion; strong fields in ferroelectrics, nonlinear optics, and near dielectric breakdown require higher-order terms or history-dependent constitutive laws. Static stability requires the quadratic energy $\tfrac12 E_i\varepsilon_{ij}E_j$ to be positive definite, so all principal static permittivities are greater than one in the passive equilibrium state. At a nonzero angular frequency $\omega$, the polarization cannot follow the field instantaneously: the response becomes complex, $\varepsilon_{ij}(\omega) = \varepsilon'_{ij}(\omega) + i\varepsilon''_{ij}(\omega)$, with $\varepsilon'' \ge 0$ encoding absorption and causality relating real and imaginary parts through Kramers–Kronig relations. In that regime $\varepsilon_r$ can be less than one, and in conductors or plasmonic metamaterials its real part can even be negative. Finally, unit conventions matter: in Landau's Gaussian units $\mathbf D = \mathbf E + 4\pi\mathbf P$, $\nabla\cdot\mathbf D = 4\pi\rho_{\text{free}}$, and the energy density is $\mathbf E\cdot\mathbf D/(8\pi)$; the dimensionless relative permittivity and every physical prediction are unchanged after converting factors of $4\pi$ and $\varepsilon_0$.
+</Rigor>
+
+## 3. Interfaces, refraction, and cavities
+
+At a boundary between two dielectrics, the field must satisfy both $\nabla\times\mathbf E = 0$ and $\nabla\cdot\mathbf D = \rho_{\text{free}}$. Integrating these equations around a thin loop and over a thin pillbox gives the interface conditions $E_{2t} = E_{1t}$ and $D_{2n} - D_{1n} = \sigma_{\text{free}}$. With no free charge on the interface, the normal component of $\mathbf D$ is continuous while the normal component of $\mathbf E$ jumps by the ratio of permittivities, $E_{2n} = (\varepsilon_1/\varepsilon_2)E_{1n}$. Combining with the continuity of the tangential component yields the refraction law for field lines.
+
+<Derivation title="Boundary conditions and field-line refraction at a dielectric interface" intro="Each condition comes from integrating a Maxwell equation over a vanishingly thin loop or pillbox straddling the boundary." steps={boundarySteps} />
+
+<Definition term="Boundary conditions" symbol="E₂t = E₁t, D₂n − D₁n = σ_free">
+At an interface with unit normal $\mathbf n$ pointing from medium 1 to medium 2, the tangential component of $\mathbf E$ is continuous and the normal component of $\mathbf D$ jumps by the free surface charge density: $E_{2t} = E_{1t}$ and $D_{2n} - D_{1n} = \sigma_{\text{free}}$. With no free surface charge and isotropic linear media, the angles measured from the normal satisfy $\tan\theta_1/\tan\theta_2 = \varepsilon_1/\varepsilon_2$.
+</Definition>
+
+Two consequences are worth remembering. First, for a free point charge $q$ placed in an infinite homogeneous linear dielectric of relative permittivity $\varepsilon_r$, spherical symmetry gives $D_r = q/(4\pi r^2)$ from Gauss's law for $\mathbf D$, and therefore $E_r = q/(4\pi\varepsilon_0\varepsilon_r r^2)$. The field is reduced by $\varepsilon_r$, while $\mathbf D$ is unchanged from vacuum. The bound charge around the point charge has total charge $-q(1 - 1/\varepsilon_r)$: it screens the free charge so that the flux of $\mathbf E$ through a large sphere is $q/\varepsilon_r$ instead of $q$. Second, at an interface the bound surface charge is $\sigma_b = \mathbf P_2\cdot\mathbf n - \mathbf P_1\cdot\mathbf n$; with no free surface charge, continuity of $D_n$ can be rewritten as the statement that the jump in normal $\mathbf E$ is exactly accounted for by this bound charge.
+
+<WorkedExample title="An anisotropic uniaxial crystal in a uniform field" difficulty="Intermediate">
+
+A uniaxial dielectric crystal has principal relative permittivities $\varepsilon_\parallel = 9.0$ along the optic axis ($z$) and $\varepsilon_\perp = 4.0$ in the perpendicular plane. A uniform electric field of magnitude $E = 1.0\times10^5$ V/m is applied in the $xz$ plane at an angle $\theta = 30^\circ$ from the optic axis. Find $\mathbf D$, its magnitude and angle relative to the optic axis, and the electrostatic energy density. Compare with isotropic materials of relative permittivity $4$ and $9$.
+
+<Step n={1} title="Resolve the electric field along and across the optic axis">
+The components of $\mathbf E$ are $E_\parallel = E\cos30^\circ = 8.660\times10^4$ V/m and $E_\perp = E\sin30^\circ = 5.000\times10^4$ V/m.
+</Step>
+
+<Step n={2} title="Multiply each component by the corresponding principal permittivity">
+Using $\varepsilon_0 = 8.854\times10^{-12}$ F/m, $D_\parallel = \varepsilon_0\varepsilon_\parallel E_\parallel = 8.854\times10^{-12}\times9.0\times8.660\times10^4 = 6.901\times10^{-6}$ C/m² and $D_\perp = \varepsilon_0\varepsilon_\perp E_\perp = 8.854\times10^{-12}\times4.0\times5.000\times10^4 = 1.771\times10^{-6}$ C/m².
+</Step>
+
+<Step n={3} title="Compute the magnitude and direction of D">
+The magnitude is $|\mathbf D| = \sqrt{D_\parallel^2 + D_\perp^2} = \sqrt{(6.901)^2 + (1.771)^2}\times10^{-6} = 7.125\times10^{-6}$ C/m². Its angle from the optic axis is $\arctan(D_\perp/D_\parallel) = \arctan(0.2566) = 14.39^\circ$. The field is at $30^\circ$ from the optic axis, so $\mathbf D$ lies $15.61^\circ$ closer to the axis than $\mathbf E$: the displacement and the field are not parallel.
+</Step>
+
+<Step n={4} title="Energy density and isotropic checks">
+The energy density is $u = \tfrac12\mathbf E\cdot\mathbf D = \tfrac12(E_\parallel D_\parallel + E_\perp D_\perp) = \tfrac12(8.660\times10^4\times6.901\times10^{-6} + 5.000\times10^4\times1.771\times10^{-6}) = \tfrac12(0.5977 + 0.08854) = 0.343\ \mathrm{J/m^3}$. Equivalently, $u = \tfrac12\varepsilon_0 E^2(\varepsilon_\parallel\cos^2 30^\circ + \varepsilon_\perp\sin^2 30^\circ) = \tfrac12(8.854\times10^{-12})(10^{10})(9\times0.75 + 4\times0.25) = 0.343\ \mathrm{J/m^3}$. An isotropic medium with $\varepsilon_r = 4$ would give $\mathbf D$ parallel to $\mathbf E$ with magnitude $3.542\times10^{-6}$ C/m² and $u = 0.177\ \mathrm{J/m^3}$; with $\varepsilon_r = 9$, $|\mathbf D| = 7.969\times10^{-6}$ C/m² and $u = 0.398\ \mathrm{J/m^3}$. The anisotropic value lies between these two isotropic bounds because the crystal samples an intermediate effective permittivity $\varepsilon_\parallel\cos^2\theta + \varepsilon_\perp\sin^2\theta = 7.75$.
+</Step>
+
+</WorkedExample>
+
+## 4. Counterexamples, misconceptions, and why two fields are needed
+
+<Counterexample title="An empty gap inside a dielectric can have a stronger field than the dielectric itself">
+Take a parallel-plate capacitor with fixed free surface charge density $\sigma_f$, completely filled by a dielectric of relative permittivity $\varepsilon_r = 4$. The field in the dielectric is $E_d = \sigma_f/(\varepsilon_0\varepsilon_r) = \sigma_f/(4\varepsilon_0)$. Now pull the dielectric slightly away from one plate, leaving a thin air gap of the same area while keeping the free charge on the plates fixed. There is no free charge on the dielectric surfaces or in the air, so the normal component of $\mathbf D$ is continuous across the gap: $\varepsilon_0 E_{\text{air}} = \varepsilon_0\varepsilon_r E_d$. Hence $E_{\text{air}} = \varepsilon_r E_d = 4 E_d$. The empty gap has four times the field of the dielectric it replaced, and if the gap is thin enough to ignore edge effects the voltage across the capacitor rises accordingly. By contrast, a needle-shaped cavity drilled parallel to the field has continuous tangential $\mathbf E$, so the field inside that cavity equals $E_d$, only one quarter of the flat-gap value. The moral is that an empty region does not simply "weaken the field": field and displacement boundary conditions, together with cavity shape, decide the outcome. It also shows why voids and cracks in high-voltage insulation are dangerous: the local field in a flat void is enhanced by the permittivity of the surrounding material and can trigger partial discharge.
+</Counterexample>
+
+<Misconception belief="The relative permittivity is a fixed material constant like the atomic number, so a material has one dielectric constant that applies in every situation.">
+The permittivity is a response function, not an identity label. For a nonpolar material it tracks the density through the Clausius–Mossotti relation; for a polar gas it falls inversely with temperature through the orientational polarizability $p_0^2/(3kT)$; for a polar liquid or ferroelectric it depends strongly on temperature and intermolecular correlations. It depends on frequency because different polarization mechanisms respond on different time scales: water has static $\varepsilon_r \approx 80$, yet at optical frequencies only electronic polarization follows the field and $\varepsilon_r \approx n^2 \approx 1.77$. In a crystal it is a tensor, with different principal values along different axes, so even a single frequency does not give one number. In a composite it depends on the geometry and volume fraction of the phases. When a problem or a data sheet quotes a permittivity, check the frequency, temperature, phase (solid, liquid, vapour), and direction.
+</Misconception>
+
+<Why question="Why does electrostatics in a dielectric need both the electric field E and the displacement D?">
+  <WhyLevel title="Intuition" depth={1}>
+    Inside a dielectric there are two kinds of charge: free charge that we place with electrodes or charged objects, and bound charge that appears because molecules polarize. The electric field E is produced by both and is what a small test charge would actually feel. The displacement D is a bookkeeping device that responds only to the free charge. It lets us write Gauss's law using the charge we control, while the unknown bound charge is moved into the constitutive relation between D and E.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Gauss's law for E in matter is $\nabla\cdot\mathbf E = (\rho_{\text{free}} + \rho_b)/\varepsilon_0$, where $\rho_b$ depends on the polarization, which itself depends on E. The system is coupled. Using $\rho_b = -\nabla\cdot\mathbf P$ and defining $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$ gives $\nabla\cdot\mathbf D = \rho_{\text{free}}$ and $\nabla\times\mathbf E = 0$. For a linear dielectric with $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$, these two equations determine E and D uniquely once the free charge and boundary conditions are specified. At an interface, $\mathbf D$ controls the normal jump sourced by free surface charge while $\mathbf E$ controls the tangential continuity, so neither field alone carries both boundary conditions.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and scope" depth={3}>
+    The route from microscopic to macroscopic electrostatics is a two-scale expansion. One first averages the microscopic charge and current densities over a volume containing many molecules, keeping the multipole terms. The dipole term is $-\nabla\cdot\mathbf P$, the quadrupole and higher terms are usually negligible on macroscopic scales. The macroscopic Maxwell equations take the vacuum form with total charge $\rho_{\text{free}} + \rho_b$ and total current; defining $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$ and $\mathbf H = \mathbf B/\mu_0 - \mathbf M$ reorganises them into the familiar form with only free sources. The price is that D and E are no longer proportional by a universal constant: in an anisotropic medium $\varepsilon_{ij}$ is a symmetric tensor whose eigenvectors are the principal axes, and in a nonlinear or ferroelectric medium the relation is history-dependent. The energy density $u = \tfrac12\mathbf E\cdot\mathbf D$ and the Maxwell stress tensor with $E_iD_k - \tfrac12\delta_{ik}\mathbf E\cdot\mathbf D$ complete the thermodynamic picture: varying the free energy with respect to E gives D, and the stress tensor gives the force density on a dielectric body.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The distinction between E and D is indispensable in modern materials and device physics. High-permittivity gate dielectrics such as hafnium oxide and ferroelectric perovskites are designed by tuning ionic and electronic polarizability; ferroelectrics have a spontaneous polarization that can be switched by an electric field, storing information in nonvolatile memories. In metamaterials and plasmonics, effective permittivity tensors can be engineered to be anisotropic, near zero, or negative at microwave or optical frequencies, and transformation optics treats the permittivity and permeability as coordinate-dependent tensors. In computational materials science, density-functional perturbation theory computes the full dielectric tensor and its frequency dependence from the band structure, and machine-learning models predict dielectric constants and refractive indices across large materials databases. In geophysics and biophysics, dielectric spectroscopy of rocks, ice, cell membranes, and protein solutions uses the frequency dependence of $\varepsilon_r(\omega)$ to identify relaxation mechanisms from molecular rotations to Maxwell–Wagner interfacial polarization.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From Clausius–Mossotti to high-k transistors and metamaterials">
+The macroscopic permittivity concept introduced by Landau and Lifshitz underlies a vast range of current research. In semiconductor technology, scaling transistors requires gate insulators with high relative permittivity so that a thick enough layer can still control the channel without excessive leakage; hafnium dioxide ($\varepsilon_r \approx 20$–25) replaced silicon dioxide ($\varepsilon_r \approx 3.9$) for this reason, and ferroelectric hafnium zirconium oxide is studied for memory and neuromorphic devices. Effective-medium theories such as Maxwell–Garnett and Bruggeman generalise the Clausius–Mossotti idea to composites, predicting how inclusions of one permittivity in a host of another produce an effective tensor; they also predict resonances and sign changes that metamaterials exploit to obtain negative or near-zero effective permittivity. Liquid crystals combine anisotropy of the permittivity tensor with orientational response to applied fields, which is the basis of flat-panel displays. In computational physics, density-functional perturbation theory and finite-field methods compute the dielectric tensor of crystals from first principles, while equivariant neural networks trained on such data predict dielectric properties across thousands of candidate structures for capacitors, optical coatings, and insulators. In every case the key step is the same: separate the free charge from the polarization response, then specify the constitutive tensor $\varepsilon_{ij}(\omega)$ that connects D to E.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="ledcm-dielectric-1"
+  kind="numeric"
+  difficulty={2}
+  answer={7.083}
+  tolerance={0.02}
+  unit="µC/m²"
+  hints={[
+    'The field in the slab is E = V/d. With V = 100 V and d = 0.50 mm, compute E in V/m.',
+    'The polarization is P = ε₀(ε_r − 1)E. For a slab in vacuum, the magnitude of the bound surface charge density equals P.',
+  ]}
+  solution={String.raw`The electric field in the completely filled capacitor is $E = V/d = 100/(0.50\times10^{-3}) = 2.0\times10^5$ V/m. The polarization is $P = \varepsilon_0(\varepsilon_r - 1)E = 8.854\times10^{-12}\times(5.0 - 1)\times2.0\times10^5 = 7.083\times10^{-6}$ C/m². Bound surface charge accumulates on the dielectric faces with magnitude $\sigma_b = P = 7.083\ \mu\mathrm{C/m^2}$: negative on the face adjacent to the positive plate and positive on the opposite face. As a check, the free surface charge density is $\sigma_f = \varepsilon_0\varepsilon_r E = 8.854\ \mu\mathrm{C/m^2}$, and the net surface charge density that produces the field inside the slab is $\sigma_f - \sigma_b = 1.771\ \mu\mathrm{C/m^2} = \varepsilon_0 E$.`}
+  wrongAnswers={[
+    { value: 8.854, explanation: 'You computed σ_f = ε₀ε_rE, the free charge density on the plates, instead of the bound charge density P = ε₀(ε_r − 1)E.' },
+    { value: 1.771, explanation: 'You computed ε₀E = σ_f/ε_r, the net (free plus bound) charge density, not the bound charge density alone.' },
+    { value: 3.542, explanation: 'You halved the polarization, perhaps by confusing ½ε₀E² energy factors with the linear polarization P = ε₀(ε_r − 1)E.' },
+  ]}
+>
+A parallel-plate capacitor with plate area $A = 2.0\times10^{-3}\ \mathrm{m^2}$ and separation $d = 0.50$ mm is completely filled with a linear dielectric of relative permittivity $\varepsilon_r = 5.0$. A voltage $V = 100$ V is applied across the plates. Find the magnitude of the bound surface charge density on the dielectric faces, in $\mu\mathrm{C/m^2}$.
+</Exercise>
+
+<Exercise
+  id="ledcm-dielectric-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`$E = \dfrac{q}{4\pi\varepsilon_0 r^2}$ and $D = \dfrac{\varepsilon_r q}{4\pi r^2}$.`,
+    String.raw`$E = \dfrac{q}{4\pi\varepsilon_0\varepsilon_r r^2}$ and $D = \dfrac{q}{4\pi r^2}$.`,
+    String.raw`$E = \dfrac{q}{4\pi\varepsilon_0\varepsilon_r r^2}$ and $D = \dfrac{q}{4\pi\varepsilon_r r^2}$.`,
+    String.raw`$E = \dfrac{\varepsilon_r q}{4\pi\varepsilon_0 r^2}$ and $D = \dfrac{\varepsilon_r q}{4\pi r^2}$.`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'This keeps E at its vacuum value and multiplies D by ε_r. In a dielectric the bound charge screens the free charge, so E is reduced while the flux of D through a sphere of radius r measures only the free charge q.',
+    1: '',
+    2: 'E is correctly reduced by ε_r, but D is not: Gauss\'s law for D gives the flux of D through any closed surface equal to the enclosed free charge q, so D = q/(4πr²) with no ε_r in the denominator.',
+    3: 'This multiplies E and D by ε_r instead of dividing E by ε_r. Bound charge has the opposite sign to the free charge for a positive q, so it reduces the field rather than enhancing it.',
+  }}
+  hints={[
+    'Use Gauss\'s law for D: the flux of D through a sphere of radius r equals the enclosed free charge q.',
+    'In a linear isotropic dielectric D = ε₀ε_r E, so E follows once D is known.',
+  ]}
+  solution={String.raw`By spherical symmetry, the displacement flux through a sphere of radius $r$ centred on the free charge is $4\pi r^2 D_r = q$, because the total enclosed free charge is $q$ and the bound charge is not a source of $\mathbf D$. Hence $D_r = q/(4\pi r^2)$. The constitutive relation $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$ then gives $E_r = q/(4\pi\varepsilon_0\varepsilon_r r^2)$. The bound charge distribution around the point charge has total charge $-q(1 - 1/\varepsilon_r)$, so the total charge enclosed by a large sphere is $q + q(1/\varepsilon_r - 1) = q/\varepsilon_r$; multiplying by $1/(4\pi\varepsilon_0 r^2)$ gives the same reduced field E. The flux of E is reduced, while the flux of D counts only free charge.`}
+>
+A free point charge $q$ is placed in an infinite homogeneous linear dielectric of relative permittivity $\varepsilon_r$. Which pair of expressions gives the electric field $\mathbf E$ and the electric displacement $\mathbf D$ at distance $r$ from the charge?
+</Exercise>
+
+<Exercise
+  id="ledcm-dielectric-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'For the tangential component of E, integrate E around a thin rectangular loop straddling the interface and use that the electrostatic field has zero circulation.',
+    'For the normal component of D, apply Gauss\'s law for D to a thin pillbox straddling the interface; in the limit of zero thickness only the two faces contribute.',
+    'For isotropic linear media with no free surface charge, write E_t = E sinθ, D_n = εE cosθ and divide the expressions for tanθ in the two media.',
+  ]}
+  solution={String.raw`Let the interface have unit normal $\mathbf n$ pointing from medium 1 to medium 2.
+
+Tangential E: take a rectangular loop of length $\ell$ along the interface, with one long side in medium 1 and the other in medium 2, separated by height $h$. Since $\nabla\times\mathbf E = 0$, the circulation around the loop is zero: $E_{1t}\ell - E_{2t}\ell + O(h) = 0$. In the limit $h \to 0$ the short sides drop out and $E_{2t} = E_{1t}$.
+
+Normal D: take a pillbox with faces of area $A$ parallel to the interface and thickness $h \to 0$. Gauss's law for D gives $\oint \mathbf D\cdot d\mathbf A = Q_{\text{free, enclosed}}$. The side faces contribute $O(h)$, so $(D_{2n} - D_{1n})A = \sigma_{\text{free}}A$, where $\sigma_{\text{free}}$ is the free surface charge density on the interface. Hence $D_{2n} - D_{1n} = \sigma_{\text{free}}$, and with no free surface charge $D_{2n} = D_{1n}$.
+
+Refraction: for isotropic linear media with no free surface charge, write $D_{1n} = \varepsilon_1 E_{1n}$, $D_{2n} = \varepsilon_2 E_{2n}$, and measure angles $\theta_1,\theta_2$ from the normal, so $E_{it} = E_i\sin\theta_i$ and $E_{in} = E_i\cos\theta_i$. Continuity of the tangential component gives $E_1\sin\theta_1 = E_2\sin\theta_2$, and continuity of the normal displacement gives $\varepsilon_1 E_1\cos\theta_1 = \varepsilon_2 E_2\cos\theta_2$. Taking the ratio of these two equations yields $\tan\theta_1/\tan\theta_2 = \varepsilon_1/\varepsilon_2$, or equivalently $\tan\theta_2 = (\varepsilon_2/\varepsilon_1)\tan\theta_1$.`}
+>
+Starting from the electrostatic equations $\nabla\times\mathbf E = 0$ and $\nabla\cdot\mathbf D = \rho_{\text{free}}$, derive the boundary conditions $E_{2t} = E_{1t}$ and $D_{2n} - D_{1n} = \sigma_{\text{free}}$ at an interface between two dielectrics. Then show that for two isotropic linear dielectrics with no free surface charge, the angles of the field lines measured from the interface normal satisfy $\tan\theta_1/\tan\theta_2 = \varepsilon_1/\varepsilon_2$.
+</Exercise>
+
+## 6. Synthesis
+
+Electrostatics of dielectrics replaces the vacuum pair $(\varepsilon_0, \mu_0)$ with a material response, and the entire chapter is organised around one averaging step and one field redefinition. Averaging microscopic dipoles over a small volume yields the **polarization** $\mathbf P$; its divergence and boundary normal components act as **bound charge** $\rho_b = -\nabla\cdot\mathbf P$ and $\sigma_b = \mathbf P\cdot\mathbf n$. Because the electric field $\mathbf E$ is sourced by free plus bound charge, we define the **electric displacement** $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$, whose divergence is $\rho_{\text{free}}$ alone. The electrostatic field remains curl-free and derives from a potential, and at interfaces $E_t$ is continuous while the normal component of $\mathbf D$ jumps by the free surface charge; these conditions produce field-line refraction and the cavity-field enhancement $E_{\text{cav}} = \varepsilon_r E_{\text{diel}}$ in a flat empty gap.
+
+The constitutive relation between $\mathbf D$ and $\mathbf E$ is the **permittivity**. In a linear isotropic medium, $\mathbf P = \varepsilon_0\chi_e\mathbf E$ and $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$ with $\varepsilon_r = 1 + \chi_e$. The permittivity is not an immutable label: the Clausius–Mossotti relation ties it to density and molecular polarizability, orientational polarization adds a $1/T$ contribution, and different mechanisms freeze out at different frequencies, so water has $\varepsilon_r \approx 80$ statically and $\approx 1.77$ optically. In a crystal the permittivity is a symmetric tensor $\varepsilon_{ij}$ whose eigenvalues are the principal permittivities; a field at an angle to the optic axis produces a displacement not parallel to itself, with energy density $u = \tfrac12\mathbf E\cdot\mathbf D$. These ideas extend directly to the thermodynamics of dielectrics, electrostriction, ferroelectricity, and effective-medium descriptions of composites in the sections that follow.
+
+<Synthesis title="Dielectric electrostatics at a glance">
+- **Polarization:** $\mathbf P$ = dipole moment per volume; linear response $\mathbf P = \varepsilon_0\chi_e\mathbf E$ (tensor $\chi_{ij}$ in anisotropic media).
+- **Bound charge:** $\rho_b = -\nabla\cdot\mathbf P$ in the bulk and $\sigma_b = \mathbf P\cdot\mathbf n$ on surfaces; total bound charge of an isolated body is zero.
+- **Displacement:** $\mathbf D = \varepsilon_0\mathbf E + \mathbf P$; $\nabla\cdot\mathbf D = \rho_{\text{free}}$, $\nabla\times\mathbf E = 0$; Gaussian units: $\mathbf D = \mathbf E + 4\pi\mathbf P$, $\nabla\cdot\mathbf D = 4\pi\rho_{\text{free}}$.
+- **Permittivity:** $\mathbf D = \varepsilon_0\varepsilon_r\mathbf E$ isotropic, $D_i = \varepsilon_{ij}E_j$ anisotropic with symmetric positive-definite $\varepsilon_{ij}$; energy density $u = \tfrac12\mathbf E\cdot\mathbf D$.
+- **Interfaces:** $E_{2t} = E_{1t}$, $D_{2n} - D_{1n} = \sigma_{\text{free}}$; with no free charge $\tan\theta_1/\tan\theta_2 = \varepsilon_1/\varepsilon_2$.
+- **Microscopic link:** Clausius–Mossotti $(\varepsilon_r - 1)/(\varepsilon_r + 2) = n\alpha/(3\varepsilon_0)$; polar molecules add $\alpha_{\text{orient}} = p_0^2/(3kT)$.
+- **Limits:** flat cavity field enhanced by $\varepsilon_r$; needle cavity unchanged; $\varepsilon_r$ depends on density, temperature, frequency, and direction.
+
+Use the <Link to="/graph?concept=maxwell-equations">concept graph</Link> to connect Gauss's law and the divergence theorem to dielectric boundary conditions, and revisit <Link to="/read/griffiths-electrodynamics/vector-analysis">Vector Analysis</Link> for the integral theorems used in the derivations.
+</Synthesis>

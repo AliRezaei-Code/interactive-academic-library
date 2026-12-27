@@ -1,0 +1,151 @@
+{
+  "id": "electrostatics-of-dielectrics",
+  "bookId": "landau-electrodynamics-continua",
+  "title": "Electrostatics of Dielectrics: Polarization, Bound Charge, and Permittivity",
+  "subtitle": "Why a macroscopic dielectric needs both E and D, how dipoles screen free charge, and how permittivity becomes a tensor",
+  "chapterLabel": "Chapter II · Electrostatics of Dielectrics",
+  "pageRefs": "Chapter II, §§6–7, pp. 34–39 (2nd English ed.)",
+  "estimatedMinutes": 42,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "II"
+    ],
+    "sections": [
+      "6",
+      "7"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Vacuum electrostatics: Coulomb's law, Gauss's law, and the scalar potential"
+    },
+    {
+      "label": "Vector calculus: divergence, curl, gradient, and the divergence and Stokes theorems"
+    },
+    {
+      "label": "Electric dipole moment and the idea of averaging over many molecules"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "polarization",
+      "label": "Polarization",
+      "description": "The macroscopic dipole moment per unit volume, P = (1/ΔV) Σ p_a, produced by induced and oriented molecular dipoles in a dielectric."
+    },
+    {
+      "id": "bound-charge",
+      "label": "Bound charge",
+      "description": "Microscopic charge displacements that cannot leave their molecules, described macroscopically by ρ_b = −∇·P in the volume and σ_b = P·n on a surface."
+    },
+    {
+      "id": "electric-displacement",
+      "label": "Electric displacement D",
+      "description": "The auxiliary field D = ε0 E + P whose divergence is the free charge density alone, so Gauss's law separates free sources from polarization response."
+    },
+    {
+      "id": "permittivity",
+      "label": "Permittivity",
+      "description": "The constitutive coefficient ε relating D to E in a linear dielectric; for an isotropic medium D = ε0 ε_r E with relative permittivity ε_r = 1 + χ_e, and for a crystal it is a symmetric second-rank tensor."
+    },
+    {
+      "id": "dielectric-susceptibility",
+      "label": "Dielectric susceptibility",
+      "description": "The linear response coefficient χ_e defined by P = ε0 χ_e E, related to the microscopic polarizability α by the Clausius–Mossotti equation."
+    }
+  ],
+  "objectives": [
+    "Explain how microscopic induced and orientational dipoles give rise to the macroscopic polarization vector P.",
+    "Derive the bound volume and surface charge densities ρ_b = −∇·P and σ_b = P·n from an average over dipoles.",
+    "Define the electric displacement D = ε0 E + P, derive ∇·D = ρ_free, and solve simple symmetric problems such as a point charge in a dielectric and a filled capacitor.",
+    "Derive the boundary conditions on E and D at a dielectric interface and apply them to field-line refraction and to flat versus needle-shaped cavities.",
+    "Explain why the relative permittivity is not a universal material constant: it depends on density, temperature, frequency, and crystal direction, and can be described microscopically by the Clausius–Mossotti relation.",
+    "Represent an anisotropic dielectric by a symmetric permittivity tensor and compute D, the angle between D and E, and the electrostatic energy density."
+  ],
+  "definitions": [
+    {
+      "term": "Polarization",
+      "symbol": "P",
+      "meaning": "Dipole moment per unit volume: P = (1/ΔV) Σ p_a in the limit of a physically small volume containing many molecules. Units: C/m²."
+    },
+    {
+      "term": "Bound charge density",
+      "symbol": "ρ_b, σ_b",
+      "meaning": "Macroscopic charge density produced by polarization gradients and discontinuities: ρ_b = −∇·P in the bulk and σ_b = P·n on a boundary surface."
+    },
+    {
+      "term": "Electric displacement",
+      "symbol": "D = ε0 E + P",
+      "meaning": "Field subtracted so that Gauss's law reads ∇·D = ρ_free. In Landau's Gaussian units D = E + 4πP and ∇·D = 4πρ_free."
+    },
+    {
+      "term": "Relative permittivity",
+      "symbol": "ε_r",
+      "meaning": "For a linear isotropic dielectric, D = ε0 ε_r E and P = ε0(ε_r − 1)E. Vacuum has ε_r = 1; water has a static value near 80 and an optical value near 1.77."
+    },
+    {
+      "term": "Dielectric susceptibility",
+      "symbol": "χ_e = ε_r − 1",
+      "meaning": "Proportionality constant between P and ε0 E in a linear isotropic medium: P = ε0 χ_e E. In general it is a second-rank tensor."
+    },
+    {
+      "term": "Permittivity tensor",
+      "symbol": "ε_ij",
+      "meaning": "Symmetric second-rank tensor for an anisotropic linear dielectric: D_i = ε_ij E_j = ε0 ε_r,ij E_j. Its eigenvectors are the principal dielectric axes; for a uniaxial crystal there are two distinct principal values ε_⊥ and ε_∥."
+    },
+    {
+      "term": "Clausius–Mossotti relation",
+      "symbol": "(ε_r − 1)/(ε_r + 2) = nα/(3ε0)",
+      "meaning": "Connects the macroscopic relative permittivity to molecular polarizability α and number density n for a nonpolar isotropic dielectric in the Lorentz local-field approximation."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Polarization and bound charge",
+      "latex": "\\rho_b = -\\nabla\\cdot\\mathbf P, \\qquad \\sigma_b = \\mathbf P\\cdot\\mathbf n",
+      "note": "Bound charge is the macroscopic imprint of displaced microscopic charge; the total bound charge of an isolated body vanishes."
+    },
+    {
+      "label": "Electric displacement",
+      "latex": "\\mathbf D = \\varepsilon_0\\mathbf E + \\mathbf P, \\qquad \\nabla\\cdot\\mathbf D = \\rho_{\\text{free}}",
+      "note": "In Gaussian units (Landau's convention): D = E + 4πP and ∇·D = 4πρ_free."
+    },
+    {
+      "label": "Linear isotropic dielectric",
+      "latex": "\\mathbf P = \\varepsilon_0\\chi_e\\mathbf E, \\qquad \\mathbf D = \\varepsilon_0\\varepsilon_r\\mathbf E, \\qquad \\varepsilon_r = 1 + \\chi_e",
+      "note": "Valid for weak fields; ε_r may depend on density, temperature, and frequency."
+    },
+    {
+      "label": "Anisotropic permittivity",
+      "latex": "D_i = \\varepsilon_{ij}E_j = \\varepsilon_0\\varepsilon_{r,ij}E_j, \\qquad \\varepsilon_{ij} = \\varepsilon_{ji}",
+      "note": "Symmetric tensor whose eigenvectors define principal axes; D need not be parallel to E."
+    },
+    {
+      "label": "Interface conditions",
+      "latex": "E_{2t} = E_{1t}, \\qquad D_{2n} - D_{1n} = \\sigma_{\\text{free}}, \\qquad \\frac{\\tan\\theta_1}{\\tan\\theta_2} = \\frac{\\varepsilon_1}{\\varepsilon_2}",
+      "note": "Angles θ are measured from the interface normal; with no free surface charge D_n is continuous."
+    },
+    {
+      "label": "Electrostatic energy density",
+      "latex": "u = \\tfrac12\\mathbf E\\cdot\\mathbf D = \\tfrac12\\varepsilon_0\\varepsilon_r E^2",
+      "note": "For a linear dielectric at fixed free charge; in an anisotropic medium u = ½ E_i ε_ij E_j."
+    },
+    {
+      "label": "Clausius–Mossotti",
+      "latex": "\\frac{\\varepsilon_r - 1}{\\varepsilon_r + 2} = \\frac{n\\alpha}{3\\varepsilon_0}",
+      "note": "Density and temperature enter through n and α; polar gases add a 1/T orientational term p_0²/(3kT) to α."
+    }
+  ],
+  "researchConnections": [
+    "High-permittivity (high-k) gate dielectrics such as HfO2 and ferroelectric perovskites are engineered from the dielectric response of their crystal lattices; dielectric breakdown limits transistor scaling.",
+    "Effective-medium theories (Maxwell–Garnett, Bruggeman) and metamaterials with negative or near-zero effective permittivity extend the Clausius–Mossotti picture to composites and structured media.",
+    "Dielectric spectroscopy measures ε_r(ω) from hertz to optical frequencies, revealing molecular relaxation, ionic conduction, and lattice vibrations; molecular dynamics and density-functional perturbation theory compute the same response from first principles.",
+    "Machine-learning models and equivariant neural networks now predict dielectric tensors and refractive indices for thousands of candidate materials, using the symmetry of the permittivity tensor as a constraint."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "electrostatics-of-dielectrics",
+  "status": "implemented"
+}

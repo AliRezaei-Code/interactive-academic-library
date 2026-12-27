@@ -1,0 +1,323 @@
+export const canonSteps = [
+  {
+    op: 'Start from the definition of medicine',
+    from: String.raw`\text{Medicine} = \text{knowledge of the body's states as healthful or unhealthful}`,
+    to: String.raw`\text{Medicine} \to \{\text{preserve health},\ \text{restore health}\}`,
+    why: String.raw`Avicenna's definition gives medicine both a subject and a task. Its subject is the human body considered with respect to health and disease; its task is practical, namely to preserve health when it is present and to restore it when it has been lost. The whole architecture of Book I is an unfolding of this single sentence.`,
+  },
+  {
+    op: 'Separate the principles from the states to be known',
+    from: String.raw`\text{knowledge of healthful and unhealthful states}`,
+    to: String.raw`\text{principles of the body} \;\oplus\; \text{health and disease} \;\oplus\; \text{causes and symptoms}`,
+    why: String.raw`To know whether a body is healthful, a physician must first know what the body is made of and how its parts operate. These are the principles. Only on that basis can health and disease be described, their causes identified, and their signs interpreted. Part I of Book I supplies the principles; Part II turns to the disorders themselves, their causes, and their symptoms.`,
+  },
+  {
+    op: 'Attach the two practical goals of the definition',
+    from: String.raw`\text{preserve health} \quad\text{and}\quad \text{restore health}`,
+    to: String.raw`\text{preservation of health} \;=\; \text{Part III}, \qquad \text{treatment of disease} \;=\; \text{Part IV}`,
+    why: String.raw`The two practical clauses of the definition map onto the two practical parts of Book I. Preserving health is the regimen of the healthy, treated in Part III. Restoring health is the general therapeutics of the sick, treated in Part IV. The practical parts thus depend on the theoretical account of health and disease developed in Parts I and II.`,
+  },
+  {
+    op: 'Order the principles as a dependency chain',
+    from: String.raw`\text{principles of the body}`,
+    to: String.raw`\text{elements} \to \text{temperaments} \to \text{humours} \to \text{organs} \to \text{faculties} \to \text{soul}`,
+    why: String.raw`Part I is not a loose collection of topics. The elements and their primary qualities are the material principles; their mixture yields temperaments; the temperaments of the nutrient fluids yield the humours; humours build the organs; organs are the instruments of the faculties; and the faculties belong to the soul, which is treated last. Each level presupposes the one before it, which is why the theses have the order they do.`,
+  },
+  {
+    op: 'Read off the four-part architecture of Book I',
+    from: String.raw`\text{principles} \;\to\; \text{disorders} \;\to\; \text{preservation} \;\to\; \text{treatment}`,
+    to: String.raw`\text{Book I} = \{\text{Part I: general principles},\ \text{Part II: disorders},\ \text{Part III: preservation},\ \text{Part IV: treatment}\}`,
+    why: String.raw`The definition of medicine, the distinction between principles and states, the two practical goals, and the dependency chain of principles together generate the four parts of Book I. The architecture is therefore internally justified: each later part uses the results of the earlier ones.`,
+  },
+];
+
+<PrereqNote>
+No medical training is assumed. You need only elementary arithmetic with fractions and percentages, and the everyday distinction between knowing what something is (a theoretical matter) and knowing how to keep it healthy or repair it (a practical matter). Every technical term — element, temperament, humour, faculty, spirit — is defined where it first appears, and the two interactive models are clearly labelled as didactic simplifications of Avicenna's theory.
+</PrereqNote>
+
+The *Canon of Medicine* (*al-Qānūn fī al-ṭibb*) is the largest and most influential medical work of Avicenna's encyclopedic project. Its five books cover general medicine, simple drugs, special diseases arranged from head to foot, fevers and crises, and compound remedies. The first book is the systematic core: it states what medicine is, what the human body is made of, what health and disease consist in, how to preserve health, and how to treat disease. This chapter surveys the whole of Book I and then studies its theoretical heart, Part I, which the English translation by O. Cameron Gruner presents as six theses followed by a section on psychology.
+
+The Canon does not begin with recipes or case histories. It begins with a definition, then with cosmology, then with the temperaments and humours, and only afterwards turns to anatomy, physiology, and the soul. That order is deliberate, and understanding why it is deliberate is the best way to understand the work. The chapter reconstructs the logic of Book I's architecture, examines each thesis in turn, and adds two small quantitative models — a temperament coordinate model and a normalized humoral vector — to make the theory's structure explicit. Neither model is a formula from the Canon; both are teaching devices for reading Avicenna's prose. The medical theory presented here is a historical system, not a description of modern physiology.
+
+<SourceRef>Avicenna, *A Treatise on the Canon of Medicine of Avicenna*, trans. O. Cameron Gruner (1973), Book I, Part I, Theses I–VI and Psychology, pp. 25–155; Book I, Parts II–IV, pp. 156–531.</SourceRef>
+
+## 1. The architecture of Book I
+
+Book I of the Canon is divided into four parts. **Part I, General Principles**, establishes the theoretical foundations in six theses: the definition and scope of medicine, cosmology (the elements), the temperaments, the humours, anatomy, and general physiology, followed by a treatment of psychology. **Part II, Disorders of Health**, treats disease in general: the nature of disease, its causes, its symptoms, and its types. **Part III, The Preservation of Health**, sets out the regimen of the healthy person — air, food and drink, motion and rest, sleep and waking, evacuation and retention, and the movements of the soul. **Part IV, The Treatment of Disease**, develops general therapeutics: the principles of correcting disease through regimen, drugs, and manual intervention.
+
+This four-part division is not arbitrary. It can be derived almost directly from the definition of medicine with which the work opens. Medicine is the knowledge of the states of the human body insofar as they are healthful or unhealthful, for the sake of preserving health and restoring it when lost. The definition names a theoretical object — the healthful and unhealthful states of the body — and two practical goals — preservation and restoration. The object requires principles (Part I) and a descriptive account of departures from health (Part II). The goals require a regimen for those who are healthy (Part III) and a therapy for those who are sick (Part IV).
+
+<Derivation title="From the definition of medicine to the four parts of Book I" steps={canonSteps} />
+
+<Intuition>
+Think of how a careful physician today might organize a textbook. Before giving treatments, one must know how a healthy body works, what goes wrong in disease, how to keep a person healthy, and how to repair damage once it occurs. Avicenna does the same at the scale of a whole medical system. The difference is that his account of how the body works starts from cosmological elements and their qualities rather than from cells and molecules. Once you see the four parts as theory, pathology, prevention, and therapy, the ordering of the Canon stops looking strange.
+</Intuition>
+
+Parts I and II are theoretical in the sense that they supply knowledge; Parts III and IV are practical in that they turn that knowledge into rules for preserving and restoring health. Yet the Canon insists that theoretical and practical medicine are not two separate sciences: the practical rules are applications of the theoretical account of temperament, humour, and faculty. If health is a balance of qualities and humours, then preserving health must maintain that balance, and restoring it must correct whatever imbalance has arisen. This link between theory and practice is the central organizing idea of Book I.
+
+## 2. What medicine is: definition and scope (Thesis I)
+
+The first thesis defines medicine and circumscribes its task. Medicine studies the human body with respect to the states that make it healthful or unhealthful. Its end is not merely contemplation but preservation and restoration of health. It is therefore a theoretical-practical science: it possesses principles and explanatory knowledge, and it issues in rules of practice. The physician is not primarily concerned with the ultimate metaphysical causes of the body's existence; that is the business of natural philosophy and metaphysics. The physician takes the body as a natural body composed of elements and humours and asks how its states can be kept in or returned to balance.
+
+This division of labour matters for understanding the Canon as a whole. Avicenna repeatedly tells the reader that medicine borrows its principles from natural philosophy — the elements, primary qualities, and general laws of change — and then investigates the body under those principles with a view to health and disease. Medicine is thus a specialized inquiry resting on a broader scientific foundation. It includes the study of the body's composition, its faculties and organs, the causes of health and disease, the signs that distinguish them, and the rules of regimen and therapy. The definition also implies a limit: medicine cannot promise more than the natural constitution allows, and Avicenna distinguishes carefully between what the physician can control and what lies outside the art.
+
+<Definition term="Medicine (ṭibb)">
+Medicine is the science by which the physician knows the states of the human body insofar as they are healthful or unhealthful, in order to preserve health when it is present and to restore it when it is lost.
+</Definition>
+
+## 3. Cosmology and the elements (Thesis II)
+
+The second thesis supplies the material principles of the body. Following the Greek natural philosophy transmitted into Arabic, Avicenna holds that all bodies in the sublunary world are generated from four simple elements: fire, air, water, and earth. Each element is characterized by one quality from each of two contrary pairs. Fire is hot and dry; air is hot and wet; water is cold and wet; earth is cold and dry. Hot and cold are active qualities, while wet and dry are passive qualities, because the first pair acts on and alters bodies while the second pair determines their consistency and ability to be shaped or divided. A simple element therefore occupies one quadrant of a two-axis qualitative space.
+
+| Element | Primary qualities | Associated humour | Associated season |
+|---|---|---|---|
+| Fire | Hot and dry | Yellow bile | Summer |
+| Air | Hot and wet | Blood | Spring |
+| Water | Cold and wet | Phlegm | Winter |
+| Earth | Cold and dry | Black bile | Autumn |
+
+The elements are principles rather than directly observed substances. In everyday bodies the four elements are mixed, and their pure forms are not found standing alone. What persists in a mixture is the combined temperament arising from their qualities. This is why cosmology matters for medicine: the human body is a compound of the same elements, and its health depends on the balance of their qualities. The table's correspondences between elements, humours, and seasons are a later systematizing device and vary in detail across authors; what matters for the Canon is the pairing of each humour with a pair of qualities and the association of the body with the surrounding world.
+
+The human being is a microcosm of the elemental world. Food and air enter the body, are transformed into humours, and replenish its substance; waste is expelled; heat and moisture are consumed with age. Health is a kind of maintained proportion within this cycle of intake, transformation, and loss. Disease can arise from an excess or defect of the elements that compose the body, from an alteration of their qualities, or from a disturbance in the mixture itself. The medical theory of temperament and humour is thus a specification of the general cosmology for the case of living bodies.
+
+## 4. The temperaments (Thesis III)
+
+A temperament is the disposition that arises when the qualities of the elements are mixed in a body. No living body is pure hot or pure cold; it is always a blend. Avicenna classifies temperaments into nine types. One is **balanced** (muʿtadil). Four are **simple** imbalances, each dominated by a single quality: hot, cold, wet, or dry. Four are **compound** imbalances, each dominated by two qualities: hot-wet, hot-dry, cold-wet, or cold-dry. The balanced temperament is the ideal proportion for a given kind of body, while the eight unbalanced temperaments name ways of departing from that proportion.
+
+The most important point is that balance is **relative**, not an arithmetic midpoint. A healthy human being is hotter than water and colder than fire; the balance suitable to a human is not the balance suitable to a plant, a stone, or the heart considered as a part. Each species has its own standard, each organ has its own standard, and each individual has a range of variation consistent with health. Age, sex, climate, season, occupation, and the balance of the surrounding air and food all shift the standard. When Avicenna says that a temperament is balanced, he means that a body's qualities are in the proportion that best supports its own functions and its own kind.
+
+<InteractiveEquation
+  title="A temperament coordinate model: heat and moisture against the midpoint"
+  formula={String.raw`H,W \in [0,1], \qquad \Delta(H,W)=\sqrt{\left(H-\tfrac12\right)^2+\left(W-\tfrac12\right)^2}`}
+  symbols={[
+    { symbol: 'H', label: 'Heat coordinate', meaning: 'Movement along the hot–cold axis: 0 is maximally cold, 0.5 is neutral, 1 is maximally hot.' },
+    { symbol: 'W', label: 'Moisture coordinate', meaning: 'Movement along the wet–dry axis: 0 is maximally dry, 0.5 is neutral, 1 is maximally wet.' },
+    { symbol: 'Δ', label: 'Distance from midpoint', meaning: 'Euclidean distance from the abstract balanced point (1/2, 1/2). Larger values mean a more extreme compound imbalance.' },
+  ]}
+  controls={[
+    { key: 'H', label: 'Heat coordinate H', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
+    { key: 'W', label: 'Moisture coordinate W', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const H = v.H;
+    const W = v.W;
+    const dH = H - 0.5;
+    const dW = W - 0.5;
+    const delta = Math.sqrt(dH * dH + dW * dW);
+    const tol = 0.101;
+    const hotSide = Math.abs(dH) > tol ? (dH > 0 ? 'hot' : 'cold') : '';
+    const wetSide = Math.abs(dW) > tol ? (dW > 0 ? 'wet' : 'dry') : '';
+    let label;
+    if (!hotSide && !wetSide) label = 'Balanced (muʿtadil)';
+    else if (hotSide && wetSide) label = `Compound ${hotSide}-${wetSide}`;
+    else label = `Simple ${hotSide || wetSide}`;
+    const humour = (H >= 0.5 && W >= 0.5) ? 'Blood (hot-wet)'
+      : (H >= 0.5 && W < 0.5) ? 'Yellow bile (hot-dry)'
+      : (H < 0.5 && W >= 0.5) ? 'Phlegm (cold-wet)'
+      : 'Black bile (cold-dry)';
+    return [
+      { label: 'Heat H / Cold 1 − H', value: `${H.toFixed(2)} / ${(1 - H).toFixed(2)}` },
+      { label: 'Moisture W / Dry 1 − W', value: `${W.toFixed(2)} / ${(1 - W).toFixed(2)}` },
+      { label: 'Distance from midpoint Δ', value: delta.toFixed(3), tone: delta > 0.25 ? 'accent' : 'green' },
+      { label: 'Temperament class', value: label, tone: 'accent' },
+      { label: 'Nearest humour quadrant', value: humour },
+    ];
+  }}
+  note="A didactic simplification: Avicenna does not use a numeric coordinate grid, and his balance is relative to the species and organ, not the fixed midpoint at 0.5. The model shows how the four primary qualities combine into the eight simple and compound imbalances and how each quadrant lines up with a humour. A deviation within 0.1 of the midpoint counts as balanced here."
+/>
+
+The Canon discusses how a physician recognizes a temperament in practice. Signs include the person's build, complexion, hair, quality of sleep, digestion, pulse, and emotional disposition. A hot temperament tends toward a warm dry skin and quick pulse; a cold temperament toward pallor and sluggishness; a wet temperament toward softness and plumpness; a dry temperament toward leanness and hardness. The physician assesses these signs together rather than relying on a single feature. In treatment, the aim is not to force every patient to some universal average but to bring the patient back toward the balance appropriate to that individual, often by using remedies with opposite qualities.
+
+<WorkedExample title="Classifying a compound temperament" difficulty="Introductory">
+
+Suppose a clinical assessment places a patient at heat coordinate $H = 0.8$ and moisture coordinate $W = 0.35$ on the didactic coordinate grid.
+
+<Step n={1} title="Read the two axes">
+The heat coordinate $H = 0.8$ lies above the midpoint $0.5$ by $0.3$, so the patient is on the hot side. The moisture coordinate $W = 0.35$ lies below $0.5$ by $0.15$, so the patient is on the dry side. Both deviations exceed the tolerance of $0.1$, so both axes contribute a quality.
+</Step>
+
+<Step n={2} title="Compute the distance from the midpoint">
+The squared deviations are $(0.3)^2 = 0.09$ and $(-0.15)^2 = 0.0225$. Their sum is $0.1125$, and $\Delta = \sqrt{0.1125} \approx 0.3354$. This is a larger departure from the midpoint than the balanced band, confirming an unbalanced temperament.
+</Step>
+
+<Step n={3} title="Name the temperament and the humour">
+Combining the hot and dry deviations gives a compound hot-dry temperament. In the quadrants of the model, hot and dry is the quadrant associated with yellow bile. Avicenna would describe the state as a hot-dry temperament with a relative excess of yellow bile, and the therapeutic aim would be to cool and moisten, bringing the patient back toward the balance suitable to their individual constitution.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Why the arithmetic midpoint is not the standard of health">
+If balance meant the fixed point $H = 0.5$, $W = 0.5$ for every body, then an organ that is naturally hotter than the average — the heart is the hottest organ and the source of innate heat — would automatically count as diseased simply for being a heart. A person adapted to a cold climate, an elderly person, or an infant would likewise be judged against a standard that ignores their kind and condition. Avicenna's theory avoids this by making balance relative to the species, the organ, and the individual. The midpoint in the interactive model is an abstract reference for visualising the qualities, not Avicenna's definition of health.
+</Counterexample>
+
+## 5. The four humours (Thesis IV)
+
+The fourth thesis turns from the qualities of the body to its nutrient fluids. The humours are the fluids produced when food and drink are digested and transformed into the body's substance. Avicenna recognizes four: **blood**, **phlegm**, **yellow bile**, and **black bile**. Each is associated with a pair of primary qualities: blood is hot and wet, phlegm cold and wet, yellow bile hot and dry, and black bile cold and dry. The correspondence with the four elements is deliberate: blood is air-like, phlegm water-like, yellow bile fire-like, and black bile earth-like.
+
+The humours are generated through a sequence of digestions. Food is first broken down in the stomach, then carried to the liver where it is converted into the four humours, then distributed through the vessels and assimilated by the organs. The liver is the principal organ of this process, while the heart and brain receive the refined products through the blood and the spirits. Each humour has a natural place and function. Blood is the most abundant and the chief nourishment of the tissues. Phlegm moistens and tempers the body's heat. Yellow bile is thin and light and assists digestion and the expulsion of waste. Black bile is heavier and thicker and is associated with the spleen; it gives solidity and supports certain tissues. Health requires not that each humour be present in equal measure, but that each be present in the quantity and quality appropriate to the individual, and that the mixture remain stable rather than separating or putrefying.
+
+The Canon names three aspects of humoral health. The first is **quantity** (miqdār): each humour should be present in due proportion, neither excessive nor deficient. The second is **quality** (kayfiyya): each humour should retain its proper qualities and not be corrupted, overheated, or chilled. The third is **mixture** (imtizāj): the humours should be well blended and stay combined, neither separating out nor putrefying. When any of these conditions fails, disease results. Avicenna's pathology classifies humoral diseases accordingly: a humour may become excessive or deficient in quantity, its quality may become altered, or the mixture may break down. The state of the humours is reflected in the pulse, the urine, the complexion, and other signs, which is why diagnosis in the Canon attends closely to them.
+
+<InteractiveEquation
+  title="Normalized humoral proportions"
+  formula={String.raw`b+p+y+k=1, \qquad k=1-(b+p+y)\ge 0`}
+  symbols={[
+    { symbol: 'b', label: 'Blood fraction', meaning: 'Share of the total humour budget assigned to blood; normally the largest fraction in health.' },
+    { symbol: 'p', label: 'Phlegm fraction', meaning: 'Share assigned to phlegm, the cold-wet humour.' },
+    { symbol: 'y', label: 'Yellow bile fraction', meaning: 'Share assigned to yellow bile, the hot-dry humour.' },
+    { symbol: 'k', label: 'Black bile fraction', meaning: 'The remainder, representing black bile, the cold-dry humour. It must be non-negative.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Blood b', min: 0, max: 0.8, step: 0.05, defaultValue: 0.45 },
+    { key: 'p', label: 'Phlegm p', min: 0, max: 0.8, step: 0.05, defaultValue: 0.25 },
+    { key: 'y', label: 'Yellow bile y', min: 0, max: 0.8, step: 0.05, defaultValue: 0.2 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const p = v.p;
+    const y = v.y;
+    const k = 1 - (b + p + y);
+    const keys = ['Blood', 'Phlegm', 'Yellow bile', 'Black bile'];
+    const vals = [b, p, y, k];
+    const valid = k >= -0.0001;
+    if (!valid) {
+      return [
+        { label: 'Blood / Phlegm', value: `${(b * 100).toFixed(0)}% / ${(p * 100).toFixed(0)}%` },
+        { label: 'Yellow bile', value: `${(y * 100).toFixed(0)}%` },
+        { label: 'Black bile remainder k', value: `${(k * 100).toFixed(0)}% (invalid: total exceeds 100%)`, tone: 'red' },
+        { label: 'Verdict', value: 'Reduce b + p + y to at most 1 so black bile stays non-negative' },
+      ];
+    }
+    const maxVal = Math.max(...vals);
+    const dominant = keys[vals.indexOf(maxVal)];
+    return [
+      { label: 'Blood / Phlegm', value: `${(b * 100).toFixed(0)}% / ${(p * 100).toFixed(0)}%` },
+      { label: 'Yellow bile / Black bile', value: `${(y * 100).toFixed(0)}% / ${(k * 100).toFixed(0)}%` },
+      { label: 'Dominant humour', value: `${dominant} (${(maxVal * 100).toFixed(0)}%)`, tone: 'accent' },
+      { label: 'Normalization check', value: 'b + p + y + k = 1', tone: 'green' },
+    ];
+  }}
+  note="A didactic normalization, not a prescription for ideal shares. Avicenna insists that each humour has a due measure relative to the individual and that health depends on quantity, quality, and mixture, not on equal quarters. Notice that black bile is a normal component of health; it is not merely a waste product."
+/>
+
+<Misconception belief="In Avicenna's theory, health means having equal amounts of the four humours, and disease is simply an excess of one humour.">
+The Canon does not teach equal shares. Each humour has its own natural proportion, and blood is normally the most abundant. Health is a matter of due quantity, due quality, and stable mixture relative to the individual's constitution and organ. Disease can arise from a deficiency as well as an excess, from a corruption of a humour's qualities without any change in quantity, from a failure of the humours to remain blended, or from a disturbance in an organ or faculty. Reducing the theory to "one humour too many" also obscures the therapeutic logic: treatment aims at restoring a relative balance appropriate to the patient, not at eliminating a humour altogether.
+</Misconception>
+
+## 6. Anatomy, faculties, and spirits (Theses V–VI)
+
+The fifth thesis turns to anatomy. The body is organized as a hierarchy of parts. Simple parts such as bone, cartilage, flesh, fat, and membranes combine into compound organs, and organs serve as the instruments of the body's powers. The Canon treats the body as a functional whole: structure is understood in relation to the functions it performs. The principal organs are the heart, the brain, and the liver. The heart is the source of innate heat and of the vital spirit and holds a position of primacy in the Canon's physiology; the brain is the instrument of sensation, motion, and cognition; the liver is the instrument of nutrition and the formation of humours. Anatomy gives the physician a map of the instruments through which health and disease manifest themselves.
+
+The sixth thesis, general physiology, describes the powers or faculties through which the body acts. Avicenna follows the broad scheme of three faculties. The **natural faculty**, associated with the liver, governs nutrition, growth, and generation; its subsidiary powers attract, retain, digest, assimilate, and expel. The **vital faculty**, seated in the heart, governs the pulse, respiration, and the maintenance of innate heat and spirit. The **animal faculty**, seated in the brain, governs sensation and voluntary motion, together with the internal powers of perception and cognition. Each faculty acts through an organ, and each organ requires a temperament suited to its activity.
+
+The Canon also describes the **spirits** through which the faculties operate. Spirit is a subtle material vehicle produced from air and blood: the natural spirit serves the liver and the nutritive process, the vital spirit is generated in the heart and carried by the arteries, and the psychic spirit is refined in the brain and carried by the nerves. In this scheme, an organ's function depends on the integrity of its temperament, its humoral supply, its spirit, and its structure. Conversely, disease is traced to one or more of these levels: a bad temperament, a corrupted humour, a weak faculty, an obstruction in the vessels, or a defect in the organ itself.
+
+<Rigor>
+The physiology of the Canon can be displayed as a system of dependencies. A function requires a faculty, and a faculty requires an organ with the right structure and temperament, supplied with the right humours and spirit. Symbolically, a function $F$ is intact exactly when $Q_{\text{organ}}$ is balanced, $H_{\text{humours}}$ is proportionate, $S_{\text{spirit}}$ is sufficient, and $O_{\text{structure}}$ is sound. Each condition is necessary, and failure of any one can produce disease. This dependency structure explains why the Canon places anatomy and physiology after the study of elements, temperaments, and humours: the physician first knows the materials and qualities, then the organs built from them, and finally the powers exercised through the organs.
+</Rigor>
+
+<Why question="Why does the Canon place cosmology, temperaments, humours, anatomy, and physiology before the study of disease and therapy?">
+  <WhyLevel title="The practical intuition" depth={1}>
+    Before you can repair or maintain something, you need to know what it is made of and how it works. For Avicenna the body is a mixture of elemental qualities whose balance sustains the organs and their powers. Knowing that balance and the organs it sustains is a precondition for recognizing when it has gone wrong and for choosing a regimen or remedy that restores it.
+  </WhyLevel>
+  <WhyLevel title="The logical order of the science" depth={2}>
+    Avicenna's theory of science requires a science to start from its principles and then proceed to conclusions. Medicine borrows the elements, primary qualities, and laws of mixture from natural philosophy; applies them to the body's temperaments and humours; uses those to explain the organs and faculties; and only then defines health, disease, and their causes. Each later stage presupposes the earlier ones. Putting therapy first would leave its rules without grounds; putting principles last would make them an afterthought rather than the foundation of the system.
+  </WhyLevel>
+  <WhyLevel title="The formal dependency structure" depth={3}>
+    Let P be the set of medical principles (elements, qualities, temperaments, humours), O the anatomy of organs, F the faculties and their functions, D the states of disease, and T the therapeutic rules. The dependency relations are P serves O, O and P serve F, F and P determine the norm of health, deviations from that norm define D, and the causes of D determine T. Hence the ordering is P, O, F, D, T, with the four parts of Book I following as principles, disorders, preservation, and treatment. A change in any upstream principle propagates through the entire system, which is why the Canon's physiology and its therapeutics are tightly interlocked.
+  </WhyLevel>
+  <WhyLevel title="Modern parallels and limits" depth={4}>
+    The structural insight survives the obsolescence of the content. Modern systems medicine similarly builds multi-scale models from molecular components through cells and organs to whole-body function, and it treats health as a dynamic state of a network rather than the absence of a single lesion. The Canon's insistence that balance is relative to the individual also speaks to contemporary debates about personal baselines in clinical decision support. At the same time, the specific causal claims about elemental qualities, humours, and spirits have been replaced by biochemistry, microbiology, and physiology; studying the architecture shows us how a comprehensive medical theory can be internally organized without endorsing its empirical claims.
+  </WhyLevel>
+</Why>
+
+## 7. Psychology and the soul's place in medicine
+
+Part I closes with a treatment of psychology. Its placement is not an appendix: in Avicenna's philosophy the soul is the principle of all the body's faculties, and the body is the soul's instrument. The animal faculty, the senses, imagination, estimation, memory, and the rational intellect all depend on the soul's relation to the body. Avicenna holds that the rational soul is immaterial and survives the body, while the animal and vegetative powers require bodily organs. The physician studies the soul only insofar as it is attached to the body and affects its states, but that qualification is broad: the movements of the soul — joy, grief, fear, anger, hope, and shame — alter the heat, the pulse, and the humours, and therefore belong to the causes of health and disease.
+
+This is why Part III's regimen includes the movements of the soul alongside air, food, drink, sleep, and motion. Avicenna's medical psychology is continuous with his philosophical psychology: the soul acts through the spirits and organs, and the body's temperament in turn affects the soul's activity. The Canon's broader psychology, elaborated in Avicenna's other works, is famous for its account of the internal senses and for the argument that the rational soul is self-aware and immaterial. For medical purposes, the key point is that psychological factors are not merely subjective accompaniments of bodily processes; they are real causes that the physician must consider in both prevention and treatment.
+
+<Research>
+<ResearchConnection title="From humoral balance to multi-parameter models of health">
+Modern medicine no longer explains health through the four elements or the four humours, and it would be a serious error to present humoral physiology as clinically valid. Yet the Canon's architecture raises questions that remain live. First, what is the best way to represent health as a multi-parameter state rather than a single threshold? Contemporary systems medicine models health as a dynamic balance across molecular, cellular, and organ-level networks, and it treats disease as a shift in network state rather than a single lesion. Second, how should a physician distinguish an individual's healthy baseline from a population average? Avicenna's insistence that a balanced temperament is relative to the species, organ, individual, age, and climate is an early statement of the same problem that clinical decision support and machine-learning diagnostics face today when they set reference ranges for diverse patients. The historical theory is obsolete; the structural questions it raises are not.
+</ResearchConnection>
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="canon-med-i-1"
+  kind="numeric"
+  difficulty={1}
+  answer={0.125}
+  tolerance={0.005}
+  hints={[
+    'Use the normalization condition b + p + y + k = 1.',
+    'First add the three given proportions: 1/2 + 1/4 + 1/8.',
+  ]}
+  solution={String.raw`The three given shares are $b = 1/2$, $p = 1/4$, and $y = 1/8$. Their sum is $4/8 + 2/8 + 1/8 = 7/8 = 0.875$. Subtracting from the whole gives the black bile share $k = 1 - 7/8 = 1/8 = 0.125$. The remainder is non-negative, so the assignment is valid. Note that this is a bookkeeping exercise in the didactic normalization, not a prescription of ideal humoral proportions.`}
+  wrongAnswers={[
+    { value: 0.875, explanation: 'This is the sum of the three known humours. The question asks for the remaining share, so subtract from 1.' },
+    { value: 0.25, explanation: 'This would be the result of subtracting only two of the three humours; include yellow bile as well.' },
+  ]}
+>
+A patient's humoral diagram assigns $1/2$ of the total to blood, $1/4$ to phlegm, and $1/8$ to yellow bile. Using the normalization $b + p + y + k = 1$ from the interactive model, what proportion is assigned to black bile?
+</Exercise>
+
+<Exercise
+  id="canon-med-i-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'General principles; disorders of health; preservation of health; treatment of disease',
+    'General principles; preservation of health; disorders of health; treatment of disease',
+    'General principles; treatment of disease; preservation of health; disorders of health',
+    'Materia medica of simple drugs; general principles; disorders of health; treatment of disease',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Preservation of health follows the description of disorders, because the regimen of the healthy presupposes the account of what health and disease are.',
+    2: 'Treatment is the final practical part, following both the theory of disease and the regimen that preserves health.',
+    3: 'The materia medica of simple drugs belongs to Book II of the Canon, not to Book I. Book I contains the four parts on principles, disorders, preservation, and treatment.',
+  }}
+  hints={[
+    'Recall that the definition of medicine gives two theoretical tasks (principles and disorders) and two practical goals (preservation and treatment).',
+    'Preservation of health comes before treatment of disease.',
+  ]}
+  solution={String.raw`Book I of the Canon is divided into General Principles (Part I, containing the six theses and psychology), Disorders of Health (Part II), The Preservation of Health (Part III), and The Treatment of Disease (Part IV). The order follows the definition of medicine: first know the principles and the departures from health, then apply that knowledge to keeping people healthy and restoring the sick. The materia medica belongs to Book II.`}
+>
+Which sequence correctly gives the four parts of Book I of Avicenna's *Canon of Medicine* in order?
+</Exercise>
+
+<Exercise
+  id="canon-med-i-3"
+  kind="proof"
+  difficulty={2}
+  modelAnswerLabel="Reveal model answer"
+  hints={[
+    'Name the three conditions Avicenna gives for humoral health: due quantity, due quality, and stable mixture.',
+    'For each condition, describe what happens when it fails and what kind of disease results; give a concrete example for at least one.',
+  ]}
+  solution={String.raw`Avicenna holds that health requires the humours to stand in the right relation to one another and to the individual's constitution. He distinguishes three aspects of this relation. First, quantity (miqdār): each humour must be present in due measure, neither excessive nor deficient. If a humour exceeds its due amount, it can overload the vessels and organs or crowd out the others; if it falls below its due amount, the functions that depend on it weaken. Second, quality (kayfiyya): each humour must retain its proper qualities and not become corrupted, overheated, or chilled. A change in quality without any change in quantity can still produce disease, as when a humour putrefies or becomes excessively hot or cold. Third, mixture (imtizāj): the humours must be well blended and remain combined. If the mixture separates or fails to assimilate, the humours cannot perform their nutritive and supportive functions even when the total amounts are appropriate.
+
+Disease therefore arises in three corresponding modes: quantitative imbalance, qualitative alteration, and breakdown of mixture. Health is not equality of the four humours, since blood is naturally the most abundant; it is the due proportion and quality appropriate to the individual, together with intact organs and faculties. The therapeutic consequence is that treatment aims to restore the specific balance that has been disturbed, for example by cooling and moistening a hot-dry constitution, evacuating a harmful excess, or correcting a corrupted quality, rather than by enforcing equal shares of all four humours.`}
+>
+Explain Avicenna's three conditions of humoral health — due quantity, due quality, and good mixture — and how a disturbance in each corresponds to a different mode of disease.
+</Exercise>
+
+## 9. Synthesis
+
+Book I of the Canon is a four-part system generated by the definition of medicine. Part I gives the principles: the elements and their primary qualities, the nine temperaments, the four humours, the organs, the faculties and spirits, and the soul that unites them. Part II describes the disorders that arise when these principles fall out of balance; Part III prescribes the regimen that preserves health; Part IV sets out the general treatment that restores it. The order is not a list of topics but a dependency chain, and the chain can be derived from the definition of medicine itself.
+
+Within Part I, the theory of temperaments and humours is the hinge between cosmology and clinical practice. The four elements supply the qualities hot and cold, wet and dry. Their blend in a body produces a temperament, balanced when suited to the species, organ, and individual, and unbalanced in one of eight simple or compound ways. The same qualities characterize the four humours — blood, phlegm, yellow bile, and black bile — whose due quantity, quality, and mixture sustain the organs and their faculties. The two interactive models make the structure of these claims visible: the temperament grid locates a body among the nine temperaments, and the humoral vector tracks the proportions of the four humours. Both are didactic simplifications of a historical theory whose medical content has been superseded, while its architectural questions about balance, individual baselines, and the integration of theory with therapy remain instructive.
+
+<Synthesis title="Canon Book I at a glance">
+- **Definition:** medicine knows the body's healthful and unhealthful states in order to preserve health and restore it when lost.
+- **Four parts:** general principles → disorders of health → preservation of health → treatment of disease.
+- **Part I theses:** definition and scope; cosmology and elements; temperaments; humours; anatomy; general physiology; psychology.
+- **Elements:** fire (hot-dry), air (hot-wet), water (cold-wet), earth (cold-dry), mirrored in the four humours.
+- **Temperaments:** one balanced and eight unbalanced (four simple, four compound); balance is relative to species, organ, and individual.
+- **Humours:** blood, phlegm, yellow bile, black bile; health requires due quantity, due quality, and stable mixture.
+- **Physiology and soul:** natural, vital, and animal faculties act through organs and spirits; the soul is the principle of the faculties, and its movements affect bodily health.
+- **Next:** use the <Link to="/book/avicenna-canon-medicine">book page</Link> to see how Book I connects to the materia medica and special pathology of Books II–V.
+</Synthesis>

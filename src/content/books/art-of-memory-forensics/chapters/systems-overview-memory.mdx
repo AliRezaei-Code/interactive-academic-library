@@ -1,0 +1,372 @@
+export const pagingSteps = [
+  {
+    op: 'Split the virtual address by the page size',
+    from: String.raw`2^p = \text{bytes per page}, \qquad \mathrm{VA} \ge 0`,
+    to: String.raw`\mathrm{VA} = q \cdot 2^p + r, \qquad q = \left\lfloor \frac{\mathrm{VA}}{2^p} \right\rfloor, \qquad 0 \le r \lt 2^p`,
+    why: String.raw`Euclidean division writes any nonnegative integer uniquely as a quotient times the divisor plus a remainder smaller than the divisor. Taking the divisor to be the page size $2^p$ separates the address into a page number $q$ and a byte offset $r$. In binary, $q$ occupies the high bits and $r$ the low $p$ bits.`,
+    identity: String.raw`\mathrm{VA} = \left\lfloor \mathrm{VA}/2^p \right\rfloor 2^p + (\mathrm{VA} \bmod 2^p)`,
+    geometry: 'Picture a book of pages: the page number tells you which leaf to open, and the offset tells you where on that leaf the byte sits.',
+  },
+  {
+    op: 'Name the page number and the byte offset',
+    from: String.raw`\mathrm{VA} = q \cdot 2^p + r`,
+    to: String.raw`\mathrm{VPN} = q, \qquad \mathrm{offset} = r`,
+    why: String.raw`The quotient is the virtual page number $\mathrm{VPN}$ used as an index into the page table. The remainder is the offset of the byte inside that page. Because the page has $2^p$ bytes, valid offsets run from $0$ to $2^p - 1$.`,
+  },
+  {
+    op: 'Look up the page-table entry for that virtual page',
+    from: String.raw`\mathrm{VPN} = q`,
+    to: String.raw`\mathrm{PTE}[q] = (\mathrm{PFN},\ \text{flags})`,
+    why: String.raw`Each process has its own page table, an array indexed by virtual page number. The entry holds the physical frame number $\mathrm{PFN}$ and flags such as present, writable, user-accessible, or no-execute. If the present flag is clear, the access faults and the operating system must supply the page, for example from the page file. On a translation lookaside buffer miss, hardware walks the table levels to find the entry.`,
+    identity: String.raw`\mathrm{TLB}:\ \mathrm{VPN} \mapsto (\mathrm{PFN},\ \text{flags})`,
+  },
+  {
+    op: 'Compute the base physical address of the frame',
+    from: String.raw`\mathrm{PFN} = f`,
+    to: String.raw`\text{base}(f) = f \cdot 2^p`,
+    why: String.raw`A physical frame has the same size as a virtual page, namely $2^p$ bytes. Frames are numbered from zero, so frame $f$ occupies physical addresses $f \cdot 2^p$ through $(f+1)\cdot 2^p - 1$.`,
+  },
+  {
+    op: 'Add the unchanged offset to obtain the physical address',
+    from: String.raw`\mathrm{PA} = \text{base}(f) + \mathrm{offset}`,
+    to: String.raw`\mathrm{PA} = f \cdot 2^p + \left(\mathrm{VA} \bmod 2^p\right)`,
+    why: String.raw`Because pages and frames are the same size, byte $r$ of virtual page $q$ lands at byte $r$ of frame $f$. The low $p$ bits of the address are copied without change; only the high bits are translated. Translation is per process because each process has its own page-table root, so the same virtual address in two processes can map to different frames.`,
+    identity: String.raw`\mathrm{offset}_{\text{physical}} = \mathrm{offset}_{\text{virtual}}`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable converting between binary, decimal, and hexadecimal, and you should know that a program sees memory as a sequence of numbered bytes. We review hexadecimal addresses and page arithmetic as they arise. No prior experience with memory dumps or forensic tools is needed; the chapter builds the operating-system background that later tooling depends on.
+</PrereqNote>
+
+A disk image records what a computer saved; a memory image records what it was doing. Running processes, open files, network connections, encryption keys, command histories, and injected code exist in volatile memory, often nowhere else. Chapter 1 of *The Art of Memory Forensics* surveys the machine before introducing forensic tooling: PC architecture, operating systems, process and memory management, file systems, and I/O. That survey matters because every artifact recovered from a dump is a byte range whose meaning depends on address translation and kernel structures.
+
+This chapter develops the same overview. You will learn what a physical dump contains, translate virtual addresses through page tables, identify the operating-system structures used to find processes and files, and reason carefully about stale or cached bytes.
+
+## 1. Why memory forensics starts with the machine
+
+A computer is layered: hardware at the bottom, firmware that starts it, an operating-system kernel managing processes, memory, files, and devices, and user programs on top. Forensic meaning comes from these layers together. A process name is a kernel object, a file is both a file-system name and an open kernel object, and a network connection is a socket structure plus buffers. Drop any layer and the artifact becomes hard to interpret.
+
+Memory forensics is the acquisition and analysis of volatile memory to reconstruct a machine's state at a point in time. It covers RAM and memory-like stores on disk such as page files and hibernation files, which hold copies of evicted pages. Compared with disk forensics, memory evidence is immediate and perishable: a disk survives a reboot, RAM does not, and shutting down or even running a capture tool can destroy or alter the state.
+
+<Intuition>
+Picture a busy railway station at rush hour. A photograph captures who is on which platform, which trains are boarding, and what is written on the departure board at that instant. A minute later the crowd has moved. A memory dump is that photograph for a computer: it freezes the moment, including half-finished tasks that never reached the timetable. The operating system's data structures are the station's signage. Without reading the signs, a pile of anonymous pixels tells you little.
+</Intuition>
+
+<Definition term="Memory forensics">
+**Memory forensics** is the disciplined acquisition and interpretation of volatile memory and related paging stores to recover a running system's state: processes and threads, loaded modules and executable pages, open files and memory mappings, network endpoints and buffers, credentials, and kernel configuration. Its results count as evidence only when acquisition preserves integrity and analysis ties each artifact to a structure, a time, and an owner.
+</Definition>
+
+The digital environment also shapes what traces exist. Disk-touching actions can leave remnants in unallocated space, but actions that never touch the disk — running code from memory, typing a passphrase, opening an encrypted volume, or holding a live connection — leave their main traces in RAM. Hence the order of volatility: capture the fastest-disappearing evidence first, with RAM and live state before persistent disks. Legal authority, safety, and business continuity may constrain the ideal order, so any deviation is documented.
+
+## 2. PC architecture: what the hardware exposes
+
+The **CPU** executes instructions and keeps registers: an instruction pointer, stack pointer, general-purpose registers, flags, and control registers. On x86, control register CR3 holds the physical address of the current process's top-level page table; a process switch updates CR3 so virtual addresses refer to the new address space. Fast **caches** sit between CPU and main memory; they are usually absent from a standard RAM dump and are lost quickly.
+
+RAM stores instructions and data for running code. Devices can transfer data directly to and from memory using **direct memory access** (DMA), bypassing the CPU. DMA makes a running machine never perfectly still: a network card or storage controller can change memory while a capture tool copies it, leaving a snapshot with a small, unknown timing skew.
+
+Firmware such as UEFI initializes devices, describes physical memory ranges, and starts the operating system. Some physical ranges are reserved for firmware, memory-mapped devices, or the kernel, so a dump can include holes and device registers rather than ordinary RAM. Memory-mapped I/O means that reading certain physical addresses talks to hardware. Thirty-two-bit systems give a process at most $4\ \text{GiB}$ of virtual address space, while sixty-four-bit systems use much wider addresses and typically four-level page tables on x86-64. Most consumer machines are little-endian: multi-byte integers store the least significant byte first, which matters when decoding raw structures.
+
+<Definition term="Physical and virtual address">
+A **physical address** (PA) identifies a byte in the machine's physical memory space, including RAM, device ranges, and firmware regions. A **virtual address** (VA) is used by a process or the kernel and is translated by hardware, through page tables set up by the operating system, into a physical address. Different virtual addresses may map to the same physical frame.
+</Definition>
+
+## 3. Operating systems: processes, threads, and kernel objects
+
+The operating system shares finite hardware safely among programs. Its kernel runs in privileged **kernel mode**; applications run in unprivileged **user mode** and enter the kernel through system calls, interrupts, and exceptions. This boundary keeps user programs from directly modifying kernel memory and shapes where evidence lives: process memory is reached through per-process address spaces, while process metadata and credentials live in kernel objects.
+
+A **process** is an executing program with its own address space and resources. A **thread** is a schedulable execution context inside a process, with its own registers and stack but shared address space. The kernel keeps a process control block for each process: `EPROCESS` on Windows, `task_struct` on Linux. It records identifiers, parent and child links, creation and exit times, the page-table root, threads, a handle table, and a token or credentials. Processes are linked into lists for enumeration.
+
+<Intuition>
+A process control block is the kernel's personnel file for a running program: who it is, who its parent is, when it started, which address space it may use, and what it holds. Reading program bytes while ignoring this file is like reading papers without knowing whose desk they sit on.
+</Intuition>
+
+Threads share their process's address space, handles, and credentials. Processes are isolated by their page tables except where the kernel maps shared memory, files, or copy-on-write pages. Programs reach open files and other resources through a **handle** on Windows or a **file descriptor** on Unix-like systems, which grants specific rights. When a process ends, its objects are freed, but the bytes may linger until reused — a source of both evidence and false leads.
+
+<Definition term="Process control block">
+A **process control block** (`EPROCESS` on Windows, `task_struct` on Linux) is the kernel object representing a process. It holds the process identifier and parent, state and scheduling data, thread pointers, the page-table root, the handle table, and the security token. Forensic tools find processes by walking the lists that link these blocks and by scanning kernel memory for allocated objects with recognizable headers or tags.
+</Definition>
+
+## 4. Memory management: from virtual addresses to physical frames
+
+Virtual memory is the core systems idea for memory forensics. A processor emits virtual addresses; the operating system gives each process an address space and page tables mapping virtual **pages** to physical **frames**. Pages and frames have equal size, typically 4096 bytes on x86. The **memory management unit** translates each access, while the **translation lookaside buffer** (TLB) caches recent translations.
+
+<Definition term="Page table entry">
+A **page table entry** (PTE) maps a virtual page number to a physical frame number and carries flags such as present, writable, user-accessible, or executable. Page tables are multi-level trees so sparse address spaces need no flat array; on x86-64 with 4 KB pages a walk visits four levels. Each process stores the physical address of its top-level table. If a page is not present, access triggers a page fault and the kernel loads it from disk or supplies a zero page.
+</Definition>
+
+The translation itself is elementary arithmetic, and deriving it makes every address calculation in the rest of the book transparent.
+
+<Derivation title="Deriving virtual-to-physical address translation" steps={pagingSteps} />
+
+A single byte access on a processor with a TLB costs one memory access when its translation is cached and $d+1$ accesses on a miss, where $d$ is the number of page-table levels: the hardware reads $d$ entries along the walk and then reads the data byte. If the TLB hit rate is $h$, the expected number of memory accesses per reference is
+
+$$
+\mathbb{E}[N] = h \cdot 1 + (1-h)(d+1) = 1 + (1-h)d.
+$$
+
+At $h = 0.95$ and $d = 4$, this gives $1 + 0.05 \times 4 = 1.2$ accesses per reference. For forensics the equation is a reminder that page tables are real memory structures that hardware reads; an analyst who knows the top-level table address and entry layout can replay the walk on a dump.
+
+<InteractiveEquation
+  title="Virtual-to-physical address translation with 2^p-byte pages"
+  formula={String.raw`\mathrm{VPN} = \left\lfloor \frac{\mathrm{VA}}{2^p} \right\rfloor,\quad \mathrm{offset} = \mathrm{VA} \bmod 2^p,\quad \mathrm{PA} = \mathrm{PFN}\cdot 2^p + \mathrm{offset}`}
+  symbols={[
+    { symbol: 'VA', label: 'Virtual address', meaning: 'The byte address used by the process or kernel, entered on the slider as a decimal integer.' },
+    { symbol: 'p', label: 'Page-size exponent', meaning: 'The page size is 2^p bytes: p = 12 gives 4096-byte pages, p = 10 gives 1024, and p = 13 gives 8192.' },
+    { symbol: 'PFN', label: 'Frame number', meaning: 'The physical frame stored in the page-table entry for this virtual page.' },
+    { symbol: 'PA', label: 'Physical address', meaning: 'The translated address: frame number times page size plus the unchanged offset.' },
+  ]}
+  controls={[
+    { key: 'va', label: 'Virtual address VA', min: 0, max: 65535, step: 1, defaultValue: 6699 },
+    { key: 'p', label: 'Page-size exponent p', min: 10, max: 13, step: 1, defaultValue: 12 },
+    { key: 'pfn', label: 'Frame number PFN', min: 0, max: 15, step: 1, defaultValue: 3 },
+  ]}
+  readout={(v) => {
+    const va = Math.round(v.va);
+    const p = Math.round(v.p);
+    const pfn = Math.round(v.pfn);
+    const pageSize = Math.pow(2, p);
+    const vpn = Math.floor(va / pageSize);
+    const offset = va % pageSize;
+    const pa = pfn * pageSize + offset;
+    const hex = (n) => '0x' + n.toString(16).toUpperCase();
+    return [
+      { label: 'Page size 2^p', value: `${pageSize} bytes (0x${pageSize.toString(16).toUpperCase()})` },
+      { label: 'Virtual page number VPN', value: `${vpn} (${hex(vpn)})` },
+      { label: 'Offset within the page', value: `${offset} (${hex(offset)})` },
+      { label: 'Frame base PFN x 2^p', value: `${pfn * pageSize} (${hex(pfn * pageSize)})` },
+      { label: 'Physical address PA', value: `${pa} (${hex(pa)})`, tone: 'accent' },
+    ];
+  }}
+  note="At the defaults VA = 6699 = 0x1A2B, p = 12, and PFN = 3. The 4096-byte page splits the address into page 1 (0x1) and offset 0xA2B = 2603. Frame 3 starts at 3 times 4096 = 12288 = 0x3000, so the byte lies at 0x3A2B = 14891. Notice that the offset 0xA2B never changes when the frame changes; only the high bits are translated."
+/>
+
+<InteractiveEquation
+  title="Exponential survival model for a volatile artifact"
+  formula={String.raw`S(t) = e^{-t/\tau}, \qquad t_{1/2} = \tau \ln 2, \qquad t_{0.01} = \tau \ln 100`}
+  symbols={[
+    { symbol: 'S(t)', label: 'Survival probability', meaning: 'The modelled probability that a fragile in-memory artifact has not yet been overwritten or released t minutes after an event.' },
+    { symbol: String.raw`\tau`, label: 'Mean lifetime parameter', meaning: 'A time constant in minutes. Larger values mean the artifact persists longer on average.' },
+    { symbol: 't', label: 'Elapsed time', meaning: 'Minutes between the event that created the artifact and the moment of capture.' },
+  ]}
+  controls={[
+    { key: 'tau', label: 'Lifetime parameter tau (minutes)', min: 1, max: 120, step: 1, defaultValue: 15 },
+    { key: 't', label: 'Elapsed time t (minutes)', min: 0, max: 240, step: 5, defaultValue: 30 },
+  ]}
+  readout={(v) => {
+    const tau = v.tau;
+    const t = v.t;
+    const s = Math.exp(-t / tau);
+    const halfLife = tau * Math.LN2;
+    const onePercent = tau * Math.log(100);
+    return [
+      { label: 'Survival probability S(t)', value: `${(s * 100).toFixed(1)}%`, tone: 'accent' },
+      { label: 'Probability the artifact is gone', value: `${((1 - s) * 100).toFixed(1)}%` },
+      { label: 'Half-life tau ln 2', value: `${halfLife.toFixed(1)} minutes` },
+      { label: 'Time until 1% survival tau ln 100', value: `${onePercent.toFixed(1)} minutes` },
+    ];
+  }}
+  note="This is a deliberately simple model, not a measured law: real artifacts differ in how quickly they are overwritten. It still shows the practical point behind the order of volatility. At tau = 15 minutes and t = 30 minutes, only 13.5 percent of artifacts are modelled to survive; waiting an hour would drop that to about 1.8 percent. Acquire early and document the delay."
+/>
+
+<WorkedExample title="Translating a 32-bit virtual address through a page table" difficulty="Intermediate">
+
+A 32-bit process uses 4 KB pages, so $p = 12$. It accesses virtual address `0x00403A2B`. The page-table entry for the relevant virtual page gives frame number `0x2F`. Find the physical address.
+
+<Step n={1} title="Decode the virtual address">
+`0x00403A2B` equals $4 \times 16^5 + 0x3A2B = 4{,}194{,}304 + 14{,}891 = 4{,}209{,}195$. The page size is $2^{12} = 4096$ bytes.
+</Step>
+
+<Step n={2} title="Separate the virtual page number from the offset">
+Divide: $1027 \times 4096 = 4{,}206{,}592$, and $4{,}209{,}195 - 4{,}206{,}592 = 2603$. Hence $\mathrm{VPN} = 1027 = \texttt{0x403}$ and offset $= 2603 = \texttt{0xA2B}$. The hexadecimal split is visible directly: the low three hex digits of `0x403A2B` are the offset `0xA2B`, and the remaining digits `0x403` are the page number, since three hex digits encode twelve bits.
+</Step>
+
+<Step n={3} title="Read the frame number and compute the frame base">
+The entry maps the page to frame `0x2F` $= 47$. Frames have 4096 bytes, so the frame begins at $47 \times 4096 = 192{,}512 = \texttt{0x2F000}$.
+</Step>
+
+<Step n={4} title="Add the unchanged offset">
+$\mathrm{PA} = 192{,}512 + 2603 = 195{,}115 = \texttt{0x2FA2B}$. The low twelve bits `0xA2B` are identical to the virtual offset, as the derivation predicts.
+</Step>
+
+<Step n={5} title="Check the cost and the forensic attribution">
+On a TLB hit the processor performs one data access. On a miss with a four-level page table it reads four entries along the walk and then the data byte, five accesses in total; with a 95 percent hit rate the expected count is $1 + 0.05 \times 4 = 1.2$. In a forensic tool the same walk is repeated for each process using that process's page-table root. This is how the analyst decides which process owns physical offset `0x2FA2B`; the raw dump alone only records the physical byte.
+</Step>
+
+</WorkedExample>
+
+Kernel memory uses the same translation with its own page tables. Operating systems separate user and kernel mappings, and modern systems randomize kernel structure locations, so fixed addresses rarely suffice across boots; offsets and page-table roots must be discovered from the image or matched kernel versions. Allocators matter too: Windows kernel pool blocks carry headers and often pool tags, while Linux uses slab-style allocators. Freed blocks keep old bytes until reused, so a structure-shaped object may be live, freed, or partly overwritten.
+
+<Rigor>
+An address space is a partial function from virtual page numbers to physical frames with permission flags, represented by a page-table tree rooted at a control register. For a fixed process, translation is deterministic, $\mathrm{VA} \mapsto (\mathrm{VPN}, \mathrm{offset}) \mapsto (\mathrm{PFN}, \mathrm{flags}) \mapsto \mathrm{PA}$, when the page is present and access rights allow. Two processes may map the same frame for shared libraries or copy-on-write pages. Since a physical image maps physical addresses to bytes, recovering a process's virtual view means composing the image with its page-table relation; claims about what a process executed must name the process context, not just a physical offset.
+</Rigor>
+
+## 5. File systems and the I/O subsystem in memory
+
+If memory management explains where bytes live, file systems and the I/O subsystem explain why many are there. File systems such as NTFS, FAT, ext4, or HFS+ organize persistent storage into files and directories with metadata: names, sizes, timestamps, allocation maps, and permissions. NTFS stores metadata largely in the master file table; Unix-like systems use inodes with directory entries mapping names to inode numbers. Memory forensics meets these structures indirectly because the operating system caches file metadata and content in RAM.
+
+Opening a file creates a file object and returns a handle or descriptor recording access mode, current offset, and a reference to the underlying file-system object. Cached pages can outlive the process that read them and can contain data from a file deleted while still cached or open. **Memory-mapped files** map pages directly into a process's address space, so process memory can reveal content a conventional file read would miss.
+
+The **I/O subsystem** is where devices meet memory. Drivers translate operating-system requests into hardware commands, and the kernel tracks pending requests in structures such as I/O request packets on Windows. Network stacks keep socket objects, connection state, address tables, and packet buffers in memory, which is why live connections, listening ports, and recently received data can be recovered from RAM even without a packet capture. Named pipes and shared-memory sections leave similar kernel objects.
+
+<Definition term="File object and cached data">
+A **file object** is a kernel structure representing an open instance of a file or device, linked to file-system metadata and usually to cached pages. **Cached data** is file content held in RAM for speed. A file object shows that some process held the file open at capture time; cached pages show content read or written recently, possibly from a closed or deleted file.
+</Definition>
+
+## 6. Volatility, acquisition, and the limits of a snapshot
+
+A memory image is a point-in-time, partial, and slightly inconsistent record. Running code overwrites cells, devices may write through DMA during capture, and pages can be swapped out and back in between one page and the next. The **order of volatility** says to preserve what perishes fastest: processor state where feasible, then RAM, then memory-like stores such as page files and hibernation files, then temporary files, and finally persistent disk contents. Urgency rises if a laptop is losing power or an encrypted volume may be closed; on a production server the response balances evidence capture against service disruption under a documented plan.
+
+Acquisition methods differ in perturbation. Software tools run on the live system and copy selected physical ranges; they are portable but consume memory, may load drivers, and can overwrite freed blocks. Hardware-based methods copy memory through an external interface with a smaller footprint, at the cost of setup and compatibility. Whatever the method, integrity requires recording what was captured, when, how, and by whom; hashing the image with a cryptographic hash such as SHA-256; and storing it so later modification is detectable.
+
+<Counterexample title="A process name in raw memory is not proof that the process was running">
+A byte-string search finds the name of a common administration tool. That string could belong to a running process, a process that exited minutes ago with its pool block unreused, a command-line history buffer, the path of a file that was opened and closed, a cached directory listing, or malware using a legitimate-looking name. Conversely, an attacker can unlink a process from the operating system's process list while its process object, threads, and mapped memory remain allocated. Neither a string match nor one list walk settles the question. The analyst cross-checks allocated process objects by pool tag, follows thread and handle references, inspects page tables and executable pages, and compares creation and exit times.
+</Counterexample>
+
+<Misconception belief="A memory dump is one flat address space, so a virtual address printed by a debugger or listed in an analyst's notes is the same offset in the dump file.">
+Each process has its own page tables and virtual-to-physical mapping. The same virtual address in two processes usually refers to different frames, and one physical frame can appear in several address spaces when a shared library or copy-on-write page is mapped. Kernel mappings live in a separate region. Some dump formats store raw physical pages, while crash dumps may store virtual ranges or compressed streams. The analyst reconstructs mappings from each process's page-table root and reads bytes through the translated physical address, never by treating a virtual address as a file offset.
+</Misconception>
+
+<Why question="Why can't an analyst just scan a memory image for strings and suspicious bytes?">
+  <WhyLevel title="Intuition" depth={1}>
+    Raw bytes have no labels. The same four letters can be a process name, part of a document, a fragment of machine code, or leftover garbage from yesterday. Scanning finds candidates; it cannot say who owned the bytes, whether the owner was still alive at capture time, or whether the bytes form a meaningful structure. Without that context, a match is a conversation starter rather than a finding.
+  </WhyLevel>
+  <WhyLevel title="Operating-system structure" depth={2}>
+    A running system is a graph of typed kernel objects: process blocks link to threads, threads own stacks and scheduling state, processes hold handles to files and sections, and page tables connect virtual addresses to frames. Meaning comes from these types and links. An analyst validates an object header, walks list links and threads, translates the address space, and checks the token and handles. Byte scanning is a fallback for objects missing from lists, useful only when candidates are validated against the object layout.
+  </WhyLevel>
+  <WhyLevel title="Epistemic and formal point" depth={3}>
+    A forensic claim has the form "at capture time, process P mapped frame F at virtual address V with permissions R, and thread T was executing in module M". Each part is a relation between observed structures. A raw string match establishes only that some bytes equal a pattern; relating bytes to a process requires the translation function, and relating a structure to a live object requires allocation metadata and consistency checks. Residual memory can satisfy a byte pattern without satisfying those relations.
+  </WhyLevel>
+  <WhyLevel title="Research and engineering" depth={4}>
+    Modern memory forensics automates this structural reasoning through profiles: symbol tables and type layouts generated for a specific kernel version, so plugins can walk lists, resolve pool tags, parse page tables, and reconstruct open files and network sockets. Research pushes toward virtualization-based introspection and hardware-assisted snapshots, where the monitor reads guest memory from outside and can observe mutations over time. Meanwhile malware tries to live only in memory, hide from lists, or corrupt structures, which is why cross-view detection, timelining, and careful acquisition integrity remain active topics.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From systems overview to Volatility and modern memory forensics">
+The Volatility framework, covered in Chapter 3 of the book, is a direct application of this chapter's systems overview. A profile encodes the operating system version's symbol addresses and structure layouts; plugins then walk process lists, scan pool tags, translate per-process address spaces, and enumerate handles, network sockets, and loaded modules. Chapters 5 through 11 of *The Art of Memory Forensics* apply the same method to Windows objects, processes, process memory, malware hunting, event logs, the registry, and networking; Part III repeats it for Linux and Part IV for macOS. Contemporary practice adds virtualization-based memory introspection, cloud snapshot acquisition, and kernel-level telemetry, and faces challenges such as large 64-bit address spaces, kernel randomization, encrypted memory, and adversaries who tamper with kernel structures. The common foundation is unchanged: know the architecture, know the operating system's structures, and translate before you interpret.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="forensics-sys-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={106548}
+  tolerance={0.5}
+  unit="bytes"
+  wrongAnswers={[
+    { value: 73780, explanation: 'This is the virtual address itself. You must replace the virtual page number with the frame number and keep the offset.' },
+    { value: 106496, explanation: 'This is only the frame base PFN times 4096. You still need to add the offset 52 within the page.' },
+  ]}
+  hints={[
+    'Convert `0x00012034` to decimal and note that $2^{12} = 4096$.',
+    'Divide by 4096: the quotient is the virtual page number and the remainder is the offset. You should get quotient 18 and remainder 52.',
+    'The frame number `0x1A` equals 26. Compute $26 \\times 4096 + 52$.',
+  ]}
+  solution={String.raw`The virtual address is $\texttt{0x12034} = 1\cdot 65536 + 2\cdot 4096 + 0x34 = 65{,}536 + 8{,}192 + 52 = 73{,}780$. With 4 KB pages, $73{,}780 = 18 \times 4096 + 52$, so $\mathrm{VPN} = 18$ and offset $= 52$. The frame number is $\texttt{0x1A} = 26$, whose base is $26 \times 4096 = 106{,}496$. Adding the offset gives $\mathrm{PA} = 106{,}496 + 52 = 106{,}548$ bytes, or $\texttt{0x1A034}$ in hexadecimal. The low twelve bits $\texttt{0x034}$ are unchanged.`}
+>
+A 32-bit system uses 4 KB pages. A process accesses virtual address `0x00012034`, and the page-table entry for its virtual page maps it to frame number `0x1A`. What is the physical address of that byte, in decimal bytes?
+</Exercise>
+
+<Exercise
+  id="forensics-sys-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={92.1}
+  tolerance={0.5}
+  unit="minutes"
+  wrongAnswers={[
+    { value: 13.9, explanation: 'This is the half-life, tau times ln 2, where survival is 50 percent rather than 1 percent.' },
+    { value: 40, explanation: 'You used logarithms base 10: 20 times log10(100) equals 40. Exponential decay uses the natural logarithm, so solve e^(-t/20) = 0.01.' },
+    { value: 4.61, explanation: 'This is ln 100 alone. You still need to multiply by tau = 20 minutes.' },
+  ]}
+  hints={[
+    'Set $e^{-t/\\tau} = 0.01$ with $\\tau = 20$ minutes.',
+    'Take natural logarithms of both sides: $-t/\\tau = \\ln(0.01) = -\\ln 100$.',
+    'Compute $t = 20 \\ln 100$, using $\\ln 100 \\approx 4.6052$.',
+  ]}
+  solution={String.raw`We want $S(t) = e^{-t/20} = 0.01$. Taking natural logarithms gives $-t/20 = \ln(0.01) = -\ln 100$, so $t = 20\ln 100 \approx 20 \times 4.60517 = 92.103$ minutes. Rounding to one decimal place gives 92.1 minutes. Compare this with the half-life, $20 \ln 2 \approx 13.9$ minutes: seven half-lives are needed to fall by a factor of about one hundred. The exponential model is a stylised illustration of volatility; the conclusion is that waiting roughly an hour and a half can leave only a tiny fraction of fragile artifacts.`}
+>
+In the exponential survival model with mean lifetime parameter $\tau = 20$ minutes, how many minutes elapse until the modelled survival probability of a volatile artifact falls to 1 percent? Give your answer to one decimal place.
+</Exercise>
+
+<Exercise
+  id="forensics-sys-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Each process normally has its own page tables, so the same virtual address in two processes can refer to different physical frames.',
+    'Virtual addresses are physical addresses plus a fixed constant offset chosen at boot.',
+    'A physical frame can belong to at most one process address space at any moment.',
+    'Page tables are unnecessary after acquisition because a memory dump stores data indexed by virtual address.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Translation uses page tables and is not a constant offset. The page-table root differs per process and the mapping is rebuilt on page faults.',
+    2: 'Shared libraries, shared memory, and copy-on-write pages let several address spaces map the same physical frame.',
+    3: 'A raw physical dump contains physical bytes; the analyst uses page tables to reconstruct each process virtual view, and some dump formats or crash dumps require virtual-to-physical resolution as well.',
+  }}
+  hints={[
+    'Recall what CR3 points to on x86 and what changes on a process context switch.',
+    'Think about shared libraries mapped into two running processes.',
+  ]}
+  solution={'Each process has its own page-table tree rooted at a per-process physical address, so translation depends on which process is running. Shared libraries, shared memory, and copy-on-write pages allow one physical frame to appear in several address spaces, and the kernel has its own mappings. Raw physical dumps therefore require page-table walkthroughs to attribute bytes to a process; translation is never just a constant offset.'}
+>
+Which statement about virtual memory is most accurate for a memory forensics analyst?
+</Exercise>
+
+<Exercise
+  id="forensics-sys-4-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Capture live system state and RAM first, then page files and temporary data, and image persistent disk contents later.',
+    'Shut the machine down immediately, image the disk, and then capture RAM from the powered-off hardware.',
+    'Image the disk first, then reboot the machine and capture RAM during startup.',
+    'Delete temporary files to reduce noise, then capture RAM and disk together.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Shutting down destroys the RAM contents that the order of volatility says to preserve first.',
+    2: 'Rebooting discards the RAM state you wanted; disk contents survive and can wait.',
+    3: 'Deleting files destroys potential evidence and modifies the system before preservation.',
+  }}
+  hints={[
+    'Which evidence disappears fastest when power drops or a process exits?',
+    'Persistent disk data survives a reboot; memory state does not.',
+  ]}
+  solution={'The order of volatility directs responders to preserve the most perishable evidence first. Live state such as network connections and RAM is captured before page files and temporary files, and persistent disk images follow because they survive shutdown. Operational and legal constraints may modify the plan, but any deviation should be documented along with the integrity hashes of what was acquired.'}
+>
+During incident response on a running server, which acquisition order best follows the order of volatility?
+</Exercise>
+
+<Exercise
+  id="forensics-sys-5-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Explain where a process name string can appear besides a live process object: freed pool memory, command-line buffers, cached file data, and masquerading binaries.',
+    'Name the kernel structures worth cross-checking: the process object lists and pool tags, thread objects, the page-table root and executable pages, handles, and tokens.',
+  ]}
+  solution={String.raw`Finding the string of a process name in raw memory does not establish that a matching process was running at capture time. The bytes could belong to a previously terminated process whose pool allocation has not yet been reused, to a command line or file path stored in a buffer, to cached file or directory data, or to an unrelated program. They could also belong to a live process that uses the name as a disguise. A defensible conclusion therefore relies on kernel structures. The analyst walks the operating system's process lists and also scans allocated pool memory for process objects by tag or header, because an adversary can unlink a process from a list without freeing its object. For each candidate process object, the analyst validates the header and identifiers, follows pointers to thread objects, checks creation and exit times, inspects the handle table and token, and reads the page-table root to examine loaded modules and executable pages in that process's address space. Shared or stale pages must be checked for ownership and recency. Only when these independent views agree can the analyst claim that a process with that name was present and executing.`}
+>
+A colleague finds the string "powershell.exe" in a memory dump and concludes that a PowerShell process was running at capture time. Explain why that conclusion is not yet justified, and describe two kernel structures or cross-checks you would use to test it.
+</Exercise>
+
+## 8. Synthesis
+
+Memory forensics stands on the systems overview in this chapter. Hardware defines what a dump is: physical bytes from RAM, possibly skewed by DMA and shaped by addressing width. The operating system gives those bytes structure: page tables translate each process's virtual addresses to physical frames, while process control blocks, threads, handles, tokens, file objects, and sockets record what the machine was doing. Page tables and kernel pools also explain why objects can be shared, cached, freed, and stale, so an analyst must separate live evidence from residue. File systems and I/O explain why file content and network data appear in RAM. Volatility and integrity requirements determine how evidence is acquired and why early capture matters.
+
+<Synthesis title="Systems overview for memory forensics at a glance">
+- **What a dump is:** physical memory bytes captured at a point in time, with possible timing skew, device ranges, and acquisition footprint.
+- **Virtual memory:** per-process page tables map VPNs to PFNs. Translation is $\mathrm{PA} = \mathrm{PFN}\cdot 2^p + (\mathrm{VA} \bmod 2^p)$; the offset is unchanged.
+- **Cost of translation:** with TLB hit rate $h$ and $d$ page-table levels, expected memory accesses are $1 + (1-h)d$.
+- **What to walk:** process control blocks, thread lists, handles or descriptors, tokens, file objects, page-table roots, and kernel pool allocations.
+- **Why files and networks appear:** file caches, memory-mapped files, sockets, and I/O buffers hold data and metadata in RAM.
+- **What can go wrong:** stale or freed bytes, hidden or unlinked objects, shared frames, and virtual addresses mistaken for dump offsets. Cross-check structures.
+- **Acquisition discipline:** follow the order of volatility, record method and time, hash the image, and document perturbation and delay.
+- **Next steps:** Chapter 2 covers basic data types and structure decoding; Chapter 3 introduces the Volatility framework and its plugins.
+</Synthesis>

@@ -1,0 +1,136 @@
+{
+  "id": "quantitative-design-principles",
+  "bookId": "computer-architecture-quantitative",
+  "title": "Quantitative Principles of Computer Design",
+  "subtitle": "CPU time, Amdahl's law, power, and the arithmetic of performance trade-offs",
+  "chapterLabel": "Chapter 1 · Fundamentals of Quantitative Design and Analysis",
+  "pageRefs": "Chapter 1, pp. 1–68 (5th ed.)",
+  "estimatedMinutes": 42,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Basic algebra: rates, ratios, and percentages"
+    },
+    {
+      "label": "Clock frequency and clock period (refresher included)"
+    },
+    {
+      "label": "Weighted averages and elementary probability"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "cpu-time",
+      "label": "CPU time",
+      "description": "Execution time of a program: instruction count times cycles per instruction, divided by clock frequency."
+    },
+    {
+      "id": "cpi",
+      "label": "Cycles per instruction (CPI)",
+      "description": "Average number of clock cycles consumed per instruction; total cycles equal instruction count times CPI."
+    },
+    {
+      "id": "amdahls-law",
+      "label": "Amdahl's law",
+      "description": "The speedup of a whole task when only a fraction p of it is accelerated by factor s is 1 / ((1 - p) + p/s)."
+    },
+    {
+      "id": "dynamic-power",
+      "label": "Dynamic power",
+      "description": "Switching power consumed by charging and discharging circuit capacitance: alpha C V^2 f."
+    },
+    {
+      "id": "performance-metric",
+      "label": "Performance metric",
+      "description": "A quantitative comparison such as execution time or speedup; the choice of metric determines which design appears better."
+    }
+  ],
+  "objectives": [
+    "Decompose execution time into instruction count, CPI, and clock frequency and explain each factor.",
+    "Derive Amdahl's law and compute both the speedup and the asymptotic ceiling for a partially accelerated program.",
+    "Relate dynamic power to capacitance, supply voltage, and frequency, and explain why raising frequency is not free.",
+    "Distinguish latency from throughput and select appropriate benchmarks and averaging methods.",
+    "Identify common metric traps such as MIPS comparisons, clock-rate comparisons, and arithmetic-mean speedups."
+  ],
+  "definitions": [
+    {
+      "term": "Response time (latency)",
+      "symbol": "T",
+      "meaning": "Time between the start and completion of a task, measured in seconds; equal to total cycles divided by clock frequency."
+    },
+    {
+      "term": "Throughput",
+      "symbol": "X",
+      "meaning": "Number of tasks completed per unit time. For independent tasks it is the reciprocal of average time per task."
+    },
+    {
+      "term": "Instruction count",
+      "symbol": "IC",
+      "meaning": "Number of instructions executed by a program; set by the algorithm, compiler, and instruction set architecture."
+    },
+    {
+      "term": "Cycles per instruction",
+      "symbol": "CPI",
+      "meaning": "Average clock cycles per instruction; total cycles equal IC multiplied by CPI."
+    },
+    {
+      "term": "Speedup",
+      "symbol": "S",
+      "meaning": "Ratio of a reference execution time to a new execution time; greater than one when the new system is faster."
+    },
+    {
+      "term": "Dynamic power",
+      "symbol": "P_dyn",
+      "meaning": "Power from charging and discharging logic and wires: alpha C V^2 f, where alpha is the switching activity factor."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "CPU time",
+      "latex": "T_{\\text{CPU}} = IC \\times CPI \\times T_{\\text{clk}} = \\frac{IC \\times CPI}{f}",
+      "note": "The iron law of processor performance: instructions, cycles per instruction, and seconds per cycle."
+    },
+    {
+      "label": "Speedup",
+      "latex": "S = \\frac{T_{\\text{ref}}}{T_{\\text{new}}}",
+      "note": "A dimensionless ratio; always state which reference and which workload are meant."
+    },
+    {
+      "label": "Amdahl's law",
+      "latex": "S_{\\text{overall}} = \\frac{1}{(1-p) + p/s}",
+      "note": "p is the fraction of reference execution time that can be accelerated; s is the local speedup of that fraction."
+    },
+    {
+      "label": "Amdahl ceiling",
+      "latex": "\\lim_{s \\to \\infty} S_{\\text{overall}} = \\frac{1}{1-p}",
+      "note": "No finite speedup of the enhanced part can exceed this bound."
+    },
+    {
+      "label": "Dynamic power",
+      "latex": "P_{\\text{dyn}} = \\alpha C V^2 f",
+      "note": "Falls quadratically with supply voltage and linearly with frequency at fixed voltage."
+    },
+    {
+      "label": "Energy per task",
+      "latex": "E = P \\times T",
+      "note": "Energy is power multiplied by time; saving time at fixed power saves energy."
+    }
+  ],
+  "researchConnections": [
+    "Amdahl's law reappears as the serial-fraction ceiling in multi-core, GPU, and distributed training performance; Gustafson's law reframes the same arithmetic for scaled problem sizes.",
+    "The dynamic-power relation explains why the end of Dennard scaling pushed architecture toward parallelism, specialized accelerators, and reduced-precision arithmetic.",
+    "Roofline models and hardware performance counters extend the CPU-time identity to memory bandwidth and arithmetic intensity in modern machine-learning hardware."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "quantitative-design-principles",
+  "status": "implemented"
+}

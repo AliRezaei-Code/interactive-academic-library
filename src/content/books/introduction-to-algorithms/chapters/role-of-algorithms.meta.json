@@ -1,0 +1,126 @@
+{
+  "id": "role-of-algorithms",
+  "bookId": "introduction-to-algorithms",
+  "title": "The Role of Algorithms in Computing",
+  "subtitle": "What an algorithm is, what correctness means, and why efficiency and growth rates decide what computers can do",
+  "chapterLabel": "Chapter 1 · Sections 1.1–1.2",
+  "pageRefs": "pp. 28–43 (4th ed., 2022)",
+  "estimatedMinutes": 40,
+  "difficulty": "Beginner",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Basic discrete mathematics: functions, sums, and elementary algebra"
+    },
+    {
+      "label": "Familiarity with loops, arrays, and pseudocode at an introductory level"
+    },
+    {
+      "label": "Elementary logarithms and exponents (a refresher appears in the text)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "algorithm",
+      "label": "Algorithm",
+      "description": "A finite, unambiguous procedure that maps each valid input instance to the output specified for the problem."
+    },
+    {
+      "id": "correctness",
+      "label": "Correctness",
+      "description": "A property proved for every valid input, usually with loop invariants or induction, rather than merely checked on examples."
+    },
+    {
+      "id": "efficiency",
+      "label": "Efficiency",
+      "description": "How an algorithm's use of time and memory grows with input size, especially its worst-case running time in the RAM model."
+    },
+    {
+      "id": "asymptotic-growth",
+      "label": "Asymptotic growth",
+      "description": "Comparing functions such as n squared and n log n as n becomes large, formalised by O, Omega, and Theta notation."
+    },
+    {
+      "id": "algorithm-as-technology",
+      "label": "Algorithms as a technology",
+      "description": "Algorithms are a technology alongside hardware: total time depends on both the number of steps and the cost per step."
+    }
+  ],
+  "objectives": [
+    "Define an algorithm and distinguish the problem specification from a particular algorithm and from a program.",
+    "Explain what correctness means and use a loop invariant to argue that a procedure returns the required output on every valid input.",
+    "Derive the worst-case comparison count of insertion sort and contrast it with the growth of merge sort.",
+    "Interpret O, Omega, and Theta notation as statements about growth with input size rather than as stopwatch measurements.",
+    "Explain why algorithms are a technology, and why a seemingly worse asymptotic algorithm can still win on small inputs."
+  ],
+  "definitions": [
+    {
+      "term": "Algorithm",
+      "symbol": "A",
+      "meaning": "A finite sequence of unambiguous instructions that takes an input instance and produces an output satisfying the stated problem."
+    },
+    {
+      "term": "Correct algorithm",
+      "symbol": "A ⊨ P",
+      "meaning": "An algorithm that halts on every valid input and returns an output that meets the problem's specification."
+    },
+    {
+      "term": "Loop invariant",
+      "symbol": "I(i)",
+      "meaning": "A statement about the algorithm's state that holds before the first iteration, is preserved by every iteration, and supplies the postcondition when the loop ends."
+    },
+    {
+      "term": "Worst-case running time",
+      "symbol": "T(n)",
+      "meaning": "The maximum number of primitive operations executed over all inputs of size n, measured in an explicit computational model such as the RAM model."
+    },
+    {
+      "term": "Asymptotic upper bound",
+      "symbol": "O(g(n))",
+      "meaning": "The set of functions f(n) for which there exist positive constants c and n_0 with 0 ≤ f(n) ≤ c·g(n) for every n ≥ n_0."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Insertion sort worst-case comparisons",
+      "latex": "C_{\\mathrm{IS}}(n)=\\frac{n(n-1)}{2}=\\Theta(n^2)",
+      "note": "Each element may be compared with every earlier element; summing j - 1 from j = 2 to n gives n(n - 1)/2."
+    },
+    {
+      "label": "Merge sort recurrence",
+      "latex": "T_{\\mathrm{MS}}(n)=2T_{\\mathrm{MS}}(\\lceil n/2\\rceil)+\\Theta(n)=\\Theta(n\\log_2 n)",
+      "note": "Splitting into two halves and merging in linear time replaces one quadratic factor with a logarithmic one."
+    },
+    {
+      "label": "Binary search recurrence",
+      "latex": "T_{\\mathrm{BS}}(n)=T_{\\mathrm{BS}}(\\lfloor n/2\\rfloor)+\\Theta(1)=\\Theta(\\log_2 n)",
+      "note": "Each comparison discards half of the remaining sorted interval."
+    },
+    {
+      "label": "Formal big-O statement",
+      "latex": "f(n)=O(g(n))\\iff \\exists\\,c>0,\\ n_0>0:\\ 0\\le f(n)\\le c\\,g(n)\\ \\ \\forall n\\ge n_0",
+      "note": "Constants and a finite initial segment are ignored; only eventual growth is constrained."
+    },
+    {
+      "label": "Relative growth ratio",
+      "latex": "\\frac{n^2}{n\\log_2 n}=\\frac{n}{\\log_2 n}\\to\\infty\\quad (n\\to\\infty)",
+      "note": "The quadratic algorithm does more work by a factor that itself grows without bound."
+    }
+  ],
+  "researchConnections": [
+    "Fine-grained complexity asks whether quadratic or cubic running times are optimal for problems such as 3SUM, APSP, and SAT, risking stronger hardness conjectures than NP-completeness.",
+    "Algorithms are a technology inside machine learning: optimization methods, fast matrix multiplication, and approximate nearest-neighbour search determine what model sizes and datasets are practical.",
+    "Automated algorithm discovery has found improved small matrix-multiplication routines and sorting networks, while learning-augmented algorithms study how predictions can guide data structures and online decisions."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "role-of-algorithms",
+  "status": "implemented"
+}

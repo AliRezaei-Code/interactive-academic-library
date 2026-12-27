@@ -1,0 +1,1814 @@
+{
+  "id": "art-of-memory-forensics",
+  "code": "TH-CS-10",
+  "title": "The Art of Memory Forensics: Detecting Malware and Threats in Windows, Linux, and Mac Memory",
+  "shortTitle": "The Art of Memory Forensics",
+  "author": "Michael Hale Ligh, Andrew Case, Jamie Levy & Aaron Walters",
+  "edition": "1st",
+  "year": 2014,
+  "group": "Computation",
+  "category": "Digital Forensics",
+  "description": "Memory forensics across Windows, Linux, and macOS: acquisition, data structures, the Volatility Framework, process and kernel internals, malware hunting, registry and network artifacts, rootkits, and event reconstruction.",
+  "source": {
+    "file": "The Art of Memory Forensics.pdf",
+    "dir": "telegram",
+    "pages": 914,
+    "sha256": "a87355591cb5",
+    "actualPages": 914
+  },
+  "concepts": [
+    "memory-forensics",
+    "volatility",
+    "rootkits"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "systems-overview-memory"
+  ],
+  "stats": {
+    "pages": 914,
+    "topLevelUnits": 5,
+    "totalNodes": 217,
+    "sectionNodes": 212,
+    "leafNodes": 182
+  },
+  "toc": [
+    {
+      "id": "introduction",
+      "number": null,
+      "title": "Introduction",
+      "page": 19,
+      "depth": 1,
+      "children": []
+    },
+    {
+      "id": "part-i-an-introduction-to-memory-forensics",
+      "number": null,
+      "title": "Part I: An Introduction to Memory Forensics",
+      "page": 27,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-1",
+          "number": "1",
+          "title": "Systems Overview",
+          "page": 29,
+          "depth": 2,
+          "children": [
+            {
+              "id": "digital-environment",
+              "number": null,
+              "title": "Digital Environment",
+              "page": 29,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "pc-architecture",
+              "number": null,
+              "title": "PC Architecture",
+              "page": 30,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "operating-systems",
+              "number": null,
+              "title": "Operating Systems",
+              "page": 43,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-management",
+              "number": null,
+              "title": "Process Management",
+              "page": 44,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "memory-management",
+              "number": null,
+              "title": "Memory Management",
+              "page": 46,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "file-system",
+              "number": null,
+              "title": "File System",
+              "page": 50,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "i-o-subsystem",
+              "number": null,
+              "title": "I/O Subsystem",
+              "page": 51,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary",
+              "number": null,
+              "title": "Summary",
+              "page": 52,
+              "depth": 3,
+              "children": []
+            }
+          ],
+          "moduleId": "systems-overview-memory"
+        },
+        {
+          "id": "n-2",
+          "number": "2",
+          "title": "Data Structures",
+          "page": 53,
+          "depth": 2,
+          "children": [
+            {
+              "id": "basic-data-types",
+              "number": null,
+              "title": "Basic Data Types",
+              "page": 53,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-2",
+              "number": null,
+              "title": "Summary",
+              "page": 69,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-3",
+          "number": "3",
+          "title": "The Volatility Framework",
+          "page": 71,
+          "depth": 2,
+          "children": [
+            {
+              "id": "why-volatility",
+              "number": null,
+              "title": "Why Volatility?",
+              "page": 71,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "what-volatility-is-not",
+              "number": null,
+              "title": "What Volatility Is Not",
+              "page": 72,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "installation",
+              "number": null,
+              "title": "Installation",
+              "page": 73,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-framework",
+              "number": null,
+              "title": "The Framework",
+              "page": 77,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "using-volatility",
+              "number": null,
+              "title": "Using Volatility",
+              "page": 85,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-3",
+              "number": null,
+              "title": "Summary",
+              "page": 93,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-4",
+          "number": "4",
+          "title": "Memory Acquisition",
+          "page": 95,
+          "depth": 2,
+          "children": [
+            {
+              "id": "preserving-the-digital-environment",
+              "number": null,
+              "title": "Preserving the Digital Environment",
+              "page": 95,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "software-tools",
+              "number": null,
+              "title": "Software Tools",
+              "page": 105,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "memory-dump-formats",
+              "number": null,
+              "title": "Memory Dump Formats",
+              "page": 121,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "converting-memory-dumps",
+              "number": null,
+              "title": "Converting Memory Dumps",
+              "page": 132,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "volatile-memory-on-disk",
+              "number": null,
+              "title": "Volatile Memory on Disk",
+              "page": 133,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-4",
+              "number": null,
+              "title": "Summary",
+              "page": 140,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ],
+      "moduleId": "systems-overview-memory"
+    },
+    {
+      "id": "part-ii-windows-memory-forensics",
+      "number": null,
+      "title": "Part II: Windows Memory Forensics",
+      "page": 141,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-5",
+          "number": "5",
+          "title": "Windows Objects and Pool Allocations",
+          "page": 143,
+          "depth": 2,
+          "children": [
+            {
+              "id": "windows-executive-objects",
+              "number": null,
+              "title": "Windows Executive Objects",
+              "page": 143,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "pool-tag-scanning",
+              "number": null,
+              "title": "Pool-Tag Scanning",
+              "page": 155,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "limitations-of-pool-scanning",
+              "number": null,
+              "title": "Limitations of Pool Scanning",
+              "page": 166,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "big-page-pool",
+              "number": null,
+              "title": "Big Page Pool",
+              "page": 168,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "pool-scanning-alternatives",
+              "number": null,
+              "title": "Pool-scanning Alternatives",
+              "page": 172,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-5",
+              "number": null,
+              "title": "Summary",
+              "page": 174,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-6",
+          "number": "6",
+          "title": "Processes, Handles, and Tokens",
+          "page": 175,
+          "depth": 2,
+          "children": [
+            {
+              "id": "processes",
+              "number": null,
+              "title": "Processes",
+              "page": 175,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-tokens",
+              "number": null,
+              "title": "Process Tokens",
+              "page": 190,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "privileges",
+              "number": null,
+              "title": "Privileges",
+              "page": 196,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-handles",
+              "number": null,
+              "title": "Process Handles",
+              "page": 202,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "enumerating-handles-in-memory",
+              "number": null,
+              "title": "Enumerating Handles in Memory",
+              "page": 207,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-6",
+              "number": null,
+              "title": "Summary",
+              "page": 213,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-7",
+          "number": "7",
+          "title": "Process Memory Internals",
+          "page": 215,
+          "depth": 2,
+          "children": [
+            {
+              "id": "what-s-in-process-memory",
+              "number": null,
+              "title": "What's in Process Memory?",
+              "page": 215,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "enumerating-process-memory",
+              "number": null,
+              "title": "Enumerating Process Memory",
+              "page": 219,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-7",
+              "number": null,
+              "title": "Summary",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-8",
+          "number": "8",
+          "title": "Hunting Malware in Process Memory",
+          "page": 245,
+          "depth": 2,
+          "children": [
+            {
+              "id": "process-environment-block",
+              "number": null,
+              "title": "Process Environment Block",
+              "page": 245,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "pe-files-in-memory",
+              "number": null,
+              "title": "PE Files in Memory",
+              "page": 264,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "packing-and-compression",
+              "number": null,
+              "title": "Packing and Compression",
+              "page": 271,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "code-injection",
+              "number": null,
+              "title": "Code Injection",
+              "page": 277,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-8",
+              "number": null,
+              "title": "Summary",
+              "page": 289,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-9",
+          "number": "9",
+          "title": "Event Logs",
+          "page": 291,
+          "depth": 2,
+          "children": [
+            {
+              "id": "event-logs-in-memory",
+              "number": null,
+              "title": "Event Logs in Memory",
+              "page": 291,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "real-case-examples",
+              "number": null,
+              "title": "Real Case Examples",
+              "page": 301,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-9",
+              "number": null,
+              "title": "Summary",
+              "page": 305,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-10",
+          "number": "10",
+          "title": "Registry in Memory",
+          "page": 307,
+          "depth": 2,
+          "children": [
+            {
+              "id": "windows-registry-analysis",
+              "number": null,
+              "title": "Windows Registry Analysis",
+              "page": 307,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "volatility-s-registry-api",
+              "number": null,
+              "title": "Volatility's Registry API",
+              "page": 318,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "parsing-userassist-keys",
+              "number": null,
+              "title": "Parsing Userassist Keys",
+              "page": 321,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "detecting-malware-with-the-shimcache",
+              "number": null,
+              "title": "Detecting Malware with the Shimcache",
+              "page": 323,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "reconstructing-activities-with-shellbags",
+              "number": null,
+              "title": "Reconstructing Activities with Shellbags",
+              "page": 324,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "dumping-password-hashes",
+              "number": null,
+              "title": "Dumping Password Hashes",
+              "page": 330,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "obtaining-lsa-secrets",
+              "number": null,
+              "title": "Obtaining LSA Secrets",
+              "page": 331,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-10",
+              "number": null,
+              "title": "Summary",
+              "page": 333,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-11",
+          "number": "11",
+          "title": "Networking",
+          "page": 335,
+          "depth": 2,
+          "children": [
+            {
+              "id": "network-artifacts",
+              "number": null,
+              "title": "Network Artifacts",
+              "page": 335,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "hidden-connections",
+              "number": null,
+              "title": "Hidden Connections",
+              "page": 349,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "raw-sockets-and-sniffers",
+              "number": null,
+              "title": "Raw Sockets and Sniffers",
+              "page": 351,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "next-generation-tcp-ip-stack",
+              "number": null,
+              "title": "Next Generation TCP/IP Stack",
+              "page": 353,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "internet-history",
+              "number": null,
+              "title": "Internet History",
+              "page": 359,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "dns-cache-recovery",
+              "number": null,
+              "title": "DNS Cache Recovery",
+              "page": 365,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-11",
+              "number": null,
+              "title": "Summary",
+              "page": 367,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-12",
+          "number": "12",
+          "title": "Windows Services",
+          "page": 369,
+          "depth": 2,
+          "children": [
+            {
+              "id": "service-architecture",
+              "number": null,
+              "title": "Service Architecture",
+              "page": 369,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "installing-services",
+              "number": null,
+              "title": "Installing Services",
+              "page": 371,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "tricks-and-stealth",
+              "number": null,
+              "title": "Tricks and Stealth",
+              "page": 372,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "investigating-service-activity",
+              "number": null,
+              "title": "Investigating Service Activity",
+              "page": 373,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-12",
+              "number": null,
+              "title": "Summary",
+              "page": 392,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-13",
+          "number": "13",
+          "title": "Kernel Forensics and Rootkits",
+          "page": 393,
+          "depth": 2,
+          "children": [
+            {
+              "id": "kernel-modules",
+              "number": null,
+              "title": "Kernel Modules",
+              "page": 393,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "modules-in-memory-dumps",
+              "number": null,
+              "title": "Modules in Memory Dumps",
+              "page": 398,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "threads-in-kernel-mode",
+              "number": null,
+              "title": "Threads in Kernel Mode",
+              "page": 404,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "driver-objects-and-irps",
+              "number": null,
+              "title": "Driver Objects and IRPs",
+              "page": 407,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "device-trees",
+              "number": null,
+              "title": "Device Trees",
+              "page": 412,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "auditing-the-ssdt",
+              "number": null,
+              "title": "Auditing the SSDT",
+              "page": 416,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "kernel-callbacks",
+              "number": null,
+              "title": "Kernel Callbacks",
+              "page": 422,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "kernel-timers",
+              "number": null,
+              "title": "Kernel Timers",
+              "page": 425,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "putting-it-all-together",
+              "number": null,
+              "title": "Putting It All Together",
+              "page": 428,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-13",
+              "number": null,
+              "title": "Summary",
+              "page": 432,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-14",
+          "number": "14",
+          "title": "Windows GUI Subsystem, Part I",
+          "page": 433,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-gui-landscape",
+              "number": null,
+              "title": "The GUI Landscape",
+              "page": 433,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "gui-memory-forensics",
+              "number": null,
+              "title": "GUI Memory Forensics",
+              "page": 436,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-session-space",
+              "number": null,
+              "title": "The Session Space",
+              "page": 436,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "window-stations",
+              "number": null,
+              "title": "Window Stations",
+              "page": 442,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "desktops",
+              "number": null,
+              "title": "Desktops",
+              "page": 448,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "atoms-and-atom-tables",
+              "number": null,
+              "title": "Atoms and Atom Tables",
+              "page": 455,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "windows",
+              "number": null,
+              "title": "Windows",
+              "page": 461,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-14",
+              "number": null,
+              "title": "Summary",
+              "page": 478,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-15",
+          "number": "15",
+          "title": "Windows GUI Subsystem, Part II",
+          "page": 479,
+          "depth": 2,
+          "children": [
+            {
+              "id": "window-message-hooks",
+              "number": null,
+              "title": "Window Message Hooks",
+              "page": 479,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "user-handles",
+              "number": null,
+              "title": "User Handles",
+              "page": 485,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "event-hooks",
+              "number": null,
+              "title": "Event Hooks",
+              "page": 492,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "windows-clipboard",
+              "number": null,
+              "title": "Windows Clipboard",
+              "page": 494,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "case-study-accdfisa-ransomware",
+              "number": null,
+              "title": "Case Study: ACCDFISA Ransomware",
+              "page": 498,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-15",
+              "number": null,
+              "title": "Summary",
+              "page": 502,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-16",
+          "number": "16",
+          "title": "Disk Artifacts in Memory",
+          "page": 503,
+          "depth": 2,
+          "children": [
+            {
+              "id": "master-file-table",
+              "number": null,
+              "title": "Master File Table",
+              "page": 503,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "extracting-files",
+              "number": null,
+              "title": "Extracting Files",
+              "page": 519,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "defeating-truecrypt-disk-encryption",
+              "number": null,
+              "title": "Defeating TrueCrypt Disk Encryption",
+              "page": 529,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-16",
+              "number": null,
+              "title": "Summary",
+              "page": 536,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-17",
+          "number": "17",
+          "title": "Event Reconstruction",
+          "page": 537,
+          "depth": 2,
+          "children": [
+            {
+              "id": "strings",
+              "number": null,
+              "title": "Strings",
+              "page": 537,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "command-history",
+              "number": null,
+              "title": "Command History",
+              "page": 549,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-17",
+              "number": null,
+              "title": "Summary",
+              "page": 562,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-18",
+          "number": "18",
+          "title": "Timelining",
+          "page": 563,
+          "depth": 2,
+          "children": [
+            {
+              "id": "finding-time-in-memory",
+              "number": null,
+              "title": "Finding Time in Memory",
+              "page": 563,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "generating-timelines",
+              "number": null,
+              "title": "Generating Timelines",
+              "page": 565,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "gh0st-in-the-enterprise",
+              "number": null,
+              "title": "Gh0st in the Enterprise",
+              "page": 569,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-18",
+              "number": null,
+              "title": "Summary",
+              "page": 599,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-iii-linux-memory-forensics",
+      "number": null,
+      "title": "Part III: Linux Memory Forensics",
+      "page": 601,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-19",
+          "number": "19",
+          "title": "Linux Memory Acquisition",
+          "page": 603,
+          "depth": 2,
+          "children": [
+            {
+              "id": "historical-methods-of-acquisition",
+              "number": null,
+              "title": "Historical Methods of Acquisition",
+              "page": 603,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "modern-acquisition",
+              "number": null,
+              "title": "Modern Acquisition",
+              "page": 605,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "volatility-linux-profiles",
+              "number": null,
+              "title": "Volatility Linux Profiles",
+              "page": 609,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-19",
+              "number": null,
+              "title": "Summary",
+              "page": 615,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-20",
+          "number": "20",
+          "title": "Linux Operating System",
+          "page": 617,
+          "depth": 2,
+          "children": [
+            {
+              "id": "elf-files",
+              "number": null,
+              "title": "ELF Files",
+              "page": 617,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "linux-data-structures",
+              "number": null,
+              "title": "Linux Data Structures",
+              "page": 629,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "linux-address-translation",
+              "number": null,
+              "title": "Linux Address Translation",
+              "page": 633,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "procfs-and-sysfs",
+              "number": null,
+              "title": "procfs and sysfs",
+              "page": 635,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "compressed-swap",
+              "number": null,
+              "title": "Compressed Swap",
+              "page": 636,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-20",
+              "number": null,
+              "title": "Summary",
+              "page": 636,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-21",
+          "number": "21",
+          "title": "Processes and Process Memory",
+          "page": 637,
+          "depth": 2,
+          "children": [
+            {
+              "id": "processes-in-memory",
+              "number": null,
+              "title": "Processes in Memory",
+              "page": 637,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "enumerating-processes",
+              "number": null,
+              "title": "Enumerating Processes",
+              "page": 639,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-address-space",
+              "number": null,
+              "title": "Process Address Space",
+              "page": 642,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-environment-variables",
+              "number": null,
+              "title": "Process Environment Variables",
+              "page": 651,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "open-file-handles",
+              "number": null,
+              "title": "Open File Handles",
+              "page": 652,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "saved-context-state",
+              "number": null,
+              "title": "Saved Context State",
+              "page": 656,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "bash-memory-analysis",
+              "number": null,
+              "title": "Bash Memory Analysis",
+              "page": 656,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-21",
+              "number": null,
+              "title": "Summary",
+              "page": 661,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-22",
+          "number": "22",
+          "title": "Networking Artifacts",
+          "page": 663,
+          "depth": 2,
+          "children": [
+            {
+              "id": "network-socket-file-descriptors",
+              "number": null,
+              "title": "Network Socket File Descriptors",
+              "page": 663,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "network-connections",
+              "number": null,
+              "title": "Network Connections",
+              "page": 666,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "queued-network-packets",
+              "number": null,
+              "title": "Queued Network Packets",
+              "page": 669,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "network-interfaces",
+              "number": null,
+              "title": "Network Interfaces",
+              "page": 672,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-route-cache",
+              "number": null,
+              "title": "The Route Cache",
+              "page": 676,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "arp-cache",
+              "number": null,
+              "title": "ARP Cache",
+              "page": 678,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-22",
+              "number": null,
+              "title": "Summary",
+              "page": 681,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-23",
+          "number": "23",
+          "title": "Kernel Memory Artifacts",
+          "page": 683,
+          "depth": 2,
+          "children": [
+            {
+              "id": "physical-memory-maps",
+              "number": null,
+              "title": "Physical Memory Maps",
+              "page": 683,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "virtual-memory-maps",
+              "number": null,
+              "title": "Virtual Memory Maps",
+              "page": 687,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "kernel-debug-buffer",
+              "number": null,
+              "title": "Kernel Debug Buffer",
+              "page": 689,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "loaded-kernel-modules",
+              "number": null,
+              "title": "Loaded Kernel Modules",
+              "page": 693,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-23",
+              "number": null,
+              "title": "Summary",
+              "page": 699,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-24",
+          "number": "24",
+          "title": "File Systems in Memory",
+          "page": 701,
+          "depth": 2,
+          "children": [
+            {
+              "id": "mounted-file-systems",
+              "number": null,
+              "title": "Mounted File Systems",
+              "page": 701,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "listing-files-and-directories",
+              "number": null,
+              "title": "Listing Files and Directories",
+              "page": 707,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "extracting-file-metadata",
+              "number": null,
+              "title": "Extracting File Metadata",
+              "page": 710,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "recovering-file-contents",
+              "number": null,
+              "title": "Recovering File Contents",
+              "page": 717,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-24",
+              "number": null,
+              "title": "Summary",
+              "page": 721,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-25",
+          "number": "25",
+          "title": "Userland Rootkits",
+          "page": 723,
+          "depth": 2,
+          "children": [
+            {
+              "id": "shellcode-injection",
+              "number": null,
+              "title": "Shellcode Injection",
+              "page": 724,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-hollowing",
+              "number": null,
+              "title": "Process Hollowing",
+              "page": 729,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "shared-library-injection",
+              "number": null,
+              "title": "Shared Library Injection",
+              "page": 731,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "ld-preload-rootkits",
+              "number": null,
+              "title": "LD_PRELOAD Rootkits",
+              "page": 738,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "got-plt-overwrites",
+              "number": null,
+              "title": "GOT/PLT Overwrites",
+              "page": 742,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "inline-hooking",
+              "number": null,
+              "title": "Inline Hooking",
+              "page": 744,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-25",
+              "number": null,
+              "title": "Summary",
+              "page": 745,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-26",
+          "number": "26",
+          "title": "Kernel Mode Rootkits",
+          "page": 747,
+          "depth": 2,
+          "children": [
+            {
+              "id": "accessing-kernel-mode",
+              "number": null,
+              "title": "Accessing Kernel Mode",
+              "page": 747,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "hidden-kernel-modules",
+              "number": null,
+              "title": "Hidden Kernel Modules",
+              "page": 748,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "hidden-processes",
+              "number": null,
+              "title": "Hidden Processes",
+              "page": 754,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "elevating-privileges",
+              "number": null,
+              "title": "Elevating Privileges",
+              "page": 756,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "system-call-handler-hooks",
+              "number": null,
+              "title": "System Call Handler Hooks",
+              "page": 760,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "keyboard-notifiers",
+              "number": null,
+              "title": "Keyboard Notifiers",
+              "page": 761,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "tty-handlers",
+              "number": null,
+              "title": "TTY Handlers",
+              "page": 765,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "network-protocol-structures",
+              "number": null,
+              "title": "Network Protocol Structures",
+              "page": 768,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "netfilter-hooks",
+              "number": null,
+              "title": "Netfilter Hooks",
+              "page": 771,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "file-operations",
+              "number": null,
+              "title": "File Operations",
+              "page": 774,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "inline-code-hooks",
+              "number": null,
+              "title": "Inline Code Hooks",
+              "page": 778,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-26",
+              "number": null,
+              "title": "Summary",
+              "page": 780,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-27",
+          "number": "27",
+          "title": "Case Study: Phalanx2",
+          "page": 781,
+          "depth": 2,
+          "children": [
+            {
+              "id": "phalanx2",
+              "number": null,
+              "title": "Phalanx2",
+              "page": 781,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "phalanx2-memory-analysis",
+              "number": null,
+              "title": "Phalanx2 Memory Analysis",
+              "page": 783,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "reverse-engineering-phalanx2",
+              "number": null,
+              "title": "Reverse Engineering Phalanx2",
+              "page": 789,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "final-thoughts-on-phalanx2",
+              "number": null,
+              "title": "Final Thoughts on Phalanx2",
+              "page": 798,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-27",
+              "number": null,
+              "title": "Summary",
+              "page": 798,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-iv-mac-memory-forensics",
+      "number": null,
+      "title": "Part IV: Mac Memory Forensics",
+      "page": 799,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-28",
+          "number": "28",
+          "title": "Mac Acquisition and Internals",
+          "page": 801,
+          "depth": 2,
+          "children": [
+            {
+              "id": "mac-design",
+              "number": null,
+              "title": "Mac Design",
+              "page": 801,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "memory-acquisition",
+              "number": null,
+              "title": "Memory Acquisition",
+              "page": 806,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "mac-volatility-profiles",
+              "number": null,
+              "title": "Mac Volatility Profiles",
+              "page": 810,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "mach-o-executable-format",
+              "number": null,
+              "title": "Mach-O Executable Format",
+              "page": 813,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-28",
+              "number": null,
+              "title": "Summary",
+              "page": 817,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-29",
+          "number": "29",
+          "title": "Mac Memory Overview",
+          "page": 819,
+          "depth": 2,
+          "children": [
+            {
+              "id": "mac-versus-linux-analysis",
+              "number": null,
+              "title": "Mac versus Linux Analysis",
+              "page": 819,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-analysis",
+              "number": null,
+              "title": "Process Analysis",
+              "page": 820,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "address-space-mappings",
+              "number": null,
+              "title": "Address Space Mappings",
+              "page": 825,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "networking-artifacts",
+              "number": null,
+              "title": "Networking Artifacts",
+              "page": 830,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "slab-allocator",
+              "number": null,
+              "title": "SLAB Allocator",
+              "page": 834,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "recovering-file-systems-from-memory",
+              "number": null,
+              "title": "Recovering File Systems from Memory",
+              "page": 837,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "loaded-kernel-extensions",
+              "number": null,
+              "title": "Loaded Kernel Extensions",
+              "page": 841,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "other-mac-plugins",
+              "number": null,
+              "title": "Other Mac Plugins",
+              "page": 844,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "mac-live-forensics",
+              "number": null,
+              "title": "Mac Live Forensics",
+              "page": 845,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-29",
+              "number": null,
+              "title": "Summary",
+              "page": 847,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-30",
+          "number": "30",
+          "title": "Malicious Code and Rootkits",
+          "page": 849,
+          "depth": 2,
+          "children": [
+            {
+              "id": "userland-rootkit-analysis",
+              "number": null,
+              "title": "Userland Rootkit Analysis",
+              "page": 849,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "kernel-rootkit-analysis",
+              "number": null,
+              "title": "Kernel Rootkit Analysis",
+              "page": 854,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "common-mac-malware-in-memory",
+              "number": null,
+              "title": "Common Mac Malware in Memory",
+              "page": 864,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-30",
+              "number": null,
+              "title": "Summary",
+              "page": 870,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-31",
+          "number": "31",
+          "title": "Tracking User Activity",
+          "page": 871,
+          "depth": 2,
+          "children": [
+            {
+              "id": "keychain-recovery",
+              "number": null,
+              "title": "Keychain Recovery",
+              "page": 871,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "mac-application-analysis",
+              "number": null,
+              "title": "Mac Application Analysis",
+              "page": 875,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-31",
+              "number": null,
+              "title": "Summary",
+              "page": 884,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 2,
+    "coveredTopLevel": 1
+  }
+}

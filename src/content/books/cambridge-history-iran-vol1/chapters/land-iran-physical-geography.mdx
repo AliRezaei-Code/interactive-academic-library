@@ -1,0 +1,326 @@
+export const solarSteps = [
+  {
+    op: 'Locate the Sun on the observer’s meridian at local noon',
+    from: String.raw`\text{Observer latitude } \phi,\qquad \text{subsolar latitude } \delta`,
+    to: String.raw`z = |\phi-\delta|`,
+    why: 'At local apparent noon the Sun crosses the observer’s meridian at the latitude δ where it is directly overhead (the solar declination). The zenith is the point directly overhead at latitude φ. Along the meridian, the angular distance from zenith to Sun — the zenith distance z — is therefore the difference |φ − δ|. For Iran φ lies between 25° N and 40° N and δ between −23.44° and +23.44°, so the noon Sun always culminates to the south of the zenith.',
+  },
+  {
+    op: 'Convert zenith distance to altitude above the horizon',
+    from: String.raw`z = |\phi-\delta|`,
+    to: String.raw`\alpha_{\mathrm{noon}} = 90^\circ - z = 90^\circ - |\phi-\delta|`,
+    why: 'Solar altitude α is measured from the horizon up to the Sun along the vertical circle through the Sun. Zenith distance is measured from the zenith down to the Sun. The horizon and zenith are 90° apart, so the two angles are complementary: α + z = 90°. Subtracting z from 90° gives the noon altitude.',
+    identity: String.raw`\alpha + z = 90^\circ`,
+    geometry: 'Picture the observer’s meridian as a vertical semicircle from the northern horizon through the zenith to the southern horizon. The Sun sits on this semicircle at zenith distance z from the top; its height above the horizon is the remaining arc 90° − z.',
+  },
+  {
+    op: 'Evaluate at Tehran for the summer solstice, equinox, and winter solstice',
+    from: String.raw`\phi = 35.7^\circ,\qquad \delta = +23.44^\circ,\ 0^\circ,\ -23.44^\circ`,
+    to: String.raw`\alpha_{\mathrm{noon}} \approx 77.7^\circ,\ 54.3^\circ,\ 30.9^\circ`,
+    why: 'Substitute each declination. At the summer solstice, 90° minus (35.7° − 23.44°) gives 77.74°, almost overhead. At the equinoxes, 90° minus 35.7° gives 54.3°. At the winter solstice, 90° minus (35.7° + 23.44°) gives 30.86°, so the noon Sun is only about a third of the way up the sky. The difference between summer and winter noon altitudes is 46.9°, twice the 23.44° axial tilt, which is why midday heating and daylight length change so sharply between seasons.',
+  },
+];
+
+<PrereqNote>
+You need only basic map literacy: latitude measures north–south position in degrees from the equator, longitude measures east–west position from the Prime Meridian, and one degree of latitude corresponds to roughly 111 kilometres on Earth's surface. The chapter introduces the geography gently: trigonometry appears only for the two interactive models, where the formulas are stated and explained. No prior knowledge of Iranian history or geology is assumed.
+</PrereqNote>
+
+Iran is often pictured as a desert land of heat and dust, yet within its modern borders lie dense Caspian forests, snow-capped volcanoes, salt flats, date-palm oases, and marshes alive with migrating birds. The physical frame that produces this variety is a high, dry plateau ringed by mountains, open to moist air only along narrow coastal margins and through mountain passes. Understanding that frame is the necessary first step for understanding Iranian history. Mountains channeled invasion routes and pastoral migrations; interior basins shaped where water could be stored and cities could grow; coasts linked the plateau to Mesopotamia, the Persian Gulf trade, and the Indian Ocean.
+
+This module follows the opening chapter of *The Cambridge History of Iran*, volume 1, which surveys the physical geography of Iran before the remaining chapters of Part I examine geology, geomorphology, climate, soils, hydrography, vegetation, and fauna in detail. Here we build a connected picture: where the plateau sits on the globe, how its mountain belts were raised, why its rivers end in salt lakes and marshes instead of reaching the sea, how latitude and mountains control climate, and how these physical facts shaped settlement and economic life.
+
+<SourceRef>Chapter 1, “Physical Geography,” in W. B. Fisher (ed.), The Cambridge History of Iran, vol. 1: The Land of Iran (Cambridge University Press, 1968), pp. 25–132.</SourceRef>
+
+## 1. Position, extent, and the plateau
+
+Modern Iran occupies roughly the longitudes 44° E to 63° E and latitudes 25° N to 40° N, with an area of about 1.65 million square kilometres. The country straddles the transition between the lowlands of Mesopotamia and the Persian Gulf in the southwest and the high interior of the Eurasian landmass. Its core is the **Iranian Plateau**, an elevated region whose average height is usually placed above 1,000 metres and much of which lies between roughly 900 and 1,500 metres. The plateau is not a single flat table. It is a mosaic of mountain chains, elevated basins, and salt deserts, crossed by corridors that connect Mesopotamia, the Caucasus, Central Asia, and the Indus valley.
+
+<Definition term="Iranian Plateau" symbol="≈ 25–40° N, 44–63° E">
+The **Iranian Plateau** is the elevated interior landmass bounded on the north by the Alborz mountains and the Caspian depression, on the southwest by the Zagros mountains and the Mesopotamian lowland, and on the east by the ranges and basins of Afghanistan and Central Asia. Its interior is internally drained over large areas, with rivers draining either into terminal lakes and salt flats or outward through narrow gaps in the mountains.
+</Definition>
+
+Because Earth is a sphere, a degree of longitude represents a different distance at different latitudes. Along any parallel of latitude $\phi$ the length of one degree of longitude is $(\pi R/180)\cos\phi$, while one degree of latitude is essentially the same everywhere, about 111.2 kilometres. Near the latitude of Tehran, around 35.7° N, a degree of longitude covers only about 90 kilometres; at 32° N it is about 94 kilometres; near the equator it would be 111 kilometres. This single geometric fact already matters for geography: an east–west distance on a map of Iran corresponds to more degrees of longitude in the north than in the south.
+
+<InteractiveEquation
+  title="Bounding a plateau: distances and area from coordinates"
+  formula={String.raw`D_{\mathrm{EW}}=R\cos\phi_m\,\Delta\lambda,\qquad D_{\mathrm{NS}}=R\,\Delta\phi,\qquad A=R^{2}\,\Delta\lambda\,[\sin(\phi+\Delta\phi)-\sin\phi]`}
+  symbols={[
+    { symbol: '\\phi', label: 'southern latitude', meaning: 'The latitude of the southern edge of the box, in radians in the area formula.' },
+    { symbol: '\\Delta\\phi', label: 'latitude span', meaning: 'The north–south height of the box in angular units, here degrees converted to radians.' },
+    { symbol: '\\Delta\\lambda', label: 'longitude span', meaning: 'The east–west width of the box in angular units.' },
+    { symbol: '\\phi_m', label: 'mid-latitude', meaning: 'The average of the northern and southern edge latitudes, used for the east–west span.' },
+    { symbol: 'R', label: 'Earth radius', meaning: 'Taking R = 6371 km gives distances in kilometres and area in square kilometres.' },
+  ]}
+  controls={[
+    { key: 'phi', label: 'Southern latitude φ (° N)', min: 25, max: 35, step: 0.5, defaultValue: 25 },
+    { key: 'dphi', label: 'Latitude span Δφ (°)', min: 5, max: 20, step: 0.5, defaultValue: 15 },
+    { key: 'dlam', label: 'Longitude span Δλ (°)', min: 10, max: 25, step: 0.5, defaultValue: 19 },
+  ]}
+  readout={(v) => {
+    const R = 6371;
+    const rad = Math.PI / 180;
+    const phi = v.phi * rad;
+    const dphi = v.dphi * rad;
+    const dlam = v.dlam * rad;
+    const mid = phi + dphi / 2;
+    const ew = R * Math.cos(mid) * dlam;
+    const ns = R * dphi;
+    const area = R * R * dlam * (Math.sin(phi + dphi) - Math.sin(phi));
+    return [
+      { label: 'East–west span at mid-latitude', value: `${Math.round(ew).toLocaleString('en-US')} km` },
+      { label: 'North–south span', value: `${Math.round(ns).toLocaleString('en-US')} km` },
+      { label: 'Aspect ratio (EW / NS)', value: ew / ns < 1 ? `${(ew / ns).toFixed(2)} (taller than wide)` : `${(ew / ns).toFixed(2)} (wider than tall)` },
+      { label: 'Area of the lat–lon box', value: `${(area / 1e6).toFixed(2)} million km²`, tone: 'accent' },
+    ];
+  }}
+  note="These are spherical-geometry estimates for a latitude–longitude rectangle, not measurements of Iran's borders. At the defaults the box spans 25–40° N and 19° of longitude, matching the country's approximate coordinate envelope."
+/>
+
+Notice what the default setting shows. A box covering 25–40° N and 19° of longitude spans about 1,782 kilometres east–west and 1,668 kilometres north–south, and its spherical area is about 2.96 million square kilometres. That is far larger than Iran's actual land area of roughly 1.65 million square kilometres, because a coordinate rectangle includes large corners beyond the real borders, such as the Armenian highlands in the northwest and the deserts of the southeast. Coordinates give bounds and distance scales; they do not draw the country.
+
+<WorkedExample title="Straight-line distance from Tehran to Mashhad" difficulty="Easy">
+
+Tehran lies near 35.7° N, 51.4° E and Mashhad near 36.3° N, 59.6° E. Estimate the straight-line distance between them using the spherical formulas with $R=6371$ km, and compare it with the actual road journey.
+
+<Step n={1} title="Convert the latitude difference to kilometres">
+The latitude difference is $36.3^\circ-35.7^\circ=0.6^\circ$. One degree of latitude is about $\pi R/180=111.195$ km, so the north–south separation is $0.6\times 111.195=66.7$ km.
+</Step>
+
+<Step n={2} title="Convert the longitude difference at the mean latitude">
+The longitude difference is $59.6^\circ-51.4^\circ=8.2^\circ$, at a mean latitude of about 36.0° N. One degree of longitude there is $111.195\times\cos 36.0^\circ=111.195\times 0.8090=89.96$ km. Multiplying by 8.2 gives an east–west separation of $8.2\times 89.96=737.7$ km.
+</Step>
+
+<Step n={3} title="Combine the two components">
+Over a few hundred kilometres a small patch of sphere is almost flat, so the separation is the hypotenuse of a right triangle: $\sqrt{737.7^{2}+66.7^{2}}\approx\sqrt{544{,}200+4{,}449}\approx 740.7$ km. Round to about 741 km. A full great-circle calculation agrees to within a kilometre.
+</Step>
+
+<Step n={4} title="Interpret the gap between straight line and road">
+The direct line is about 741 km, while the road journey is roughly 900 km. The difference comes from terrain: highways bend around the southern flanks of the Alborz and skirt the northern margins of the central desert, so they must cover extra ground. Spherical geometry gives a lower bound that no route on the surface can beat.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A coordinate box is not the country">
+Take the box 25–40° N, 44–63° E, the rough envelope of Iran's coordinates. The spherical-rectangle formula with $R=6371$ km, $\Delta\lambda=19^\circ$, $\phi=25^\circ$ and $\Delta\phi=15^\circ$ gives $A=R^{2}\,\Delta\lambda\,(\sin 40^\circ-\sin 25^\circ)\approx 2.96$ million km². Iran's actual area is about 1.65 million km², so the box overstates it by roughly 80 percent. The box contains the Caspian Sea south of 40° N, Mesopotamian territory west of the Zagros, and foreign land in the northwest and east. Land area must be computed from the actual coastline and borders, not by multiplying coordinate ranges.
+</Counterexample>
+
+## 2. Mountains: the Alborz and the Zagros
+
+The plateau is framed by two great mountain systems, both produced by convergence of the Arabian Peninsula and Eurasia. The **Zagros** runs some 1,500 kilometres from southeastern Turkey and northern Iraq through western Iran toward the Strait of Hormuz, trending northwest–southeast. It is a classic fold-and-thrust belt: thick limestone, dolomite, shale, and sandstone layers deposited in the Tethyan sea were folded into long parallel ridges and pushed southwest over the Mesopotamian foreland along thrust faults. The parallel ridges enclose narrow, fertile intermontane plains, and salt domes rise through the sedimentary cover in the south.
+
+The **Alborz** forms a crescent south of the Caspian Sea, running roughly west–east and bending northeast into northern Khorasan. It is narrower and steeper than the Zagros and includes the volcanic peak Mount Damavand, about 5,610 metres high and Iran's highest summit. Between the Alborz and the Caspian lies a narrow, intensely cultivated coastal plain. Convergence is still active: earthquake belts trace the Zagros, the Alborz, and the faults of eastern and central Iran, and many cities have been rebuilt after destructive earthquakes.
+
+<Intuition>
+A mountain range is both a wall and a ladder. Seen from afar it separates climate zones, languages, and economies; seen up close it is a chain of valleys, piedmont fans, and passes that channels water, roads, and armies. The Zagros is both: its parallel ridges slow travel, yet its valleys carry the historic routes between Mesopotamia and the plateau. The Alborz is both a rain-catching wall and a barrier between Tehran's plain and the wet Caspian shore.
+</Intuition>
+
+## 3. Basins, deserts, and interior drainage
+
+Between the mountain rims lie dozens of interior basins. Most are **endorheic**: they have no surface outlet to the sea. Rivers that rise in the mountains carry snowmelt and spring rain down to the basin floor, where the water spreads into marshes, seasonal lakes, or salt flats and finally evaporates into the dry air. Whatever dissolved salts the rivers carried stay behind, so repeated filling and evaporation builds up salt crusts, gypsum layers, and saline muds. Two of the largest and most famous deserts in Iran occupy such basins: the **Dasht-e Kavir** (Great Salt Desert) in the north-central plateau, a maze of salt-encrusted clay, saline marshes, and mudflats, and the **Dasht-e Lut** in the east and southeast, an even more arid desert of stony and sandy floors carved by wind into yardangs, with sand seas along its margins. Satellite instruments have measured some of the highest land-surface temperatures on Earth in the Lut.
+
+<Definition term="Endorheic basin">
+An **endorheic basin** is a drainage basin with no surface outflow to the ocean. In the water balance $P+Q_{\text{in}}=E+Q_{\text{out}}+\Delta S$, the outflow term $Q_{\text{out}}$ is zero, so precipitation plus river inflow must be balanced by evaporation plus any change in storage. Because evaporation removes only water molecules, dissolved salts carried into the basin accumulate over time in terminal lakes and salt flats.
+</Definition>
+
+<Definition term="Kavir">
+A **kavir** is a salt-encrusted clay flat or salt marsh formed on the floor of an arid interior basin. After rare rains, a thin layer of brine may lie under or above a crust of salt; the surface looks solid but can hide soft mud and brine beneath. The name is applied especially to the Dasht-e Kavir of central Iran.
+</Definition>
+
+Not every closed basin is dry. Some contain large, shallow lakes or permanent marshes fed by significant rivers, such as Lake Urmia in the northwest, Lake Namak south of Tehran, or the Hamun lakes of Sistan fed by the Helmand River. These are **terminal lakes**: water flows in, evaporates, and leaves its salts behind, making Urmia one of the largest hypersaline lakes in the world and the Hamun wetlands an important seasonal habitat. Because inflow and evaporation are finely balanced, terminal lakes respond sharply to small changes in river diversion, dam building, drought, and groundwater pumping.
+
+<Rigor>
+The water balance is a conservation statement for volume over a chosen period. Precipitation $P$ and inflow $Q_{\text{in}}$ add water; evaporation $E$, outflow $Q_{\text{out}}$, and storage change $\Delta S$ remove or store it. For a closed basin, $Q_{\text{out}}=0$, so $P+Q_{\text{in}}=E+\Delta S$. Over long times in steady state, $\Delta S\approx 0$ and evaporation consumes nearly all inflow. Salts behave differently: dissolved ions do not evaporate, so the only natural losses are mineral precipitation or rare spillover. A steady salt balance requires salts to be deposited at the average rate they arrive, which is why closed basins become saline and form evaporite deposits. The same logic applies to irrigated fields: salt stays in the soil unless it is leached and drained away.
+</Rigor>
+
+## 4. Climate, seasons, and the rain shadow
+
+Iran lies in the subtropical dry belt of the Northern Hemisphere, but its climate is far from uniform. Latitude and the annual march of solar declination set the seasonal cycle of noon Sun altitude and daylight length; altitude cools the plateau; and mountains create sharp contrasts in rainfall. At Tehran's latitude of 35.7° N the noon Sun reaches about 77.7° at the summer solstice, 54.3° at the equinoxes, and only 30.9° at the winter solstice. The summer Sun is nearly overhead and daylight is long, so surface heating is intense; in winter the low Sun and short days allow nights to cool sharply, especially at elevation.
+
+<Derivation title="Noon solar altitude from latitude and declination" steps={solarSteps} />
+
+<InteractiveEquation
+  title="Noon solar altitude over the plateau"
+  formula={String.raw`\alpha_{\mathrm{noon}}=90^\circ-\left|\phi-\delta\right|`}
+  symbols={[
+    { symbol: '\\phi', label: 'observer latitude', meaning: 'Degrees north of the equator; the slider runs across the range of latitudes spanned by Iran.' },
+    { symbol: '\\delta', label: 'solar declination', meaning: 'The latitude where the Sun is directly overhead at noon, varying between roughly +23.44° at the June solstice and −23.44° at the December solstice.' },
+    { symbol: '\\alpha_{\\mathrm{noon}}', label: 'noon solar altitude', meaning: 'The angle of the Sun above the southern horizon at local apparent noon, neglecting atmospheric refraction and the Sun’s angular radius.' },
+  ]}
+  controls={[
+    { key: 'lat', label: 'Latitude φ (° N)', min: 25, max: 40, step: 0.1, defaultValue: 35.7 },
+    { key: 'dec', label: 'Solar declination δ (°)', min: -23.44, max: 23.44, step: 0.01, defaultValue: 23.44 },
+  ]}
+  readout={(v) => {
+    const lat = v.lat;
+    const dec = v.dec;
+    const alt = 90 - Math.abs(lat - dec);
+    const summer = 90 - Math.abs(lat - 23.44);
+    const equinox = 90 - lat;
+    const winter = 90 - Math.abs(lat + 23.44);
+    return [
+      { label: 'Noon altitude at chosen δ', value: `${alt.toFixed(1)}°`, tone: 'accent' },
+      { label: 'June solstice (δ = +23.44°)', value: `${summer.toFixed(1)}°` },
+      { label: 'Equinoxes (δ = 0°)', value: `${equinox.toFixed(1)}°` },
+      { label: 'December solstice (δ = −23.44°)', value: `${winter.toFixed(1)}°` },
+    ];
+  }}
+  note="At the default latitude of Tehran (35.7° N) the readout gives 77.7°, 54.3°, and 30.9° for the three benchmark declinations, matching the derivation. Move the latitude north or south to see the seasonal swing stay fixed at 46.9° while the whole range shifts."
+/>
+
+Seasonal sun altitude explains the timing of heat, but not why some parts of Iran are wet and others dry. Moisture supply comes mainly from two directions. In winter and spring, westerly winds carry Atlantic and Mediterranean air across the Middle East, bringing rain and mountain snow to the Zagros and Alborz. In the southeast, summer monsoon moisture from the Indian Ocean occasionally reaches Makran and the southern mountains, while the Caspian Sea supplies local moisture to its immediate shores year-round. Precipitation is strongly seasonal: most of the country receives rain between November and April, with long, hot summers.
+
+The national average precipitation is often estimated at roughly 250 millimetres per year, but that average hides extreme contrasts. The narrow Caspian littoral, squeezed between the sea and the Alborz, receives well over 1,000 millimetres and in places close to 2,000 millimetres a year, supporting dense broadleaf forest, rice paddies, and tea gardens. The central plateau and the deserts receive under 100 millimetres in many areas. The reason is orographic lift and its counterpart, the **rain shadow**.
+
+<Definition term="Rain shadow">
+A **rain shadow** is the dry region on the leeward side of a mountain range. Moist air approaching the range is forced upward, expands, and cools; once it reaches saturation, water vapour condenses and falls as rain or snow on the windward slope. The air that passes over the crest has lost much of its moisture and descends the leeward slope, where compression warms it and lowers relative humidity, suppressing rainfall.
+</Definition>
+
+When moist Caspian air reaches the northern slopes of the Alborz, the mountains force it upward. Air cools as it rises — about 9.8°C per kilometre while unsaturated, and roughly 5 to 6°C per kilometre once condensation releases latent heat. Since the air cools faster than the dew point falls (roughly 1.8°C per kilometre), the air quickly reaches saturation. A useful rule of thumb puts the lifting condensation level at about 125 metres of lift for every degree of initial temperature–dewpoint difference; a coastal air mass with temperature 25°C and dew point 15°C therefore saturates about 1.25 km above the shore. The Alborz rises well above that, so clouds and rain are produced copiously on the northern slopes. Descending the southern side, the air warms, relative humidity drops, and the interior receives far less rain. Distance from the sea and from the Zagros snowline reinforces the aridity.
+
+<Misconception belief="Iran is a desert simply because it is hot and lies at low subtropical latitude; mountains are only scenery and do not affect rainfall.">
+Temperature and latitude set the seasonal heating cycle, but aridity is a moisture-budget problem. At the same latitudes as Iran's central deserts, the southern Caspian coast receives more than a metre of rain and carries dense forest because the Alborz forces moist sea air to rise. High Zagros valleys receive heavy winter snow that feeds rivers across the dry plateau. Mountains are the region's water towers and climate dividers; without them, the wet coast, snowy ridges, and salt deserts would not stand side by side.
+</Misconception>
+
+## 5. Coasts and the two seas
+
+Iran's northern edge touches the **Caspian Sea**, the world's largest inland body of water, with a surface roughly 28 metres below global sea level. Its southern coast is a narrow, humid strip backed immediately by the Alborz. The provinces of Gilan, Mazandaran, and Golestan form a distinct ecological and cultural zone: broadleaf forests of beech, hornbeam, oak, and alder on the lower slopes, rice cultivation on the coastal plain, tea plantations, and lagoons such as Anzali that shelter migrating waterbirds. Historically this wet belt supplied silk, rice, and timber to the plateau and served as a gateway for trade and diplomacy with the Caucasus and Russia.
+
+The southern edge of the country meets the **Persian Gulf** and, through the Strait of Hormuz, the **Gulf of Oman** and the Indian Ocean. Here the contrast could hardly be sharper. The Persian Gulf is shallow, warm, and highly saline, with coral reefs, seagrass meadows, and fisheries but little river inflow along the Iranian shore except in the far west, where the Karun and other Khuzestan rivers form the delta region shared with the Shatt al-Arab. Coastal lowlands are narrow and backed by the folded Zagros, and settlements historically clustered around ports, date-palm oases, and freshwater springs. The Strait of Hormuz, less than about 40 kilometres wide at its narrowest, has been a strategic choke point for maritime trade for millennia.
+
+<Intuition>
+Think of the plateau as a great roof tilted outward at its edges. Along the northern edge the roof meets the Caspian, and moist air hitting the steep slope condenses on the tiles. Along the southern edge it meets a warm, shallow sea, where evaporation is intense and rain is scarce. In the middle, water that falls runs into closed depressions and cannot escape, so it evaporates and leaves its minerals behind. One roof shape explains the wet northern forests, the salt basins in the middle, and the hot, saline southern coast.
+</Intuition>
+
+## 6. Water, soil, and life on the plateau
+
+Aridity does not mean waterlessness. The plateau's rivers are fed by snowmelt and spring rains in the mountains and have been engineered for millennia. The **qanat** is the classic Iranian water technology: a gently sloping underground tunnel, dug from a mother well at the edge of an alluvial fan down to an outlet at a village or field, that taps groundwater and carries it by gravity to the surface. Qanats reduce evaporation losses compared with open canals and distribute water across dry plains. Surface dams and deep tube wells now add to the system, though intensive pumping has lowered water tables in many basins.
+
+Soils mirror the climate. In the Caspian lowlands, abundant rainfall and forest vegetation produce leached, acid soils. In the Zagros, thin stony and calcareous soils support oak woodlands and rain-fed fields. On the alluvial fans at the mountain feet, deep fertile soils and available water supported the earliest villages and towns. On the basin floors, salt-affected, gypsiferous, and sandy soils are fragile: careless irrigation raises water tables and brings salts back to the root zone as water evaporates, a process called soil salinisation.
+
+Vegetation follows the same pattern of mountains, dunes, and wetlands. Hyrcanian broadleaf forests cling to the humid northern slopes of the Alborz; oak woodlands and almond-pistachio scrub cover the Zagros uplands and steppe margins; juniper survives on dry slopes; halophytes fringe the kavirs; and reedbeds line the terminal lakes. Grazing lands support sheep, goats, and pastoral nomadism, while interior oases depend on qanat or river irrigation. Wildlife includes urial, bezoar ibex, and wild ass, alongside the Persian leopard in fragmented mountain habitats and the critically endangered Asiatic cheetah in the central deserts. Lake Urmia and the Hamun lakes are internationally important stops for migratory birds.
+
+<Research>
+<ResearchConnection title="Monitoring a dryland from orbit, from the ground, and through archives">
+Modern physical geography studies Iran with tools the 1968 authors lacked. Satellite imagery and altimetry track reservoirs, lagoons, and shrinking terminal lakes such as Urmia, whose area has contracted dramatically since the 1990s under reduced inflow and higher evaporation. The GRACE and GRACE Follow-On missions measure tiny changes in Earth's gravity field to estimate changes in total water storage, including groundwater; analyses over Iran have identified several basins where groundwater is depleted faster than recharge. Stable isotopes of oxygen and hydrogen trace whether moisture comes from the Caspian, the Mediterranean, or the Indian Ocean. Paleoclimate researchers read lake sediments, cave speleothems, and loess to reconstruct past rainfall and dust activity. GPS networks measure crustal shortening across the Zagros and motion along Alborz faults in millimetres per year, linking mountain building to the convergence that produces earthquakes. These tools make physical geography a live quantitative science with direct consequences for water management and hazard planning.
+</ResearchConnection>
+</Research>
+
+## 7. Why is the interior dry? A four-level explanation
+
+<Why question="Why does Iran have humid Caspian forests and hyper-arid interior deserts at the same latitudes and inside one country?">
+  <WhyLevel title="Intuition" depth={1}>
+    Moist air has a limited budget of water vapour. Pushed up a mountain, it spends that budget as rain; sinking down the other side, it warms, can hold more moisture, and turns dry. The Caspian shore sits at the foot of the rising slope, where air is squeezed upward and rains heavily. The central plateau lies behind the mountains, where the air has already lost much of its moisture and is far from other seas. Same latitude, different side of the mountain, different world.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The moisture budget of a place can be expressed as precipitation divided by potential evapotranspiration, an aridity index. Potential evapotranspiration depends on solar heating, which increases with noon Sun altitude and longer summers. The Caspian coast receives over 1,000 millimetres of precipitation with moderate evaporation; the central desert receives under 100 millimetres with high summer evaporation, so its aridity index is lower by an order of magnitude. Part of this difference is orographic: the Alborz forces air up to the lifting condensation level, where condensation releases latent heat and sustains cloud growth. Part is distance: moisture for the interior must travel hundreds of kilometres from the Caspian, the Persian Gulf, or distant seas, and much of it rains out on the way.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Combine three equations. First, the lifting condensation level for a parcel with temperature $T$ and dew point $T_d$ is approximately $z_{\mathrm{LCL}}\approx (T-T_d)/(\Gamma_d-\gamma_d)$, where $\Gamma_d\approx 9.8^\circ\mathrm{C\,km^{-1}}$ is the dry adiabatic lapse rate and $\gamma_d\approx 1.8^\circ\mathrm{C\,km^{-1}}$ is the dewpoint lapse rate; the denominator is about $8.0^\circ\mathrm{C\,km^{-1}}$, giving 125 metres per degree. For $T=25^\circ$C and $T_d=15^\circ$C, $z_{\mathrm{LCL}}\approx 1.25$ km, well below the Alborz crest. Second, the basin water balance $P+Q_{\text{in}}=E+Q_{\text{out}}+\Delta S$ with $Q_{\text{out}}=0$ forces water loss by evaporation, which concentrates salts. Third, a steady closed-basin salt balance requires salt deposition to match salt import. Together these link air motion, water accounting, and kavir chemistry.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Contemporary research treats the aridity contrast as a coupled atmosphere–land–ocean problem. Climate models test how Alborz orography, Caspian sea-surface temperatures, and Mediterranean cyclones control winter precipitation. Atmospheric scientists study how dust from the Lut and Mesopotamia affects radiation, health, and downwind rainfall. Hydrologists combine GRACE gravity data, river gauges, and well records to separate groundwater loss caused by irrigation from that caused by drought. Paleoclimatologists use Zagros speleothems and sediments from lakes Urmia and Hamun to ask how past monsoon strength, storm tracks, and land use shifted the boundary between forest and desert. For historians, these records explain why the line between settled oasis and desert has never been fixed.
+  </WhyLevel>
+</Why>
+
+## 8. Environment and history
+
+Physical geography never determined Iranian history, but it set the stage. The plateau's position between Mesopotamia, Central Asia, and the Indus valley made it a crossroads, while its mountains and deserts determined which corridors were easy. The Khorasan Road along the southern piedmont of the Alborz linked Mesopotamia and the plateau to Central Asia and China, later becoming one of the Silk Roads. Zagros passes connected the Mesopotamian plain with the highlands; Persian Gulf ports connected the plateau to maritime trade with India, Arabia, and East Africa. Deserts discouraged large-scale movement but were crossed by caravans using wells and seasonal routes, and their margins supported pastoral nomads moving between summer mountain pastures and winter plains.
+
+Water management was the central economic problem. Snowmelt rivers supported irrigated agriculture and cities, and qanats opened dry plains to settlement; maintaining long underground channels encouraged local institutions that long predated modern states. Mineral wealth was another endowment: the Zagros and Persian Gulf hold major oil and gas reserves, while copper, iron, lead, zinc, turquoise, and salt have been worked since antiquity. Oil discovered in Khuzestan in the early twentieth century transformed the country's economy and world position, a reminder that physical resources become historical forces only through institutions and technology.
+
+The environment is not static. Over the past century dams, deep wells, rapid urban growth, and climate warming have put Iran's water systems under severe stress: Lake Urmia has shrunk, wetlands have dried, dust storms have intensified, and many aquifers are in overdraft. Understanding the plateau's physical geography is therefore a prerequisite for thinking clearly about Iran's present and future.
+
+## 9. Exercises
+
+<Exercise
+  id="iran1-geography-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={943}
+  tolerance={2}
+  unit="km"
+  hints={[
+    String.raw`The east–west distance along a parallel is $\Delta x = (\pi R/180)\cos\phi\,\Delta\lambda$ with $R=6371$ km.`,
+    String.raw`Use $\Delta\lambda=10^\circ$ and $\cos 32^\circ\approx 0.8480$.`,
+  ]}
+  wrongAnswers={[
+    { value: 1112, explanation: 'You multiplied 10 degrees by 111.2 km per degree, which is the spacing of meridians (latitude), not the spacing along the 32° parallel. Multiply by cos 32° as well.' },
+    { value: 111, explanation: 'That is the length of one degree of longitude at 32° N (about 94 km) or one degree of latitude misplaced; the question asks for a span of 10 degrees.' },
+    { value: 785, explanation: 'You probably used cos 45° instead of cos 32°. The cosine of the actual latitude is about 0.848, giving a larger distance.' },
+  ]}
+  solution={String.raw`Along latitude $\phi$ a longitude span $\Delta\lambda$ subtends an arc $\Delta x=(\pi R/180)\cos\phi\,\Delta\lambda$. With $R=6371$ km, $\pi R/180=111.195$ km per degree. At $\phi=32^\circ$, $\cos 32^\circ=0.84805$, so one degree of longitude is $111.195\times 0.84805=94.30$ km. Ten degrees therefore span $10\times 94.30=943$ km, to the nearest kilometre.`}
+>
+At latitude 32° N, how many kilometres does a span of 10° of longitude cover along the parallel? Use $R=6371$ km and give your answer to the nearest kilometre.
+</Exercise>
+
+<Exercise
+  id="iran1-geography-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The Caspian coast is much closer to the equator, so it receives stronger overhead Sun and therefore more rain.',
+    'Moist air over the Caspian is forced up the northern slopes of the Alborz, cools and drops rain on the coast, while descending air warms and dries the interior behind the mountains.',
+    'The interior plateau lies at low elevation, and low elevation always produces deserts in the subtropics.',
+    'The Persian Gulf monsoon carries moisture northward across the central desert, leaving the Caspian coast in a rain shadow.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Latitude varies little between the Caspian coast and the central plateau, and stronger heating does not create more rainfall; rising and cooling air is what produces condensation.',
+    2: 'The interior plateau is high, not low, and the key contrast is orographic lifting and descent rather than elevation alone.',
+    3: 'The summer monsoon influence is mainly in the far southeast, and the central desert lies behind mountain barriers rather than supplying moisture to the northern coast.',
+  }}
+  hints={[
+    'Which side of the Alborz faces the Caspian Sea, and what happens to moist air when it is forced upward?',
+    'What happens to air temperature and relative humidity when it descends on the far side of a mountain range?',
+  ]}
+  solution={String.raw`The southern Caspian is a major moisture source. Prevailing air over the sea is carried against the northern slopes of the Alborz, forced to rise, cools, and condenses into cloud and rain, producing the humid forest belt. After crossing the crest, the air descends the southern slopes, warms by compression, and its relative humidity falls, creating a rain shadow over the plateau. Distance from moisture sources and winter-only storm tracks keep the interior far drier.`}
+>
+Which explanation best accounts for the contrast between the humid southern Caspian coast and the arid central plateau of Iran?
+</Exercise>
+
+<Exercise
+  id="iran1-geography-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Start from the closed-basin water balance $P+Q_{\text{in}}=E+\Delta S$ and say what happens to a dissolved salt that cannot evaporate.`,
+    'Explain how irrigation changes both the amount of water reaching a terminal lake and the depth to the water table beneath fields.',
+  ]}
+  solution={String.raw`In a closed basin $Q_{\text{out}}=0$, so the water balance reads $P+Q_{\text{in}}=E+\Delta S$. Over the long run storage is approximately steady, so nearly all incoming water leaves as vapour through evaporation and transpiration. Dissolved salts cannot evaporate, so unless they precipitate as solid minerals they remain in the basin. Over time this produces saline lakes, salt crusts, and kavir flats; in the short run evaporation concentrates incoming ions and makes terminal lakes hypersaline. Irrigation alters the balance in two ways. Diverting river water for fields increases evapotranspiration and reduces inflow to terminal lakes, so lake levels fall and remaining water becomes more concentrated. Applying more water than crops can use also raises the water table, so evaporation from wet soil leaves salts in the root zone, harming yields unless excess water is leached below the roots and drained away. In a closed basin that drainage water must go somewhere, so sustained irrigation requires careful salt management to avoid salinising soils or downstream wetlands.`}
+>
+Using the closed-basin water balance and a simple salt balance, explain why terminal lakes in the Iranian interior tend to be saline and why increasing irrigation withdrawals can accelerate salinisation of both soils and wetlands.
+</Exercise>
+
+<Exercise
+  id="iran1-geography-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={33.86}
+  tolerance={0.3}
+  unit="degrees"
+  hints={[
+    String.raw`Use $\alpha_{\mathrm{noon}}=90^\circ-|\phi-\delta|$.`,
+    'At the December solstice the solar declination is δ = −23.44°, and Isfahan lies at about φ = 32.7° N.',
+  ]}
+  wrongAnswers={[
+    { value: 56.14, explanation: 'You computed the zenith distance |φ − δ| = 56.14°. Solar altitude is 90° minus the zenith distance.' },
+    { value: 57.3, explanation: 'You subtracted 32.7° from 90° and ignored the solar declination. At the winter solstice the Sun is 23.44° south of the celestial equator.' },
+    { value: 80.74, explanation: 'You used δ = +23.44° (June solstice) instead of δ = −23.44° (December solstice). In December the Sun is in the southern sky and much lower at noon.' },
+  ]}
+  solution={String.raw`At local noon the solar altitude is $\alpha_{\mathrm{noon}}=90^\circ-|\phi-\delta|$. For Isfahan $\phi=32.7^\circ$ and at the December solstice $\delta=-23.44^\circ$, so $\phi-\delta=32.7^\circ-(-23.44^\circ)=56.14^\circ$. Then $\alpha_{\mathrm{noon}}=90^\circ-56.14^\circ=33.86^\circ$. That low noon Sun, combined with a longer night, is why winter days in the plateau are cool despite the country's low latitude.`}
+>
+What is the noon solar altitude at Isfahan (latitude 32.7° N) on the December solstice, when the solar declination is −23.44°? Give your answer in degrees.
+</Exercise>
+
+## 10. Synthesis
+
+Iran's physical geography is one connected system. A plate boundary squeezed between Arabia and Eurasia raised the Zagros and Alborz and buckled the intervening plateau into basins. Because the interior drains inward, its rivers end in saline lakes and kavirs rather than the sea, and its water balance is dominated by evaporation. Because the same mountains stand between the Caspian and the interior, they intercept moist air and create one of the world's sharpest rainfall gradients, supporting dense forest on the northern slopes and hyper-arid desert a short distance south. Latitude and axial tilt add a strong seasonal rhythm, quantified by the noon solar altitude formula. Humans adapted with qanats, terraced fields, oasis settlements, and caravan routes, while modern dams, wells, and remote sensing now measure the strains of intensive water use. The remaining chapters of Part I examine the geology, climate, soils, water, plants, and animals of this landscape.
+
+<Synthesis title="The land of Iran at a glance">
+- **Position and shape:** roughly 25–40° N and 44–63° E; a plateau mostly above 1,000 m framed by the Zagros and Alborz.
+- **Plate tectonics:** Arabia–Eurasia convergence folded the Zagros, raised the Alborz (Mount Damavand, about 5,610 m), and leaves the region seismically active.
+- **Drainage:** large interior basins are endorheic; the balance $P+Q_{\text{in}}=E+\Delta S$ concentrates salts in terminal lakes (Urmia, Namak, Hamun) and kavir flats (Dasht-e Kavir, Dasht-e Lut).
+- **Geometry of location:** one degree of latitude is about 111.2 km; one degree of longitude is $111.2\cos\phi$ km, about 94 km at 32° N; spherical rectangles give upper bounds on area, not country area.
+- **Climate:** noon solar altitude is $90^\circ-|\phi-\delta|$, giving a 46.9° seasonal swing; winter westerlies bring rain to mountains, the Caspian supplies local moisture, and the rain shadow keeps the interior dry.
+- **Human imprint:** qanats and irrigation, mountain passes and piedmont roads, Caspian forests, Persian Gulf ports, oil and mineral resources, and modern water stress.
+</Synthesis>

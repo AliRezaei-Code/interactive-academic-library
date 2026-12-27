@@ -1,0 +1,133 @@
+{
+  "id": "tcp-ip-layer-architecture",
+  "bookId": "tcp-ip-illustrated-vol1",
+  "title": "TCP/IP Layering and the Architecture of the Protocol Suite",
+  "subtitle": "How encapsulation, addressing, and demultiplexing turn heterogeneous networks into one internetwork",
+  "chapterLabel": "Chapter 1 · Introduction",
+  "pageRefs": "Ch. 1, pp. 16–35 (1st ed., 1994)",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Binary and hexadecimal notation; bits and bytes"
+    },
+    {
+      "label": "Elementary arithmetic with powers of two"
+    },
+    {
+      "label": "No prior networking assumed — every protocol term is defined in the chapter"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "protocol-layering",
+      "label": "Protocol layering",
+      "description": "Organising communication into stacked layers, each offering a defined service to the layer above and relying on the service of the layer below."
+    },
+    {
+      "id": "encapsulation",
+      "label": "Encapsulation",
+      "description": "Wrapping data with successive headers (and a trailer at the link layer) as it moves down the stack, so each layer's control information travels with the payload."
+    },
+    {
+      "id": "ip-addressing",
+      "label": "IPv4 addressing and prefixes",
+      "description": "32-bit addresses split into a network prefix and host suffix, from historical classes A, B and C to arbitrary CIDR prefix lengths."
+    },
+    {
+      "id": "demultiplexing",
+      "label": "Demultiplexing",
+      "description": "Using header fields — EtherType, IP protocol number, and TCP or UDP port numbers — to deliver a received data unit to the right protocol and process."
+    },
+    {
+      "id": "transport-contracts",
+      "label": "TCP and UDP contracts",
+      "description": "Two transport designs: TCP gives a reliable, ordered byte stream with connection setup; UDP gives best-effort datagrams with preserved message boundaries."
+    }
+  ],
+  "objectives": [
+    "Explain why the internetworking problem motivates a layered protocol architecture.",
+    "Describe the four TCP/IP layers and name the data unit and addressing key at each layer.",
+    "Compute the size, header overhead, and payload efficiency of TCP/IPv4 and UDP/IPv4 traffic over Ethernet.",
+    "Determine the largest TCP or UDP payload that fits a 1500-byte IPv4 MTU and recognise when fragmentation is required.",
+    "Decode an IPv4 prefix length into a network mask, block size, and usable host count.",
+    "Compare TCP and UDP and justify which transport protocol fits a given application."
+  ],
+  "definitions": [
+    {
+      "term": "Protocol",
+      "meaning": "A set of rules specifying the format and order of messages exchanged between peer entities, plus the actions each takes when sending or receiving a message."
+    },
+    {
+      "term": "Layer",
+      "meaning": "A level of abstraction that offers a defined service to the layer above while hiding how that service is realised by the layer below."
+    },
+    {
+      "term": "Encapsulation",
+      "symbol": "PDU",
+      "meaning": "The process in which each layer appends its own header, and at the link layer a trailer, to the data unit handed down from the layer above."
+    },
+    {
+      "term": "Protocol data unit",
+      "symbol": "PDU",
+      "meaning": "The named object at each layer: application message, TCP segment or UDP datagram, IP datagram, and link-layer frame."
+    },
+    {
+      "term": "IPv4 address",
+      "meaning": "A 32-bit identifier of a network interface, written as four decimal octets; a leading prefix of bits names the network and the remaining bits name the interface on that network."
+    },
+    {
+      "term": "Port number",
+      "symbol": "16 bits",
+      "meaning": "An identifier from 0 to 65535 that lets a host deliver a transport segment or datagram to the intended process; an IP address and port together form a socket endpoint."
+    },
+    {
+      "term": "Socket",
+      "meaning": "An endpoint of a transport conversation, written as an IP address paired with a port. A TCP connection is identified by the four-tuple of both endpoints."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Encapsulated Ethernet frame size",
+      "latex": "F = L + h_{\\mathrm{TCP}} + h_{\\mathrm{IP}} + 18",
+      "note": "L is application payload; TCP and IPv4 headers include their options; 18 bytes are the 14-byte Ethernet header plus 4-byte frame check sequence."
+    },
+    {
+      "label": "Payload efficiency",
+      "latex": "\\eta = \\frac{L}{F} = \\frac{L}{L + h_{\\mathrm{TCP}} + h_{\\mathrm{IP}} + 18}",
+      "note": "Fraction of every transmitted frame byte that is useful application data."
+    },
+    {
+      "label": "Largest payload inside an IPv4 MTU",
+      "latex": "L_{\\max} = \\mathrm{MTU} - h_{\\mathrm{IP}} - h_{\\mathrm{TCP}}",
+      "note": "With MTU 1500 bytes and no options, a TCP payload can be at most 1460 bytes."
+    },
+    {
+      "label": "IPv4 block size from a prefix",
+      "latex": "N_{\\mathrm{addr}} = 2^{32-p}",
+      "note": "p is the prefix length, the number of leading network bits; 32 − p bits remain for interfaces."
+    },
+    {
+      "label": "Usable host addresses",
+      "latex": "N_{\\mathrm{host}} = 2^{32-p} - 2",
+      "note": "Classic rule for prefixes up to /30: subtract the all-zero network address and the all-ones broadcast address."
+    }
+  ],
+  "researchConnections": [
+    "The narrow IP waist of the TCP/IP hourglass is still the core of the modern Internet: IP runs over Ethernet, Wi-Fi, cellular radio, fibre and tunnels, while TCP, UDP, QUIC and dozens of applications run over IP.",
+    "UDP-based QUIC adds streams, encryption and congestion control in user space, showing how transport innovation proceeds by encapsulating a new protocol inside UDP datagrams rather than changing routers.",
+    "Datacenter transport for large-scale machine learning (collective all-reduce traffic, RDMA over converged Ethernet, and custom congestion control) is an active systems research area built directly on the layering and demultiplexing ideas of this chapter."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "tcp-ip-layer-architecture",
+  "status": "implemented"
+}

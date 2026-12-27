@@ -18,11 +18,11 @@ async function getAudioState(page: Page) {
 }
 
 test.describe('audiobook & lecture mode', () => {
-  test('audiobook library lists all 14 lectures and plays generated audio in the persistent player', async ({ page }) => {
+  test('audiobook library lists all 74 lectures and plays generated audio in the persistent player', async ({ page }) => {
     const errors = trackErrors(page);
     await gotoHash(page, '/audiobook');
     await expect(page.locator('.audio-hero h1')).toContainText('University lectures');
-    await expect(page.locator('.lecture-card')).toHaveCount(14);
+    await expect(page.locator('.lecture-card')).toHaveCount(74);
     await expect(page.getByText('Generated MP3').first()).toBeVisible();
     const playBtn = page.locator('.lecture-card').filter({ hasText: 'The Principle of Least Action' }).getByRole('button', { name: /Play The Principle of Least Action/ }).first();
     await playBtn.click();

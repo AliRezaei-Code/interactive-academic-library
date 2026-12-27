@@ -1,0 +1,534 @@
+{
+  "id": "secure-coding-c-cpp",
+  "code": "TH-CS-12",
+  "title": "Secure Coding in C and C++: Chapter 2 — Strings (excerpt)",
+  "shortTitle": "Secure Coding in C and C++ (Chapter 2)",
+  "author": "Robert C. Seacord",
+  "edition": "2nd edition — supplied PDF contains Chapter 2, Strings, and index",
+  "year": 2013,
+  "group": "Computation",
+  "category": "Software Security",
+  "description": "The Strings chapter of Secure Coding in C and C++: character-string representation, common manipulation errors, vulnerabilities and exploits, mitigation strategies, runtime protection, and notable vulnerabilities.",
+  "source": {
+    "file": "Secure Coding in C and C++.pdf",
+    "dir": "telegram",
+    "pages": 146,
+    "sha256": "796e28745a1b",
+    "actualPages": 146
+  },
+  "concepts": [
+    "buffer-overflow",
+    "string-handling",
+    "runtime-protection"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "secure-coding-strings"
+  ],
+  "stats": {
+    "pages": 146,
+    "topLevelUnits": 1,
+    "totalNodes": 60,
+    "sectionNodes": 59,
+    "leafNodes": 52
+  },
+  "toc": [
+    {
+      "id": "n-2",
+      "number": "2",
+      "title": "Strings",
+      "page": 30,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-2-1",
+          "number": "2.1",
+          "title": "Character Strings",
+          "page": 30,
+          "depth": 2,
+          "children": [
+            {
+              "id": "string-data-type",
+              "number": null,
+              "title": "String Data Type",
+              "page": 31,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "utf-8",
+              "number": null,
+              "title": "UTF-8",
+              "page": 33,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "wide-strings",
+              "number": null,
+              "title": "Wide Strings",
+              "page": 34,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "string-literals",
+              "number": null,
+              "title": "String Literals",
+              "page": 35,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "strings-in-c",
+              "number": null,
+              "title": "Strings in C++",
+              "page": 37,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "character-types",
+              "number": null,
+              "title": "Character Types",
+              "page": 38,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "sizing-strings",
+              "number": null,
+              "title": "Sizing Strings",
+              "page": 40,
+              "depth": 3,
+              "children": []
+            }
+          ],
+          "moduleId": "secure-coding-strings"
+        },
+        {
+          "id": "n-2-2",
+          "number": "2.2",
+          "title": "Common String Manipulation Errors",
+          "page": 43,
+          "depth": 2,
+          "children": [
+            {
+              "id": "improperly-bounded-string-copies",
+              "number": null,
+              "title": "Improperly Bounded String Copies",
+              "page": 43,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "off-by-one-errors",
+              "number": null,
+              "title": "Off-by-One Errors",
+              "page": 48,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "null-termination-errors",
+              "number": null,
+              "title": "Null-Termination Errors",
+              "page": 49,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "string-truncation",
+              "number": null,
+              "title": "String Truncation",
+              "page": 50,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "string-errors-without-functions",
+              "number": null,
+              "title": "String Errors without Functions",
+              "page": 50,
+              "depth": 3,
+              "children": []
+            }
+          ],
+          "moduleId": "secure-coding-strings"
+        },
+        {
+          "id": "n-2-3",
+          "number": "2.3",
+          "title": "String Vulnerabilities and Exploits",
+          "page": 51,
+          "depth": 2,
+          "children": [
+            {
+              "id": "tainted-data",
+              "number": null,
+              "title": "Tainted Data",
+              "page": 52,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "security-flaw-ispasswordok",
+              "number": null,
+              "title": "Security Flaw: IsPasswordOK",
+              "page": 53,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "buffer-overflows",
+              "number": null,
+              "title": "Buffer Overflows",
+              "page": 54,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "process-memory-organization",
+              "number": null,
+              "title": "Process Memory Organization",
+              "page": 55,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stack-management",
+              "number": null,
+              "title": "Stack Management",
+              "page": 56,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stack-smashing",
+              "number": null,
+              "title": "Stack Smashing",
+              "page": 60,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "code-injection",
+              "number": null,
+              "title": "Code Injection",
+              "page": 65,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "arc-injection",
+              "number": null,
+              "title": "Arc Injection",
+              "page": 70,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "return-oriented-programming",
+              "number": null,
+              "title": "Return-Oriented Programming",
+              "page": 72,
+              "depth": 3,
+              "children": []
+            }
+          ],
+          "moduleId": "secure-coding-strings"
+        },
+        {
+          "id": "n-2-4",
+          "number": "2.4",
+          "title": "Mitigation Strategies for Strings",
+          "page": 73,
+          "depth": 2,
+          "children": [
+            {
+              "id": "string-handling",
+              "number": null,
+              "title": "String Handling",
+              "page": 74,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "c11-annex-k-bounds-checking-interfaces",
+              "number": null,
+              "title": "C11 Annex K Bounds-Checking Interfaces",
+              "page": 74,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "dynamic-allocation-functions",
+              "number": null,
+              "title": "Dynamic Allocation Functions",
+              "page": 77,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "c-std-basic-string",
+              "number": null,
+              "title": "C++ std::basic_string",
+              "page": 81,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "invalidating-string-object-references",
+              "number": null,
+              "title": "Invalidating String Object References",
+              "page": 82,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "other-common-mistakes-in-basic-string-usage",
+              "number": null,
+              "title": "Other Common Mistakes in basic_string Usage",
+              "page": 84,
+              "depth": 3,
+              "children": []
+            }
+          ],
+          "moduleId": "secure-coding-strings"
+        },
+        {
+          "id": "n-2-5",
+          "number": "2.5",
+          "title": "String-Handling Functions",
+          "page": 85,
+          "depth": 2,
+          "children": [
+            {
+              "id": "gets",
+              "number": null,
+              "title": "gets()",
+              "page": 85,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "c99",
+              "number": null,
+              "title": "C99",
+              "page": 85,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "c11-annex-k-bounds-checking-interfaces-gets-s",
+              "number": null,
+              "title": "C11 Annex K Bounds-Checking Interfaces: gets_s()",
+              "page": 87,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "dynamic-allocation-functions-2",
+              "number": null,
+              "title": "Dynamic Allocation Functions",
+              "page": 88,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "strcpy-and-strcat",
+              "number": null,
+              "title": "strcpy() and strcat()",
+              "page": 90,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "c99-2",
+              "number": null,
+              "title": "C99",
+              "page": 90,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "strncpy-and-strncat",
+              "number": null,
+              "title": "strncpy() and strncat()",
+              "page": 94,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "memcpy-and-memmove",
+              "number": null,
+              "title": "memcpy() and memmove()",
+              "page": 101,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "strlen",
+              "number": null,
+              "title": "strlen()",
+              "page": 101,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-2-6",
+          "number": "2.6",
+          "title": "Runtime Protection Strategies",
+          "page": 102,
+          "depth": 2,
+          "children": [
+            {
+              "id": "detection-and-recovery",
+              "number": null,
+              "title": "Detection and Recovery",
+              "page": 102,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "input-validation",
+              "number": null,
+              "title": "Input Validation",
+              "page": 103,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "object-size-checking",
+              "number": null,
+              "title": "Object Size Checking",
+              "page": 103,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "visual-studio-compiler-generated-runtime-checks",
+              "number": null,
+              "title": "Visual Studio Compiler-Generated Runtime Checks",
+              "page": 107,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stack-canaries",
+              "number": null,
+              "title": "Stack Canaries",
+              "page": 109,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stack-smashing-protector-propolice",
+              "number": null,
+              "title": "Stack-Smashing Protector (ProPolice)",
+              "page": 111,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "operating-system-strategies",
+              "number": null,
+              "title": "Operating System Strategies",
+              "page": 112,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "detection-and-recovery-2",
+              "number": null,
+              "title": "Detection and Recovery",
+              "page": 112,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "nonexecutable-stacks",
+              "number": null,
+              "title": "Nonexecutable Stacks",
+              "page": 114,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "w-x",
+              "number": null,
+              "title": "W^X",
+              "page": 114,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "pax",
+              "number": null,
+              "title": "PaX",
+              "page": 116,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "future-directions",
+              "number": null,
+              "title": "Future Directions",
+              "page": 117,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-2-7",
+          "number": "2.7",
+          "title": "Notable Vulnerabilities",
+          "page": 118,
+          "depth": 2,
+          "children": [
+            {
+              "id": "remote-login",
+              "number": null,
+              "title": "Remote Login",
+              "page": 118,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "kerberos",
+              "number": null,
+              "title": "Kerberos",
+              "page": 119,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-2-8",
+          "number": "2.8",
+          "title": "Summary",
+          "page": 119,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-2-9",
+          "number": "2.9",
+          "title": "Further Reading",
+          "page": 121,
+          "depth": 2,
+          "children": []
+        }
+      ],
+      "moduleId": "secure-coding-strings"
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 5,
+    "coveredTopLevel": 1
+  }
+}

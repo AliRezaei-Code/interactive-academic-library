@@ -1,0 +1,535 @@
+export const gpSteps = [
+  {
+    op: 'Write the prior over function values and the observation model',
+    from: String.raw`\mathbf{f} = f(X) \sim \mathcal{N}(\mathbf{0}, K), \qquad \mathbf{y} = \mathbf{f} + \boldsymbol{\varepsilon}, \quad \boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2 I)`,
+    to: String.raw`\mathbf{y}\sim\mathcal{N}(\mathbf{0}, C), \qquad C = K + \sigma_n^2 I, \qquad \operatorname{Cov}(\mathbf{y}, f_*) = \mathbf{k}_*`,
+    why: String.raw`Here $K$ is the $n\times n$ matrix with entries $K_{ij}=k(x_i,x_j)$ and $f_*=f(x_*)$ is the noise-free function value at a test input. Adding independent Gaussian noise leaves the mean at zero and adds $\sigma_n^2 I$ to the covariance of $\mathbf{f}$. The cross-covariance of $\mathbf{y}$ with $f_*$ equals the cross-covariance of $\mathbf{f}$ with $f_*$, because the observation noise is independent of $f_*$. Its entries are $k(x_i,x_*)$, collected in the vector $\mathbf{k}_*$.`,
+    identity: String.raw`\operatorname{Cov}(A\mathbf{u}+\boldsymbol{\varepsilon}, \mathbf{v}) = A\operatorname{Cov}(\mathbf{u},\mathbf{v})`,
+  },
+  {
+    op: 'Assemble the joint Gaussian of the training targets and the test value',
+    from: String.raw`\mathbf{y}\sim\mathcal{N}(\mathbf{0}, C), \quad f_*\sim\mathcal{N}\big(0, k(x_*,x_*)\big), \quad \operatorname{Cov}(\mathbf{y},f_*)=\mathbf{k}_*`,
+    to: String.raw`\begin{pmatrix}\mathbf{y}\\ f_*\end{pmatrix} \sim \mathcal{N}\!\left(\mathbf{0}, \begin{pmatrix} C & \mathbf{k}_*\\ \mathbf{k}_*^\top & k(x_*,x_*) \end{pmatrix}\right)`,
+    why: String.raw`A Gaussian process specifies that every finite collection of function values is jointly Gaussian. The collection $(\mathbf{f}, f_*)$ is jointly Gaussian, and $\mathbf{y}$ is a linear function of $\mathbf{f}$ plus independent Gaussian noise, so $(\mathbf{y}, f_*)$ is jointly Gaussian as well. Its covariance blocks are exactly the quantities computed in the previous step.`,
+  },
+  {
+    op: 'Apply the Gaussian conditioning formula',
+    from: String.raw`\begin{pmatrix}\mathbf{a}\\ \mathbf{b}\end{pmatrix}\sim\mathcal{N}\!\left(\mathbf{0}, \begin{pmatrix} A & B\\ B^\top & D\end{pmatrix}\right) \;\Longrightarrow\; \mathbf{b}\mid\mathbf{a}\sim\mathcal{N}\big(B^\top A^{-1}\mathbf{a},\, D-B^\top A^{-1}B\big)`,
+    to: String.raw`f_*\mid \mathbf{y} \sim \mathcal{N}\Big(\mathbf{k}_*^\top C^{-1}\mathbf{y},\; k(x_*,x_*) - \mathbf{k}_*^\top C^{-1}\mathbf{k}_*\Big)`,
+    why: String.raw`For jointly Gaussian variables, conditioning on $\mathbf{a}$ keeps a Gaussian distribution. The conditional mean is linear in $\mathbf{a}$ with coefficient matrix $B^\top A^{-1}$, obtained by projecting $\mathbf{b}$ onto $\mathbf{a}$; the conditional covariance is the prior covariance $D$ minus the covariance $B^\top A^{-1}B$ explained by $\mathbf{a}$. Substituting $\mathbf{a}=\mathbf{y}$, $\mathbf{b}=f_*$, $A=C$, $B=\mathbf{k}_*$ and $D=k(x_*,x_*)$ gives the formulas.`,
+    identity: String.raw`\mathbb{E}[\mathbf{b}\mid\mathbf{a}] = \operatorname{Cov}(\mathbf{b},\mathbf{a})\operatorname{Cov}(\mathbf{a})^{-1}\mathbf{a}`,
+  },
+  {
+    op: 'Add observation noise for a prediction of a new target',
+    from: String.raw`y_* = f_* + \varepsilon_*, \qquad \varepsilon_*\sim\mathcal{N}(0,\sigma_n^2)\ \text{independent of } \mathbf{y}, f_*`,
+    to: String.raw`y_*\mid\mathbf{y}\sim\mathcal{N}\Big(\mathbf{k}_*^\top C^{-1}\mathbf{y},\; k(x_*,x_*) - \mathbf{k}_*^\top C^{-1}\mathbf{k}_* + \sigma_n^2\Big)`,
+    why: String.raw`Adding an independent zero-mean Gaussian variable leaves the mean unchanged and adds its variance. The predictive mean of $y_*$ therefore equals the posteriors mean of $f_*$, while the predictive variance is the posterior variance of $f_*$ plus $\sigma_n^2$. If a noise-free function value is desired, omit the final $\sigma_n^2$.`,
+  },
+];
+
+export const woodburySteps = [
+  {
+    op: 'Absorb the weight prior covariance into the feature map',
+    from: String.raw`f(x) = \phi(x)^\top \mathbf{w}, \qquad \mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)`,
+    to: String.raw`f(x) = \tilde\phi(x)^\top \mathbf{w}, \quad \mathbf{w}\sim\mathcal{N}(\mathbf{0}, I), \qquad k(x,x') = \tilde\phi(x)^\top\tilde\phi(x') = \phi(x)^\top\Sigma_p\phi(x')`,
+    why: String.raw`Because $\Sigma_p$ is symmetric positive semidefinite, write $\tilde\phi(x)=\Sigma_p^{1/2}\phi(x)$. Then $\tilde\phi(x)^\top\mathbf{w}$ with $\mathbf{w}\sim\mathcal{N}(\mathbf{0},I)$ has the same distribution as $\phi(x)^\top\mathbf{w}$ with $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)$, and its covariance function is $\tilde\phi(x)^\top\tilde\phi(x')$.`,
+    identity: String.raw`\operatorname{Cov}\big(\tilde\phi(x)^\top\mathbf{w}, \tilde\phi(x')^\top\mathbf{w}\big) = \tilde\phi(x)^\top I\,\tilde\phi(x')`,
+  },
+  {
+    op: 'Complete the square for the weight posterior',
+    from: String.raw`p(\mathbf{w}\mid \mathbf{y}) \propto \exp\!\Big(-\tfrac12\mathbf{w}^\top\mathbf{w} - \tfrac{1}{2\sigma_n^2}\|\mathbf{y}-\Phi^\top\mathbf{w}\|^2\Big)`,
+    to: String.raw`\mathbf{w}\mid\mathbf{y}\sim\mathcal{N}\big(\sigma_n^{-2}A^{-1}\Phi\mathbf{y},\, A^{-1}\big), \qquad A = I + \sigma_n^{-2}\Phi\Phi^\top`,
+    why: String.raw`Expand the quadratic in $\mathbf{w}$: the quadratic term is $-\tfrac12\mathbf{w}^\top(I+\sigma_n^{-2}\Phi\Phi^\top)\mathbf{w}$ and the linear term is $\sigma_n^{-2}\mathbf{y}^\top\Phi^\top\mathbf{w}$. Completing the square identifies the precision matrix $A$ and the mean $A^{-1}(\sigma_n^{-2}\Phi\mathbf{y})$. Here $\Phi$ is the feature matrix whose columns are $\tilde\phi(x_i)$.`,
+  },
+  {
+    op: 'Apply the push-through identity to the posterior mean',
+    from: String.raw`A = I + \sigma_n^{-2}\Phi\Phi^\top, \qquad A\Phi = \Phi\big(I + \sigma_n^{-2}\Phi^\top\Phi\big)`,
+    to: String.raw`\sigma_n^{-2}A^{-1}\Phi = \Phi\big(\sigma_n^2 I + \Phi^\top\Phi\big)^{-1}`,
+    why: String.raw`Multiply $A\Phi=\Phi(I+\sigma_n^{-2}\Phi^\top\Phi)$ from the left by $A^{-1}$ and from the right by $(I+\sigma_n^{-2}\Phi^\top\Phi)^{-1}$ to get $A^{-1}\Phi=\Phi(I+\sigma_n^{-2}\Phi^\top\Phi)^{-1}$. Factor $\sigma_n^{-2}$ out of the inverse: $(I+\sigma_n^{-2}\Phi^\top\Phi)^{-1}=\sigma_n^2(\sigma_n^2 I+\Phi^\top\Phi)^{-1}$, and multiply by $\sigma_n^{-2}$.`,
+    identity: String.raw`(I+UV)^{-1}U = U(I+VU)^{-1}`,
+  },
+  {
+    op: 'Rewrite the predictive mean in terms of the kernel',
+    from: String.raw`\mu(x_*) = \tilde\phi(x_*)^\top \sigma_n^{-2}A^{-1}\Phi\mathbf{y}`,
+    to: String.raw`\mu(x_*) = \mathbf{k}_*^\top\big(K+\sigma_n^2 I\big)^{-1}\mathbf{y}, \qquad K = \Phi^\top\Phi,\quad \mathbf{k}_* = \Phi^\top\tilde\phi(x_*)`,
+    why: String.raw`Substitute the identity from the previous step. The product $\tilde\phi(x_*)^\top\Phi$ is the row vector of kernel values $k(x_*,x_i)$, which is $\mathbf{k}_*^\top$. The product $\Phi^\top\Phi$ has entries $\tilde\phi(x_i)^\top\tilde\phi(x_j)=k(x_i,x_j)=K_{ij}$. The resulting expression involves only kernel evaluations, not the feature map explicitly.`,
+  },
+  {
+    op: 'Rewrite the predictive variance with the Woodbury identity',
+    from: String.raw`\sigma_*^2(x_*) = \tilde\phi(x_*)^\top A^{-1}\tilde\phi(x_*)`,
+    to: String.raw`\sigma_*^2(x_*) = k(x_*,x_*) - \mathbf{k}_*^\top\big(K+\sigma_n^2 I\big)^{-1}\mathbf{k}_*`,
+    why: String.raw`The Woodbury identity gives $A^{-1}=I-\Phi(\sigma_n^2 I+\Phi^\top\Phi)^{-1}\Phi^\top$. Substituting, the first term is $\tilde\phi(x_*)^\top\tilde\phi(x_*)=k(x_*,x_*)$ and the second is $\mathbf{k}_*^\top(K+\sigma_n^2 I)^{-1}\mathbf{k}_*$. The subtraction can never make the variance negative because $A^{-1}$ is positive definite.`,
+    identity: String.raw`(I+\sigma_n^{-2}\Phi\Phi^\top)^{-1} = I - \Phi(\sigma_n^2 I+\Phi^\top\Phi)^{-1}\Phi^\top`,
+  },
+];
+
+<PrereqNote>
+You need multivariate Gaussian distributions (covariance, precision, and the formula for conditioning a joint Gaussian), linear algebra with symmetric positive semidefinite matrices, inverses and determinants, and the matrix inversion lemma. The Bayesian regression formulas are rederived here, so no prior course in Bayesian statistics is assumed.
+</PrereqNote>
+
+Regression asks for a prediction at a new input $x_*$ together with an honest statement of how uncertain that prediction is. Ordinary least squares returns a single vector of coefficients and a point prediction; it does not say which predictions should be trusted when the data are sparse, noisy, or far from the training inputs. The Bayesian answer is to place a probability distribution over plausible functions, update that distribution with observed targets, and report the resulting posterior predictive distribution. In Gaussian process regression the prior is a Gaussian process, the likelihood is Gaussian observation noise, and every posterior and predictive distribution has a closed form built from matrix inverses and determinants.
+
+This chapter follows Chapter 2 of Rasmussen and Williams. We begin in **weight space** with Bayesian linear regression, where a Gaussian prior on coefficients combines with a Gaussian likelihood to produce a Gaussian posterior. We then absorb the feature map into a kernel and discover that the predictive equations depend on the training inputs only through the $n\times n$ kernel matrix. That observation opens the **function-space view**: place a Gaussian process prior directly over functions, condition on the data, and obtain a posterior process whose predictive mean and variance we derive by conditioning a joint Gaussian. We close with hyperparameter selection by marginal likelihood, two live computations, and a worked linear-kernel example checked two different ways.
+
+<SourceRef>Rasmussen and Williams, Gaussian Processes for Machine Learning, Chapter 2, pp. 7–32</SourceRef>
+
+## 1. Regression as Bayesian inference over functions
+
+We are given a training set of $n$ inputs $x_1,\dots,x_n\in\mathbb{R}^D$ assembled as the columns of a matrix $X\in\mathbb{R}^{D\times n}$, and scalar targets $\mathbf{y}=(y_1,\dots,y_n)^\top\in\mathbb{R}^n$. The targets are noisy observations of an unknown latent function $f$:
+$$
+y_i = f(x_i) + \varepsilon_i, \qquad \varepsilon_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,\sigma_n^2).
+$$
+The latent function $f$ is never observed directly. A Bayesian model needs two pieces: a **prior** $p(f)$ expressing which functions are plausible before seeing data, and a **likelihood** $p(\mathbf{y}\mid f)$ expressing how the observations relate to the function. After observing $\mathbf{y}$, the posterior $p(f\mid \mathbf{y},X)\propto p(\mathbf{y}\mid f)\,p(f)$ summarizes what we know. To predict at $x_*$ we integrate over the posterior:
+$$
+p(f_*\mid \mathbf{y},X,x_*) = \int p(f_*\mid f)\,p(f\mid \mathbf{y},X)\,df,
+$$
+and for a new noisy target $y_*=f(x_*)+\varepsilon_*$ we average once more over the independent observation noise. Gaussian process regression is the special case in which both the prior over functions and the observation noise are Gaussian, so all integrals evaluate in closed form.
+
+## 2. The weight-space view: Bayesian linear regression
+
+The simplest way to build a prior over functions is to build a prior over parameters. Choose a feature map $\phi:\mathbb{R}^D\to\mathbb{R}^N$ and define
+$$
+f(x) = \phi(x)^\top \mathbf{w}, \qquad \mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p),
+$$
+with $\Sigma_p$ a symmetric positive semidefinite prior covariance matrix. This is a linear model in the feature space, with a Gaussian prior that prefers weights near zero when $\Sigma_p=I$. Collect the features of the training inputs into the $N\times n$ matrix $\Phi=[\phi(x_1),\dots,\phi(x_n)]$, so that the vector of noise-free function values is $\mathbf{f}=\Phi^\top\mathbf{w}$.
+
+<Definition term="Bayesian linear regression (weight-space model)" symbol="f(x) = φ(x)ᵀ w">
+The model places a Gaussian prior $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)$ on weights and assumes $\mathbf{y}=\Phi^\top\mathbf{w}+\boldsymbol{\varepsilon}$ with $\boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2 I)$. The likelihood is
+$$
+p(\mathbf{y}\mid X,\mathbf{w}) = \mathcal{N}\big(\mathbf{y}\mid \Phi^\top\mathbf{w},\,\sigma_n^2 I\big) = (2\pi\sigma_n^2)^{-n/2}\exp\!\Big(-\frac{1}{2\sigma_n^2}\|\mathbf{y}-\Phi^\top\mathbf{w}\|^2\Big),
+$$
+and the posterior over weights is Gaussian:
+$$
+p(\mathbf{w}\mid X,\mathbf{y}) = \mathcal{N}\big(\mathbf{w}\mid\bar{\mathbf{w}},A^{-1}\big),\qquad A=\sigma_n^{-2}\Phi\Phi^\top+\Sigma_p^{-1},\qquad \bar{\mathbf{w}}=\sigma_n^{-2}A^{-1}\Phi\mathbf{y}.
+$$
+</Definition>
+
+<Rigor>
+The posterior formula comes from adding exponents. The negative log prior is $\tfrac12\mathbf{w}^\top\Sigma_p^{-1}\mathbf{w}$ up to a constant, and the negative log likelihood is $\tfrac{1}{2\sigma_n^2}(\mathbf{y}-\Phi^\top\mathbf{w})^\top(\mathbf{y}-\Phi^\top\mathbf{w})$. Expanding the likelihood quadratic gives a quadratic term $\tfrac{1}{2\sigma_n^2}\mathbf{w}^\top\Phi\Phi^\top\mathbf{w}$ and a linear term $-\sigma_n^{-2}\mathbf{y}^\top\Phi^\top\mathbf{w}$. Collecting quadratic terms yields the precision $A=\Sigma_p^{-1}+\sigma_n^{-2}\Phi\Phi^\top$; completing the square yields the center $\bar{\mathbf{w}}=A^{-1}(\sigma_n^{-2}\Phi\mathbf{y})$. The precision of the posterior is the prior precision plus the data precision, an additive combination that expresses how prior beliefs and observations trade off. The assumption that $\sigma_n^2$ and $\Sigma_p$ are known is temporary: in Section 7 they become hyperparameters chosen by marginal likelihood. A finite feature dimension $N$ limits the model to functions lying in an $N$-dimensional subspace, which is the limitation the function-space view will remove.
+</Rigor>
+
+For a test input $x_*$, the noise-free function value is $f_*=\phi(x_*)^\top\mathbf{w}$. Because $\mathbf{w}$ is Gaussian after conditioning, $f_*$ is Gaussian with
+$$
+\mathbb{E}[f_*\mid X,\mathbf{y}] = \phi(x_*)^\top\bar{\mathbf{w}} = \sigma_n^{-2}\phi(x_*)^\top A^{-1}\Phi\mathbf{y},
+\qquad
+\operatorname{Var}(f_*\mid X,\mathbf{y}) = \phi(x_*)^\top A^{-1}\phi(x_*).
+$$
+The predictive variance does not depend on the observed target values $\mathbf{y}$; it depends on where the training inputs lie, through $\Phi$, and on how uncertain the weights remain. A noisy target prediction $y_*$ adds $\sigma_n^2$ to this variance. These formulas are exact for fixed hyperparameters, and they already show the characteristic geometry of Bayesian regression: predictions are pulled toward the prior mean where data are absent, and uncertainty shrinks where informative features are observed.
+
+## 3. From weights to kernels
+
+The weight-space predictive equations depend on the feature map only through inner products. Define the **kernel**
+$$
+k(x,x') = \phi(x)^\top \Sigma_p \phi(x').
+$$
+It is symmetric and positive semidefinite, since for any finite inputs $x_1,\dots,x_n$ and coefficients $c_1,\dots,c_n$,
+$$
+\sum_{i=1}^n\sum_{j=1}^n c_i c_j k(x_i,x_j) = \Big\|\Sigma_p^{1/2}\sum_{i=1}^n c_i\phi(x_i)\Big\|^2 \ge 0.
+$$
+This is the **kernel trick** in its Bayesian form: replace the inner product in feature space by a kernel evaluation, and an infinite-dimensional feature space becomes computationally accessible because only $n\times n$ matrices of kernel values ever appear.
+
+<Definition term="Kernel matrix and cross-covariances" symbol="K_ij = k(x_i, x_j)">
+For training inputs $X=(x_1,\dots,x_n)$ and a test input $x_*$, the Gram matrix $K\in\mathbb{R}^{n\times n}$ has entries $K_{ij}=k(x_i,x_j)$, and the cross-covariance vector $\mathbf{k}_*\in\mathbb{R}^n$ has entries $(\mathbf{k}_*)_i=k(x_i,x_*)$. The covariance of the noise-free training values is $K$; with observation noise the covariance of $\mathbf{y}$ is $C=K+\sigma_n^2 I$.
+</Definition>
+
+The weight-space formulas can be rewritten entirely in terms of $K$ and $\mathbf{k}_*$.
+
+<Derivation title="From weight-space predictions to kernel predictions via the matrix inversion lemma" intro="Each step is an algebraic identity; no approximation is made." steps={woodburySteps} />
+
+The resulting function-space predictive distribution is
+$$
+\mu(x_*) = \mathbf{k}_*^\top\big(K+\sigma_n^2 I\big)^{-1}\mathbf{y},
+\qquad
+\sigma_*^2(x_*) = k(x_*,x_*) - \mathbf{k}_*^\top\big(K+\sigma_n^2 I\big)^{-1}\mathbf{k}_*.
+$$
+For the linear kernel $k(x,x')=x^\top\Sigma_p x'$ with $N=D$ features $\phi(x)=\Sigma_p^{1/2}x$, these are exact restatements of Bayesian linear regression. For a kernel such as the squared exponential, $k(x,x')=\sigma_f^2\exp(-\|x-x'\|^2/(2\ell^2))$, the implied feature space is infinite-dimensional, yet the same finite-dimensional formulas apply. The computational cost is dominated by inverting the $n\times n$ matrix $C$, or equivalently by solving $C\boldsymbol{\alpha}=\mathbf{y}$ and $C\mathbf{z}=\mathbf{k}_*$.
+
+<Intuition>
+A kernel answers one question: how strongly should the value of the function at $x$ resemble its value at $x'$? A squared exponential kernel says that nearby inputs are highly correlated and distant inputs are almost independent, with lengthscale $\ell$ setting what "nearby" means. The predictive mean is a weighted average of the observed targets, with weights $\boldsymbol{\alpha}=C^{-1}\mathbf{y}$ chosen so that the average interpolates the data while respecting the kernel's smoothness. The predictive variance starts at the prior variance $k(x_*,x_*)$ and is reduced by the information the data carry about $x_*$.
+</Intuition>
+
+## 4. The function-space view: Gaussian processes
+
+Instead of starting from weights, define a distribution directly over functions.
+
+<Definition term="Gaussian process" symbol="f ∼ GP(m, k)">
+A **Gaussian process** is a collection of random variables $\{f(x): x\in\mathcal{X}\}$ indexed by an input set $\mathcal{X}$ such that for every finite choice of inputs $x_1,\dots,x_n$, the vector $(f(x_1),\dots,f(x_n))^\top$ has a multivariate Gaussian distribution. It is completely specified by a mean function $m(x)=\mathbb{E}[f(x)]$ and a covariance function $k(x,x')=\mathbb{E}[(f(x)-m(x))(f(x')-m(x'))]$, written $f\sim\mathcal{GP}(m,k)$.
+</Definition>
+
+<Definition term="Valid covariance function" symbol="k: X × X → R">
+A function $k$ is a valid covariance function if it is symmetric and positive semidefinite: for every finite set $x_1,\dots,x_n$ and every $c\in\mathbb{R}^n$,
+$$
+\sum_{i=1}^n\sum_{j=1}^n c_i c_j\,k(x_i,x_j)\ge 0.
+$$
+Equivalently, every kernel matrix $K$ built from $k$ is symmetric positive semidefinite, so it is the covariance matrix of a multivariate Gaussian.
+</Definition>
+
+Consistency across different finite collections is guaranteed by the Kolmogorov extension theorem: the finite-dimensional Gaussian distributions specified by $m$ and $k$ satisfy the marginalization and permutation compatibility conditions, so they are the marginals of a single stochastic process. In applications the prior mean is usually set to a constant, often zero after centering the targets, and all modeling expressiveness is placed in the covariance function. Common choices include the linear kernel $k(x,x')=\sigma_f^2 x^\top x'$, the squared exponential kernel $k(x,x')=\sigma_f^2\exp(-\|x-x'\|^2/(2\ell^2))$, the Matérn family with a smoothness parameter $\nu$, and periodic kernels. Each encodes different prior beliefs about smoothness, correlation length, and stationarity.
+
+<Counterexample title="A symmetric similarity is not automatically a kernel">
+Consider $k(x,x')=-(x-x')^2$ on $\mathbb{R}$. It is symmetric and equals zero on the diagonal, which looks like a reasonable similarity function. Take two distinct inputs $x_1\ne x_2$ and the coefficient vector $c=(1,1)^\top$. The kernel matrix is
+$$
+K=\begin{pmatrix}0 & -d^2\\ -d^2 & 0\end{pmatrix}, \qquad d=x_1-x_2\ne 0,
+$$
+and $c^\top K c = -2d^2 \lt 0$. The matrix has eigenvalues $d^2$ and $-d^2$, so it is not positive semidefinite and cannot be the covariance matrix of $(f(x_1),f(x_2))$. No Gaussian process exists with this covariance function.
+</Counterexample>
+
+<Rigor>
+Given training inputs $X$, targets $\mathbf{y}$, and hyperparameters $\theta=(\sigma_f^2,\ell,\sigma_n^2)$ (or more generally any fixed kernel), the Gaussian process prior is $\mathbf{f}\sim\mathcal{N}(m(X),K)$ and the likelihood is $\mathbf{y}\mid\mathbf{f}\sim\mathcal{N}(\mathbf{f},\sigma_n^2 I)$. Marginalizing $\mathbf{f}$ gives
+$$
+\mathbf{y}\mid X,\theta \sim \mathcal{N}\big(m(X),\,K+\sigma_n^2 I\big).
+$$
+Conditioning on $\mathbf{y}$ produces a **posterior Gaussian process** $f\mid X,\mathbf{y}\sim\mathcal{GP}(m_{\mathrm{post}},k_{\mathrm{post}})$ with
+$$
+m_{\mathrm{post}}(x) = m(x)+\mathbf{k}(x)^\top C^{-1}\big(\mathbf{y}-m(X)\big),
+\qquad
+k_{\mathrm{post}}(x,x') = k(x,x')-\mathbf{k}(x)^\top C^{-1}\mathbf{k}(x'),
+$$
+where $\mathbf{k}(x)=(k(x,x_1),\dots,k(x,x_n))^\top$ and $C=K+\sigma_n^2 I$. The posterior mean is a linear combination of kernel sections centered at the training inputs, and the posterior covariance depends on the inputs and kernel but not on the observed target values. For any finite set of test inputs $X_*$, the posterior over $\mathbf{f}_*$ is jointly Gaussian with covariance $K_{**}-K_{*X}C^{-1}K_{X*}$, which is the object needed to draw correlated posterior samples or to compute joint event probabilities.
+</Rigor>
+
+<Why question="Why can the same model be described both by a distribution over weights and by a distribution over functions?">
+  <WhyLevel title="Intuition" depth={1}>
+    Think of a function as an extremely long list of values, one for every input. A finite linear model builds such a list from a few coefficients, so its prior over the list is a Gaussian with only a few independent directions. A Gaussian process directly puts a Gaussian distribution over the entire list, allowing infinitely many independent directions. The kernel is simply the covariance between two entries of that list, and both views answer the same question about the value at a test input.
+  </WhyLevel>
+  <WhyLevel title="Covariance calculation" depth={2}>
+    For $f(x)=\phi(x)^\top\mathbf{w}$ with $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)$, linearity of expectation gives $\mathbb{E}[f(x)]=0$ and
+    $$
+    \operatorname{Cov}\big(f(x),f(x')\big)=\mathbb{E}\big[\phi(x)^\top\mathbf{w}\mathbf{w}^\top\phi(x')\big]=\phi(x)^\top\Sigma_p\phi(x')=k(x,x').
+    $$
+    Every finite collection $(f(x_1),\dots,f(x_n))$ is a linear image of the Gaussian vector $\mathbf{w}$, hence is jointly Gaussian. Therefore $f$ satisfies the definition of a Gaussian process with covariance $k$.
+  </WhyLevel>
+  <WhyLevel title="Finite-rank versus full-rank covariance" depth={3}>
+    In a Bayesian linear model with $N$ features, the kernel matrix on any $n$ inputs has rank at most $N$: every function sample lies in the $N$-dimensional span $\{\phi(\cdot)^\top\mathbf{w}:\mathbf{w}\in\mathbb{R}^N\}$. The weight-space view is thus a Gaussian process whose covariance function is a finite sum of $N$ feature outer products. If $n$ exceeds $N$, $K$ is singular and the posterior variance is zero in directions spanned by the features. Letting $N\to\infty$ through a feature expansion produces covariance functions such as the squared exponential and removes the rank restriction. The kernel formulas do not require the feature expansion to converge explicitly: they only require that $k$ be positive semidefinite.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    This equivalence is the foundation of kernel methods and of the correspondence between Bayesian neural networks and Gaussian processes. Neal showed that a single-hidden-layer Bayesian neural network with infinitely many hidden units converges to a Gaussian process, and the modern neural tangent kernel literature extends this correspondence to trained networks in the infinite-width limit. Reproducing kernel Hilbert space theory supplies the deterministic counterpart: the posterior mean is the minimum-norm interpolant in the RKHS of $k$, and kernel ridge regression is its MAP estimate. At the same time, the function-space view is not free of approximation: for realistic finite widths, neural network priors and posteriors differ from their GP limits, and non-Gaussian likelihoods break exact conjugacy.
+  </WhyLevel>
+</Why>
+
+## 5. The posterior predictive distribution
+
+The central computation of Gaussian process regression is the distribution of a noise-free function value $f_*=f(x_*)$ after observing noisy targets $\mathbf{y}$. We derive it by assembling the joint Gaussian of $\mathbf{y}$ and $f_*$ and conditioning.
+
+<Derivation title="Posterior predictive distribution of a Gaussian process" intro="The only probabilistic tools used are linearity of covariance, the joint-Gaussian property, and the conditioning formula for a partitioned Gaussian vector." steps={gpSteps} />
+
+The result matches the kernel form obtained from the weight-space view:
+$$
+\mu_*(x_*) = \mathbf{k}_*^\top\big(K+\sigma_n^2 I\big)^{-1}\mathbf{y},
+\qquad
+\sigma_*^2(x_*) = k(x_*,x_*) - \mathbf{k}_*^\top\big(K+\sigma_n^2 I\big)^{-1}\mathbf{k}_*.
+$$
+Several features deserve attention. First, the posterior mean is the inner product of $\mathbf{k}_*$ with $\boldsymbol{\alpha}=C^{-1}\mathbf{y}$; the vector $\boldsymbol{\alpha}$ can be computed once by solving a linear system, after which prediction at many test points costs only kernel evaluations. Second, the posterior variance is independent of the target values $\mathbf{y}$: noise level and input locations determine uncertainty, not the particular labels observed. Third, the variance is largest at the prior variance $k(x_*,x_*)$ when $\mathbf{k}_*=\mathbf{0}$, that is, when the test input is uncorrelated with all training inputs. The posterior mean then returns to the prior mean. Fourth, for a noisy future target add $\sigma_n^2$ to the latent variance. For a batch of test inputs $X_*$, the joint predictive covariance is
+$$
+\mathbf{f}_*\mid X,\mathbf{y},X_* \sim \mathcal{N}\big(K_{*X}C^{-1}\mathbf{y},\; K_{**}-K_{*X}C^{-1}K_{X*}\big),
+$$
+with $K_{**}$ the kernel matrix among test inputs and $K_{*X}$ the $n_*\times n$ cross-kernel matrix.
+
+## 6. Live exploration: linear and squared-exponential kernels
+
+The first interactive panel realizes the workhorse case of the weight-space view. Take one input, one weight with prior $w\sim\mathcal{N}(0,1)$, so $f(x)=wx$, and observe the two training points $(1,1)$ and $(2,2)$ with noise variance $\sigma_n^2$. Both points lie exactly on the line of slope $1$, so the likelihood prefers $w=1$, while the prior prefers $w=0$.
+
+<InteractiveEquation
+  title="Bayesian linear regression is a Gaussian process with a linear kernel"
+  formula={String.raw`\mu(x_*) = \frac{5x_*}{5+\sigma_n^2}, \qquad \sigma_f^2(x_*) = \frac{\sigma_n^2\,x_*^2}{5+\sigma_n^2}, \qquad \sigma_y^2(x_*) = \sigma_f^2(x_*)+\sigma_n^2`}
+  symbols={[
+    { symbol: 'x_*', label: 'test input', meaning: 'Location where the predictive distribution is evaluated; the training inputs are 1 and 2.' },
+    { symbol: String.raw`\sigma_n^2`, label: 'noise variance', meaning: 'Variance of the Gaussian observation noise on each training and test target.' },
+    { symbol: String.raw`\mu(x_*)`, label: 'predictive mean', meaning: 'Posterior mean of f(x_*) = w x_*.' },
+    { symbol: String.raw`\sigma_f^2(x_*)`, label: 'latent variance', meaning: 'Posterior variance of the noise-free function value f(x_*).' },
+  ]}
+  controls={[
+    { key: 'sigma2', label: 'Noise variance σ_n²', min: 0.05, max: 4, step: 0.05, defaultValue: 1 },
+    { key: 'xs', label: 'Test input x*', min: 0, max: 5, step: 0.1, defaultValue: 3 },
+  ]}
+  readout={(v) => {
+    const postMeanW = 5 / (5 + v.sigma2);
+    const postVarW = v.sigma2 / (5 + v.sigma2);
+    const mean = postMeanW * v.xs;
+    const latent = postVarW * v.xs * v.xs;
+    return [
+      { label: 'Posterior mean of w', value: postMeanW.toFixed(4), tone: 'accent' },
+      { label: 'Posterior variance of w', value: postVarW.toFixed(4) },
+      { label: 'Predictive mean μ(x*)', value: mean.toFixed(4), tone: 'green' },
+      { label: 'Latent variance σ_f²(x*)', value: latent.toFixed(4) },
+      { label: 'Predictive variance σ_y²(x*)', value: (latent + v.sigma2).toFixed(4) },
+    ];
+  }}
+  note="With the prior w ~ N(0,1), data (1,1) and (2,2), the posterior is w | y ~ N(5/(5+σ_n²), σ_n²/(5+σ_n²)). At the defaults σ_n² = 1 and x* = 3 this gives posterior mean 5/6, posterior variance 1/6, predictive mean 2.5, latent variance 1.5, and predictive variance 2.5. As noise grows, the posterior mean of w shrinks toward the prior mean 0 and the latent variance at x* grows."
+/>
+
+Notice how the weight-space formula makes the shrinkage transparent. The data alone would set $w=1$ with infinite precision; the prior $w\sim\mathcal{N}(0,1)$ contributes one unit of precision, and the two observations contribute $(1^2+2^2)/\sigma_n^2=5/\sigma_n^2$ units. The posterior mean is the precision-weighted average $\big(5/\sigma_n^2\cdot 1 + 1\cdot 0\big)/\big(5/\sigma_n^2+1\big)=5/(5+\sigma_n^2)$, and the posterior variance is the reciprocal of the total precision, $\sigma_n^2/(5+\sigma_n^2)$. Predicting $f(x_*)=wx_*$ multiplies the mean by $x_*$ and the variance by $x_*^2$.
+
+The second panel moves to the genuinely nonparametric case: a zero-mean Gaussian process with squared exponential kernel fitted to three fixed observations at $x=-1,0,1$ with targets $y=1,0,-1$. The posterior formulas now require solving the $3\times 3$ system $C\boldsymbol{\alpha}=\mathbf{y}$ and $C\mathbf{z}=\mathbf{k}_*$ at the slider values.
+
+<InteractiveEquation
+  title="Squared-exponential Gaussian process posterior at one test input"
+  formula={String.raw`k(x,x') = \exp\!\left(-\frac{(x-x')^2}{2\ell^2}\right), \qquad \mu(x_*) = \mathbf{k}_*^\top (K+\sigma_n^2 I)^{-1}\mathbf{y}, \qquad \sigma_*^2(x_*) = 1 - \mathbf{k}_*^\top (K+\sigma_n^2 I)^{-1}\mathbf{k}_*`}
+  symbols={[
+    { symbol: String.raw`\ell`, label: 'lengthscale ℓ', meaning: 'Controls how quickly correlation decays with input distance. Smaller ℓ gives wigglier functions.' },
+    { symbol: String.raw`\sigma_n^2`, label: 'noise variance', meaning: 'Observation-noise variance added to the diagonal of K.' },
+    { symbol: 'x_*', label: 'test input', meaning: 'Location between the fixed training inputs -1, 0, 1 with targets 1, 0, -1.' },
+    { symbol: String.raw`\mathbf{k}_*`, label: 'cross-covariance vector', meaning: 'Vector with entries k(x_*, x_i) for the three training inputs.' },
+    { symbol: 'K', label: 'kernel matrix', meaning: '3 by 3 matrix of prior covariances between the training inputs.' },
+  ]}
+  controls={[
+    { key: 'ell', label: 'Lengthscale ℓ', min: 0.3, max: 2.5, step: 0.05, defaultValue: 1 },
+    { key: 'sn2', label: 'Noise variance σ_n²', min: 0.01, max: 1, step: 0.01, defaultValue: 0.1 },
+    { key: 'xs', label: 'Test input x*', min: -1, max: 1, step: 0.05, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const X = [-1, 0, 1];
+    const Y = [1, 0, -1];
+    const ell = v.ell;
+    const sn2 = v.sn2;
+    const xs = v.xs;
+    const k = (a, b) => Math.exp(-((a - b) * (a - b)) / (2 * ell * ell));
+    const A = X.map((xi, i) => X.map((xj, j) => k(xi, xj) + (i === j ? sn2 : 0)));
+    const ks = X.map((xi) => k(xs, xi));
+    const solve = (M, b) => {
+      const n = M.length;
+      const T = M.map((row, i) => [...row, b[i]]);
+      for (let col = 0; col !== n; col += 1) {
+        let piv = col;
+        for (let r = col + 1; r !== n; r += 1) {
+          if (Math.abs(T[r][col]) > Math.abs(T[piv][col])) piv = r;
+        }
+        const tmp = T[col];
+        T[col] = T[piv];
+        T[piv] = tmp;
+        const d = T[col][col];
+        for (let c = col; c !== n + 1; c += 1) T[col][c] /= d;
+        for (let r = 0; r !== n; r += 1) {
+          if (r === col) continue;
+          const fac = T[r][col];
+          for (let c = col; c !== n + 1; c += 1) T[r][c] -= fac * T[col][c];
+        }
+      }
+      return T.map((row) => row[n]);
+    };
+    const alpha = solve(A, Y);
+    const z = solve(A, ks);
+    const mean = ks.reduce((s, val, i) => s + val * alpha[i], 0);
+    const reduction = ks.reduce((s, val, i) => s + val * z[i], 0);
+    const priorVar = k(xs, xs);
+    const latentVar = Math.max(0, priorVar - reduction);
+    return [
+      { label: 'Posterior mean μ(x*)', value: mean.toFixed(4), tone: 'accent' },
+      { label: 'Latent variance σ_f²(x*)', value: latentVar.toFixed(4) },
+      { label: 'Predictive variance σ_y²(x*)', value: (latentVar + sn2).toFixed(4), tone: 'green' },
+      { label: 'Prior variance k(x*,x*)', value: priorVar.toFixed(4) },
+    ];
+  }}
+  note="Defaults: ℓ = 1, σ_n² = 0.1, x* = 0.5. The readout gives posterior mean -0.5783, latent variance 0.0824, predictive variance 0.1824, and prior variance 1. Moving x* toward ±1 or lowering ℓ changes how much the nearby observations constrain the test value."
+/>
+
+At the defaults the readout gives a posterior mean of $-0.5783$ and a latent variance of $0.0824$. The targets descend from $1$ at $-1$ through $0$ at $0$ to $-1$ at $1$, so a negative prediction at $x_*=0.5$ matches the local trend. The variance is small because $0.5$ lies close to the observations at $0$ and $1$. Lower the lengthscale to $0.5$ and the kernel correlation between $x_*=0.5$ and the training points weakens; the latent variance rises to about $0.4016$ while the mean moves closer to the prior mean $0$. Push the test input beyond the data and the mean drifts toward zero while the variance climbs toward the prior variance $1$.
+
+## 7. Hyperparameters and the marginal likelihood
+
+So far the kernel and noise parameters $\theta$ have been assumed known. In practice they are chosen from the data. The Gaussian process model gives a principled criterion: maximize the **marginal likelihood** of the observed targets, also called the evidence. Because $\mathbf{y}\mid X,\theta\sim\mathcal{N}(m(X),C_\theta)$ with $C_\theta=K_\theta+\sigma_n^2 I$, the log marginal likelihood is
+$$
+\log p(\mathbf{y}\mid X,\theta) = -\tfrac12\big(\mathbf{y}-m(X)\big)^\top C_\theta^{-1}\big(\mathbf{y}-m(X)\big) - \tfrac12\log|C_\theta| - \tfrac{n}{2}\log(2\pi).
+$$
+The first term is a data-fit term: it rewards covariance matrices under which the observed targets look probable, and it penalizes predictions that leave large residuals. The second term is a complexity penalty: $\log|C_\theta|$ is the log volume of the ellipsoid of target vectors that the prior deems plausible. Increasing the signal variance or lengthscale makes the prior more diffuse and raises $|C_\theta|$, so the penalty offsets the improved fit unless the data genuinely support the extra flexibility. This automatic trade-off is sometimes called the Bayesian Occam's razor. The gradient of the log marginal likelihood with respect to a hyperparameter $\theta_j$ is
+$$
+\frac{\partial}{\partial\theta_j}\log p(\mathbf{y}\mid X,\theta) = \tfrac12\operatorname{tr}\!\Big(\big(\boldsymbol{\alpha}\boldsymbol{\alpha}^\top - C_\theta^{-1}\big)\frac{\partial C_\theta}{\partial\theta_j}\Big),
+\qquad \boldsymbol{\alpha}=C_\theta^{-1}\big(\mathbf{y}-m(X)\big),
+$$
+which makes gradient-based optimization practical because each derivative requires only matrix-vector products and the already factorized matrix $C_\theta$.
+
+<Misconception belief="Gaussian process regression assumes that the observed data are Gaussian random variables, so it is only valid when the target distribution is bell-shaped.">
+The Gaussian assumption in Gaussian process regression concerns the **prior over functions** and the **observation noise**, not the marginal distribution of the target values. Any finite vector of real-valued targets can be observed under a Gaussian likelihood; the model simply assigns it a probability density according to the Gaussian process prior plus noise. The marginal density of $\mathbf{y}$ is Gaussian for fixed hyperparameters because a linear-Gaussian model produces Gaussian marginals, but that is a property of the model, not a requirement that the histogram of the data look bell-shaped. When the observation model is non-Gaussian, as in classification with Bernoulli labels, a Gaussian process prior can still be placed over the latent function; the posterior is then non-Gaussian and is computed with Laplace approximation, expectation propagation, or variational methods. What changes is conjugacy, not the validity of the Gaussian process prior.
+</Misconception>
+
+## 8. Worked example, extrapolation, and limits
+
+<WorkedExample title="Linear-kernel Gaussian process with two noisy observations" difficulty="Intermediate">
+
+Let the prior be $f(x)=wx$ with $w\sim\mathcal{N}(0,1)$, so the kernel is $k(x,x')=xx'$. Suppose we observe $y_1=1$ at $x_1=1$ and $y_2=2$ at $x_2=2$ with noise variance $\sigma_n^2=1$. Predict the noise-free function value $f_*=f(3)$ and a future noisy target $y_*$ at $x_*=3$.
+
+<Step n={1} title="Build the kernel matrix and the noisy covariance">
+The kernel values are $k(1,1)=1$, $k(1,2)=2$, $k(2,2)=4$, so $K=\begin{pmatrix}1 & 2\\ 2 & 4\end{pmatrix}$. Adding noise on the diagonal gives $C=K+\sigma_n^2 I=\begin{pmatrix}2 & 2\\ 2 & 5\end{pmatrix}$, with determinant $\det C=2\cdot5-2\cdot2=6$.
+</Step>
+
+<Step n={2} title="Invert the covariance matrix and compute the weights">
+For a $2\times2$ matrix, $C^{-1}=\frac{1}{6}\begin{pmatrix}5 & -2\\ -2 & 2\end{pmatrix}$. Multiplying by $\mathbf{y}=(1,2)^\top$ gives
+$$
+\boldsymbol{\alpha}=C^{-1}\mathbf{y}=\frac{1}{6}\begin{pmatrix}5\cdot1-2\cdot2\\ -2\cdot1+2\cdot2\end{pmatrix}=\frac{1}{6}\begin{pmatrix}1\\ 2\end{pmatrix}=\begin{pmatrix}1/6\\ 1/3\end{pmatrix}.
+$$
+</Step>
+
+<Step n={3} title="Compute the posterior predictive mean at x* = 3">
+The cross-covariance vector is $\mathbf{k}_*=(k(3,1),k(3,2))^\top=(3,6)^\top$. Hence
+$$
+\mu_*(3)=\mathbf{k}_*^\top\boldsymbol{\alpha}=3\cdot\frac16+6\cdot\frac13=\frac12+2=\frac52=2.5.
+$$
+</Step>
+
+<Step n={4} title="Compute the posterior predictive variance">
+First compute
+$$
+C^{-1}\mathbf{k}_*=\frac16\begin{pmatrix}15-12\\ -6+12\end{pmatrix}=\begin{pmatrix}1/2\\ 1\end{pmatrix}, \qquad \mathbf{k}_*^\top C^{-1}\mathbf{k}_*=3\cdot\frac12+6\cdot1=\frac{15}{2}=7.5.
+$$
+Since $k(3,3)=9$, the latent posterior variance is $9-7.5=1.5$. A noisy target adds the observation noise: $\sigma_y^2(3)=1.5+1=2.5$.
+</Step>
+
+<Step n={5} title="Check the result in weight space">
+In the weight-space view, the prior precision for $w$ is $1$ and the data contribute $(1^2+2^2)/1=5$, so the posterior precision is $6$. The posterior mean of $w$ is $(1\cdot1+2\cdot2)/6=5/6$ and the posterior variance is $1/6$. Therefore $f(3)=3w$ has mean $3(5/6)=2.5$ and variance $9(1/6)=1.5$, matching the kernel calculation exactly. The predictive distribution is $f_*\mid\mathbf{y}\sim\mathcal{N}(2.5,1.5)$, and $y_*\mid\mathbf{y}\sim\mathcal{N}(2.5,2.5)$.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Far from the data, a zero-mean Gaussian process predicts the prior, not a trend">
+Take the squared exponential kernel with prior mean zero and any positive lengthscale. For a test input $x_*$ far from every training input, $k(x_*,x_i)=\sigma_f^2\exp(-\|x_*-x_i\|^2/(2\ell^2))$ tends to zero for every $i$. Consequently $\mathbf{k}_*\to\mathbf{0}$, so the posterior mean tends to the prior mean $0$ and the latent posterior variance tends to $k(x_*,x_*)=\sigma_f^2$. The model reports maximal uncertainty and no trend. This is honest behavior: the data say nothing about the function at $x_*$. It also shows that a Gaussian process with a stationary kernel does not extrapolate a linear trend unless the prior mean function or kernel encodes that trend (for example a linear kernel or a linear mean function). Choosing the kernel is choosing the extrapolation behavior.
+</Counterexample>
+
+<Intuition>
+Imagine plotting the posterior mean as a curve and the posterior standard deviation as a ribbon around it. Near a cluster of training points the ribbon narrows and the curve passes close to the targets. In gaps between points the ribbon widens smoothly, and at the edge of the data it opens toward the prior ribbon $\pm 2\sigma_f$. A denser sample shrinks the ribbon, a larger noise variance leaves it wider, and a longer lengthscale makes the curve smoother and extends the influence of each observation farther. These qualitative descriptions follow directly from $\sigma_*^2=k(x_*,x_*)-\mathbf{k}_*^\top C^{-1}\mathbf{k}_*$, since the subtracted term is large exactly when $x_*$ correlates strongly with the training inputs.
+</Intuition>
+
+<Research>
+<ResearchConnection title="Where Gaussian process regression is used and how it scales">
+Gaussian process regression is the default surrogate model in Bayesian optimization, where the posterior mean suggests promising evaluations and the posterior variance drives exploration through acquisition functions such as expected improvement or upper confidence bounds; it is used for hyperparameter tuning, experimental design, and materials discovery. In geostatistics the same equations are known as kriging, with the kernel called a variogram-derived covariance and the posterior mean used for spatial interpolation. In machine learning, Gaussian processes provide calibrated uncertainty, and their relationship to neural networks has become a major research theme through infinite-width Bayesian limits and neural tangent kernels. The cubic cost $O(n^3)$ of inverting $C$ limits exact inference to a few thousand points; large-scale applications use inducing-point sparse approximations, variational inference, random Fourier features, or structured Kronecker and Toeplitz covariance matrices that exploit the grid structure of inputs. Even when an approximation is used, the posterior predictive decomposition into a prior variance minus an information gain remains the conceptual core.
+</ResearchConnection>
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="gp-regression-1"
+  kind="numeric"
+  difficulty={1}
+  answer={1.5}
+  tolerance={0.001}
+  hints={[
+    'Use the formula $\sigma_*^2(x_*)=k(x_*,x_*)-k_*^\\top C^{-1}k_*$ with $k(x,x\')=xx\'$.',
+    String.raw`For the training points $x_1=1$, $x_2=2$, the noisy covariance matrix is $C=\begin{pmatrix}2&2\\2&5\end{pmatrix}$ and $C^{-1}=\frac16\begin{pmatrix}5&-2\\-2&2\end{pmatrix}$.`,
+    String.raw`At $x_*=3$, $k_*=(3,6)^\top$ and $k(3,3)=9$. Compute $k_*^\top C^{-1}k_*$ and subtract it from 9.`,
+  ]}
+  solution={String.raw`The kernel is $k(x,x')=xx'$, the observations are $(x_1,y_1)=(1,1)$ and $(x_2,y_2)=(2,2)$, and the noise variance is $\sigma_n^2=1$. Thus
+$$
+K=\begin{pmatrix}1&2\\2&4\end{pmatrix},\qquad C=K+I=\begin{pmatrix}2&2\\2&5\end{pmatrix},\qquad C^{-1}=\frac16\begin{pmatrix}5&-2\\-2&2\end{pmatrix}.
+$$
+At $x_*=3$, $\mathbf{k}_*=(3,6)^\top$ and $k(3,3)=9$. First
+$$
+C^{-1}\mathbf{k}_*=\frac16\begin{pmatrix}15-12\\-6+12\end{pmatrix}=\begin{pmatrix}1/2\\1\end{pmatrix},
+\qquad
+\mathbf{k}_*^\top C^{-1}\mathbf{k}_*=3\cdot\frac12+6\cdot1=7.5.
+$$
+Therefore $\sigma_*^2(3)=9-7.5=1.5$. The weight-space check gives posterior variance $1/6$ for $w$, so $\operatorname{Var}(3w)=9/6=1.5$.`}
+  wrongAnswers={[
+    { value: 2.5, explanation: 'This is the predictive variance of a noisy target y*, which adds σ_n² = 1 to the latent variance 1.5. The question asks for the noise-free function value f(3).' },
+    { value: 9, explanation: 'This is the prior variance k(3,3) = 9, ignoring the reduction from the observed data.' },
+    { value: 7.5, explanation: 'This is the reduction k_*^T C^{-1} k_*; the posterior variance is the prior variance 9 minus this reduction, not the reduction itself.' },
+  ]}
+>
+Using the linear-kernel Gaussian process of the worked example — prior $w\sim\mathcal{N}(0,1)$ with $f(x)=wx$, noise variance $\sigma_n^2=1$, and training data $(1,1)$ and $(2,2)$ — what is the posterior variance of the noise-free function value $f(3)$?
+</Exercise>
+
+<Exercise
+  id="gp-regression-2"
+  kind="numeric"
+  difficulty={1}
+  answer={0.7057}
+  tolerance={0.002}
+  hints={[
+    String.raw`With a single training point, the posterior variance formula becomes $\sigma_*^2(x_*)=k(x_*,x_*)-k(x_*,x_1)^2/\big(k(x_1,x_1)+\sigma_n^2\big)$.`,
+    String.raw`For $k(x,x')=\exp(-(x-x')^2/2)$ and $x_1=1$, $x_*=0$: $k(0,0)=1$, $k(1,1)=1$, and $k(0,1)=e^{-1/2}\approx0.60653$.`,
+    String.raw`Square $k(0,1)$ to get $e^{-1}\approx0.36788$, divide by $1.25$, and subtract from $1$.`,
+  ]}
+  solution={String.raw`The kernel is $k(x,x')=\exp(-(x-x')^2/2)$ with signal variance $1$ and lengthscale $1$. There is one observation at $x_1=1$ with noise variance $\sigma_n^2=0.25$, and we evaluate at $x_*=0$. Then $k(0,0)=1$, $k(1,1)=1$, $k(0,1)=e^{-1/2}$, and
+$$
+\sigma_*^2(0)=1-\frac{k(0,1)^2}{k(1,1)+\sigma_n^2}=1-\frac{e^{-1}}{1.25}=1-\frac{0.367879}{1.25}=1-0.294304=0.705696.
+$$
+Rounded to four decimal places, the posterior variance is $0.7057$. (For comparison, the posterior mean would be $k(0,1)\,y_1/(1.25)=0.60653\cdot2/1.25\approx0.9704$.)`}
+  wrongAnswers={[
+    { value: 0.6321, explanation: String.raw`This is $1-e^{-1}$, which omits the observation-noise term $\sigma_n^2=0.25$ from the denominator and therefore underestimates the posterior variance.` },
+    { value: 0.2943, explanation: String.raw`This is the reduction $k(0,1)^2/1.25$; the posterior variance is the prior variance $1$ minus this quantity.` },
+    { value: 0.3679, explanation: String.raw`This is $e^{-1}=k(0,1)^2$, the squared correlation with the training input, not the posterior variance.` },
+  ]}
+>
+A Gaussian process has zero mean and squared-exponential kernel $k(x,x\')=\exp(-(x-x\')^2/2)$. One noisy observation $y_1=2$ is made at $x_1=1$ with noise variance $\sigma_n^2=0.25$. What is the posterior variance of the noise-free function value $f(0)$?
+</Exercise>
+
+<Exercise
+  id="gp-regression-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The posterior mean approaches the prior mean and the latent posterior variance approaches the prior variance k(x*, x*).',
+    'The posterior mean stays equal to the nearest observed target and the posterior variance shrinks toward zero.',
+    'The posterior variance grows linearly with the distance from the nearest training input without bound.',
+    'The posterior mean extrapolates the slope of the last two observations indefinitely.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    0: 'Choice A is the correct asymptotic behavior for a stationary kernel such as the squared exponential: k(x*, x_i) tends to zero for every training point, so the data-dependent correction to both mean and variance vanishes.',
+    1: 'Nearest-neighbor constancy would describe a different estimator; the Gaussian process posterior mean is a kernel-weighted combination whose weights decay to zero, and its variance returns to the prior variance rather than to zero.',
+    2: 'The variance is bounded above by the prior variance k(x*, x*) = σ_f² for a squared exponential kernel; it never grows without bound.',
+    3: 'A zero-mean stationary Gaussian process has no linear extrapolation mechanism. Its posterior mean reverts to the prior mean 0 unless a nonstationary kernel or a nonzero mean function is used.',
+  }}
+  hints={[
+    'What is the limit of $k(x_*,x_i)=\\sigma_f^2\\exp(-(x_*-x_i)^2/(2\\ell^2))$ as $x_*$ moves far from all $x_i$?',
+    'Look at the formulas $\\mu_*=\\mathbf{k}_*^\\top C^{-1}\\mathbf{y}$ and $\\sigma_*^2=k(x_*,x_*)-\\mathbf{k}_*^\\top C^{-1}\\mathbf{k}_*$ and send $\\mathbf{k}_*$ to zero.',
+  ]}
+  solution={String.raw`For a squared exponential kernel, every entry of $\mathbf{k}_*$ decays to zero as $x_*$ moves far from the training inputs. The formula $\mu_*=\mathbf{k}_*^\top C^{-1}\mathbf{y}$ therefore tends to the prior mean $0$, and $\sigma_*^2=k(x_*,x_*)-\mathbf{k}_*^\top C^{-1}\mathbf{k}_*$ tends to $k(x_*,x_*)=\sigma_f^2$. The posterior reverts to the prior, which is the correct Bayesian response when the data contain no information about the test location.`}
+>
+Consider a zero-mean Gaussian process with squared-exponential kernel and Gaussian observation noise, conditioned on finitely many training points. What happens to the posterior predictive distribution of the latent function at a test input $x_*$ far from all training inputs?
+</Exercise>
+
+<Exercise
+  id="gp-regression-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'For part (a), write a finite collection of function values as the linear map $\\mathbf{f}=\tilde\\Phi^\\top\\mathbf{w}$ of a Gaussian weight vector.',
+    String.raw`For part (b), expand the negative log posterior $\tfrac12\mathbf{w}^\top\mathbf{w}+\tfrac{1}{2\sigma_n^2}\|\mathbf{y}-\Phi^\top\mathbf{w}\|^2$ and complete the square.`,
+    'For part (c), use the push-through identity $A^{-1}\Phi=\Phi(I+\sigma_n^{-2}\Phi^\top\Phi)^{-1}$ and the Woodbury identity for the variance.',
+  ]}
+  solution={String.raw`(a) Let $f(x)=\phi(x)^\top\mathbf{w}$ with $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)$. For any finite inputs $x_1,\dots,x_n$, the vector $\mathbf{f}=(\phi(x_1)^\top\mathbf{w},\dots,\phi(x_n)^\top\mathbf{w})^\top$ is a linear function of the Gaussian vector $\mathbf{w}$, so it is jointly Gaussian with mean $\mathbf{0}$ and covariance
+$$
+\mathbb{E}\big[f(x_i)f(x_j)\big]=\phi(x_i)^\top\mathbb{E}[\mathbf{w}\mathbf{w}^\top]\phi(x_j)=\phi(x_i)^\top\Sigma_p\phi(x_j)=k(x_i,x_j).
+$$
+Thus $f$ is a Gaussian process with mean zero and covariance $k$. Absorbing $\Sigma_p^{1/2}$ into $\tilde\phi(x)=\Sigma_p^{1/2}\phi(x)$ gives the normalized form $f(x)=\tilde\phi(x)^\top\mathbf{w}$ with $\mathbf{w}\sim\mathcal{N}(\mathbf{0},I)$ and $k(x,x')=\tilde\phi(x)^\top\tilde\phi(x')$.
+
+(b) With $\mathbf{y}=\Phi^\top\mathbf{w}+\boldsymbol{\varepsilon}$ and $\boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2 I)$, the negative log posterior is, up to constants,
+$$
+\tfrac12\mathbf{w}^\top\mathbf{w}+\frac{1}{2\sigma_n^2}(\mathbf{y}-\Phi^\top\mathbf{w})^\top(\mathbf{y}-\Phi^\top\mathbf{w})=
+\tfrac12\mathbf{w}^\top A\mathbf{w}-\sigma_n^{-2}\mathbf{w}^\top\Phi\mathbf{y}+\text{const},
+$$
+where $A=I+\sigma_n^{-2}\Phi\Phi^\top$. Completing the square gives $\mathbf{w}\mid\mathbf{y}\sim\mathcal{N}(\sigma_n^{-2}A^{-1}\Phi\mathbf{y},A^{-1})$, and for $f_*=\tilde\phi(x_*)^\top\mathbf{w}$,
+$$
+\mu_*=\tilde\phi(x_*)^\top\sigma_n^{-2}A^{-1}\Phi\mathbf{y},\qquad \sigma_*^2=\tilde\phi(x_*)^\top A^{-1}\tilde\phi(x_*).
+$$
+
+(c) Since $A\Phi=\Phi(I+\sigma_n^{-2}\Phi^\top\Phi)$, multiplying on the left by $A^{-1}$ and on the right by $(I+\sigma_n^{-2}\Phi^\top\Phi)^{-1}$ gives $\sigma_n^{-2}A^{-1}\Phi=\Phi(\sigma_n^2 I+\Phi^\top\Phi)^{-1}$. Therefore
+$$
+\mu_*=\tilde\phi(x_*)^\top\Phi(\Phi^\top\Phi+\sigma_n^2 I)^{-1}\mathbf{y}=\mathbf{k}_*^\top(K+\sigma_n^2 I)^{-1}\mathbf{y},
+$$
+because $\tilde\phi(x_*)^\top\Phi=\mathbf{k}_*^\top$ and $\Phi^\top\Phi=K$. For the variance, the Woodbury identity gives $A^{-1}=I-\Phi(\sigma_n^2 I+\Phi^\top\Phi)^{-1}\Phi^\top$, so
+$$
+\sigma_*^2=\tilde\phi(x_*)^\top\tilde\phi(x_*)-\mathbf{k}_*^\top(K+\sigma_n^2 I)^{-1}\mathbf{k}_*=k(x_*,x_*)-\mathbf{k}_*^\top C^{-1}\mathbf{k}_*,
+$$
+which is exactly the function-space predictive variance obtained by conditioning the joint Gaussian.`}
+>
+Let $f(x)=\phi(x)^\top\mathbf{w}$ with $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)$, and let $\mathbf{y}=\Phi^\top\mathbf{w}+\boldsymbol{\varepsilon}$ with $\boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2 I)$. (a) Show that $f$ is a Gaussian process with covariance $k(x,x')=\phi(x)^\top\Sigma_p\phi(x')$. (b) Derive the weight-space posterior and the predictive distribution at a test input $x_*$. (c) Show that the predictive mean and variance equal the function-space formulas involving $K+\sigma_n^2 I$.
+</Exercise>
+
+## 10. Synthesis
+
+Gaussian process regression is one model seen from two complementary directions. In the **weight-space view**, a Gaussian prior on coefficients combines with a Gaussian likelihood by adding precisions; the posterior is Gaussian and predictions are linear in the data. Absorbing the prior covariance into the feature map reveals that everything depends on the kernel $k(x,x')=\tilde\phi(x)^\top\tilde\phi(x')$, which opens the door to infinite-dimensional feature spaces. In the **function-space view**, a Gaussian process places a consistent Gaussian distribution directly on function values; conditioning the joint Gaussian of the observed targets and a test value yields the posterior predictive distribution in closed form, with mean $\mathbf{k}_*^\top C^{-1}\mathbf{y}$ and variance $k(x_*,x_*)-\mathbf{k}_*^\top C^{-1}\mathbf{k}_*$.
+
+<Intuition>
+Three ideas organize the whole chapter. First, **Gaussian closure**: linear maps and conditioning preserve Gaussianity, which is why every formula is a matrix inverse. Second, **kernel substitution**: inner products in a feature space become covariance evaluations, so the dimension of the feature space drops out of the computation. Third, **automatic calibration**: the posterior variance shrinks near data and returns to the prior far away, while the marginal likelihood compares fit against the volume of plausible targets, penalizing needless complexity.
+</Intuition>
+
+<Synthesis title="Gaussian process regression at a glance">
+- **Model:** $y_i=f(x_i)+\varepsilon_i$ with $f\sim\mathcal{GP}(m,k)$ and $\varepsilon_i\sim\mathcal{N}(0,\sigma_n^2)$.
+- **Marginal likelihood:** $\mathbf{y}\sim\mathcal{N}(m(X),K+\sigma_n^2 I)$ after integrating out the latent function.
+- **Posterior predictive:** $\mu_*(x_*)=\mathbf{k}_*^\top C^{-1}\mathbf{y}$ and $\sigma_*^2(x_*)=k(x_*,x_*)-\mathbf{k}_*^\top C^{-1}\mathbf{k}_*$; add $\sigma_n^2$ for a noisy target.
+- **Weight-space equivalence:** $k(x,x')=\phi(x)^\top\Sigma_p\phi(x')$; Bayesian linear regression is a Gaussian process with a finite-rank kernel, and the matrix inversion lemma connects the formulas.
+- **Validity:** kernels must be symmetric positive semidefinite; every PSD kernel defines a consistent Gaussian process prior.
+- **Hyperparameters:** maximize the log marginal likelihood, which balances data fit $-\tfrac12\mathbf{y}^\top C^{-1}\mathbf{y}$ against the complexity penalty $-\tfrac12\log|C|$.
+- **Limits:** far from data the posterior reverts to the prior; exact inference costs $O(n^3)$ time and $O(n^2)$ memory; non-Gaussian likelihoods require approximate inference.
+</Synthesis>

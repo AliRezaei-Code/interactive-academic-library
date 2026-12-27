@@ -1,0 +1,340 @@
+export const insertionSteps = [
+  {
+    op: 'Bound the comparisons made for one key',
+    from: String.raw`\text{for } j = 2,3,\dots,n:\ \text{insert key } A[j] \text{ into } A[1..j-1]`,
+    to: String.raw`C_j \le j-1 \text{ comparisons for key } A[j]`,
+    why: 'When the key $A[j]$ is smaller than every entry in the already sorted prefix $A[1..j-1]$, the inner loop compares the key with all $j-1$ earlier entries before it can stop at the left boundary. This is the worst case for position $j$.',
+  },
+  {
+    op: 'Sum the per-position worst cases',
+    from: String.raw`C_{\mathrm{IS}}(n)=\sum_{j=2}^{n} C_j \le \sum_{j=2}^{n}(j-1)`,
+    to: String.raw`C_{\mathrm{IS}}(n)=\sum_{k=1}^{n-1} k`,
+    why: 'Every position $j$ can independently be in its worst case, so the maximum over all inputs is the sum of the per-position maxima. Substituting $k=j-1$ reindexes the sum: as $j$ runs from $2$ to $n$, $k$ runs from $1$ to $n-1$.',
+  },
+  {
+    op: 'Evaluate the arithmetic series',
+    from: String.raw`\sum_{k=1}^{n-1} k`,
+    to: String.raw`C_{\mathrm{IS}}(n)=\frac{n(n-1)}{2}=\Theta(n^{2})`,
+    why: 'The sum of the first $m$ positive integers is $m(m+1)/2$. Setting $m=n-1$ gives $(n-1)n/2$. The leading term is $n^{2}/2$, so the worst-case comparison count grows quadratically in $n$.',
+    identity: String.raw`\sum_{k=1}^{m} k=\frac{m(m+1)}{2}`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable reading simple pseudocode loops and evaluating expressions such as $n^{2}$ and $n\log_2 n$. No prior algorithmics is assumed: this chapter introduces the vocabulary of input instances, specifications, loop invariants, and asymptotic growth from scratch. If logarithms feel rusty, remember that $\log_2 n$ is the exponent $k$ with $2^{k}=n$; for example, $\log_2 64=6$ because $2^{6}=64$.
+</PrereqNote>
+
+Everyday computing is full of tasks that feel effortless until we ask how they work: arranging a list of names alphabetically, finding the shortest route between two cities, compressing a file without losing a character, or matching a short string against a long text. Each task admits many different procedures, and the procedures differ dramatically in how much work they require. The study of algorithms is the study of those procedures: how to state them precisely, how to convince ourselves that they are right for *every* valid input, and how to compare them as inputs grow.
+
+This opening chapter of *Introduction to Algorithms* sets the agenda for the entire book. It asks two questions that will recur in every later chapter. First, what exactly is an algorithm, and what does it mean for one to be correct? Second, what does it mean for an algorithm to be efficient, and why is efficiency a scientific and engineering topic in its own right rather than a matter of faster hardware? Along the way we will compare two sorting procedures — insertion sort and merge sort — whose growth rates preview the asymptotic analysis developed in later chapters.
+
+<SourceRef>Chapter 1, “The Role of Algorithms in Computing,” in Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms, 4th ed. (MIT Press, 2022), pp. 28–43.</SourceRef>
+
+## 1. What is an algorithm?
+
+A **problem** is a statement of the relationship an input–output pair must satisfy. For sorting, the input is a sequence of $n$ numbers $(a_1,a_2,\dots,a_n)$ and the required output is a permutation $(a'_1,a'_2,\dots,a'_n)$ of that sequence with $a'_1\le a'_2\le\cdots\le a'_n$. A particular input such as $(31,41,59,26,41,58)$ is an **instance** of the problem. An **algorithm** is one concrete procedure that solves every instance of the problem, not just one chosen input.
+
+The word “procedure” needs tightening. A recipe that says “arrange the numbers in order” merely restates the goal; it does not tell us how. An algorithm must specify a finite sequence of unambiguous operations, each of which can be carried out mechanically, and it must terminate on every valid input. Loops are allowed, provided their bounds guarantee termination or the procedure is otherwise shown to halt. Randomness is also allowed in randomised algorithms, but then correctness and running time are stated probabilistically, with the random choices made explicit.
+
+<Definition term="Algorithm" symbol="A">
+An **algorithm** is a finite, unambiguous computational procedure that takes an input instance and produces an output. It is correct for a problem if, for every valid input instance, it halts and returns an output satisfying the problem's specification. The same algorithm may be implemented as a program in many languages; the algorithm is the procedure, while the program is one encoding of it for a particular machine.
+</Definition>
+
+Consider the insertion-sort procedure written in the book's pseudocode style. It sorts an array $A[1..n]$ in place:
+
+```
+for j = 2 to n
+    key = A[j]
+    i = j - 1
+    while i >= 1 and A[i] > key
+        A[i + 1] = A[i]
+        i = i - 1
+    A[i + 1] = key
+```
+
+The idea is the way many people sort a hand of playing cards. The prefix $A[1..j-1]$ is already sorted; the element $A[j]$ is lifted out as a **key**, and the larger entries of the prefix are shifted one position to the right until a slot for the key appears. At that point the key is inserted. The outer loop runs from $j=2$ to $n$, so at most $n-1$ elements are inserted; the inner loop cannot run past the left end of the array, so the procedure terminates.
+
+<Intuition>
+Think of two different questions you can ask about the card-sorting procedure. The first is a question of *promise*: if the cards were not already in sorted order before insertion, will the hand be sorted after the procedure finishes, no matter what the original order was? The second is a question of *cost*: how many comparisons and shifts does the procedure need in the worst case? The first question is about correctness; the second is about efficiency. A procedure can pass the first test and still be hopelessly slow, or be fast on average while failing on a rare input. Good algorithm analysis keeps the two questions separate.
+</Intuition>
+
+It is worth distinguishing three objects that are easy to blur. The **problem** is the abstract input–output specification, such as “sort these keys.” An **algorithm** is a particular method for solving the problem, such as insertion sort or merge sort. A **program** is an implementation of an algorithm in a language for a machine, with concrete choices about memory layout, integer widths, and libraries. Stating the problem cleanly lets us compare algorithms that solve the same problem on common ground.
+
+## 2. Correctness: arguing about every input
+
+Testing an algorithm on a handful of examples is useful for finding bugs, but it cannot establish correctness. A procedure that sorts a thousand random lists might still fail on a reverse-sorted list, a list with duplicate keys, or an empty array. Correctness is a universal claim over all valid inputs, so it needs a proof. For iterative procedures, the standard proof technique is a **loop invariant**: a property of the program state that holds at a chosen point of every iteration, is preserved each time the loop body executes, and yields the desired result when the loop ends.
+
+<Definition term="Loop invariant">
+A **loop invariant** is a predicate $I$ on the program state that holds: (1) *initially*, immediately before the first iteration of the loop; (2) *by maintenance*, if it holds before an iteration, it still holds after that iteration's body; and (3) *on termination*, when the loop exits, $I$ together with the negation of the loop guard implies the procedure's postcondition. Together with the observation that the loop terminates, these three facts prove partial correctness and termination.
+</Definition>
+
+<WorkedExample title="A loop invariant for linear search" difficulty="Easy">
+
+Consider the procedure that searches an array $A[1..n]$ for a value $x$:
+
+```
+i = 1
+while i <= n and A[i] != x
+    i = i + 1
+if i <= n return i
+else return NIL
+```
+
+We claim the loop invariant is: at the start of each test of the loop guard, (a) $1\le i\le n+1$, and (b) for every index $k$ with $1\le k\lt i$, the entry $A[k]$ is not equal to $x$.
+
+<Step n={1} title="Initialization: the invariant holds before the first iteration">
+Before the loop starts, $i=1$, so condition (a) holds because $1\le 1\le n+1$. Condition (b) quantifies over indices $k$ with $1\le k\lt 1$; there are no such indices, so it is vacuously true. No entry has been examined and none has been falsely ruled out.
+</Step>
+
+<Step n={2} title="Maintenance: each iteration preserves the invariant">
+Suppose the invariant holds at the start of an iteration and the guard is true. Then $i\le n$ and $A[i]\ne x$. The body replaces $i$ by $i+1$. Every $k\lt i+1$ either satisfies $k\lt i$, in which case $A[k]\ne x$ by the invariant, or satisfies $k=i$, in which case $A[i]\ne x$ by the loop guard. Hence condition (b) holds for the new index, and condition (a) holds because $i\le n$ implies $i+1\le n+1$.
+</Step>
+
+<Step n={3} title="Termination: the loop ends and the invariant settles the answer">
+The index $i$ starts at 1 and increases by 1 on each iteration, so the loop executes at most $n$ times and terminates. When it terminates, the guard is false: either $A[i]=x$ with $i\le n$, or $i=n+1$. In the first case the procedure returns $i$, and the invariant says no earlier entry equals $x$, so $i$ is the first index of $x$ in $A$. In the second case $i=n+1$, and the invariant says no index $k\le n$ has $A[k]=x$, so returning NIL is correct. In both cases the output satisfies the specification, and the bound on iterations proves termination.
+</Step>
+
+</WorkedExample>
+
+The invariant proof above is a model for how the book argues about more complicated loops and recursive procedures. For recursive algorithms, the counterpart of a loop invariant is mathematical induction on the size of the input: assume the recursive calls are correct on smaller instances, then show the combine step is correct. In both styles, the crucial move is to state what is known at a fixed point in the computation, not to trace one execution by hand.
+
+## 3. Efficiency: growth rates and the cost of scaling
+
+Once we trust a procedure to compute the right answer, we want to know how much time and memory it consumes. Counting seconds on a particular laptop is not a mathematical property of the algorithm: it depends on the processor, the compiler, the cache, and the size of the input. Instead we count **primitive operations** — comparisons, arithmetic steps, assignments, array accesses — as a function of the input size $n$, in an abstract model such as the **RAM model**, where each operation on a machine word costs one unit. Later chapters make the analysis precise; the key distinction for now is between algorithms whose cost grows *linearly*, *quadratically*, or somewhere in between.
+
+Insertion sort's worst case is easy to expose. When the input is in reverse order, every element $A[j]$ is smaller than all $j-1$ elements before it, so the inner loop shifts all of them. The number of comparisons is therefore $1+2+\cdots+(n-1)$, which equals $n(n-1)/2$.
+
+<Derivation title="Worst-case comparison count of insertion sort" steps={insertionSteps} />
+
+At $n=64$, insertion sort makes $64\cdot 63/2=2{,}016$ comparisons in the worst case. Merge sort, which splits the array into two halves, sorts each half recursively, and merges the sorted halves in linear time, makes at most $64\cdot 6-64+1=321$ comparisons on 64 keys. Both algorithms are correct; on 64 elements the difference is already a factor of about $6.3$, and the factor keeps growing.
+
+<InteractiveEquation
+  title="Worst-case comparisons: insertion sort versus merge sort"
+  formula={String.raw`C_{\mathrm{IS}}(n)=\frac{n(n-1)}{2},\qquad C_{\mathrm{MS}}(n)=n\left\lceil\log_2 n\right\rceil-2^{\lceil\log_2 n\rceil}+1`}
+  symbols={[
+    { symbol: 'n', label: 'input size', meaning: 'The number of keys to be sorted.' },
+    { symbol: 'C_{\\mathrm{IS}}(n)', label: 'insertion-sort comparisons', meaning: 'The maximum number of key comparisons insertion sort makes on n distinct keys, attained when the input is in decreasing order.' },
+    { symbol: 'C_{\\mathrm{MS}}(n)', label: 'merge-sort comparisons', meaning: 'The maximum number of key comparisons made by the standard recursive merge sort that splits an array into halves and merges them.' },
+    { symbol: '\\lceil\\log_2 n\\rceil', label: 'ceil of log base two', meaning: 'The smallest integer k with 2 to the power k at least n; for n = 64 it equals 6.' },
+  ]}
+  controls={[{ key: 'n', label: 'Input size n', min: 8, max: 128, step: 1, defaultValue: 64 }]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const k = Math.ceil(Math.log2(n));
+    const ins = (n * (n - 1)) / 2;
+    const ms = n * k - 2 ** k + 1;
+    return [
+      { label: 'Insertion sort, worst case', value: `${ins.toLocaleString('en-US')} comparisons` },
+      { label: 'Merge sort, worst case', value: `${ms.toLocaleString('en-US')} comparisons` },
+      { label: 'Insertion-sort overhead', value: `${(ins / ms).toFixed(2)}× as many comparisons`, tone: 'accent' },
+      { label: 'Merge levels', value: `ceil(log2 ${n}) = ${k}` },
+    ];
+  }}
+  note="Both formulas are exact worst-case counts for distinct keys. At the default n = 64 the readout returns 2,016 versus 321, a ratio of about 6.28, matching the worked example below."
+/>
+
+<WorkedExample title="Worst-case comparisons at n = 64" difficulty="Easy">
+
+Suppose we must sort 64 distinct keys. Compare the exact worst-case comparison counts predicted by the insertion-sort and merge-sort formulas, and check the trend on a smaller input.
+
+<Step n={1} title="Insertion sort at n = 64">
+Insertion sort makes at most $64\times 63/2$ comparisons in the worst case. Since $64\times 63=4{,}032$ and $4{,}032/2=2{,}016$, the insertion-sort count is 2,016 comparisons.
+</Step>
+
+<Step n={2} title="Merge sort at n = 64">
+Since $2^{6}=64$, we have $\lceil\log_2 64\rceil=6$. Substituting $n=64$ into $n\lceil\log_2 n\rceil-2^{\lceil\log_2 n\rceil}+1$ gives $64\times 6-64+1=384-64+1=321$ comparisons.
+</Step>
+
+<Step n={3} title="Compare the two counts">
+The ratio is $2{,}016/321\approx 6.28$: insertion sort performs about 6.3 times as many comparisons as merge sort in the worst case. Both procedures return the same sorted output on every input, so the difference is purely one of efficiency.
+</Step>
+
+<Step n={4} title="Sanity check on a smaller input">
+At $n=8$, insertion sort needs $8\times 7/2=28$ comparisons, while merge sort needs $8\times 3-8+1=17$, a ratio of about 1.65. The advantage of merge sort is modest at $n=8$ and already large at $n=64$, which is exactly what the growth rates $\Theta(n^{2})$ and $\Theta(n\log_2 n)$ predict.
+</Step>
+
+</WorkedExample>
+
+The contrast between $n(n-1)/2$ and the merge-sort bound is the first appearance of a theme that dominates the rest of the book: the *order of growth* of a running time matters more than the size of its constant factors once $n$ is large. The quadratic formula has a leading term $n^{2}/2$; the merge-sort formula has a leading term $n\log_2 n$. For large $n$, the ratio between them is roughly
+
+$$
+\frac{n^{2}/2}{n\log_2 n}=\frac{n}{2\log_2 n},
+$$
+
+which becomes arbitrarily large as $n$ grows. To make that comparison visible without any low-level implementation details, the second widget strips each algorithm down to a single representative operation count.
+
+<InteractiveEquation
+  title="Quadratic versus linearithmic growth"
+  formula={String.raw`W_2(n)=n^2,\qquad W_1(n)=n\log_2 n,\qquad \frac{W_2(n)}{W_1(n)}=\frac{n}{\log_2 n}`}
+  symbols={[
+    { symbol: 'n', label: 'input size', meaning: 'The size of the problem, such as the number of keys or records.' },
+    { symbol: 'W_2(n)', label: 'quadratic work', meaning: 'An illustrative operation count that grows like the square of the input size, as in insertion sort.' },
+    { symbol: 'W_1(n)', label: 'linearithmic work', meaning: 'An illustrative operation count that grows like n times log base two of n, as in merge sort.' },
+  ]}
+  controls={[{ key: 'n', label: 'Input size n', min: 256, max: 16384, step: 256, defaultValue: 1024 }]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const w2 = n * n;
+    const w1 = n * Math.log2(n);
+    const ratio = w2 / w1;
+    const doubled = (2 * n * Math.log2(2 * n)) / w1;
+    return [
+      { label: 'Quadratic work', value: `${w2.toLocaleString('en-US')} operations` },
+      { label: 'Linearithmic work', value: `${Math.round(w1).toLocaleString('en-US')} operations` },
+      { label: 'Work ratio', value: `${ratio.toFixed(1)}× more work for the quadratic algorithm`, tone: 'accent' },
+      { label: 'When n doubles', value: `quadratic ×4; linearithmic ×${doubled.toFixed(2)}` },
+    ];
+  }}
+  note="A deliberately transparent model: one primitive step per unit of work. At the default n = 1024 it shows 1,048,576 quadratic steps against 10,240 linearithmic steps, a ratio of 102.4."
+/>
+
+<Intuition>
+Picture two runners whose speed depends on how far they run. Runner A's time grows with the square of the distance; Runner B's time grows with the distance times the logarithm of the distance. On a short track the constant costs of starting, changing shoes, or running around corners can matter more than the growth law, so Runner A might look faster. On a thousand-lap race, the growth law decides everything. Algorithm analysis is mostly about the long race, while engineering on a real machine also cares about the short one.
+</Intuition>
+
+## 4. Algorithms as a technology
+
+It is tempting to treat algorithms as a fixed backdrop and look to hardware for progress. But the total time of a computation is approximately
+
+$$
+\text{total time}\approx(\text{number of steps})\times(\text{cost per step}),
+$$
+
+and the two factors play very different roles. A new chip generation may reduce the cost per step by a modest factor for all programs alike. Replacing a quadratic algorithm with a linearithmic one changes the number of steps by a factor that grows with the input size. When the input doubles, a quadratic algorithm does about four times the work, while a linearithmic algorithm does only slightly more than twice. At $n=1024$, the quadratic count $n^{2}$ is 1,048,576 against 10,240 for $n\log_2 n$, a factor of 102.4.
+
+This is why the design of algorithms counts as a technology in its own right. The same hardware can solve a problem in milliseconds or in centuries depending on the algorithm it runs. The first chapter of the book gives several arenas where this difference has been decisive: fast methods for multiplying large integers and polynomials, efficient algorithms for sorting and searching vast collections, linear programming for allocating resources, shortest-path and network-flow algorithms for routing and scheduling, and public-key cryptography, whose security rests on the presumed hardness of problems such as integer factorisation.
+
+<Rigor>
+The RAM model used for such comparisons abstracts a computer as a processor with a finite set of word-sized registers, a randomly accessible array memory, and a small catalogue of constant-time instructions. A word holds a group of $O(\log n)$ bits, enough to address any of $O(n)$ memory locations. Running time is the number of instructions executed; space is the number of memory words used. This model is not a physical truth, but a measuring convention: within it, one machine word costs one step. Its assumptions fail when numbers grow beyond a word, when memory access is not uniform (as with cache hierarchies or external disks), or when parallelism is exploited. Later chapters state their analyses relative to this model so that results can be compared and reproduced.
+</Rigor>
+
+## 5. Why asymptotic reasoning is worth the abstraction
+
+The notation that formalises “order of growth” is developed in Chapter 3, but the idea is already clear. We want to ignore constant factors and lower-order terms that are overwhelmed as $n$ grows. The cost of insertion sort, $T(n)=c_2 n^{2}/2+c_1 n$, is eventually sandwiched between positive multiples of $n^{2}$; the cost of merge sort is sandwiched between multiples of $n\log_2 n$. Two algorithms in the same growth class will differ only by constant factors, but two algorithms in different growth classes will eventually separate no matter what constants are attached.
+
+<Why question="Why measure algorithm cost by growth with input size instead of by seconds on one machine?">
+  <WhyLevel title="Intuition" depth={1}>
+    A stopwatch reading mixes the algorithm with the compiler, the processor, the cache, and the particular input. If we want knowledge that transfers across machines and input sizes, we need a quantity that belongs to the algorithm. Counting elementary steps as a function of $n$ removes most of the hardware noise, and asking how that count changes when $n$ grows reveals which procedure will still be feasible on large problems.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Let $T(n)$ be the worst-case number of primitive operations on an input of size $n$. If $T(n)$ grows proportionally to $n^{2}$, doubling the input multiplies the work by about four; if it grows proportionally to $n\log_2 n$, doubling the input multiplies the work by about $2+2/\log_2 n$, close to two for large $n$. Asymptotic notation turns these comparisons into rigorous statements by asking for constants $c$ and a threshold $n_0$ beyond which an inequality holds for every $n$. The threshold is part of the statement: it is an honest admission that small inputs may behave differently.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    By definition, $f(n)=\Theta(g(n))$ when there exist positive constants $c_1$, $c_2$, and $n_0$ such that $c_1 g(n)\le f(n)\le c_2 g(n)$ for all $n\ge n_0$. For insertion sort, $f(n)=n(n-1)/2$ satisfies $n^{2}/4\le n(n-1)/2\le n^{2}/2$ for every $n\ge 2$, so $f(n)=\Theta(n^{2})$ with $c_1=1/4$, $c_2=1/2$, and $n_0=2$. For merge sort, $T(n)=2T(n/2)+cn$ unrolls to $\Theta(n\log_2 n)$. The formal definition therefore captures exactly the comparison we made informally, while supplying constants that can be checked in proofs.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Growth classifications organise entire research programmes. Problems for which a polynomial-time algorithm exists form the class P; problems whose solutions can be verified in polynomial time but for which no polynomial algorithm is known are the subject of the P versus NP question. Within polynomial time, fine-grained complexity distinguishes quadratic from near-linear algorithms and asks whether conditional conjectures rule out further improvement. At the same time, algorithm engineering shows that asymptotically worse procedures can be faster in practice on realistic input sizes, and modern hardware makes memory movement, parallelism, and data distribution part of the cost model. Asymptotics is a map for scaling, not a substitute for measurement.
+  </WhyLevel>
+</Why>
+
+Yet asymptotic reasoning has real limits, and honest analysis keeps them in view. The notation suppresses constants, lower-order terms, and machine effects. A procedure with a large constant or poor locality can lose to an asymptotically inferior one on the input sizes that actually occur. The following example makes that point quantitatively.
+
+<Counterexample title="An O(n^2) algorithm can beat an O(n log n) algorithm on small inputs">
+Suppose algorithm A performs $n^{2}$ operations and algorithm B performs $20\,n\log_2 n$ operations; each operation costs the same per-step time. Both are correct. At $n=100$, algorithm A does $10{,}000$ operations while algorithm B does about $20\cdot 100\cdot 6.644=13{,}288$, so the quadratic algorithm is faster. At $n=1000$, algorithm A does $1{,}000{,}000$ operations while algorithm B does about $20\cdot 1000\cdot 9.966=199{,}316$, so the linearithmic algorithm now wins by a factor of about five. The asymptotic verdict describes what happens for sufficiently large $n$; which $n$ counts as “sufficiently large” depends on the hidden constants. Real insertion sort and merge sort behave this way at small sizes, which is why practical merge sorts typically switch to insertion sort for short subarrays.
+</Counterexample>
+
+This example is not an argument against asymptotic analysis. It is an argument against using asymptotic vocabulary to avoid thinking about the regime one actually cares about. Growth rates tell us how costs scale; constants tell us where the crossover lies; both belong in an honest efficiency claim.
+
+<Misconception belief="Big-O notation tells you the exact running time in seconds, and an algorithm with a better big-O is always faster on every input.">
+Big-O describes the eventual growth of a function up to constant factors and a threshold. It deliberately discards the constants that determine actual seconds, and it says nothing about inputs smaller than the threshold. An algorithm with worse asymptotic growth can be faster on small inputs, on specially structured inputs, or on a machine where its constants and memory access pattern are more favourable. Big-O is a tool for predicting how an algorithm scales, not a stopwatch, and worst-case, average-case, and best-case analyses answer different questions about the same algorithm.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From growth rates to modern algorithm research and engineering">
+Asymptotic analysis remains the shared language of algorithm design, but contemporary research extends it in several directions. **Fine-grained complexity** sharpens coarse polynomial-versus-exponential distinctions into conjectures about exact exponents, such as whether all-pairs shortest paths or 3SUM admit truly subquadratic algorithms. **Fixed-parameter and approximation algorithms** accept that some problems have no efficient exact algorithm and ask instead for algorithms that are fast on restricted instances or provably close to optimal on all instances. **Learning-augmented algorithms** study how imperfect predictions can improve data structures and online decisions while preserving worst-case guarantees when predictions are wrong; learned index structures are one prominent engineering example. In parallel, automated search has produced new small matrix-multiplication routines and improved sorting networks using reinforcement learning, and high-performance computing has made data movement, cache behaviour, and parallelism first-class objects of algorithm design. In every one of these areas, the questions asked are refinements of the two the opening chapter poses: is the procedure correct, and how does its cost grow?
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="clrs-role-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={499500}
+  tolerance={0.5}
+  hints={[
+    String.raw`The inner loop for position $j$ can make at most $j-1$ comparisons; sum that quantity over $j=2,\dots,n$.`,
+    String.raw`Use $\sum_{k=1}^{n-1} k = \frac{n(n-1)}{2}$ with $n=1000$.`,
+  ]}
+  wrongAnswers={[
+    { value: 1000000, explanation: String.raw`You computed $n^{2}$; that counts ordered pairs of positions, not the $1+2+\cdots+(n-1)$ comparisons of insertion sort.` },
+    { value: 500500, explanation: String.raw`You computed $n(n+1)/2$, the sum of $1$ through $n$. Insertion sort starts its sum at $1+2+\cdots+(n-1)$, so subtract $n$.` },
+    { value: 999000, explanation: String.raw`You computed $n(n-1)$ without dividing by two; the arithmetic series $\sum_{k=1}^{n-1} k$ has denominator two.` },
+  ]}
+  solution={String.raw`In the worst case, inserting the element at position $j$ compares it with all $j-1$ earlier elements, so the total is $\sum_{j=2}^{n}(j-1)=\sum_{k=1}^{n-1}k=\frac{(n-1)n}{2}$. For $n=1000$ this is $\frac{999\cdot 1000}{2}=499{,}500$ comparisons.`}
+>
+Insertion sort performs at most $j-1$ comparisons while inserting the element at position $j$. What is its worst-case number of key comparisons on an input of $n=1000$ elements?
+</Exercise>
+
+<Exercise
+  id="clrs-role-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The procedure produces the expected output on every test case the programmer tried before shipping.',
+    'The procedure halts on every valid input and returns an output that satisfies the problem specification.',
+    'The procedure runs in polynomial time on every input.',
+    'The procedure is deterministic and uses no random choices.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Passing a finite set of tests can reveal bugs, but it cannot rule out a failing input that was never tried. Correctness is a claim about all valid inputs.',
+    2: 'Efficiency and correctness are independent. A procedure that takes exponential time can still be correct, and a very fast procedure can return the wrong answer.',
+    3: 'Randomised algorithms can be correct too; their correctness and running time are stated in terms of the random choices, for example always correct with bounded expected time or correct with high probability.',
+  }}
+  hints={[
+    'Does correctness depend on how fast the procedure runs?',
+    'What must be true for every valid input, not only a sample?',
+  ]}
+  solution={String.raw`Correctness is the conjunction of two universal requirements: the algorithm terminates on every valid input, and on each such input its output satisfies the problem specification. Testing can support confidence but cannot replace an argument covering all inputs; efficiency and determinism are separate properties.`}
+>
+Which statement best captures what it means for an algorithm to be correct for a problem?
+</Exercise>
+
+<Exercise
+  id="clrs-role-3-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={12.8}
+  tolerance={0.05}
+  hints={[
+    String.raw`Evaluate both formulas at $n=1024$, recalling that $\log_2 1024=10$.`,
+    String.raw`Divide the $n^{2}$ count by $8n\log_2 n$; the factor $n$ cancels, leaving $\frac{n}{8\log_2 n}$.`,
+  ]}
+  wrongAnswers={[
+    { value: 102.4, explanation: 'You computed the ratio without the factor of 8 in the linearithmic algorithm; divide by 8 as well.' },
+    { value: 10, explanation: 'That is only the logarithm log base two of 1024, not the ratio of the two operation counts.' },
+    { value: 128, explanation: 'Check the placement of the factor 8: the denominator is 8 times 1024 times 10, not 1024 times 10 divided by 8.' },
+  ]}
+  solution={String.raw`Algorithm A does $n^{2}=1024^{2}=1{,}048{,}576$ operations. Algorithm B does $8n\log_2 n=8\cdot 1024\cdot 10=81{,}920$ operations. The ratio is $\frac{1{,}048{,}576}{81{,}920}=12.8$. Equivalently, the ratio simplifies to $\frac{n}{8\log_2 n}=\frac{1024}{80}=12.8$. The example shows that a constant factor of 8 can delay the crossover but does not change the eventual quadratic-versus-linearithmic verdict.`}
+>
+Algorithm A uses $n^{2}$ operations and algorithm B uses $8n\log_2 n$ operations. At $n=1024$, what is the ratio of A's operation count to B's operation count?
+</Exercise>
+
+<Exercise
+  id="clrs-role-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'State an invariant describing which prefix of the array has been checked and where the index i sits.',
+    'Check initialization, maintenance, and termination; remember that a loop guard with two conditions fails when either condition is false.',
+    'Use the fact that i increases by one each iteration to argue termination.',
+  ]}
+  solution={String.raw`Let the procedure set $i=1$ and repeat while $i\le n$ and $A[i]\ne x$, incrementing $i$ by one in the body; it returns $i$ if $i\le n$ and NIL otherwise. The loop invariant is: at the start of each test of the guard, (a) $1\le i\le n+1$, and (b) for every $k$ with $1\le k\lt i$, $A[k]\ne x$. Initialization: $i=1$ satisfies (a), and (b) is vacuous because there is no integer $k$ with $1\le k\lt 1$. Maintenance: if the guard holds then $A[i]\ne x$; after incrementing $i$, every $k\lt i_{\text{new}}$ is either $k\lt i_{\text{old}}$ (so $A[k]\ne x$ by the invariant) or $k=i_{\text{old}}$ (so $A[k]\ne x$ by the guard), and $i_{\text{new}}\le n+1$ because $i_{\text{old}}\le n$. Termination: $i$ rises by one each iteration and never exceeds $n+1$, so the loop halts after at most $n$ iterations. If it halts because $A[i]=x$, it returns $i$, which by (b) is the first occurrence of $x$. If it halts because $i=n+1$, then the guard's first condition fails, and (b) says every index $1,\dots,n$ holds a value different from $x$, so NIL is correct. Thus the procedure is correct and terminates on every valid input.`}
+>
+Prove that the linear-search procedure in the worked example returns the index of the first occurrence of $x$ if $x$ is present and returns NIL otherwise, using the stated loop invariant. Address initialization, maintenance, and termination explicitly.
+</Exercise>
+
+## 7. Synthesis
+
+This chapter separated two questions that casual descriptions of computing often blur. *What does it do?* An algorithm is a finite, unambiguous procedure that must return the specified output on every valid input instance; correctness is established by an argument such as a loop invariant or induction, not by sampling a few runs. *What does it cost?* Running time is counted in primitive operations as a function of input size, and the decisive property for large inputs is the order of growth. Insertion sort's worst-case comparison count is $n(n-1)/2$, which scales quadratically; merge sort's is $n\lceil\log_2 n\rceil-2^{\lceil\log_2 n\rceil}+1$, which scales only slightly worse than linearly. The gap widens without bound as $n$ grows, which is why algorithm design is a technology: better procedures multiply the reach of any hardware. The next chapters make both strands precise, formalising asymptotic notation, analysing recurrences, and proving the correctness of increasingly subtle algorithms.
+
+<Synthesis title="Chapter 1 at a glance">
+- **Algorithm:** a finite, unambiguous procedure mapping each valid instance to an output that meets the specification.
+- **Correctness:** proved for all valid inputs using loop invariants (initialization, maintenance, termination) or induction on input size.
+- **Efficiency:** count primitive operations as a function of input size $n$ in an explicit model such as the RAM model.
+- **Growth:** insertion sort's worst case is $n(n-1)/2=\Theta(n^{2})$; merge sort's is $n\lceil\log_2 n\rceil-2^{\lceil\log_2 n\rceil}+1=\Theta(n\log_2 n)$.
+- **Algorithms as technology:** total time is steps times cost per step; algorithmic improvements change the step count by a factor that grows with $n$, while hardware improvements multiply a fixed factor.
+- **Caveat:** asymptotic dominance is eventual; constants, small inputs, and memory behaviour can reverse the verdict in the concrete regime.
+</Synthesis>

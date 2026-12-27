@@ -1,0 +1,564 @@
+export const percSteps = [
+  {
+    op: 'Track alignment with a separating direction after k updates',
+    from: String.raw`\mathbf{w}_0 = \mathbf{0}, \qquad \mathbf{w}_t = \mathbf{w}_{t-1} + \eta\, y_{i_t}\mathbf{x}_{i_t}\ \text{on each mistake}`,
+    to: String.raw`\mathbf{w}_k^\top\mathbf{w}^* \;\ge\; k\,\eta\,\gamma`,
+    why: String.raw`Assume labels $y_i\in\{-1,+1\}$ and a unit vector $\mathbf{w}^*$ with $y_i\,\mathbf{w}^{*\top}\mathbf{x}_i\ge\gamma \gt 0$ for every example. By induction, each update adds $\eta\,y_{i_t}\mathbf{x}_{i_t}^\top\mathbf{w}^* = \eta\,y_{i_t}\mathbf{w}^{*\top}\mathbf{x}_{i_t}\ge\eta\gamma$ to the inner product. Starting from zero, after $k$ updates the inner product is at least $k\eta\gamma$.`,
+  },
+  {
+    op: 'Bound how much the squared norm can grow per update',
+    from: String.raw`\|\mathbf{w}_k\|^2 = \|\mathbf{w}_{k-1} + \eta\,y_{i_k}\mathbf{x}_{i_k}\|^2`,
+    to: String.raw`\|\mathbf{w}_k\|^2 \;\le\; \|\mathbf{w}_{k-1}\|^2 + \eta^2 R^2 \;\le\; k\,\eta^2 R^2`,
+    why: String.raw`Expand the square: $\|\mathbf{w}_{k-1}\|^2 + 2\eta\,y_{i_k}\mathbf{w}_{k-1}^\top\mathbf{x}_{i_k} + \eta^2\|\mathbf{x}_{i_k}\|^2$. An update happens only on a mistake, so $y_{i_k}\mathbf{w}_{k-1}^\top\mathbf{x}_{i_k}\le 0$ and the middle term is nonpositive. Every input satisfies $\|\mathbf{x}_i\|\le R$, so each update adds at most $\eta^2R^2$ to the squared norm; summing over $k$ updates gives the bound.`,
+    identity: String.raw`\|\mathbf{a}+\mathbf{b}\|^2 = \|\mathbf{a}\|^2 + 2\mathbf{a}^\top\mathbf{b} + \|\mathbf{b}\|^2`,
+  },
+  {
+    op: 'Apply Cauchy–Schwarz to squeeze the update count',
+    from: String.raw`k\,\eta\,\gamma \;\le\; \mathbf{w}_k^\top\mathbf{w}^* \;\le\; \|\mathbf{w}_k\|\,\|\mathbf{w}^*\| \;\le\; \sqrt{k}\,\eta R`,
+    to: String.raw`\sqrt{k}\,\gamma \;\le\; R \quad\Longrightarrow\quad k \;\le\; \frac{R^2}{\gamma^2}`,
+    why: String.raw`Cauchy–Schwarz bounds the inner product by the product of norms, and $\|\mathbf{w}_k\|\le\sqrt{k}\,\eta R$ from the previous step while $\|\mathbf{w}^*\|=1$. Divide both sides of $k\eta\gamma\le\sqrt{k}\,\eta R$ by $\eta\sqrt{k} \gt 0$ to get $\sqrt{k}\,\gamma\le R$, then square. The learning rate cancels, so setting $\eta=1$ loses no generality.`,
+    geometry: String.raw`The weight vector must rotate far enough to reach margin $\gamma$ on every example, but each update can lengthen it by at most $\eta R$. The ratio $R/\gamma$ measures how many such steps fit before alignment forces the bound.`,
+  },
+  {
+    op: 'Include the bias and note the separability requirement',
+    from: String.raw`\mathbf{x}\in\mathbb{R}^d, \quad b\in\mathbb{R}`,
+    to: String.raw`\tilde{\mathbf{x}} = (\mathbf{x},1), \quad \tilde{\mathbf{w}} = (\mathbf{w},b), \quad \|\tilde{\mathbf{x}}\|\le R \;\Longrightarrow\; k\le \frac{R^2}{\gamma^2}`,
+    why: String.raw`Appending a constant coordinate $1$ turns the affine score $\mathbf{w}^\top\mathbf{x}+b$ into the linear score $\tilde{\mathbf{w}}^\top\tilde{\mathbf{x}}$, so the same proof applies with the augmented radius. If no separating direction with positive margin exists, the hypothesis of the theorem fails and the mistake-driven updates need not terminate.`,
+  },
+];
+
+export const backpropSteps = [
+  {
+    op: 'Run the forward pass and cache every layer',
+    from: String.raw`\mathbf{z}^{(l)} = W^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}, \qquad \mathbf{a}^{(l)} = \sigma\big(\mathbf{z}^{(l)}\big), \qquad \mathbf{a}^{(0)} = \mathbf{x}`,
+    to: String.raw`C = \mathcal{L}\big(\mathbf{a}^{(L)}, \mathbf{y}\big)`,
+    why: String.raw`A feedforward network composes affine maps with an elementwise nonlinearity $\sigma$. The forward pass evaluates every pre-activation $\mathbf{z}^{(l)}$ and activation $\mathbf{a}^{(l)}$, stores them, and finishes with a scalar loss $C$ comparing the output $\mathbf{a}^{(L)}$ with the target $\mathbf{y}$. Because each operation is differentiable, the chain rule applies to the whole composition.`,
+  },
+  {
+    op: 'Compute the error signal at the output layer',
+    from: String.raw`\boldsymbol{\delta}^{(L)} = \frac{\partial C}{\partial \mathbf{z}^{(L)}}`,
+    to: String.raw`\boldsymbol{\delta}^{(L)} = \sigma'\big(\mathbf{z}^{(L)}\big)\odot\frac{\partial C}{\partial \mathbf{a}^{(L)}}`,
+    why: String.raw`Since $\mathbf{a}^{(L)}=\sigma(\mathbf{z}^{(L)})$ acts coordinate by coordinate, $\partial a^{(L)}_j/\partial z^{(L)}_k$ is zero unless $j=k$, where it equals $\sigma'(z^{(L)}_j)$. The chain rule therefore multiplies the loss sensitivity $\partial C/\partial \mathbf{a}^{(L)}$ elementwise by $\sigma'(\mathbf{z}^{(L)})$. For a sigmoid output with binary cross-entropy loss, $\partial C/\partial a_k = (a_k-y_k)/(a_k(1-a_k))$ and $\sigma'(z_k)=a_k(1-a_k)$, so the factors cancel and $\boldsymbol{\delta}^{(L)}=\mathbf{a}^{(L)}-\mathbf{y}$.`,
+    identity: String.raw`\sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)`,
+  },
+  {
+    op: 'Propagate the error backward through one affine layer',
+    from: String.raw`z^{(l+1)}_k = \sum_j W^{(l+1)}_{kj} a^{(l)}_j + b^{(l+1)}_k, \qquad \frac{\partial z^{(l+1)}_k}{\partial a^{(l)}_j} = W^{(l+1)}_{kj}`,
+    to: String.raw`\delta^{(l)}_j = \Big(\sum_k W^{(l+1)}_{kj}\,\delta^{(l+1)}_k\Big)\sigma'\big(z^{(l)}_j\big), \qquad \boldsymbol{\delta}^{(l)} = \big(W^{(l+1)\top}\boldsymbol{\delta}^{(l+1)}\big)\odot\sigma'\big(\mathbf{z}^{(l)}\big)`,
+    why: String.raw`First apply the chain rule to the activation of layer $l$: $\partial C/\partial a^{(l)}_j = \sum_k (\partial C/\partial z^{(l+1)}_k)(\partial z^{(l+1)}_k/\partial a^{(l)}_j) = \sum_k \delta^{(l+1)}_k W^{(l+1)}_{kj}$. Then convert sensitivity with respect to the activation into sensitivity with respect to the pre-activation by multiplying by $\partial a^{(l)}_j/\partial z^{(l)}_j=\sigma'(z^{(l)}_j)$. In matrix form, the transposed weight matrix carries downstream errors back and the elementwise derivative gates them.`,
+  },
+  {
+    op: 'Read off the gradients of weights and biases',
+    from: String.raw`\frac{\partial z^{(l)}_j}{\partial W^{(l)}_{jk}} = a^{(l-1)}_k, \qquad \frac{\partial z^{(l)}_j}{\partial b^{(l)}_j} = 1`,
+    to: String.raw`\frac{\partial C}{\partial W^{(l)}} = \boldsymbol{\delta}^{(l)}\mathbf{a}^{(l-1)\top}, \qquad \frac{\partial C}{\partial \mathbf{b}^{(l)}} = \boldsymbol{\delta}^{(l)}`,
+    why: String.raw`The pre-activation $z^{(l)}_j$ depends linearly on each weight $W^{(l)}_{jk}$ with coefficient $a^{(l-1)}_k$. Multiplying by $\delta^{(l)}_j=\partial C/\partial z^{(l)}_j$ and summing over the training examples gives an outer product between the error vector of layer $l$ and the activation vector of layer $l-1$. For a batch of examples the gradients sum over examples, or average if the loss is defined as a mean.`,
+  },
+  {
+    op: 'Take a gradient descent step and count the cost',
+    from: String.raw`W^{(l)} \leftarrow W^{(l)} - \eta\,\frac{\partial C}{\partial W^{(l)}}, \qquad \mathbf{b}^{(l)} \leftarrow \mathbf{b}^{(l)} - \eta\,\frac{\partial C}{\partial \mathbf{b}^{(l)}}`,
+    to: String.raw`\text{one forward and backward pass costs } O\!\left(\sum_{l=1}^{L}\big(n_{l-1}n_l + n_l\big)\right)`,
+    why: String.raw`Backpropagation itself only computes the gradients; the learning algorithm is the gradient-based update applied afterward, possibly by stochastic gradient descent on mini-batches. Each layer requires one matrix-vector product in the forward pass and one in the backward pass, so the total work is proportional to the number of parameters, the same order as evaluating the network once. This efficiency is why reverse-mode differentiation underlies modern neural network training.`,
+  },
+];
+
+<PrereqNote>
+You need partial derivatives and the multivariable chain rule, gradient descent, matrix-vector multiplication, transposes, and the elementwise (Hadamard) product. You should recognize the logistic sigmoid $\sigma(z)=1/(1+e^{-z})$ and its derivative $\sigma'(z)=\sigma(z)(1-\sigma(z))$. We derive every learning rule from scratch.
+</PrereqNote>
+
+How does a network of simple computing units adjust thousands of internal weights to match observed targets? The first trainable neuron, Rosenblatt's perceptron, moved its weights only when it made a mistake and came with a remarkable convergence proof for linearly separable data. Its limitation was equally sharp: a single threshold unit cannot even represent exclusive-or. The delta rule replaced all-or-nothing updates with gradient descent on squared error, and the logistic neuron with cross-entropy gave a beautifully simple error signal. The decisive step was **backpropagation**, which applies the chain rule backward through a layered network so that every weight receives a gradient in time proportional to the number of parameters.
+
+This chapter follows Chapter 4 of Skansi's *Introduction to Deep Learning*. We start with the anatomy of feedforward networks in vector and matrix notation, analyze the perceptron rule and its margin bound, derive the delta rule and the logistic delta rule, and then derive backpropagation for arbitrary depth. We finish with a full forward and backward pass on a small network, the exclusive-or counterexample, and the gradient-flow issues that motivate the modifications in Chapter 5.
+
+<SourceRef>Skansi, Introduction to Deep Learning: From Logical Calculus to Artificial Intelligence, Chapter 4, pp. 90–116</SourceRef>
+
+## 1. From threshold logic to layered networks
+
+The McCulloch–Pitts neuron of 1943 was a binary threshold device: it summed excitatory and inhibitory inputs and fired if the total crossed a threshold. Rosenblatt's perceptron made the weights learnable. Both are instances of one abstract building block.
+
+<Definition term="Artificial neuron" symbol="z = wᵀx + b, a = σ(z)">
+An artificial neuron with weight vector $\mathbf{w}\in\mathbb{R}^d$, bias $b\in\mathbb{R}$, and activation function $\sigma:\mathbb{R}\to\mathbb{R}$ maps an input $\mathbf{x}\in\mathbb{R}^d$ to
+$$
+z = \mathbf{w}^\top\mathbf{x} + b, \qquad a = \sigma(z).
+$$
+The scalar $z$ is the **pre-activation** and $a$ is the **activation** or output. Common choices for $\sigma$ are the Heaviside step $\mathbf{1}[z\ge 0]$ for the perceptron, the logistic sigmoid $\sigma(z)=1/(1+e^{-z})$ for probabilistic binary outputs, and the rectified linear unit $\max(0,z)$ in modern networks.
+</Definition>
+
+A single neuron with a step activation computes a halfspace: it outputs one on one side of the hyperplane $\mathbf{w}^\top\mathbf{x}+b=0$ and zero on the other. Stacking neurons into layers lets the network build new features from the outputs of earlier units.
+
+<Definition term="Feedforward neural network" symbol="a⁽ˡ⁾ = σ(W⁽ˡ⁾a⁽ˡ⁻¹⁾ + b⁽ˡ⁾)">
+A feedforward network of $L$ layers consists of an input vector $\mathbf{a}^{(0)}=\mathbf{x}$, hidden layers $\mathbf{a}^{(1)},\dots,\mathbf{a}^{(L-1)}$, and an output layer $\mathbf{a}^{(L)}$. Each layer has a weight matrix $W^{(l)}\in\mathbb{R}^{n_l\times n_{l-1}}$, a bias vector $\mathbf{b}^{(l)}\in\mathbb{R}^{n_l}$, and an elementwise activation $\sigma$:
+$$
+\mathbf{z}^{(l)} = W^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}, \qquad \mathbf{a}^{(l)} = \sigma\big(\mathbf{z}^{(l)}\big).
+$$
+Connections point only from layer $l-1$ to layer $l$, so the computation is a directed acyclic graph and the output is a deterministic function of the input.
+</Definition>
+
+<Intuition>
+Think of each row of $W^{(l)}$ as the weight vector of one neuron in layer $l$. Multiplying $W^{(l)}$ by $\mathbf{a}^{(l-1)}$ computes all the weighted sums in that layer at once, and adding $\mathbf{b}^{(l)}$ shifts each neuron's threshold. The activation then bends each output. A step activation produces sharp yes-or-no features; a sigmoid produces graded features between zero and one. Each hidden layer rewrites the input in a new coordinate system, and the final layer draws a decision boundary in that learned representation.
+</Intuition>
+
+## 2. Layers, matrices, and parameter counts
+
+Matrix notation is more than a convenience: it packages the gradient formulas and reveals the parameter count. In a layer with $n_{l-1}$ inputs and $n_l$ outputs, $W^{(l)}$ has $n_{l-1}n_l$ entries and $\mathbf{b}^{(l)}$ has $n_l$ entries. A fully connected network with layer sizes $(2,3,1)$ has $3\times2=6$ weights and $3$ biases in its first layer, and $1\times3=3$ weights and $1$ bias in its second layer, for $6+3+3+1=13$ trainable parameters.
+
+For a batch of $m$ examples stored as the columns of $A^{(l-1)}\in\mathbb{R}^{n_{l-1}\times m}$, all layers can be evaluated at once:
+$$
+Z^{(l)} = W^{(l)}A^{(l-1)} + \mathbf{b}^{(l)}\mathbf{1}_m^\top, \qquad A^{(l)} = \sigma\big(Z^{(l)}\big),
+$$
+where $\mathbf{1}_m$ is the all-ones vector and $\sigma$ acts elementwise. During training, gradients with respect to $\mathbf{b}^{(l)}$ are typically summed or averaged over the columns of the batch.
+
+<Rigor>
+The activation must be nonlinear for depth to add expressive power. If every layer were purely affine, $\mathbf{a}^{(2)}=W^{(2)}(W^{(1)}\mathbf{x}+\mathbf{b}^{(1)})+\mathbf{b}^{(2)}=W^{(2)}W^{(1)}\mathbf{x}+(W^{(2)}\mathbf{b}^{(1)}+\mathbf{b}^{(2)})$, which is another affine map. An $L$-layer linear network would collapse to a single linear layer no matter how many units each layer had. A nonlinear activation such as the sigmoid or the step function breaks this closure. Even with nonlinear activations, a single hidden layer with enough units can approximate continuous functions on compact sets arbitrarily well (the universal approximation property), but depth can represent some functions with exponentially fewer units than width. The network computes a composition $\mathbf{a}^{(L)}=F(\mathbf{x})$, and backpropagation is simply the chain rule applied to this composition.
+</Rigor>
+
+## 3. The perceptron rule and its convergence guarantee
+
+For binary classification with labels $y_i\in\{-1,+1\}$, a perceptron predicts $\hat y_i=\operatorname{sign}(\mathbf{w}^\top\mathbf{x}_i)$, ignoring a bias for the moment. It learns from mistakes only.
+
+<Definition term="Perceptron learning rule">
+Initialize $\mathbf{w}=\mathbf{0}$ (or any small vector) and choose a learning rate $\eta \gt 0$. For each training example $(\mathbf{x}_i,y_i)$:
+$$
+\mathbf{w} \leftarrow \begin{cases}\mathbf{w}+\eta\,y_i\,\mathbf{x}_i, & \text{if } y_i\,\mathbf{w}^\top\mathbf{x}_i \le 0,\\[2pt] \mathbf{w}, & \text{if } y_i\,\mathbf{w}^\top\mathbf{x}_i \gt 0.\end{cases}
+$$
+In words: if the example is already classified correctly with a positive margin, do nothing; if it is misclassified or lies exactly on the boundary, add $\eta y_i\mathbf{x}_i$ to the weight vector. With labels in $\{0,1\}$ and prediction $\hat y=\mathbf{1}[\mathbf{w}^\top\mathbf{x}\ge 0]$, the same update reads $\mathbf{w}\leftarrow\mathbf{w}+\eta(y_i-\hat y_i)\mathbf{x}_i$. A bias is handled by appending a constant $1$ to every input and letting the last weight play the role of $b$.
+</Definition>
+
+Why should this simple mistake-driven rule ever converge? The geometric hypothesis is **linear separability**: there exists a direction $\mathbf{w}^*$ that classifies every training example with a positive margin. Each update turns the weight vector a little further toward such a direction, while changing its length only slightly.
+
+<Derivation title="Perceptron convergence in at most R²/γ² mistakes" intro="The proof tracks the inner product with a separating direction from below and the squared norm of the weight vector from above, then meets in the middle with Cauchy–Schwarz." steps={percSteps} />
+
+The theorem, due to Novikoff, says that if $\|\mathbf{x}_i\|\le R$ for all $i$ and there is a unit vector $\mathbf{w}^*$ with $y_i\mathbf{w}^{*\top}\mathbf{x}_i\ge\gamma \gt 0$, then the perceptron makes at most $\lfloor R^2/\gamma^2\rfloor$ mistakes before finding a separator, regardless of the data dimension or the number of examples. The bound depends on the data only through the ratio of the largest input norm to the geometric margin. A large margin relative to the radius means few updates; a tiny margin means many.
+
+The guarantee is conditional on separability. If the data are not linearly separable, no positive-margin direction exists, and the perceptron rule can cycle forever. Even on separable data, the margin $\gamma$ can be exponentially small in the dimension, making the worst-case bound exponentially large. The rule is best understood as stochastic subgradient descent on the **perceptron loss** $\ell_i(\mathbf{w})=\max(0,-y_i\mathbf{w}^\top\mathbf{x}_i)$, with a fixed step $\eta$ taken only when the margin is negative. When the margin is positive, the loss is zero and the gradient is zero, so the rule does not care how confidently correct a prediction is. That indifference is part of its limitation.
+
+## 4. The delta rule: learning from graded error
+
+Instead of a threshold unit, consider a linear neuron $\hat y=\mathbf{w}^\top\mathbf{x}$ trained to match real-valued targets by least squares. The per-example loss and the batch loss are
+$$
+E_i(\mathbf{w}) = \tfrac12\big(y_i-\mathbf{w}^\top\mathbf{x}_i\big)^2,
+\qquad
+E(\mathbf{w}) = \tfrac12\sum_{i=1}^{n}\big(y_i-\mathbf{w}^\top\mathbf{x}_i\big)^2.
+$$
+The factor $\tfrac12$ makes derivatives cleaner and does not change the minimizer.
+
+<Definition term="Delta rule (Widrow–Hoff / LMS rule)" symbol="δ_i = y_i − wᵀx_i">
+For a linear neuron, the delta rule updates the weights after each example by
+$$
+\mathbf{w} \leftarrow \mathbf{w} + \eta\,\big(y_i - \mathbf{w}^\top\mathbf{x}_i\big)\,\mathbf{x}_i = \mathbf{w} + \eta\,\delta_i\,\mathbf{x}_i,
+$$
+where $\delta_i$ is the **delta**, the difference between the target and the current output. With a bias, update $b\leftarrow b+\eta\delta_i$. The batch gradient descent version sums the deltas over all examples: $\mathbf{w}\leftarrow\mathbf{w}+\eta\sum_i (y_i-\mathbf{w}^\top\mathbf{x}_i)\mathbf{x}_i$.
+</Definition>
+
+The update is gradient descent. Differentiating $E_i$ with respect to the weight $w_j$,
+$$
+\frac{\partial E_i}{\partial w_j}
+= \big(y_i-\mathbf{w}^\top\mathbf{x}_i\big)\frac{\partial}{\partial w_j}\big(y_i-\mathbf{w}^\top\mathbf{x}_i\big)
+= \big(y_i-\mathbf{w}^\top\mathbf{x}_i\big)(-x_{ij})
+= -\delta_i\,x_{ij},
+$$
+so the gradient is $\nabla_{\mathbf{w}}E_i=-\delta_i\mathbf{x}_i$ and the descent step $\mathbf{w}\leftarrow\mathbf{w}-\eta\nabla_{\mathbf{w}}E_i$ is exactly the delta rule. For the batch loss, $\nabla_{\mathbf{w}}E=\sum_i(\mathbf{w}^\top\mathbf{x}_i-y_i)\mathbf{x}_i = (XX^\top)\mathbf{w}-X\mathbf{y}$ where $X$ has columns $\mathbf{x}_i$. The Hessian is the positive semidefinite Gram matrix $XX^\top$, so batch gradient descent converges to a global minimum if $0 \lt \eta \lt 2/\lambda_{\max}(XX^\top)$, where $\lambda_{\max}$ is the largest eigenvalue. If $XX^\top$ is invertible, the limit solves the normal equations $XX^\top\mathbf{w}=X\mathbf{y}$; if it is singular, the limit is still a minimizer, and the component of $\mathbf{w}$ in the null space stays at its initial value.
+
+<Intuition>
+The perceptron is a teacher who only says right or wrong. The delta rule is a teacher who says how far off the answer is. That graded signal lets the learner improve even when the classification decision is already on the correct side of the boundary, and it produces a well-defined answer even when the data are not linearly separable: the least-squares solution. The price is that squared error cares about large errors on outliers and optimizes a regression loss rather than 0–1 classification error. A point with a huge input norm and a wrong label can drag the boundary far away.
+</Intuition>
+
+## 5. The logistic neuron and cross-entropy
+
+For probabilistic binary classification we want an output in $(0,1)$. The logistic sigmoid is
+$$
+\sigma(z)=\frac{1}{1+e^{-z}}, \qquad \frac{d\sigma}{dz}=\sigma(z)\big(1-\sigma(z)\big)=\hat y(1-\hat y),
+$$
+where $\hat y=\sigma(\mathbf{w}^\top\mathbf{x}+b)$ is the predicted probability of class $1$. If we trained this unit by minimizing squared error $E=\tfrac12(y-\hat y)^2$, the gradient with respect to the pre-activation would be
+$$
+\frac{\partial E}{\partial z}=(y-\hat y)\,\hat y(1-\hat y).
+$$
+When the target is $y=1$ and the unit confidently outputs $\hat y\approx 0.999$, the gradient is proportional to $0.999\cdot 0.001\approx 0.001$: the network is wrong but barely moves, because the sigmoid is saturated. Cross-entropy fixes this by coupling the loss to the same exponential family as the sigmoid.
+
+<Definition term="Binary cross-entropy loss">
+For target $y\in\{0,1\}$ and predicted probability $\hat y=\sigma(z)\in(0,1)$, the binary cross-entropy (negative log-likelihood of a Bernoulli model) is
+$$
+L(y,\hat y) = -\big[y\ln\hat y + (1-y)\ln(1-\hat y)\big].
+$$
+The loss is zero only in the limit $\hat y=y$, and it grows without bound as the predicted probability of the true class approaches zero.
+</Definition>
+
+Differentiating $L$ with respect to $\hat y$ and then applying the chain rule gives
+$$
+\frac{\partial L}{\partial \hat y}
+= -\frac{y}{\hat y} + \frac{1-y}{1-\hat y}
+= \frac{(1-y)\hat y - y(1-\hat y)}{\hat y(1-\hat y)}
+= \frac{\hat y - y}{\hat y(1-\hat y)},
+$$
+and multiplying by $d\hat y/dz=\hat y(1-\hat y)$ cancels the denominator:
+$$
+\frac{\partial L}{\partial z} = \frac{\hat y - y}{\hat y(1-\hat y)}\cdot\hat y(1-\hat y) = \hat y - y.
+$$
+The gradient with respect to the pre-activation is simply the prediction minus the target. This is the **logistic delta rule**:
+$$
+\mathbf{w} \leftarrow \mathbf{w} - \eta\,(\hat y - y)\,\mathbf{x} = \mathbf{w} + \eta\,(y-\hat y)\,\mathbf{x},
+\qquad
+b \leftarrow b - \eta\,(\hat y-y).
+$$
+It has the same shape as the linear delta rule, with $\hat y$ now the sigmoid output. Notice that the gradient magnitude is bounded by one: a confidently wrong prediction produces a gradient near $\pm 1$ rather than a vanishing one. For multi-class classification with a softmax output and categorical cross-entropy, the analogous identity gives $\boldsymbol{\delta}=\hat{\mathbf{y}}-\mathbf{y}$ once again.
+
+<InteractiveEquation
+  title="Logistic output, cross-entropy loss, and one gradient step"
+  formula={String.raw`\sigma(z)=\frac{1}{1+e^{-z}}, \qquad L=-\big[y\ln\sigma(z)+(1-y)\ln(1-\sigma(z))\big], \qquad \frac{\partial L}{\partial z}=\sigma(z)-y, \qquad z\leftarrow z-\eta\frac{\partial L}{\partial z}`}
+  symbols={[
+    { symbol: 'z', label: 'pre-activation z', meaning: 'Weighted input plus bias before the sigmoid; the slider sets its current value.' },
+    { symbol: 'y', label: 'target y', meaning: 'Binary label, either 0 or 1. The loss is well defined because sigma of z lies strictly between 0 and 1 for finite z.' },
+    { symbol: String.raw`\eta`, label: 'learning rate η', meaning: 'Step size multiplying the gradient in the gradient descent update.' },
+    { symbol: String.raw`\sigma(z)`, label: 'output ŷ', meaning: 'Predicted probability of class 1 after the update, equal to sigma of the new pre-activation.' },
+  ]}
+  controls={[
+    { key: 'z', label: 'Pre-activation z', min: -6, max: 6, step: 0.1, defaultValue: 0.8 },
+    { key: 'y', label: 'Target y', min: 0, max: 1, step: 1, defaultValue: 1 },
+    { key: 'eta', label: 'Learning rate η', min: 0.05, max: 2, step: 0.05, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const p = 1 / (1 + Math.exp(-v.z));
+    const loss = -(v.y * Math.log(p) + (1 - v.y) * Math.log(1 - p));
+    const delta = p - v.y;
+    const zNew = v.z - v.eta * delta;
+    const pNew = 1 / (1 + Math.exp(-zNew));
+    return [
+      { label: 'Output ŷ = σ(z)', value: p.toFixed(4), tone: 'accent' },
+      { label: 'Binary cross-entropy L', value: loss.toFixed(4) },
+      { label: 'Gradient ∂L/∂z = ŷ − y', value: delta.toFixed(4) },
+      { label: 'Updated pre-activation z′', value: zNew.toFixed(4) },
+      { label: 'Updated output σ(z′)', value: pNew.toFixed(4), tone: 'green' },
+    ];
+  }}
+  note="Defaults z = 0.8, y = 1, η = 1: the output is 0.6900, the loss is 0.3711, the gradient is -0.3100, and one step moves z to 1.1100 with output 0.7521. Flip the target to 0 and the gradient becomes positive, so the step pushes z downward. Notice that the gradient never contains the factor ŷ(1 − ŷ)."
+/>
+
+At the defaults, $\hat y=\sigma(0.8)\approx 0.6900$, the loss is $L=-\ln 0.6900\approx 0.3711$, and the gradient is $\hat y-y\approx -0.3100$. With $\eta=1$ the new pre-activation is $z'=0.8-(-0.3100)=1.1100$ and the new output is $\sigma(1.1100)\approx 0.7521$. If the target is changed to $y=0$, the gradient at the same $z$ is $+0.6900$, so the update decreases $z$ and the output falls. With squared error instead, the gradient at $z=0.8$ would include the extra factor $\hat y(1-\hat y)\approx 0.214$, about one fifth of the cross-entropy gradient.
+
+## 6. Backpropagation: the chain rule run backwards
+
+A single logistic unit is still a linear classifier in disguise: its decision boundary is the hyperplane $\mathbf{w}^\top\mathbf{x}+b=0$. The power of neural networks comes from stacking layers, and the difficulty of stacking layers is **credit assignment**: a hidden unit has no observed target, yet its weight must change to reduce an error that is measured only at the output. Backpropagation solves credit assignment by propagating derivatives backward.
+
+Consider an $L$-layer feedforward network with pre-activations $\mathbf{z}^{(l)}$, activations $\mathbf{a}^{(l)}=\sigma(\mathbf{z}^{(l)})$, weight matrices $W^{(l)}$, biases $\mathbf{b}^{(l)}$, and a scalar loss $C=\mathcal{L}(\mathbf{a}^{(L)},\mathbf{y})$.
+
+<Definition term="Backpropagation error signal" symbol="δ⁽ˡ⁾ = ∂C/∂z⁽ˡ⁾">
+The error signal of layer $l$ is the vector of partial derivatives of the scalar loss with respect to that layer's pre-activations:
+$$
+\boldsymbol{\delta}^{(l)} = \frac{\partial C}{\partial \mathbf{z}^{(l)}}.
+$$
+For a sigmoid output layer trained with binary cross-entropy, $\boldsymbol{\delta}^{(L)}=\mathbf{a}^{(L)}-\mathbf{y}$. For a linear output trained with squared error $C=\tfrac12\|\mathbf{a}^{(L)}-\mathbf{y}\|^2$, $\boldsymbol{\delta}^{(L)}=\mathbf{a}^{(L)}-\mathbf{y}$ as well. For a sigmoid output with squared error, $\boldsymbol{\delta}^{(L)}=(\mathbf{a}^{(L)}-\mathbf{y})\odot\sigma'(\mathbf{z}^{(L)})$.
+</Definition>
+
+<Derivation title="Backpropagation for an arbitrary-depth feedforward network" intro="Each step is the chain rule applied to one stage of the forward computation; the elementwise product is written with the Hadamard symbol." steps={backpropSteps} />
+
+The recursion is compact. Starting from the output signal $\boldsymbol{\delta}^{(L)}$, each earlier layer computes
+$$
+\boldsymbol{\delta}^{(l)} = \big(W^{(l+1)\top}\boldsymbol{\delta}^{(l+1)}\big)\odot\sigma'\big(\mathbf{z}^{(l)}\big),
+$$
+and every parameter receives its gradient:
+$$
+\frac{\partial C}{\partial W^{(l)}} = \boldsymbol{\delta}^{(l)}\mathbf{a}^{(l-1)\top},
+\qquad
+\frac{\partial C}{\partial \mathbf{b}^{(l)}} = \boldsymbol{\delta}^{(l)}.
+$$
+The weights and biases are then updated by gradient descent, $W^{(l)}\leftarrow W^{(l)}-\eta\,\partial C/\partial W^{(l)}$ and $\mathbf{b}^{(l)}\leftarrow\mathbf{b}^{(l)}-\eta\,\partial C/\partial\mathbf{b}^{(l)}$, or by a variant such as stochastic gradient descent on mini-batches. Be careful with sign conventions: many texts define $\delta=y-\hat y$ (target minus output), in which case the update carries a plus sign. Here $\boldsymbol{\delta}^{(l)}$ is always the derivative $\partial C/\partial\mathbf{z}^{(l)}$, so the update carries a minus sign.
+
+<Rigor>
+Backpropagation is **reverse-mode automatic differentiation** of a scalar function represented as a computation graph. For a function with $P$ parameters, forward-mode differentiation propagates directional derivatives forward and computing the full gradient by forward mode takes $O(P)$ separate passes, each costing about one evaluation. Reverse mode propagates adjoints backward and computes the entire gradient in a constant number of evaluations, about two forward-pass equivalents, because each intermediate quantity is reused across all parameters. The price is memory: the forward activations $\mathbf{a}^{(l)}$ and pre-activations $\mathbf{z}^{(l)}$ must be stored until the backward pass reaches them. For a sigmoid network, $\sigma'(z)\le 1/4$ everywhere, so each layer's delta multiplies the downstream error by a factor bounded in magnitude by $\frac14\|W^{(l+1)}\|$; across many layers the product can decay exponentially, the **vanishing gradient** problem. If weight matrices have large spectral norms the product can instead grow exponentially, the **exploding gradient** problem. Both effects are properties of the product of Jacobians along the depth and motivate the architectural and optimization remedies of Chapter 5, from ReLU activations and careful initialization to normalization, momentum, and residual connections.
+</Rigor>
+
+<InteractiveEquation
+  title="Backpropagation through a two-layer sigmoid network"
+  formula={String.raw`h=\sigma(w_1 x),\quad o=\sigma(w_2 h),\quad \delta_o=o-y,\quad \delta_h=\delta_o\,w_2\,h(1-h),\quad \frac{\partial L}{\partial w_1}=\delta_h x,\quad \frac{\partial L}{\partial w_2}=\delta_o h`}
+  symbols={[
+    { symbol: 'w_1', label: 'hidden weight w₁', meaning: 'Weight from the single input x to the single sigmoid hidden unit; b₁ and x are fixed at 0 and 1.' },
+    { symbol: 'w_2', label: 'output weight w₂', meaning: 'Weight from the hidden unit to the sigmoid output; b₂ is fixed at 0 and y is fixed at 1.' },
+    { symbol: 'h', label: 'hidden activation h', meaning: 'Sigmoid output of the hidden unit, equal to sigma of w₁ x.' },
+    { symbol: 'o', label: 'network output o', meaning: 'Sigmoid output of the network, equal to sigma of w₂ h.' },
+    { symbol: String.raw`\delta_o`, label: 'output delta δₒ', meaning: 'Derivative of cross-entropy loss with respect to the output pre-activation; here o minus y.' },
+    { symbol: String.raw`\delta_h`, label: 'hidden delta δₕ', meaning: 'Output delta carried back through w₂ and multiplied by h(1 − h).' },
+  ]}
+  controls={[
+    { key: 'w1', label: 'Hidden weight w₁', min: -3, max: 3, step: 0.1, defaultValue: 0.8 },
+    { key: 'w2', label: 'Output weight w₂', min: -3, max: 3, step: 0.1, defaultValue: 0.6 },
+    { key: 'eta', label: 'Learning rate η', min: 0.05, max: 1.5, step: 0.05, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const h = 1 / (1 + Math.exp(-v.w1));
+    const o = 1 / (1 + Math.exp(-v.w2 * h));
+    const loss = -Math.log(o);
+    const dOut = o - 1;
+    const dHid = dOut * v.w2 * h * (1 - h);
+    const g1 = dHid;
+    const g2 = dOut * h;
+    return [
+      { label: 'Hidden activation h', value: h.toFixed(4), tone: 'accent' },
+      { label: 'Output o', value: o.toFixed(4) },
+      { label: 'Loss L = −ln o', value: loss.toFixed(4) },
+      { label: 'Output delta δ_o', value: dOut.toFixed(4) },
+      { label: 'Hidden delta δ_h', value: dHid.toFixed(4) },
+      { label: 'Gradients (∂L/∂w₁, ∂L/∂w₂)', value: `${g1.toFixed(4)}, ${g2.toFixed(4)}` },
+      { label: 'After one step (w₁′, w₂′)', value: `${(v.w1 - v.eta * g1).toFixed(4)}, ${(v.w2 - v.eta * g2).toFixed(4)}`, tone: 'green' },
+    ];
+  }}
+  note="The input is fixed at x = 1, the target at y = 1, and both biases at 0, so the loss is −ln o. Defaults w₁ = 0.8, w₂ = 0.6, η = 0.5 give h = 0.6900, o = 0.6020, L = 0.5074, δ_o = −0.3980, δ_h = −0.0511, gradients (−0.0511, −0.2746), and updated weights (0.8255, 0.7373). When w₂ is negative, the sign of δ_h flips relative to δ_o."
+/>
+
+At the defaults the readout gives $h=\sigma(0.8)=0.6900$, $o=\sigma(0.6\cdot 0.6900)=\sigma(0.4140)=0.6020$, and $L=-\ln 0.6020=0.5074$. The output delta is $o-y=-0.3980$. The hidden delta is $\delta_h=\delta_o w_2 h(1-h)=(-0.3980)(0.6)(0.6900)(0.3100)=-0.0511$. The gradients are $\partial L/\partial w_1=\delta_h x=-0.0511$ and $\partial L/\partial w_2=\delta_o h=-0.2746$. With $\eta=0.5$, one step sends $(w_1,w_2)$ to $(0.8255,0.7373)$. The hidden gradient is much smaller than the output gradient because it picks up the factor $w_2 h(1-h)$.
+
+## 7. A worked forward and backward pass
+
+We now run a complete pass on a two-layer network with two inputs, two sigmoid hidden units, and one sigmoid output, using binary cross-entropy loss and a learning rate $\eta=0.5$.
+
+<WorkedExample title="Forward and backward pass on a 2–2–1 sigmoid network" difficulty="Intermediate">
+
+The input is $\mathbf{x}=(1,2)^\top$ and the target is $y=1$. The parameters are
+$$
+W^{(1)}=\begin{pmatrix}0.1 & 0.2\\ -0.1 & 0.3\end{pmatrix},\quad
+\mathbf{b}^{(1)}=\begin{pmatrix}0\\ 0.1\end{pmatrix},\quad
+W^{(2)}=\begin{pmatrix}0.4 & -0.2\end{pmatrix},\quad b^{(2)}=0,
+$$
+with sigmoid activations in both layers and binary cross-entropy loss $L=-y\ln a^{(2)}-(1-y)\ln(1-a^{(2)})$.
+
+<Step n={1} title="Forward pass through the hidden layer">
+$$
+\mathbf{z}^{(1)}=W^{(1)}\mathbf{x}+\mathbf{b}^{(1)}
+=\begin{pmatrix}0.1\cdot1+0.2\cdot2+0\\ -0.1\cdot1+0.3\cdot2+0.1\end{pmatrix}
+=\begin{pmatrix}0.5\\ 0.6\end{pmatrix}.
+$$
+Applying the sigmoid coordinatewise gives $\mathbf{a}^{(1)}=(\sigma(0.5),\sigma(0.6))^\top\approx(0.6225,0.6457)^\top$.
+</Step>
+
+<Step n={2} title="Forward pass through the output layer and loss">
+The output pre-activation is $z^{(2)}=0.4(0.6225)-0.2(0.6457)+0\approx 0.1199$. The output is $a^{(2)}=\sigma(0.1199)\approx 0.5299$. Since $y=1$, the binary cross-entropy loss is $L=-\ln 0.5299\approx 0.6350$.
+</Step>
+
+<Step n={3} title="Output error signal">
+With a sigmoid output and cross-entropy loss, $\delta^{(2)}=a^{(2)}-y\approx 0.5299-1=-0.4701$. Equivalently, $(\partial L/\partial a^{(2)})\,\sigma'(z^{(2)})=(a^{(2)}-y)$ exactly, so no extra sigmoid-derivative factor remains.
+</Step>
+
+<Step n={4} title="Backpropagate to the hidden layer">
+The sigmoid derivatives are $\sigma'(0.5)\approx 0.2350$ and $\sigma'(0.6)\approx 0.2288$. For hidden unit $j$,
+$$
+\delta^{(1)}_j=\delta^{(2)}\,W^{(2)}_{1j}\,\sigma'\big(z^{(1)}_j\big).
+$$
+Thus $\delta^{(1)}_1=(-0.4701)(0.4)(0.2350)\approx -0.04419$ and $\delta^{(1)}_2=(-0.4701)(-0.2)(0.2288)\approx 0.02151$. So $\boldsymbol{\delta}^{(1)}\approx(-0.04419,0.02151)^\top$.
+</Step>
+
+<Step n={5} title="Compute all parameter gradients">
+The output layer gradients are outer products of the output delta and the hidden activation:
+$$
+\frac{\partial L}{\partial W^{(2)}}=\delta^{(2)}\mathbf{a}^{(1)\top}\approx -0.4701\,(0.6225,0.6457)\approx(-0.2926,-0.3035),
+\qquad
+\frac{\partial L}{\partial b^{(2)}}=\delta^{(2)}\approx-0.4701.
+$$
+The hidden layer gradients are outer products of the hidden delta and the input:
+$$
+\frac{\partial L}{\partial W^{(1)}}=\boldsymbol{\delta}^{(1)}\mathbf{x}^\top\approx
+\begin{pmatrix}-0.04419 & -0.08838\\ 0.02151 & 0.04302\end{pmatrix},
+\qquad
+\frac{\partial L}{\partial \mathbf{b}^{(1)}}=\boldsymbol{\delta}^{(1)}\approx(-0.04419,0.02151)^\top.
+$$
+</Step>
+
+<Step n={6} title="Apply the update and verify that the loss decreases">
+With $\eta=0.5$, subtracting $\eta$ times each gradient gives
+$$
+W^{(1)}\approx\begin{pmatrix}0.1221 & 0.2442\\ -0.1108 & 0.2785\end{pmatrix},\quad
+\mathbf{b}^{(1)}\approx\begin{pmatrix}0.0221\\ 0.0892\end{pmatrix},\quad
+W^{(2)}\approx\begin{pmatrix}0.5463 & -0.0482\end{pmatrix},\quad
+b^{(2)}\approx 0.2350.
+$$
+Re-running the forward pass gives hidden activations $(0.6531,0.6308)$, output $a^{(2)}\approx 0.6368$, and loss $-\ln 0.6368\approx 0.4513$, down from $0.6350$. As a finite-difference check, perturbing $W^{(1)}_{11}$ by $\pm 10^{-6}$ changes the loss at a rate of about $-0.04419$, matching the analytic gradient.
+</Step>
+
+</WorkedExample>
+
+## 8. Why depth matters: the XOR counterexample
+
+A single perceptron cannot represent exclusive-or, the function that outputs $1$ when exactly one of two binary inputs is $1$. This is a concrete obstruction, not a failure of the learning rule: no choice of weights can make the four XOR points linearly separable.
+
+<Counterexample title="Exclusive-or is not linearly separable, but one hidden layer suffices">
+Suppose a perceptron with bias classifies $(0,0)$ and $(1,1)$ as $0$ and $(0,1)$ and $(1,0)$ as $1$. With labels in $\{0,1\}$, the conditions are
+$$
+b \lt 0,\qquad w_1+b \gt 0,\qquad w_2+b \gt 0,\qquad w_1+w_2+b \lt 0.
+$$
+The first condition gives $b \lt 0$; the middle two give $w_1 \gt -b$ and $w_2 \gt -b$. Adding them yields $w_1+w_2+b \gt -2b+b=-b \gt 0$, contradicting the fourth inequality. Now add one hidden layer of two threshold units and define
+$$
+h_1=\mathbf{1}[x_1+x_2-0.5\ge 0],\qquad h_2=\mathbf{1}[-x_1-x_2+1.5\ge 0],\qquad \hat y=\mathbf{1}[h_1+h_2-1.5\ge 0].
+$$
+Unit $h_1$ detects "at least one input is 1" and unit $h_2$ detects "not both inputs are 1". At $(0,0)$, $(h_1,h_2)=(0,1)$ and $\hat y=0$. At $(0,1)$ and $(1,0)$, $(h_1,h_2)=(1,1)$ and $\hat y=1$. At $(1,1)$, $(h_1,h_2)=(1,0)$ and $\hat y=0$. One hidden layer has turned a non-separable problem into a separable one.
+</Counterexample>
+
+<Misconception belief="Backpropagation is a learning algorithm that guarantees convergence to the globally optimal weights of a neural network.">
+Backpropagation is an algorithm for computing gradients of a scalar loss with respect to all parameters; it is reverse-mode automatic differentiation of the network's computation graph. It says nothing by itself about how the gradients are used or how good the resulting parameters are. The optimization step is a separate choice, such as gradient descent, stochastic gradient descent, momentum, or Adam. For a multilayer network the training objective is non-convex, with saddle points, flat regions, and multiple local minima, so gradient descent is not guaranteed to find a global minimum. Universal approximation guarantees only that a suitable network can represent a function, not that gradient descent will find those weights or that the learned function will generalize. Modern practice succeeds despite these gaps through overparameterization, good initialization, regularization, and large data, but the theoretical guarantees are different in kind from the perceptron's mistake bound.
+</Misconception>
+
+<Why question="Why do we need hidden layers and backpropagation instead of training each neuron with the perceptron or delta rule directly?">
+  <WhyLevel title="Intuition" depth={1}>
+    A hidden neuron has no target label. The only error we observe is at the output, and a hidden weight matters only through the chain of units that follow it. The perceptron rule needs to know whether a unit should have fired, and the delta rule needs a target for that unit. Neither is available inside the network. Backpropagation solves this credit-assignment problem by asking how much each hidden pre-activation would change the final loss if it were nudged slightly, then sharing that sensitivity among the weights feeding into it.
+  </WhyLevel>
+  <WhyLevel title="The chain rule across layers" depth={2}>
+    Write the loss as a composition $C=\mathcal{L}(\sigma(W^{(L)}\sigma(W^{(L-1)}\cdots\sigma(W^{(1)}\mathbf{x}+\mathbf{b}^{(1)})\cdots)+\mathbf{b}^{(L)}))$. Differentiating with respect to the pre-activation of unit $j$ in layer $l$ requires summing over every path from that unit to the output: each path contributes the product of the weights along the path and the activation derivatives of the intermediate units. The recursion $\delta^{(l)}_j=\big(\sum_k W^{(l+1)}_{kj}\delta^{(l+1)}_k\big)\sigma'(z^{(l)}_j)$ performs this path sum layer by layer, reusing the downstream sums $\delta^{(l+1)}_k$ instead of enumerating exponentially many paths. When $L=1$ and the loss is squared error with a linear output, the recursion reduces exactly to the delta rule; when the output is a threshold unit, it reduces to the perceptron update on mistakes.
+  </WhyLevel>
+  <WhyLevel title="Nonlinearity, depth, and what a single layer cannot do" depth={3}>
+    Stacking affine maps without nonlinear activations collapses to one affine map, so the activation function is what makes depth meaningful. With nonlinear activations, a single hidden layer with sufficiently many units can approximate any continuous function on a compact domain, so depth is not needed for representability in the limit of unbounded width. Depth buys efficiency and hierarchical composition: certain functions can be represented by deep networks with polynomially many units only if depth grows, whereas shallow networks need exponentially many units (depth-separation results). The XOR example is the smallest case where a hidden layer is provably necessary. For training, each sigmoid derivative is at most one quarter, so the Jacobian product in the backward pass shrinks with depth unless weights compensate; this explains why deep sigmoid networks trained by plain gradient descent became practical only with better activations, initialization, and normalization.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Backpropagation was anticipated by Linnainmaa in 1970 and Werbos in 1974 and became widely known through Rumelhart, Hinton, and Williams in 1986. Modern automatic differentiation frameworks build a computation graph and run the same reverse pass over convolutions, recurrences, and attention. Neural tangent kernel analyses describe training in an infinite-width lazy regime, while feature-learning theory studies how hidden representations move. Generalization is studied through norm-based and compression bounds, because classical capacity measures such as VC dimension are vacuous for large modern networks.
+  </WhyLevel>
+</Why>
+
+## 9. Research connections
+
+<Research>
+<ResearchConnection title="From perceptrons to deep networks">
+The layered sigmoid network of this chapter is the direct ancestor of modern deep learning. Convolutional networks reuse the affine-plus-nonlinearity template with weight sharing, recurrent networks unroll it over time, and transformers stack attention and feedforward layers trained by automatic differentiation. Practical breakthroughs came from making backpropagation work at depth: ReLU activations avoid the one-quarter derivative ceiling of the sigmoid, Xavier and He initialization keep variance stable across layers, normalization reshapes gradients, residual connections provide additive gradient shortcuts, and adaptive optimizers such as Adam adjust step sizes per parameter. Theoretically, depth-separation results quantify the expressive advantage of depth, and the neural tangent kernel shows that in an infinite-width limit training linearizes into kernel regression with a kernel determined by the architecture.
+</ResearchConnection>
+</Research>
+
+## 10. Exercises
+
+<Exercise
+  id="idl-feedforward-1"
+  kind="numeric"
+  difficulty={1}
+  answer={0.955}
+  tolerance={0.001}
+  hints={[
+    String.raw`For a logistic output unit with binary cross-entropy loss, the gradient with respect to the pre-activation is $\partial L/\partial z=\hat y-y$ where $\hat y=\sigma(z)$.`,
+    String.raw`Compute $\sigma(0.8)=1/(1+e^{-0.8})$. With $y=1$, the gradient is $\sigma(0.8)-1$, which is negative.`,
+    String.raw`Apply $z_{\mathrm{new}}=z-\eta\,\partial L/\partial z$ with $z=0.8$ and $\eta=0.5$; subtracting a negative number increases $z$.`,
+  ]}
+  solution={String.raw`First compute the sigmoid output:
+$$
+\hat y=\sigma(0.8)=\frac{1}{1+e^{-0.8}}=\frac{1}{1+0.44933}\approx 0.68997.
+$$
+For binary cross-entropy with $y=1$, the gradient with respect to the pre-activation is
+$$
+\frac{\partial L}{\partial z}=\hat y-y\approx 0.68997-1=-0.31003.
+$$
+One gradient descent step with $\eta=0.5$ gives
+$$
+z_{\mathrm{new}}=0.8-0.5(-0.31003)=0.8+0.15501=0.95501\approx 0.955.
+$$
+The output rises from $\sigma(0.8)\approx 0.6900$ to $\sigma(0.9550)\approx 0.7221$, and the loss decreases from $0.3711$ to $-\ln 0.7221\approx 0.3256$.`}
+  wrongAnswers={[
+    { value: 0.645, explanation: 'This subtracts 0.1550 instead of adding it: the update is z − η(ŷ − y), and ŷ − y is negative when y = 1, so the pre-activation must increase.' },
+    { value: 1.11, explanation: 'This applies the full gradient 0.3100 without multiplying by the learning rate η = 0.5, giving 0.8 + 0.3100 = 1.11.' },
+    { value: 0.8, explanation: 'The pre-activation stays at 0.8 only if no update is taken. The gradient is nonzero here, so one step changes z.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using the squared-error gradient (ŷ − y)ŷ(1 − ŷ)', why: 'The problem specifies binary cross-entropy, for which the sigmoid derivative cancels and ∂L/∂z = ŷ − y. Squared error would give a much smaller step.' },
+    { mistake: 'Dropping the minus sign in the gradient descent rule', why: 'Gradient descent moves opposite to the gradient: z ← z − η(ŷ − y). With y = 1 and ŷ less than 1, the gradient is negative, so z increases.' },
+  ]}
+>
+A logistic output unit has pre-activation $z = 0.8$ and target $y = 1$. Using binary cross-entropy loss, one gradient descent step with learning rate $\eta = 0.5$ updates the pre-activation by $z \leftarrow z - \eta\,\partial L/\partial z$. What is the new pre-activation $z$?
+</Exercise>
+
+<Exercise
+  id="idl-feedforward-2"
+  kind="numeric"
+  difficulty={1}
+  answer={16}
+  tolerance={0.01}
+  hints={[
+    'Recall the perceptron mistake bound $k \\le R^2/\\gamma^2$, where R bounds the input norm and γ is the margin of a unit-norm separating direction.',
+    String.raw`Here $R=2$ and $\gamma=0.5$; the bound is the square of the ratio $R/\gamma$.`,
+    String.raw`Compute $(2/0.5)^2 = 4^2$.`,
+  ]}
+  solution={String.raw`The perceptron convergence theorem states that if $\|\mathbf{x}_i\|\le R$ for every input and there is a unit vector $\mathbf{w}^*$ with $y_i\mathbf{w}^{*\top}\mathbf{x}_i\ge\gamma$ for every example, then the number of updates $k$ satisfies
+$$
+k\le\frac{R^2}{\gamma^2}.
+$$
+Substituting $R=2$ and $\gamma=0.5$ gives $k\le (2/0.5)^2=4^2=16$. The learning rate cancels from the bound, and the dimensionality of the input space does not appear.`}
+  wrongAnswers={[
+    { value: 4, explanation: 'This is R/γ = 2/0.5 = 4 without squaring; the bound comes from a Cauchy–Schwarz argument that squares both sides.' },
+    { value: 64, explanation: 'This uses 2R = 4 in place of R, giving (4/0.5)² = 64. The hypothesis bounds ||x_i|| by R = 2 directly.' },
+    { value: 0.0625, explanation: 'This inverts the ratio, computing (γ/R)² = (0.5/2)². The bound is R²/γ², which is large when the margin is small.' },
+  ]}
+>
+A perceptron is trained on linearly separable data. Every input vector has Euclidean norm at most $R = 2$, and there exists a unit-norm vector $\mathbf{w}^*$ such that $y_i\,\mathbf{w}^{*\top}\mathbf{x}_i \ge \gamma = 0.5$ for every training example. What is the maximum number of weight updates guaranteed by the perceptron convergence theorem?
+</Exercise>
+
+<Exercise
+  id="idl-feedforward-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Cross-entropy is bounded while mean squared error is unbounded, so cross-entropy cannot saturate.',
+    'With cross-entropy the gradient with respect to the pre-activation is ŷ − y; with squared error it carries an extra factor σ′(z) = ŷ(1 − ŷ) that nearly vanishes when a sigmoid unit is confidently wrong.',
+    'Cross-entropy makes the training loss non-convex, which lets gradient descent escape local minima faster.',
+    'Mean squared error cannot be differentiated through a sigmoid, so backpropagation requires cross-entropy for any network with sigmoid outputs.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Binary cross-entropy is actually unbounded above as ŷ approaches the wrong label, while squared error on a probability is bounded by 1. The advantage is the gradient simplification, not boundedness.',
+    2: 'Logistic regression with cross-entropy is convex in the weights, and cross-entropy is not chosen to make the loss non-convex. The multilayer network becomes non-convex because of the hidden layers, regardless of the output loss.',
+    3: 'Both mean squared error and cross-entropy are differentiable through a sigmoid; backpropagation can train networks with either loss, as the hidden-delta derivation shows. The issue is gradient magnitude, not differentiability.',
+  }}
+  hints={[
+    'Differentiate the loss with respect to the pre-activation z for both losses.',
+    'Recall that dσ/dz = σ(1 − σ), and that the cross-entropy derivative with respect to ŷ has a denominator ŷ(1 − ŷ).',
+  ]}
+  solution={String.raw`For binary cross-entropy $L=-y\ln\hat y-(1-y)\ln(1-\hat y)$ with $\hat y=\sigma(z)$, the derivative with respect to $\hat y$ is $(\hat y-y)/(\hat y(1-\hat y))$. Multiplying by $d\hat y/dz=\hat y(1-\hat y)$ cancels the denominator, leaving $\partial L/\partial z=\hat y-y$. For squared error $\tfrac12(y-\hat y)^2$, the derivative with respect to $\hat y$ is $\hat y-y$, so $\partial E/\partial z=(\hat y-y)\hat y(1-\hat y)$. When $\hat y$ is close to 0 or 1 and the prediction is wrong, $\hat y(1-\hat y)$ is tiny, so the squared-error gradient nearly vanishes while the cross-entropy gradient stays near $\pm 1$.`}
+>
+Why is binary cross-entropy usually preferred over mean squared error for training a logistic output unit with a sigmoid activation?
+</Exercise>
+
+<Exercise
+  id="idl-feedforward-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Write $L=-[y\ln\hat y+(1-y)\ln(1-\hat y)]$ with $\hat y=\sigma(z)$, differentiate with respect to $\hat y$, simplify the fraction, and multiply by $\sigma'(z)=\hat y(1-\hat y)$.`,
+    'For the hidden layer, express the output pre-activation as $z^{(2)}_k=\\sum_j W^{(2)}_{kj}h_j+b^{(2)}_k$ and differentiate the loss with respect to $h_j$ first.',
+    'Multiply $\\partial L/\\partial h_j$ by $\\partial h_j/\\partial z^{(1)}_j=\\sigma\'(z^{(1)}_j)$ to obtain the hidden delta, then multiply by the input $x_k$ for the weight gradient.',
+  ]}
+  solution={String.raw`**Part 1: logistic delta rule.** Let $\hat y=\sigma(z)=1/(1+e^{-z})$ and $L=-y\ln\hat y-(1-y)\ln(1-\hat y)$. Then
+$$
+\frac{\partial L}{\partial\hat y}=-\frac{y}{\hat y}+\frac{1-y}{1-\hat y}
+=\frac{-y(1-\hat y)+(1-y)\hat y}{\hat y(1-\hat y)}
+=\frac{\hat y-y}{\hat y(1-\hat y)}.
+$$
+Since $\sigma'(z)=\sigma(z)(1-\sigma(z))=\hat y(1-\hat y)$, the chain rule gives
+$$
+\frac{\partial L}{\partial z}=\frac{\partial L}{\partial\hat y}\cdot\frac{d\hat y}{dz}
+=\frac{\hat y-y}{\hat y(1-\hat y)}\cdot\hat y(1-\hat y)=\hat y-y.
+$$
+For a logistic neuron with pre-activation $z=\mathbf{w}^\top\mathbf{x}+b$, we have $\partial z/\partial\mathbf{w}=\mathbf{x}$ and $\partial z/\partial b=1$, so
+$$
+\frac{\partial L}{\partial\mathbf{w}}=(\hat y-y)\mathbf{x},\qquad \frac{\partial L}{\partial b}=\hat y-y,
+$$
+and gradient descent gives $\mathbf{w}\leftarrow\mathbf{w}-\eta(\hat y-y)\mathbf{x}$ and $b\leftarrow b-\eta(\hat y-y)$.
+
+**Part 2: hidden layer.** Let $\mathbf{h}=\sigma(\mathbf{z}^{(1)})$ with $\mathbf{z}^{(1)}=W^{(1)}\mathbf{x}+\mathbf{b}^{(1)}$, and let $z^{(2)}_k=\sum_j W^{(2)}_{kj}h_j+b^{(2)}_k$ with output $\hat y_k=\sigma(z^{(2)}_k)$. For a sum of binary cross-entropy losses over outputs, the output delta is $\delta^{(2)}_k=\hat y_k-y_k$. Because $h_j$ affects every output pre-activation through $W^{(2)}_{kj}$,
+$$
+\frac{\partial L}{\partial h_j}=\sum_k\frac{\partial L}{\partial z^{(2)}_k}\frac{\partial z^{(2)}_k}{\partial h_j}=\sum_k\delta^{(2)}_k W^{(2)}_{kj}.
+$$
+The hidden pre-activation $z^{(1)}_j$ enters the loss only through $h_j=\sigma(z^{(1)}_j)$, so
+$$
+\delta^{(1)}_j=\frac{\partial L}{\partial z^{(1)}_j}=\frac{\partial L}{\partial h_j}\,\sigma'\big(z^{(1)}_j\big)
+=\Big(\sum_k W^{(2)}_{kj}\delta^{(2)}_k\Big)h_j(1-h_j).
+$$
+Finally, since $z^{(1)}_j=\sum_k W^{(1)}_{jk}x_k+b^{(1)}_j$,
+$$
+\frac{\partial L}{\partial W^{(1)}_{jk}}=\delta^{(1)}_j x_k,\qquad
+\frac{\partial L}{\partial W^{(2)}_{kj}}=\delta^{(2)}_k h_j,
+$$
+so $\partial L/\partial W^{(1)}=\boldsymbol{\delta}^{(1)}\mathbf{x}^\top$ and $\partial L/\partial W^{(2)}=\boldsymbol{\delta}^{(2)}\mathbf{h}^\top$. This is the first two-layer instance of the backpropagation recursion.`}
+>
+(a) Starting from the binary cross-entropy loss $L = -[y\ln\hat y + (1-y)\ln(1-\hat y)]$ with $\hat y = \sigma(z)$, derive $\partial L/\partial z = \hat y - y$ and write the gradient descent update for weights and bias of a single logistic neuron. (b) For a two-layer network with hidden activations $h_j = \sigma(z^{(1)}_j)$, output pre-activations $z^{(2)}_k = \sum_j W^{(2)}_{kj}h_j + b^{(2)}_k$, and sigmoid outputs, derive the hidden error signal $\delta^{(1)}_j$ and the gradient $\partial L/\partial W^{(1)}_{jk}$ in terms of the output delta.
+</Exercise>
+
+## 11. Synthesis
+
+Feedforward networks are compositions of affine maps and elementwise nonlinearities, and every learning rule in this chapter is a way of assigning credit through that composition. The **perceptron** applies a fixed step only when a linear threshold unit misclassifies an example; its convergence theorem bounds mistakes by $R^2/\gamma^2$, tying learnability to the geometric margin rather than the dimension. The **delta rule** replaces the threshold with a linear output and the mistake signal with the residual $y-\hat y$, performing gradient descent on squared error and converging to a least-squares solution under a step-size condition. The **logistic neuron with cross-entropy** keeps the sigmoid output but changes the loss so that the error signal at the pre-activation becomes $\hat y-y$, free of the saturating derivative. **Backpropagation** generalizes this error signal to every layer through the recursion $\boldsymbol{\delta}^{(l)}=(W^{(l+1)\top}\boldsymbol{\delta}^{(l+1)})\odot\sigma'(\mathbf{z}^{(l)})$, giving every weight its gradient as an outer product $\boldsymbol{\delta}^{(l)}\mathbf{a}^{(l-1)\top}$.
+
+<Synthesis title="Feedforward networks and their learning rules at a glance">
+- **Neuron and network:** $z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}$, $a^{(l)}=\sigma(z^{(l)})$; depth requires nonlinear $\sigma$, otherwise the composition is affine.
+- **Perceptron:** on mistake $y_i\mathbf{w}^\top\mathbf{x}_i\le 0$, set $\mathbf{w}\leftarrow\mathbf{w}+\eta y_i\mathbf{x}_i$; on separable data with input radius $R$ and unit-norm margin $\gamma$, at most $R^2/\gamma^2$ updates occur. Fails on XOR and on non-separable data.
+- **Delta rule:** gradient descent on $\tfrac12(y_i-\mathbf{w}^\top\mathbf{x}_i)^2$ gives $\mathbf{w}\leftarrow\mathbf{w}+\eta(y_i-\mathbf{w}^\top\mathbf{x}_i)\mathbf{x}_i$; batch Hessian is $XX^\top$, convergence for $0 \lt \eta \lt 2/\lambda_{\max}(XX^\top)$, limit is a least-squares solution.
+- **Logistic cross-entropy:** $\sigma'(z)=\hat y(1-\hat y)$ cancels the denominator of the cross-entropy derivative, giving $\partial L/\partial z=\hat y-y$ and $\mathbf{w}\leftarrow\mathbf{w}-\eta(\hat y-y)\mathbf{x}$.
+- **Backpropagation:** $\boldsymbol{\delta}^{(L)}=\sigma'(z^{(L)})\odot\partial C/\partial a^{(L)}$ (equals $a^{(L)}-y$ for sigmoid plus cross-entropy), $\boldsymbol{\delta}^{(l)}=(W^{(l+1)\top}\boldsymbol{\delta}^{(l+1)})\odot\sigma'(z^{(l)})$, $\partial C/\partial W^{(l)}=\boldsymbol{\delta}^{(l)}a^{(l-1)\top}$, $\partial C/\partial b^{(l)}=\boldsymbol{\delta}^{(l)}$.
+- **Next steps:** vanishing and exploding gradients across depth, ReLU and tanh activations, initialization, momentum, dropout, regularization, and convolutional and recurrent architectures in Chapter 5 onward.
+</Synthesis>

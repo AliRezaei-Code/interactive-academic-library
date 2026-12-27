@@ -1,0 +1,408 @@
+export const breguetSteps = [
+  {
+    op: 'Apply steady level-flight force balance',
+    from: String.raw`L = W, \qquad T = D`,
+    to: String.raw`T = \frac{W}{L/D}`,
+    why: String.raw`In unaccelerated level cruise, lift equals weight and thrust equals drag. Dividing drag by lift gives $D/W = 1/(L/D)$, so the thrust needed to hold the vehicle up and moving is weight divided by lift-to-drag ratio.`,
+  },
+  {
+    op: 'Relate fuel flow to thrust through specific impulse',
+    from: String.raw`T = \frac{W}{L/D}, \qquad I_{\mathrm{sp}} = \frac{T}{\dot m_f g_0}`,
+    to: String.raw`\dot m_f = \frac{W}{g_0 I_{\mathrm{sp}}\,(L/D)}`,
+    why: String.raw`Specific impulse is thrust divided by fuel weight flow. Solving for mass flow and substituting the thrust required for level flight gives the fuel burn rate. Because weight is $W = m g_0$, the weight-loss rate is $dW/dt = -g_0 \dot m_f$.`,
+  },
+  {
+    op: 'Write the weight loss as distance is flown',
+    from: String.raw`\frac{dW}{dt} = -\frac{W}{I_{\mathrm{sp}}\,(L/D)}, \qquad dR = V\,dt`,
+    to: String.raw`\frac{dW}{W} = -\frac{dR}{V I_{\mathrm{sp}}\,(L/D)}`,
+    why: String.raw`Fuel burning reduces weight at a rate proportional to current weight. Using $dt = dR/V$ at constant cruise speed converts time into distance. Both sides are now dimensionless logarithmic differentials.`,
+  },
+  {
+    op: 'Integrate from start of cruise to end of cruise',
+    from: String.raw`\int_{W_0}^{W_1}\frac{dW}{W} = -\int_0^R \frac{dR}{V I_{\mathrm{sp}}\,(L/D)}`,
+    to: String.raw`\ln\frac{W_1}{W_0} = -\frac{R}{V I_{\mathrm{sp}}\,(L/D)}`,
+    why: String.raw`The right side is constant during cruise under the assumptions of fixed speed, specific impulse, and lift-to-drag ratio. The left integral is $\ln W_1 - \ln W_0$. The initial mass is $W_0$ and the mass at the end of cruise is $W_1$.`,
+  },
+  {
+    op: 'Solve for range and introduce the fuel fraction',
+    from: String.raw`R = V I_{\mathrm{sp}}\frac{L}{D}\ln\frac{W_0}{W_1}`,
+    to: String.raw`R = V I_{\mathrm{sp}}\frac{L}{D}\ln\frac{1}{1-\zeta}, \qquad \zeta = \frac{W_0-W_1}{W_0}`,
+    why: String.raw`Flipping the logarithm changes its sign. The fuel fraction $\zeta$ is the fraction of initial weight that is burned, so $W_1/W_0 = 1-\zeta$. This is the cruise Breguet range equation.`,
+  },
+];
+
+export const captureSteps = [
+  {
+    op: 'Write the captured air mass flow',
+    from: String.raw`\rho(h),\; V,\; A_c`,
+    to: String.raw`\dot m_a = \rho\,V\,A_c`,
+    why: String.raw`In steady flight at altitude $h$, the engine swallows the air in a stream tube of cross-sectional area $A_c$ moving at flight speed $V$. The mass crossing that area per second is density times velocity times area.`,
+  },
+  {
+    op: 'Write thrust from the momentum change of the flow',
+    from: String.raw`\dot m_a,\; \dot m_f,\; V,\; V_e`,
+    to: String.raw`T = \dot m_a\bigl[(1+f)V_e - V\bigr]`,
+    why: String.raw`Air enters at speed $V$ and leaves at effective exhaust speed $V_e$; fuel adds mass flow $\dot m_f = f\dot m_a$. The reaction to the momentum increase is thrust. This ignores a separate pressure-thrust term, which is included in an effective $V_e$ for a first-order estimate.`,
+  },
+  {
+    op: 'Neglect the small fuel-to-air ratio in the velocity term',
+    from: String.raw`T = \dot m_a\bigl[(1+f)V_e - V\bigr]`,
+    to: String.raw`T \approx \rho\,V\,A_c\,(V_e - V)`,
+    why: String.raw`For hydrocarbon scramjets the stoichiometric fuel-to-air ratio is a few percent, so $(1+f)V_e$ is only slightly larger than $V_e$. Keeping $V_e - V$ as the net velocity increment makes the scaling behaviour transparent: thrust is proportional to captured mass flow and to the velocity added to it.`,
+  },
+  {
+    op: 'Equate engine thrust to the cruise drag requirement',
+    from: String.raw`\rho V A_c (V_e - V) = \frac{W}{L/D}`,
+    to: String.raw`A_c = \frac{W}{(L/D)\,\rho(h)\,V\,(V_e - V)}`,
+    why: String.raw`At steady cruise the engine must supply exactly the drag, which is weight divided by lift-to-drag ratio. Solving for capture area gives the inlet size required at that mass, altitude, and Mach number. Since $V = M a(h)$, the flight condition sets both $V$ and $\rho$.`,
+  },
+];
+
+<PrereqNote>
+You need steady level-flight aerodynamics: lift equals weight, thrust equals drag, and $L/D = C_L/C_D$. You also need the idea of specific impulse as thrust per unit fuel weight flow, and the natural logarithm. Every propulsion formula is derived in the text from mass flow and velocity change, so no memorised engine model is required.
+</PrereqNote>
+
+The AFRL report *Generic Hypersonic Vehicles for Conceptual Design Analyses* by Ruttle, Stork, and Liston develops a family of five generic air-breathing hypersonic cruise vehicle concepts, the Road Runner 1X through 5X. The report's purpose is comparison: if every concept is produced by the same conceptual design process and documented with the same mass-property, aerodynamic, propulsion, and trajectory data, then differences between concepts can be attributed to design choices rather than to inconsistent analysis methods. Chapter 2 sets out that design process. Its central question is how a mission requirement becomes a sized vehicle: what thrust is needed, how much fuel the range demands, how large the engine must be, and whether the resulting masses and volumes close.
+
+This chapter teaches the analytical core of that process. We define a mission block, balance thrust and drag at the cruise point, derive the Breguet range equation for an air-breathing cruiser, estimate the engine capture area required to supply cruise thrust, and examine what happens when a reference scramjet flowpath is scaled up or down. The final step is mass closure, where the range equation and the engine scaling law meet. The numbers used here are illustrative design-point estimates, not predictions of the report's proprietary concepts; they are chosen so that every arithmetic step can be checked and so that the sensitivities are visible.
+
+<SourceRef>Ruttle, Stork &amp; Liston, Generic Hypersonic Vehicles for Conceptual Design Analyses, AFRL/RQHT, 2012, Ch. 2, pp. 2–6</SourceRef>
+
+## 1. The mission block comes first
+
+A conceptual design has to begin with a defined mission because almost every term in the sizing equations depends on the flight condition and the required range. The mission block specifies at least a cruise Mach number, a cruise altitude or altitude band, a required range or loiter, a payload mass and volume, a launch method, and any acceleration or thermal constraints. For an air-breathing hypersonic cruiser, the design Mach number sets the inlet and combustor operating point, the altitude sets ambient density and pressure, and the range sets how much of the vehicle must be fuel. A vehicle that must accelerate from rest also needs a booster or a low-speed propulsion mode, because a scramjet cannot produce useful net thrust at low Mach numbers.
+
+<Definition term="Mission block">
+The mission block is the set of requirements and constraints that defines a design problem: cruise Mach number and altitude, range, payload, launch and recovery method, acceleration and climb requirements, and environmental limits such as dynamic pressure and heating. It fixes the cruise design point and the boundary conditions against which every subsystem is sized.
+</Definition>
+
+<Intuition>
+Think of the design loop as a triangle of coupled budgets. The mission asks for a range. The Breguet equation turns range into a required fuel fraction, which says how much of the take-off mass must be fuel. That leaves a fixed share for payload, structure, thermal protection, and engine. The engine must produce enough thrust to overcome drag at cruise, which fixes its capture area and therefore its mass. If the engine and structure do not fit in the remaining mass, or if the fuel does not fit in the remaining volume, the triangle has to be adjusted: change the cruise Mach or altitude, improve $I_{\mathrm{sp}}$ or $L/D$, use a denser fuel, or accept a smaller payload or shorter range. A hypersonic design is a negotiation among these budgets, not a one-way calculation.
+</Intuition>
+
+<Rigor>
+The sizing process is a fixed-point problem under assumptions. We use a standard atmosphere to map altitude to temperature, pressure, density, and speed of sound; quasi-steady cruise with negligible acceleration; a one-dimensional engine model with an effective exhaust velocity; and a mass buildup with constant scaling exponents for the engine and airframe. We also assume the lift-to-drag ratio and specific impulse are constant along the cruise leg. These assumptions are reasonable for a first conceptual estimate and inadequate for final performance predictions. In a real vehicle, inlet pressure recovery, combustor efficiency, thermal choking, boundary-layer growth, and off-design Mach effects make both $I_{\mathrm{sp}}$ and $L/D$ functions of the flight condition and the vehicle scale. The purpose of the low-order model is to expose which parameters dominate and to provide a starting point for higher-fidelity analysis.
+</Rigor>
+
+For orientation, Table 1 lists the flow of the process used throughout this chapter. Each row takes an input from the row above and produces an output that feeds the next step; the loop closes when the calculated take-off mass and the assumed take-off mass agree.
+
+| Step | Input | Output |
+| --- | --- | --- |
+| Mission block | operational requirement | cruise Mach and altitude, range, payload |
+| Cruise balance | mass, $L/D$ | required thrust $T = W/(L/D)$ |
+| Breguet range | speed, $I_{\mathrm{sp}}$, $L/D$, range | required fuel fraction $\zeta$ |
+| Engine scaling | thrust, altitude, Mach, reference engine | capture area $A_c$, engine mass |
+| Mass closure | payload, structure, engine, fuel fraction | take-off mass $W_0$; iterate if inconsistent |
+
+## 2. Thrust and drag at the cruise condition
+
+In steady level cruise, lift supports weight and thrust overcomes drag. Writing $q=\tfrac12\rho V^2$ for dynamic pressure and $S$ for reference area, $L=qSC_L=W$ and $D=qSC_D$, so
+
+$$
+T = D = \frac{W}{L/D}.
+$$
+
+This relation shows why a hypersonic cruise vehicle wants a high lift-to-drag ratio. A waverider forebody uses the shock wave generated by its own leading edge to contain high pressure on the lower surface while the upper surface sees freestream pressure. At the design Mach number this can raise $L/D$ compared with a conventional slender body, but the benefit is sensitive to off-design operation. A generic cruiser might be sized around $L/D$ of about 4 to 6 at cruise; every unit of $L/D$ directly reduces the thrust and fuel flow needed to carry a given weight, and Breguet range rises in direct proportion. Viscous drag, boundary-layer growth, and control-surface deflection all reduce the achievable value, and thermal protection and inlet integration add weight that the aerodynamic design must carry.
+
+<Definition term="Cruise thrust–drag balance">
+For steady level flight at speed $V$, the lift equals the vehicle weight $W$ and the thrust equals the drag $D$. Consequently $T = W/(L/D)$, where $L/D$ is the lift-to-drag ratio at the cruise lift coefficient. This balance is the reference condition for sizing both the engine and the fuel flow.
+</Definition>
+
+If thrust exceeds drag, the excess accelerates the vehicle or raises it in a climb. A useful form of the point-mass equation of motion is
+
+$$
+T - D = m\frac{dV}{dt} + W\sin\gamma,
+$$
+
+where $\gamma$ is the flight-path angle. A scramjet-powered cruiser therefore needs a thrust margin above the cruise drag to accelerate from its booster handover Mach number to cruise Mach and to climb to cruise altitude. That margin is not captured by the Breguet cruise equation; it belongs to the trajectory and constraint analysis. In the AFRL design approach the cruise sizing and the trajectory are coupled: the vehicle must carry enough fuel for acceleration, climb, cruise, and any terminal manoeuvre, and the engine must produce enough thrust at the relevant off-design conditions to fly the trajectory. For our first-order calculation we isolate the cruise leg and treat the climb and acceleration fuel as part of the fuel budget; later, a full trajectory calculation refines that split.
+
+## 3. The Breguet range equation
+
+The range equation follows from the thrust–drag balance and the definition of specific impulse. The derivation makes every assumption visible.
+
+<Derivation title="Deriving the cruise Breguet range equation" steps={breguetSteps} />
+
+Written for an air-breathing cruiser, the result is
+
+$$
+R = V I_{\mathrm{sp}}\frac{L}{D}\ln\frac{W_0}{W_1}
+= V I_{\mathrm{sp}}\frac{L}{D}\ln\frac{1}{1-\zeta},
+$$
+
+where $W_0$ is the mass at the start of cruise, $W_1$ is the mass at the end of cruise, and $\zeta = (W_0-W_1)/W_0$ is the fuel fraction burned during cruise. Specific impulse $I_{\mathrm{sp}} = T/(\dot m_f g_0)$ has units of seconds; multiplying by $g_0$ would give an effective exhaust velocity. The equation says that range is linear in speed, specific impulse, and lift-to-drag ratio, and logarithmic in the mass ratio. That structure explains why propellant performance and aerodynamic efficiency are so valuable in hypersonic design: a ten percent gain in $I_{\mathrm{sp}}$ or $L/D$ buys ten percent in range, while the fuel fraction gives diminishing returns.
+
+<InteractiveEquation
+  title="Breguet cruise range versus speed, specific impulse, and lift-to-drag ratio"
+  formula={String.raw`R = V I_{\mathrm{sp}} \frac{L}{D}\ln\frac{1}{1-\zeta}`}
+  symbols={[
+    { symbol: 'R', label: 'cruise range', meaning: 'Distance flown in steady level cruise on the fuel represented by the fuel fraction.' },
+    { symbol: 'V', label: 'cruise speed', meaning: 'Flight speed in metres per second; at Mach 6 near 25 km it is about 1790 m/s.' },
+    { symbol: 'I_{\\mathrm{sp}}', label: 'specific impulse', meaning: 'Thrust divided by fuel weight flow, in seconds; a measure of how efficiently fuel makes thrust.' },
+    { symbol: 'L/D', label: 'lift-to-drag ratio', meaning: 'Lift divided by drag at the cruise condition; higher values reduce drag per unit weight.' },
+    { symbol: '\\zeta', label: 'fuel fraction', meaning: 'Fraction of cruise-start mass that is burned; the mass ratio is W0/W1 = 1/(1-ζ).' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Cruise speed V', min: 1000, max: 3000, step: 10, defaultValue: 1791, unit: 'm/s' },
+    { key: 'Isp', label: 'Specific impulse Isp', min: 600, max: 1800, step: 10, defaultValue: 1000, unit: 's' },
+    { key: 'LD', label: 'Lift-to-drag L/D', min: 2, max: 7, step: 0.1, defaultValue: 5 },
+  ]}
+  readout={(v) => {
+    const V = v.V;
+    const Isp = v.Isp;
+    const LD = v.LD;
+    const range = (z) => (V * Isp * LD * Math.log(1 / (1 - z))) / 1000;
+    const t40 = (Isp * LD * Math.log(1 / 0.6)) / 60;
+    return [
+      { label: 'Range at 30% fuel fraction', value: `${range(0.3).toFixed(0)} km` },
+      { label: 'Range at 40% fuel fraction', value: `${range(0.4).toFixed(0)} km`, tone: 'accent' },
+      { label: 'Range at 50% fuel fraction', value: `${range(0.5).toFixed(0)} km` },
+      { label: 'Cruise time at 40% fuel', value: `${t40.toFixed(1)} min (independent of V at fixed Isp and L/D)` },
+      { label: 'Scaling law', value: 'R rises linearly with V, Isp, and L/D' },
+    ];
+  }}
+  note="At the default values the Breguet range at 40% fuel fraction is about 4574 km. Raising the fuel fraction to 50% adds only about 36% range, while doubling Isp would double range."
+/>
+
+At the default design point, a 30 percent fuel fraction yields about 3190 km, a 40 percent fuel fraction about 4570 km, and a 50 percent fuel fraction about 6200 km. The fuel fraction is not a free variable. If the dry mass is fixed at $W_{\mathrm{dry}}$, mass closure requires $W_0 = W_{\mathrm{dry}}/(1-\zeta)$: raising $\zeta$ from 0.40 to 0.50 moves $W_0$ from $1.667\,W_{\mathrm{dry}}$ to $2.000\,W_{\mathrm{dry}}$, a 20 percent increase, for 36 percent more range. Volume is another constraint. Liquid hydrogen has a low density, so a hydrogen-fueled vehicle needs a large tank; hydrocarbon fuels are denser but have lower specific impulse and cooling capacity. The choice of fuel affects both the Breguet numerator and the structural mass that has to carry and insulate the tank.
+
+<Definition term="Mass closure">
+Mass closure is the requirement that the sum of all component masses equal the assumed take-off mass. In the sizing loop the fuel fraction from the range equation fixes the fuel mass, the engine scale from the thrust requirement fixes the engine mass, and the remaining structure, thermal protection, and payload must fit in the dry mass that remains. If they do not, the cruise point or the mission requirement must change.
+</Definition>
+
+## 4. Engine scaling and capture area
+
+The Breguet equation says how much fuel the mission needs, but it does not say how big the engine must be. That comes from the thrust requirement. An air-breathing engine produces thrust by taking in air, adding fuel, and accelerating the exhaust. The captured air mass flow is
+
+$$
+\dot m_a = \rho V A_c,
+$$
+
+where $A_c$ is the capture area, $\rho$ is ambient density, and $V$ is flight speed. The thrust is the momentum change of that flow,
+
+$$
+T \approx \dot m_a (V_e - V) = \rho V A_c (V_e - V),
+$$
+
+with $V_e$ an effective exhaust velocity that absorbs the small fuel mass addition and any pressure-thrust contribution. Equating this thrust to the cruise requirement $W/(L/D)$ gives the capture area needed at the design point.
+
+<Derivation title="Sizing the inlet capture area from cruise thrust" steps={captureSteps} />
+
+<InteractiveEquation
+  title="Capture area required for cruise thrust"
+  formula={String.raw`A_c = \frac{W}{(L/D)\,\rho(h)\,V\,(V_e - V)}, \qquad V = M\,a(h)`}
+  symbols={[
+    { symbol: 'A_c', label: 'capture area', meaning: 'Inlet stream-tube area that sets captured air mass flow and therefore thrust.' },
+    { symbol: 'W', label: 'vehicle weight', meaning: 'Take-off or cruise weight, W = m g0, in newtons.' },
+    { symbol: 'V', label: 'flight speed', meaning: 'Cruise speed M times the local speed of sound a(h).' },
+    { symbol: 'V_e', label: 'effective exhaust speed', meaning: 'Fixed here at 2400 m/s as a representative scramjet value for the model.' },
+    { symbol: '\\rho(h)', label: 'ambient density', meaning: 'Standard-atmosphere density at altitude h; falls rapidly with height.' },
+  ]}
+  controls={[
+    { key: 'h', label: 'Cruise altitude h', min: 15, max: 30, step: 0.5, defaultValue: 25, unit: 'km' },
+    { key: 'M', label: 'Cruise Mach M', min: 4, max: 7, step: 0.1, defaultValue: 6 },
+    { key: 'm', label: 'Vehicle mass m', min: 2, max: 30, step: 0.5, defaultValue: 10, unit: 't' },
+  ]}
+  readout={(v) => {
+    const h = v.h;
+    const M = v.M;
+    const m = v.m;
+    const T = h <= 20 ? 216.65 + 0 : 216.65 + (h - 20);
+    const p = h <= 20
+      ? 5474.89 * Math.exp(-((h - 20) * 1000) / 6341.62)
+      : 5474.89 * Math.pow(T / 216.65, -34.1632);
+    const rho = p / (287.05 * T);
+    const a = Math.sqrt(1.4 * 287.05 * T);
+    const V = M * a;
+    const q = 0.5 * rho * V * V;
+    const W = m * 1000 * 9.80665;
+    const Treq = W / 5;
+    const dV = 2400 - V;
+    const Ac = Treq / (rho * V * dV);
+    const mdot = rho * V * Ac;
+    return [
+      { label: 'Atmosphere', value: `T = ${T.toFixed(1)} K, rho = ${rho.toFixed(4)} kg/m³` },
+      { label: 'Flight speed', value: `${V.toFixed(0)} m/s at Mach ${M.toFixed(1)}` },
+      { label: 'Dynamic pressure q', value: `${(q / 1000).toFixed(1)} kPa` },
+      { label: 'Required thrust W/(L/D)', value: `${(Treq / 1000).toFixed(2)} kN with L/D = 5` },
+      { label: 'Required capture area', value: `${Ac.toFixed(3)} m²`, tone: 'accent' },
+      { label: 'Captured air mass flow', value: `${mdot.toFixed(1)} kg/s` },
+    ];
+  }}
+  note="Assumed constants are L/D = 5 and Ve = 2400 m/s. At the default 25 km, Mach 6, 10 tonnes, the model requires about 0.455 m² of capture area and 32 kg/s of air. Raising Mach at fixed altitude shrinks Ve minus V and drives capture area up sharply."
+/>
+
+The widget makes the coupling between mission and engine visible. At fixed mass and altitude, increasing Mach raises $V$ but also brings it closer to the assumed effective exhaust speed $V_e$, so the net velocity increment $V_e-V$ shrinks and the required capture area grows faster than linearly. Raising altitude lowers density, which reduces captured mass flow per square metre of inlet and again demands more area. A larger capture area means a larger inlet, a larger engine, and more wetted area and weight. The engine cannot be sized independently of the trajectory or the airframe.
+
+<Definition term="Engine scaling">
+Engine scaling is the set of rules used to grow or shrink a reference scramjet flowpath to the thrust class required by the vehicle. Capture area scales thrust, but mass, length, and inlet–forebody integration determine how much dry mass the scaled engine adds.
+</Definition>
+
+There are two instructive limiting cases for scaling a reference engine. In **two-dimensional spanwise scaling**, the engine height and length are held fixed while the span, and therefore the capture area, is increased. Thrust and engine mass both grow in proportion to $A_c$, so thrust-to-weight stays roughly constant and the flowpath residence time stays unchanged. In **geometric similarity**, every length is multiplied by a factor $s$: capture area grows as $s^2$, thrust grows as $s^2$, and mass grows as $s^3$ if wall thicknesses scale with the structure so that stresses stay constant. Since $s = (A_c/A_{c0})^{1/2}$, geometric similarity gives $W_{\mathrm{engine}} \propto A_c^{3/2}$ and thrust-to-weight falls as $1/s$ as the engine gets bigger. Real engines lie between these limits: combustor liners and nozzle structures have minimum gauges, while pressure-loaded and thermally loaded parts need thickness that grows with size. The choice of scaling exponent therefore has a direct effect on the vehicle mass budget.
+
+<WorkedExample title="Sizing a Mach 6 cruiser at 25 km from mission to engine mass" difficulty="Advanced">
+
+Consider a generic cruiser with a 10-tonne cruise-start mass at Mach 6 and 25 km altitude. Use $L/D=5$, $I_{\mathrm{sp}}=1000\ \mathrm{s}$, a cruise fuel fraction of 0.40, and an effective exhaust speed $V_e=2400\ \mathrm{m/s}$. Estimate the cruise range, the initial thrust and fuel flow, the required capture area, and the engine scaling sensitivity.
+
+<Step n={1} title="Evaluate the flight condition">
+At 25 km the standard atmosphere gives temperature $T=221.65\ \mathrm{K}$, density $\rho=0.03947\ \mathrm{kg/m^3}$, and speed of sound $a=\sqrt{1.4(287.05)(221.65)}=298.5\ \mathrm{m/s}$. At Mach 6 the flight speed is $V=6(298.5)=1791\ \mathrm{m/s}$, and the dynamic pressure is $q=\tfrac12\rho V^2=63.3\ \mathrm{kPa}$.
+</Step>
+
+<Step n={2} title="Compute the Breguet cruise range">
+With $\zeta=0.40$, the mass ratio is $W_0/W_1=1/(1-0.40)=1.667$ and $\ln(1.667)=0.5108$. Then $R=1791\times1000\times5\times0.5108=4.574\times10^6\ \mathrm{m}$, or about 4574 km. The cruise time is $R/V=2554\ \mathrm{s}$, about 42.6 minutes.
+</Step>
+
+<Step n={3} title="Find thrust and fuel flow">
+The initial weight is $W_0=(10{,}000)(9.80665)=98.07\ \mathrm{kN}$. Cruise thrust is $T=W_0/(L/D)=19.61\ \mathrm{kN}$ at the start of cruise, falling to $11.77\ \mathrm{kN}$ at the end as mass drops to 60 percent. The initial fuel mass flow is $\dot m_f=T/(g_0 I_{\mathrm{sp}})=19{,}613/(9.80665\times1000)=2.00\ \mathrm{kg/s}$, falling to $1.20\ \mathrm{kg/s}$ at the end. The average is $4000\ \mathrm{kg}/2554\ \mathrm{s}=1.57\ \mathrm{kg/s}$, consistent with the declining thrust.
+</Step>
+
+<Step n={4} title="Size the engine capture area">
+The velocity increment is $V_e-V=2400-1791=609\ \mathrm{m/s}$ and $\rho V=70.7\ \mathrm{kg/(m^2\,s)}$. Therefore $A_c=19{,}613/(70.7\times609)=0.455\ \mathrm{m^2}$. The captured air mass flow is $\dot m_a=\rho V A_c=32.2\ \mathrm{kg/s}$, and the momentum check gives $32.2\times609=19.6\ \mathrm{kN}$, matching the thrust requirement.
+</Step>
+
+<Step n={5} title="Check what engine scaling adds to dry mass">
+Suppose the reference engine has capture area $0.300\ \mathrm{m^2}$ and mass $350\ \mathrm{kg}$. Growing it to $0.455\ \mathrm{m^2}$ is a factor of about $1.52$. Under two-dimensional scaling the mass becomes roughly $350\times1.52=532\ \mathrm{kg}$. Under geometric similarity it becomes $350\times1.52^{3/2}=656\ \mathrm{kg}$, about 124 kg heavier. That difference of a few percent of take-off mass feeds straight back into mass closure and range: the dry mass has grown, so at fixed fuel fraction the take-off mass must grow, or at fixed take-off mass the fuel fraction must fall.
+</Step>
+
+</WorkedExample>
+
+## 5. Closing the sizing loop
+
+The worked example shows why sizing is iterative. A single pass gives a range, a thrust, a capture area, and an engine mass, but those numbers must be mutually consistent. The full loop can be organised as follows.
+
+1. Fix the mission block: cruise Mach $M$, altitude $h$, range requirement $R^*$, payload $W_{\mathrm{payload}}$, and technology assumptions $L/D$, $I_{\mathrm{sp}}$, $V_e$.
+2. From the range requirement, compute the required fuel fraction $\zeta = 1 - \exp[-R^*/(V I_{\mathrm{sp}} L/D)]$ for the cruise leg, or reserve part of the fuel budget for climb and acceleration.
+3. Pick a trial take-off mass $W_0$, compute $W=qS C_L$ and required cruise thrust $T=W_0/(L/D)$, then find capture area $A_c$ from the capture-area equation.
+4. Scale the reference engine to $A_c$ to get engine mass, and add payload, structural mass, thermal protection, and landing or booster hardware to obtain $W_{\mathrm{dry}}$.
+5. Check mass closure: is $W_0$ equal to $W_{\mathrm{dry}}/(1-\zeta)$? If not, update $W_0$ and repeat. Also check the constraints: dynamic pressure and inlet operating limits, thrust margin for acceleration, volume for fuel, and thermal limits.
+
+At convergence the vehicle has a self-consistent mass statement: the mission's range requirement sets the fuel fraction, the cruise thrust sets the engine capture area, the scaling law sets the engine mass, and the sum of masses sets the take-off mass that generated the thrust requirement in the first place. This is the conceptual design loop that makes the Road Runner 1X–5X family comparable: each concept is a different point in mission or technology space, evaluated through the same closure logic.
+
+An important limitation is that the cruise Breguet equation covers only the cruise leg. A hypersonic vehicle also pays fuel to accelerate through transonic and supersonic speeds, climb to altitude, and possibly manoeuvre. Those segments are analysed with trajectory equations, which is why the report pairs its sizing process with vehicle concepts, mass properties, and trajectory data. For a first estimate, the cruise equation gives the longest and most sensitive leg, and it shows which technologies matter most. For a final design, the cruise range is one contribution to a mission-level fuel budget.
+
+## 6. What the sizing loop teaches
+
+<Why question="Why does the Breguet range equation dominate conceptual hypersonic vehicle sizing?">
+  <WhyLevel title="Intuition" depth={1}>
+    Range is bought with mass. A vehicle can only carry so much fuel, and every kilogram of fuel must be lifted by structure, engine, and wings that themselves cost mass and drag. The Breguet equation compresses that trade into a few numbers: how fast you fly, how efficiently the engine turns fuel into thrust, how clean the airframe is, and what fraction of the vehicle is fuel. Those four levers, plus the engine scale needed to supply thrust, determine whether a mission is even plausible before any detailed geometry exists.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The logarithm in $R=V I_{\mathrm{sp}}(L/D)\ln[1/(1-\zeta)]$ explains the diminishing returns of fuel. Differentiating with respect to the fuel fraction gives $dR/d\zeta = V I_{\mathrm{sp}}(L/D)/(1-\zeta)$, so each additional percent of fuel buys more range when $\zeta$ is high, but mass closure $W_0=W_{\mathrm{dry}}/(1-\zeta)$ makes dry mass increasingly expensive at the same time. The elasticity of range with respect to $\zeta$ is $\zeta/[(1-\zeta)\ln(1/(1-\zeta))]$, about 1.3 at $\zeta=0.4$: a ten percent relative increase in fuel fraction gives about thirteen percent more range, while fuel mass at fixed dry mass grows by about eighteen percent. Meanwhile capture area scales as $A_c = W/[(L/D)\rho V(V_e-V)]$, so climbing or flying faster increases engine size exactly where density and velocity increment are working against it.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    The sizing loop is a fixed point of five equations: $V=Ma(h)$ and $\rho=\rho(h)$ from the atmosphere; $T=W/(L/D)$ from cruise balance; $T=\rho V A_c(V_e-V)$ from engine momentum; $R=V I_{\mathrm{sp}}(L/D)\ln[1/(1-\zeta)]$ from Breguet; and $W=W_{\mathrm{dry}}(A_c,\text{geometry})/(1-\zeta)$ from mass closure. Eliminating $A_c$ and $\zeta$ gives one scalar equation for $W$ (or for scale $s$) once the mission and technology parameters are fixed. The Jacobian of this system shows the dominant sensitivities: range depends linearly on $I_{\mathrm{sp}}$ and $L/D$; capture area depends inversely on density and on $V_e-V$; and engine mass depends on $A_c$ with an exponent between one and three halves. When the fixed point has no positive solution with realistic constraints, the mission is infeasible at that technology level, and the designer must relax the mission or improve a technology.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The AFRL Road Runner concepts apply this logic across a family of generic cruisers so that mission trade-offs, engine scaling, waverider aerodynamics, mass properties, and trajectories can be compared. Modern hypersonic design extends each equation with higher-fidelity models: inlet and combustor CFD for $I_{\mathrm{sp}}$, boundary-layer and shock-interference analysis for $L/D$, finite-element and thermal-stress models for structural and thermal-protection mass, and six-degree-of-freedom trajectory optimisation for the fuel split. Multidisciplinary design optimisation and uncertainty quantification treat the constants in the Breguet and capture-area equations as distributions rather than numbers, so the output is a probability of meeting range and mass targets. The simple model remains the backbone: it identifies which disciplines and which measurements most reduce uncertainty.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Because the Breguet equation depends on the mass ratio rather than on absolute mass, engine scaling cannot change how far a hypersonic cruiser can fly.">
+Correction: perfect geometric scaling would indeed make range independent of size if every mass scaled in the same proportion and $I_{\mathrm{sp}}$ and $L/D$ stayed constant. Real scaling is not perfect. Engine mass grows faster than thrust under geometric similarity, payload and avionics do not scale with the airframe, thermal protection and minimum-gauge structures add fixed or non-proportional mass, and larger inlets and forebodies change drag and inlet performance. Those effects alter the achievable fuel fraction at a given take-off mass, so engine scaling feeds back into range through mass closure. The Breguet equation tells you what mass ratio is needed; engine scaling tells you whether you can afford it.
+</Misconception>
+
+<Counterexample title="Doubling fuel mass does not double range">
+Hold the dry mass fixed at $W_{\mathrm{dry}}$. At a fuel fraction of $\zeta=0.40$, the take-off mass is $W_0=W_{\mathrm{dry}}/0.60=1.667\,W_{\mathrm{dry}}$, so the fuel mass is $0.667\,W_{\mathrm{dry}}$. Doubling the fuel mass means carrying $1.333\,W_{\mathrm{dry}}$ of fuel, which makes the take-off mass $2.333\,W_{\mathrm{dry}}$ and the fuel fraction $1.333/2.333=0.571$. The Breguet range factor relative to the original is $\ln(1/(1-0.571))/\ln(1/(1-0.40))=\ln(2.333)/\ln(1.667)=0.847/0.511=1.66$. Doubling fuel mass buys only about 66 percent more range, while take-off mass rises by 40 percent and the vehicle must carry a much larger tank and a larger engine to lift and burn that fuel. The logarithmic mass ratio is the reason.
+</Counterexample>
+
+<Research>
+<ResearchConnection title="Generic vehicles as a common basis for hypersonic design studies">
+The AFRL report uses a family of generic hypersonic cruise vehicles — Road Runner 1X through 5X — so that different mission and technology assumptions can be evaluated with one consistent sizing method. Its appendices document each vehicle concept and trajectory data, which is what makes the family useful for comparative assessment rather than a single-point claim. The same philosophy appears across hypersonic research: air-breathing flight demonstrators such as NASA's X-43A and the Air Force's X-51A tested scramjet propulsion and waverider integration in flight, while conceptual design methods like the one in Chapter 2 translate those technology levels into mission-level estimates of range, mass, and thrust. The equations in this chapter are deliberately low-order, but they are the interface between detailed physics and system-level decisions: they tell an analyst which technology improvement — higher specific impulse, higher lift-to-drag ratio, lighter thermal protection, or better engine scaling — would actually change the mission.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="afrl-hypersonic-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={4470}
+  tolerance={20}
+  unit="km"
+  hints={[
+    String.raw`Use $R = V I_{\mathrm{sp}}(L/D)\ln[1/(1-\zeta)]$ with $\zeta=0.40$.`,
+    String.raw`Compute $\ln(1/0.60) \approx 0.5108$ first, then multiply by $1750\times1000\times5$.`,
+  ]}
+  solution={String.raw`With $V=1750\ \mathrm{m/s}$, $I_{\mathrm{sp}}=1000\ \mathrm{s}$, $L/D=5$, and $\zeta=0.40$, the mass ratio is $1/(1-0.40)=1.6667$ and $\ln(1.6667)=0.51083$. Then $R=1750\times1000\times5\times0.51083=4.4697\times10^6\ \mathrm{m}$, or about $4470\ \mathrm{km}$.`}
+  wrongAnswers={[
+    { value: 3500, explanation: 'You multiplied by the fuel fraction 0.40 instead of the logarithm ln(1/0.60). The Breguet equation depends on the mass ratio logarithmically.' },
+    { value: 1941, explanation: 'You used the base-ten logarithm log10(1/0.60) = 0.2218 instead of the natural logarithm ln(1/0.60) = 0.5108.' },
+  ]}
+>
+A cruise vehicle flies at $V=1750\ \mathrm{m/s}$ with specific impulse $I_{\mathrm{sp}}=1000\ \mathrm{s}$, lift-to-drag ratio $L/D=5$, and a cruise fuel fraction of $\zeta=0.40$. Use the Breguet range equation to estimate its cruise range in kilometres.
+</Exercise>
+
+<Exercise
+  id="afrl-hypersonic-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.363}
+  tolerance={0.012}
+  unit="m²"
+  hints={[
+    String.raw`First compute flight speed $V=6\times298=1788\ \mathrm{m/s}$ and the velocity increment $V_e-V$.`,
+    String.raw`Required thrust is $T=W/(L/D)$ with $W=mg_0$; then use $A_c=T/[\rho V(V_e-V)]$.`,
+  ]}
+  solution={String.raw`Flight speed is $V=6\times298=1788\ \mathrm{m/s}$. Weight is $W=8000\times9.81=78{,}480\ \mathrm{N}$, so cruise thrust is $T=W/5=15{,}696\ \mathrm{N}$. The velocity increment is $V_e-V=2400-1788=612\ \mathrm{m/s}$, and $\rho V=0.0395\times1788=70.63\ \mathrm{kg/(m^2\,s)}$. Therefore $A_c=15{,}696/(70.63\times612)=0.363\ \mathrm{m^2}$.`}
+  wrongAnswers={[
+    { value: 1.816, explanation: 'You used the full weight as thrust and forgot to divide by L/D = 5. At cruise the engine only has to overcome drag, which is W/(L/D).' },
+    { value: 0.541, explanation: 'You probably used a sea-level speed of sound near 340 m/s instead of the stated 298 m/s at altitude, giving Mach 6 as about 2040 m/s and the wrong velocity increment.' },
+  ]}
+>
+At Mach 6 and $25\ \mathrm{km}$ altitude, take the speed of sound as $298\ \mathrm{m/s}$ and ambient density as $0.0395\ \mathrm{kg/m^3}$. For an 8000 kg cruise vehicle with $L/D=5$ and an effective exhaust speed $V_e=2400\ \mathrm{m/s}$, compute the required engine capture area in square metres. Use $g_0=9.81\ \mathrm{m/s^2}$.
+</Exercise>
+
+<Exercise
+  id="afrl-hypersonic-3-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'It increases by a factor of 1.25, the ratio of the fuel fractions 0.50/0.40.',
+    'It increases by a factor of about 1.36, because range depends on the logarithm of the inverse fuel fraction.',
+    'It stays the same because speed, specific impulse, and lift-to-drag ratio are unchanged.',
+    'It doubles because the fuel fraction rises from 0.40 to 0.50.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Fuel fraction enters through ln(1/(1-ζ)), not linearly. Compare ln(1/0.5)=0.6931 with ln(1/0.6)=0.5108.',
+    2: 'Range does depend on fuel fraction; speed, specific impulse, and L/D are held fixed, but the mass ratio changes.',
+    3: 'The logarithm increases by a factor of about 1.36, not 2. Compare ln(1/0.5) = 0.6931 with ln(1/0.6) = 0.5108.',
+  }}
+  hints={[
+    String.raw`Take the ratio of the Breguet ranges: $\ln[1/(1-0.50)]$ divided by $\ln[1/(1-0.40)]$.`,
+    String.raw`$\ln 2 = 0.6931$ and $\ln(1/0.6) = 0.5108$.`,
+  ]}
+  solution={String.raw`With $V$, $I_{\mathrm{sp}}$, and $L/D$ fixed, the range ratio is $\ln[1/(1-0.50)]/\ln[1/(1-0.40)] = \ln(2)/\ln(1.667) = 0.6931/0.5108 = 1.357$, about 1.36. The gain is modest because the Breguet range is logarithmic in the mass ratio.`}
+>
+In the Breguet cruise equation, holding speed, specific impulse, and lift-to-drag ratio fixed, what happens to cruise range when the fuel fraction increases from 0.40 to 0.50?
+</Exercise>
+
+<Exercise
+  id="afrl-hypersonic-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from steady level flight: lift equals weight and thrust equals drag, so T = W/(L/D).',
+    'Write fuel mass flow using specific impulse, relate weight loss to fuel flow, use dR = V dt, and integrate from W0 to W1.',
+  ]}
+  solution={String.raw`In steady level cruise, lift equals weight and thrust equals drag, so $T=D=W/(L/D)$. Specific impulse is $I_{\mathrm{sp}}=T/(\dot m_f g_0)$, hence $\dot m_f=T/(g_0 I_{\mathrm{sp}})=W/(g_0 I_{\mathrm{sp}}(L/D))$. The vehicle's weight decreases at rate $dW/dt=-g_0\dot m_f=-W/[I_{\mathrm{sp}}(L/D)]$. Distance flown in time $dt$ is $dR=V\,dt$, so $dt=dR/V$. Substituting gives $dW/W=-dR/[V I_{\mathrm{sp}}(L/D)]$. Integrating from $(R=0,W=W_0)$ to $(R,W=W_1)$ yields $\ln(W_1/W_0)=-R/[V I_{\mathrm{sp}}(L/D)]$, and therefore $R=V I_{\mathrm{sp}}(L/D)\ln(W_0/W_1)$. With $\zeta=(W_0-W_1)/W_0$, $W_1/W_0=1-\zeta$, giving $R=V I_{\mathrm{sp}}(L/D)\ln[1/(1-\zeta)]$. The derivation assumes quasi-steady level cruise, constant speed, constant specific impulse and lift-to-drag ratio, and that the only mass change is fuel burn. Climb, acceleration, and off-design variations require separate trajectory accounting.`}
+>
+Derive the cruise Breguet range equation $R=V I_{\mathrm{sp}}(L/D)\ln(W_0/W_1)$ from steady level-flight force balance and the definition of specific impulse. State the assumptions you use.
+</Exercise>
+
+## 8. Synthesis
+
+Conceptual hypersonic sizing is a loop, not a formula. The mission block sets the flight condition and range requirement. Cruise force balance converts weight into a thrust requirement through $L/D$. The Breguet equation converts range, speed, specific impulse, and $L/D$ into a required fuel fraction. The engine momentum relation converts thrust and flight condition into a capture area, and the engine scaling law converts capture area into engine mass. Mass closure then asks whether payload, structure, thermal protection, fuel, and engine add up to the take-off mass that started the calculation.
+
+Every lever in the loop has a different character. Speed, $I_{\mathrm{sp}}$, and $L/D$ enter range linearly, so technology gains there translate directly. Fuel fraction enters logarithmically, which limits the value of simply carrying more fuel and makes structural mass reduction especially valuable. Capture area depends inversely on density and the velocity increment $V_e-V$, so high altitude and high Mach demand a disproportionately large engine. Engine scaling exponent $\alpha$ decides whether growing the engine preserves thrust-to-weight or erodes it. When these effects are assembled, they explain why the same generic design process can produce a family of vehicles for comparison and why changes in one requirement propagate through the whole mass statement.
+
+<Synthesis title="Hypersonic sizing at a glance">
+- **Mission:** cruise Mach and altitude set $V$, $\rho$, and the drag/thrust environment; range and payload set the mass budget.
+- **Cruise balance:** $L=W$ and $T=D=W/(L/D)$; higher $L/D$ lowers thrust and fuel flow.
+- **Breguet:** $R=V I_{\mathrm{sp}}(L/D)\ln[1/(1-\zeta)]$; linear in $V$, $I_{\mathrm{sp}}$, and $L/D$, logarithmic in mass ratio.
+- **Engine sizing:** $T\approx\rho V A_c(V_e-V)$, so $A_c=W/[(L/D)\rho V(V_e-V)]$.
+- **Engine scaling:** thrust scales with $A_c$; mass scales as $A_c^{\alpha}$ with $\alpha$ between 1 and 3/2 depending on how the flowpath is scaled.
+- **Closure:** $W_0=W_{\mathrm{dry}}/(1-\zeta)$ must hold with $W_{\mathrm{dry}}$ consistent with the scaled engine, structure, thermal protection, and payload.
+
+Continue to the <Link to="/graph?concept=trajectory">concept graph</Link> to connect these sizing relations with trajectory analysis, propellant properties, and mass-property estimation.
+</Synthesis>

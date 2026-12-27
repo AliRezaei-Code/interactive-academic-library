@@ -432,6 +432,357 @@ BOOKS: list[dict[str, Any]] = [
         "extraction": "curated:avicenna-canon",
         "concepts": ["canon-of-medicine", "history-of-medicine", "humours", "pulse"],
     },
+    # --- Computer science, engineering, history & life sciences (2026-12-27) --
+    {
+        "id": "computer-architecture-quantitative", "code": "TH-CS-03",
+        "title": "Computer Architecture: A Quantitative Approach", "shortTitle": "Computer Architecture (Hennessy & Patterson)",
+        "author": "John L. Hennessy & David A. Patterson",
+        "edition": "5th", "year": 2012, "group": "Computation", "category": "Computer Architecture",
+        "description": "The fifth edition of the quantitative approach to computer architecture: memory hierarchies, instruction-level and data-level parallelism, thread-level parallelism, and warehouse-scale computing, plus reference appendices.",
+        "source": {"file": "Computer Architecture, Fifth Edition- A Quantitative Approach.pdf", "dir": "downloads", "pages": 848, "sha256": "55edcab4c3fd"},
+        "extraction": "curated:comparch",
+        "concepts": ["computer-architecture", "pipelining", "memory-hierarchy", "parallelism"],
+    },
+    {
+        "id": "inside-the-machine", "code": "TH-CS-04",
+        "title": "Inside the Machine: An Illustrated Introduction to Microprocessors and Computer Architecture", "shortTitle": "Inside the Machine",
+        "author": "Jon Stokes",
+        "edition": "1st", "year": 2007, "group": "Computation", "category": "Microarchitecture",
+        "description": "An illustrated tour of microprocessor design: basic execution, pipelining, superscalar execution, caches, and the microarchitectures of the Pentium, PowerPC, Pentium 4, Core 2, and PowerPC 970.",
+        "source": {"file": "Inside Machine.pdf", "dir": "downloads", "pages": 320, "sha256": "b9c0bd73c816"},
+        "extraction": "outline",
+        "concepts": ["microarchitecture", "pipelining", "superscalar", "caching"],
+    },
+    {
+        "id": "rf-stealth", "code": "TH-ENG-01",
+        "title": "An Introduction to RF Stealth", "shortTitle": "RF Stealth",
+        "author": "David L. Lynch Jr.",
+        "edition": "2nd", "year": 2021, "group": "Engineering", "category": "Radar & Electronic Warfare",
+        "description": "Stealth and low-probability-of-intercept radar engineering: radar cross-section, shaping and absorbing materials, intercept receivers, exploitation of the environment, stealth waveforms, antennas, and passive observables testing.",
+        "source": {"file": "An Introduction to RF Stealth (Radar, Sonar and Navigation) -- David L_ Lynch Jr_ -- 2, 2021 -- Institution of Engineering and Technology -- 9781839531590 -- b8038bd8d01090ede8ed8ad962a99ca3 -- Anna’s Archive.pdf", "dir": "downloads", "pages": 615, "sha256": "b71226980815"},
+        "extraction": "outline",
+        "concepts": ["stealth", "radar-cross-section", "low-probability-of-intercept", "electronic-warfare"],
+    },
+    {
+        "id": "calculus-early-transcendentals", "code": "TH-MAT-01",
+        "title": "Calculus: Early Transcendentals", "shortTitle": "Calculus (Stewart, 9th ed.)",
+        "author": "James Stewart, Daniel Clegg & Saleem Watson",
+        "edition": "9th Metric Edition", "year": 2021, "group": "Mathematics & Philosophy", "category": "Calculus",
+        "description": "A complete single-variable and multivariable calculus course with early transcendentals: limits, derivatives, integrals, differential equations, sequences and series, and vector calculus.",
+        "source": {"file": "Calculus Early Transcendentals 9th Edition Metric Edition by James Stewart, Daniel Clegg, Saleem Watson.pdf", "dir": "downloads", "pages": 1421, "sha256": "01880ca48283"},
+        "extraction": "outline",
+        "concepts": ["limits", "derivatives", "integrals", "series"],
+    },
+    {
+        "id": "canadian-arctic-operations", "code": "TH-PRO-03",
+        "title": "Canadian Armed Forces Arctic Operations, 1941–2015: Lessons Learned, Lost, and Relearned", "shortTitle": "Canadian Arctic Operations",
+        "author": "Adam Lajeunesse & P. Whitney Lackenbauer (eds.)",
+        "edition": "1st", "year": 2017, "group": "Professional Reading", "category": "Arctic & Joint Operations",
+        "description": "An operational history of Canadian military activity in the Arctic from the Second World War to 2015, with seventeen case-study chapters on raids, exercises, sovereignty patrols, search and rescue, and northern deployments.",
+        "source": {"file": "2017-AL-PWL-CAF-Arctic-Ops.pdf", "dir": "downloads", "pages": 539, "sha256": "09e3adf15ea8"},
+        "extraction": "curated:arctic-ops",
+        "concepts": ["arctic-operations", "joint-operations", "lessons-learned", "canadian-armed-forces"],
+    },
+    {
+        "id": "introduction-to-algorithms", "code": "TH-CS-05",
+        "title": "Introduction to Algorithms", "shortTitle": "Introduction to Algorithms (CLRS)",
+        "author": "Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest & Clifford Stein",
+        "edition": "4th", "year": 2022, "group": "Computation", "category": "Algorithms & Data Structures",
+        "description": "The comprehensive algorithms reference: foundations and asymptotic analysis, sorting, data structures, advanced design techniques, graph algorithms, and selected advanced topics.",
+        "source": {"file": "Introduction_to_Algorithms_Thomas_H_Cormen,_Charles_E_Leiserson.pdf", "dir": "telegram", "pages": 1677, "sha256": "1164896930d1"},
+        "extraction": "outline",
+        "concepts": ["algorithms", "data-structures", "dynamic-programming", "graph-algorithms"],
+    },
+    {
+        "id": "cambridge-history-iran-vol1", "code": "TH-HIS-01",
+        "title": "The Cambridge History of Iran, Volume 1: The Land of Iran", "shortTitle": "Cambridge History of Iran I",
+        "author": "W. B. Fisher (ed.)",
+        "edition": "1st", "year": 1968, "group": "History", "category": "Iranian History",
+        "description": "The first volume of the Cambridge History of Iran surveys the land and its people: physical geography, geology, climate, hydrography, vegetation, fauna, early settlement, population, and economic life.",
+        "source": {"file": "Cambridge History of Iran. Vol.1.pdf", "dir": "telegram", "pages": 803, "sha256": "d1c518ed3e68"},
+        "extraction": "outline",
+        "concepts": ["iran", "physical-geography", "economic-history", "demography"],
+    },
+    {
+        "id": "cambridge-history-iran-vol2", "code": "TH-HIS-02",
+        "title": "The Cambridge History of Iran, Volume 2: The Median and Achaemenian Periods", "shortTitle": "Cambridge History of Iran II",
+        "author": "Ilya Gershevitch (ed.)",
+        "edition": "1st", "year": 1985, "group": "History", "category": "Iranian History",
+        "description": "Twenty-one chapters on Elam, Media, the Scythians, the rise and organisation of the Achaemenian Empire, Persia and the Greeks, and the archaeological and documentary evidence for Achaemenian rule.",
+        "source": {"file": "Cambridge History of Iran. vol.2.pdf", "dir": "telegram", "pages": 940, "sha256": "fbe5abd5c83f"},
+        "extraction": "curated:iran2",
+        "concepts": ["achaemenid-empire", "elam", "media", "persia"],
+    },
+    {
+        "id": "cambridge-history-iran-vol3", "code": "TH-HIS-03",
+        "title": "The Cambridge History of Iran, Volume 3(1): The Seleucid, Parthian and Sasanian Periods", "shortTitle": "Cambridge History of Iran III(1)",
+        "author": "Ehsan Yarshater (ed.)",
+        "edition": "1st", "year": 1983, "group": "History", "category": "Iranian History",
+        "description": "Political, numismatic, religious, and cultural history of Iran from the Seleucids through the Arsacids and Sasanians, including Iran's relations with Mesopotamia, Armenia, Rome, Byzantium, China, and the Arabs.",
+        "source": {"file": "Cambridge History of Iran. Vol.3.pdf", "dir": "telegram", "pages": 861, "sha256": "5df85fd40191"},
+        "extraction": "outline",
+        "concepts": ["seleucids", "parthians", "sasanians", "numismatics"],
+    },
+    {
+        "id": "cambridge-history-iran-vol4", "code": "TH-HIS-04",
+        "title": "The Cambridge History of Iran, Volume 4: The Period from the Arab Invasion to the Saljuqs", "shortTitle": "Cambridge History of Iran IV",
+        "author": "R. N. Frye (ed.)",
+        "edition": "1st", "year": 1975, "group": "History", "category": "Iranian History",
+        "description": "Iran from the Arab conquest through the Tahirids, Saffarids, Samanids, Ghaznavids, minor dynasties and Buyids, with chapters on social organisation, the visual arts, numismatics, the exact and life sciences, theology, and literature.",
+        "source": {"file": "Cambridge History of Iran. Vol.4.pdf", "dir": "telegram", "pages": 711, "sha256": "04e50b75ab00"},
+        "extraction": "curated:iran4",
+        "concepts": ["abbasid-caliphate", "samanids", "buyids", "islamic-science"],
+    },
+    {
+        "id": "cambridge-history-iran-vol6", "code": "TH-HIS-05",
+        "title": "The Cambridge History of Iran, Volume 6: The Timurid and Safavid Periods", "shortTitle": "Cambridge History of Iran VI",
+        "author": "Peter Jackson & Laurence Lockhart (eds.)",
+        "edition": "1st", "year": 1986, "group": "History", "category": "Iranian History",
+        "description": "The Timurid and Safavid centuries: dynastic history, administration, trade, science, religion, philosophy, carpets and textiles, architecture, painting, and Persian literature.",
+        "source": {"file": "Cambridge History of Iran. Vol.6.pdf", "dir": "telegram", "pages": 1156, "sha256": "1cacd2b3283e"},
+        "extraction": "outline",
+        "concepts": ["timurids", "safavids", "persian-art", "religion"],
+    },
+    {
+        "id": "cambridge-history-iran-vol7", "code": "TH-HIS-06",
+        "title": "The Cambridge History of Iran, Volume 7: From Nadir Shah to the Islamic Republic", "shortTitle": "Cambridge History of Iran VII",
+        "author": "Peter Avery, Gavin Hambly & Charles Melville (eds.)",
+        "edition": "1st", "year": 1991, "group": "History", "category": "Iranian History",
+        "description": "Iran from 1722 to 1979: the Afsharids, Zands, Qajars and Pahlavis; foreign relations with the Ottomans, Russia, Britain and Europe; land, tribes, cities, oil, religion, media, literature, and the arts.",
+        "source": {"file": "Cambridge History of Iran. Vol.7.pdf", "dir": "telegram", "pages": 1164, "sha256": "cf3c67f6398b"},
+        "extraction": "curated:iran7",
+        "concepts": ["qajar-dynasty", "pahlavi", "iranian-oil", "modern-iran"],
+    },
+    {
+        "id": "how-to-think-about-algorithms", "code": "TH-CS-06",
+        "title": "How to Think about Algorithms", "shortTitle": "How to Think about Algorithms (Edmonds)",
+        "author": "Jeff Edmonds",
+        "edition": "2nd", "year": 2024, "group": "Computation", "category": "Algorithms & Problem Solving",
+        "description": "A structured introduction to algorithm design through loop invariants, recursion, optimization problems, greedy algorithms, dynamic programming, and reductions, with exercises and partial solutions.",
+        "source": {"file": "Jeff Edmonds - How to Think about Algorithms-Cambridge University Press (2024).pdf", "dir": "downloads", "pages": 618, "sha256": "ae274216792b", "alternateFile": "Jeff Edmonds - How to Think about Algorithms-Cambridge University Press (2024) (1).pdf"},
+        "extraction": "outline",
+        "concepts": ["loop-invariants", "recursion", "dynamic-programming", "greedy-algorithms"],
+    },
+    {
+        "id": "fourier-transform-signal-processing", "code": "TH-ENG-02",
+        "title": "Fourier Transform: Signal Processing and Physical Sciences", "shortTitle": "Fourier Transform (Salih)",
+        "author": "Salih Mohammed Salih (ed.)",
+        "edition": "Open-access edited volume", "year": 2015, "group": "Engineering", "category": "Signal Processing",
+        "description": "Eight chapters on Fourier-transform methods: recursive fast transforms, GNSS multipath mitigation, sensitivity analysis, Henstock–Kurzweil integral transforms, double infinitesimal transforms, deconvolution, Gabor–Fourier analysis, and mineralogical characterisation.",
+        "source": {"file": "Salih_Mohammed_Salih_Fourier_Transform_Signal_Processing_and_Physical.pdf", "dir": "downloads", "pages": 218, "sha256": "0f6ea2eaa3c0"},
+        "extraction": "outline",
+        "concepts": ["fourier-transform", "fft", "signal-processing", "gabor-analysis"],
+    },
+    {
+        "id": "tcp-ip-illustrated-vol1", "code": "TH-CS-07",
+        "title": "TCP/IP Illustrated, Volume 1: The Protocols", "shortTitle": "TCP/IP Illustrated, Vol. 1",
+        "author": "W. Richard Stevens",
+        "edition": "1st", "year": 1994, "group": "Computation", "category": "Computer Networking",
+        "description": "A protocol-by-protocol tour of the TCP/IP suite — link layer, IP, ARP, RARP, ICMP, routing, UDP, IGMP, DNS, TFTP, BOOTP, TCP, SNMP, and application protocols — with packet-level explanations.",
+        "source": {"file": "TCP-IP Illustrated Volunme 1-The Protocols.pdf", "dir": "downloads", "pages": 590, "sha256": "fef283d28d40"},
+        "extraction": "curated:tcpip",
+        "concepts": ["tcp-ip", "ip-routing", "tcp-congestion", "dns"],
+    },
+    {
+        "id": "vernadsky-the-biosphere", "code": "TH-BIO-01",
+        "title": "The Biosphere", "shortTitle": "Vernadsky: The Biosphere",
+        "author": "Vladimir I. Vernadsky (trans. David B. Langmuir)",
+        "edition": "English-language edition, revised and annotated by Mark A. S. McMenamin", "year": 1998, "group": "Life Sciences", "category": "Biogeochemistry & Earth Systems",
+        "description": "Vernadsky's 1926 monograph on the biosphere as a planetary envelope of living matter, tracing cosmic energy, photosynthesis, geochemical cycles, the limits of life, and life in the hydrosphere and on land.",
+        "source": {"file": "vladimir-i-vernadsky-the-biosphere.pdf", "dir": "downloads", "pages": 93, "sha256": "69c14d6f9f8c"},
+        "extraction": "curated:vernadsky-biosphere",
+        "concepts": ["biosphere", "living-matter", "biogeochemistry", "cosmic-energy"],
+    },
+    {
+        "id": "vernadsky-biosphere-noosphere", "code": "TH-BIO-02",
+        "title": "The Biosphere and the Noösphere", "shortTitle": "Vernadsky: Biosphere and Noösphere",
+        "author": "Vladimir I. Vernadsky",
+        "edition": "American Scientist 33(1), January 1945, pp. 1–12", "year": 1945, "group": "Life Sciences", "category": "Biogeochemistry & Earth Systems",
+        "description": "Vernadsky's 1945 essay on the biosphere as a geological envelope and on the noösphere as the new planetary stage in which human thought and technology become a geological force.",
+        "source": {"file": "Vernadsky_WI_1945_The_Biosphere_and_the_Noosphere.pdf", "dir": "downloads", "pages": 13, "sha256": "cca9336aa271"},
+        "extraction": "curated:vernadsky-noosphere",
+        "concepts": ["noosphere", "biosphere", "living-matter", "geological-force"],
+    },
+    {
+        "id": "mathematical-logic-tourlakis", "code": "TH-MAT-02",
+        "title": "Mathematical Logic", "shortTitle": "Mathematical Logic (Tourlakis)",
+        "author": "George Tourlakis",
+        "edition": "1st", "year": 2008, "group": "Mathematics & Philosophy", "category": "Mathematical Logic",
+        "description": "A rigorous first course in mathematical logic: Boolean connective calculus, syntax and semantics, soundness and completeness, predicate logic, equality, and an introduction to Gödel's incompleteness theorems.",
+        "source": {"file": "Mathematical Logic -- George Tourlakis -- 1, 2008 -- Wiley -- 0470280743 -- 145c309bf0a8c70c9c0f3a8b29657ce6 -- Anna’s Archive (1).pdf", "dir": "downloads", "pages": 315, "sha256": "e9cb5ec0e735"},
+        "extraction": "outline",
+        "concepts": ["propositional-logic", "predicate-logic", "completeness", "godel-theorems"],
+    },
+    {
+        "id": "mcwp-3-40-5-electronic-warfare", "code": "TH-PRO-04",
+        "title": "MCWP 3-40.5: Electronic Warfare", "shortTitle": "MCWP 3-40.5 Electronic Warfare",
+        "author": "U.S. Marine Corps",
+        "edition": "Marine Corps Warfighting Publication", "year": 2003, "group": "Professional Reading", "category": "Military Doctrine — Electronic Warfare",
+        "description": "Marine Corps doctrine for electronic warfare: electronic warfare support, electronic attack, electronic protection, spectrum management, command and control, planning, joint and multinational operations, and MAGTF capabilities.",
+        "source": {"file": "MCWP 3-40.5 Electronic Warfare.pdf", "dir": "downloads", "pages": 74, "sha256": "cb9ff33a332e"},
+        "extraction": "outline",
+        "concepts": ["electronic-warfare", "spectrum-management", "electronic-attack", "electronic-protection"],
+    },
+    {
+        "id": "fm-3-36-electronic-warfare", "code": "TH-PRO-05",
+        "title": "FM 3-36: Electronic Warfare in Operations", "shortTitle": "FM 3-36 Electronic Warfare",
+        "author": "U.S. Department of the Army",
+        "edition": "25 February 2009", "year": 2009, "group": "Professional Reading", "category": "Military Doctrine — Electronic Warfare",
+        "description": "Army doctrine for integrating electronic warfare across full-spectrum operations: organisation, the operations process, coordination and deconfliction, joint and multinational integration, capabilities, and appendices.",
+        "source": {"file": "fm3-36(09).pdf", "dir": "downloads", "pages": 114, "sha256": "3133d262011c"},
+        "extraction": "curated:fm336",
+        "concepts": ["electronic-warfare", "operations-process", "joint-operations", "spectrum-management"],
+    },
+    {
+        "id": "series-i-milling-machines-manual", "code": "TH-ENG-04",
+        "title": "Installation, Operation, Maintenance, and Parts List: Series I Milling Machines", "shortTitle": "Series I Milling Machines Manual",
+        "author": "Manual No. M-450 (machine tool manufacturer)",
+        "edition": "Revised 29 August 2005", "year": 2005, "group": "Engineering", "category": "Mechanical Engineering & Machining",
+        "description": "A machine-tool service manual: installation and levelling, head and power-feed controls, lubrication and maintenance, gib and screw adjustment, and illustrated parts listings for Series I milling machines.",
+        "source": {"file": "05e4f307-f646-4d38-ab55-01f9994148ff.pdf", "dir": "telegram", "pages": 134, "sha256": "f7740fb8a3b2"},
+        "extraction": "outline",
+        "concepts": ["milling-machine", "maintenance", "lubrication", "parts-list"],
+    },
+    {
+        "id": "pattern-recognition-machine-learning", "code": "TH-CS-08",
+        "title": "Pattern Recognition and Machine Learning", "shortTitle": "Pattern Recognition and Machine Learning (Bishop)",
+        "author": "Christopher M. Bishop",
+        "edition": "1st", "year": 2006, "group": "Computation", "category": "Machine Learning",
+        "description": "A Bayesian treatment of pattern recognition: probability distributions, linear models, neural networks, kernel methods, graphical models, mixture models and EM, approximate inference, sampling, latent variables, and sequential data.",
+        "source": {"file": "Bishop_Pattern_Recognition_And_Machine.pdf", "dir": "telegram", "pages": 758, "sha256": "4ee767e0a6b0"},
+        "extraction": "outline",
+        "concepts": ["bayesian-inference", "graphical-models", "kernel-methods", "variational-inference"],
+    },
+    {
+        "id": "social-economic-networks", "code": "TH-MAT-03",
+        "title": "Social and Economic Networks", "shortTitle": "Social and Economic Networks (Jackson)",
+        "author": "Matthew O. Jackson",
+        "edition": "1st", "year": 2008, "group": "Mathematics & Philosophy", "category": "Network Science & Economics",
+        "description": "A synthesis of network analysis and theory: representing and measuring networks, random graph models, strategic network formation, diffusion, learning, games on networks, networked markets, cooperative games, and empirical identification.",
+        "source": {"file": "Social_and_Economic_Networks_by_Matthew_O_Jackson_z_lib_org.pdf", "dir": "telegram", "pages": 648, "sha256": "c3b7fb483b68"},
+        "extraction": "curated:jackson",
+        "concepts": ["network-structure", "random-graphs", "strategic-network-formation", "diffusion"],
+    },
+    {
+        "id": "deep-reinforcement-learning-action", "code": "TH-CS-09",
+        "title": "Deep Reinforcement Learning in Action", "shortTitle": "Deep Reinforcement Learning in Action",
+        "author": "Alexander Zai & Brandon Brown",
+        "edition": "1st", "year": 2020, "group": "Computation", "category": "Reinforcement Learning",
+        "description": "A hands-on introduction to deep reinforcement learning: Markov decision processes, deep Q-networks, policy gradients, actor–critic methods, evolutionary strategies, distributional DQN, curiosity-driven exploration, and multi-agent RL.",
+        "source": {"file": "Deep_Reinforcement_Learning_in_Action_Manning_Publications_2020.pdf", "dir": "telegram", "pages": 383, "sha256": "1dc2c122a08d"},
+        "extraction": "outline",
+        "concepts": ["reinforcement-learning", "markov-decision-processes", "policy-gradients", "q-learning"],
+    },
+    {
+        "id": "art-of-memory-forensics", "code": "TH-CS-10",
+        "title": "The Art of Memory Forensics: Detecting Malware and Threats in Windows, Linux, and Mac Memory", "shortTitle": "The Art of Memory Forensics",
+        "author": "Michael Hale Ligh, Andrew Case, Jamie Levy & Aaron Walters",
+        "edition": "1st", "year": 2014, "group": "Computation", "category": "Digital Forensics",
+        "description": "Memory forensics across Windows, Linux, and macOS: acquisition, data structures, the Volatility Framework, process and kernel internals, malware hunting, registry and network artifacts, rootkits, and event reconstruction.",
+        "source": {"file": "The Art of Memory Forensics.pdf", "dir": "telegram", "pages": 914, "sha256": "a87355591cb5"},
+        "extraction": "outline",
+        "concepts": ["memory-forensics", "volatility", "malware-analysis", "rootkits"],
+    },
+    {
+        "id": "social-engineering-hadnagy", "code": "TH-CS-11",
+        "title": "Social Engineering: The Art of Human Hacking", "shortTitle": "Social Engineering (Hadnagy)",
+        "author": "Christopher Hadnagy",
+        "edition": "1st", "year": 2011, "group": "Computation", "category": "Security & Human Factors",
+        "description": "How social engineering works and how to defend against it: information gathering, elicitation, pretexting, psychological principles, influence, tools, case studies, and prevention.",
+        "source": {"file": "Social_Engineering__The_Art_of_Human.pdf", "dir": "telegram", "pages": 477, "sha256": "1a4a521c46a0"},
+        "extraction": "curated:social-engineering",
+        "concepts": ["social-engineering", "pretexting", "elicitation", "influence"],
+    },
+    {
+        "id": "secure-coding-c-cpp", "code": "TH-CS-12",
+        "title": "Secure Coding in C and C++: Chapter 2 — Strings (excerpt)", "shortTitle": "Secure Coding in C and C++ (Chapter 2)",
+        "author": "Robert C. Seacord",
+        "edition": "2nd edition — supplied PDF contains Chapter 2, Strings, and index", "year": 2013, "group": "Computation", "category": "Software Security",
+        "description": "The Strings chapter of Secure Coding in C and C++: character-string representation, common manipulation errors, vulnerabilities and exploits, mitigation strategies, runtime protection, and notable vulnerabilities.",
+        "source": {"file": "Secure Coding in C and C++.pdf", "dir": "telegram", "pages": 146, "sha256": "796e28745a1b"},
+        "extraction": "outline",
+        "concepts": ["buffer-overflow", "string-handling", "runtime-protection", "c-webs"],
+    },
+    {
+        "id": "introduction-to-memeticism", "code": "TH-PHI-17",
+        "title": "Introduction to Memeticism", "shortTitle": "Introduction to Memeticism",
+        "author": "fren anonymous",
+        "edition": "Self-published essay", "year": 2022, "group": "Philosophy", "category": "Memetics & Cybernetics",
+        "description": "A short speculative essay presenting memeticism as a practice of identity formation in the information age: the philosopher's meme, memæsis, soul fragments and nexuses, knowledge polarity, and digital templating.",
+        "source": {"file": "Introduction to Memeticism.pdf", "dir": "telegram", "pages": 7, "sha256": "72b21628ed17"},
+        "extraction": "curated:memeticism",
+        "concepts": ["memetics", "identity", "soul-fragment", "templating"],
+    },
+    {
+        "id": "mrbeast-production-handbook", "code": "TH-PRO-07",
+        "title": "How to Succeed in MrBeast Production", "shortTitle": "MrBeast Production Handbook",
+        "author": "Jimmy Donaldson (MrBeast)",
+        "edition": "Internal production handbook", "year": 2024, "group": "Professional Reading", "category": "Content Production",
+        "description": "An internal handbook on high-volume YouTube production: click-through rate, average view duration, content and creative process, team ownership, daily bottleneck checks, and career expectations.",
+        "source": {"file": "How-To-Succeed-At-MrBeast-Production.pdf", "dir": "telegram", "pages": 36, "sha256": "e524204e4b97"},
+        "extraction": "curated:mrbeast",
+        "concepts": ["youtube", "click-through-rate", "average-view-duration", "production-management"],
+    },
+    {
+        "id": "fpv-drone-tactics-handbook", "code": "TH-PRO-06",
+        "title": "Справочник: Тактика применения противником FPV-дронов (в схемах) и способы противодействия", "shortTitle": "FPV Drone Tactics Handbook (RU)",
+        "author": "ЛДВ (составитель)",
+        "edition": "Russian-language tactical handbook", "year": 2024, "group": "Professional Reading", "category": "Unmanned Systems & Tactics",
+        "description": "A Russian-language handbook illustrating nineteen FPV-drone employment techniques and recommended countermeasures at the line of contact, with basic FPV characteristics, crew roles, and technical specifications.",
+        "source": {"file": "Справочник - Тактика FPV.pdf", "dir": "telegram", "pages": 32, "sha256": "c5d060e43ab7"},
+        "extraction": "curated:fpv",
+        "concepts": ["fpv-drones", "tactics", "counter-drone", "electronic-warfare"],
+    },
+    {
+        "id": "generic-hypersonic-vehicles", "code": "TH-ENG-05",
+        "title": "Generic Hypersonic Vehicles for Conceptual Design Analyses", "shortTitle": "Generic Hypersonic Vehicles (AFRL)",
+        "author": "Brent Ruttle, Jacob Stork & Glenn Liston (AFRL/RQHT)",
+        "edition": "AFRL technical report, September 2012", "year": 2012, "group": "Engineering", "category": "Aerospace Engineering",
+        "description": "The AFRL Road Runner family of five generic hypersonic cruise vehicle concepts (1X–5X), covering mission sizing, scramjet engine scaling, waverider aerodynamics, mass properties, and trajectory data.",
+        "source": {"file": "AFRL+Hypersonic+Missile+Report.pdf", "dir": "telegram", "pages": 138, "sha256": "0af7adb670ae"},
+        "extraction": "curated:afrl",
+        "concepts": ["hypersonic-flight", "scramjet", "waverider", "trajectory"],
+    },
+    {
+        "id": "python-for-signal-processing", "code": "TH-ENG-03",
+        "title": "Python for Signal Processing: Featuring IPython Notebooks", "shortTitle": "Python for Signal Processing (Unpingco)",
+        "author": "José Unpingco",
+        "edition": "1st", "year": 2014, "group": "Engineering", "category": "Signal Processing & Scientific Computing",
+        "description": "Signal processing with Python and IPython notebooks: sampling, the discrete-time Fourier transform, spectral analysis and windows, finite impulse response filters, and practical numerical examples.",
+        "source": {"file": "signal.pdf", "dir": "telegram", "pages": 133, "sha256": "2001cf97df98"},
+        "extraction": "outline",
+        "concepts": ["sampling", "dft", "spectral-analysis", "fir-filters"],
+    },
+    {
+        "id": "understanding-machine-learning", "code": "TH-CS-13",
+        "title": "Understanding Machine Learning: From Theory to Algorithms", "shortTitle": "Understanding Machine Learning",
+        "author": "Shai Shalev-Shwartz & Shai Ben-David",
+        "edition": "1st", "year": 2014, "group": "Computation", "category": "Machine Learning Theory",
+        "description": "A theoretical foundation for machine learning: PAC learning, uniform convergence, VC-dimension, the bias–complexity trade-off, linear predictors, boosting, stochastic gradient descent, support vector machines, neural networks, and advanced models.",
+        "source": {"file": "Understanding Machine Learning (en).pdf", "dir": "telegram", "pages": 416, "sha256": "f0d168982c4a"},
+        "extraction": "outline",
+        "concepts": ["pac-learning", "vc-dimension", "stochastic-gradient-descent", "regularization"],
+    },
+    {
+        "id": "gaussian-processes-machine-learning", "code": "TH-CS-14",
+        "title": "Gaussian Processes for Machine Learning", "shortTitle": "Gaussian Processes for Machine Learning",
+        "author": "Carl Edward Rasmussen & Christopher K. I. Williams",
+        "edition": "1st", "year": 2006, "group": "Computation", "category": "Machine Learning & Bayesian Statistics",
+        "description": "A systematic treatment of Gaussian processes for regression and classification: function-space and weight-space views, covariance functions, model selection, theoretical perspectives, and approximation methods for large datasets.",
+        "source": {"file": "Gaussian Processes for Machine Learning (en).pdf", "dir": "telegram", "pages": 266, "sha256": "9500efb9ad61"},
+        "extraction": "curated:gpml",
+        "concepts": ["gaussian-process", "covariance-function", "marginal-likelihood", "bayesian-inference"],
+    },
+    {
+        "id": "introduction-to-deep-learning", "code": "TH-CS-15",
+        "title": "Introduction to Deep Learning: From Logical Calculus to Artificial Intelligence", "shortTitle": "Introduction to Deep Learning (Skansi)",
+        "author": "Sandro Skansi",
+        "edition": "1st", "year": 2018, "group": "Computation", "category": "Deep Learning",
+        "description": "Deep learning from its logical and cognitive-science origins: machine-learning basics, feedforward networks and backpropagation, regularization, convolutional and recurrent networks, autoencoders, and neural language models.",
+        "source": {"file": "Introduction to Deep Learning (en).pdf", "dir": "telegram", "pages": 196, "sha256": "8cdfdb3305ac"},
+        "extraction": "outline",
+        "concepts": ["neural-networks", "backpropagation", "convolutional-networks", "recurrent-networks"],
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -535,6 +886,9 @@ OUTLINE_BLOCKLIST = {
     "notation", "2nd edition – 1st edition problem correlation grid", "part ii - applications",
     "further problems on chapter 1", "introduction to the tenth anniversary edition",
     "afterword to the tenth anniversary edition", "book cover", "3rd edition info",
+    "mathematical notation", "references", "symbols", "halftitle", "imprints page",
+    "endorsements", "additional material", "©", "list of plates", "list of maps",
+    "list of tables", "list of text figures", "front page", "frontmatter", "units of measurement",
 }
 
 
@@ -616,20 +970,67 @@ def from_outline(pdf: Path, mode: str) -> list[dict[str, Any]]:
         raw = drop_nested(raw)
     elif mode == "girard_evolution":
         raw = [n for n in raw if n["title"].startswith("Introduction") or re.match(r"^\d+\s", n["title"])]
+    elif mode == "inside_machine":
+        raw = [n for n in raw if n["title"] not in ("Preface", "Acknowledgments", "Bibliography and Suggested Reading", "Index", "Updates")]
+        chapter_no = 0
+        for n in raw:
+            if n["title"] != "Introduction":
+                chapter_no += 1
+                n["_forced_number"] = str(chapter_no)
+    elif mode == "calculus":
+        raw = [n for n in raw if n["title"].startswith(("A Preview of Calculus", "Chapter ", "Appendixes"))]
+    elif mode == "iran_outline":
+        raw = [n for n in raw if n["title"].startswith(("Part ", "Part-")) or re.match(r"^\d+[a-z]?\s", n["title"])]
+    elif mode == "tourlakis":
+        raw = [n for n in raw if n["title"].startswith(("PART ", "Appendix A"))]
+    elif mode == "mcwp_ew":
+        raw = [n for n in raw if n["title"].startswith(("CHAPTER ", "APPENDIX "))]
+    elif mode == "milling":
+        raw = [n for n in raw if n["title"].startswith("Chapter ")]
+    elif mode == "drl":
+        raw = [n for n in raw if re.match(r"^(Part \d+|Appendix)", n["title"])]
+    elif mode == "secure_coding":
+        raw = [n for n in raw if n["title"].startswith("Chapter 2")]
 
     def convert(items: list[dict[str, Any]], depth: int, counter: list[int]) -> list[dict[str, Any]]:
         out = []
         for it in items:
             title = it["title"]
             number: str | None = None
-            if mode in ("feynman_lectures", "griffiths_qm", "griffiths_em"):
-                m = re.match(r"^Chapter\s+(\d+)\.?\s*(.*)$", title)
+            if it.get("_forced_number") is not None:
+                number, title = str(it["_forced_number"]), title
+            elif mode == "calculus":
+                m = re.match(r"^Chapter\s+(\d+):\s*(.*)$", title)
+                if m:
+                    number, title = m.group(1), m.group(2)
+                else:
+                    number, title = split_number(title)
+            elif mode == "tourlakis":
+                m = re.match(r"^PART\s+([IVX]+)\s+(.*)$", title)
+                if m:
+                    number, title = m.group(1), m.group(2)
+                else:
+                    number, title = split_number(title)
+            elif mode == "mcwp_ew":
+                m = re.match(r"^CHAPTER\s+(\d+)\s+(.*)$", title) or re.match(r"^APPENDIX\s+([A-Z])\s+(.*)$", title)
+                if m:
+                    number, title = m.group(1), m.group(2)
+                else:
+                    number, title = split_number(title)
+            elif mode == "drl":
+                m = re.match(r"^Part\s+(\d+)[—\-]\s*(.*)$", title)
                 if m:
                     number, title = m.group(1), m.group(2)
                 else:
                     number, title = split_number(title)
             elif mode == "heidegger_nietzsche":
                 m = re.match(r"^VOLUME\s+([IVX]+):\s*(.*)$", title)
+                if m:
+                    number, title = m.group(1), m.group(2)
+                else:
+                    number, title = split_number(title)
+            elif mode in ("feynman_lectures", "griffiths_qm", "griffiths_em"):
+                m = re.match(r"^Chapter\s+(\d+)\.?\s*(.*)$", title)
                 if m:
                     number, title = m.group(1), m.group(2)
                 else:
@@ -647,6 +1048,8 @@ def from_outline(pdf: Path, mode: str) -> list[dict[str, Any]]:
             else:
                 number, title = split_number(title)
             title = clean_text(title)
+            if mode == "milling" and title.startswith("- "):
+                title = title[2:].strip()
             if mode == "feynman_lectures" and title.startswith("."):
                 title = title.lstrip(". ")
             node = make_node(title, it.get("page"), depth, counter, number)
@@ -996,6 +1399,22 @@ CURATED_TREES = {
     "caminada": curated.CAMINADA,
     "avicenna-physics": curated.AVICENNA_PHYSICS,
     "avicenna-canon": curated.AVICENNA_CANON,
+    "comparch": curated.COMPARCH,
+    "arctic-ops": curated.ARCTIC_OPS,
+    "tcpip": curated.TCPIP,
+    "iran2": curated.IRAN2,
+    "iran4": curated.IRAN4,
+    "iran7": curated.IRAN7,
+    "fm336": curated.FM336,
+    "jackson": curated.JACKSON,
+    "social-engineering": curated.SOCIAL_ENGINEERING,
+    "gpml": curated.GPML,
+    "mrbeast": curated.MRBEAST,
+    "fpv": curated.FPV,
+    "memeticism": curated.MEMETICISM,
+    "afrl": curated.AFRL,
+    "vernadsky-biosphere": curated.VERNADSKY_BIOSPHERE,
+    "vernadsky-noosphere": curated.VERNADSKY_NOOSPHERE,
 }
 
 
@@ -1105,6 +1524,16 @@ def build_manifest(book: dict[str, Any]) -> dict[str, Any]:
             "hegel-collected-works": "hegel",
             "heidegger-nietzsche": "heidegger_nietzsche",
             "girard-evolution": "girard_evolution",
+            "inside-the-machine": "inside_machine",
+            "calculus-early-transcendentals": "calculus",
+            "cambridge-history-iran-vol1": "iran_outline",
+            "cambridge-history-iran-vol3": "iran_outline",
+            "cambridge-history-iran-vol6": "iran_outline",
+            "mathematical-logic-tourlakis": "tourlakis",
+            "mcwp-3-40-5-electronic-warfare": "mcwp_ew",
+            "series-i-milling-machines-manual": "milling",
+            "deep-reinforcement-learning-action": "drl",
+            "secure-coding-c-cpp": "secure_coding",
         }.get(book["id"], "generic")
         nodes = from_outline(pdf, mode)
     elif extraction == "feynman_lectures":

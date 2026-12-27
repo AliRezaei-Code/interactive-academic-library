@@ -1,0 +1,450 @@
+export const jacketSteps = [
+  {
+    op: 'Start from the jacket inverse of each factor',
+    from: String.raw`A^{-1} = \frac{1}{m}\bigl((A^{(-1)})^{T}\bigr),\qquad B^{-1} = \frac{1}{n}\bigl((B^{(-1)})^{T}\bigr)`,
+    to: String.raw`(A\otimes B)^{-1} = A^{-1}\otimes B^{-1} = \frac{1}{m}\bigl((A^{(-1)})^{T}\bigr)\otimes \frac{1}{n}\bigl((B^{(-1)})^{T}\bigr)`,
+    why: String.raw`Here $A^{(-1)}$ denotes the entrywise reciprocal of $A$, so $(A^{(-1)})_{ij} = 1/a_{ij}$. Assume $A$ has order $m$ and $B$ has order $n$ and both are jacket matrices. The mixed-product inverse identity for Kronecker products states that $(A\otimes B)^{-1} = A^{-1}\otimes B^{-1}$. Substitute the two jacket definitions.`,
+    identity: String.raw`(A\otimes B)^{-1} = A^{-1}\otimes B^{-1}`,
+  },
+  {
+    op: 'Move the scalar factors outside the Kronecker product',
+    from: String.raw`\frac{1}{m}\bigl((A^{(-1)})^{T}\bigr)\otimes \frac{1}{n}\bigl((B^{(-1)})^{T}\bigr)`,
+    to: String.raw`\frac{1}{mn}\Bigl((A^{(-1)})^{T}\otimes (B^{(-1)})^{T}\Bigr)`,
+    why: String.raw`The Kronecker product is bilinear, so scalar multiples slide out: $(\lambda X)\otimes(\mu Y) = \lambda\mu\,(X\otimes Y)$. Multiplying the two denominators gives order $mn$, the order of the Kronecker product $A\otimes B$.`,
+  },
+  {
+    op: 'Recognise the transpose and the entrywise reciprocal of the product',
+    from: String.raw`\frac{1}{mn}\Bigl((A^{(-1)})^{T}\otimes (B^{(-1)})^{T}\Bigr)`,
+    to: String.raw`\frac{1}{mn}\Bigl(((A\otimes B)^{(-1)})^{T}\Bigr)`,
+    why: String.raw`The transpose distributes over the Kronecker product: $X^{T}\otimes Y^{T} = (X\otimes Y)^{T}$. The entrywise reciprocal also distributes: $((A\otimes B)^{(-1)})_{(i,r),(j,s)} = 1/(a_{ij}b_{rs}) = (A^{(-1)}\otimes B^{(-1)})_{(i,r),(j,s)}$. Combining these identities puts the expression exactly into the jacket form for order $mn$, so $A\otimes B$ is a jacket matrix.`,
+    identity: String.raw`(X\otimes Y)^{T} = X^{T}\otimes Y^{T}, \qquad (A\otimes B)^{(-1)} = A^{(-1)}\otimes B^{(-1)}`,
+  },
+];
+
+export const dftSteps = [
+  {
+    op: 'Split the sum into even-indexed and odd-indexed inputs',
+    from: String.raw`X[k] = \sum_{n=0}^{N-1} x[n]\,W_N^{kn}`,
+    to: String.raw`X[k] = \sum_{r=0}^{N/2-1} x[2r]\,W_N^{2rk} + W_N^{k}\sum_{r=0}^{N/2-1} x[2r+1]\,W_N^{2rk}`,
+    why: String.raw`Every index $n$ is either $2r$ or $2r+1$ for a unique $r$ between $0$ and $N/2-1$. The factor $W_N^{k(2r+1)}$ separates into $W_N^{k}$ times $W_N^{2rk}$, which pulls the odd-input factor $W_N^{k}$ outside the second sum. No approximation is involved; this is just grouping the terms of the definition.`,
+  },
+  {
+    op: 'Replace the squared root of unity by a half-size root',
+    from: String.raw`W_N^{2rk} = \bigl(e^{-2\pi i/N}\bigr)^{2rk}`,
+    to: String.raw`X[k] = E[k \bmod M] + W_N^{k}\,O[k \bmod M],\qquad M = N/2`,
+    why: String.raw`Since $W_N^2 = e^{-4\pi i/N} = e^{-2\pi i/(N/2)} = W_{N/2}$ with $M = N/2$, the two sums are exactly the $M$-point DFTs of the even and odd subsequences: $E[j] = \sum_{r=0}^{M-1} x[2r] W_M^{rj}$ and $O[j] = \sum_{r=0}^{M-1} x[2r+1] W_M^{rj}$. The half-size DFT is periodic modulo $M$, so index $k$ wraps to $k \bmod M$.`,
+    identity: String.raw`W_N^{2} = W_{N/2}`,
+  },
+  {
+    op: 'Evaluate the second half of the spectrum using the sign flip',
+    from: String.raw`k \;\longrightarrow\; k + M`,
+    to: String.raw`X[k+M] = E[k] - W_N^{k}\,O[k],\qquad k = 0,1,\dots,M-1`,
+    why: String.raw`The twiddle factor at $k+M$ is $W_N^{k+M} = W_N^{k}W_N^{M}$. Since $W_N^{M} = e^{-2\pi i M/N} = e^{-\pi i} = -1$, the odd contribution changes sign. The even and odd half-size transforms are periodic modulo $M$, so $E[k+M] = E[k]$ and $O[k+M] = O[k]$. Thus the two halves of the spectrum are produced from the same $E$ and $O$ by one addition and one subtraction.`,
+    identity: String.raw`W_N^{N/2} = -1`,
+  },
+  {
+    op: 'Assemble the block factorization of the DFT matrix',
+    from: String.raw`E = F_{N/2}x_{\mathrm{even}},\qquad O = F_{N/2}x_{\mathrm{odd}}`,
+    to: String.raw`F_N = \begin{bmatrix} I & D \\ I & -D \end{bmatrix}\begin{bmatrix} F_{N/2} & 0 \\ 0 & F_{N/2} \end{bmatrix} P_N`,
+    why: String.raw`The permutation matrix $P_N$ rearranges the input as $[x_{\mathrm{even}}; x_{\mathrm{odd}}]$, the block diagonal matrix applies the same half-size DFT to each part, and $D = \operatorname{diag}(W_N^0,\dots,W_N^{N/2-1})$ supplies the twiddles. The left block matrix combines $E$ and $D O$ into the first half of the spectrum and $E$ and $-D O$ into the second half.`,
+  },
+  {
+    op: 'Factor the butterfly and solve the recurrence',
+    from: String.raw`\begin{bmatrix} I & D \\ I & -D \end{bmatrix} = (H_2\otimes I_{N/2})\operatorname{diag}(I_{N/2},D)`,
+    to: String.raw`T(N) = 2\,T(N/2) + \Theta(N) \;\Longrightarrow\; T(N) = \Theta(N\log_2 N)`,
+    why: String.raw`The pure addition-subtraction core $H_2\otimes I_{N/2} = \begin{bmatrix} I & I \\ I & -I \end{bmatrix}$ is a jacket Hadamard matrix; the twiddles sit in a diagonal matrix next to it. Applying the same factorization to the two half-size DFTs yields a recursion tree with $\log_2 N$ stages, each costing a linear number of operations. With base case $T(1) = O(1)$, the recurrence gives $T(N) = O(N\log_2 N)$ instead of the direct $O(N^2)$ matrix-vector product.`,
+    geometry: 'Each stage is a layer of butterflies: pair entries, multiply one branch by a twiddle, then add and subtract. The network has log base two of N layers, each containing N over two butterflies.',
+  },
+];
+
+export const dctDstSteps = [
+  {
+    op: 'Read the entry of the reversed DCT-II row',
+    from: String.raw`C_N[m,n] = \alpha_m \cos\frac{\pi m(2n+1)}{2N}`,
+    to: String.raw`C_N[N-1-m,\,n] = \alpha_{N-1-m}\cos\frac{\pi (N-1-m)(2n+1)}{2N}`,
+    why: String.raw`Let $m$ range from $0$ to $N-1$. Reversing the rows of $C_N$ replaces row index $m$ by $N-1-m$; the normalization factor $\alpha_{N-1-m}$ travels with the row. Recall that $\alpha_0 = 1/\sqrt{N}$ and $\alpha_k = \sqrt{2/N}$ for $k \gt 0$.`,
+  },
+  {
+    op: 'Rewrite the cosine angle as a half-integer turn minus a small angle',
+    from: String.raw`\frac{\pi (N-1-m)(2n+1)}{2N}`,
+    to: String.raw`\frac{\pi(2n+1)}{2} - \frac{\pi(m+1)(2n+1)}{2N} = \pi n + \frac{\pi}{2} - \theta`,
+    why: String.raw`Expand $(N-1-m)(2n+1) = N(2n+1) - (m+1)(2n+1)$ and divide by $2N$. The first term is $\pi(2n+1)/2 = \pi n + \pi/2$, and the second is $\theta = \pi(m+1)(2n+1)/(2N)$. The angle is of the form $A - \theta$ with $A = \pi n + \pi/2$. Using $\cos(A-\theta) = \cos A\cos\theta + \sin A\sin\theta$, together with $\cos(\pi n + \pi/2) = -\sin(\pi n) = 0$ and $\sin(\pi n + \pi/2) = \cos(\pi n) = (-1)^n$, leaves $(-1)^n\sin\theta$.`,
+    identity: String.raw`\cos(\pi n + \tfrac{\pi}{2} - \theta) = (-1)^n \sin\theta`,
+  },
+  {
+    op: 'Multiply the input columns by alternating signs',
+    from: String.raw`\bigl(\bar{I}_N C_N M_N\bigr)_{m,n} = (-1)^n\,C_N[N-1-m,\,n]`,
+    to: String.raw`= (-1)^n\,\alpha_{N-1-m}\,(-1)^n \sin\frac{\pi(m+1)(2n+1)}{2N} = \alpha_{N-1-m}\sin\frac{\pi(m+1)(2n+1)}{2N}`,
+    why: String.raw`Let $\bar{I}_N$ be the reversal matrix with ones on the anti-diagonal and $M_N = \operatorname{diag}(1,-1,1,-1,\dots)$ with entry $(-1)^n$ on the diagonal. Reversal on the left picks row $N-1-m$, and $M_N$ on the right multiplies column $n$ by $(-1)^n$. The two signs combine to $(-1)^{2n} = 1$.`,
+  },
+  {
+    op: 'Match the normalization with the DST-II definition',
+    from: String.raw`\alpha_{N-1-m}\sin\frac{\pi(m+1)(2n+1)}{2N}`,
+    to: String.raw`S_N[m,n] = \beta_m \sin\frac{\pi(m+1)(2n+1)}{2N} \quad\Longrightarrow\quad S_N = \bar{I}_N C_N M_N`,
+    why: String.raw`For $m \lt N-1$, the index $N-1-m$ is positive, so $\alpha_{N-1-m} = \sqrt{2/N} = \beta_m$. For $m = N-1$, the reversed row is row $0$, giving $\alpha_0 = 1/\sqrt{N} = \beta_{N-1}$, exactly the special normalization of the last DST-II row. Hence every entry matches, so $S_N = \bar{I}_N C_N M_N$. Since $\bar{I}_N^2 = I_N$ and $M_N^2 = I_N$, multiplying on the left by $\bar{I}_N$ and on the right by $M_N$ also gives $C_N = \bar{I}_N S_N M_N$.`,
+  },
+];
+
+<PrereqNote>
+You need complex numbers on the unit circle, especially roots of unity $W_N = e^{-2\pi i/N}$ and the fact that $W_N^{N/2} = -1$. You should be comfortable with matrix transpose, conjugate transpose, inverse, diagonal matrices and the Kronecker product, including $(A\otimes B)^{-1} = A^{-1}\otimes B^{-1}$ and $(X\otimes Y)^T = X^T\otimes Y^T$. Familiarity with the discrete Fourier transform and with cosine and sine sums will make the transform definitions easier to read; every definition used later is stated explicitly.
+</PrereqNote>
+
+Every modern signal-processing chain depends on computing a transform quickly. The discrete Fourier transform (DFT) turns a block of $N$ samples into $N$ frequency coefficients, the discrete cosine transform of type II (DCT-II) concentrates the energy of smooth signals into a few low-frequency coefficients, and the discrete sine transform of type II (DST-II) handles signals that vanish or change abruptly at block boundaries. Their direct matrix descriptions all cost $O(N^2)$ operations, which is far too much for real-time video, wireless receivers and radar. Fast algorithms exploit a recursive structure inside the transform matrices. This chapter shows how that structure can be organised through **Jacket matrices**: matrices whose inverse is obtained by taking the entrywise reciprocal and transposing.
+
+The chapter of the source volume by Park and Lee develops three connected ideas. First, it defines Jacket matrices and builds higher-order block-wise inverse Jacket matrices recursively by the Kronecker product with the 2 by 2 Hadamard matrix. Second, it derives recursive sparse factorizations of the DCT-II, DST-II and DFT matrices in which the same 2 by 2 butterfly appears at every stage and only the local diagonal, triangular or permutation blocks change. Third, it packages these factorizations into a unified hybrid architecture that can switch between the three transforms. This module builds the mathematics from the ground up, checks every identity, and shows where the shared structure comes from and where it has limits.
+
+<SourceRef>Park, D. and Lee, M. H., "Jacket Matrix Based Recursive Fourier Analysis and Its Applications," in Fourier Transform — Signal Processing and Physical Sciences, ed. S. M. Salih, IntechOpen, 2015, pp. 9–29</SourceRef>
+
+## 1. Three Transforms and One Structural Problem
+
+Let $x = (x_0,\dots,x_{N-1})^T$ be a vector of $N$ real samples and let $W_N = e^{-2\pi i/N}$. The $N$-point DFT is defined by
+
+$$
+X[k] = \sum_{n=0}^{N-1} x[n]\,W_N^{kn}, \qquad k = 0,1,\dots,N-1.
+$$
+
+In matrix form $X = F_N x$ with $(F_N)_{kn} = W_N^{kn}$. The columns of $F_N$ are orthogonal: $F_N F_N^* = N I_N$, where the star denotes conjugate transpose, so $F_N^{-1} = \frac{1}{N} F_N^*$. This unitarity makes the DFT a numerically stable orthogonal basis.
+
+<Definition term="Discrete Fourier transform" symbol="F_N">
+The N-point DFT matrix has entries $(F_N)_{kn} = W_N^{kn}$ with $W_N = e^{-2\pi i/N}$. It maps a sampled signal to its complex frequency coefficients and satisfies $F_N^{-1} = \frac{1}{N}F_N^*$ and $F_N F_N^* = N I_N$.
+</Definition>
+
+The DCT-II and DST-II are real orthogonal transforms built from half-angle cosines and sines. With the conventions of this chapter, the orthonormal DCT-II matrix has entries
+
+$$
+C_N[k,n] = \alpha_k \cos\frac{\pi k(2n+1)}{2N}, \qquad
+\alpha_0 = \frac{1}{\sqrt{N}}, \quad \alpha_k = \sqrt{\frac{2}{N}}\ \text{ for } k \gt 0.
+$$
+
+The orthonormal DST-II matrix has entries
+
+$$
+S_N[k,n] = \beta_k \sin\frac{\pi (k+1)(2n+1)}{2N}, \qquad
+\beta_{N-1} = \frac{1}{\sqrt{N}}, \quad \beta_k = \sqrt{\frac{2}{N}}\ \text{ for } k \lt N-1.
+$$
+
+Both matrices are orthogonal: $C_N C_N^T = I_N$ and $S_N S_N^T = I_N$. Notice the asymmetry in the normalization. The DCT-II singles out its first row, where $k = 0$ makes the cosine identically one; the DST-II singles out its last row, where $k+1 = N$ makes the sine equal to $(-1)^n$. That difference is exactly what the reversal-and-sign identity between $C_N$ and $S_N$ will account for.
+
+<Definition term="DCT-II" symbol="C_N">
+The orthonormal type-II discrete cosine transform. Each row is a sampled cosine with half-sample phase shift $(2n+1)/2$, and the zero-frequency row is scaled by $1/\sqrt{N}$ instead of $\sqrt{2/N}$ so that all rows have unit Euclidean norm.
+</Definition>
+
+<Definition term="DST-II" symbol="S_N">
+The orthonormal type-II discrete sine transform. Its rows are sampled sines with frequency index $k+1$ and half-sample phase shift, with the last row scaled by $1/\sqrt{N}$ and all earlier rows by $\sqrt{2/N}$.
+</Definition>
+
+The direct matrix-vector product for any of these transforms costs $N^2$ multiply-add operations. For $N = 1024$ that is over a million complex or real multiplications per block, repeated millions of times per second in a video codec or an OFDM receiver. The structural problem is to factor each matrix into a product of sparse matrices with total work $O(N\log N)$ and, ideally, to reuse the same hardware for all three transforms. The surprise is that the factorizations look almost identical.
+
+<Intuition>
+Picture peeling a transform matrix like an onion. At the outer layer, group the inputs in pairs, add and subtract them (a butterfly), and multiply one branch by a weight. The same operation then repeats on two half-size problems, then on four quarter-size problems, until only 2 by 2 blocks remain. For the DFT the weights are roots of unity $W_N^k$. For the DCT-II and DST-II the weights are cosines, sines or simple signs, and the pairings involve reversals. The butterfly core is the same everywhere; only the labels on the wires and the weights on the branches change. That is why a single recursive architecture can serve several transforms with a mode switch.
+</Intuition>
+
+## 2. Jacket Matrices and Block-Wise Inverse Recursion
+
+The unifying algebraic notion is a matrix whose inverse can be read off by taking reciprocals. Let $J$ be an $N \times N$ matrix with all entries nonzero, and write $J^{(-1)}$ for the entrywise reciprocal matrix with entries $1/J_{ij}$.
+
+<Definition term="Jacket matrix" symbol="J">
+An $N \times N$ matrix $J$ with nonzero entries $a_{ij}$ is a jacket matrix if $J^{-1} = \frac{1}{N}((a_{ij})^{-1})^T = \frac{1}{N}(J^{(-1)})^T$, where $J^{(-1)}$ is the entrywise reciprocal matrix. Equivalently, multiplying on the left by $J$ gives $J (J^{(-1)})^T = N I_N$.
+</Definition>
+
+Two families are immediate examples. First, any Hadamard matrix $H$ with entries $\pm 1$ satisfies $H^{(-1)} = H$, so the jacket condition reduces to $H^{-1} = \frac{1}{N}H^T$, which is precisely the orthogonality statement $H H^T = N I_N$. The matrix $H_2 = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$ is the smallest example, and scaling a Hadamard matrix by a nonzero constant preserves the property because the reciprocal scales inversely and the inverse scales inversely too. Second, the unnormalized DFT matrix $F_N$ is a jacket matrix for every $N$: each entry $W_N^{kn}$ has unit modulus, so its reciprocal equals its complex conjugate, $(W_N^{kn})^{-1} = W_N^{-kn}$. Hence $(F_N^{(-1)})^T$ has entries $W_N^{-nk}$, which is precisely the conjugate transpose $F_N^*$, and $\frac{1}{N}F_N^* = F_N^{-1}$. Complex entries are no obstacle as long as none vanish.
+
+<Definition term="Block-wise inverse Jacket matrix" symbol="J_{2N}">
+A higher-order matrix built by the recursion $J_{2N} = J_N \otimes H_2$. When $J_N$ has entries $\pm 1$, the entrywise reciprocal equals the matrix itself and the jacket condition becomes $J_{2N}^{-1} = \frac{1}{2N}J_{2N}^T$. Starting from $H_2$, repeated Kronecker products generate the Sylvester Hadamard matrices.
+</Definition>
+
+<Derivation title="Kronecker products preserve the jacket property" steps={jacketSteps} />
+
+For the Sylvester family, define $H_{2N} = H_2 \otimes H_N$ with $H_2 = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$. Since $H_N$ has entries $\pm 1$, so does $H_{2N}$. The derivation above shows that $H_{2N}$ is a jacket matrix of order $2N$, and equivalently that its rows are mutually orthogonal with squared norm $2N$. This is the block-wise inverse Jacket matrix recursion stated as Proposition 1 in the source chapter. It also explains the computational appeal: the inverse of a huge Hadamard-like matrix needs no matrix inversion, only a transpose and a division by $N$.
+
+<InteractiveEquation
+  title="Sylvester Jacket–Hadamard recursion and orthogonality"
+  formula={String.raw`H_{2N} = H_2 \otimes H_N,\qquad H_N^{-1} = \frac{1}{N}H_N^T`}
+  symbols={[
+    { symbol: 'H_N', label: 'Sylvester Hadamard matrix', meaning: 'An N by N matrix with entries plus or minus one, generated by repeated Kronecker products of the 2 by 2 Hadamard matrix, where N is a power of two.' },
+    { symbol: '\\otimes', label: 'Kronecker product', meaning: 'The block product that replaces each entry of the left matrix by a scaled copy of the right matrix; it doubles the order at every recursion step.' },
+    { symbol: 'N', label: 'Transform order', meaning: 'The matrix size, equal to two raised to the number of stages k chosen on the slider.' },
+  ]}
+  controls={[
+    { key: 'k', label: 'Stages k = log2 N', min: 1, max: 5, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const k = Math.round(v.k);
+    const N = 2 ** k;
+    let H = [[1]];
+    for (let s = 0; s < k; s += 1) {
+      const n = H.length;
+      const next = [];
+      for (let i = 0; i < 2 * n; i += 1) {
+        const row = [];
+        for (let j = 0; j < 2 * n; j += 1) {
+          const sign = i >= n && j >= n ? -1 : 1;
+          row.push(sign * H[i % n][j % n]);
+        }
+        next.push(row);
+      }
+      H = next;
+    }
+    let dot01 = 0;
+    let norm0 = 0;
+    let norm1 = 0;
+    for (let j = 0; j < N; j += 1) {
+      dot01 += H[0][j] * H[1][j];
+      norm0 += H[0][j] * H[0][j];
+      norm1 += H[1][j] * H[1][j];
+    }
+    return [
+      { label: 'Transform order N', value: `${N}`, tone: 'accent' },
+      { label: 'Butterfly stages log2 N', value: `${k}` },
+      { label: 'Row 0 dot row 1', value: `${dot01}` },
+      { label: 'Squared norm of row 0', value: `${norm0}` },
+      { label: 'Squared norm of row 1', value: `${norm1}` },
+      { label: 'Inverse rule', value: 'Transpose, then divide by N' },
+    ];
+  }}
+  note="The widget builds the actual Sylvester matrix for the chosen order and computes the row inner products. Row 0 is all ones and row 1 alternates 1 and -1, so their dot product is zero; each row has squared norm N. Since entries are plus or minus one, the elementwise reciprocal changes nothing, so the inverse is the transpose divided by N."
+/>
+
+Try the slider from k = 1 (order 2) to k = 5 (order 32). The order doubles, the number of butterfly stages grows by one, row 0 and row 1 stay orthogonal, and the squared row norm always equals N. In matrix terms the recursion is a doubling of the transform; in signal-processing terms it is one more layer of butterflies. The same duplication pattern underlies the fast transforms in the next sections, although those transforms also require permutations and non-unit weights.
+
+<Rigor>
+Several conventions in this chapter are exact and should not be blurred. First, a jacket matrix is defined only when every entry is nonzero; matrices with zero entries, such as the twiddled butterfly block, are not jacket matrices, though they may factor into a jacket core and a diagonal matrix. Second, the definition uses the entrywise reciprocal followed by transposition, not the conjugate transpose; for the complex DFT matrix the two happen to agree because every entry has modulus one. Third, the Kronecker closure proof uses only the mixed-product identities $(A\otimes B)^{-1} = A^{-1}\otimes B^{-1}$, $(X\otimes Y)^T = X^T\otimes Y^T$, and the entrywise distributivity of reciprocals; it holds for any orders $m$ and $n$, not only powers of two, although the recursive Sylvester construction starts from $H_2$ and produces powers of two. Fourth, the DCT-II and DST-II definitions use different special rows: the first row of $C_N$ and the last row of $S_N$ carry the $1/\sqrt{N}$ normalization. Without this convention the identity $S_N = \bar{I}_N C_N M_N$ would fail in the boundary rows. Fifth, operation counts refer to arithmetic operations in the stated model (complex multiplications for the DFT, real multiplications for the DCT/DST networks) and exclude indexing, memory traffic and additions unless stated. Exact algebraic identities are separated throughout from the numerical PSNR figures reported for the chapter's image test.
+</Rigor>
+
+## 3. Recursive Decomposition of the DFT
+
+Start with the DFT matrix $F_N$ and split the input indices into even values $2r$ and odd values $2r+1$. The derivation below turns the definition into two half-size DFTs, a diagonal twiddle matrix and a butterfly block. This is the Cooley–Tukey radix-2 factorization.
+
+<Derivation title="Deriving the radix-2 Cooley–Tukey factorization" steps={dftSteps} />
+
+The resulting block form is worth reading slowly. The permutation $P_N$ is a wiring change, not an arithmetic operation: it routes the even-indexed samples to the top half and the odd-indexed samples to the bottom half. The block diagonal matrix applies the same half-size DFT twice. The twiddle matrix $D$ multiplies the odd-half transform by successive powers of $W_N$. The final butterfly adds and subtracts the two branches. Because the butterfly block factors as $(H_2 \otimes I_{N/2})\operatorname{diag}(I_{N/2},D)$, the only non-Hadamard arithmetic in the stage is the diagonal twiddle multiplication. Recursing until the blocks have size one produces $\log_2 N$ stages and the familiar FFT signal-flow graph.
+
+<InteractiveEquation
+  title="Radix-2 DFT versus direct matrix multiplication"
+  formula={String.raw`M_{\mathrm{direct}} = B\,N^2,\qquad M_{\mathrm{radix2}} = B\,\frac{N}{2}\log_2 N`}
+  symbols={[
+    { symbol: 'N', label: 'Transform size', meaning: 'Number of samples per block, equal to two raised to k on the slider.' },
+    { symbol: 'k', label: 'log2 N', meaning: 'The number of radix-2 stages in the recursive decomposition.' },
+    { symbol: 'B', label: 'Blocks per second', meaning: 'How many independent transforms you compute in a batch; scaling every cost by the same factor does not change the speed-up ratio.' },
+    { symbol: 'M', label: 'Complex multiplications', meaning: 'Count of complex multiplications, the dominant cost of a naive DFT matrix-vector product versus the radix-2 network.' },
+  ]}
+  controls={[
+    { key: 'k', label: 'Stage count k = log2 N', min: 2, max: 10, step: 1, defaultValue: 8 },
+    { key: 'B', label: 'Batch size B', min: 1, max: 64, step: 1, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const k = Math.round(v.k);
+    const N = 2 ** k;
+    const B = Math.round(v.B);
+    const direct = B * N * N;
+    const mult = B * (N / 2) * k;
+    const adds = B * N * k;
+    const ratio = direct / mult;
+    return [
+      { label: 'Transform size N', value: `${N}` },
+      { label: 'Direct multiplications B N²', value: `${direct}`, tone: 'red' },
+      { label: 'Radix-2 multiplications', value: `${mult}`, tone: 'green' },
+      { label: 'Radix-2 additions B N log2 N', value: `${adds}` },
+      { label: 'Multiplier reduction factor', value: `${ratio.toFixed(2)} times` },
+    ];
+  }}
+  note="At N = 256 the direct DFT needs 65,536 complex multiplications while the radix-2 count is 1,024, a factor of 64. The count shown is for the DFT; the chapter's DCT-II and DST-II networks need N log2 N additions and (N/2)(log2 N + 1) multiplications, slightly more multipliers because of the trigonometric diagonal blocks."
+/>
+
+The ratio grows linearly with $N/\log_2 N$, so the advantage becomes dramatic for large blocks. The comparisons count only multiplications; additions scale as $BN\log_2 N$ and are also far below the $2N^2$ real additions of a direct complex matrix-vector product. In hardware, the regular $\log_2 N$ stages and local wiring are as important as the operation count, because they permit pipelining and distributed memory access.
+
+## 4. Recursive DCT-II and DST-II and the Hybrid Architecture
+
+The source chapter's main technical contribution is to show that the DCT-II and DST-II matrices admit recursive factorizations with the same shape as the DFT factorization. After suitable row and column permutations $P_N$ and $Q_N$, the DCT-II matrix splits into a block diagonal copy of the half-size transform and a residual block $B_{N/2}$ of odd-order cosine terms:
+
+$$
+X_N = P_N \begin{bmatrix} X_{N/2} & 0 \\ 0 & B_{N/2} \end{bmatrix}
+\begin{bmatrix} I & I \\ I & -I \end{bmatrix} Q_N, \qquad X_N = \sqrt{\frac{N}{2}}\,C_N.
+$$
+
+The residual block is then reduced by the angle-addition identity $\cos((2k+1)\Phi) = 2\cos(2k\Phi)\cos\Phi - \cos((2k-1)\Phi)$, which expresses each odd-order cosine row as a triangular combination of lower rows weighted by a diagonal matrix of cosines. The result is a factorization $B_N = L_N X_N D_N$ with $L_N$ lower triangular and $D_N$ diagonal. Substituting this into the block form produces a recursion in which a lower-triangular sparse block, a block diagonal copy of $X_{N/2}$ and a diagonal matrix of cosines alternate with the 2 by 2 butterfly. In the source chapter's notation the recursion is written with Kronecker products of the identity and the butterfly, so that the depth is $\log_2 N$ and the data-flow graph is a regular butterfly network.
+
+The DST-II follows the same route with one structural change. Its permutation places the residual sine block on the other side, and the angle-addition identity for sine produces an upper-triangular matrix $U_N$ in place of the lower-triangular $L_N$. The two decompositions have the same depth, the same butterfly cores and the same cost. In the chapter's complexity analysis both need $N\log_2 N$ additions and $(N/2)(\log_2 N + 1)$ multiplications, compared with the larger counts of earlier independent algorithms.
+
+<Definition term="Unified hybrid fast transform" symbol="H_b">
+A recursive architecture built from a common stack of stages: a permutation, a sparse triangular or permutation block, a tensor product with a 2 by 2 butterfly, and a diagonal block of cosine, sine or twiddle weights. Changing those local blocks switches the computation among DCT-II, DST-II and DFT without redesigning the butterfly network.
+</Definition>
+
+The conversion identities make the hybrid idea concrete. The DCT-II and DST-II are related by a reversal and alternating input signs, which costs no multiplications at all.
+
+<Derivation title="Deriving the relation between DST-II and DCT-II" steps={dctDstSteps} />
+
+Given the DCT-II matrix $C_N$, the DST-II matrix is therefore $S_N = \bar{I}_N C_N M_N$, and conversely $C_N = \bar{I}_N S_N M_N$. In a hybrid architecture this conversion is a wiring change plus sign flips. It also means that any fast network for one transform immediately yields a fast network for the other with the same operation count.
+
+The DFT connects to the cosine and sine transforms through a symmetric extension and a phase correction. Extend a real length-$N$ vector $x$ to a length-$2N$ vector $\tilde{x}$ by reflection: $\tilde{x}[n] = x[n]$ for $0 \le n \le N-1$ and $\tilde{x}[2N-1-n] = x[n]$ for the same range. Then for each $k$ between $0$ and $N-1$,
+
+$$
+(F_{2N}\tilde{x})_k = \sum_{n=0}^{N-1} x[n]\left(e^{-i\pi k n/N} + e^{+i\pi k(n+1)/N}\right)
+= 2 e^{i\pi k/(2N)} \sum_{n=0}^{N-1} x[n]\cos\frac{\pi k(2n+1)}{2N}.
+$$
+
+The sum on the right is the unnormalized DCT-II coefficient at frequency $k$. Multiplying the length-$2N$ DFT output by $e^{-i\pi k/(2N)}$, taking the real part and dividing by two recovers the cosine sum, and multiplying by the normalization $\alpha_k$ gives the orthonormal DCT-II. In a similar way, an odd reflection $\tilde{x}[2N-1-n] = -x[n]$ produces the sine sums of the DST-II as the imaginary part of a phase-corrected DFT. The source chapter expresses the same idea in compact matrix form with a permuted length-$N$ input and a half-sample phase factor; the length-$2N$ reflection is an equivalent, more direct route to the same conversion.
+
+What about going from DCT-II and DST-II back to the DFT? Write the DFT coefficient and multiply by a half-sample phase:
+
+$$
+2e^{-i\pi m/N} X[m] = 2\sum_{n=0}^{N-1} x[n]\,e^{-i\pi m(2n+1)/N}
+= C_m - i\,S_m,
+$$
+
+where $C_m = 2\sum_n x[n]\cos(\pi m(2n+1)/N)$ and $S_m = 2\sum_n x[n]\sin(\pi m(2n+1)/N)$ are half-sample-shifted cosine and sine sums. These look like DCT-II and DST-II sums sampled on a twice-finer frequency grid, with the sine sum missing the zero-frequency row and the cosine sum including a doubled endpoint. The source chapter shows how to align the half-sample grids by symmetric and antisymmetric extension and circular convolution of cosine and sine sequences; once the grids are aligned, the DFT is assembled from the two real transforms with only linear post-processing. The practical message is that DCT-II, DST-II and DFT carry the same information about a real block and can be converted into one another by $O(N)$ operations on top of the fast transforms.
+
+The hybrid algorithm combines these conversions with the shared recursive decomposition. Every stage has the same generic block structure: a butterfly tensor factor, a sparse triangular or permutation matrix, and a diagonal matrix whose entries are cosines, sines or complex twiddles depending on the selected mode. Because the sparse blocks satisfy the block-wise inverse Jacket relations, the inverse transform runs the same network backwards using transposes and the appropriate normalization, rather than requiring a separate inverse algorithm. In the source chapter's numerical simulation, a 512 by 512 eight-bit image was compressed using a boundary-adaptive choice between DCT-II and DST-II: where neighbouring blocks provided a prediction boundary, the sine transform handled the residual, and where no boundary was available, the cosine transform was used. The reported reconstruction quality was about 35.12 dB peak signal-to-noise ratio for the joint scheme versus 32.38 dB for DCT-II alone, roughly a 3 dB gain under those test conditions. The authors also report that DCT-II alone was preferable when no boundary information was available, so the hybrid choice is a coding technique rather than a universal improvement of the transforms themselves.
+
+<Why question="Why can DCT-II, DST-II and DFT share one recursive Jacket-based architecture?">
+  <WhyLevel title="Intuition: same butterfly, different weights and wires" depth={1}>
+    All three transforms compare pairs of samples and combine them with weights. The DFT pairs even and odd samples and multiplies by roots of unity. The DCT-II and DST-II pair symmetric and antisymmetric combinations and multiply by cosines, sines or signs. The pairing and combining step is always the same 2 by 2 butterfly; what changes is which wires are paired, whether a reversal or permutation occurs, and which diagonal weights multiply the branches. A shared network needs only switchable local blocks.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure: Kronecker recursion plus sparse diagonals" depth={2}>
+    Each matrix admits a block recursion in which the half-size transform appears as a Kronecker factor alongside a Hadamard butterfly and a sparse diagonal or triangular matrix. For the DFT, $F_N$ factors through two copies of $F_{N/2}$, a twiddle diagonal $D$ and $(H_2\otimes I)\operatorname{diag}(I,D)$. For the DCT-II, after permutations the residual cosine block satisfies $B_N = L_N X_N D_N$ by the cosine angle-addition identity, so the same recursion appears with $L_N$ and a cosine diagonal. For the DST-II, the sine addition identity yields an upper-triangular $U_N$ instead. The depth is log base two of N in every case.
+  </WhyLevel>
+  <WhyLevel title="Formal reason: block-wise inverse Jacket algebra" depth={3}>
+    The recursion is built from Kronecker products with $H_2$ and from sparse blocks whose inverses are transpose-and-normalize operations. The lemma proved above shows that Kronecker products of jacket matrices are jacket matrices, with $(A\otimes B)^{-1} = \frac{1}{mn}((A\otimes B)^{(-1)})^T$. The unnormalized DFT matrix is itself a jacket matrix because its entries lie on the unit circle, so its reciprocal equals its conjugate. The DCT-II and DST-II blocks satisfy the same reciprocal-transpose scaling with cosine or triangular factors. Consequently each stage's inverse is obtained by transposing the stage and rescaling, and the inverse of the whole product reverses the stage order. The common algebra is what makes the architecture reusable.
+  </WhyLevel>
+  <WhyLevel title="Research and engineering connections" depth={4}>
+    The shared structure matters in three domains. In video coding, block transforms in standards such as H.264, HEVC and newer codecs use integer approximations of DCT-II and DST variants, and boundary-adaptive transform selection seeks to reduce blocking artifacts at block edges. In wireless communications, OFDM systems implement the radix-2 DFT in baseband hardware under tight latency and multiplier budgets, and MIMO precoders use diagonalised Jacket or Hadamard-like structures to reduce feedback and computation. At the algorithm level, the same divide-and-conquer identities underlie split-radix FFTs, fast DCT algorithms, wavelet filter banks and modern hardware accelerators; researchers continue to explore low-complexity approximate transforms, pipelined architectures and unified multi-standard cores that switch modes by changing local coefficients rather than duplicating the entire datapath.
+  </WhyLevel>
+</Why>
+
+## 5. Worked Example: A Four-Point DFT Through the Radix-2 Network
+
+Take $x = [1, 2, 3, 4]^T$ and compute its four-point DFT using the radix-2 decomposition rather than four direct dot products. Here $N = 4$, $M = N/2 = 2$, and $W_4 = e^{-2\pi i/4} = -i$, so the twiddles are $W_4^0 = 1$ and $W_4^1 = -i$.
+
+<WorkedExample title="Radix-2 DFT of the vector [1, 2, 3, 4]" difficulty="Intermediate">
+
+Apply the even-odd split, compute two two-point DFTs, and combine them with the butterfly.
+
+<Step n={1} title="Separate even and odd inputs and compute the half-size DFTs">
+The permutation $P_4$ produces $[x_0, x_2, x_1, x_3] = [1, 3, 2, 4]$, so $x_{\mathrm{even}} = [1, 3]$ and $x_{\mathrm{odd}} = [2, 4]$. The two-point DFT matrix is $F_2 = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, giving $E = F_2 x_{\mathrm{even}} = [4, -2]^T$ and $O = F_2 x_{\mathrm{odd}} = [6, -2]^T$. Indeed the two-point DFT of $[a, b]$ is $[a+b, a-b]$.
+</Step>
+
+<Step n={2} title="Apply the twiddle factors to the odd branch">
+The diagonal twiddle matrix is $D = \operatorname{diag}(W_4^0, W_4^1) = \operatorname{diag}(1, -i)$. Multiplying the odd half gives $D O = [1\cdot 6,\; (-i)(-2)]^T = [6, 2i]^T$. The even half is unchanged: $E = [4, -2]^T$.
+</Step>
+
+<Step n={3} title="Butterfly: add and subtract the two branches">
+The first half of the spectrum is $E + D O = [4 + 6,\; -2 + 2i]^T = [10,\; -2 + 2i]^T$, which gives $X[0] = 10$ and $X[1] = -2 + 2i$. The second half is $E - D O = [4 - 6,\; -2 - 2i]^T = [-2,\; -2 - 2i]^T$, which gives $X[2] = -2$ and $X[3] = -2 - 2i$.
+</Step>
+
+<Step n={4} title="Check against the direct DFT and Parseval">
+Directly, $X[1] = 1 + 2(-i) + 3(-i)^2 + 4(-i)^3 = 1 - 2i - 3 + 4i = -2 + 2i$, matching the network; $X[2] = 1 - 2 + 3 - 4 = -2$; $X[3] = -2 - 2i$. As an energy check, $\sum_n |x_n|^2 = 1 + 4 + 9 + 16 = 30$, while $\sum_k |X[k]|^2 = 100 + 8 + 4 + 8 = 120 = 4 \times 30$, which agrees with $F_4 F_4^* = 4I_4$ (Parseval's identity for the unnormalized DFT).
+</Step>
+
+</WorkedExample>
+
+## 6. Counterexamples and Misconceptions
+
+Two warnings keep the algebra honest. First, the jacket property is stronger than orthogonality, and it is not restricted to real matrices with entries $\pm 1$. Second, the butterfly block with nontrivial twiddles is not itself a jacket matrix; the jacket structure lives in the Hadamard core and the reciprocal-character blocks that surround it.
+
+<Counterexample title="An orthogonal rotation that is not a jacket matrix">
+Consider the $2 \times 2$ rotation through $30^\circ$, $R = \begin{bmatrix} \cos 30^\circ & -\sin 30^\circ \\ \sin 30^\circ & \cos 30^\circ \end{bmatrix} = \begin{bmatrix} \sqrt{3}/2 & -1/2 \\ 1/2 & \sqrt{3}/2 \end{bmatrix}$. It is orthogonal, so $R^{-1} = R^T = \begin{bmatrix} \sqrt{3}/2 & 1/2 \\ -1/2 & \sqrt{3}/2 \end{bmatrix}$. The jacket candidate for order two is $\frac{1}{2}(R^{(-1)})^T = \frac{1}{2}\begin{bmatrix} 2/\sqrt{3} & 2 \\ -2 & 2/\sqrt{3} \end{bmatrix} = \begin{bmatrix} 1/\sqrt{3} & 1 \\ -1 & 1/\sqrt{3} \end{bmatrix}$. Since $1/\sqrt{3} \neq \sqrt{3}/2$, the candidate is not the inverse. Orthogonality alone does not make a matrix jacket; the entries must satisfy the reciprocal-transpose relation. By contrast, a scaled Hadamard matrix such as $2H_2$ and the unnormalized DFT matrix $F_N$ do satisfy it.
+</Counterexample>
+
+<Counterexample title="A butterfly block with twiddles is not itself jacket">
+For $N = 4$ the radix-2 butterfly with twiddles is $B = \begin{bmatrix} I_2 & D \\ I_2 & -D \end{bmatrix}$ with $D = \operatorname{diag}(1, -i)$. It contains many zero entries, so its entrywise reciprocal is undefined and the jacket definition does not apply. The correct factorization is $B = (H_2 \otimes I_2)\operatorname{diag}(I_2, D)$, which isolates the $\pm 1$ Hadamard core $H_2 \otimes I_2$ from the diagonal twiddle matrix. One should not expect every factor in an FFT stage to be a jacket matrix; rather, the jacket property explains the inverse of the Hadamard-like blocks and the recursion that generates them.
+</Counterexample>
+
+<Misconception belief="A jacket matrix is just another name for a Hadamard matrix, so every orthogonal transform is a jacket matrix and jacket methods apply only to real plus-or-minus-one entries.">
+The definition $J^{-1} = \frac{1}{N}(J^{(-1)})^T$ applies to any matrix with nonzero complex entries, not only to real Hadamard matrices. A Hadamard matrix is the special case where the entries are $\pm 1$, so the elementwise reciprocal is the matrix itself and the condition reduces to orthogonality. The unnormalized DFT matrix is also a jacket matrix because every entry lies on the unit circle and its reciprocal equals its complex conjugate. Conversely, generic orthogonal matrices such as a $30^\circ$ rotation fail the reciprocal-transpose condition. Jacket matrices form a structured family that includes Hadamard and Fourier examples and supports recursive Kronecker constructions; they are not a synonym for orthogonal matrices.
+</Misconception>
+
+## 7. Research Connections and Engineering Practice
+
+The mathematics in this chapter is directly connected to deployed signal-processing systems. Video codecs transform blocks of pixels, quantise the coefficients and entropy-code the result. The DCT-II has been favoured because its basis functions concentrate energy for smoothly varying image blocks, while the DST-II behaves better when block boundaries are predicted from neighbouring blocks, because its basis functions vanish at the boundary. The source chapter's hybrid scheme chooses between the two according to boundary availability, and reports improved reconstructed image quality in its simulations. Newer codecs and research systems explore integer and approximate transforms, larger block sizes and learned or data-adaptive bases that trade some transform optimality for hardware efficiency.
+
+<Research>
+<ResearchConnection title="From butterfly networks to multi-standard hardware and wireless systems">
+The radix-2 recursion is the common ancestor of FFT libraries, OFDM modems in LTE, WiMAX and digital broadcasting, and MIMO precoding schemes that diagonalise channel matrices. In hardware, a unified transform core that switches among DCT-II, DST-II and DFT modes by changing diagonal coefficients and permutations can save silicon area in multi-standard terminals that must handle video, audio and wireless standards. The chapter's Jacket-based factorization also points toward block diagonalisation and cooperative MIMO precoding, where Jacket and Hadamard structures reduce feedback overhead. Open questions include the best trade-off between multiplierless approximate transforms and coding quality, the synthesis of recursive factorizations for mixed-radix and non-power-of-two lengths, and verification that fast networks match direct transforms to within required numerical tolerances for fixed-point implementations.
+</ResearchConnection>
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="fourier-recursive-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={192}
+  tolerance={0.01}
+  hints={[
+    'For a radix-2 DFT of size N, the complex multiplication count is (N/2) times log base two of N.',
+    'Here N = 64, so log base two of 64 is 6; multiply 32 by 6.',
+  ]}
+  solution={'For $N = 64 = 2^6$, the radix-2 factorization has $k = \\log_2 64 = 6$ stages. The complex multiplication count is $M = (N/2)\\log_2 N = (64/2) \\times 6 = 32 \\times 6 = 192$. Check: the direct DFT would need $N^2 = 4096$ complex multiplications, so the radix-2 count is smaller by a factor of $4096/192 = 21.33$. The addition count is $N\\log_2 N = 64 \\times 6 = 384$.'}
+  wrongAnswers={[
+    { value: 384, explanation: '384 is N log2 N, which counts complex additions, not complex multiplications. For the DFT the multiplication count is (N/2) log2 N = 192.' },
+    { value: 4096, explanation: '4096 is N squared, the cost of the direct matrix-vector product. The radix-2 decomposition reduces the cost to (N/2) log2 N.' },
+    { value: 6, explanation: 'Six is log2 64, the number of butterfly stages. Each stage contains N/2 = 32 twiddle multiplications, giving 32 × 6 = 192.' },
+  ]}
+>
+Using the radix-2 Cooley–Tukey count $M = (N/2)\\log_2 N$, how many complex multiplications does an $N = 64$ DFT require? (Give the number of complex multiplications.)
+</Exercise>
+
+<Exercise
+  id="fourier-recursive-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'J^{-1} = (1/N) ((a_{ij})^{-1})^T, where (a_{ij})^{-1} is the entrywise reciprocal and N is the matrix order.',
+    'J^{-1} = (1/N) J^T for every matrix J, because every matrix with orthogonal rows is a jacket matrix.',
+    'J is a jacket matrix exactly when J^{-1} = J^T, with no scaling or reciprocal operation needed.',
+    'J is a jacket matrix exactly when its entries are real and belong to the set {+1, -1}.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'J^{-1} = (1/N) J^T holds for a Hadamard matrix with entries ±1 because the entrywise reciprocal is the matrix itself. It is not the general definition and fails for matrices whose entries are not ±1, such as the DFT matrix.',
+    2: 'J^{-1} = J^T would mean the matrix is orthogonal and unnormalized in a special way; the jacket definition requires division by N and the entrywise reciprocal. A rotation matrix has J^{-1} = J^T but is generally not a jacket matrix.',
+    3: 'Real ±1 matrices that are Hadamard are jacket matrices, but the definition allows complex nonzero entries too. The unnormalized DFT matrix is a jacket matrix because the reciprocal of a unit-modulus entry equals its conjugate.',
+  }}
+  hints={[
+    'Recall the definition in terms of the entrywise reciprocal, transpose and order N.',
+    'Which of the four options remains valid for the unnormalized DFT matrix F_N, whose entries are complex roots of unity?',
+  ]}
+  solution={String.raw`By definition, an $N \times N$ matrix $J$ with nonzero entries $a_{ij}$ is a jacket matrix when $J^{-1} = \frac{1}{N}((a_{ij})^{-1})^T$. Multiplying on the left by $J$ gives the equivalent condition $J (J^{(-1)})^T = N I_N$. A real Hadamard matrix satisfies this because $a_{ij}^{-1} = a_{ij} = \pm 1$. The unnormalized DFT matrix satisfies it because $(W_N^{kn})^{-1} = W_N^{-kn} = \overline{W_N^{kn}}$, so the transpose of the entrywise reciprocal equals the conjugate transpose $F_N^*$ and division by $N$ gives $F_N^{-1}$. Generic orthogonal matrices need not satisfy it.`}
+>
+Which statement gives the defining property of an N by N jacket matrix with nonzero entries?
+</Exercise>
+
+<Exercise
+  id="fourier-recursive-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write A and B as jacket matrices of orders m and n with entrywise reciprocal matrices A^{(-1)} and B^{(-1)}.',
+    'Use the Kronecker product identities (A ⊗ B)^{-1} = A^{-1} ⊗ B^{-1}, (X ⊗ Y)^T = X^T ⊗ Y^T, and the fact that the entrywise reciprocal of A ⊗ B is A^{(-1)} ⊗ B^{(-1)}.',
+    'Substitute the two jacket definitions and collect the scalar factors 1/m and 1/n into 1/(mn).',
+  ]}
+  solution={String.raw`Let $A$ be an $m \times m$ jacket matrix and $B$ an $n \times n$ jacket matrix with all entries nonzero. By definition,
+$A^{-1} = \frac{1}{m}(A^{(-1)})^T$ and $B^{-1} = \frac{1}{n}(B^{(-1)})^T$,
+where $X^{(-1)}$ denotes the entrywise reciprocal.
+
+The mixed-product property of the Kronecker product gives
+$(A \otimes B)^{-1} = A^{-1} \otimes B^{-1} = \left(\frac{1}{m}(A^{(-1)})^T\right) \otimes \left(\frac{1}{n}(B^{(-1)})^T\right)$.
+Bilinearity pulls the scalars out, giving $\frac{1}{mn}\left((A^{(-1)})^T \otimes (B^{(-1)})^T\right)$.
+
+Next, the transpose distributes over the Kronecker product: $X^T \otimes Y^T = (X \otimes Y)^T$. Also the entrywise reciprocal distributes:
+$\left((A \otimes B)^{(-1)}\right)_{(i,r),(j,s)} = \frac{1}{a_{ij}b_{rs}} = (A^{(-1)})_{ij}(B^{(-1)})_{rs} = (A^{(-1)} \otimes B^{(-1)})_{(i,r),(j,s)}$.
+Hence $(A^{(-1)})^T \otimes (B^{(-1)})^T = \left((A \otimes B)^{(-1)}\right)^T$.
+Therefore
+$(A \otimes B)^{-1} = \frac{1}{mn}\left((A \otimes B)^{(-1)}\right)^T$,
+which is exactly the jacket condition of order $mn$. Thus $A \otimes B$ is a jacket matrix.
+
+Specialising to the Sylvester recursion with $A = H_N$ and $B = H_2$: both have entries $\pm 1$, so their entrywise reciprocals equal themselves, and the identity reduces to $(H_N \otimes H_2)^{-1} = \frac{1}{2N}(H_N \otimes H_2)^T$, that is, $H_{2N}H_{2N}^T = 2N\,I_{2N}$.`}
+>
+Prove that if $A$ is an $m \times m$ jacket matrix and $B$ is an $n \times n$ jacket matrix, both with nonzero entries, then their Kronecker product $A \otimes B$ is a jacket matrix of order $mn$. Then specialise the result to the Sylvester Hadamard recursion $H_{2N} = H_N \otimes H_2$.
+</Exercise>
+
+## 9. Synthesis
+
+<Synthesis title="Jacket-based recursive transforms at a glance">
+This chapter turned three transform matrices into one recursive family. A **jacket matrix** is an invertible matrix with nonzero entries whose inverse is the transpose of its entrywise reciprocal divided by its order, $J^{-1} = \frac{1}{N}(J^{(-1)})^T$. Hadamard matrices with entries $\pm 1$ are the basic real examples; the unnormalized DFT matrix is also a jacket matrix because unit-modulus entries have reciprocals equal to their conjugates. Kronecker products with $H_2$ preserve the jacket property, producing the block-wise inverse Jacket matrices whose inverse is simply the normalized transpose.
+
+Applying the same recursive decomposition to each transform yields the fast algorithms. For the DFT, splitting even and odd inputs gives two half-size DFTs, a twiddle diagonal and the butterfly block, reducing $O(N^2)$ work to $\frac{N}{2}\log_2 N$ multiplications and $N\log_2 N$ additions. For the DCT-II and DST-II, the cosine and sine angle-addition identities reduce the residual cosine or sine blocks to triangular and diagonal factors, while permutations and the same 2 by 2 butterfly complete the radix-2 recurrence. The DCT-II and DST-II are related directly by $S_N = \bar{I}_N C_N M_N$, and the DFT converts to and from them through symmetric or antisymmetric extensions and half-sample phase corrections.
+
+The practical consequence is a **unified hybrid architecture**: one butterfly network with switchable local permutation, triangular and diagonal blocks can compute DCT-II, DST-II or DFT, and its inverse runs the network backwards using the transpose-and-normalize property of the jacket factors. In video coding, boundary-adaptive transform selection motivates mixing DCT-II and DST-II; in wireless communications, the same radix-2 network underlies OFDM and diagonalised MIMO precoding. The <Link to="/graph?concept=complex-numbers">concept graph</Link> connects these transform identities to complex numbers, matrix transformations and the wider linear-algebra foundations of signal processing.
+</Synthesis>

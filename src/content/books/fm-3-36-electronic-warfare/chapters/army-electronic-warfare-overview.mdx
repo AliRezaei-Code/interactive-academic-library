@@ -1,0 +1,306 @@
+export const burnSteps = [
+  {
+    op: 'Write the target echo power at the radar',
+    from: String.raw`S=\frac{P_T G_T}{4\pi R^2}\cdot\frac{\sigma}{4\pi R^2}\cdot\frac{G_R\lambda^2}{4\pi}`,
+    to: String.raw`S=\frac{P_T G_T G_R\lambda^2\sigma}{(4\pi)^3 R^4}`,
+    why: 'A monostatic radar transmits power that spreads over a sphere of area four pi R squared, the target intercepts a fraction proportional to its radar cross section sigma over four pi R squared, and the radar captures part of the re-radiated energy with effective aperture G sub R lambda squared over four pi. Every factor except the target range R is fixed, and R enters to the fourth power because the energy travels out and back.',
+  },
+  {
+    op: 'Write the standoff jammer power at the radar',
+    from: String.raw`J=\frac{P_J G_J}{4\pi R_J^2}\cdot\frac{G_R\lambda^2}{4\pi}\cdot\eta_B`,
+    to: String.raw`J=\frac{P_J G_J G_R\lambda^2\eta_B}{(4\pi)^2 R_J^2}`,
+    why: 'A jammer located at a fixed standoff range R sub J radiates toward the radar and its energy spreads over one trip only, so the denominator has R sub J squared with a single factor of four pi. The bandwidth factor eta sub B equals the fraction of jammer power that falls inside the victim receiver passband. As the target moves closer or farther, the jammer stays at the same range from the radar, so J is constant with respect to R.',
+  },
+  {
+    op: 'Form the signal-to-jamming ratio',
+    from: String.raw`\frac{S}{J}=\frac{P_T G_T G_R\lambda^2\sigma}{(4\pi)^3 R^4}\cdot\frac{(4\pi)^2 R_J^2}{P_J G_J G_R\lambda^2\eta_B}`,
+    to: String.raw`\frac{S}{J}=\frac{C}{R^4}, \qquad C=\frac{P_T G_T\sigma R_J^2}{4\pi P_J G_J\eta_B}`,
+    why: 'The common factors G sub R and lambda squared cancel, leaving R to the minus fourth in the numerator and the fixed standoff range R sub J squared in the numerator. All radar, target, jammer, and bandwidth parameters are grouped into the constant C, which does not depend on the target range R. If the jammer enters a different antenna direction, the corresponding gain replaces G sub R and is still constant, so the range exponent is unchanged.',
+  },
+  {
+    op: 'Define the burn-through range where signal equals jamming',
+    from: String.raw`\left.\frac{S}{J}\right|_{R=R_{\mathrm{BT}}}=1 \quad\Longrightarrow\quad \frac{C}{R_{\mathrm{BT}}^4}=1`,
+    to: String.raw`C=R_{\mathrm{BT}}^4 \quad\Longrightarrow\quad \frac{S}{J}=\left(\frac{R_{\mathrm{BT}}}{R}\right)^4`,
+    why: 'Burn-through range is the target range at which the radar echo and the jamming power arriving in the receiver are equal. Substituting C equals R sub BT to the fourth into the ratio removes every system constant, leaving a pure scaling law. At short range, below R sub BT, the echo dominates and the radar can detect or track the target; beyond R sub BT the jammer dominates as long as the target remains within the radar horizon.',
+  },
+  {
+    op: 'Convert to decibels and read off sensitivity',
+    from: String.raw`\left(\frac{S}{J}\right)_{\mathrm{dB}}=10\log_{10}\!\left(\frac{R_{\mathrm{BT}}}{R}\right)^4`,
+    to: String.raw`\left(\frac{S}{J}\right)_{\mathrm{dB}}=40\log_{10}\!\left(\frac{R_{\mathrm{BT}}}{R}\right)`,
+    why: 'A power ratio in decibels is ten times the base-ten logarithm. The fourth power becomes a factor of four, so the signal-to-jamming ratio changes by about twelve decibels for every factor of two in range. Halving the target range multiplies the echo-to-jammer ratio by sixteen; doubling the effective jammer power multiplies the burn-through range by two to the minus one-fourth, about 0.84. This steep exponent is why electronic attack and electronic protection fight over jammer power, bandwidth, and antenna gain rather than over linear increments.',
+  },
+];
+
+<PrereqNote>
+You need a qualitative understanding of radio transmission and radar echoes, plus enough algebra to follow ratios, exponents, and a base-ten logarithm. No prior military doctrine is assumed: the definitions are stated in the text and paraphrased in original language. The two interactive equations are deliberately labelled conceptual scaling models. They show how range and bandwidth enter electronic attack and protection; they are not performance predictions for any real radar or jammer.
+</PrereqNote>
+
+FM 3-36 is the U.S. Army's field manual on electronic warfare in operations. Its opening chapter gives commanders and staffs the conceptual foundation for understanding the electromagnetic environment and for organizing electronic warfare around three divisions. Electronic warfare is not a separate battlefield alongside land operations; it is a way of shaping the electromagnetic conditions under which friendly and enemy forces sense, communicate, navigate, and deliver fires. The manual therefore defines electronic warfare broadly, ties it to the warfighting functions, and insists that its effects be planned and coordinated just like any other form of combat power.
+
+This chapter works through that overview: the Army definition and three divisions; the distinctions among defensive electronic attack, electronic protection, and support collection versus intelligence; and why electronic attack counts as fires. We then connect doctrine to physics by deriving the inverse-fourth-power burn-through scaling for a standoff jammer, contrasting it with the inverse-square scaling of a self-screening jammer, and showing how jammer bandwidth dilutes power at a victim receiver. The chapter closes with the coordination loop tying attack, protection, support, and spectrum management together.
+
+<SourceRef>FM 3-36, Electronic Warfare in Operations, Chapter 1, Electronic Warfare Overview</SourceRef>
+
+## 1. The electromagnetic environment and the Army definition of electronic warfare
+
+An operational environment includes more than terrain and weather. It also includes the electromagnetic environment: the sum of all radiated and conducted electromagnetic energy, friendly, hostile, and incidental, that affects sensors, communications, navigation, and weapons. The electromagnetic spectrum itself runs from extremely low frequencies to gamma rays and is divided into named bands. Most tactical systems live in the radio, microwave, millimeter-wave, infrared, and optical portions. Two armies can use the same physical space while occupying different frequency bands, and a force that loses access to its bands can be blinded, deafened, and unable to navigate even if no shot has been fired.
+
+<Definition term="Electronic warfare" symbol="EW">
+Electronic warfare is military action involving the use of electromagnetic and directed energy to control the electromagnetic spectrum or to attack the enemy. It consists of three divisions: electronic attack, electronic protection, and electronic warfare support.
+</Definition>
+
+The definition has two verbs, **control** and **attack**, and one resource, electromagnetic energy. To control the spectrum is to preserve one's own freedom to use it while constraining the adversary's; to attack is to exploit electromagnetic or directed energy for destructive or disruptive effect on the enemy. The clause about three divisions is formal doctrine, not a list of example devices. Every function the manual assigns to electronic warfare falls under one of the three divisions, and the rest of the manual structures training, staff responsibilities, and planning around them.
+
+<Intuition>
+Imagine the electromagnetic environment as the air in a crowded room. Every radio, radar, and beacon fills it with signals. Support is listening to identify who is speaking, where, and in what language. Attack is shouting over an adversary, imitating a voice to confuse them, or destroying their microphone. Protection is selecting what you hear, changing frequency, using codes and quiet periods, and soundproofing your equipment. Spectrum management schedules which friendly group uses which channel when so your own side does not drown itself out.
+</Intuition>
+
+FM 3-36 places electronic warfare inside full-spectrum operations, where forces conduct offensive, defensive, and stability or support tasks. Electronic warfare can shape conditions by blinding air defenses, protecting command-post communications, or locating an emitter before a strike, and it can protect friendly forces against jammers, spoofers, and radio-controlled improvised explosive devices. Commanders must understand both the opportunities and the vulnerabilities created by their own use of the spectrum.
+
+## 2. The three divisions of electronic warfare
+
+The Army manual organizes electronic warfare around three divisions. Each division answers a different question and is controlled through a different part of the operations process.
+
+<Definition term="Electronic attack" symbol="EA">
+Electronic attack is the division of electronic warfare involving the use of electromagnetic energy, directed energy, or anti-radiation weapons to attack personnel, facilities, or equipment with the intent of degrading, neutralizing, or destroying enemy combat capability. It is considered a form of fires.
+</Definition>
+
+Electronic attack includes actions that prevent or reduce an enemy's effective use of the spectrum, such as jamming and electromagnetic deception, and the employment of weapons whose primary destructive mechanism is electromagnetic or directed energy. Jamming may be mechanical noise placed on a victim frequency, or it may be structured: false targets, duplicated signals, or repeated pulses designed to mislead a radar or a communications receiver. Deception seeks to make an enemy act on false information rather than merely to block information. Anti-radiation missiles home on an emitter's own radiation, turning the enemy's reliance on radar into a vulnerability. Directed energy covers lasers, high-power radio-frequency weapons, and particle beams. Because electronic attack produces effects on the enemy in support of the commander's scheme of maneuver and is often lethal, the manual classifies it as a form of fires.
+
+<Definition term="Electronic protection" symbol="EP">
+Electronic protection is the division of electronic warfare involving actions taken to protect personnel, facilities, and equipment from any effects of friendly or enemy use of the electromagnetic spectrum that degrade, neutralize, or destroy friendly combat capability.
+</Definition>
+
+Electronic protection keeps friendly systems working. It includes frequency agility, variable pulse repetition frequencies, encryption, antenna nulling, shielding and electromagnetic hardening, emission control, and training and procedures that help crews recognize interference and continue operating. Protection covers **friendly** spectrum use as well as enemy action: if a friendly jammer degrades a friendly data link, the loss is an electronic protection problem. FM 3-36 distinguishes protection from self-protection: protection addresses electromagnetic effects on friendly capability, while defensive electronic attack acts on the enemy's ability to use the spectrum to guide or trigger weapons.
+
+<Definition term="Electronic warfare support" symbol="ES">
+Electronic warfare support is the division of electronic warfare involving actions tasked by, or under the direct control of, an operational commander to search for, intercept, identify, and locate or localize sources of intentional and unintentional radiated electromagnetic energy for the purpose of immediate threat recognition, targeting, planning, and the conduct of future operations.
+</Definition>
+
+Support is an information function defined by authority and tempo. Collection is tasked by, or under the direct control of, an operational commander and answers immediate questions: what emitter is radiating, where is it, what mode is it in, and is it a threat now? Activities include threat warning, direction finding, and collection supporting attack or protection. Support also includes unintentional emitters, because a power system or commercial transmitter can shape the environment and reveal activity. Support differs from intelligence: intelligence builds a longer-term picture of capabilities and intentions, while support provides time-sensitive observations for targeting and immediate decisions and contributes to the intelligence picture.
+
+<Rigor>
+The three divisions are defined by purpose and authority, not by platform. One aircraft or ground station can carry sensors for support, jammers for attack, and receivers for protection. The boundaries matter because electronic attack is a form of fires and falls under rules of engagement, targeting, and fire-support coordination, while protection is a force-protection activity and support is commander-tasked collection. In FM 3-36 the decomposition is $\mathrm{EW}=\mathrm{EA}\cup\mathrm{EP}\cup\mathrm{ES}$. Spectrum management is not a fourth division: the manual places electromagnetic spectrum management within electronic protection and assigns the spectrum manager to the G-6 or S-6.
+</Rigor>
+
+## 3. Why electronic attack is a form of fires
+
+Army fires are effects delivered on targets to create a desired operational result. Electronic attack fits that description when it degrades, neutralizes, or destroys enemy combat capability, even without a projectile. Its ammunition may be radio-frequency energy, a laser beam, or an anti-radiation missile riding an enemy radar's emissions. Treating electronic attack as fires brings it into targeting, target validation, rules of engagement, fire-support coordination, and assessment: a commander cannot jam into a region without considering who else uses those frequencies, whether the attack is proportionate and discriminating, and how effects will be assessed.
+
+Electronic attack has offensive and defensive forms. Offensive electronic attack strikes enemy radars, command-and-control links, intelligence and surveillance systems, or air defenses. Defensive electronic attack uses the spectrum to protect friendly forces by defeating enemy systems that depend on the spectrum, for instance jammers that disrupt radio-controlled improvised explosive devices, expendable decoys that draw missiles away, or directed-energy infrared countermeasures that blind a heat-seeking seeker. This defensive role is easy to confuse with electronic protection. The distinction is causal direction: defensive electronic attack acts on the enemy's kill chain or control link, while electronic protection hardens and adapts friendly equipment and procedures against electromagnetic effects.
+
+<Counterexample title="A self-screening jammer does not obey the inverse-fourth-power law">
+The burn-through scaling below assumes a standoff jammer at fixed range from the radar while the target's range varies. An aircraft carrying a self-screening jammer that travels with the target breaks that assumption. Both echo and jamming now originate at the same range R: the echo still falls as R to the minus fourth because it makes a round trip, while the jammer's one-way signal falls only as R to the minus second. The ratio scales as R to the minus second, so halving range multiplies signal-to-jamming by four rather than sixteen. Other assumptions also fail in practice: receiver saturation, sidelobe entry, terrain blocking one path, and frequency agility forcing the jammer to spread power. Scaling laws map the dominant effect; they are not a full simulation.
+</Counterexample>
+
+## 4. Range, bandwidth, and the physics of burn-through
+
+To see why electronic attack and electronic protection are coupled so tightly, start with the simplest engagement: a monostatic radar trying to detect a target while a standoff jammer tries to mask the target's echo. The radar's echo power falls with the fourth power of target range because the transmitted energy spreads on the way out and again on the way back. The jammer's power falls only with the square of its distance from the radar because it travels one way. When the jammer stays at a fixed distance from the radar, its received power does not change as the target moves.
+
+<Derivation title="Deriving the standoff-jammer burn-through scaling" steps={burnSteps} />
+
+The resulting law is compact: for a fixed standoff jammer, the signal-to-jamming ratio is the fourth power of the ratio of burn-through range to target range. The burn-through range is where signal and jamming are equal; inside it the echo dominates and the radar can detect the target, outside it the jammer dominates. Increasing jammer power, tightening the jammer's bandwidth around the radar's passband, or increasing the jammer antenna gain relative to the radar's receive gain reduces the burn-through range. Electronic protection tries to push it back up by making the radar harder to jam: frequency agility forces the jammer to cover more bandwidth, improved signal processing buys sensitivity, and pulse compression or coherent integration increase the effective energy on target. These are the two sides of the same equation.
+
+<InteractiveEquation
+  title="Standoff-jamming burn-through scaling (conceptual model)"
+  formula={String.raw`\frac{S}{J}=\left(\frac{R_{\mathrm{BT}}}{R}\right)^4, \qquad \left(\frac{S}{J}\right)_{\mathrm{dB}}=40\log_{10}\!\left(\frac{R_{\mathrm{BT}}}{R}\right)`}
+  symbols={[
+    { symbol: 'S', label: 'echo power', meaning: 'Radar signal power returned by the target at range R, proportional to R to the minus fourth.' },
+    { symbol: 'J', label: 'jamming power', meaning: 'Standoff jammer power arriving in the radar receiver passband; constant as target range R varies.' },
+    { symbol: 'R_{\\mathrm{BT}}', label: 'burn-through range', meaning: 'Target range at which echo power equals jamming power; all other system constants are absorbed into this one length.' },
+    { symbol: 'R', label: 'target range', meaning: 'Distance from the radar to the target being detected.' },
+  ]}
+  controls={[
+    { key: 'R_BT', label: 'Burn-through range (km)', min: 5, max: 80, step: 1, defaultValue: 20 },
+    { key: 'R', label: 'Target range R (km)', min: 5, max: 100, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const ratio = Math.pow(v.R_BT / v.R, 4);
+    const dB = 10 * Math.log10(ratio);
+    return [
+      { label: 'Signal-to-jamming ratio S/J', value: ratio.toFixed(3), tone: ratio >= 1 ? 'green' : 'red' },
+      { label: 'In decibels', value: `${dB.toFixed(2)} dB` },
+      { label: 'Target range relative to R_BT', value: `${(v.R / v.R_BT).toFixed(2)} times R_BT` },
+      { label: 'Dominant power', value: ratio >= 1 ? 'Echo dominates: radar can burn through' : 'Jamming dominates: target masked' },
+    ];
+  }}
+  note="Assumes a fixed standoff jammer, matched bandwidth, monostatic radar, and a single dominant echo path. At the defaults R = 10 km and burn-through range R_BT = 20 km give S/J = 2 to the fourth = 16, or 12.04 dB, so the radar has the advantage. Move the target to 30 km and S/J falls to 16/81, about 0.198 or minus 7.04 dB."
+/>
+
+Jamming power is not just watts; it is watts per hertz, and a receiver listens only to its own passband. If a jammer spreads fixed total power uniformly across a bandwidth wider than the victim receiver, only the fraction equal to receiver bandwidth divided by jammer bandwidth enters the receiver. If the jammer is narrower than the receiver, all its power falls inside the passband. This gives a transparent model of the bandwidth trade-off.
+
+<InteractiveEquation
+  title="Jammer bandwidth dilution inside a victim receiver (conceptual model)"
+  formula={String.raw`P_{\mathrm{in}}=P_J\min\!\left(1,\frac{B_S}{B_J}\right), \qquad \mathrm{PSD}=\frac{P_J}{B_J}`}
+  symbols={[
+    { symbol: 'P_J', label: 'total jammer power', meaning: 'Total jamming power received at the victim in the relevant polarization and direction.' },
+    { symbol: 'B_J', label: 'jammer bandwidth', meaning: 'Bandwidth over which the jammer spreads P_J, assumed flat.' },
+    { symbol: 'B_S', label: 'receiver bandwidth', meaning: 'Passband width of the victim receiver or radar doppler/range filter.' },
+    { symbol: 'P_{\\mathrm{in}}', label: 'in-band power', meaning: 'Portion of jammer power that actually falls inside the victim passband.' },
+  ]}
+  controls={[
+    { key: 'P_J', label: 'Total jammer power P_J (W)', min: 10, max: 500, step: 10, defaultValue: 200 },
+    { key: 'B_J', label: 'Jammer bandwidth B_J (MHz)', min: 5, max: 100, step: 5, defaultValue: 40 },
+    { key: 'B_S', label: 'Victim bandwidth B_S (MHz)', min: 1, max: 40, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const fraction = Math.min(1, v.B_S / v.B_J);
+    const pIn = v.P_J * fraction;
+    const psd = v.P_J / v.B_J;
+    return [
+      { label: 'Fraction of power in passband', value: `${(fraction * 100).toFixed(1)}%` },
+      { label: 'In-band jamming power', value: `${pIn.toFixed(1)} W`, tone: 'accent' },
+      { label: 'Jamming power spectral density', value: `${psd.toFixed(2)} W/MHz` },
+      { label: 'Power outside the passband', value: `${(v.P_J - pIn).toFixed(1)} W` },
+    ];
+  }}
+  note="Flat-spectrum jammer and sharp receiver filter assumed. At the defaults, 200 W spread over 40 MHz delivers only 25 percent, or 50 W, into a 10 MHz receiver; concentrating the same 200 W into 10 MHz delivers all 200 W. Because burn-through range scales as in-band jammer power to the minus one-fourth, quadrupling in-band power multiplies R_BT by four to the minus one-fourth, namely one over the square root of two."
+/>
+
+<WorkedExample title="Concentrating jammer power into a narrower band" difficulty="Intermediate">
+
+A jammer delivers 200 W total into a radar's direction. The victim radar has a 10 MHz receiver passband. In a barrage configuration the jammer spreads its power uniformly over 40 MHz; in a spot configuration it concentrates the same power into 10 MHz. Suppose the barrage configuration gives a burn-through range of 20 km. Find the in-band jammer power in both cases and the new burn-through range under spot jamming.
+
+<Step n={1} title="Compute the in-band power in each configuration">
+With $B_J=40$ MHz and $B_S=10$ MHz, the fraction is $B_S/B_J=10/40=0.25$, so $P_{\mathrm{in}}=200\cdot 0.25=50$ W. With $B_J=10$ MHz the fraction is $\min(1,10/10)=1$, so the entire 200 W falls in the passband. The spot configuration multiplies in-band jamming power by $m=200/50=4$.
+</Step>
+
+<Step n={2} title="Relate burn-through range to in-band jammer power">
+At burn-through, $S/J=1$, and the echo-to-jammer ratio is proportional to $1/(J R^4)$. Thus $J R_{\mathrm{BT}}^4$ is a constant for fixed radar, target, and geometry, which means $R_{\mathrm{BT}}\propto J^{-1/4}$. If in-band jamming power is multiplied by $m$, the burn-through range is multiplied by $m^{-1/4}$.
+</Step>
+
+<Step n={3} title="Evaluate the fourth root">
+For $m=4$, the factor is $4^{-1/4}=(2^2)^{-1/4}=2^{-1/2}=1/\sqrt{2}\approx 0.7071$. Therefore the new burn-through range is $20\cdot 0.7071\approx 14.14$ km. In decibels the in-band jammer gain is $10\log_{10}4\approx 6.02$ dB, and the burn-through range moves inward by about 29 percent.
+</Step>
+
+<Step n={4} title="Read the trade-off">
+Concentrating power into the radar passband makes the jammer far more effective: burn-through occurs only within about 14.1 km instead of 20 km. A frequency-agile radar that hops across many channels forces a jammer either to cover the whole hopping band as barrage jamming, diluting its power, or to track the hops, demanding fast sensing and tuning. This is the central tug-of-war between attack and protection.
+</Step>
+
+</WorkedExample>
+
+## 5. The coordination loop across the divisions
+
+The three divisions are not a one-way pipeline. Support detects and characterizes emitters; attack acts on them or on their associated systems; protection keeps friendly systems working; and the enemy reacts by changing frequencies, waveforms, modes, or tactics, which support must observe again. Because electronic attack is fires and because its emissions also affect friendly receivers, the loop has to be coordinated across staff sections. FM 3-36's later chapters place this work in the operations process and in coordination, deconfliction, and synchronization with joint and multinational partners.
+
+<Why question="Why does Army doctrine call electronic attack a form of fires while placing spectrum management inside electronic protection?">
+  <WhyLevel title="Intuition" depth={1}>
+    Fires produce effects on the enemy. Electronic attack does that with energy instead of projectiles, so it belongs in targeting and fire support. But radio energy is shared: the transmission that disrupts an enemy radar can blind a friendly radio or reveal a friendly position. Protection keeps friendly spectrum use alive, and spectrum management organizes that preservation in frequency, time, and space. Attack sits with fires; allocation and protection sit with force protection and the signal staff.
+  </WhyLevel>
+  <WhyLevel title="Doctrinal structure" depth={2}>
+    FM 3-36 defines electronic warfare as the union of three divisions. Electronic attack is a form of fires and includes offensive and defensive tasks such as jamming, deception, directed energy, anti-radiation weapons, and expendable decoys. Electronic protection includes frequency agility, hardening, emission control, training, and electromagnetic spectrum management, with the spectrum manager in the G-6 or S-6. Support is commander-tasked collection feeding threat warning, targeting, and planning. Each division plugs into a different warfighting function, but all draw on one spectrum.
+  </WhyLevel>
+  <WhyLevel title="Analytic structure" depth={3}>
+    The burn-through and bandwidth models show why the divisions cannot be optimized separately. For a standoff jammer, burn-through range scales as in-band jammer power to the minus fourth, and in-band power is total jammer power times the minimum of one and receiver bandwidth over jammer bandwidth. Suppose protection doubles the frequency range a radar can hop, forcing the jammer to double its bandwidth. In-band jammer power halves, so burn-through range grows by the fourth root of two, about 19 percent, at unchanged jammer power. Attack can answer with more power, faster spot jamming, or multiple jammers; support must detect the new waveform; emission control may limit how long friendly sensors listen. A coordinated plan allocates power, bandwidth, time, and silence across all three divisions.
+  </WhyLevel>
+  <WhyLevel title="Research extensions" depth={4}>
+    Later Army doctrine nests electronic warfare within cyber electromagnetic activities and electromagnetic spectrum operations, while joint doctrine develops electromagnetic battle management. Cognitive electronic warfare closes the sensing-to-jamming loop with wideband receivers, machine learning, and adaptive waveforms. Software-defined radios and phased arrays enable rapid frequency hopping and spatial nulling, and satellite navigation jamming and spoofing make navigation warfare a prominent case. These developments change the speed and precision of each division, not the coupling through the shared spectrum.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Electronic protection and self-protection are the same thing, so defensive electronic attack such as flares, decoys, and defensive jammers belongs to electronic protection.">
+FM 3-36 distinguishes the terms carefully. Electronic protection protects friendly personnel, facilities, and equipment from the effects of friendly or enemy spectrum use through frequency agility, emission control, hardening, and training. Defensive electronic attack uses electromagnetic or directed energy to defeat enemy systems, often by denying the enemy use of the spectrum to guide or trigger weapons. Flares, active decoys, towed decoys, defensive jammers, and directed-energy infrared countermeasures are defensive attack because they act on the enemy's seeker or control link. Both protect the force, but they lie in different divisions with different planning and authority, and protection also covers friendly attack effects.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From three divisions to adaptive electromagnetic operations">
+The three-division framework is a command structure; contemporary research pushes each division toward faster loops. In support, wideband digital receivers and machine-learning classifiers identify emitters from brief intercepts, and direction-finding networks localize them in real time. In attack, cognitive jamming estimates the victim radar's waveform and adapts modulation, power, and timing, while high-power microwave and laser systems offer directed-energy effects. In protection, agile waveforms, multiple-input multiple-output antennas with spatial nulling, and emission control force a jammer to spread power or lose the signal. Spectrum management and electromagnetic battle management formulate allocation and deconfliction as optimization problems, sometimes sharing bands with civilian networks. Modeling and simulation are essential because the closed loop among sensing, jamming, adaptation, and protection defies any single scaling law. Later revisions of FM 3-36 group electronic warfare with cyberspace operations under cyber electromagnetic activities, but the three divisions remain the core.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="fm336-ew-1"
+  kind="numeric"
+  difficulty={1}
+  answer={0.0625}
+  tolerance={0.001}
+  wrongAnswers={[
+    { value: 0.25, explanation: 'That is the squared scaling (40/80) squared, which applies to a self-screening jammer on the target, not a fixed standoff jammer.' },
+    { value: 0.5, explanation: 'That is only the range ratio 40/80. The radar echo falls as the fourth power of range relative to a fixed standoff jammer.' },
+    { value: 16, explanation: 'That inverts the ratio and raises it to the fourth power: (80/40) to the fourth is 16. At ranges beyond burn-through, jamming dominates, so S/J must be less than one.' },
+  ]}
+  hints={[
+    'For a fixed standoff jammer the echo-to-jammer ratio is the fourth power of R_BT divided by R.',
+    'Compute the ratio R_BT/R first, then raise it to the fourth power.',
+  ]}
+  solution={'With R_BT = 40 km and R = 80 km, the ratio is 40/80 = 0.5. Raising to the fourth power gives 0.5^4 = 1/16 = 0.0625. The value is below one, so at 80 km the jammer dominates the echo and the radar is masked (assuming the target would otherwise be detectable). In decibels, 40 log10(0.5) is about minus 12.04 dB.'}
+>
+A radar is subjected to a fixed standoff jammer and has a burn-through range of 40 km. What is the echo-to-jamming power ratio S/J for a target at 80 km?
+</Exercise>
+
+<Exercise
+  id="fm336-ew-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Electronic attack protects friendly systems from electromagnetic effects; electronic protection attacks enemy systems; electronic warfare support manages frequencies.',
+    'Electronic attack uses electromagnetic energy, directed energy, or anti-radiation weapons to degrade, neutralize, or destroy enemy combat capability and is a form of fires; electronic protection protects friendly capability from friendly or enemy spectrum-use effects; electronic warfare support is commander-tasked collection to locate and identify emitters for immediate decisions.',
+    'Electronic warfare support is long-term strategic intelligence outside electronic warfare; electronic protection is only physical shielding; electronic attack is only noise jamming.',
+    'FM 3-36 defines four coequal divisions of electronic warfare by adding electromagnetic spectrum management to attack, protection, and support.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The roles are swapped: attack acts on the enemy, protection preserves friendly capability, and spectrum management is nested within protection and assigned to the G-6 or S-6 rather than being identical to support.',
+    2: 'Support is a commander-tasked, time-sensitive division inside electronic warfare, not long-term intelligence alone; protection includes frequency agility, emission control, training, and spectrum management, not only shielding; attack includes deception, directed energy, anti-radiation weapons, and decoys, not only noise jamming.',
+    3: 'FM 3-36 explicitly defines three divisions, electronic attack, electronic protection, and electronic warfare support. Spectrum management is part of electronic protection and a staff function, not a fourth coequal division.',
+  }}
+  hints={[
+    'Recall the formal decomposition EW = EA union EP union ES and the phrase used for EA in the manual.',
+    'One option misstates the number of divisions; another restricts attack to jamming; another swaps attack and protection.',
+  ]}
+  solution={'FM 3-36 defines electronic warfare as consisting of three divisions. Electronic attack uses electromagnetic energy, directed energy, or anti-radiation weapons with the intent to degrade, neutralize, or destroy enemy combat capability and is considered a form of fires. Electronic protection protects friendly personnel, facilities, and equipment from any effects of friendly or enemy spectrum use that degrade or destroy friendly capability. Electronic warfare support is commander-tasked collection to search, intercept, identify, and locate emitters for immediate threat recognition, targeting, planning, and future operations. Spectrum management is nested within electronic protection and the G-6 or S-6 staff.'}
+>
+Which statement best distinguishes the three divisions of electronic warfare in FM 3-36?
+</Exercise>
+
+<Exercise
+  id="fm336-ew-3"
+  kind="numeric"
+  difficulty={1}
+  answer={60}
+  tolerance={0.5}
+  unit="W"
+  wrongAnswers={[
+    { value: 240, explanation: 'That uses the full jammer power and ignores that the 60 MHz jammer spreads its energy over six times the receiver bandwidth.' },
+    { value: 15, explanation: 'That is the receiver bandwidth B_S in MHz, not a power. Multiply the total jammer power by the bandwidth fraction B_S/B_J.' },
+    { value: 960, explanation: 'That inverts the bandwidth fraction: 240 times 60/15 = 960. Only the fraction inside the receiver passband, 15/60, reaches the receiver.' },
+  ]}
+  hints={[
+    'Check whether the jammer is wider than the victim receiver: here B_J = 60 MHz and B_S = 15 MHz, so B_J is greater than B_S.',
+    'The in-band fraction is B_S / B_J when B_J exceeds B_S. Multiply that fraction by the total jammer power P_J.',
+  ]}
+  solution={'The jammer bandwidth 60 MHz exceeds the receiver bandwidth 15 MHz, so the in-band fraction is B_S/B_J = 15/60 = 0.25. Assuming a flat jammer spectrum, the power inside the receiver passband is P_in = 240 W times 0.25 = 60 W. The remaining 180 W lies outside the passband. The power spectral density is 240/60 = 4 W/MHz, which times the 15 MHz receiver bandwidth also gives 60 W.'}
+>
+A flat-spectrum jammer delivers 240 W total across 60 MHz. The victim receiver has a 15 MHz passband. Assuming the jammer is centered on the receiver, how much jammer power falls inside the receiver passband, in watts?
+</Exercise>
+
+<Exercise
+  id="fm336-ew-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'For a self-screening jammer on the target, both the radar echo and the jammer signal travel a distance R that changes together.',
+    'The echo power scales as R to the minus fourth while one-way jammer power scales as R to the minus second. Divide the two and define R_BT as the range where S/J equals 1.',
+  ]}
+  solution={'For a self-screening jammer carried on the target, the target is at range R and the jammer is also at range R from the radar. The radar echo power is S = C_S / R^4 because the signal travels out and back, with constants for radar power, antenna gains, wavelength, and radar cross section absorbed into C_S. The jammer signal is J = C_J / R^2 because the jammer radiates one way, with jammer power, gain, wavelength, and bandwidth factor absorbed into C_J. Therefore S/J = (C_S / C_J) times R to the minus second. Define the burn-through range R_BT as the range where S/J = 1. Then C_S / C_J = R_BT^2, so S/J = (R_BT / R)^2. Compare with the standoff case S/J = (R_BT / R)^4. With a self-screening jammer, halving the target range multiplies S/J by 2 squared, which is 4 rather than 16, and the required jammer power to achieve a given burn-through range no longer scales the same way. The inverse-fourth law is therefore specific to a jammer at fixed standoff range, and any change in geometry requires re-deriving the range dependence from which powers travel one way and which travel two ways.'}
+>
+Derive the burn-through scaling for a self-screening jammer that is co-located with the target, starting from S proportional to R to the minus fourth and J proportional to R to the minus second. Compare it with the standoff law and explain why halving the target range changes S/J by a factor of 4 rather than 16.
+</Exercise>
+
+## 7. Synthesis
+
+FM 3-36's overview gives the Army a compact grammar for electromagnetic conflict. Electronic warfare uses electromagnetic and directed energy to control the spectrum or attack the enemy and has three divisions. Electronic attack uses electromagnetic energy, directed energy, or anti-radiation weapons to degrade, neutralize, or destroy enemy capability and is a form of fires. Electronic protection keeps friendly capability working despite friendly or enemy spectrum use and includes spectrum management under the G-6 or S-6. Support is commander-tasked collection locating and identifying emitters for immediate decisions. Defensive attack and protection both protect the force, but defensive attack acts on enemy systems while protection acts on friendly vulnerability.
+
+The physical models explain why the divisions form a loop. For a fixed standoff jammer, echo-to-jamming power scales as $(R_{\mathrm{BT}}/R)^4$, so halving range is worth about 12 dB and jammer power gains shrink burn-through range only as a fourth root. A self-screening jammer changes the geometry and yields an inverse-square law. Bandwidth dilution, $P_{\mathrm{in}}=P_J\min(1,B_S/B_J)$, links attack to protection and spectrum management: frequency agility forces a jammer to spread power, while spot jamming concentrates it. Support supplies emitter parameters, attack chooses the effect, protection preserves friendly use, and synchronization keeps the loop from interfering with itself.
+
+<Synthesis title="FM 3-36 overview at a glance">
+- **Electronic warfare:** use of electromagnetic and directed energy to control the spectrum or attack the enemy; three divisions: EA, EP, ES.
+- **Electronic attack (EA):** jamming, deception, directed energy, anti-radiation weapons, decoys; a form of fires; offensive and defensive tasks.
+- **Electronic protection (EP):** frequency agility, hardening, emission control, training, and electromagnetic spectrum management (G-6 or S-6).
+- **Electronic warfare support (ES):** commander-tasked search, intercept, identify, locate or localize emitters for immediate decisions and future operations.
+- **Burn-through scaling:** standoff jammer $S/J=(R_{\mathrm{BT}}/R)^4$; self-screening jammer $S/J=(R_{\mathrm{BT}}/R)^2$.
+- **Bandwidth dilution:** $P_{\mathrm{in}}=P_J\min(1,B_S/B_J)$; concentrating jamming power shrinks $R_{\mathrm{BT}}$ as $J^{-1/4}$.
+- **Coordination loop:** support observes, attack acts, protection preserves, enemy adapts, and support observes again; spectrum management and deconfliction keep friendly and enemy effects from being confused.
+</Synthesis>

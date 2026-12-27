@@ -1,0 +1,338 @@
+export const interdependenceSteps = [
+  {
+    op: 'Normalize each component to a common scale',
+    from: String.raw`\text{three components measured in different units}`,
+    to: String.raw`C, M, P \in [0,1]`,
+    why: 'People, ideas, and will are not measured in the same units, so an illustrative model first rescales each component to a fraction of its full contribution. Zero means the component is absent; one means it is fully present for the purpose of the model.',
+  },
+  {
+    op: 'Require that any missing component collapses the whole',
+    from: String.raw`F_{\text{ill}}(0, M, P) = 0, \quad F_{\text{ill}}(C, 0, P) = 0, \quad F_{\text{ill}}(C, M, 0) = 0`,
+    to: String.raw`F_{\text{ill}} = C \cdot M \cdot P`,
+    why: 'The product is the simplest function that gives zero whenever any factor is zero. An additive score would keep a positive value when one component vanishes, contradicting the doctrinal claim that the components are interdependent rather than substitutable.',
+  },
+  {
+    op: 'Factor a proportional change in every component',
+    from: String.raw`F'_{\text{ill}} = C' \cdot M' \cdot P'`,
+    to: String.raw`\frac{F'_{\text{ill}}}{F_{\text{ill}}} = \frac{C'}{C} \cdot \frac{M'}{M} \cdot \frac{P'}{P}`,
+    why: 'Dividing the new product by the old product shows that proportional improvements multiply. A ten percent gain in each of the three components produces about a thirty-three percent gain overall, because one point one cubed is about one point three three.',
+  },
+  {
+    op: 'Differentiate with respect to one component',
+    from: String.raw`F_{\text{ill}} = C M P`,
+    to: String.raw`\frac{\partial F_{\text{ill}}}{\partial C} = M P`,
+    why: 'The marginal gain from raising the conceptual component depends on the product of the other two. If conceptual is the smallest component, the products of the other two pairs are both smaller, so lifting the bottleneck yields the largest absolute gain. This is the model’s version of the weakest-link idea.',
+  },
+];
+
+<PrereqNote>
+No advanced mathematics is required. You need only ratios, percentages, and the idea of a system whose parts interact. Military terms such as force, mission, command, and sustainment are used in their ordinary sense and explained where they first matter. The quantitative expressions are deliberately labelled illustrative models: they are teaching aids for reasoning about interdependence and allocation, not measured laws of combat.
+</PrereqNote>
+
+Military capability is easy to count and hard to generate. A table of vehicles, personnel, and supplies describes inventory, not whether a force can act with speed, coherence, and endurance. Chapter 4 of Canada’s capstone land doctrine, *Land Operations*, explains how fighting power is generated from three interdependent components and then organized and applied through three frameworks: the battlespace framework, the functional framework, and the effects framework. The frameworks are not separate checklists; they are three views of one plan, and a plan fails when the views disagree. This module follows the chapter’s sequence and uses transparent illustrative models to make interdependence and allocation precise.
+
+<SourceRef>B-GL-300-001/FP-001, Land Operations (Canadian Army, 2008), Chapter 4, pp. 93–124</SourceRef>
+
+## 1. Fighting power: three components that generate capability
+
+Doctrine defines fighting power as the capacity of a force to fight and win. That capacity is generated from three components: the **conceptual** component supplies ideas, doctrine, professional understanding, and operational design; the **moral** component supplies will, leadership, cohesion, discipline, values, and legitimacy; the **physical** component supplies people, equipment, weapons, infrastructure, training, and sustainment. Each is necessary, and none substitutes for another. Generation asks whether a force has the ideas, will, and means to be effective; application asks how those components are arranged and directed in a particular operation.
+
+<Definition term="Fighting power" symbol="F = integrate(C, M, P)">
+Fighting power is the integrated capacity of a force to fight and win. It is generated from the **conceptual** component (ideas, doctrine, and design), the **moral** component (will, leadership, cohesion, and legitimacy), and the **physical** component (people, equipment, training, infrastructure, and sustainment), then organized and applied through the battlespace, functional, and effects frameworks.
+</Definition>
+
+<Definition term="The three components" symbol="C, M, P">
+The **conceptual component** covers doctrine, concepts, understanding of the environment and adversary, and the design of the operation. The **moral component** covers the will to act, leadership, unit cohesion, values, trust, and legitimacy. The **physical component** covers personnel, equipment, infrastructure, training, and sustainment. Doctrine treats them as interdependent sources of one capacity, not as separate scores to add.
+</Definition>
+
+<Intuition>
+Think of a three-legged stool. A long, well-engineered leg does not keep the stool upright if a second leg is missing. Fighting power behaves more like that stool than like a pile of equipment: a brilliant plan without the will or equipment to execute it fails just as surely as brave soldiers without direction.
+</Intuition>
+
+To study interdependence, rescale each component to a number between zero and one and define the illustrative index $F_{\text{ill}} = C M P$. This is not a doctrinal formula or a measurement of real units. It is a compact teaching device with three properties worth noticing: the product is zero when any component is absent, proportional improvements multiply, and the largest absolute gain comes from lifting the weakest component.
+
+<Derivation title="Why a product model captures interdependence" steps={interdependenceSteps} />
+
+<InteractiveEquation
+  title="Illustrative fighting-power model (teaching device, not doctrine scoring)"
+  formula={String.raw`F_{\text{ill}} = C \cdot M \cdot P`}
+  symbols={[
+    { symbol: 'C', label: 'Conceptual component level', meaning: 'Normalized level of ideas, doctrine, and design, between zero and one in this illustrative model.' },
+    { symbol: 'M', label: 'Moral component level', meaning: 'Normalized level of will, leadership, and cohesion, between zero and one.' },
+    { symbol: 'P', label: 'Physical component level', meaning: 'Normalized level of people, equipment, training, and sustainment, between zero and one.' },
+    { symbol: 'F_{\\text{ill}}', label: 'Illustrative fighting power', meaning: 'Product of the three normalized components; zero if any component is zero.' },
+  ]}
+  controls={[
+    { key: 'C', label: 'Conceptual level C', min: 0.1, max: 1, step: 0.05, defaultValue: 0.8 },
+    { key: 'M', label: 'Moral level M', min: 0.1, max: 1, step: 0.05, defaultValue: 0.7 },
+    { key: 'P', label: 'Physical level P', min: 0.1, max: 1, step: 0.05, defaultValue: 0.9 },
+  ]}
+  readout={(v) => {
+    const C = v.C;
+    const M = v.M;
+    const P = v.P;
+    const F = C * M * P;
+    const vals = [C, M, P];
+    const names = ['Conceptual', 'Moral', 'Physical'];
+    const idx = vals.indexOf(Math.min(C, M, P));
+    const raised = vals.slice();
+    raised[idx] = Math.min(1, raised[idx] + 0.1);
+    const F2 = raised[0] * raised[1] * raised[2];
+    const pct = ((F2 - F) / F) * 100;
+    return [
+      { label: 'Illustrative fighting power F', value: F.toFixed(3), tone: 'accent' },
+      { label: 'Limiting component', value: `${names[idx]} (${vals[idx].toFixed(2)})` },
+      { label: 'Raise limiting component by 0.10', value: `F becomes ${F2.toFixed(3)}` },
+      { label: 'Relative gain', value: `${pct.toFixed(1)}%` },
+    ];
+  }}
+  note="At the defaults the product is 0.8 × 0.7 × 0.9 = 0.504. The moral component is the limiting factor, and raising it by 0.10 lifts the product to 0.576, a gain of about 14.3%. Real assessments require evidence and judgement."
+/>
+
+<Why question="Why can a force with abundant equipment still lack fighting power?">
+  <WhyLevel title="Intuition" depth={1}>
+    Equipment is stored potential. Someone must decide what it is for and how to use it, which is the conceptual component. Someone must be willing to move toward danger and trust comrades and leaders, which is the moral component. Without those, vehicles stay parked and radios stay silent, no matter how modern the inventory.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    In the illustrative product $F_{\text{ill}} = C M P$, raising one component by a factor $k$ raises the product by the same factor when the others are fixed. The absolute gain from raising a component equals the change multiplied by the product of the other two, so while a component is the minimum, the product of the other two is largest and lifting the bottleneck gives the greatest gain. A zero in any component sends the product to zero.
+  </WhyLevel>
+  <WhyLevel title="Formal doctrinal structure" depth={3}>
+    Doctrine does not define a formula, but it insists on complementarity. Conceptual supplies purpose and design, moral supplies commitment and collective will, physical supplies means and endurance. The three frameworks then translate generation into application: the battlespace framework arranges resources, the functional framework arranges activities, and the effects framework arranges outcomes. A deficiency in any component propagates through all three, so capability assessment cannot stop at counting inventory.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Multiplicative or bottleneck scores appear in capability-based planning, resilience research, and multi-criteria decision analysis because they encode a clear hypothesis about complements. They also hide judgement inside scales and weights, so analysts compare scenarios and test sensitivity instead of treating an index as objective combat power. The illustrative model sharpens questions about complementarity; it does not score real formations.
+  </WhyLevel>
+</Why>
+
+## 2. The battlespace framework: organizing the environment
+
+The **battlespace framework** arranges the physical elements of a force in spatial and temporal orientation within the environment. It assigns areas and boundaries, organizes command relationships, and positions reserves, support elements, and protected areas so the force can act coherently across the depth and duration of an operation. It answers who is where and when, who is responsible for which area, how phases follow one another, and which units support others.
+
+<Definition term="Battlespace framework">
+The spatial and temporal arrangement of forces, activities, and command structure within the environment. It includes areas, boundaries, command relationships, sequencing of phases, decision points, reserves, and support positions, turning a collection of units into a positioned, commanded force.
+</Definition>
+
+Space is only half of the framework. The temporal dimension includes phases, decision points, and transitions such as passing a follow-on force or shifting from offence to stabilization. Command structure is the third dimension: which commander is responsible for each area, which units support others, and where command authority sits. The environment is broader than terrain, including weather, infrastructure, the information environment, populations, and political authorities, but the framework orders it into a manageable design rather than capturing every detail.
+
+In a river crossing, the battlespace framework might establish a near-bank assembly area, a far-bank objective, a boundary with an adjacent formation, a bridgehead phase line, a reserve position, and a sustainment hub near the river, and sequence the operation into phases. It places the resources, but it does not yet say which activity each unit performs or which effect is decisive. Those belong to the functional and effects frameworks.
+
+## 3. The functional framework: operational functions and core functions
+
+The **functional framework** organizes activities through two related sets. The five **operational functions** are Command, Sense, Act, Shield, and Sustain. The **core functions** are find, fix, and strike, with exploit implied. Together they turn positioned resources into a tactical plan and link the battlespace framework to the effects framework.
+
+<Definition term="Functional framework" symbol="Command, Sense, Act, Shield, Sustain">
+The arrangement of activities in the environment. It integrates the five operational functions (Command, Sense, Act, Shield, Sustain) and the core functions (find, fix, strike, with exploit implied) into a coordinated plan that links resources to intended effects.
+</Definition>
+
+The operational functions are complementary lenses rather than separate departments. **Command** integrates all the others into one concept and sets direction. **Sense** collects, processes, and shares information about the environment, adversary, and force. **Act** applies manoeuvre, firepower, and influence activities to impose a decision or shape behaviour. **Shield** protects the force and its freedom of action. **Sustain** generates and maintains the force through personnel, supplies, transport, medical support, and infrastructure. The balance among them shifts with the mission: a defence may weight Shield and Sense, while a stability operation may weight Sustain and the influence side of Act.
+
+The core functions describe dynamic activity against a target. **Find** locates, identifies, and tracks the adversary or target. **Fix** restricts the target’s options and freedom of movement through suppression, deception, or pressure on routes and command links. **Strike** delivers the decisive effort against the target or its cohesion. **Exploit** is implied: the force must follow through and convert temporary advantage into a lasting result. These functions overlap in time rather than forming a rigid sequence.
+
+<Intuition>
+The functional framework resembles a theatre production. Command is the director holding the whole play together; Sense watches cues; Act performs the scene; Shield keeps the stage safe; Sustain runs backstage so costumes, sets, and people are ready for the next act. The core functions are the dramatic arc aimed at the audience: find the moment, hold attention, deliver the line, and follow through before it passes.
+</Intuition>
+
+Because the framework is realized as a tactical plan, every activity should trace back to a function and point forward to an effect. Planners use it to ask how each function contributes, which unit performs it, and where gaps or duplication appear.
+
+## 4. The effects framework: shaping, decisive, and sustaining operations
+
+Fighting power ultimately matters through effects. An **effect** is a result or condition created in the environment, not the activity itself. A bridging operation is an activity; the route being open is a physical effect, and the confidence of partner forces or the population is a psychological effect. The **effects framework** arranges desired results relative to one another, the target, and the environment, sorting operations into **shaping**, **decisive**, and **sustaining** roles.
+
+<Definition term="Effects framework" symbol="Shaping · Decisive · Sustaining">
+The arrangement of shaping, decisive, and sustaining effects relative to one another, the target, and the environment, on the physical and psychological planes. Shaping operations set conditions; the decisive operation directly accomplishes the assigned task and determines the outcome; sustaining operations enable the other two and preserve momentum.
+</Definition>
+
+**Shaping operations** create and preserve the conditions for success by reducing the adversary’s options, protecting flanks, influencing perceptions, and preparing the area or information environment. Finding and fixing an adversary usually contributes to shaping, and shaping may be lethal or non-lethal. **The decisive operation** directly accomplishes the mission of a formation or determines the outcome of the current phase. A formation has one decisive operation at a time, though it may involve simultaneous actions across the battlespace, and it can shift between phases. **Sustaining operations** enable the other two: supply, medical support, rear-area security, movement control, infrastructure, and preparation for the next phase. They underwrite tempo and allow the force to exploit success.
+
+Effects occur on the physical and psychological planes at once. Repairing a water plant restores a physical service and changes how the population perceives the force; influence activities work directly on understanding, perception, and will. Stating the expected result on each plane helps planners see whether an activity actually achieves its purpose.
+
+The allocation identity below is pure bookkeeping, not a doctrinal rule about correct percentages. A force pool $T$ is divided into shaping share $s$, sustaining share $u$, and the remaining decisive share $d = 1 - s - u$.
+
+<InteractiveEquation
+  title="Illustrative allocation across shaping, decisive, and sustaining roles"
+  formula={String.raw`T = T_s + T_d + T_u, \qquad T_d = T(1 - s - u)`}
+  symbols={[
+    { symbol: 'T', label: 'Total force pool', meaning: 'Illustrative number of unit-equivalents available for the operation.' },
+    { symbol: 's', label: 'Shaping share', meaning: 'Fraction of the pool allocated to shaping operations.' },
+    { symbol: 'u', label: 'Sustaining share', meaning: 'Fraction of the pool allocated to sustaining operations.' },
+    { symbol: 'd', label: 'Decisive share', meaning: 'Remaining fraction 1 - s - u allocated to the decisive operation.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Force pool T (unit-equivalents)', min: 1, max: 12, step: 1, defaultValue: 9 },
+    { key: 's', label: 'Shaping share s', min: 0, max: 0.6, step: 0.05, defaultValue: 0.25 },
+    { key: 'u', label: 'Sustaining share u', min: 0, max: 0.6, step: 0.05, defaultValue: 0.3 },
+  ]}
+  readout={(v) => {
+    const T = v.T;
+    const s = v.s;
+    const u = v.u;
+    const remaining = 1 - s - u;
+    if (Math.sign(remaining) !== 1) {
+      return [
+        { label: 'Allocation invalid', value: `Shaping and sustaining shares sum to ${(s + u).toFixed(2)}, leaving no positive decisive share.`, tone: 'red' },
+        { label: 'Correction', value: 'Lower s or u so that the shares leave room for the decisive operation.' },
+      ];
+    }
+    const decisive = T * remaining;
+    const shaping = T * s;
+    const sustaining = T * u;
+    const ratio = sustaining / decisive;
+    return [
+      { label: 'Decisive share d', value: `${(remaining * 100).toFixed(0)}%`, tone: 'accent' },
+      { label: 'Decisive allocation', value: `${decisive.toFixed(2)} unit-equivalents` },
+      { label: 'Shaping allocation', value: `${shaping.toFixed(2)} unit-equivalents` },
+      { label: 'Sustaining allocation', value: `${sustaining.toFixed(2)} unit-equivalents` },
+      { label: 'Sustaining units per decisive unit', value: ratio.toFixed(2) },
+    ];
+  }}
+  note="With nine unit-equivalents, shaping 0.25 and sustaining 0.30 leave 45% for the decisive operation: 4.05 unit-equivalents, against 2.25 shaping and 2.70 sustaining. Doctrine gives no universal correct shares."
+/>
+
+## 5. Integrating the frameworks: main effort, synchronisation, and tempo
+
+The frameworks become useful only when integrated. The functional framework is the link: the battlespace framework arranges resources in space and time, the functional framework assigns activities to those resources, and the effects framework states the results those activities should produce.
+
+$$
+\{\text{resources in space and time}\}
+\;\xrightarrow{\ \text{functional framework: activities}\ }\;
+\{\text{shaping, decisive, sustaining effects}\}
+$$
+
+Three elements connect the frameworks. The **main effort** is the focal point where the commander concentrates effort to achieve the decisive result; shaping and sustaining operations support it, and units elsewhere accept economy of force. When the decisive operation shifts between phases, the main effort must shift with it. **Synchronisation** arranges actions in time and space so they reinforce rather than interfere: fires lift as manoeuvre crosses a phase line, engineers finish a route before sustainment convoys need it, and branches trigger at decision points. **Tempo** is the rhythm and speed of action relative to the adversary. It is not mere haste; it comes from decision cycles, initiative at lower levels, pre-positioned sustainment, and a plan simple enough to adapt.
+
+<Rigor>
+Integration implies three consistency conditions. First, every operational function needed for the mission must be assigned to a resource located in the battlespace framework, with no unassigned gaps or unresolved duplication. Second, every intended effect must have an activity and an accountable formation, and every significant activity should trace to an effect rather than existing for its own sake. Third, the timing of activities must be compatible with sustainment throughput and command decision points. These conditions check coherence, not whether a plan survives contact with a thinking adversary; command judgement and continuous assessment remain essential.
+</Rigor>
+
+<WorkedExample title="Reading a river-crossing mission through all three frameworks" difficulty="Intermediate">
+
+A brigade group must secure a river crossing in Phase 2 so a follow-on force can pass, while the enemy holds the far bank with observation posts and local reserves.
+
+<Step n={1} title="Identify the fighting-power components">
+Conceptual: mission analysis decides the crossing site, deception plan, and conditions for success. Moral: cohesion among engineers, infantry, armour, and supporting arms sustains the assault when the schedule slips. Physical: bridging equipment, assault boats, fires, air defence, fuel, medical support, and the bridgehead force.
+</Step>
+
+<Step n={2} title="Draw the battlespace framework">
+Set boundaries with the adjacent brigade, define the near-bank assembly area and far-bank objective, establish a bridgehead phase line, place the reserve behind the crossing site, locate engineer and sustainment elements near the river, and sequence prepare, assault, seize, and passage phases.
+</Step>
+
+<Step n={3} title="Assign activities through the functional framework">
+Command issues intent and runs the crossing headquarters. Sense uses reconnaissance to locate enemy posts and reserves. Act combines infantry assault, armour, bridging, and influence. Shield provides air defence and force protection. Sustain moves bridging, fuel, ammunition, and medical support. Core functions: find the posts, fix them with fires, strike the counterattack axis, and exploit by passing the follow-on force.
+</Step>
+
+<Step n={4} title="Arrange effects in the effects framework">
+Shaping includes deception about the crossing site, interdiction of enemy reserves, and influence activity toward local authorities. The decisive operation is seizing the far-bank bridgehead intact so the passage can proceed. Sustaining operations include traffic control, resupply of the bridgehead, air defence over the bridge, and medical evacuation.
+</Step>
+
+<Step n={5} title="Check integration">
+The main effort is the engineer-led bridgehead seizure. Synchronisation requires fires to shift as the assault crosses the phase line, the bridge to be ready before the follow-on force arrives, and sustainment staged before the bridge opens. Tempo requires establishing the bridgehead before the enemy can mass counterattack forces. A missing air defence at the bridge site or a decisive operation with no shaping deception breaks the plan.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Three tidy staff products that still fail as a plan">
+Suppose a battalion produces a complete battlespace product with neat boundaries and a clear objective, a functional product that details Command, Sense, Act, and Shield tasks, and an effects product that names a decisive operation. The plan omits any sustaining operation beyond a note that logistics will follow, assigns no shaping operation to deceive or suppress the enemy, and places sustainment elements behind a river crossing with no route reserved for their movement. Each product looks complete on its own page. In execution, the enemy detects the crossing early because nothing obscured it, and the bridgehead outruns ammunition and fuel because nothing sustained it and the movement route conflicted with the assault route. The frameworks existed as documents but not as an integrated plan.
+</Counterexample>
+
+<Misconception belief="Sustaining operations are rear-area administration outside the effects framework, and only strikes or manoeuvre can be decisive.">
+The effects framework explicitly includes sustaining operations as one of its three categories. Sustainment enables shaping and decisive operations, preserves tempo, and prepares the next phase; without it a decisive action can stall after its first success. Nor is the decisive operation tied permanently to firepower. Seizing a bridge intact, restoring a critical service, or persuading a key actor to withdraw support can be decisive, while a strike may be shaping if its purpose is to set conditions for a later action. Roles depend on purpose and timing, not on whether an activity uses kinetic means, and they can shift between phases.
+</Misconception>
+
+<Research>
+<ResearchConnection title="Frameworks as analytical lenses: operations research and organizational design">
+The doctrinal frameworks are qualitative, but their logic connects to quantitative methods. The functional framework resembles a capability architecture that scopes functions against a mission to reveal gaps and overlaps. The effects framework resembles a task-to-effect network linking activities, dependencies, and desired outcomes. Synchronisation resembles scheduling under uncertainty, where activities share limited resources and decision points depend on information arriving in time, and main effort is an allocation rule that concentrates resources on what the commander judges decisive. Readiness models often multiply availability factors to expose single points of failure, like the illustrative product in Section 1. These analogies are decision aids, not empirical claims about combat outcomes; they help planners ask sharper questions about interdependence, bottlenecks, and timing.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="landops-framework-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.504}
+  tolerance={0.005}
+  hints={[
+    'Use the illustrative product $F_{\text{ill}} = C \cdot M \cdot P$.',
+    'Multiply the three normalized levels: $0.7 \times 0.8 \times 0.9$.',
+  ]}
+  wrongAnswers={[
+    { value: 2.4, explanation: 'That is the arithmetic sum $0.7 + 0.8 + 0.9 = 2.4$. Addition allows a large component to compensate for a missing one, which is why the illustrative model uses a product rather than a sum.' },
+    { value: 0.8, explanation: 'That is the arithmetic mean $(0.7 + 0.8 + 0.9)/3 = 0.8$. The product model is multiplicative, not an average.' },
+  ]}
+  solution={String.raw`Using the illustrative model, $F_{\text{ill}} = C M P = 0.7 \times 0.8 \times 0.9 = 0.504$. The conceptual component is the limiting factor at 0.7, and the product is zero if any component is zero.`}
+>
+In the illustrative model $F_{\text{ill}} = C \cdot M \cdot P$, suppose $C = 0.7$, $M = 0.8$, and $P = 0.9$. Compute $F_{\text{ill}}$.
+</Exercise>
+
+<Exercise
+  id="landops-framework-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={5.4}
+  tolerance={0.05}
+  unit="unit-equivalents"
+  hints={[
+    'The decisive share is $d = 1 - s - u$.',
+    'Multiply the decisive share by the total pool $T = 12$.',
+  ]}
+  wrongAnswers={[
+    { value: 9, explanation: 'That ignores sustainment: $12 \times (1 - 0.25) = 9.0$. The sustaining share of 0.30 also reduces the decisive allocation.' },
+    { value: 3.6, explanation: 'That is the sustaining allocation $12 \times 0.30 = 3.6$, not the decisive allocation.' },
+  ]}
+  solution={String.raw`The decisive share is $d = 1 - 0.25 - 0.30 = 0.45$. Multiplying by the total pool gives $T_d = 12 \times 0.45 = 5.4$ unit-equivalents. As a check, shaping receives $3.0$ and sustaining receives $3.6$, and $3.0 + 5.4 + 3.6 = 12$.`}
+>
+With $T_d = T(1 - s - u)$, a force pool of 12 unit-equivalents uses shaping share $s = 0.25$ and sustaining share $u = 0.30$. How many unit-equivalents go to the decisive operation?
+</Exercise>
+
+<Exercise
+  id="landops-framework-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Command, Sense, Act, Shield, Sustain',
+    'Find, Fix, Strike, Exploit, Sustain',
+    'Shaping, Decisive, Sustaining, Command, Sense',
+    'Conceptual, Moral, Physical, Functional, Effects',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Find, fix, strike, and exploit are the core functions. Sustain is the only operational function in this list, so the five operational functions are not all present.',
+    2: 'Shaping, decisive, and sustaining are categories of the effects framework, not the five operational functions.',
+    3: 'Conceptual, moral, and physical are components of fighting power; battlespace, functional, and effects are frameworks. This list mixes categories.',
+  }}
+  hints={[
+    'One function integrates the others, one gathers information, one acts, one protects, and one maintains the force.',
+    'The core functions find, fix, strike are a separate list inside the functional framework.',
+  ]}
+  solution={String.raw`The five operational functions are Command, Sense, Act, Shield, and Sustain. The core functions are find, fix, and strike, with exploit implied. Both sets belong to the functional framework.`}
+>
+Which list names the five operational functions of the functional framework?
+</Exercise>
+
+<Exercise
+  id="landops-framework-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Explain what each framework arranges, then show where the functional framework sits between the other two.',
+    'Use a concrete activity such as bridging, and trace it from a positioned resource through an activity to an effect.',
+  ]}
+  solution={String.raw`The battlespace framework arranges the physical elements of the force in space and time: boundaries, areas of responsibility, reserves, support positions, and phases. The effects framework arranges desired outcomes as shaping, decisive, and sustaining effects relative to one another, the target, and the environment, on the physical and psychological planes. The functional framework links them because it assigns activities to the resources positioned by the battlespace framework in order to create the effects named by the effects framework. It uses the five operational functions (Command, Sense, Act, Shield, Sustain) and the core functions (find, fix, strike, exploit). For example, the battlespace framework places an engineer unit and a bridge site at the river. The functional framework assigns that unit a bridging activity under Act, supported by Sense reconnaissance and Shield air defence. The effects framework identifies the open crossing as a sustaining effect that enables the decisive bridgehead seizure. If the engineer unit were positioned far from the river, or no activity protected the site, the same resources would not produce the planned effect. Integration then aligns these activities in time through main effort, synchronisation, and tempo.`}
+>
+Explain how the functional framework links the battlespace framework to the effects framework, using a concrete activity from a river-crossing operation.
+</Exercise>
+
+## 7. Synthesis
+
+Chapter 4 presents fighting power and its frameworks as one conceptual system. Fighting power is generated from conceptual, moral, and physical components that reinforce one another, and the illustrative product model shows why a missing component cannot be compensated by strength in the others. Once generated, it is organized and applied through three views of the same operation. The battlespace framework arranges resources in space, time, and command relationships. The functional framework turns resources into activities through Command, Sense, Act, Shield, and Sustain, and through the core functions find, fix, strike, and exploit. The effects framework arranges shaping, decisive, and sustaining outcomes on the physical and psychological planes.
+
+Integration keeps the views aligned. The functional framework is the hinge connecting positioned resources to intended effects. Main effort concentrates effort on the decisive result, synchronisation times activities so they reinforce each other, and tempo sets the rhythm of action relative to the adversary. The illustrative equations are simple normalization and bookkeeping devices: they make interdependence and trade-offs visible but cannot measure fighting power or prescribe allocations. They sharpen the questions a planner should ask: which component is limiting, which function is unassigned, which effect lacks an activity, and which activity fails to serve the main effort.
+
+<Synthesis title="Fighting power and the three frameworks at a glance">
+- **Fighting power:** generated from conceptual, moral, and physical components; interdependent, not additive. The illustrative model $F_{\text{ill}} = C M P$ encodes that interdependence for teaching only.
+- **Battlespace framework:** arranges forces, activities, and command structure in space and time within the environment.
+- **Functional framework:** arranges activities through five operational functions (Command, Sense, Act, Shield, Sustain) and core functions (find, fix, strike, exploit); it links resources to effects.
+- **Effects framework:** arranges shaping, decisive, and sustaining effects relative to target and environment, on physical and psychological planes.
+- **Integration:** main effort, synchronisation, and tempo combine the frameworks into one plan.
+</Synthesis>

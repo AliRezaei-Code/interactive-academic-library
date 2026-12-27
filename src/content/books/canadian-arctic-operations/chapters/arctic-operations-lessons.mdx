@@ -1,0 +1,375 @@
+export const reachSteps = [
+  {
+    op: 'Set aside the reserve fuel',
+    from: String.raw`F = \text{total usable fuel load}`,
+    to: String.raw`F_u = (1-r)F`,
+    why: 'Let $F$ be the fuel loaded in tonnes and $r$ the fraction held in reserve for weather, holding, diversion, or contingencies. The fuel available for the planned transit is $F_u = (1-r)F$. With the illustrative reserve $r = 0.10$, nine tenths of the load is available for cruise.',
+    geometry: 'Picture the fuel gauge segmented into a usable portion and a shaded reserve block that is never spent on the planned route.',
+  },
+  {
+    op: 'Convert fuel to endurance',
+    from: String.raw`F_u = (1-r)F`,
+    to: String.raw`t_e = \frac{(1-r)F}{c}`,
+    why: 'If the aircraft burns fuel at an average rate $c$ tonnes per hour, the number of hours it can stay airborne on usable fuel is usable fuel divided by burn rate. This endurance $t_e$ is the total cruise time available, not the time to reach the destination.',
+    identity: String.raw`\text{fuel burned} = \text{burn rate}\times\text{time}`,
+  },
+  {
+    op: 'Write the fuel cost of an out-and-back mission',
+    from: String.raw`\text{flight time} = \frac{d}{v}+\frac{d}{v} = \frac{2d}{v}`,
+    to: String.raw`F_{\mathrm{used}} = \frac{2d}{v}\,c`,
+    why: 'A mission to a site at distance $d$ and back covers $2d$ kilometres. At cruise speed $v$ the flight lasts $2d/v$ hours, so it burns $2d c/v$ tonnes. Wind, climb, and loiter are ignored in this transparent first model.',
+  },
+  {
+    op: 'Impose the fuel constraint',
+    from: String.raw`\frac{2d\,c}{v} \le (1-r)F`,
+    to: String.raw`d \le \frac{v(1-r)F}{2c}`,
+    why: 'The mission is feasible on fuel alone when the fuel burned does not exceed usable fuel. Multiply both sides by $v$ and divide by $2c$ to isolate $d$. The largest feasible $d$ is the round-trip radius.',
+  },
+  {
+    op: 'Read off the scaling',
+    from: String.raw`R_{\mathrm{rt}} = \frac{v(1-r)F}{2c}`,
+    to: String.raw`R_{\mathrm{rt}} \propto \frac{vF}{c}\quad\text{at fixed reserve fraction}`,
+    why: 'Round-trip reach grows linearly with speed and fuel capacity and falls linearly with burn rate. Doubling fuel capacity doubles the radius in this model, while halving speed halves it. The linearity is a consequence of the constant-burn, still-air assumptions; real flight planning bends these curves through weight, wind, and altitude effects.',
+    identity: String.raw`\frac{2d}{v}c = (1-r)F \;\Longrightarrow\; R_{\mathrm{rt}} = \frac{v(1-r)F}{2c}`,
+  },
+];
+
+<PrereqNote>
+No technical background is assumed. You need only basic familiarity with Canadian geography — Yukon, the Northwest Territories, Nunavut, and the Arctic archipelago — and enough elementary algebra to follow the illustrative reach and response-time models in Section 4. Every operational and historical statement in this chapter is framed as an analytical summary of the book's introduction and its case-study titles; exact figures appear only where they are widely documented public facts, and the numerical models are explicitly labelled as transparent illustrations rather than empirical claims.
+</PrereqNote>
+
+Canada's military history in the Arctic is often told as a sequence of expeditions: a wartime raid on Spitsbergen, postwar winter exercises, radar lines, sovereignty patrols, search-and-rescue missions, and recurring exercises such as Nanook. The introduction to Adam Lajeunesse and P. Whitney Lackenbauer's volume, titled *Lessons Learned, Lost, and Relearned*, asks a sharper question than whether these operations happened. It asks why a wealthy northern state repeatedly appears to rediscover the same operational lessons: that distance governs everything, that weather and ice set the schedule, that fuel and lift are the binding constraints, that local knowledge is not optional, and that the capability to act in the Arctic erodes quickly when it is not practised. This chapter follows the introduction's themes and the arc of the seventeen case studies it presents, building a working framework for what Arctic operations teach, why those lessons are fragile, and how to reason about them without slogans.
+
+<SourceRef>Lajeunesse &amp; Lackenbauer (eds.), Canadian Armed Forces Arctic Operations, 1941–2015: Lessons Learned, Lost, and Relearned (2017), Introduction, pp. 20–47.</SourceRef>
+
+## 1. The puzzle: lessons learned, lost, and relearned
+
+An operational lesson is not the same thing as an opinion or an anecdote. It is a generalisation drawn from experience that changes what a force prepares, stocks, trains, or decides next time. The introduction's title captures three states. A lesson is **learned** when an experience produces a change in doctrine, training, equipment, or organisation. It is **lost** when the people, stocks, relationships, or institutional attention that carried it disappear. It is **relearned** when a later generation pays the cost of rediscovering it through new exercises, failures, or emergencies.
+
+<Definition term="Operational lesson">
+A generalisation from operational experience that identifies what worked, what failed, and under which conditions, and that is specific enough to change future preparation: a procedure, a training standard, a piece of equipment, a stock level, a planning assumption, or a standing relationship with another agency or community.
+</Definition>
+
+<Definition term="Institutional memory">
+The durable knowledge held by an organisation across personnel changes. It lives in written doctrine and after-action reports, in training courses and exercises, in equipment and stockpiles, in data and mapping, and in the working relationships among units, government departments, and northern communities. When knowledge exists only in the heads of a few experienced people, it leaves when they are posted or retire.
+</Definition>
+
+<Intuition>
+Imagine a southern brigade that sends a company north for a summer exercise. The soldiers learn to adjust rations and stove procedures for cold and wet conditions, to plan around weather delays, and to work with a local Ranger patrol. If none of that is written into standing operating procedures, if the cold-weather kit is returned to a depot and forgotten, and if the Ranger relationships lapse when the company commander moves on, the next rotation starts close to zero. The experience happened, but the lesson was not stored anywhere durable. Multiply that by decades of low-frequency activity and the pattern becomes a cycle rather than a staircase.
+</Intuition>
+
+The case studies in the book give this abstract cycle a concrete chronology. The 1941 Spitzbergen raid is a story of coalition planning, demolition, evacuation, and extreme logistics in a remote theatre. The postwar Army experience from 1945 to 1955 produced cold-weather doctrine and equipment, while the Mobile Striking Force illustrated the gap between a force designed on paper for Arctic defence and the lift, warning, and sustainment it actually required. Early naval and maritime-air operations from 1946 to 1950 explored ice, weather, and navigation limits. Later chapters examine the Distant Early Warning Line and Labrador, northern deployments from 1970 to 1989, search and rescue, the recovery of debris from the nuclear-powered satellite Cosmos 954 under Operation Morning Light, the long-running resupply of Alert under Operation Boxtop, the Armed Forces' return north from 2000 to 2006, Arctic Response Company Groups, tactical lessons on survivability, sustainability, and manoeuvrability, Inuit leadership norms and Canadian Ranger operations, Arctic search and rescue, and the planning of Operation Nanook in 2014. The conclusion's title, *There Is No Glide Path in the Arctic*, states the recurring theme: there is no smooth, autonomous trajectory of improvement.
+
+<Rigor>
+It is useful to separate three levels at which a lesson can be recorded or lost. At the **individual level**, knowledge is tacit and embodied: a pilot's feel for a short gravel strip, a Ranger's reading of ice, a maintainer's trick for cold-soaked equipment. At the **unit and organisational level**, knowledge becomes procedures, training standards, spare-parts inventories, and planning templates. At the **institutional and political level**, knowledge is embedded in budgets, basing, equipment programmes, interdepartmental agreements, and doctrine. A lesson that exists only at the first level is vulnerable to turnover. One that exists at the second can survive personnel changes but may become outdated if conditions change. One embedded at the third is durable but slow to create and slow to change. Most failures of learning in the Arctic occur when an experience at the first level is never lifted to the second or third, or when a rule at the third level is no longer connected to conditions on the ground.
+</Rigor>
+
+## 2. The operating environment: distance, season, and infrastructure
+
+The Arctic is not simply a cold version of a southern training area. Three features dominate operational planning. The first is **distance**. The three territories cover roughly 3.9 million square kilometres and hold on the order of 120,000 to 130,000 residents, distributed among small communities separated by hundreds or thousands of kilometres. Most communities are not connected to the North American road network, so resupply moves by sealift during the open-water season or by air throughout the year. A unit moving to a remote site carries not only its equipment but also its fuel, food, shelter, spare parts, and medical support, and the transport needed to move those things moves as well.
+
+The second feature is **season**. The Arctic operates on windows: sealift in late summer and early autumn, ice roads in deep winter where they exist, airlift year-round within weather limits, and ground movement constrained by snow, overflow, and tundra thaw. Polar night removes daylight for weeks in midwinter; midnight sun in summer confuses sleep cycles and can soften surfaces. Seasonal windows are not fixed. They shift from year to year and are changing over decades. The third feature is **infrastructure and human geography**. Airfields, ports, hangars, fuel storage, and housing are scarce; alternate airfields may be hundreds of kilometres apart; weather reporting and communications coverage are uneven; and community services are small and already busy. Local and Indigenous knowledge, community leadership, and organisations such as the Canadian Rangers are part of the operating infrastructure in a way that has no southern equivalent.
+
+<Definition term="Survivability, sustainability, and manoeuvrability">
+The tactical triad used in the book's later chapter on Arctic strategy. **Survivability** is protecting people and equipment from cold, wind, wet, and isolation, including clothing, shelter, heating, and medical care. **Sustainability** is the ability to keep a force supplied and healthy over the duration of a mission: food, fuel, spare parts, maintenance, and rest. **Manoeuvrability** is the ability to move people and equipment across snow, ice, tundra, and water, and to project reach between communities and bases. Every operation trades these three against each other and against transport capacity.
+</Definition>
+
+<Counterexample title="Arctic operations are not simply southern winter operations writ large">
+A winter exercise in southern Canada tests cold-weather skills in a landscape with road access, nearby hospitals, mobile phone coverage, and alternate airfields. A comparable detachment at Alert, at about 82.5 degrees north, operates through weeks of polar night with no road connection, resupply by airlift or annual sealift, and weather that can ground aircraft for days. Sea ice and permafrost change the ground itself: ice roads depend on a narrow temperature window, and thawing permafrost deforms runways and foundations. The arithmetic of fuel, shelter, and distance differs by orders of magnitude, and the backup options are far fewer. Cold-weather training in the south is necessary but not sufficient; the Arctic environment adds distance, isolation, seasonal uncertainty, and a different infrastructure.
+</Counterexample>
+
+## 3. Four phases of Canadian Arctic operations, 1941–2015
+
+The book's case studies cluster into four broad periods. The summaries below use the chapter titles as a map; each chapter is treated in detail elsewhere in the volume. The point of this chapter is to extract the recurring operational themes that the introduction sets up.
+
+**Foundations, 1941–1955.** The Spitzbergen raid of 1941 combined coalition planning, demolition of facilities, evacuation of civilians, and operations in a remote island theatre. The postwar Army experience from 1945 to 1955 turned wartime improvisation into cold-weather training and equipment, while the Mobile Striking Force embodied the attempt to build a quick-reaction Arctic force and exposed the dependence on airlift and warning. Early RCN and RCAF maritime-air operations from 1946 to 1950 tested ships and aircraft in ice and marginal weather, and Operation CANON receives its own case study in this period. The recurring lesson is that **mobility and sustainment depend on scarce lift and on infrastructure outside the unit**: a force cannot carry its Arctic capability on its back.
+
+**Continental defence and presence, 1955–1989.** The Distant Early Warning Line and its Labrador infrastructure showed how a large technological system can create its own logistics and social footprint, with construction, fuel, and maintenance needs that outlasted the original threat. Northern deployments from 1970 to 1989 raised the enduring question of **symbolism versus substance**: a flag-raising or sovereignty patrol can matter politically, but it is not the same as a trained, equipped, sustainable capability. Search-and-rescue cases, Operation Morning Light, and Operation Boxtop show the range of real tasks. Morning Light, the 1978 recovery of debris from the nuclear-powered satellite Cosmos 954 across the Northwest Territories, required joint Canada–United States operations in winter conditions, interagency coordination, and public communication about a radiological hazard. Boxtop, the annual resupply of Alert since 1956, illustrates that a single remote station consumes a steady rhythm of airlift, sealift, fuel, and planning for decades.
+
+**Retrenchment and return, 1990–2006.** After the Cold War, budgets and attention shifted south. The chapter on the CAF's return to the Arctic from 2000 to 2006 captures the cost of that gap: re-establishing northern activities required rebuilding plans, relationships, training, and equipment that had atrophied. Capability decay is asymmetric. It takes years to build cold-weather expertise, stockpiles, and community partnerships, and only a few budget cycles to let them lapse.
+
+**Renewal and integration, 2006–2015.** Arctic Response Company Groups were created to provide reserve-based, company-sized elements able to respond in the North while training and working with Rangers and communities. The book's chapters on tactical lessons, Inuit leadership norms and Ranger operations, search and rescue, and the planning of Operation Nanook 2014 all point toward **whole-of-government and community-integrated operations** rather than purely military deployments. Presence and mass are different things: a patrol or a small exercise can create presence and relationships, while a genuine response or sustained operation requires mass, lift, stocks, and command and control.
+
+## 4. A working framework: logistics first, and the arithmetic of reach
+
+Across the phases, the same operational questions recur: how far can we reach, how much can we carry, how long can we stay, and who can tell us what is actually happening on the ground? The first three questions are logistics. They can be made concrete with simple, transparent models that expose the binding constraints. The models below ignore many details of real planning; that is their purpose. They show which levers matter and how fast margins disappear.
+
+<Definition term="Whole-of-government operation">
+A mission in which military forces work with civilian agencies, other levels of government, and northern communities — for example on search and rescue, disaster response, or sovereignty patrols. The military may supply lift, communications, or specialised capability while civilian authorities lead on health, transport, or community welfare. Effectiveness depends on relationships, shared plans, and compatible communications established before the operation.
+</Definition>
+
+The first model is the fuel budget of a resupply aircraft making a round trip to a remote site. Let the aircraft carry $F$ tonnes of fuel, burn $c$ tonnes per hour, cruise at $v$ kilometres per hour, and keep a fraction $r$ of its fuel in reserve.
+
+<Derivation title="Deriving the round-trip radius of a resupply aircraft from its fuel budget" steps={reachSteps} />
+
+<InteractiveEquation
+  title="Illustrative model: round-trip reach of a resupply aircraft"
+  formula={String.raw`R_{\mathrm{rt}} = \frac{v(1-r)F}{2c}, \qquad r = 0.10`}
+  symbols={[
+    { symbol: 'R_{\\mathrm{rt}}', label: 'Round-trip radius', meaning: 'Greatest distance from base that an aircraft can reach and return from without refuelling, after keeping the fixed reserve fraction.' },
+    { symbol: 'F', label: 'Fuel load', meaning: 'Total fuel loaded in tonnes. The model treats it as fully usable except for the reserve fraction.' },
+    { symbol: 'c', label: 'Burn rate', meaning: 'Average fuel burn in tonnes per hour during cruise.' },
+    { symbol: 'v', label: 'Cruise speed', meaning: 'Ground speed in kilometres per hour; the model assumes still air.' },
+    { symbol: 'r', label: 'Reserve fraction', meaning: 'Fixed fraction of total fuel held back for contingencies. Set to 0.10 in this widget.' },
+  ]}
+  controls={[
+    { key: 'F', label: 'Fuel load F', min: 5, max: 40, step: 1, defaultValue: 20, unit: 't' },
+    { key: 'c', label: 'Burn rate c', min: 1, max: 6, step: 0.1, defaultValue: 2.5, unit: 't/h' },
+    { key: 'v', label: 'Cruise speed v', min: 400, max: 900, step: 10, defaultValue: 600, unit: 'km/h' },
+  ]}
+  readout={(v) => {
+    const F = v.F;
+    const c = v.c;
+    const speed = v.v;
+    const r = 0.10;
+    const usable = (1 - r) * F;
+    const endurance = usable / c;
+    const radius = (speed * endurance) / 2;
+    const transit = radius / speed;
+    return [
+      { label: 'Usable fuel after reserve', value: `${usable.toFixed(1)} t` },
+      { label: 'Endurance on usable fuel', value: `${endurance.toFixed(1)} h` },
+      { label: 'Round-trip radius', value: `${radius.toFixed(0)} km`, tone: 'accent' },
+      { label: 'One-way transit time at max radius', value: `${transit.toFixed(1)} h` },
+      { label: 'Fuel for a 1,000 km round trip', value: `${((2 * 1000 * c) / speed).toFixed(1)} t` },
+    ];
+  }}
+  note="Transparent illustrative model, not an operational flight-planning tool. It assumes still air, constant burn rate, a fixed 10% reserve, equal outbound and return distances, and no payload effect on burn. Real planning adds winds, climb, icing, alternates, tankering, and payload limits."
+/>
+
+<WorkedExample title="A 1,500 km round-trip resupply flight" difficulty="Introductory">
+
+An aircraft carries 20 t of fuel, burns 2.5 t/h, cruises at 600 km/h, and keeps 10 percent of its fuel as reserve. (a) What is its maximum round-trip radius? (b) Can it fly 1,500 km to a site and return, and what fuel margin remains? (c) What is this margin in extra flight hours?
+
+<Step n={1} title="Find usable fuel and endurance">
+Usable fuel is $0.9 \times 20 = 18\ \text{t}$. At 2.5 t/h the endurance is $18/2.5 = 7.2\ \text{h}$. In still air at 600 km/h the aircraft could fly 4,320 km one way, but that is not the round-trip radius.
+</Step>
+
+<Step n={2} title="Halve for the return leg">
+A round trip flies the same distance out and back, so the radius is half the still-air range: $R_{\mathrm{rt}} = 600 \times 7.2 / 2 = 2,160\ \text{km}$. This is the largest one-way distance from base that can be reached and returned from on usable fuel.
+</Step>
+
+<Step n={3} title="Check the 1,500 km mission">
+The flight time is $2 \times 1,500 / 600 = 5\ \text{h}$, burning $5 \times 2.5 = 12.5\ \text{t}$. Of the 20 t loaded, $20 - 12.5 = 7.5\ \text{t}$ remains, which is 37.5 percent of the load and comfortably above the 2.0 t reserve. The margin over the required reserve is $7.5 - 2.0 = 5.5\ \text{t}$.
+</Step>
+
+<Step n={4} title="Interpret the margin">
+At 2.5 t/h, 5.5 t corresponds to 2.2 extra hours of flight, about 44 percent more than the planned five hours, and it is about 31 percent of the 18 t usable load. That sounds generous until payload, headwinds, a diversion to an alternate, and icing are added. The model shows why reach, payload, and reserve cannot all be maximized at once.
+</Step>
+
+</WorkedExample>
+
+For a fixed remote site, the same fuel logic sets the resupply rhythm. A small detachment consumes food, fuel, and consumables every day, so the required stock scales with people, daily consumption, and days of isolation: $T = NqD/1000$ tonnes, where $q$ is kilograms per person per day. A forty-person detachment consuming 3.5 kg per person per day for 90 days needs $40 \times 3.5 \times 90 = 12,600\ \text{kg} = 12.6\ \text{t}$ before packaging and cooking fuel are counted. That tonnage must arrive by airlift or sealift, with its own fuel and handling cost. This is why Arctic logistics compounds: delivering a tonne of fuel to a remote site can consume a substantial fraction of a tonne of fuel in the aircraft or ship that carries it.
+
+The second illustrative model is a response-time calculation for search and rescue or medical evacuation. A team at distance $d$ from the incident site, travelling at speed $v$ after a launch delay $t_0$, arrives at time $t_{\mathrm{arr}} = t_0 + d/v$, and returns to base at $t_{\mathrm{rt}} = t_0 + 2d/v$ if it spends no time on scene.
+
+<InteractiveEquation
+  title="Illustrative model: time to reach a remote site"
+  formula={String.raw`t_{\mathrm{arr}} = t_0 + \frac{d}{v}, \qquad t_{\mathrm{rt}} = t_0 + \frac{2d}{v}`}
+  symbols={[
+    { symbol: 'd', label: 'Distance to site', meaning: 'Great-circle or route distance from the responding base to the incident site.' },
+    { symbol: 'v', label: 'Effective speed', meaning: 'Average ground speed, assumed constant. Headwinds, icing, and routing reduce it.' },
+    { symbol: 't_0', label: 'Launch delay', meaning: 'Time from notification to departure: alerting, crew assembly, weather checks, tasking, and aircraft preparation.' },
+    { symbol: 't_{\\mathrm{arr}}', label: 'Arrival time', meaning: 'Elapsed time until responders reach the site.' },
+    { symbol: 't_{\\mathrm{rt}}', label: 'Round-trip time', meaning: 'Elapsed time until return to base assuming zero time on scene.' },
+  ]}
+  controls={[
+    { key: 'd', label: 'Distance d', min: 50, max: 1500, step: 10, defaultValue: 600, unit: 'km' },
+    { key: 'v', label: 'Effective speed v', min: 100, max: 500, step: 10, defaultValue: 250, unit: 'km/h' },
+    { key: 't0', label: 'Launch delay t₀', min: 0.5, max: 4, step: 0.1, defaultValue: 1.5, unit: 'h' },
+  ]}
+  readout={(v) => {
+    const d = v.d;
+    const speed = v.v;
+    const t0 = v.t0;
+    const transit = d / speed;
+    const arrival = t0 + transit;
+    const roundTrip = t0 + 2 * transit;
+    return [
+      { label: 'One-way transit d / v', value: `${transit.toFixed(2)} h` },
+      { label: 'Arrival on scene', value: `${arrival.toFixed(2)} h`, tone: 'accent' },
+      { label: 'Round trip with zero time on scene', value: `${roundTrip.toFixed(2)} h` },
+      { label: 'Distance flown on round trip', value: `${(2 * d).toFixed(0)} km` },
+    ];
+  }}
+  note="Transparent illustrative model. Launch delay bundles alerting, crewing, weather checks, and tasking; transit is at constant ground speed in still air with no search pattern, hover, or diversion. In the Arctic, t₀ and uncertainty in v often matter as much as distance."
+/>
+
+<WorkedExample title="Search-and-rescue response 600 km from base" difficulty="Introductory">
+
+A response aircraft is based 600 km from a community, cruises at an effective 250 km/h, and takes 1.5 h from notification to departure. (a) When does it arrive? (b) What if a headwind reduces effective speed to 200 km/h and the launch delay stretches to 3 h? (c) What if the base is twice as far away?
+
+<Step n={1} title="Baseline arrival and round trip">
+Transit time is $600/250 = 2.4\ \text{h}$. Arrival is $1.5 + 2.4 = 3.9\ \text{h}$ after notification. With no time on scene, the return would occur at $1.5 + 4.8 = 6.3\ \text{h}$.
+</Step>
+
+<Step n={2} title="Change speed and launch delay">
+At 200 km/h the transit time becomes $600/200 = 3.0\ \text{h}$. With a 3 h launch delay, arrival is $3.0 + 3.0 = 6.0\ \text{h}$, over two hours later than the baseline. Much of that delay occurred before the aircraft moved.
+</Step>
+
+<Step n={3} title="Double the distance">
+Doubling the distance to 1,200 km at 250 km/h adds another 2.4 h of transit, so arrival becomes $1.5 + 4.8 = 6.3\ \text{h}$ even with the original launch delay. Base location, launch readiness, and speed therefore compete with distance as levers on response time.
+</Step>
+
+</WorkedExample>
+
+## 5. Why lessons are lost — and what makes them stick
+
+The models above explain why Arctic operations are demanding. They do not explain why the lessons are forgotten. Four mechanisms recur across the book's chronology.
+
+**Low frequency and personnel turnover.** Most service members spend only a few years in a posting. If a northern exercise or operation occurs once every several years, an individual may never repeat it. Knowledge that has not been written down, trained, and equipped is carried out the door at posting season.
+
+**Capability as a system.** Arctic capability is not a single item. It is a system of clothing and shelter, vehicles and aircraft, fuel and spare parts, communications, maps and ice information, trained people, standing plans, and relationships with communities and other agencies. Each component decays at its own rate. A stockpile of cold-weather rations can sit in a warehouse, but the procedures for using it, the people who know the local terrain, and the agreements with a community can disappear much faster.
+
+**Symbols and substance.** Sovereignty patrols, flag raisings, and high-profile visits can serve political purposes, and those purposes are real. But a presence activity that does not train, test logistics, or build relationships can consume budget while leaving capability unchanged. Conversely, a small patrol that exercises real skills and maintains relationships can be operationally valuable out of proportion to its size. The introduction's theme pushes the reader to ask of every activity which concrete outcomes it produces and which ones it only appears to produce.
+
+**Changed conditions.** The Arctic of the 1950s is not the Arctic of the 2010s. Equipment, communications, satellite coverage, and communities have changed, and the climate is changing. A lesson copied forward without revision can become a ritual. Learning at the level of assumptions — questioning whether the old plan still fits the new ice, weather, infrastructure, and threat — is harder than refining a procedure.
+
+<Misconception belief="Because very few people live in the Arctic, Canadian military activity there is mostly symbolic and cannot be judged by ordinary operational standards.">
+The distinction between presence and capability is real, but it does not make Arctic operations weightless. Search and rescue, disaster response, surveillance, and sovereignty patrols are concrete tasks with measurable requirements: response time, lift capacity, fuel stocks, communications coverage, and trained people. Even a symbolic patrol consumes fuel, airlift, and planning time, and it either builds experience and relationships or it does not. The useful questions are operational: what outcome did the activity produce, what capability did it exercise or leave behind, and what would be missing if it stopped? Treating Arctic activity as mere symbolism avoids answering them.
+</Misconception>
+
+<Counterexample title="Climate change does not create a glide path">
+It is tempting to assume that a warmer Arctic simply lowers the barriers to access. Some changes do lengthen the open-water season and could extend sealift and maritime activity in specific places. The same warming, however, thins and destabilises sea ice, shortens and makes less predictable the ice-road season, and thaws permafrost that supports runways, roads, buildings, and storage tanks. Weather becomes more variable, historical ice statistics become a weaker planning guide, and increased marine traffic can raise demand for search and rescue and pollution response. Because infrastructure decisions take decades to plan and build, while seasonal conditions shift year to year, the operating environment does not follow a single predictable path. That is the practical meaning of the volume's closing phrase: there is no glide path.
+</Counterexample>
+
+<Rigor>
+The lessons-learned problem can be stated as a feedback system with delay and decay. Let $K(t)$ be the stock of usable operational knowledge and capability, let $E(t)$ be the rate of new experience from operations and exercises, and let $\lambda$ be the decay rate from turnover, obsolescence, and neglected stocks. Suppose learning converts only a fraction $\alpha$ of experience into durable knowledge, and $u(t)$ is deliberate investment in doctrine, training, and stockpiles. Then $\dot K \approx \alpha E + u - \lambda K$. When operations are frequent, $E$ and $u$ keep $K$ high. When frequency is low and $u$ is cut in budget cycles, $\lambda$ dominates and $K$ falls, even though the underlying need has not changed. Because rebuilding $K$ is slow and future demand is uncertain, the system displays hysteresis: capability lost during a quiet decade is not recovered immediately when attention returns. The framework also explains why deliberate records, exercises, and partnerships are leverage points: they raise $\alpha$ and lower $\lambda$.
+</Rigor>
+
+<Research>
+The introduction is a compact case study in organisational learning under constraints, and it connects to several active research areas. Scholarship on military innovation and high-reliability organisations asks how lessons move from after-action reports into doctrine, training, equipment, and budgets, and why they decay when practice is infrequent. Operations research treats northern logistics as a scheduling problem under uncertainty: aircraft and ship routing with weather windows, fuel and payload trade-offs, prepositioning and stockpile sizing, and response-time optimisation for search and rescue. Climate science introduces non-stationarity, since historical distributions of ice and weather are becoming less reliable guides to future conditions, and infrastructure planning must account for permafrost thaw and changing sea ice. Remote sensing, satellite communications, and Earth observation improve situational awareness, while research on Indigenous partnerships and community-based response capacity examines how Canadian Rangers, local volunteers, and northern organisations function as core elements of Arctic security and emergency response rather than as auxiliary support. Recent Arctic security debates add renewed great-power competition and the modernisation of continental defence, which make the institutional-memory problem more urgent rather than less.
+</Research>
+
+<Why question="Why do Arctic operational lessons tend to be lost and relearned instead of being accumulated once and for all?">
+  <WhyLevel title="Intuition" depth={1}>
+    Arctic operations are infrequent, expensive, and staffed by people who rotate through postings. Most people never do the same northern job twice. If a lesson lives in someone's experience rather than in written procedures, stocked equipment, and standing relationships, it walks out the door when that person leaves. The North is far away, budgets are contested, and the urgency of the last operation fades long before the next one arrives.
+  </WhyLevel>
+  <WhyLevel title="Operational reasoning" depth={2}>
+    Capability is a system, not a checklist. Cold-weather clothing, fuel stocks, lift, communications, trained leaders, local knowledge, and community relationships each decay at a different speed. Exercises and operations are the only way to test how the parts fit together, but they are rare because they are costly. In between, warehouses may keep the equipment while the organisation forgets how to use it together. Symbolic activities can also crowd out the less visible work of sustainment and training, giving the appearance of presence without building the mass and logistics that a real response would need.
+  </WhyLevel>
+  <WhyLevel title="Institutional structure" depth={3}>
+    Model durable knowledge as a stock that grows with deliberate investment and learning from experience but decays with turnover and obsolescence. Low-frequency operations supply little experience, and budget cycles favour whatever is visible in the current year. The result is a feedback loop with delay and hysteresis: capability erodes slowly and silently during quiet periods, then appears urgently during a crisis, when it takes years to rebuild. Learning also has two loops. Single-loop learning fixes procedures within existing assumptions; double-loop learning questions the assumptions themselves, such as where bases should be, how much stock should be held, and whether sovereignty presence should be organised around patrols, infrastructure, or partnerships. Double-loop learning is harder and rarer, which is why changed conditions can make old lessons misleading.
+  </WhyLevel>
+  <WhyLevel title="Research and practice frontier" depth={4}>
+    Researchers in organisational learning, military innovation, and resilience study how explicit doctrine, exercises, and measurement keep lessons alive, and how communities of practice preserve tacit knowledge. Arctic-specific work adds non-stationary climate, shifting infrastructure, and the growing role of Indigenous and community-based organisations. Operations-research methods can quantify trade-offs among lift, stocks, basing, and response time, while satellite observation and communications improve awareness but do not replace local knowledge. For practitioners, the implication is that lesson-learning is a design problem: build records, exercises, stockpiles, and partnerships that survive turnover, and review assumptions when the environment changes rather than only optimising the last operation.
+  </WhyLevel>
+</Why>
+
+## 6. Exercises
+
+<Exercise
+  id="arctic-lessons-1"
+  kind="numeric"
+  difficulty={1}
+  answer={2700}
+  tolerance={1}
+  unit="km"
+  wrongAnswers={[
+    { value: 5400, explanation: 'You computed the one-way range v(1-r)F/c and stopped. A round trip must return to base, so the radius is half that value.' },
+    { value: 3000, explanation: 'You used the full 24 t of fuel and ignored the 10 percent reserve. The usable load is 0.9 × 24 = 21.6 t, giving endurance 9 h and radius 2,700 km.' },
+    { value: 2430, explanation: 'You applied the 10 percent reserve twice, multiplying 2,700 by 0.9 again. The reserve is already inside the factor (1 - r).' },
+  ]}
+  hints={[
+    'First compute usable fuel after the 10 percent reserve, then endurance in hours.',
+    'The round-trip radius is half the distance the aircraft could fly one way on usable fuel: v times endurance divided by two.',
+  ]}
+  solution={'Usable fuel is $0.9\\times24 = 21.6\\ \\mathrm{t}$. Endurance is $21.6/2.4 = 9\\ \\mathrm{h}$. Still-air one-way range on usable fuel is $600\\times9 = 5{,}400\\ \\mathrm{km}$, so the round-trip radius is $5{,}400/2 = 2{,}700\\ \\mathrm{km}$. Equivalently, $R_{\\mathrm{rt}} = v(1-r)F/(2c) = 600\\times0.9\\times24/(2\\times2.4) = 2{,}700\\ \\mathrm{km}$.'}
+>
+Using the illustrative reach model, an aircraft has a fuel load of 24 t, burns 2.4 t/h, cruises at 600 km/h, and keeps a 10 percent reserve. What is its round-trip radius in kilometres?
+</Exercise>
+
+<Exercise
+  id="arctic-lessons-2"
+  kind="numeric"
+  difficulty={1}
+  answer={3.5}
+  tolerance={0.01}
+  unit="h"
+  wrongAnswers={[
+    { value: 2, explanation: 'You computed only the transit time 500/250 = 2 h and omitted the 1.5 h launch delay t₀.' },
+    { value: 5.5, explanation: 'You included a return leg as well, computing t₀ + 2d/v. The question asks when the aircraft arrives on scene, so only one transit is flown before arrival.' },
+    { value: 1.5, explanation: 'That is the launch delay alone. Arrival time adds the transit time d/v to the delay.' },
+  ]}
+  hints={[
+    'Arrival time is the launch delay plus one transit of distance d at speed v.',
+    'Do not include the return leg when the question asks for arrival on scene.',
+  ]}
+  solution={'The transit time is $d/v = 500/250 = 2\\ \\mathrm{h}$. Adding the launch delay gives $t_{\\mathrm{arr}} = 1.5 + 2 = 3.5\\ \\mathrm{h}$ after notification. The round-trip time with no time on scene would be $1.5 + 2(2) = 5.5\\ \\mathrm{h}$, but that is not the arrival time.'}
+>
+A response aircraft is based 500 km from a community, flies at an effective 250 km/h, and takes 1.5 h from notification to departure. Using the illustrative response model, how many hours after notification does it arrive on scene?
+</Exercise>
+
+<Exercise
+  id="arctic-lessons-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Arctic operational knowledge accumulates automatically with each deployment, so later units inherit it without deliberate effort.',
+    'Lessons persist only when they are written into doctrine, training, equipment, stockpiles, and relationships; otherwise they decay between occasional deployments and must be rediscovered.',
+    'Because the Arctic environment is essentially unchanging, lessons from the 1940s remain directly applicable without revision.',
+    'Symbolic sovereignty patrols have no operational value, so they should be excluded from any lessons-learned analysis.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Knowledge does not transfer automatically. Turnover and long gaps between operations erode tacit knowledge unless it is deliberately embedded in procedures, training, equipment, stocks, and relationships.',
+    2: 'The Arctic environment is not unchanging: climate, infrastructure, technology, communities, and the security environment have all shifted since the 1940s. Old lessons must be reviewed against current conditions rather than applied verbatim.',
+    3: 'Symbolic activities can still produce or fail to produce concrete operational effects, such as training, logistics experience, and community relationships. Excluding them would miss part of the operational record.',
+  }}
+  hints={[
+    'Ask what happens to knowledge when the people who learned it are posted elsewhere.',
+    'The introduction distinguishes real capability from the appearance of presence but does not dismiss presence as meaningless.',
+  ]}
+  solution={'The title Lessons Learned, Lost, and Relearned describes a cycle. Knowledge survives only when an experience is converted into durable carriers: doctrine, training, equipment, stockpiles, records, and standing relationships. Personnel turnover and low-frequency Arctic activity otherwise erode capability between missions. Because conditions also change over time, even durable lessons need periodic review, and the analysis must distinguish genuinely operational effects from mere appearance.'}
+>
+Which statement best captures the central lessons-learned argument of the volume's introduction?
+</Exercise>
+
+<Exercise
+  id="arctic-lessons-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from the fuel balance: fuel burned on a round trip of distance d at speed v with burn rate c must not exceed usable fuel (1 - r)F.',
+    'Solve the inequality for d, then name assumptions that make the real radius smaller: wind, payload, climb, alternates, weather, and icing.',
+  ]}
+  solution={'For a round trip to distance $d$, the flight time is $2d/v$ hours and the fuel burned is $(2d/v)c$ tonnes. Usable fuel after keeping a fraction $r$ in reserve is $(1-r)F$, so feasibility requires $(2d/v)c \\le (1-r)F$. Multiplying by $v$ and dividing by $2c$ gives $d \\le v(1-r)F/(2c)$, so the round-trip radius is $R_{\\mathrm{rt}} = v(1-r)F/(2c)$. The model overestimates the radius available for carrying payload because it holds burn rate constant as weight falls or rises, ignores headwinds and the need to fly around weather, ignores fuel for climb and for diversion to an alternate, ignores icy or contaminated runways that reduce performance, and treats the reserve fraction as fixed rather than determined by the actual forecast. In practice, payload and fuel trade off directly: adding cargo reduces the fuel that can be carried, and adding fuel reduces cargo.'}
+>
+Derive the round-trip radius formula $R_{\mathrm{rt}} = v(1-r)F/(2c)$ from the fuel budget, and explain three reasons the illustrative model overestimates the radius available when the aircraft must also carry payload.
+</Exercise>
+
+<Exercise
+  id="arctic-lessons-5"
+  kind="numeric"
+  difficulty={1}
+  answer={12.6}
+  tolerance={0.01}
+  unit="t"
+  wrongAnswers={[
+    { value: 126, explanation: 'You computed the correct 12,600 kg but did not convert kilograms to tonnes. Divide by 1,000 to get 12.6 t.' },
+    { value: 140, explanation: 'That is the daily consumption in kilograms (40 × 3.5 = 140 kg/day). You still need to multiply by the 90 days and convert to tonnes.' },
+    { value: 31.5, explanation: 'This comes from multiplying 40 people by 3.5 kg by only 90/4 or a similar arithmetic slip; the full product is 40 × 3.5 × 90 = 12,600 kg.' },
+  ]}
+  hints={[
+    'Multiply people by kilograms per person per day, then by days.',
+    'Convert kilograms to tonnes by dividing by 1,000.',
+  ]}
+  solution={'Total mass is $NqD = 40\\times3.5\\times90 = 12{,}600\\ \\mathrm{kg}$. Dividing by 1,000 gives $T = 12.6\\ \\mathrm{t}$. This figure covers food and similar consumables only; it excludes crate tare weight, cooking fuel, and the fuel needed to deliver the load.'}
+>
+A 40-person detachment consumes 3.5 kg of supplies per person per day for 90 days. Using $T = NqD/1000$ tonnes, what total supply tonnage must be delivered?
+</Exercise>
+
+## 7. Synthesis
+
+Canadian Arctic operations from 1941 to 2015 show a consistent pattern. The environment imposes distance, seasonal windows, scarce infrastructure, and a dependence on local knowledge and partnerships. Those conditions make logistics the critical path: reach depends on fuel, speed, payload, and reserves; sustained presence depends on stockpiles and resupply rhythms; and response time depends on basing, readiness, and distance. The same conditions make operational learning fragile. Because Arctic operations are infrequent and expensive, experience concentrates in relatively few people and decays through turnover, budget cycles, and changing conditions. Lessons survive when they are deliberately embedded in doctrine, training, equipment, stockpiles, records, and relationships, and when assumptions are revisited as the climate, infrastructure, and security environment change. Presence without mass can be symbolically useful, but it is not a substitute for capability; and neither warmer weather nor improved technology offers a smooth glide path that removes the need for sustained investment and institutional memory.
+
+<Synthesis title="Arctic operations: lessons and models at a glance">
+- **Central theme:** lessons are learned, then lost through turnover, low-frequency practice, decayed stocks, and neglected relationships, and must be relearned unless built into durable carriers.
+- **Operating environment:** distance and sparse infrastructure, seasonal windows, polar night and midnight sun, sea ice and permafrost, and the operational role of northern communities and Rangers.
+- **Chronology:** wartime and early Cold War foundations (1941–1955); continental defence and presence including the DEW Line, Morning Light, and Boxtop (1955–1989); retrenchment and return (1990–2006); renewal, Arctic Response Company Groups, Rangers, search and rescue, and Nanook (2006–2015).
+- **Illustrative reach model:** $R_{\mathrm{rt}} = v(1-r)F/(2c)$ — linear in speed and fuel, inverse in burn rate; real planning adds payload, wind, weather, and alternates.
+- **Illustrative response model:** $t_{\mathrm{arr}} = t_0 + d/v$ — launch delay and basing often matter as much as distance, and search-and-rescue planning cannot assume zero time on scene.
+- **Institutional lesson:** double-loop learning is required. Changing climate and infrastructure can make old procedures obsolete, while single-loop refinement alone will not reveal that the underlying assumptions need revision.
+
+From here, the case-study chapters supply the detailed evidence for each period, while the tactical and planning chapters turn the framework into checklists for survivability, sustainability, manoeuvrability, and whole-of-government operations.
+</Synthesis>

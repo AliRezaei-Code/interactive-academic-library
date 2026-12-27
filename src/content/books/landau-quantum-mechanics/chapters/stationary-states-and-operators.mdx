@@ -1,0 +1,423 @@
+export const stationarySteps = [
+  {
+    op: 'Separate time from configuration',
+    from: String.raw`i\hbar\,\frac{\partial \Psi}{\partial t} = \hat H\Psi`,
+    to: String.raw`\Psi(q,t) = \psi(q)\,f(t) \quad\Longrightarrow\quad \frac{i\hbar}{f}\frac{df}{dt} = \frac{\hat H\psi}{\psi}`,
+    why: String.raw`Assume the Hamiltonian has no explicit time dependence, so $\hat H$ acts only on the configuration variables $q$. Substitute the product ansatz and divide both sides by $\psi(q)f(t)$. The left side then depends only on $t$ and the right side only on $q$.`,
+    geometry: 'A separable solution is a fixed spatial profile whose amplitude is rescaled by a single complex number as time passes.',
+  },
+  {
+    op: 'Equate both sides to a separation constant',
+    from: String.raw`\frac{i\hbar}{f}\frac{df}{dt}(t) = \frac{\hat H\psi}{\psi}(q)`,
+    to: String.raw`\frac{i\hbar}{f}\frac{df}{dt} = E, \qquad \hat H\psi = E\psi`,
+    why: String.raw`A function of $t$ that equals a function of $q$ for every pair $(q,t)$ must be constant. Call the constant $E$. The second equation is the time-independent Schrödinger equation; because $\hat H$ is Hermitian its eigenvalue $E$ is real and represents a definite energy.`,
+    identity: String.raw`\hat H = \hat H^\dagger \;\Longrightarrow\; E\in\mathbb R`,
+  },
+  {
+    op: 'Integrate the time equation',
+    from: String.raw`i\hbar\,\frac{df}{dt} = E f`,
+    to: String.raw`f(t) = e^{-iEt/\hbar}`,
+    why: String.raw`Separate variables as $df/f = -(iE/\hbar)\,dt$ and integrate. The integration constant is a constant factor that can be absorbed into the normalization of $\psi$, so we choose it to be one.`,
+  },
+  {
+    op: 'Assemble a stationary state',
+    from: String.raw`\psi_E(q)\ \text{solves}\ \hat H\psi_E = E\psi_E`,
+    to: String.raw`\Psi_E(q,t) = \psi_E(q)\,e^{-iEt/\hbar}`,
+    why: String.raw`Multiply the two factors. The probability density is $|\Psi_E|^2 = |\psi_E|^2$, independent of time because the phase has unit modulus. Likewise the probability current and the expectation value of any operator without explicit time dependence are constant.`,
+    geometry: 'At each point in space the complex amplitude rotates in the complex plane at the same angular rate E/ħ; the whole pattern spins rigidly without changing its shape.',
+  },
+  {
+    op: 'Superpose to represent an arbitrary initial state',
+    from: String.raw`\Psi(q,0) = \sum_n c_n\,\psi_n(q), \qquad c_n = \langle \psi_n|\Psi(0)\rangle`,
+    to: String.raw`\Psi(q,t) = \sum_n c_n\,\psi_n(q)\,e^{-iE_n t/\hbar}`,
+    why: String.raw`The eigenfunctions of a Hermitian operator form a complete orthonormal basis, so any normalizable initial state has an expansion with coefficients $c_n$. Each term solves the linear Schrödinger equation, hence the sum solves it and matches the initial condition.`,
+    identity: String.raw`\sum_n |\psi_n\rangle\langle\psi_n| = \hat 1, \qquad \sum_n |c_n|^2 = 1`,
+  },
+];
+
+export const heisenbergSteps = [
+  {
+    op: 'Differentiate an expectation value',
+    from: String.raw`\langle A\rangle = \langle \Psi(t)|A|\Psi(t)\rangle`,
+    to: String.raw`\frac{d\langle A\rangle}{dt} = \langle \partial_t\Psi|A|\Psi\rangle + \langle\Psi|\partial_t A|\Psi\rangle + \langle\Psi|A|\partial_t\Psi\rangle`,
+    why: String.raw`Apply the product rule to the three factors. If $A$ has no explicit time dependence the middle term vanishes; otherwise it contributes $\langle\partial_t A\rangle$.`,
+  },
+  {
+    op: 'Use the Schrödinger equation and its adjoint',
+    from: String.raw`\partial_t|\Psi\rangle = \frac{1}{i\hbar}\hat H|\Psi\rangle, \qquad \partial_t\langle\Psi| = \frac{i}{\hbar}\langle\Psi|\hat H`,
+    to: String.raw`\frac{d\langle A\rangle}{dt} = \langle\partial_t A\rangle + \frac{i}{\hbar}\langle \hat H A - A\hat H\rangle`,
+    why: String.raw`Insert $\partial_t|\Psi\rangle = -(i/\hbar)\hat H|\Psi\rangle$ in the first bracket and the Hermitian conjugate $\partial_t\langle\Psi| = (i/\hbar)\langle\Psi|\hat H$ in the third. Collecting terms gives the commutator $[\hat H,A] = \hat H A - A\hat H$.`,
+    identity: String.raw`\left(\frac{1}{i\hbar}\right)^* = \frac{i}{\hbar}\quad\text{because } \hat H = \hat H^\dagger`,
+  },
+  {
+    op: 'Promote the expectation identity to an operator equation',
+    from: String.raw`\frac{d\langle A\rangle}{dt} = \Big\langle \partial_t A + \frac{i}{\hbar}[\hat H,A]\Big\rangle`,
+    to: String.raw`\frac{d\hat A_H}{dt} = \partial_t\hat A_H + \frac{i}{\hbar}[\hat H,\hat A_H]`,
+    why: String.raw`Because the relation holds for every state, it defines the Heisenberg picture: keep the state fixed at its initial value and let every operator evolve by this equation. Expectation values are identical in the Schrödinger and Heisenberg pictures.`,
+  },
+  {
+    op: 'Evaluate the position commutator',
+    from: String.raw`\hat H = \frac{\hat{\mathbf p}^2}{2m} + V(\hat{\mathbf r}), \qquad [\hat x_i,\hat p_j] = i\hbar\delta_{ij}`,
+    to: String.raw`\frac{d\hat{\mathbf r}}{dt} = \frac{\hat{\mathbf p}}{m}`,
+    why: String.raw`Write $[\hat H,\hat x_i] = [\hat p_j^2,\hat x_i]/(2m)$ since $V(\hat{\mathbf r})$ commutes with $\hat x_i$. Using $[\hat x_i,\hat p_j] = i\hbar\delta_{ij}$ gives $[\hat p_j^2,\hat x_i] = -2i\hbar\hat p_i$, and multiplying by $i/\hbar$ cancels the minus sign and yields $\hat p_i/m$.`,
+    identity: String.raw`[\hat A\hat B,\hat C] = \hat A[\hat B,\hat C] + [\hat A,\hat C]\hat B`,
+  },
+  {
+    op: 'Evaluate the momentum commutator and combine',
+    from: String.raw`[\hat H,\hat p_i] = [V(\hat{\mathbf r}),\hat p_i] = i\hbar\,\partial_i V(\hat{\mathbf r})`,
+    to: String.raw`m\frac{d^2\langle \mathbf r\rangle}{dt^2} = -\langle \nabla V(\mathbf r)\rangle`,
+    why: String.raw`In the coordinate representation $\hat p_i = -i\hbar\partial_i$, so $[V,\hat p_i]\psi = i\hbar(\partial_i V)\psi$. The equation for $\hat{\mathbf p}$ becomes $d\hat{\mathbf p}/dt = -\nabla V(\hat{\mathbf r})$. Combining it with $d\hat{\mathbf r}/dt = \hat{\mathbf p}/m$ gives Ehrenfest's theorem for expectation values.`,
+    geometry: 'The centre of the wave packet accelerates according to the average force evaluated over the packet, not the force at a single point.',
+  },
+];
+
+<PrereqNote>
+You should know that a quantum state is described by a normalizable complex wave function $\Psi(q,t)$ whose modulus squared gives a probability density, and that observables are represented by Hermitian linear operators. You also need the commutator of matrices or differential operators, the eigenvalue problem for a Hermitian operator, and the product and chain rules for partial derivatives. Everything else about the Hamiltonian and stationary states is developed below.
+</PrereqNote>
+
+The Schrödinger equation is first order in time, yet many of its most important solutions change in time only through an unobservable overall phase. That special class — the **stationary states** — carries the entire energy spectrum of a quantum system and supplies a basis in which every other state can be expanded. Understanding why those states are stationary, how the Hamiltonian enters their definition, and how operators evolve when a state is *not* stationary is the bridge between the abstract operator axioms of Chapter I and every solvable problem in the rest of the book.
+
+This chapter develops three linked ideas. First, the Hamiltonian operator $\hat H$ encodes the total energy and generates all time evolution. Second, expectation values of operators satisfy a commutator equation that generalizes Newton's laws and makes conservation laws transparent. Third, whenever $\hat H$ does not depend explicitly on time, its eigenstates evolve by the phase $e^{-iEt/\hbar}$ and any other state is a superposition of such phases whose interference oscillates at the Bohr frequencies.
+
+<SourceRef>Landau and Lifshitz, Quantum Mechanics: Non-Relativistic Theory, 3rd English ed., Chapter II, §§8 and 10, pp. 27–33</SourceRef>
+
+## 1. The Hamiltonian operator
+
+In classical mechanics the Hamiltonian is the total energy expressed as a function of coordinates and momenta, $H(p,q) = \sum_a p_a^2/(2m_a) + V(q)$. The quantum Hamiltonian is obtained by the same expression with the classical coordinates and momenta replaced by Hermitian operators: $\hat q_a$ acts by multiplication and $\hat p_a = -i\hbar\,\partial/\partial q_a$. For a single particle of mass $m$ in three-dimensional space this gives the differential operator
+$$
+\hat H = -\frac{\hbar^2}{2m}\nabla^2 + V(\mathbf r).
+$$
+The kinetic term is a second-order spatial derivative, and the potential term multiplies by the real function $V(\mathbf r)$.
+
+<Definition term="Hamiltonian operator" symbol="\hat H">
+The Hamiltonian is the Hermitian operator representing the total energy of an isolated quantum system. For a particle in a real potential $V(\mathbf r)$,
+$$
+\hat H = -\frac{\hbar^2}{2m}\nabla^2 + V(\mathbf r) .
+$$
+Its action on a state encodes the kinetic and potential energy contributions; the eigenvalue equation $\hat H\psi_n = E_n\psi_n$ determines the allowed energies and the corresponding energy eigenfunctions. For more general systems with internal degrees of freedom the kinetic term is modified, but the requirement that $\hat H$ be Hermitian remains the same.
+</Definition>
+
+Why must $\hat H$ be Hermitian? The eigenvalues of a Hermitian operator are real, and energy must be a real number measured in joules or electronvolts. Hermiticity of the kinetic operator follows from integration by parts: for wave functions vanishing at infinity (or obeying appropriate boundary conditions), $\int \phi^*(-\hbar^2\nabla^2\psi/(2m))\,d^3r = \int (-\hbar^2\nabla^2\phi/(2m))^*\psi\,d^3r$. The potential is real, so multiplication by $V$ is Hermitian. Hermiticity also guarantees that eigenfunctions belonging to distinct eigenvalues are orthogonal and that the eigenfunctions span the state space in which $\hat H$ is self-adjoint.
+
+Boundary conditions are part of the definition of $\hat H$, not decoration. On a finite interval with infinite walls at both ends, only wave functions that vanish at the walls are in the domain of the Hamiltonian; the resulting spectrum is discrete. On the whole line the domain consists of sufficiently regular square-integrable functions and the spectrum may contain a continuous part, as for a free particle. Changing the boundary conditions — periodic instead of vanishing, for instance — changes the allowed momenta and therefore the energies.
+
+<Intuition>
+Think of $\hat H$ as the rule that assigns an energy to each mode of the system. A mode whose shape can be written down without any time-dependent deformations is a normal mode; in quantum mechanics these normal modes are the eigenfunctions $\psi_n$. The kinetic term penalizes rapid spatial wiggle, while the potential term pulls the wave function toward regions of low potential energy. The allowed energies are the compromises between those two tendencies, much as standing waves on a guitar string are compromises between tension and fixed endpoints.
+</Intuition>
+
+For a free particle $V=0$, plane waves $\psi_{\mathbf p}(\mathbf r) = e^{i\mathbf p\cdot\mathbf r/\hbar}$ are eigenfunctions with energy $E = p^2/(2m)$. The spectrum is continuous and the plane waves are not normalizable in the usual sense; they are normalized to Dirac delta functions, and physical normalizable states are wave packets built from superpositions of them. For a particle in a box of width $L$ with infinite walls, the eigenfunctions are $\psi_n(x) = \sqrt{2/L}\sin(n\pi x/L)$ with energies $E_n = n^2\pi^2\hbar^2/(2mL^2)$. For a harmonic oscillator of frequency $\omega$, $\hat H = -\hbar^2\partial_x^2/(2m) + \tfrac12 m\omega^2x^2$ and the energies are $E_n = \hbar\omega(n+\tfrac12)$.
+
+<InteractiveEquation
+  title="Energy levels of a particle in an infinite square well"
+  formula={String.raw`E_n = \frac{n^2\pi^2\hbar^2}{2m_eL^2}`}
+  symbols={[
+    { symbol: 'E_n', label: 'energy of level n', meaning: 'Allowed energy for the n-th standing-wave mode; grows as n squared and falls as well width squared.' },
+    { symbol: 'n', label: 'mode number', meaning: 'Positive integer counting the half-wavelengths that fit inside the well.' },
+    { symbol: 'L', label: 'well width', meaning: 'Distance between the impenetrable walls in nanometres.' },
+    { symbol: 'm_e', label: 'electron mass', meaning: 'Mass of the particle confined in the well, taken as 9.109 × 10⁻³¹ kg.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Mode number n', min: 1, max: 8, step: 1, defaultValue: 1 },
+    { key: 'L', label: 'Well width L', min: 0.2, max: 2, step: 0.05, defaultValue: 1, unit: 'nm' },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const L = v.L;
+    const hbar = 1.054571817e-34;
+    const me = 9.1093837015e-31;
+    const eV = 1.602176634e-19;
+    const h = 6.62607015e-34;
+    const E1 = Math.PI * Math.PI * hbar * hbar / (2 * me * Math.pow(L * 1e-9, 2));
+    const E = n * n * E1;
+    return [
+      { label: 'Energy E_n', value: (E / eV).toFixed(3) + ' eV', tone: 'accent' },
+      { label: 'Ground-state energy E_1', value: (E1 / eV).toFixed(3) + ' eV' },
+      { label: 'Ratio E_n / E_1', value: String(n * n) },
+      { label: 'Phase frequency E_n / h', value: (E / h / 1e12).toFixed(1) + ' THz' },
+      { label: 'De Broglie wavelength 2L/n', value: (2 * L / n).toFixed(3) + ' nm' },
+    ];
+  }}
+  note="At L = 1 nm the ground state sits at 0.376 eV; halving the well multiplies every energy by four, while doubling the mode number multiplies it by four as well. The phase frequency is the rate at which the stationary-state phase winds and is proportional to the energy."
+/>
+
+## 2. How operators evolve in time
+
+A stationary state hides its time dependence in a phase. To see the general rule let us compute the time derivative of the expectation value of an arbitrary operator $\hat A$ in a state evolving by the Schrödinger equation $i\hbar\,\partial_t\Psi = \hat H\Psi$. The next derivation keeps every term and explains where the sign of the commutator comes from.
+
+<Derivation title="From the Schrödinger equation to the Heisenberg equation of motion" intro="Write the Schrödinger equation, its Hermitian conjugate, and collect terms into a commutator." steps={heisenbergSteps} />
+
+The result
+$$
+\frac{d\hat A}{dt} = \frac{\partial\hat A}{\partial t} + \frac{i}{\hbar}\big[\hat H,\hat A\big]
+$$
+is Landau's equation for the differentiation of operators with respect to time, written in the Heisenberg picture where the state no longer moves and the operators do. Two immediate consequences organize a great deal of physics.
+
+- **Conservation laws.** If $\hat A$ has no explicit time dependence and commutes with $\hat H$, then $d\hat A/dt=0$ and its expectation value is constant. Momentum is conserved when $V$ is constant; angular momentum is conserved when $V$ is rotationally invariant; parity is conserved when $V(-\mathbf r)=V(\mathbf r)$. The operator statement is stronger than conservation of one expectation value: the full probability distribution of $A$ is frozen.
+- **Ehrenfest's theorem.** For $\hat A=\hat{\mathbf r}$ the commutator yields $\hat{\mathbf p}/m$; for $\hat A=\hat{\mathbf p}$ the commutator with $V(\hat{\mathbf r})$ yields $-\nabla V(\hat{\mathbf r})$. Eliminating the momentum gives $m\,d^2\langle\mathbf r\rangle/dt^2 = -\langle\nabla V(\mathbf r)\rangle$. In a harmonic potential the force is linear in $\mathbf r$, so $\langle\nabla V\rangle = \nabla V(\langle\mathbf r\rangle)$ and the centre of the wave packet follows the classical trajectory exactly. In an anharmonic potential the average of the force differs from the force at the average position, and the quantum centre does not obey a closed classical equation.
+
+<Intuition>
+The commutator term $[\hat H,\hat A]$ measures how the operator fails to commute with energy. If the operator commutes with $\hat H$, time evolution cannot distinguish it and it stays put. If it does not commute, the Hamiltonian "rotates" one observable into another: the position operator mixes with momentum, and momentum mixes with the gradient of the potential. Classical Poisson brackets reappear with the dictionary $\{A,B\}_{\text{classical}} \leftrightarrow (i/\hbar)[\hat A,\hat B]$.
+</Intuition>
+
+<Misconception belief="If an operator commutes with the Hamiltonian, its value in a superposition of different energy eigenstates oscillates in time.">
+A time-independent operator that commutes with $\hat H$ can be diagonalized simultaneously with $\hat H$. Since each energy eigenspace has a definite eigenvalue of $\hat A$ (possibly degenerate), the probability of every eigenvalue of $\hat A$ is the same for all times, and $\langle A\rangle$ is constant in every state, stationary or not. What oscillates in a superposition is an operator that fails to commute with $\hat H$, such as position in a box.
+</Misconception>
+
+## 3. Stationary states and their superpositions
+
+Now suppose $\hat H$ has no explicit time dependence. A **stationary state** is a solution of the Schrödinger equation of the product form $\Psi(q,t)=\psi(q)e^{-iEt/\hbar}$ where $\hat H\psi = E\psi$. The derivation below shows that every such solution arises by separating time and configuration and that the separation constant is precisely an energy eigenvalue.
+
+<Derivation title="Why energy eigenstates evolve by the phase exp(-iEt/ħ)" intro="Separate variables, identify the separation constant as energy, and superpose to recover the general solution." steps={stationarySteps} />
+
+<Definition term="Stationary state" symbol="\Psi_E(q,t) = \psi_E(q)e^{-iEt/\hbar}">
+A stationary state is a solution of the time-dependent Schrödinger equation for a time-independent Hamiltonian whose wave function is an eigenfunction of $\hat H$ multiplied by the phase factor $e^{-iEt/\hbar}$. It has a definite energy $E$, zero energy uncertainty, and time-independent probability density $|\psi_E(q)|^2$. Every expectation value of a time-independent operator is constant in a stationary state.
+</Definition>
+
+Three properties deserve emphasis. First, not every state is stationary. The general solution is a linear combination $\Psi(q,t)=\sum_n c_n\psi_n(q)e^{-iE_nt/\hbar}$ of stationary states, and individual relative phases rotate at the Bohr frequencies $(E_m-E_n)/\hbar$. Second, the overall phase of a stationary state is physically invisible for a single energy, but it matters when energy is undetermined because only relative phases enter interference. Third, stationary states need not be unique for a given energy: if $E_n$ is degenerate, any linear combination of eigenfunctions with the same energy is again an eigenfunction with the same energy, hence stationary.
+
+<Why question="Why does a state with a definite energy evolve by a pure phase, while a superposition oscillates?">
+  <WhyLevel title="Intuition" depth={1}>
+    A stationary state is a standing wave of the system. Its spatial profile does not travel anywhere; the only thing that changes is where the complex number representing the amplitude sits on its circular track in the complex plane. Every point of the profile rotates by the same angle in the same time, so the interference pattern that produces probabilities never shifts. When two different energies are present, their two tracks rotate at different rates; the angle between them changes, and the interference between the two waves breathes in and out.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    For a time-independent Hamiltonian, apply the separation-of-variables argument: write $\Psi=\psi(q)f(t)$, divide by $\psi f$, and observe that the left side depends only on time while the right side depends only on configuration. Equality for all arguments forces both sides to equal a constant E. The time equation $i\hbar\dot f = Ef$ has the unique solution proportional to $e^{-iEt/\hbar}$. In a superposition $\sum c_n\psi_n e^{-iE_nt/\hbar}$, any observable probability density contains pairs of terms whose relative phase is $e^{-i(E_m-E_n)t/\hbar}$, so the oscillation frequencies are the differences of energy eigenvalues divided by $\hbar$.
+  </WhyLevel>
+  <WhyLevel title="Operator structure" depth={3}>
+    The evolution operator for a time-independent Hamiltonian is $U(t)=e^{-i\hat Ht/\hbar}$. Since $\hat H$ commutes with its own exponential, $\hat H$ and $U(t)$ share an eigenbasis. Stationary states are exactly the eigenvectors of $U(t)$: each picks up the eigenvalue $e^{-iE_nt/\hbar}$. The generator of $U$ is $\hat H$, so the energy spectrum is the set of rates at which phases wind. If $\hat H$ depends on time, $U$ is a time-ordered exponential and no stationary states exist in general; a periodically driven system instead admits Floquet states whose quasienergies are defined only modulo the drive frequency.
+  </WhyLevel>
+  <WhyLevel title="Research and measurement" depth={4}>
+    The phase $e^{-iEt/\hbar}$ is not merely a mathematical convenience: interferometers and quantum computers read out relative phases accumulated over time, and precision metrology converts phase accumulation into frequency and energy standards. In isolated many-body systems, stationary states are energy eigenstates that do not evolve, yet the eigenstate thermalization hypothesis asserts that local observables in a single interacting eigenstate look thermal; the apparent paradox is resolved by realizing that thermal equilibrium is a property of the state's entanglement structure, not of visible motion in time.
+  </WhyLevel>
+</Why>
+
+Consider the simplest nontrivial superposition, a two-level system with energies $E_1$ and $E_2$. Write
+$$
+\Psi(t) = \sqrt{1-w}\,e^{-iE_1t/\hbar}\psi_1 + \sqrt{w}\,e^{-iE_2t/\hbar}\psi_2 .
+$$
+The probabilities of measuring $E_1$ or $E_2$ are $1-w$ and $w$ at every instant, so the mean energy $E_1(1-w)+E_2w$ is constant. But any quantity that connects the two levels — the dipole moment for spatially separated states, or the density in an interferometer — contains the cross term
+$$
+2\sqrt{w(1-w)}\,\cos\!\left(\frac{\Delta E}{\hbar}t\right),
+\qquad \Delta E = E_2-E_1,
+$$
+which oscillates with angular frequency $\omega=\Delta E/\hbar$ and period $T=h/\Delta E$. The following interactive equation recomputes the frequency, period, and instantaneous interference coefficient for any gap, mixing weight, and time.
+
+<InteractiveEquation
+  title="Bohr oscillation of a two-level superposition"
+  formula={String.raw`C(t) = 2\sqrt{w(1-w)}\cos\!\left(\frac{\Delta E}{\hbar}t\right), \qquad T = \frac{h}{\Delta E}`}
+  symbols={[
+    { symbol: '\\Delta E', label: 'energy gap', meaning: 'Difference E_2 − E_1 between the two energy levels.' },
+    { symbol: 'w', label: 'upper-level weight', meaning: 'Probability |c_2|² of measuring the upper energy E_2; between 0 and 1.' },
+    { symbol: 't', label: 'elapsed time', meaning: 'Time after the initial preparation of the superposition.' },
+    { symbol: 'T', label: 'oscillation period', meaning: 'Planck constant divided by the energy gap; the phase difference returns to its starting value.' },
+  ]}
+  controls={[
+    { key: 'dE', label: 'Energy gap ΔE', min: 0.5, max: 5, step: 0.1, defaultValue: 2, unit: 'eV' },
+    { key: 'w', label: 'Upper-level weight w', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
+    { key: 't', label: 'Elapsed time t', min: 0, max: 5, step: 0.05, defaultValue: 0.5, unit: 'fs' },
+  ]}
+  readout={(v) => {
+    const dE = v.dE;
+    const w = v.w;
+    const t = v.t;
+    const eV = 1.602176634e-19;
+    const h = 6.62607015e-34;
+    const hbar = 1.054571817e-34;
+    const dEJ = dE * eV;
+    const omega = dEJ / hbar;
+    const periodFs = (h / dEJ) * 1e15;
+    const vis = 2 * Math.sqrt(Math.max(0, w * (1 - w)));
+    const cross = vis * Math.cos(omega * t * 1e-15);
+    return [
+      { label: 'Energy gap ΔE', value: dE.toFixed(2) + ' eV' },
+      { label: 'Angular frequency ΔE/ħ', value: (omega / 1e15).toFixed(3) + ' × 10¹⁵ rad/s' },
+      { label: 'Oscillation period T', value: periodFs.toFixed(3) + ' fs', tone: 'accent' },
+      { label: 'Interference visibility', value: vis.toFixed(3) },
+      { label: 'Cross term C(t)', value: cross.toFixed(3) },
+    ];
+  }}
+  note="At ΔE = 2 eV the period is h/ΔE = 2.068 fs. The visibility is maximal when the two levels are equally weighted (w = 0.5) and vanishes when w = 0 or 1, because then the state is a single stationary eigenstate. The cross term oscillates between +2√(w(1−w)) and −2√(w(1−w)) without decaying."
+/>
+
+<Counterexample title="A superposition of stationary states need not be stationary">
+Take a particle in an infinite well of width $L$ and prepare $\Psi(x,0) = (\psi_1(x)+\psi_2(x))/\sqrt2$, where $E_2 = 4E_1$. Neither the position density nor the electric dipole moment is constant. The density is
+$$
+|\Psi(x,t)|^2 = \frac{1}{2}\bigl(\psi_1^2+\psi_2^2\bigr) + \psi_1\psi_2\cos\!\left(\frac{3E_1 t}{\hbar}\right),
+$$
+so the distribution sloshes back and forth with period $T = 2\pi\hbar/(3E_1) = h/(3E_1)$. Each term separately is stationary, yet their sum is not: stationarity is a property of energy eigenstates, not of the vector space spanned by them. For the 1 nm well of the previous widget, $E_1 \approx 0.376\ \text{eV}$ and the sloshing period is about $3.66\times 10^{-15}\ \text{s}$, in the femtosecond range.
+</Counterexample>
+
+<Misconception belief="A stationary state is a state in which the particle sits still and the wave function does not depend on time.">
+The wave function of a stationary state depends on time through the phase $e^{-iEt/\hbar}$, which rotates once every $h/E$ seconds. What is time-independent is the probability density and every expectation value of a time-independent observable. Moreover a stationary state can contain substantial kinetic energy and probability current in a complex wave function: the ground state of a harmonic oscillator has zero-point energy $\hbar\omega/2$ and nonzero kinetic and potential energy separately. Stationary refers to the absence of observable change, not to the absence of motion.
+</Misconception>
+
+## 4. Worked example: an electron in a nanometre box
+
+<WorkedExample title="Energy levels and optical transition of an electron confined to width 1 nm" difficulty="Intermediate">
+
+An electron of mass $m_e = 9.109\times10^{-31}\ \text{kg}$ is confined between infinite walls separated by $L = 1.0\ \text{nm} = 10^{-9}\ \text{m}$. Find the ground-state energy $E_1$, the first excited energy $E_2$, and the wavelength of a photon emitted when the electron drops from $n=2$ to $n=1$.
+
+<Step n={1} title="Write the Hamiltonian and boundary conditions">
+Inside the well $V=0$, so $\hat H = -\frac{\hbar^2}{2m_e}\frac{d^2}{dx^2}$. The wave function must vanish at $x=0$ and $x=L$. Solving $\psi'' = -(2m_eE/\hbar^2)\psi$ with these boundary conditions gives $\psi_n(x)=\sqrt{2/L}\sin(n\pi x/L)$ and
+$$
+E_n = \frac{n^2\pi^2\hbar^2}{2m_eL^2}, \qquad n=1,2,3,\dots
+$$
+</Step>
+
+<Step n={2} title="Compute the ground-state energy">
+With $\hbar = 1.054571817\times10^{-34}\ \text{J·s}$ and $L=10^{-9}\ \text{m}$,
+$$
+E_1 = \frac{\pi^2(1.054571817\times10^{-34})^2}{2(9.1093837015\times10^{-31})(10^{-9})^2}
+= 6.0247\times10^{-20}\ \text{J} = 0.3760\ \text{eV}.
+$$
+The denominator carries the entire ratio $1/L^2$, so a narrower well raises every level quadratically.
+</Step>
+
+<Step n={3} title="Get the first excited level">
+Because $E_n\propto n^2$, $E_2 = 4E_1 = 1.5041\ \text{eV}$. The gap is
+$$
+\Delta E = E_2-E_1 = 3E_1 = 1.1281\ \text{eV} = 1.8074\times10^{-19}\ \text{J}.
+$$
+</Step>
+
+<Step n={4} title="Convert the gap to a photon wavelength">
+Using $hc = 1239.842\ \text{eV·nm}$,
+$$
+\lambda = \frac{hc}{\Delta E} = \frac{1239.842\ \text{eV·nm}}{1.1281\ \text{eV}} \approx 1099\ \text{nm}.
+$$
+The transition lies in the near-infrared. A drop from $n=3$ to $n=2$ would carry gap $5E_1 = 1.880\ \text{eV}$ and emit at about 659 nm, in the red. The 2→1 wavelength is $5/3$ times the 3→2 wavelength because their gaps stand in the ratio $3:5$, reflecting the $n^2$ spacing.
+</Step>
+
+</WorkedExample>
+
+<Intuition>
+The box spectrum is a standing-wave spectrum: $n$ counts how many half-wavelengths fit between the walls. Confining a particle costs kinetic energy because localizing it sharpens the momentum distribution by the uncertainty principle, and the cost scales as $1/L^2$. The same logic explains why nuclear levels sit in MeV while atomic levels sit in eV: the strong force confines protons and neutrons to femtometres rather than nanometres, a factor of a million smaller in length and a factor of $10^{12}$ larger in energy.
+</Intuition>
+
+<Rigor>
+Several technical assumptions underlie the stationary-state construction. (i) $\hat H$ must be self-adjoint on a specified domain; for singular potentials or half-line problems this fixes the allowed boundary conditions and can even require a self-adjoint extension. (ii) For a time-independent $\hat H$, the spectral theorem provides a resolution of the identity into discrete eigenvalues plus a continuous spectral measure; a normalizable state may have components in both. (iii) In the continuous spectrum the "eigenfunctions" $\psi_E$ are delta-normalized rather than square-integrable, so a stationary state with exact energy is not a physical normalizable state; real isolated systems are described by narrow wave packets. (iv) When $\hat H(t)$ depends on time, separation fails; if $[\hat H(t_1),\hat H(t_2)] \neq 0$ for different times, the propagator is a time-ordered exponential and instantaneous eigenstates do not evolve by simple phases.
+</Rigor>
+
+## 5. Research connections: phases, drives, and thermalization
+
+<Research>
+Stationary states and operator evolution are working tools in modern quantum science. In the Heisenberg picture, trapped-ion and superconducting-qubit simulators often evolve observables such as spin correlations while keeping the initial state fixed; the commutator equation becomes a closed set of differential equations for Pauli operators when the Hamiltonian is built from spin couplings. In periodically driven systems, the Floquet theorem replaces stationary states by Floquet states $\Psi_\alpha(t)=e^{-i\varepsilon_\alpha t/\hbar}\phi_\alpha(t)$ with $\phi_\alpha(t+T)=\phi_\alpha(t)$, and the quasienergies $\varepsilon_\alpha$ are defined modulo $\hbar\omega$. Floquet engineering uses this structure to design effective Hamiltonians with synthetic gauge fields and topological edge modes. Finally, the eigenstate thermalization hypothesis addresses a deep question about stationary states: generic interacting eigenstates have local observables that agree with Gibbs thermal averages, so a system prepared in a superposition of nearby energies relaxes locally even though each individual eigenstate is stationary.
+</Research>
+
+<ResearchConnection title="From Ehrenfest to quantum-classical correspondence">
+Ehrenfest's theorem does not claim that every wave packet follows a classical trajectory. The gap between $-\langle\nabla V(\mathbf r)\rangle$ and $-\nabla V(\langle\mathbf r\rangle)$ is controlled by the curvature of $V$ times the position variance. For a thermal or minimum-uncertainty packet the variance can be estimated from the potential; when it is small compared with the length scale over which the force varies, the classical limit is accurate for many periods. Semiclassical analysis makes this precise through WKB wave packets and the Gutzwiller trace formula, and coherent-state methods extend the idea to spin systems and to the classical simulation of quantum dynamics.
+</ResearchConnection>
+
+## 6. Exercises
+
+<Exercise
+  id="lqm-stationary-1"
+  kind="numeric"
+  difficulty={1}
+  unit="eV"
+  answer={1.504}
+  tolerance={0.01}
+  hints={[
+    String.raw`Use $E_1 = \pi^2\hbar^2/(2m_eL^2)$ with $L = 0.5\ \text{nm} = 5\times10^{-10}\ \text{m}$.`,
+    String.raw`You do not have to start from scratch: the 1 nm well has $E_1 = 0.3760\ \text{eV}$, and energy scales as $1/L^2$.`,
+  ]}
+  solution={String.raw`Halving $L$ from 1 nm to 0.5 nm multiplies $E_1$ by $(1/0.5)^2 = 4$. Hence $E_1(0.5\ \text{nm}) = 4 \times 0.37603\ \text{eV} = 1.5041\ \text{eV}$. Direct substitution gives $\pi^2(1.05457\times10^{-34})^2 / [2(9.10938\times10^{-31})(5\times10^{-10})^2] = 2.4099\times10^{-19}\ \text{J}$, which divided by $1.60218\times10^{-19}\ \text{J/eV}$ is $1.5041\ \text{eV}$.`}
+  wrongAnswers={[
+    { value: 0.376, explanation: 'That is the ground-state energy for a 1 nm well; halving the width must increase the energy by a factor of four.' },
+    { value: 0.752, explanation: 'You scaled by 2 rather than 4. The kinetic energy depends on 1/L², so halving L multiplies it by 4.' },
+    { value: 37.6, explanation: 'That is 100 times the 1 nm energy, corresponding to a 0.1 nm well. Check the conversion of 0.5 nm to metres.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using L = 0.5 m or forgetting nanometres', why: 'Always convert L to metres before computing ħ²/(2mL²).' },
+    { mistake: 'Confusing E_1 with the gap to E_2', why: 'The gap to the first excited level is 3E_1, not E_1.' },
+  ]}
+>
+An electron is confined in a one-dimensional infinite square well of width $L = 0.5\ \text{nm}$. Compute the ground-state energy $E_1$ in electronvolts.
+</Exercise>
+
+<Exercise
+  id="lqm-stationary-2"
+  kind="numeric"
+  difficulty={1}
+  unit="fs"
+  answer={1.379}
+  tolerance={0.005}
+  hints={[
+    'The interference term of a two-level superposition oscillates with angular frequency ΔE/ħ, so its period is 2πħ/ΔE = h/ΔE.',
+    String.raw`Use $h = 4.135667696\times10^{-15}\ \text{eV·s}$ and divide by $3.0\ \text{eV}$. Convert seconds to femtoseconds ($1\ \text{fs} = 10^{-15}\ \text{s}$).`,
+  ]}
+  solution={String.raw`The period is $T = h/\Delta E$. With $h = 4.135667696\times10^{-15}\ \text{eV·s}$ and $\Delta E = 3.0\ \text{eV}$, $T = 1.37856\times10^{-15}\ \text{s} = 1.3786\ \text{fs}$, which rounds to $1.379\ \text{fs}$.`}
+  wrongAnswers={[
+    { value: 0.6893, explanation: 'That is h/(2ΔE): you divided by the gap twice, or used angular frequency 2π/T in place of frequency 1/T.' },
+    { value: 0.2194, explanation: 'That is ħ/ΔE in femtoseconds. The period of cos(ωt) is 2π/ω = h/ΔE, a factor of 2π larger.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using ħ/ΔE instead of 2πħ/ΔE', why: 'The function cos(ΔE t/ħ) completes a full cycle when ΔE t/ħ = 2π.' },
+    { mistake: 'Leaving the answer in seconds', why: 'The prompt requests femtoseconds; 10⁻¹⁵ s = 1 fs.' },
+  ]}
+>
+A two-level atom is prepared in an equal superposition of two energy eigenstates separated by $\Delta E = 3.0\ \text{eV}$. What is the period of the resulting oscillation in the probability density, in femtoseconds?
+</Exercise>
+
+<Exercise
+  id="lqm-stationary-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'A stationary state has a wave function that is completely independent of time.',
+    'For a time-independent Hamiltonian, a superposition of two distinct energy eigenstates has a probability density that oscillates at the Bohr frequency (E₂ − E₁)/ħ.',
+    'Every normalizable solution of the time-dependent Schrödinger equation is a stationary state.',
+    'An operator that commutes with the Hamiltonian must be a function of the Hamiltonian alone, even when an energy level is degenerate.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The stationary-state wave function still carries the phase exp(−iEt/ħ). It is the probability density and expectation values that do not change, not the wave function itself.',
+    2: 'Only solutions with a single energy are stationary. A general solution is a superposition of many stationary states with different phases.',
+    3: 'For a degenerate energy level any combination of eigenfunctions within that eigenspace commutes with H, and there are many such operators that are not functions of H alone.',
+  }}
+  hints={[
+    'Test each statement against the definition Ψ = ψ(q)e^{−iEt/ħ}.',
+    'Remember that a linear combination of solutions is still a solution, but it need not have a single energy.',
+  ]}
+  solution={String.raw`The correct statement is B. For $\Psi = c_1\psi_1e^{-iE_1t/\hbar}+c_2\psi_2e^{-iE_2t/\hbar}$ the cross term in $|\Psi|^2$ carries the relative phase $e^{-i(E_2-E_1)t/\hbar}$, so the density oscillates at $\omega=(E_2-E_1)/\hbar$. A is wrong because stationarity refers to observables, while the wave function itself has the phase $e^{-iEt/\hbar}$. C is wrong because superpositions of different energies are solutions but not stationary. D is wrong: on a degenerate eigenspace any Hermitian matrix commutes with H, giving conserved observables beyond functions of H alone.`}
+  commonMistakes={[
+    { mistake: 'Treating “stationary” as “time-independent wave function”', why: 'The phase is unobservable for a single state but essential for interference and for the Schrödinger equation.' },
+    { mistake: 'Assuming conserved observables are only functions of H', why: 'Degeneracy enlarges the commutant of H.' },
+  ]}
+>
+Which statement about stationary states and operator evolution is **true**?
+</Exercise>
+
+<Exercise
+  id="lqm-stationary-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from ⟨A⟩ = ⟨Ψ|A|Ψ⟩ and differentiate the three factors, using ∂Ψ/∂t = −(i/ħ)HΨ and its Hermitian conjugate.',
+    'Collect the two H terms into a commutator. For the converse, use the fact that the expectation of a Hermitian operator is constant only if the operator commutes with H on the support of the state.',
+  ]}
+  solution={String.raw`For a time-independent operator $A$, differentiate $\langle A\rangle=\langle\Psi(t)|A|\Psi(t)\rangle$:
+$$
+\frac{d\langle A\rangle}{dt}
+=\langle\partial_t\Psi|A|\Psi\rangle+\langle\Psi|A|\partial_t\Psi\rangle
+=\frac{i}{\hbar}\langle\Psi|H A|\Psi\rangle-\frac{i}{\hbar}\langle\Psi|A H|\Psi\rangle
+=\frac{i}{\hbar}\langle[H,A]\rangle .
+$$
+Here we used $\partial_t|\Psi\rangle=-(i/\hbar)H|\Psi\rangle$ and $\partial_t\langle\Psi|=(i/\hbar)\langle\Psi|H$, which follows from Hermiticity of H. Because this holds for every state, the operator in the Heisenberg picture obeys $dA/dt=(i/\hbar)[H,A]$ (plus $\partial_tA$ if A depends explicitly on time). If $[H,A]=0$ the derivative vanishes and $\langle A\rangle$ is constant. For the position operator, $[H,x]=[p^2/2m,x]=-i\hbar p/m$, so $d\langle x\rangle/dt=\langle p\rangle/m$. For momentum, $[H,p]=[V(x),p]=i\hbar V'(x)$, so $d\langle p\rangle/dt=-\langle V'(x)\rangle$. These are the two halves of Ehrenfest's theorem.`}
+>
+Derive the operator equation $dA/dt = (i/\hbar)[H,A]$ for a time-independent operator $A$ from the time-dependent Schrödinger equation, and use it to show that $d\langle x\rangle/dt = \langle p\rangle/m$ for $H = p^2/(2m) + V(x)$.
+</Exercise>
+
+## 7. Synthesis
+
+The Hamiltonian does two jobs at once. As an observable it defines the energy spectrum through $\hat H\psi_n = E_n\psi_n$; as a generator it produces time evolution through the commutator equation $d\hat A/dt = \partial_t\hat A + (i/\hbar)[\hat H,\hat A]$. When a state has definite energy, these two roles collapse into a pure phase $e^{-iE_nt/\hbar}$, and every probability distribution stands still. Superposing different energies restores motion: relative phases wind at Bohr frequencies and create interference. Conservation laws, Ehrenfest's theorem, and the classical limit all follow from which operators commute with $\hat H$ and how sharply the force varies across a wave packet.
+
+<Synthesis title="Stationary states and operators at a glance">
+- **Hamiltonian:** $\hat H = -\hbar^2\nabla^2/(2m)+V(\mathbf r)$ is Hermitian; its boundary conditions fix the spectrum.
+- **Operator dynamics:** $d\hat A/dt = \partial_t\hat A + (i/\hbar)[\hat H,\hat A]$; commuting time-independent operators are conserved.
+- **Stationary states:** $\Psi_n=\psi_ne^{-iE_nt/\hbar}$; density and all time-independent expectations are constant.
+- **Superpositions:** $\Psi=\sum_n c_n\psi_ne^{-iE_nt/\hbar}$; probabilities $|c_n|^2$ are constant, cross terms oscillate at $(E_m-E_n)/\hbar$.
+- **Ehrenfest:** $m\,d^2\langle\mathbf r\rangle/dt^2=-\langle\nabla V\rangle$; it closes for free particles and harmonic potentials and receives corrections in anharmonic potentials.
+- **Limits:** continuous spectra use delta-normalized states and wave packets; time-dependent Hamiltonians replace stationary states by Floquet or adiabatic constructions.
+
+Continue to the matrix representation of operators (§11) to see the same commutator equation written as matrix multiplication, and to the density matrix (§14) for mixed states that are ensembles of stationary states without a definite relative phase. The <Link to="/graph?concept=operators">concept graph</Link> links these ideas to angular momentum, perturbation theory, and the path integral.
+</Synthesis>

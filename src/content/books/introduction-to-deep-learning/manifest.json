@@ -1,0 +1,579 @@
+{
+  "id": "introduction-to-deep-learning",
+  "code": "TH-CS-15",
+  "title": "Introduction to Deep Learning: From Logical Calculus to Artificial Intelligence",
+  "shortTitle": "Introduction to Deep Learning (Skansi)",
+  "author": "Sandro Skansi",
+  "edition": "1st",
+  "year": 2018,
+  "group": "Computation",
+  "category": "Deep Learning",
+  "description": "Deep learning from its logical and cognitive-science origins: machine-learning basics, feedforward networks and backpropagation, regularization, convolutional and recurrent networks, autoencoders, and neural language models.",
+  "source": {
+    "file": "Introduction to Deep Learning (en).pdf",
+    "dir": "telegram",
+    "pages": 196,
+    "sha256": "8cdfdb3305ac",
+    "actualPages": 196
+  },
+  "concepts": [
+    "neural-networks",
+    "backpropagation"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "feedforward-neural-networks"
+  ],
+  "stats": {
+    "pages": 196,
+    "topLevelUnits": 11,
+    "totalNodes": 65,
+    "sectionNodes": 54,
+    "leafNodes": 54
+  },
+  "toc": [
+    {
+      "id": "n-1",
+      "number": "1",
+      "title": "From Logic to Cognitive Science",
+      "page": 14,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-1-1",
+          "number": "1.1",
+          "title": "The Beginnings of Artificial Neural Networks",
+          "page": 14,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-2",
+          "number": "1.2",
+          "title": "The XOR Problem",
+          "page": 18,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-3",
+          "number": "1.3",
+          "title": "From Cognitive Science to Deep Learning",
+          "page": 21,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-4",
+          "number": "1.4",
+          "title": "Neural Networks in the General AI Landscape",
+          "page": 24,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-5",
+          "number": "1.5",
+          "title": "Philosophical and Cognitive Aspects",
+          "page": 25,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-2",
+      "number": "2",
+      "title": "Mathematical and Computational Prerequisites",
+      "page": 30,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-2-1",
+          "number": "2.1",
+          "title": "Derivations and Function Minimization",
+          "page": 30,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-2-2",
+          "number": "2.2",
+          "title": "Vectors, Matrices and Linear Programming",
+          "page": 38,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-2-3",
+          "number": "2.3",
+          "title": "Probability Distributions",
+          "page": 45,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-2-4",
+          "number": "2.4",
+          "title": "Logic and Turing Machines",
+          "page": 52,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-2-5",
+          "number": "2.5",
+          "title": "Writing Python Code",
+          "page": 54,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-2-6",
+          "number": "2.6",
+          "title": "A Brief Overview of Python Programming",
+          "page": 55,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-3",
+      "number": "3",
+      "title": "Machine Learning Basics",
+      "page": 63,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-3-1",
+          "number": "3.1",
+          "title": "Elementary Classification Problem",
+          "page": 63,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-2",
+          "number": "3.2",
+          "title": "Evaluating Classification Results",
+          "page": 69,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-3",
+          "number": "3.3",
+          "title": "A Simple Classifier: Naive Bayes",
+          "page": 71,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-4",
+          "number": "3.4",
+          "title": "A Simple Neural Network: Logistic Regression",
+          "page": 73,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-5",
+          "number": "3.5",
+          "title": "Introducing the MNIST Dataset",
+          "page": 80,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-6",
+          "number": "3.6",
+          "title": "Learning Without Labels: K-Means",
+          "page": 82,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-7",
+          "number": "3.7",
+          "title": "Learning Different Representations: PCA",
+          "page": 84,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-8",
+          "number": "3.8",
+          "title": "Learning Language: The Bag of Words Representation",
+          "page": 86,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-4",
+      "number": "4",
+      "title": "Feedforward Neural Networks",
+      "page": 90,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-4-1",
+          "number": "4.1",
+          "title": "Basic Concepts and Terminology for Neural Networks",
+          "page": 90,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        },
+        {
+          "id": "n-4-2",
+          "number": "4.2",
+          "title": "Representing Network Components with Vectors and Matrices",
+          "page": 93,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        },
+        {
+          "id": "n-4-3",
+          "number": "4.3",
+          "title": "The Perceptron Rule",
+          "page": 94,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        },
+        {
+          "id": "n-4-4",
+          "number": "4.4",
+          "title": "The Delta Rule",
+          "page": 98,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        },
+        {
+          "id": "n-4-5",
+          "number": "4.5",
+          "title": "From the Logistic Neuron to Backpropagation",
+          "page": 100,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        },
+        {
+          "id": "n-4-6",
+          "number": "4.6",
+          "title": "Backpropagation",
+          "page": 104,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        },
+        {
+          "id": "n-4-7",
+          "number": "4.7",
+          "title": "A Complete Feedforward Neural Network",
+          "page": 113,
+          "depth": 2,
+          "children": [],
+          "moduleId": "feedforward-neural-networks"
+        }
+      ],
+      "moduleId": "feedforward-neural-networks"
+    },
+    {
+      "id": "n-5",
+      "number": "5",
+      "title": "Modifications and Extensions to a Feed-Forward Neural Network",
+      "page": 117,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-5-1",
+          "number": "5.1",
+          "title": "The Idea of Regularization",
+          "page": 117,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-2",
+          "number": "5.2",
+          "title": "L1 and L2 Regularization",
+          "page": 119,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-3",
+          "number": "5.3",
+          "title": "Learning Rate, Momentum and Dropout",
+          "page": 121,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-4",
+          "number": "5.4",
+          "title": "Stochastic Gradient Descent and Online Learning",
+          "page": 126,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-5",
+          "number": "5.5",
+          "title": "Problems for Multiple Hidden Layers: Vanishing and Exploding Gradients",
+          "page": 127,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-6",
+      "number": "6",
+      "title": "Convolutional Neural Networks",
+      "page": 131,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-6-1",
+          "number": "6.1",
+          "title": "A Third Visit to Logistic Regression",
+          "page": 131,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-6-2",
+          "number": "6.2",
+          "title": "Feature Maps and Pooling",
+          "page": 134,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-6-3",
+          "number": "6.3",
+          "title": "A Complete Convolutional Network",
+          "page": 137,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-6-4",
+          "number": "6.4",
+          "title": "Using a Convolutional Network to Classify Text",
+          "page": 140,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-7",
+      "number": "7",
+      "title": "Recurrent Neural Networks",
+      "page": 144,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-7-1",
+          "number": "7.1",
+          "title": "Sequences of Unequal Length",
+          "page": 144,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-7-2",
+          "number": "7.2",
+          "title": "The Three Settings of Learning with Recurrent Neural Networks",
+          "page": 145,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-7-3",
+          "number": "7.3",
+          "title": "Adding Feedback Loops and Unfolding a Neural Network",
+          "page": 147,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-7-4",
+          "number": "7.4",
+          "title": "Elman Networks",
+          "page": 149,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-7-5",
+          "number": "7.5",
+          "title": "Long Short-Term Memory",
+          "page": 151,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-7-6",
+          "number": "7.6",
+          "title": "Using a Recurrent Neural Network for Predicting Following Words",
+          "page": 154,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-8",
+      "number": "8",
+      "title": "Autoencoders",
+      "page": 162,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-8-1",
+          "number": "8.1",
+          "title": "Learning Representations",
+          "page": 162,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-8-2",
+          "number": "8.2",
+          "title": "Different Autoencoder Architectures",
+          "page": 165,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-8-3",
+          "number": "8.3",
+          "title": "Stacking Autoencoders",
+          "page": 167,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-8-4",
+          "number": "8.4",
+          "title": "Recreating the Cat Paper",
+          "page": 170,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-9",
+      "number": "9",
+      "title": "Neural Language Models",
+      "page": 173,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-9-1",
+          "number": "9.1",
+          "title": "Word Embeddings and Word Analogies",
+          "page": 173,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-9-2",
+          "number": "9.2",
+          "title": "CBOW and Word2vec",
+          "page": 174,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-9-3",
+          "number": "9.3",
+          "title": "Word2vec in Code",
+          "page": 175,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-9-4",
+          "number": "9.4",
+          "title": "Walking Through the Word-Space: An Idea That Has Eluded Symbolic AI",
+          "page": 178,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-10",
+      "number": "10",
+      "title": "An Overview of Different Neural Network Architectures",
+      "page": 182,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-10-1",
+          "number": "10.1",
+          "title": "Energy-Based Models",
+          "page": 182,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-10-2",
+          "number": "10.2",
+          "title": "Memory-Based Models",
+          "page": 184,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-10-3",
+          "number": "10.3",
+          "title": "The Kernel of General Connectionist Intelligence: The bAbI Dataset",
+          "page": 188,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-11",
+      "number": "11",
+      "title": "Conclusion",
+      "page": 191,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-11-1",
+          "number": "11.1",
+          "title": "An Incomplete Overview of Open Research Questions",
+          "page": 191,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-11-2",
+          "number": "11.2",
+          "title": "The Spirit of Connectionism and Philosophical Ties",
+          "page": 192,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 8,
+    "coveredTopLevel": 1
+  }
+}

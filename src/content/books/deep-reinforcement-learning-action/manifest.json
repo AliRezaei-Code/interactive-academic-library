@@ -1,0 +1,1330 @@
+{
+  "id": "deep-reinforcement-learning-action",
+  "code": "TH-CS-09",
+  "title": "Deep Reinforcement Learning in Action",
+  "shortTitle": "Deep Reinforcement Learning in Action",
+  "author": "Alexander Zai & Brandon Brown",
+  "edition": "1st",
+  "year": 2020,
+  "group": "Computation",
+  "category": "Reinforcement Learning",
+  "description": "A hands-on introduction to deep reinforcement learning: Markov decision processes, deep Q-networks, policy gradients, actor–critic methods, evolutionary strategies, distributional DQN, curiosity-driven exploration, and multi-agent RL.",
+  "source": {
+    "file": "Deep_Reinforcement_Learning_in_Action_Manning_Publications_2020.pdf",
+    "dir": "telegram",
+    "pages": 383,
+    "sha256": "1dc2c122a08d",
+    "actualPages": 383
+  },
+  "concepts": [
+    "reinforcement-learning",
+    "markov-decision-processes",
+    "q-learning"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "markov-decision-processes"
+  ],
+  "stats": {
+    "pages": 383,
+    "topLevelUnits": 3,
+    "totalNodes": 155,
+    "sectionNodes": 152,
+    "leafNodes": 119
+  },
+  "toc": [
+    {
+      "id": "n-1",
+      "number": "1",
+      "title": "Foundations",
+      "page": 23,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-1-2",
+          "number": "1",
+          "title": "What is reinforcement learning?",
+          "page": 25,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-1-1",
+              "number": "1.1",
+              "title": "The \"deep\" in deep reinforcement learning",
+              "page": 26,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-2-2",
+              "number": "1.2",
+              "title": "Reinforcement learning",
+              "page": 28,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-3",
+              "number": "1.3",
+              "title": "Dynamic programming versus Monte Carlo",
+              "page": 31,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-4",
+              "number": "1.4",
+              "title": "The reinforcement learning framework",
+              "page": 32,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-5",
+              "number": "1.5",
+              "title": "What can I do with reinforcement learning?",
+              "page": 36,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-6",
+              "number": "1.6",
+              "title": "Why deep reinforcement learning?",
+              "page": 38,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-7",
+              "number": "1.7",
+              "title": "Our didactic tool: String diagrams",
+              "page": 40,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-8",
+              "number": "1.8",
+              "title": "What's next?",
+              "page": 42,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary",
+              "number": null,
+              "title": "Summary",
+              "page": 43,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-2",
+          "number": "2",
+          "title": "Modeling reinforcement learning problems: Markov decision processes",
+          "page": 45,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-2-1",
+              "number": "2.1",
+              "title": "String diagrams and our teaching methods",
+              "page": 45,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-2-2",
+              "number": "2.2",
+              "title": "Solving the multi-arm bandit",
+              "page": 50,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-2-2-1",
+                  "number": "2.2.1",
+                  "title": "Exploration and exploitation",
+                  "page": 51,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                },
+                {
+                  "id": "n-2-2-2",
+                  "number": "2.2.2",
+                  "title": "Epsilon-greedy strategy",
+                  "page": 52,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                },
+                {
+                  "id": "n-2-2-3",
+                  "number": "2.2.3",
+                  "title": "Softmax selection policy",
+                  "page": 57,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                }
+              ],
+              "moduleId": "markov-decision-processes"
+            },
+            {
+              "id": "n-2-3",
+              "number": "2.3",
+              "title": "Applying bandits to optimize ad placements",
+              "page": 59,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-2-3-1",
+                  "number": "2.3.1",
+                  "title": "Contextual bandits",
+                  "page": 60,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                },
+                {
+                  "id": "n-2-3-2",
+                  "number": "2.3.2",
+                  "title": "States, actions, rewards",
+                  "page": 61,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                }
+              ],
+              "moduleId": "markov-decision-processes"
+            },
+            {
+              "id": "n-2-4",
+              "number": "2.4",
+              "title": "Building networks with PyTorch",
+              "page": 62,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-2-4-1",
+                  "number": "2.4.1",
+                  "title": "Automatic differentiation",
+                  "page": 62,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-2-4-2",
+                  "number": "2.4.2",
+                  "title": "Building Models",
+                  "page": 63,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-2-5",
+              "number": "2.5",
+              "title": "Solving contextual bandits",
+              "page": 64,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-2-6",
+              "number": "2.6",
+              "title": "The Markov property",
+              "page": 69,
+              "depth": 3,
+              "children": [],
+              "moduleId": "markov-decision-processes"
+            },
+            {
+              "id": "n-2-7",
+              "number": "2.7",
+              "title": "Predicting future rewards: Value and policy functions",
+              "page": 71,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-2-7-1",
+                  "number": "2.7.1",
+                  "title": "Policy functions",
+                  "page": 72,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                },
+                {
+                  "id": "n-2-7-2",
+                  "number": "2.7.2",
+                  "title": "Optimal policy",
+                  "page": 73,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                },
+                {
+                  "id": "n-2-7-3",
+                  "number": "2.7.3",
+                  "title": "Value functions",
+                  "page": 73,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "markov-decision-processes"
+                }
+              ],
+              "moduleId": "markov-decision-processes"
+            },
+            {
+              "id": "summary-2",
+              "number": null,
+              "title": "Summary",
+              "page": 75,
+              "depth": 3,
+              "children": []
+            }
+          ],
+          "moduleId": "markov-decision-processes"
+        },
+        {
+          "id": "n-3",
+          "number": "3",
+          "title": "Predicting the best states and actions: Deep Q-networks",
+          "page": 76,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-3-1",
+              "number": "3.1",
+              "title": "The Q function",
+              "page": 77,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-3-2",
+              "number": "3.2",
+              "title": "Navigating with Q-learning",
+              "page": 78,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-3-2-1",
+                  "number": "3.2.1",
+                  "title": "What is Q-learning?",
+                  "page": 78,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-2-2",
+                  "number": "3.2.2",
+                  "title": "Tackling Gridworld",
+                  "page": 79,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-2-3",
+                  "number": "3.2.3",
+                  "title": "Hyperparameters",
+                  "page": 81,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-2-4",
+                  "number": "3.2.4",
+                  "title": "Discount factor",
+                  "page": 82,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-2-5",
+                  "number": "3.2.5",
+                  "title": "Building the network",
+                  "page": 83,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-2-6",
+                  "number": "3.2.6",
+                  "title": "Introducing the Gridworld game engine",
+                  "page": 85,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-2-7",
+                  "number": "3.2.7",
+                  "title": "A neural network as the Q function",
+                  "page": 87,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-3-3",
+              "number": "3.3",
+              "title": "Preventing catastrophic forgetting: Experience replay",
+              "page": 97,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-3-3-1",
+                  "number": "3.3.1",
+                  "title": "Catastrophic forgetting",
+                  "page": 97,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-3-3-2",
+                  "number": "3.3.2",
+                  "title": "Experience replay",
+                  "page": 98,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-3-4",
+              "number": "3.4",
+              "title": "Improving stability with a target network",
+              "page": 102,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-3-4-1",
+                  "number": "3.4.1",
+                  "title": "Learning instability",
+                  "page": 103,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-3-5",
+              "number": "3.5",
+              "title": "Review",
+              "page": 108,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-3",
+              "number": null,
+              "title": "Summary",
+              "page": 110,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-4",
+          "number": "4",
+          "title": "Learning to pick the best policy: Policy gradient methods",
+          "page": 112,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-4-1",
+              "number": "4.1",
+              "title": "Policy function using neural networks",
+              "page": 113,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-4-1-1",
+                  "number": "4.1.1",
+                  "title": "Neural network as the policy function",
+                  "page": 113,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-1-2",
+                  "number": "4.1.2",
+                  "title": "Stochastic policy gradient",
+                  "page": 114,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-1-3",
+                  "number": "4.1.3",
+                  "title": "Exploration",
+                  "page": 116,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-4-2",
+              "number": "4.2",
+              "title": "Reinforcing good actions: The policy gradient algorithm",
+              "page": 117,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-4-2-1",
+                  "number": "4.2.1",
+                  "title": "Defining an objective",
+                  "page": 117,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-2-2",
+                  "number": "4.2.2",
+                  "title": "Action reinforcement",
+                  "page": 119,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-2-3",
+                  "number": "4.2.3",
+                  "title": "Log probability",
+                  "page": 120,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-2-4",
+                  "number": "4.2.4",
+                  "title": "Credit assignment",
+                  "page": 121,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-4-3",
+              "number": "4.3",
+              "title": "Working with OpenAI Gym",
+              "page": 122,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-4-3-1",
+                  "number": "4.3.1",
+                  "title": "CartPole",
+                  "page": 124,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-3-2",
+                  "number": "4.3.2",
+                  "title": "The OpenAI Gym API",
+                  "page": 125,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-4-4",
+              "number": "4.4",
+              "title": "The REINFORCE algorithm",
+              "page": 125,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-4-4-1",
+                  "number": "4.4.1",
+                  "title": "Creating the policy network",
+                  "page": 126,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-4-2",
+                  "number": "4.4.2",
+                  "title": "Having the agent interact with the environment",
+                  "page": 126,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-4-3",
+                  "number": "4.4.3",
+                  "title": "Training the model",
+                  "page": 127,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-4-4",
+                  "number": "4.4.4",
+                  "title": "The full training loop",
+                  "page": 129,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-4-4-5",
+                  "number": "4.4.5",
+                  "title": "Chapter conclusion",
+                  "page": 130,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "summary-4",
+              "number": null,
+              "title": "Summary",
+              "page": 131,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-5",
+          "number": "5",
+          "title": "Tackling more complex problems with actor-critic methods",
+          "page": 133,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-5-1",
+              "number": "5.1",
+              "title": "Combining the value and policy function",
+              "page": 135,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-2",
+              "number": "5.2",
+              "title": "Distributed training",
+              "page": 140,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-3",
+              "number": "5.3",
+              "title": "Advantage actor-critic",
+              "page": 145,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-4",
+              "number": "5.4",
+              "title": "N-step actor-critic",
+              "page": 154,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-5",
+              "number": null,
+              "title": "Summary",
+              "page": 159,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n-2-2-2",
+      "number": "2",
+      "title": "Above and beyond",
+      "page": 161,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-6",
+          "number": "6",
+          "title": "Alternative optimization methods: Evolutionary algorithms",
+          "page": 163,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-6-1",
+              "number": "6.1",
+              "title": "A different approach to reinforcement learning",
+              "page": 164,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-2",
+              "number": "6.2",
+              "title": "Reinforcement learning with evolution strategies",
+              "page": 165,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-6-2-1",
+                  "number": "6.2.1",
+                  "title": "Evolution in theory",
+                  "page": 165,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-2-2",
+                  "number": "6.2.2",
+                  "title": "Evolution in practice",
+                  "page": 169,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-6-3",
+              "number": "6.3",
+              "title": "A genetic algorithm for CartPole",
+              "page": 173,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-4",
+              "number": "6.4",
+              "title": "Pros and cons of evolutionary algorithms",
+              "page": 180,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-6-4-1",
+                  "number": "6.4.1",
+                  "title": "Evolutionary algorithms explore more",
+                  "page": 180,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-4-2",
+                  "number": "6.4.2",
+                  "title": "Evolutionary algorithms are incredibly sample intensive",
+                  "page": 180,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-4-3",
+                  "number": "6.4.3",
+                  "title": "Simulators",
+                  "page": 181,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-6-5",
+              "number": "6.5",
+              "title": "Evolutionary algorithms as a scalable alternative",
+              "page": 181,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-6-5-1",
+                  "number": "6.5.1",
+                  "title": "Scaling evolutionary algorithms",
+                  "page": 182,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-5-2",
+                  "number": "6.5.2",
+                  "title": "Parallel vs. serial processing",
+                  "page": 183,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-5-3",
+                  "number": "6.5.3",
+                  "title": "Scaling efficiency",
+                  "page": 184,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-5-4",
+                  "number": "6.5.4",
+                  "title": "Communicating between nodes",
+                  "page": 185,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-5-5",
+                  "number": "6.5.5",
+                  "title": "Scaling linearly",
+                  "page": 187,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-5-6",
+                  "number": "6.5.6",
+                  "title": "Scaling gradient-based approaches",
+                  "page": 187,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "summary-6",
+              "number": null,
+              "title": "Summary",
+              "page": 188,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-7",
+          "number": "7",
+          "title": "Distributional DQN: Getting the full story",
+          "page": 189,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-7-1",
+              "number": "7.1",
+              "title": "What's wrong with Q-learning?",
+              "page": 190,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-2",
+              "number": "7.2",
+              "title": "Probability and statistics revisited",
+              "page": 195,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-7-2-1",
+                  "number": "7.2.1",
+                  "title": "Priors and posteriors",
+                  "page": 197,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-7-2-2",
+                  "number": "7.2.2",
+                  "title": "Expectation and variance",
+                  "page": 198,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-7-3",
+              "number": "7.3",
+              "title": "The Bellman equation",
+              "page": 202,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-7-3-1",
+                  "number": "7.3.1",
+                  "title": "The distributional Bellman equation",
+                  "page": 202,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-7-4",
+              "number": "7.4",
+              "title": "Distributional Q-learning",
+              "page": 203,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-7-4-1",
+                  "number": "7.4.1",
+                  "title": "Representing a probability distribution in Python",
+                  "page": 204,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-7-4-2",
+                  "number": "7.4.2",
+                  "title": "Implementing the Dist-DQN",
+                  "page": 213,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-7-5",
+              "number": "7.5",
+              "title": "Comparing probability distributions",
+              "page": 215,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-6",
+              "number": "7.6",
+              "title": "Dist-DQN on simulated data",
+              "page": 220,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-7",
+              "number": "7.7",
+              "title": "Using distributional Q-learning to play Freeway",
+              "page": 225,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-7",
+              "number": null,
+              "title": "Summary",
+              "page": 231,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-8",
+          "number": "8",
+          "title": "Curiosity-driven exploration",
+          "page": 232,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-8-1",
+              "number": "8.1",
+              "title": "Tackling sparse rewards with predictive coding",
+              "page": 234,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-2",
+              "number": "8.2",
+              "title": "Inverse dynamics prediction",
+              "page": 237,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-3",
+              "number": "8.3",
+              "title": "Setting up Super Mario Bros.",
+              "page": 240,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-4",
+              "number": "8.4",
+              "title": "Preprocessing and the Q-network",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-5",
+              "number": "8.5",
+              "title": "Setting up the Q-network and policy function",
+              "page": 245,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-6",
+              "number": "8.6",
+              "title": "Intrinsic curiosity module",
+              "page": 248,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-7",
+              "number": "8.7",
+              "title": "Alternative intrinsic reward mechanisms",
+              "page": 261,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-8",
+              "number": null,
+              "title": "Summary",
+              "page": 263,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-9",
+          "number": "9",
+          "title": "Multi-agent reinforcement learning",
+          "page": 265,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-9-1",
+              "number": "9.1",
+              "title": "From one to many agents",
+              "page": 266,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-2",
+              "number": "9.2",
+              "title": "Neighborhood Q-learning",
+              "page": 270,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-3",
+              "number": "9.3",
+              "title": "The 1D Ising model",
+              "page": 274,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-4",
+              "number": "9.4",
+              "title": "Mean field Q-learning and the 2D Ising model",
+              "page": 283,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-5",
+              "number": "9.5",
+              "title": "Mixed cooperative-competitive games",
+              "page": 293,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-9",
+              "number": null,
+              "title": "Summary",
+              "page": 303,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-10",
+          "number": "10",
+          "title": "Interpretable reinforcement learning: Attention and relational models",
+          "page": 305,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-10-1",
+              "number": "10.1",
+              "title": "Machine learning interpretability with attention and relational biases",
+              "page": 306,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-10-1-1",
+                  "number": "10.1.1",
+                  "title": "Invariance and equivariance",
+                  "page": 308,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-10-2",
+              "number": "10.2",
+              "title": "Relational reasoning with attention",
+              "page": 309,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-10-2-1",
+                  "number": "10.2.1",
+                  "title": "Attention models",
+                  "page": 310,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-2-2",
+                  "number": "10.2.2",
+                  "title": "Relational reasoning",
+                  "page": 312,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-2-3",
+                  "number": "10.2.3",
+                  "title": "Self-attention models",
+                  "page": 317,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-10-3",
+              "number": "10.3",
+              "title": "Implementing self-attention for MNIST",
+              "page": 320,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-10-3-1",
+                  "number": "10.3.1",
+                  "title": "Transformed MNIST",
+                  "page": 320,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-3-2",
+                  "number": "10.3.2",
+                  "title": "The relational module",
+                  "page": 321,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-3-3",
+                  "number": "10.3.3",
+                  "title": "Tensor contractions and Einstein notation",
+                  "page": 325,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-3-4",
+                  "number": "10.3.4",
+                  "title": "Training the relational module",
+                  "page": 328,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-10-4",
+              "number": "10.4",
+              "title": "Multi-head attention and relational DQN",
+              "page": 332,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-10-5",
+              "number": "10.5",
+              "title": "Double Q-learning",
+              "page": 339,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-10-6",
+              "number": "10.6",
+              "title": "Training and attention visualization",
+              "page": 341,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-10-6-1",
+                  "number": "10.6.1",
+                  "title": "Maximum entropy learning",
+                  "page": 345,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-6-2",
+                  "number": "10.6.2",
+                  "title": "Curriculum learning",
+                  "page": 345,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-10-6-3",
+                  "number": "10.6.3",
+                  "title": "Visualizing attention weights",
+                  "page": 345,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "summary-10",
+              "number": null,
+              "title": "Summary",
+              "page": 349,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-11",
+          "number": "11",
+          "title": "In conclusion: A review and roadmap",
+          "page": 351,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-11-1",
+              "number": "11.1",
+              "title": "What did we learn?",
+              "page": 351,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-2",
+              "number": "11.2",
+              "title": "The uncharted topics in deep reinforcement learning",
+              "page": 353,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-11-2-1",
+                  "number": "11.2.1",
+                  "title": "Prioritized experience replay",
+                  "page": 353,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-2",
+                  "number": "11.2.2",
+                  "title": "Proximal policy optimization (PPO)",
+                  "page": 354,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-3",
+                  "number": "11.2.3",
+                  "title": "Hierarchical reinforcement learning and the options framework",
+                  "page": 355,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-4",
+                  "number": "11.2.4",
+                  "title": "Model-based planning",
+                  "page": 355,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-5",
+                  "number": "11.2.5",
+                  "title": "Monte Carlo tree search (MCTS)",
+                  "page": 356,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-11-3",
+              "number": "11.3",
+              "title": "The end",
+              "page": 357,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appendix-mathematics-deep-learning-pytorch",
+      "number": null,
+      "title": "Appendix—Mathematics, deep learning, PyTorch",
+      "page": 358,
+      "depth": 1,
+      "children": [
+        {
+          "id": "a-1-linear-algebra",
+          "number": null,
+          "title": "A.1 Linear algebra",
+          "page": 358,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "a-2-calculus",
+          "number": null,
+          "title": "A.2 Calculus",
+          "page": 360,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "a-3-deep-learning",
+          "number": null,
+          "title": "A.3 Deep learning",
+          "page": 365,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "a-4-pytorch",
+          "number": null,
+          "title": "A.4 PyTorch",
+          "page": 366,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 13,
+    "coveredTopLevel": 0
+  }
+}

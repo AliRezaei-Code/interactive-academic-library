@@ -1,0 +1,316 @@
+export const invariantSteps = [
+  {
+    op: 'Establish the invariant before the first iteration',
+    from: String.raw`k = 0,\qquad s = 0`,
+    to: String.raw`s = \sum_{i=0}^{k-1} a_i = 0 \qquad (I(0))`,
+    why: String.raw`An empty sum is zero by convention. With $k=0$ there are no indices between $0$ and $k-1$, so the assertion "$s$ equals the sum of the first $k$ elements" is true. This checks the initialization obligation for the invariant $I(k)$: $s = \sum_{i=0}^{k-1} a_i$ together with $0 \le k \le n$.`,
+  },
+  {
+    op: 'Add the next element and advance the boundary',
+    from: String.raw`I(k):\ s = \sum_{i=0}^{k-1} a_i,\qquad \text{body: } s' = s + a_k,\quad k' = k+1`,
+    to: String.raw`s' = \sum_{i=0}^{k-1} a_i + a_k = \sum_{i=0}^{k} a_i = \sum_{i=0}^{k'-1} a_i \qquad (I(k'))`,
+    why: String.raw`The body first adds $a_k$ to $s$ and only then increments $k$. Splitting off the last term of a sum gives $\sum_{i=0}^{k} a_i = \sum_{i=0}^{k-1} a_i + a_k$, so after the update $s'$ equals the sum of the first $k'$ elements. The loop guard $k \lt n$ ensures that $a_k$ is a valid element and that $k' \le n$; together these facts restore the full invariant at the next loop header.`,
+    identity: String.raw`\sum_{i=0}^{k} a_i = \sum_{i=0}^{k-1} a_i + a_k`,
+  },
+  {
+    op: 'Track a measure of progress',
+    from: String.raw`\mu(k) = n - k`,
+    to: String.raw`\mu(k') = n - (k+1) = \mu(k) - 1`,
+    why: String.raw`The measure counts how many elements remain to be added. Since $k$ is an integer, every iteration lowers $\mu$ by exactly one. The invariant includes $k \le n$, so $\mu \ge 0$ at every header. A nonnegative integer that strictly decreases cannot drop forever; after at most $n$ iterations the loop must stop.`,
+  },
+  {
+    op: 'Connect the guard, the measure and the invariant',
+    from: String.raw`k \lt n \;\Longleftrightarrow\; \mu(k) \gt 0`,
+    to: String.raw`\neg(k \lt n) \;\land\; 0 \le k \le n \;\Longrightarrow\; k = n \;\land\; \mu(k) = 0`,
+    why: String.raw`The loop continues exactly while the guard is true, which is the same as saying the measure is positive. When the guard fails, $k \ge n$. The invariant supplies the other inequality $k \le n$, so $k = n$. This is the exit step: the negation of the guard combined with the invariant pins down the boundary.`,
+  },
+  {
+    op: 'Substitute the exit condition into the invariant',
+    from: String.raw`I(k) \;\land\; k = n`,
+    to: String.raw`s = \sum_{i=0}^{n-1} a_i \qquad (Q)`,
+    why: String.raw`At exit the invariant reads $s = \sum_{i=0}^{k-1} a_i$ with $k=n$. Replacing $k$ by $n$ yields the postcondition $Q$. Partial correctness follows because the invariant plus the negated guard implies the postcondition; total correctness follows because the measure guarantees the loop eventually exits.`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable reading and writing simple loop pseudocode over arrays, and with statements such as "the sum of the first k elements." Recall that a statement of the form "if P then Q" is false only when P is true and Q is false, that the negation of "k is less than n" is "k is greater than or equal to n," and that mathematical induction proves a property for all natural numbers by proving a base case and a step from k to k plus one. We will use induction on the number of iterations and basic counting to analyse termination.
+</PrereqNote>
+
+Most people learn to read a loop by simulating it: start with the variables, execute the body once, execute it again, and try to spot the pattern. That method works for small examples and collapses on longer ones. A loop may run a million times, and a single off-by-one error can survive a hundred hand traces. The alternative developed in this chapter is to stop simulating and start asserting. At every trip around the loop, we ask what is guaranteed to be true about the current variables, and what quantity is moving steadily toward completion.
+
+This shift from a sequence of actions to a sequence of assertions is the paradigm shift of the chapter in How to Think about Algorithms. Instead of asking "what does the computer do next?", we ask "what do we know at each checkpoint, and why must the loop eventually stop?" The answer comes in two parts: a loop invariant, which describes what has been accomplished so far, and a measure of progress, which counts how much remains. Together they give a complete correctness proof for an iterative algorithm. The same pattern later extends to recursion, greedy algorithms and dynamic programming.
+
+## 1. From a Sequence of Actions to a Sequence of Assertions
+
+An algorithm is a description of a computation, but a specification is a statement about inputs and outputs. A precondition describes which inputs are legal. A postcondition describes what the output must satisfy. Between them sits the loop, where the interesting reasoning happens. At the loop header — immediately before each test of the loop condition — the program is in some intermediate state. A loop invariant is an assertion about that state that is supposed to hold every time control reaches the header.
+
+<Definition term="Precondition and postcondition" symbol="P, Q">
+A precondition $P$ is an assertion about the input state that the caller promises before the algorithm starts; a postcondition $Q$ is an assertion about the final state that the algorithm guarantees whenever it starts in a state satisfying $P$ and terminates. For a search routine, $P$ might say that the array is sorted and $Q$ might say that the returned index points to the target or is minus one when the target is absent.
+</Definition>
+
+<Definition term="Loop invariant" symbol="I">
+An assertion about the values of program variables that is true at the loop header before the first iteration and remains true at the loop header after every complete iteration. To be useful it must be (i) established by the initialization, (ii) preserved by the loop body when the guard is true, and (iii) strong enough that $I$ together with the negation of the guard implies the postcondition $Q$.
+</Definition>
+
+<Definition term="Measure of progress" symbol="μ">
+A function of the program state that takes values in a well-ordered set, usually the nonnegative integers, and strictly decreases on every iteration of the loop body. Because a nonnegative integer cannot decrease indefinitely, the measure bounds the number of iterations and guarantees termination.
+</Definition>
+
+<Intuition>
+Imagine walking along a mountain trail marked with numbered posts. The invariant is the statement "I have stayed on the trail and each post behind me has been checked." It does not tell you how far you have left, but it rules out shortcuts and getting lost. The measure of progress is the countdown on your watch: the number of remaining posts. Every step decreases the countdown by one, and the trail is finished when the countdown reaches zero. A proof that the walk ends correctly needs both: staying on the trail (invariant) and a countdown that cannot decrease forever (measure).
+</Intuition>
+
+It helps to separate three kinds of assertions that are easy to confuse. The **guard** is the condition tested by the loop, such as $k \lt n$. It determines whether another iteration occurs, and it is not a claim about what has already been achieved. The **invariant** describes what is true at every header, both when the guard is true and when it is false. The **postcondition** describes what must be true at the very end. The loop-body assertions can be temporarily false in the middle of the body; the invariant is only required at the loop header.
+
+## 2. The Four Proof Obligations
+
+To prove that a loop computes the right answer, we establish four facts. These obligations organise every iterative algorithm in this book.
+
+1. **Initialization.** The setup code before the loop establishes the invariant: starting from a state satisfying the precondition, after initialization the invariant $I$ holds.
+2. **Preservation.** Assume the invariant $I$ and the guard are both true at the header. After one complete execution of the body, control returns to the header and $I$ must hold again. This step is an induction step on the number of completed iterations.
+3. **Progress.** Each execution of the body strictly decreases a measure $\mu$ whose range is well-ordered and bounded below. This gives termination and an upper bound on the number of iterations.
+4. **Exit.** When the guard is false, the invariant together with the negated guard must imply the postcondition $Q$. Once the loop has stopped, the desired result is already in the variables.
+
+The first, second and fourth obligations establish **partial correctness**: if the loop ever reaches its exit, the postcondition holds. The third adds **termination**, turning partial correctness into total correctness. Neither half is optional in practice. A loop that never terminates returns nothing; a loop that terminates may still return the wrong value because its invariant was too weak.
+
+<Rigor>
+Formally, write the algorithm as a statement $S$ with a specification triple $\{P\}\,S\,\{Q\}$. A loop $\text{while } G \text{ do } B$ is annotated with an invariant $I$. Partial correctness is proved by the Hoare-style rule that requires $\{P\}\,\text{init}\,\{I\}$, $\{I \land G\}\,B\,\{I\}$, and $I \land \neg G \Rightarrow Q$. Total correctness adds a variant or ranking function $\mu$ on states with $\mu(s) \ge 0$, and for every state satisfying $I \land G$ the body produces a state $s'$ satisfying $I$ and $\mu(s') \lt \mu(s)$. In the prefix-sum example, the invariant is $I(k): s = \sum_{i=0}^{k-1} a_i \land 0 \le k \le n$, the guard is $k \lt n$, the postcondition is $s = \sum_{i=0}^{n-1} a_i$, and the measure is $\mu(k) = n - k$. The induction is on the number of completed iterations, with base case $k=0$ and step from $k$ to $k+1$; the measure argument rules out an infinite ascending chain of iterations.
+</Rigor>
+
+<Why question="Why do a loop invariant and a measure of progress together prove that an iterative algorithm is correct?">
+  <WhyLevel title="Intuition: checkpoints and a countdown" depth={1}>
+    Think of the loop as a journey with checkpoints. The invariant tells you what is guaranteed at every checkpoint: which part of the job is complete and which part is untouched. The measure is a countdown that drops by at least one between checkpoints. Since the countdown is a nonnegative integer, it cannot drop forever, so a checkpoint must eventually be the last one. At that last checkpoint, the invariant and the fact that the loop has stopped together tell you the whole job is done.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: induction plus well-foundedness" depth={2}>
+    Preservation gives an induction on the iteration count: the invariant holds after zero iterations by initialization, and if it holds after k iterations then it holds after k+1 by preservation. Hence it holds at every loop header. The measure gives termination by contradiction: a nonnegative integer cannot decrease strictly infinitely many times, so after finitely many iterations the guard must fail. At the exit, the invariant still holds and the guard is false, so the exit obligation yields the postcondition. Together, termination and the exit implication give total correctness.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: proof obligations and Hoare triples" depth={3}>
+    In program logic the argument is a derivation of $\{P\}\,S\,\{Q\}$. The loop rule requires an invariant $I$ such that $\{P\}\,\text{init}\,\{I\}$, $\{I \land G\}\,B\,\{I\}$, and $I \land \neg G \Rightarrow Q$. This proves partial correctness. To obtain total correctness, exhibit a ranking function $\mu$ into the natural numbers such that every body execution from $I \land G$ reaches a state in $I \land \neg G$ with smaller $\mu$; equivalently, show $\mu$ is bounded below, strictly decreases on each step, and the loop cannot terminate before $\mu$ reaches its minimum. For binary search with interval size $L_t$, the measure satisfies $L_{t+1} \le \lfloor L_t / 2 \rfloor$, so after $t$ comparisons $L_t \le \lfloor n / 2^t \rfloor$ and the loop ends within $\lfloor \log_2 n \rfloor + 1$ comparisons.
+  </WhyLevel>
+  <WhyLevel title="Research connections: verification, synthesis and liveness" depth={4}>
+    The same structure reappears across verification research. Deductive tools such as Dafny, Why3 and SPARK ask programmers for invariants and use SMT solvers to check the proof obligations; termination analysers search for ranking functions. In concurrency, safety properties are invariants that must always hold, while liveness properties resemble progress measures that forbid infinite stalling. Recently, researchers have built systems that learn candidate invariants from program executions or synthesise them with constraint solving and neural models, then pass the candidates to sound checkers. The invariant-plus-measure schema is also the backbone of smart-contract audits and protocol verification, where a single missed invariant can mean an exploit.
+  </WhyLevel>
+</Why>
+
+## 3. Invariants as Growing Prefixes: Interactive Prefix Sums
+
+The simplest family of invariants is the **more-of-the-input** invariant. At any moment the algorithm has processed a prefix of the input, and the variables summarise exactly that prefix. Consider the task of summing an array $a[0 \dots n-1]$. The postcondition is
+
+$$
+s = \sum_{i=0}^{n-1} a_i.
+$$
+
+The full sum mentions all $n$ elements, but during the loop only a prefix has been read. We weaken the postcondition by introducing a boundary variable $k$: instead of requiring all $n$ elements, require that $s$ equals the sum of the first $k$ elements, with $k$ allowed to range from $0$ to $n$. This gives the invariant
+
+$$
+I(k): \quad s = \sum_{i=0}^{k-1} a_i \quad \land \quad 0 \le k \le n.
+$$
+
+The guard is $k \lt n$, the body performs $s \leftarrow s + a[k]$ followed by $k \leftarrow k + 1$, and the measure is $\mu(k) = n - k$. Notice that the invariant alone does not force the loop to stop; the guard and the measure do that. Notice also that the loop body has a moment when $s$ has been increased but $k$ has not yet been incremented, so the invariant is temporarily false in the middle of the body. That is allowed: the invariant is evaluated at the loop header, not at every machine instruction.
+
+<InteractiveEquation
+  title="Prefix-sum loop: invariant and measure"
+  formula={String.raw`I(k):\ s = \sum_{i=0}^{k-1} a_i,\quad a_i = 1 + i\,d,\qquad \mu(k) = n - k`}
+  symbols={[
+    { symbol: 'n', label: 'Array length', meaning: 'Number of terms in the array; the postcondition is s = sum of all n terms.' },
+    { symbol: 'k', label: 'Prefix boundary', meaning: 'How many terms have been added. The invariant covers indices 0 through k minus 1; the next term is a_k.' },
+    { symbol: 'd', label: 'Common difference', meaning: 'The terms are the arithmetic sequence 1, 1+d, 1+2d, and so on.' },
+    { symbol: 's', label: 'Accumulated sum', meaning: 'The value of the loop variable at the header; the invariant says it equals the sum of the first k terms.' },
+    { symbol: '\\mu', label: 'Measure of progress', meaning: 'The nonnegative integer n minus k; it counts the terms still unprocessed.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Array length n', min: 1, max: 12, step: 1, defaultValue: 8 },
+    { key: 'k', label: 'Prefix length k', min: 0, max: 12, step: 1, defaultValue: 3 },
+    { key: 'd', label: 'Common difference d', min: 0, max: 5, step: 1, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const rawK = Math.round(v.k);
+    const k = Math.min(rawK, n);
+    const d = Math.round(v.d);
+    const s = (k * (2 + (k - 1) * d)) / 2;
+    const mu = n - k;
+    const next = k < n ? 1 + k * d : null;
+    return [
+      { label: 'Prefix length k', value: `${k}${rawK > n ? ' (limited to n)' : ''}` },
+      { label: 'Invariant value s', value: `${s}` },
+      { label: 'Measure μ = n − k', value: `${mu}`, tone: mu === 0 ? 'green' : 'accent' },
+      { label: 'Next term a_k', value: next === null ? 'none: loop has exited' : `${next}` },
+      { label: 'Loop status', value: k < n ? 'guard true: another iteration runs' : 'guard false: exit with k = n' },
+    ];
+  }}
+  note="The terms are a_i = 1 + i d. The closed form for the sum of the first k terms is k(2 + (k − 1)d)/2, which equals k + d k(k − 1)/2. Move k to n to reach the postcondition; the measure drops from n to 0 one step at a time."
+/>
+
+Drag the sliders and check the arithmetic. With $n = 8$, $k = 3$ and $d = 2$, the terms are $1, 3, 5, 7, \dots$; the first three sum to $9$, the measure is $8 - 3 = 5$, and the next term is $a_3 = 7$. Push $k$ to $8$: the invariant now says $s$ is the sum of all eight terms, the measure is zero, and the guard is false. If you drag $k$ past $n$, the widget clamps it to $n$, because states with $k$ greater than $n$ violate the invariant's side condition $0 \le k \le n$. Clamping is not part of the algorithm; it is a reminder that the invariant includes bounds, not just the sum equation.
+
+<Derivation title="Proving the prefix-sum loop from its invariant" steps={invariantSteps} />
+
+The invariant was not guessed from nowhere. We obtained it by weakening the postcondition: replace the fixed endpoint $n$ with a variable boundary $k$, keep the same relationship between $s$ and the processed elements, and add the range condition $0 \le k \le n$ needed for the guard and the measure to work. When you design an iterative algorithm, the postcondition is the target and the invariant is a parameterised version of the target that becomes true as the parameters reach their final values.
+
+## 4. Narrowing the Search Space: Binary Search
+
+Not every invariant grows a prefix. In **narrowing** invariants, the state describes a set of possibilities that shrinks each iteration. Binary search on a sorted array is the standard example. The precondition is that $a[0 \dots n-1]$ is sorted in nondecreasing order and $n \ge 1$. The postcondition is that the algorithm returns an index $i$ with $a[i] = x$ if $x$ occurs in the array, and reports absence otherwise.
+
+Maintain indices $lo$ and $hi$ delimiting the inclusive interval of indices still under consideration. The invariant has two parts: $0 \le lo \le hi + 1 \le n$ (an empty interval is allowed when $hi = lo - 1$) and, if $x$ occurs anywhere in the array, then at least one occurrence lies in $a[lo \dots hi]$. Sortedness justifies the update: if the midpoint value $a[mid]$ is less than $x$, no element at or before $mid$ can equal $x$, so setting $lo \leftarrow mid + 1$ preserves the invariant. If $a[mid]$ is greater than $x$, no element at or after $mid$ can equal $x$, so setting $hi \leftarrow mid - 1$ preserves it. If $a[mid] = x$, we return immediately.
+
+The measure is the size of the candidate interval, $L = hi - lo + 1$ when $hi \ge lo$, and zero when the interval is empty. Each comparison replaces $L$ by an interval of size at most $\lfloor L/2 \rfloor$ (one of the two sides of the midpoint). When the guard $lo \le hi$ fails, the interval is empty; by the invariant, $x$ cannot occur in the array, so the postcondition is met. This is the same pattern as before: invariant for the logical claim, measure for the shrinking count.
+
+<InteractiveEquation
+  title="Binary search: the candidate interval halves"
+  formula={String.raw`L_t \le \left\lfloor \frac{n}{2^t} \right\rfloor,\qquad T(n) = \lfloor \log_2 n \rfloor + 1`}
+  symbols={[
+    { symbol: 'n', label: 'Array length', meaning: 'Number of elements in the sorted array, with n at least 1.' },
+    { symbol: 'L_t', label: 'Candidates after t comparisons', meaning: 'Upper bound on the number of indices still in the search interval after t comparisons.' },
+    { symbol: 'T(n)', label: 'Worst-case comparisons', meaning: 'Maximum number of comparisons binary search performs on an array of length n before returning an index or reporting absence.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Array length n', min: 1, max: 256, step: 1, defaultValue: 100 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const logFloor = Math.floor(Math.log2(n) + 1e-12);
+    const T = logFloor + 1;
+    return [
+      { label: 'Worst-case comparisons T(n)', value: `${T}`, tone: 'accent' },
+      { label: 'floor(log2 n)', value: `${logFloor}` },
+      { label: 'Candidates after 1 comparison', value: `${Math.floor(n / 2)}` },
+      { label: 'Candidates after 2 comparisons', value: `${Math.floor(n / 4)}` },
+      { label: 'Candidates after 3 comparisons', value: `${Math.floor(n / 8)}` },
+      { label: 'Linear scan worst case', value: `${n} comparisons` },
+    ];
+  }}
+  note="Each comparison discards the midpoint and one entire side of the sorted interval, so the candidate count satisfies L(t+1) ≤ floor(L(t)/2). At n = 100 the bound gives 7 comparisons, while a linear scan may need 100. The comparison count is about log base two of n, which is why binary search scales to very large sorted arrays."
+/>
+
+A third family is the **more-of-the-output** invariant, used when the algorithm constructs a solution rather than scanning the input. In insertion sort, after $k$ outer iterations the invariant says that the prefix $a[0 \dots k-1]$ is sorted and contains exactly the same multiset of values as the original prefix of length $k$, while the suffix is untouched. The body inserts the next element into its correct place in the sorted prefix, preserving both the sortedness and the multiset condition, and the measure $n - k$ decreases by one. When $k = n$, the whole array is sorted and is a permutation of the original input, which is exactly the postcondition.
+
+## 5. Worked Example: The Worst Case of Binary Search
+
+Consider the sorted array $a = [3, 7, 11, 15, 19, 23, 31, 37]$ and the target $x = 37$. The array has $n = 8$, so the worst-case comparison bound is $T(8) = \lfloor \log_2 8 \rfloor + 1 = 3 + 1 = 4$. We trace the invariant and the measure until the search succeeds, checking that the number of comparisons does not exceed the bound.
+
+<WorkedExample title="Tracing binary search with its invariant and measure" difficulty="Introductory">
+
+We search for $x = 37$ in the sorted array of length $8$. The invariant is: if $x$ is present, an occurrence lies in $a[lo \dots hi]$. The measure is $L = hi - lo + 1$.
+
+<Step n={1} title="Initialize the interval">
+Set $lo = 0$ and $hi = 7$. The interval $a[0 \dots 7]$ is the whole array, so if $x$ is present it lies in the interval: the invariant holds after initialization. The measure is $L = 7 - 0 + 1 = 8$. The guard $lo \le hi$ is true ($0 \le 7$).
+</Step>
+
+<Step n={2} title="First comparison: mid equals 3">
+Compute $mid = \lfloor (0 + 7)/2 \rfloor = 3$. The value is $a[3] = 15$. Since $15 \lt 37$ and the array is sorted, no element at index $3$ or below can equal $37$, so set $lo = 4$ while $hi = 7$. The invariant is restored because any occurrence must be to the right of index $3$. The interval size drops from $8$ to $7 - 4 + 1 = 4$.
+</Step>
+
+<Step n={3} title="Second and third comparisons: 23 and 31">
+With $lo = 4$, $hi = 7$, $mid = \lfloor (4 + 7)/2 \rfloor = 5$ and $a[5] = 23 \lt 37$, so set $lo = 6$. The interval $[6, 7]$ has size $2$. Next $mid = \lfloor (6 + 7)/2 \rfloor = 6$ and $a[6] = 31 \lt 37$, so set $lo = 7$. The interval $[7, 7]$ has size $1$. All three comparisons have preserved the invariant: the only remaining candidate is index $7$.
+</Step>
+
+<Step n={4} title="Fourth comparison finds 37 and the bound is met">
+Now $lo = hi = 7$, $mid = 7$, and $a[7] = 37 = x$. Return index $7$. The comparison count is $4$, equal to $T(8)$. The interval sizes went $8 \to 4 \to 2 \to 1$, then the match was found. Had the target been absent, the fourth comparison would have shrunk the interval to size $0$ and the guard would fail with the invariant certifying absence. This matches the formula $\lfloor \log_2 8 \rfloor + 1 = 4$.
+</Step>
+
+</WorkedExample>
+
+## 6. Counterexamples, Misconceptions and Typical Errors
+
+A measure must live in a well-ordered set, not merely be a decreasing real number. This subtle point is the most common gap in informal termination arguments.
+
+<Counterexample title="A strictly decreasing real measure that never reaches zero">
+Consider the loop that starts with $x = 1$ and repeats $x \leftarrow x/2$ while $x \gt 0$. The quantity $x$ is strictly decreasing and bounded below by $0$, yet in exact real arithmetic the loop never terminates: after $t$ iterations $x = 2^{-t}$, which is positive for every finite $t$. There is no natural-number countdown here; the sequence of states forms an infinite descending chain. A correct proof needs a variant taking values in a well-ordered set, such as the nonnegative integers, and a guarantee that the loop exits when the variant reaches its minimum. In a real computer, floating-point underflow might make this loop stop at zero, but that is an artifact of rounding, not a proof that the algorithm terminates for the intended mathematical values.
+</Counterexample>
+
+<Misconception belief="A loop invariant is just a comment describing the loop, and a loop that terminates with the right answer on tests must have a correct invariant.">
+A loop invariant is a precise assertion with three duties: it must be established before the loop, preserved by every iteration, and strong enough with the exit condition to imply the postcondition. A comment such as "loop over the array" satisfies none of these duties. Testing cannot replace the proof because a weak invariant can permit a terminating loop with wrong output. For example, suppose a maximum-finding loop keeps a variable $m$ initialised to $a[0]$ and updates $m \leftarrow \min(m, a[k])$ instead of the maximum. The assertion "$m$ is one of the elements of $a[0 \dots k]$" is true initially, preserved by the body and true at exit when $k = n$, yet the postcondition "$m$ equals the maximum of the array" is false. The invariant was preserved but was not strong enough to imply the goal. A correct invariant for maximum finding must say $m = \max(a[0 \dots k-1])$, and the body must use $\max$, not $\min$.
+</Misconception>
+
+Several typical loop errors correspond directly to a failed proof obligation. **Off by one at initialization or exit** usually means the invariant's boundary convention, such as whether $k$ counts elements before or including the current one, does not match the guard; fixing the convention is easier than patching the body. **Forgetting to re-establish the invariant** happens when a body updates one variable but not its companion, as when $s$ is updated without incrementing $k$. **A measure that fails to decrease on some branch**, such as an early `continue` that skips the increment, leaves termination unproved. **A guard unrelated to termination**, such as `while true` relying on a `break` deep inside the body, hides the exit condition and complicates the exit proof; rewriting the guard to match the invariant's boundary usually repairs it. **A too-weak invariant** passes the preservation check but fails the exit check, which is why the exit implication must be written down explicitly.
+
+## 7. Research Connections: Verification and Termination
+
+Loop invariants are not an academic ritual; they are the practical core of software verification. A verification condition generator takes a program annotated with preconditions, postconditions and loop invariants, encodes the four proof obligations into logic, and asks an SMT solver whether every obligation holds. Tools such as Dafny, Why3, SPARK/Ada and the Java Modeling Language follow this pattern. When the solver fails, either the program has a bug or the invariant is too weak; in both cases the counterexample points to a specific path through the loop.
+
+<Research>
+<ResearchConnection title="Invariants in verification, termination analysis and AI-assisted reasoning">
+Modern research extends the invariant-plus-measure schema in three directions. Deductive verification tools combine invariant annotations with SMT solvers to prove functional correctness of imperative programs, and contract-based languages build specifications into compilation and testing. Termination analysis searches for ranking functions over natural numbers, lexicographic tuples or more general well-founded orders; for concurrent and distributed protocols, safety is formulated as an invariant and liveness as a progress measure that rules out infinite stalling. Machine-learning and constraint-based methods now propose candidate invariants from executions or from program text, but their output must still pass a sound checker, so the classical proof obligations remain the standard of correctness. The same discipline appears in smart-contract auditing, where an overlooked invariant on balances or access permissions can be exploited.
+</ResearchConnection>
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="edmonds-loop-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={7}
+  tolerance={0.01}
+  hints={[
+    String.raw`Each comparison halves the candidate interval: after $t$ comparisons at most $\lfloor n / 2^t \rfloor$ candidates remain.`,
+    String.raw`Find the largest integer $t$ with $2^t \le 100$. Since $2^6 = 64$ and $2^7 = 128$, that $t$ is $6$; then add the comparison that confirms the final candidate.`,
+  ]}
+  solution={String.raw`For $n = 100$, the candidate interval after $t$ comparisons is at most $\lfloor 100 / 2^t \rfloor$. Since $2^6 = 64 \le 100 \lt 128 = 2^7$, we have $\lfloor \log_2 100 \rfloor = 6$. The worst-case comparison count is $T(100) = \lfloor \log_2 100 \rfloor + 1 = 6 + 1 = 7$. Check by the interval sizes: $100 \to 50 \to 25 \to 12 \to 6 \to 3 \to 1 \to 0$, which takes seven comparisons in the worst case.`}
+  wrongAnswers={[
+    { value: 6, explanation: 'Six is floor(log2 100), the number of halvings, not the comparison count. After six comparisons one candidate may remain and must still be compared, so the bound is 6 + 1 = 7.' },
+    { value: 100, explanation: 'That is the worst-case cost of a linear scan. Binary search uses the sorted order to discard half of the remaining interval at each comparison.' },
+    { value: 8, explanation: 'Check the formula: floor(log2 100) = 6, and adding one gives 7. Eight would require at least 2^7 = 128 elements.' },
+  ]}
+>
+A sorted array has $n = 100$ elements. Using the invariant that the candidate interval halves at each comparison, what is the worst-case number of comparisons $T(n) = \lfloor \log_2 n \rfloor + 1$ that binary search performs?
+</Exercise>
+
+<Exercise
+  id="edmonds-loop-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Initialization establishes I; each iteration preserves I when the guard holds; a nonnegative integer measure decreases each iteration; and I together with the negated guard implies the postcondition Q.',
+    'The invariant is true at every intermediate statement inside the loop body, and the loop guard eventually becomes false.',
+    'Every iteration strictly decreases a measure that may be any real number, and the loop returns the last computed value.',
+    'The invariant implies the postcondition even if the loop exits early, so termination does not need a separate argument.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'An invariant need not hold in the middle of the body; in the prefix-sum loop, s is incremented before k, so the header invariant is briefly false. The guard eventually becoming false is termination, not a proof that the postcondition follows.',
+    2: 'A decreasing real measure is not enough. The loop x ← x/2 while x > 0 has a strictly decreasing real measure bounded below and never terminates. The measure must take values in a well-ordered set such as the natural numbers and reach the exit condition.',
+    3: 'The exit obligation uses the invariant together with the negation of the guard to imply Q; an early exit with the guard still true is not covered. Termination must also be proved separately from partial correctness.',
+  }}
+  hints={[
+    'Which obligations establish partial correctness, and which one adds termination?',
+    'Where is the invariant required to hold: at every statement in the body, or only at the loop header?',
+  ]}
+  solution={String.raw`Total correctness requires four obligations. Initialization: the code before the loop establishes $I$ from precondition $P$. Preservation: $\{I \land G\}\,B\,\{I\}$, where $G$ is the guard. Progress: a ranking function $\mu$ into a well-ordered set, typically $\mathbb{N}$, satisfies $\mu \ge 0$ and $\mu(s') \lt \mu(s)$ on each iteration, ruling out infinite runs. Exit: $I \land \neg G \Rightarrow Q$. Choice A states all four. Choice B misplaces the invariant inside the body. Choice C allows a non-well-founded real measure. Choice D drops both the negated-guard condition and termination.`}
+>
+Which set of proof obligations establishes the total correctness of an iterative algorithm?
+</Exercise>
+
+<Exercise
+  id="edmonds-loop-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`State the invariant as "$s$ equals the sum of the first $k$ elements" together with the range condition $0 \le k \le n$, and use $\mu = n - k$ as the measure.`,
+    'Prove each obligation separately: initialization at k = 0, preservation by the body s ← s + a[k]; k ← k + 1, progress by the decrease of μ, and exit by combining the invariant with the negation of the guard.',
+  ]}
+  solution={String.raw`Let the algorithm be: $s \leftarrow 0; k \leftarrow 0$; while $k \lt n$ do $s \leftarrow s + a[k]; k \leftarrow k + 1$; return $s$. Precondition: $a$ is an array of $n \ge 0$ numbers. Postcondition $Q$: $s = \sum_{i=0}^{n-1} a_i$. Invariant $I(k)$: $s = \sum_{i=0}^{k-1} a_i$ and $0 \le k \le n$. Guard: $k \lt n$. Measure: $\mu(k) = n - k$.
+
+(1) Initialization: with $k = 0$ and $s = 0$, the empty sum equals $0$, and $0 \le 0 \le n$, so $I(0)$ holds.
+
+(2) Preservation: assume $I(k)$ and $k \lt n$. The body sets $s' = s + a_k$ and $k' = k + 1$. Then $s' = \sum_{i=0}^{k-1} a_i + a_k = \sum_{i=0}^{k} a_i = \sum_{i=0}^{k'-1} a_i$. Since $k \lt n$, we have $k' = k + 1 \le n$, and $k' \ge 0$, so $I(k')$ holds at the next header. Note that the invariant is allowed to be temporarily false between the two assignments.
+
+(3) Progress: $\mu(k') = n - (k+1) = (n - k) - 1 = \mu(k) - 1$. The measure is a nonnegative integer by the invariant's range condition and decreases by exactly one per iteration, so the loop performs at most $n$ iterations and terminates.
+
+(4) Exit: when the loop stops, the guard $k \lt n$ is false, so $k \ge n$; the invariant gives $k \le n$; hence $k = n$. Substituting $k = n$ into the invariant yields $s = \sum_{i=0}^{n-1} a_i$, which is $Q$.
+
+Termination plus the exit implication establishes total correctness. (For $n = 0$ the loop performs zero iterations and returns the empty sum $0$, which is correct.)`}
+>
+Consider the iterative prefix-sum algorithm: initialize $s = 0$ and $k = 0$; while $k \lt n$, perform $s \leftarrow s + a[k]$ and then $k \leftarrow k + 1$; return $s$. State a loop invariant and a measure of progress, and prove initialization, preservation, progress and exit. Conclude that the algorithm is totally correct with respect to the postcondition $s = \sum_{i=0}^{n-1} a_i$.
+</Exercise>
+
+## 9. Synthesis
+
+<Synthesis title="Loop invariants and progress at a glance">
+Iterative correctness rests on a single design move: replace the simulation of a loop with assertions at its header. The **loop invariant** captures what has been accomplished and what remains untouched; the **measure of progress** counts the remaining work in a well-ordered set. Four proof obligations connect them to the specification: initialization establishes the invariant, preservation keeps it true across each iteration, progress proves termination, and the exit obligation combines the invariant with the negated guard to yield the postcondition.
+
+The same template covers very different algorithms. Prefix sums use a more-of-the-input invariant $s = \sum_{i=0}^{k-1} a_i$ with measure $n - k$. Insertion sort uses a more-of-the-output invariant describing a sorted prefix that is a permutation of the original prefix. Binary search uses a narrowing invariant: if the target is present, it lies in the candidate interval, whose size $L$ satisfies $L_{t+1} \le \lfloor L_t / 2 \rfloor$, giving $T(n) = \lfloor \log_2 n \rfloor + 1$ comparisons.
+
+The <Link to="/graph?concept=loop-invariants">concept graph</Link> connects loop invariants to recursion, greedy algorithms and dynamic programming, where the same invariant-and-progress discipline reappears in recursive and optimal-substructure arguments.
+</Synthesis>

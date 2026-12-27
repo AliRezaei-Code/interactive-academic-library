@@ -1,0 +1,338 @@
+export const royalRoadSteps = [
+  {
+    op: 'Convert Herodotus’s stade distance into kilometres',
+    from: String.raw`D = 13{,}500\ \text{stades},\qquad 1\ \text{stade}\approx 0.185\ \text{km}`,
+    to: String.raw`D \approx 13{,}500\times 0.185 = 2{,}497.5\ \text{km}`,
+    why: 'Herodotus reports the length of the Royal Road from Sardis to Susa as 13,500 stades. The Attic stadion is about 185 metres, so each stade is 0.185 km. Multiplying gives 2,497.5 km. Ancient stades were not all identical, so this conversion is an informed approximation, not an exact survey.',
+  },
+  {
+    op: 'Convert the reported day’s journey and divide',
+    from: String.raw`v = 150\ \text{stades/day},\qquad T=\frac{D}{v}`,
+    to: String.raw`v\approx 27.75\ \text{km/day},\qquad T=\frac{2{,}497.5}{27.75}=90\ \text{days}`,
+    why: 'Herodotus says a traveller covers about 150 stades a day. At 0.185 km per stade that is 27.75 km per day. Dividing the distance by the daily pace gives 90 days, which matches his statement that the journey took about ninety days.',
+    identity: String.raw`T=\frac{D}{v}`,
+  },
+  {
+    op: 'Read the result as an average, not a top speed',
+    from: String.raw`T_{\text{average}}\approx 90\ \text{days}`,
+    to: String.raw`v_{\text{average}}\approx 27.8\ \text{km/day}`,
+    why: 'The calculation checks internal consistency: Herodotus’s three figures — 13,500 stades, 150 stades per day, and 90 days — agree with one another. It describes an average over a long journey at a walking pace. Royal couriers using relays of fresh horses and authorised stations could carry messages faster, while armies, merchants, and caravans moved more slowly and depended on seasonal water and fodder.',
+  },
+];
+
+<PrereqNote>
+You need only a general sense of the ancient Near East: Mesopotamia between the Tigris and Euphrates, Anatolia to the northwest, Egypt to the southwest, and the Iranian plateau between them. Dates are given in BCE (before the common era), so a larger number is earlier: 559 BCE came nineteen years before 540 BCE. No knowledge of Old Persian, Akkadian, or Elamite is needed; inscriptions are described in translation and explained in context.
+</PrereqNote>
+
+In 559 BCE, by the chronology historians conventionally use, a ruler named Cyrus became king of a small highland realm called Anshan in southwestern Iran. Fifty years later, Persian kings ruled from the Aegean coast of Anatolia to the Indus valley and from Central Asia to the Nile. The rise was not smooth: it involved the overthrow of the Medes, the conquest of Lydia and Babylon, the annexation of Egypt, a violent succession crisis, and a year of rebellions before Darius I re-established the empire on a new footing.
+
+This module follows chapter 5 of the second volume of *The Cambridge History of Iran*, which asks how the Achaemenid Empire was created and established. We proceed through the sources and their biases; the background in Anshan and the conquests of Cyrus; the reign of Cambyses and the crisis of 522 BCE; and the consolidation under Darius I, whose administrative and monumental programme gave the empire its lasting shape. Throughout, the aim is to read ancient evidence critically: inscriptions, chronicles, Greek narratives, and archival tablets each see the empire from a particular angle.
+
+<SourceRef>Chapter 5, “The Rise of the Achaemenids and Establishment of Their Empire,” in I. Gershevitch (ed.), The Cambridge History of Iran, vol. 2: The Median and Achaemenian Periods (Cambridge University Press, 1985), pp. 213–303.</SourceRef>
+
+## 1. Sources, chronology, and the problem of perspective
+
+The Achaemenid Empire is known from two broad families of evidence. The **Greek tradition** begins with Herodotus of Halicarnassus, whose *Histories*, written in the mid-fifth century BCE, devote long sections to Cyrus, Cambyses, and Darius. Herodotus gathered stories from many informants; his narrative is vivid, often moralising, and shaped by dramatic scenes and folk motifs. Later Greek writers — Ctesias, a physician at the Persian court around 400 BCE, and Xenophon, whose *Cyropaedia* is a philosophical novel about Cyrus — mingle history with romance. For Greek authors Persia was usually the threatening Other, so their tales of luxury, despotism, and court intrigue must be weighed with care.
+
+The **Near Eastern evidence** is more contemporary but more fragmentary and more official. The Babylonian Chronicle and the Nabonidus Chronicle record events in Babylonia year by year. The **Cyrus Cylinder**, deposited in Babylon in 539 BCE, presents Cyrus in the traditional language of a Babylonian king chosen by Marduk. The **Behistun inscription** of Darius I, carved around 520 BCE in Old Persian, Elamite, and Babylonian, narrates his accession and the suppression of rebellion. Egyptian inscriptions, Aramaic documents, and thousands of Elamite tablets from Persepolis reveal administration and daily life; the biblical books of Ezra and Isaiah preserve a Judean perspective; archaeology at Pasargadae, Persepolis, and Susa supplies architecture, art, and objects. No source is neutral; the historian triangulates among them.
+
+<Definition term="Achaemenids" symbol="Haxāmaniš">
+The **Achaemenids** are the Persian royal dynasty whose kings traced their ancestry to Achaemenes (Old Persian *Haxāmaniš*). Cyrus the Great's line ran from Teispes through Cyrus I and Cambyses I to Cyrus II; Darius I's genealogy in the Behistun inscription reaches Achaemenes by another branch through Ariaramnes, Arsames, and Hystaspes. Whether these genealogies record biological descent exactly or were reshaped for legitimacy is debated, but the dynasty's roots lay in Anshan and Parsa (Fars).
+</Definition>
+
+Dates before 500 BCE are often uncertain by a year or more because ancient calendars do not always line up. The interactive timeline below gathers the conventional dates; treat specific years as convenient anchors rather than infallible facts.
+
+<InteractiveEquation
+  title="A timeline of the Achaemenid rise, 619–479 BCE"
+  formula={String.raw`t = 559 - y_{\mathrm{BCE}},\qquad y_{\mathrm{BCE}} = 559 - t`}
+  symbols={[
+    { symbol: 't', label: 'offset in years', meaning: 'Years elapsed after 559 BCE; negative values fall before it and positive values after it.' },
+    { symbol: 'y_{\\mathrm{BCE}}', label: 'calendar year', meaning: 'The year numbered before the common era. The slider covers 619 BCE (t = −60) to 479 BCE (t = 80).' },
+    { symbol: '559', label: 'reference year', meaning: 'The conventional accession year of Cyrus II; t = 0 at this point.' },
+  ]}
+  controls={[{ key: 't', label: 'Years relative to 559 BCE', min: -60, max: 80, step: 1, defaultValue: 0 }]}
+  readout={(v) => {
+    const t = Math.round(v.t);
+    const year = 559 - t;
+    let phase;
+    if (year > 559) phase = 'Before Cyrus II: Anshan within the Median sphere';
+    else if (year > 530) phase = 'Cyrus II the Great (559–530 BCE)';
+    else if (year > 522) phase = 'Cambyses II (530–522 BCE)';
+    else if (year > 486) phase = 'Darius I (522–486 BCE)';
+    else phase = 'Xerxes I (486–465 BCE)';
+    const events = {
+      559: 'Conventional accession of Cyrus II at Anshan',
+      550: 'Media passes to Cyrus after Astyages is handed over',
+      547: 'Cyrus campaigns in Anatolia; Sardis falls around 547–546 (date debated)',
+      539: 'Babylon falls to Cyrus; the Cyrus Cylinder is deposited',
+      530: 'Death of Cyrus II; Cambyses II accedes',
+      525: 'Cambyses II conquers Egypt',
+      522: 'Darius I kills Gaumata and seizes the kingship',
+      521: 'Revolts break out across the empire (521–520)',
+      490: 'Athenians defeat a Persian force at Marathon',
+      486: 'Death of Darius I; Xerxes I accedes',
+    };
+    return [
+      { label: 'Calendar year', value: `${year} BCE` },
+      { label: 'Regnal phase', value: phase, tone: 'accent' },
+      { label: 'Offset t', value: t === 0 ? 't = 0 (reference year)' : t > 0 ? `${t} years after 559 BCE` : `${-t} years before 559 BCE` },
+      { label: 'Landmark', value: events[year] || 'No landmark event at this exact year in the simplified timeline' },
+    ];
+  }}
+  note="A transparent calendar model, not a claim of exact chronology. At t = 0 the readout gives 559 BCE; t = 29 gives 530 BCE (Cyrus's death); t = 37 gives 522 BCE (Darius's accession); t = 73 gives 486 BCE (Darius's death)."
+/>
+
+## 2. Anshan, Parsa, and the Persian background
+
+The Persians entered history as highlanders of southwestern Iran, in the region the Elamites called Anshan and the Persians called Parsa, roughly modern Fars province. Elam, with its centers at Susa on the Khuzestan plain and Anshan (modern Tal-e Malyan) in the mountains, had been a major power for two millennia before the Achaemenids. In the first millennium BCE, as Elamite power waned and the Neo-Assyrian Empire expanded, groups speaking Iranian languages moved into the Zagros and the plateau. Assyrian inscriptions of the ninth and eighth centuries mention Parsua and Parsumash; by the seventh century, a polity centered on Anshan was ruled by a line of kings later remembered as the Achaemenids.
+
+These early kings — Achaemenes, Teispes, Cyrus I, Ariaramnes, and Cambyses I — were not independent world rulers. They were local dynasts navigating between the Neo-Assyrian Empire until its collapse around 612–609 BCE, then the Medes of northwestern Iran, and the old Elamite city of Susa. Herodotus tells how the Median king Astyages gave his daughter Mandane in marriage to the Persian prince Cambyses and later summoned her son Cyrus to court; whether this reflects real diplomacy or legend, it captures the unequal relationship between Media and the smaller Persian house. Archaeology at Pasargadae and other sites of Fars shows a society of fortified settlements, pastoral uplands, and irrigated valleys. Persian power before 550 BCE rested on a confederation of leading families and local levies rather than a developed bureaucracy.
+
+<Intuition>
+Think of the early Persian kingdom not as a colour on a map but as a coalition of leading families, towns, and pastoral groups bound by personal loyalty, marriage, and the distribution of booty and land. When Cyrus defeated the Medes, Median scribes, garrisons, and provincial arrangements were already in place, and Persian and Median nobles could share in further conquest. Each new conquest added another layer of existing institutions — Lydian treasuries, Babylonian temples, Egyptian priesthoods — which the Persians could tax and supervise rather than rebuild. The empire grew by absorbing machinery, not by flattening it.
+</Intuition>
+
+## 3. Cyrus the Great and the making of an empire
+
+Ancient historians conventionally date Cyrus II's accession to around 559 BCE. Our best evidence for his first conquest, the defeat of Media, is the Nabonidus Chronicle. In the sixth year of Nabonidus of Babylon, it reports, Astyages of Media attacked Cyrus king of Anshan; Astyages's troops mutinied, seized him, and handed him over to Cyrus, who entered Ecbatana and carried its silver and gold to Anshan. Herodotus expands this into a revenge drama aided by the defecting Median general Harpagus. The dramatic machinery is his own, but the outcome is agreed: by about 550 BCE Cyrus ruled Media and Persia, and Median elites were integrated into his armies and administration.
+
+Next came **Lydia**, the wealthy kingdom of Croesus in western Anatolia, whose capital Sardis was famed for its gold and silver. Greek tradition tells of Croesus consulting the Delphic oracle and learning too late that the great empire destined to fall was his own. The chronology is debated, but the fall of Sardis is conventionally placed around 547–546 BCE. Lydia became a Persian province, and the Greek cities of Ionia were forced to acknowledge Persian rule and pay tribute.
+
+The decisive conquest was **Babylon** in 539 BCE. The Nabonidus Chronicle suggests that King Nabonidus had alienated the priesthood of Marduk, the city's patron god, by promoting the moon god Sîn at Harran and residing at the oasis of Tayma. Babylonian sources indicate that the city was taken without a major battle, and Cyrus entered Babylon in the autumn of 539 BCE. The **Cyrus Cylinder**, a clay cylinder buried in Babylon's foundations, presents Cyrus as a restorer chosen by Marduk. Whether tolerance or calculation motivated him, its programme of restoring temples, returning divine statues, and allowing deportees to return home continued longstanding Mesopotamian royal practice while enlisting Babylonian elites in the new order.
+
+<Counterexample title="The Cyrus Cylinder is not a modern charter of rights">
+The cylinder is often praised in popular writing as the world's first declaration of human rights, but that label dates from the twentieth century. Read as a text, it is a Babylonian-style foundation deposit in Akkadian cuneiform. It narrates that Marduk searched for a righteous king, took Cyrus by the hand, and made him conquer Babylon; it lists the restoration of temples, the return of divine images and deportees, and prays for blessing on Cyrus, his son Cambyses, and their army. These are traditional claims of kingly legitimacy, comparable to inscriptions of earlier Mesopotamian rulers. The cylinder says nothing about individual freedom of conscience, equality before the law, or a constitution. It is a priceless source for Cyrus's self-presentation, but reading it as a modern rights charter mistakes ancient royal propaganda for a modern political document.
+</Counterexample>
+
+After Babylon, Cyrus campaigned in the east and northeast, where later inscriptions and Greek accounts credit him with incorporating Parthia, Hyrcania, Drangiana, Arachosia, Bactria, and Sogdiana. The evidence for these eastern campaigns is thinner than for Media, Lydia, and Babylon. According to Herodotus, Cyrus died in 530 BCE fighting the Massagetae of the Central Asian steppe, and he was buried at Pasargadae, where his gabled stone tomb still stands. His son Cambyses II succeeded him.
+
+## 4. Cambyses II and the conquest of Egypt
+
+Cambyses II reigned from 530 to 522 BCE, and his principal achievement was the conquest of Egypt. Egypt was then ruled by the Saite pharaohs of the Twenty-Sixth Dynasty, who relied on Greek mercenaries and had ties to Cyprus and the Aegean. In 525 BCE, after preparing a fleet and crossing Sinai, Cambyses defeated the Egyptian army near Pelusium. Herodotus says he used a trick—placing cats and other sacred animals in front of his troops so Egyptians would not shoot—but the outcome was decisive regardless. Pharaoh Psamtik III was captured, and Egypt became a Persian province ruled through existing pharaonic institutions.
+
+Cambyses presented himself as Pharaoh in the idiom of Egyptian religion. An inscription on a statue of the priest Udjahorresnet describes how Cambyses restored the temple of Neith and appointed him to office, portraying the king as acting through Egyptian institutions. The Apis bull was buried with full honours in the Serapeum during his reign, which sits awkwardly with Herodotus's story that Cambyses slaughtered it in a fit of madness. Greek tales of his murdering his brother Bardiya and marrying his sister reflect Greek anxieties and the hostility of Egyptian priests who had lost privileges. His campaigns into Nubia and toward the oasis of Ammon met hardship and failure. In 522 BCE, while returning from Egypt, Cambyses died in Syria under uncertain circumstances, and his death set off the gravest crisis the young empire had yet faced.
+
+## 5. The crisis of 522 and the rise of Darius
+
+The central source for the crisis is Darius I's **Behistun inscription**. According to Darius, while Cambyses was in Egypt, his brother Bardiya (the Greek Smerdis) was secretly murdered on Cambyses's orders. A Median magus named Gaumata then impersonated Bardiya and seized the throne. Seven Persian conspirators, including Darius, killed Gaumata in a Median fortress and restored the kingdom to the Achaemenid house. Darius presents himself as the legitimate descendant of Achaemenes and the restorer of order against a liar and usurper.
+
+Modern historians have questioned this story. No contemporary Babylonian or Egyptian evidence confirms Gaumata's identity or Bardiya's murder. Some scholars accept Darius's outline; others argue that Bardiya was alive and legitimate, that Cambyses died without a clear heir, and that Darius led a palace coup in which the real Bardiya was killed. If so, the Gaumata story is political propaganda designed to justify the seizure of the throne. The question remains open, a lesson in source criticism: the principal narrative of 522 BCE was written by the man who won.
+
+Darius's early years were anything but secure. The Behistun inscription lists rebellions across the empire in 521–520 BCE. In Babylon, Nidintu-Bêl claimed the throne as Nebuchadnezzar, and later Arakha rebelled again. In Media, Phraortes claimed descent from the Median royal house; in Elam two pretenders rose; in Sagartia Ciçantakhma took up Phraortes's cause; in Margiana Frâda led an uprising; in Persia Vahyazdâta claimed to be Bardiya. Even the Saka of the steppe are named among the defeated. Darius claims nineteen battles in one year and the capture of nine rebel kings, whose bound figures are carved beneath the relief at Behistun.
+
+<Definition term="Behistun inscription" symbol="DB">
+The **Behistun inscription** is a trilingual rock-cut monument commissioned by Darius I near Kermanshah on the road between Ecbatana and Babylon, carved around 520–519 BCE. Its relief shows Darius with his foot on Gaumata, receiving the submission of nine rebel leaders beneath the winged figure of Ahura Mazda. The Old Persian, Elamite, and Babylonian texts narrate Darius's genealogy, the killing of Gaumata, and the suppression of the revolts. It is the most important document for the founding of Darius's rule—and an official monument of the victor, designed to persuade as much as to record.
+</Definition>
+
+The crisis reveals how fragile the empire still was in 522 BCE. Cyrus's personal prestige and the compliance of Median and Persian elites had held it together; a disputed succession let every peripheral elite renegotiate its position. Darius survived because he mobilised Persian and Median troops, defeated the rebels one by one, and presented his victory as the restoration of legitimate order against "the Lie." His reign lasted thirty-six years, from 522 to 486 BCE, and under him the conquests of Cyrus and Cambyses became a durable imperial system.
+
+## 6. Satraps, tribute, and the machinery of rule
+
+The Behistun inscription lists twenty-three "lands" under Darius's rule, including Persis, Media, Elam, Babylonia, Assyria, Arabia, Egypt, Lydia, Ionia, Armenia, Cappadocia, Parthia, Bactria, Sogdia, Gandara, Saka, Arachosia, and Maka. Herodotus, a generation later, enumerates twenty tribute districts and a total assessment in silver. Neither list is a complete administrative map, but both show an empire organised around provinces, tribute, and delegated authority.
+
+<Definition term="Satrapy" symbol="xšaçapāvan">
+A **satrapy** was a provincial territory governed by a **satrap** (Old Persian *xšaçapāvan*, "protector of the realm"), an official appointed by and answerable to the king. Satraps were typically drawn from Persian and Median nobility, sometimes from local royal houses; they collected tribute, raised troops, kept order, and dispensed justice. The size and powers of satrapies varied, and subordinate officials, local councils, temples, and tribal leaders continued to manage much of daily life.
+</Definition>
+
+The Achaemenid system did not make the empire uniform. In Babylonia, Persian kings worked through the temples of Marduk, took the title "king of Babylon," and left Babylonian law and temple administration largely intact. In Egypt they ruled as pharaohs through priests and officials such as Udjahorresnet. Aramaic, the language of administration in the west, served alongside Old Persian, Elamite, Babylonian, and Egyptian. Local customs were generally respected where they did not threaten Persian control, and local gods were honoured. Scholars call this "accommodation," but it was less a philosophy of tolerance than a practical way of ruling diverse societies with a small ruling group.
+
+Tribute and gift exchange formed the economic backbone. Subject peoples supplied silver, grain, livestock, horses, troops, and labour; some paid fixed annual tribute, while others contributed gifts, ships, or contingents. Coinage—the gold daric and silver sigloi—circulated in the western provinces, but much of the economy relied on barter, rations, and payment in kind. The Persepolis Fortification tablets, mainly from Darius's reign, record grain, wine, beer, and sheep disbursed as rations to workers, travellers, envoys, and gods. They document a multilingual workforce in which women as well as men received rations. These receipts are not royal declarations; they are the mundane paper trail of a functioning state.
+
+<Rigor>
+Two cautions follow from the evidence. First, “satrapy” is a modern shorthand for arrangements that changed over two centuries; the Behistun list of lands, Herodotus's twenty tribute districts, and the Persepolis tablets do not map onto one another exactly. The tablets show officials issuing rations and travel authorisations under their own seals, often without any visible link to a satrap. Second, royal inscriptions are not administrative manuals: they present an ideal of cosmic order under the king, not a description of daily practice. A rigorous picture combines normative texts with archival and archaeological evidence and leaves room for variation between provinces and reigns.
+</Rigor>
+
+Achaemenid kingship was nevertheless personal and military at its core. The king was commander of the army, fountain of justice, and patron of the gods, surrounded by a court that dispensed honours and gifts. Persian nobles supplied the core of the army and held the great commands; sons of subject elites were often raised at court or in military service, creating bonds of loyalty. Greek writers described an elite corps of 10,000 Persians called the "Immortals," replaced immediately whenever one died; whether or not the number is exact, royal guards and professional cavalry were central to Persian power.
+
+<Misconception belief="The Achaemenid Empire was a uniform, centralized state with one law, one language, and one religion imposed on all its subjects.">
+Achaemenid rule was deliberately plural. There was no single legal code, no single administrative language, and no attempt to suppress local cults. Babylonia kept its temples and legal traditions, Egypt its temples and pharaonic forms, and Anatolian and Greek cities their local institutions, while Persian governors and garrisons oversaw tribute and military obligations. Old Persian was used mainly for royal inscriptions, Elamite for the Persepolis administration, Aramaic for western chanceries, and Babylonian and Egyptian locally. What bound the empire together was loyalty to the king, tribute, military service, and a shared elite culture — not cultural uniformity. This is not to romanticise the empire: revolts were crushed with exemplary violence. It was a negotiated and pragmatic system, not a modern liberal one.
+</Misconception>
+
+## 7. Roads, writing, and monumental display
+
+Darius I is remembered as the great organizer as well as a conqueror. The most famous symbol of imperial communication is the **Royal Road** described by Herodotus: a route from Sardis in western Anatolia to Susa in southwestern Iran, passing through 111 stations and spanning 13,500 stades, a journey of about ninety days at 150 stades per day. Herodotus also describes the royal courier system, the *angareion*, in which mounted messengers rode day and night, handing over dispatches at successive stations. His remark that neither snow nor rain nor heat nor darkness kept them from their appointed stage is a tribute to the relays' speed, though the road also served armies, officials, merchants, and tribute caravans.
+
+<InteractiveEquation
+  title="Travel time on the Royal Road"
+  formula={String.raw`T_{\mathrm{travel}}=\frac{D}{v}`}
+  symbols={[
+    { symbol: 'D', label: 'road distance', meaning: 'The distance between two points along the road in kilometres. The default, 2,500 km, approximates the 13,500 stades reported by Herodotus at 0.185 km per stade.' },
+    { symbol: 'v', label: 'average daily pace', meaning: 'Kilometres covered per day. The default, 27.8 km/day, approximates Herodotus’s 150 stades per day.' },
+    { symbol: 'T_{\\mathrm{travel}}', label: 'travel time', meaning: 'Days required at the chosen average pace, assuming constant speed along the whole route.' },
+  ]}
+  controls={[
+    { key: 'D', label: 'Road distance D (km)', min: 500, max: 3000, step: 50, defaultValue: 2500 },
+    { key: 'v', label: 'Daily pace v (km/day)', min: 10, max: 60, step: 0.1, defaultValue: 27.8 },
+  ]}
+  readout={(v) => {
+    const D = v.D;
+    const pace = v.v;
+    const days = D / pace;
+    const benchKm = 13500 * 0.185;
+    const benchDays = 13500 / 150;
+    const benchPace = benchKm / benchDays;
+    return [
+      { label: 'Travel time', value: `${days.toFixed(1)} days`, tone: 'accent' },
+      { label: 'Herodotus benchmark', value: `${benchKm.toLocaleString('en-US')} km in ${benchDays.toFixed(0)} days (${benchPace.toFixed(2)} km/day)` },
+      { label: 'Difference from benchmark', value: `${days - benchDays >= 0 ? '+' : ''}${(days - benchDays).toFixed(1)} days` },
+      { label: 'Distance in stades (at 0.185 km)', value: `${Math.round(D / 0.185).toLocaleString('en-US')} stades` },
+    ];
+  }}
+  note="An illustrative model of constant-speed travel. At the defaults it gives 89.9 days, closely reproducing Herodotus’s 90 days for 13,500 stades at 150 stades per day. Couriers using fresh horses moved faster; armies and caravans moved more slowly."
+/>
+
+<Derivation title="Checking Herodotus’s Royal Road figures" steps={royalRoadSteps} />
+
+<WorkedExample title="How long was the Royal Road, and how straight?" difficulty="Easy">
+
+Herodotus reports that the road from Sardis to Susa is 13,500 stades long, that a day's journey is 150 stades, and therefore that the trip takes 90 days. Check these figures using a stade of 0.185 km, then compare the road with the straight-line distance between the two cities, taking Sardis as 38.5° N, 28.0° E and Susa as 32.2° N, 48.3° E.
+
+<Step n={1} title="Convert the road length to kilometres">
+$1$ stade is $0.185$ km, so $13{,}500 \times 0.185 = 2{,}497.5$ km. The Royal Road was therefore about 2,500 km long.
+</Step>
+
+<Step n={2} title="Check the daily pace and total time">
+A day's journey of 150 stades is $150 \times 0.185 = 27.75$ km. Dividing the total distance by the daily pace gives $2{,}497.5 / 27.75 = 90$ days, exactly as Herodotus says. The three numbers are internally consistent.
+</Step>
+
+<Step n={3} title="Estimate the straight-line distance from coordinates">
+Sardis and Susa differ in latitude by $38.5^\circ - 32.2^\circ = 6.3^\circ$, which is $6.3 \times 111.2 = 700.5$ km. They differ in longitude by $48.3^\circ - 28.0^\circ = 20.3^\circ$. At the mean latitude of $35.35^\circ$ N, one degree of longitude is $111.195 \times \cos 35.35^\circ = 90.70$ km, so the east–west separation is $20.3 \times 90.70 = 1{,}841$ km. Combining with the Pythagorean theorem gives $\sqrt{700.5^{2} + 1{,}841^{2}} \approx 1{,}970$ km.
+</Step>
+
+<Step n={4} title="Interpret the difference">
+The road length of about 2,497.5 km is roughly 27 percent longer than the straight-line distance of about 1,970 km. That is reasonable for a route that had to climb out of Anatolia, cross the Zagros passes and the northern Mesopotamian plain, and follow water and stations rather than a ruler-straight line. Both figures are estimates—the stade's length varied and the road's precise course is unknown—but they fit the geography of the ancient Near East.
+</Step>
+
+</WorkedExample>
+
+Writing and monumental art were the other instruments of imperial rule. Old Persian cuneiform was devised for royal inscriptions, and Behistun is its longest text. At **Pasargadae**, Cyrus built a garden palace and tomb; at **Susa**, Darius built a great palace on the Elamite mound; and at **Persepolis**, begun around 515 BCE, Darius and his successors created a ceremonial complex of columned halls, stairways, and reliefs. The foundation charter from Susa (DSf) boasts that cedar came from Lebanon, gold from Sardis and Bactria, lapis lazuli from Sogdiana, silver and ebony from Egypt, and that Ionian and Lydian stonecutters, Median and Egyptian goldsmiths, and Babylonian brickmakers built the palace. Whether or not every detail is literal, the text advertises an empire whose resources and craftsmen flowed toward the king. The Apadana reliefs at Persepolis show delegations from many lands bringing gifts to the enthroned king, a visual counterpart to Herodotus's tribute list. Persepolis was less a bureaucratic capital than a stage for displaying the order of the empire, though its palaces consumed and redistributed enormous quantities of goods.
+
+## 8. The western frontier and the limits of expansion
+
+Darius's reign also tested the empire's limits. Around 513 BCE he led an expedition across the Bosporus into Thrace and across the Danube against the European Scythians. Herodotus tells of a pontoon bridge, a scorched-earth retreat, and a mocking gift of a bird, a mouse, a frog, and five arrows. Whatever the details, the campaign brought Thrace and the northern Aegean coast within the Persian sphere but did not conquer the steppe.
+
+In 499 BCE the Greek cities of Ionia, led by Aristagoras of Miletus, revolted against Persian rule over heavy tribute, resentment of pro-Persian tyrants, and personal ambition. The rebels burned Sardis and sought help from mainland Greece; Athens and Eretria sent a small force that soon withdrew. The revolt was crushed by 494 BCE at the naval battle of Lade, and Miletus was destroyed. In 490 BCE a Persian expedition under Datis and Artaphernes crossed the Aegean, destroyed Eretria, and landed at Marathon, where a smaller Athenian and Plataean hoplite force defeated it. Marathon hurt Persian prestige but hardly shook the empire. A revolt in Egypt was still unresolved when Darius died in 486 BCE. His son Xerxes I suppressed Egypt and Babylon, then invaded Greece in 480 BCE; despite capturing Athens, the Persians lost their fleet at Salamis and their army at Plataea in 479 BCE.
+
+These wars loom large in Greek memory but were a small frontier of a much larger empire. The Achaemenid state outlasted the Greek city-states' moment of glory by almost a century and a half, until Alexander of Macedon conquered it in 330 BCE, and even his successors ruled through Achaemenid administrative forms.
+
+## 9. Why did the empire hold together?
+
+<Why question="Why did a small Persian kingdom manage to hold together a vast, diverse empire for two centuries after such rapid conquest?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine governing dozens of peoples with a small corps of officials and no modern communications. The Persians did not try to remake every conquered society. They left local elites, temples, and laws in place, demanded tribute and soldiers, and offered protection and status in return. Those who cooperated kept their power; those who rebelled faced overwhelming punitive expeditions. Roads, messengers, and court culture linked the capitals. The empire rested on a bargain backed by force and sweetened by rewards and the spectacle of kingship.
+  </WhyLevel>
+  <WhyLevel title="Historical reasoning" depth={2}>
+    Several mechanisms reinforced one another. The Achaemenids retained the administrative machinery of conquered lands — Babylonian temples, Egyptian scribes and priests, Elamite bureaucracy at Susa and Persepolis — and staffed its upper levels with Persian and Median officials. The court absorbed the sons of local elites and bound them by gifts, marriages, and military command. Tribute was regular but flexible, drawing on silver, produce, animals, and troops, while centres like Persepolis displayed and redistributed those goods. Kingship was multilingual in idiom: the king was chosen by Ahura Mazda in Persian inscriptions, by Marduk in Babylon, and acted as Pharaoh in Egypt. Military force was real, as the defeated revolts showed. Finally, the plateau's passes and the Tigris–Euphrates corridor gave the empire a compact core around which its provinces could be administered.
+  </WhyLevel>
+  <WhyLevel title="Structural comparison" depth={3}>
+    In modern terms, the Achaemenids faced a principal–agent problem. The king could not supervise every village from Susa, so he delegated authority to satraps and local notables with better local information. Delegation saved on information and enforcement costs but risked disobedience. The centre managed those risks with predictable tribute and gifts that made cooperation profitable, oversight by royal officials, garrisons and couriers, elite relatives held at court, and an ideology that made the king's authority appear divinely sanctioned and continuous with local traditions. Overlapping authorities and negotiated arrangements were normal; this was not a modern bureaucracy with a single chain of command. The system worked while the centre kept the bargain credible through victory and rewards, and could fragment quickly when it did not.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Modern scholarship has moved beyond reading the empire solely through Greek eyes. Persepolis tablets have opened the palace economy: rations for workers and travellers, women in the workforce, and seals as marks of authority. Aramaic letters from Egypt, such as the Arshama archive, show a satrap and his officials managing estates and disputes within a legal culture neither purely Persian nor purely Egyptian. Comparative empire studies ask how Achaemenid rule compares with Assyrian, Hellenistic, and Roman practice, while historians such as Pierre Briant and Amélie Kuhrt have emphasised the empire's polycentric structure and the agency of its subject peoples. Digital epigraphy now allows rations, names, and sealing practices to be analysed at scale, revealing a flexible and often brutal imperial order rather than the decadent despotism of Greek caricature.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="Reading the empire from its tablets, letters, and monuments">
+The Achaemenid Empire is one of the best-documented states of the ancient world, though its evidence is uneven. The **Persepolis Fortification Archive**, excavated in the 1930s and still being published, contains thousands of Elamite tablets and fragments recording rations, travellers, workers, craftsmen, cult offerings, and sealed authorisations. **Aramaic documents**, including the letters of Arshama, satrap of Egypt in the late fifth century BCE, and the papyri of the Jewish garrison at Elephantine, show imperial administration and local law interacting in daily practice. **Babylonian tablets** document economic life and temple institutions, while **Egyptian inscriptions** preserve the perspectives of priests and officials such as Udjahorresnet. **Greek narratives** remain indispensable for chronology and the western frontier but are now read alongside these Near Eastern sources. The **Behistun inscription** helped found the decipherment of cuneiform: copied and studied by Henry Rawlinson in the 1830s and 1840s, its trilingual text provided the key to Old Persian, Elamite, and Babylonian. Archaeology at Pasargadae, Persepolis, and Susa supplies architecture, sculpture, seals, and everyday objects; Persepolis and Pasargadae are UNESCO World Heritage sites. Modern research is therefore interdisciplinary, and new tablets continue to revise the picture.
+</ResearchConnection>
+</Research>
+
+## 10. Exercises
+
+<Exercise
+  id="iran2-achaemenid-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={2497.5}
+  tolerance={10}
+  unit="km"
+  hints={[
+    'Convert metres to kilometres for a single stade, then multiply by 13,500.',
+    String.raw`A stade of 185 metres is 0.185 km, so $13{,}500 \times 0.185$ gives the distance in kilometres.`,
+  ]}
+  wrongAnswers={[
+    { value: 2025, explanation: 'You used 0.15 km per stade (150 metres) instead of 0.185 km (185 metres). Multiply 13,500 by 0.185.' },
+    { value: 90, explanation: 'That is the number of days Herodotus gives for the journey at 150 stades per day, not the distance in kilometres.' },
+    { value: 202.5, explanation: 'Check the powers of ten: 13,500 times 0.185 is about 2,500, not 202.5.' },
+  ]}
+  solution={String.raw`One Attic stade is about 185 m, or 0.185 km. Herodotus gives the Sardis–Susa road as 13,500 stades, so the distance is $13{,}500 \times 0.185 = 2{,}497.5$ km. Dividing by the daily pace of 150 stades (27.75 km/day) gives 90 days, matching Herodotus's figures. Ancient stades varied somewhat, so the conversion is an approximation.`}
+>
+Herodotus reports that the Royal Road from Sardis to Susa measured 13,500 stades. Using a stade of 185 metres, how long was the road in kilometres?
+</Exercise>
+
+<Exercise
+  id="iran2-achaemenid-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    "A modern constitution written by Cyrus to guarantee individual liberties throughout his empire.",
+    "A Babylonian cuneiform cylinder presenting Cyrus as chosen by Marduk and advertising temple restorations and the return of deported peoples.",
+    "A Greek epic poem describing Cyrus's conquest of Babylon in heroic verse.",
+    "An administrative ledger from Persepolis recording ration payments to palace workers.",
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The cylinder is an ancient royal inscription in Akkadian cuneiform, not a constitution, and it predates modern ideas of individual rights by more than two millennia.',
+    2: 'It is written in Babylonian cuneiform and follows Mesopotamian royal inscription conventions, not in Greek verse.',
+    3: 'Ration ledgers are the Persepolis Fortification tablets, written mostly in Elamite; the Cyrus Cylinder comes from Babylon and announces royal restoration and legitimacy.',
+  }}
+  hints={[
+    'Think about where and in what language the object was made, and what genre of text it belongs to.',
+    'Who is said to have chosen Cyrus in the text, and what does he promise to restore?',
+  ]}
+  solution={String.raw`The Cyrus Cylinder is a clay cylinder inscribed in Akkadian cuneiform and buried in Babylon's foundations after Cyrus's conquest in 539 BCE. In the manner of Mesopotamian royal inscriptions, it presents Cyrus as chosen by the god Marduk, recounts his peaceful entry into Babylon, and announces the restoration of temples, the return of divine statues, and the return of deportees. It is valuable evidence for how Cyrus presented his rule, but calling it a modern charter of rights is anachronistic.`}
+>
+Which description best characterises the Cyrus Cylinder?
+</Exercise>
+
+<Exercise
+  id="iran2-achaemenid-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Explain who commissioned Behistun, when, and why its trilingual text and relief were placed beside a major road.',
+    'Consider what the inscription reports about Gaumata and the revolts, and what it does not report or cannot confirm.',
+    'Recall that fragments of an Aramaic version of the text circulated beyond the rock face.',
+  ]}
+  solution={String.raw`The Behistun inscription is invaluable because it is a contemporary monument commissioned by Darius I, carved around 520–519 BCE, soon after the events it narrates. Its trilingual text is a primary witness to Darius's genealogy, the killing of Gaumata, and the revolts and campaigns of 521–520 BCE, naming leaders and places not preserved elsewhere, and it helped decipher cuneiform. Its value is limited by its nature as royal propaganda. Darius wrote it to justify his seizure of the throne after Cambyses's death; the claim that Gaumata impersonated the murdered Bardiya has no independent contemporary confirmation, and some historians suspect that Darius overthrew a legitimate Bardiya and invented the impostor story. The inscription presents Darius as rightful heir and restorer of order against 'the Lie,' omits any hint of usurpation, gives no rebel point of view, and may exaggerate the scale of resistance or its own clemency. Its relief stages the defeated kings as bound and tiny before the king and Ahura Mazda, and copies circulated beyond the cliff (an Aramaic fragment was found at Elephantine). Historians therefore use Behistun as a rich source for events and royal ideology while reading it critically against other evidence.`}
+>
+Explain why the Behistun inscription is both an indispensable primary source for the crisis of 522–520 BCE and tendentious evidence that must be interpreted critically. Refer to the Gaumata episode, the rebellions, and the monument's function.
+</Exercise>
+
+<Exercise
+  id="iran2-achaemenid-4-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The empire was divided into identical provinces, each governed by a salaried bureaucracy directly appointed from Susa and applying a single imperial law code.',
+    'Persian kings abolished local temples and priesthoods and imposed the worship of Ahura Mazda exclusively on all subjects.',
+    'The empire was ruled through satrapies and local elites, with tribute, military levies, multilingual administration, and royal ideology expressed in local idioms.',
+    'The empire relied almost entirely on minted gold coinage and a central bank to collect taxes and pay its armies.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Satrapies varied greatly in size and status, and local elites, temples, and legal traditions continued to handle much of daily life; there was no single imperial law code.',
+    1: 'Achaemenid kings patronised local cults — Marduk in Babylon, Egyptian temples, Elamite deities — and did not impose one religion on the empire.',
+    3: 'Coinage was used in the western provinces, but tribute in kind, rations, and barter remained central, especially in the east; there was no central bank in the modern sense.',
+  }}
+  hints={[
+    'Think about what the Persepolis tablets and Egyptian inscriptions show about local institutions.',
+    'Was Achaemenid rule uniform, or did it vary from province to province?',
+  ]}
+  solution={String.raw`Achaemenid rule was decentralised and plural. Satraps governed provinces of very different size and character, often working through existing local elites, temples, and legal traditions. Tribute took multiple forms, including silver, produce, animals, ships, and troops, while administration used several languages, including Old Persian, Elamite, Babylonian, Egyptian, and Aramaic. Royal legitimacy was expressed in different religious idioms in different lands. The empire was bound by loyalty to the king, military obligation, and tribute rather than by uniformity.`}
+>
+Which statement best describes how the Achaemenid Empire was governed?
+</Exercise>
+
+## 11. Synthesis
+
+The rise of the Achaemenids is a story of rapid conquest followed by institutional consolidation. In 559 BCE Cyrus II inherited a small highland kingdom in Anshan; by 530 BCE he had absorbed Media, Lydia, Babylon, and eastern lands. His success rested on military skill, the integration of Median and Persian elites, and an accommodation that presented Persian rule in the idioms local elites expected. Cambyses II added Egypt in 525 BCE, ruling as Pharaoh while maintaining Egyptian temple institutions, but his death in 522 BCE triggered a succession crisis that exposed the empire's dependence on personal loyalty and elite consensus. Darius I survived, defeated a wave of rebellions, and built the institutions of a durable empire: satrapies, tribute systems, roads and couriers, multilingual administration, and royal centres at Susa and Persepolis. Later wars in Greece marked the limits of western expansion, not the end of Persian power. The empire rested on a bargain between the king and diverse local elites, backed by force and expressed through a flexible ideology of kingship. Reading that story requires balancing Greek narratives against Near Eastern documents and archaeology, and remembering that almost every source was written to persuade.
+
+<Synthesis title="The Achaemenid achievement at a glance">
+- **Chronology:** Cyrus II accedes 559 BCE; Media 550; Sardis c. 547–546; Babylon 539; Cyrus dies 530; Cambyses conquers Egypt 525; crisis of 522; Darius I rules 522–486; Marathon 490; Egypt revolts; Darius dies 486.
+- **Conquest and accommodation:** Cyrus's expansion combined military campaigns with the co-optation of Median, Lydian, Babylonian, and other elites; the Cyrus Cylinder presents this in Babylonian idiom.
+- **Crisis and consolidation:** Behistun narrates Darius's defeat of Gaumata and the revolts of 521–520; its account is contemporary but official and contested.
+- **Administration:** satrapies and local elites, tribute and rations, multilingual chanceries (Old Persian, Elamite, Babylonian, Aramaic, Egyptian), Royal Road and courier relays, and palace economies documented by the Persepolis tablets.
+- **Display and limits:** Pasargadae, Susa, and Persepolis projected imperial order; the European campaigns and defeats in Greece exposed logistical and military limits while the empire continued to rule its eastern and southern provinces for another century and a half.
+</Synthesis>

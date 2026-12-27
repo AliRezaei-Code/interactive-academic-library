@@ -1,0 +1,293 @@
+export const archiveSteps = [
+  {
+    op: 'Count the folder entries in each box of Series 1',
+    from: String.raw`\text{Box folder lists: } 9,\ 8,\ 14,\ 15`,
+    to: String.raw`N_{S1} = 9 + 8 + 14 + 15 = 46`,
+    why: String.raw`The finding aid lists 46 folder entries under Series 1. Box 1 holds folders 1 through 9, Box 2 holds 8 entries, Box 3 holds 14, and Box 4 holds 15 entries because folder 5 appears twice: once as the regular entry and once as an additional entry.`,
+  },
+  {
+    op: 'Count distinct box–folder pairs',
+    from: String.raw`\text{46 entries mapped to pairs } (b,f)`,
+    to: String.raw`45 \text{ distinct pairs, since } (4,5) \text{ occurs twice}`,
+    why: String.raw`A naive key that stores only the box and the folder number would overwrite one of the two Box 4, Folder 5 entries. The collision is local: every other pair occurs exactly once.`,
+  },
+  {
+    op: 'Add a qualifier to recover an injective address',
+    from: String.raw`(b,f) \longmapsto (s,b,f,q)`,
+    to: String.raw`q \in \{\varnothing,\, \text{additional}\}, \qquad \#\text{addresses} = 45 + 1 = 46`,
+    why: String.raw`Including the series $s$ and a qualifier $q$ for the second Box 4, Folder 5 item gives 46 distinct addresses for 46 entries. The address map from entries to tuples is now one-to-one.`,
+  },
+  {
+    op: 'Verify the collection totals',
+    from: String.raw`\text{Series 1 entries } 46,\quad \text{Series 2 entries } 1`,
+    to: String.raw`\text{leaf entries } 47,\quad \text{top-level series } 2,\quad \text{TOC nodes } 49`,
+    why: String.raw`The manifest counts 2 top-level nodes and 47 leaf nodes, giving 49 nodes in total. This agrees with the inventory: 46 folder entries in Series 1 plus the single record album in Series 2.`,
+  },
+  {
+    op: 'Attach dates and write a citation',
+    from: String.raw`\text{entry } i \longmapsto \bigl(s,\, b,\, f,\, q,\, d_i,\, q_d\bigr)`,
+    to: String.raw`\text{Loyola University of Chicago. Archives \& Special Collections. Martin Heidegger Collection, ca. 1918–1976. Box } b, \text{ folder } f.`,
+    why: String.raw`A researcher needs a locator that survives the duplicate folder number and a date statement that preserves uncertainty. The citation names the repository, the collection, and the box and folder; the date field stays qualified rather than being reduced to a single year.`,
+  },
+];
+
+<PrereqNote>
+No philosophy background is required. You should be comfortable with counting, percentages, and thinking of a record as a tuple of fields. If you have ever used a library catalogue or a spreadsheet with a duplicated key, you already have the main technical intuition; we will make it precise with a five-page archival finding aid as the running example.
+</PrereqNote>
+
+A finding aid is a document that makes an archive usable. It does not usually contain the texts themselves; it tells you what the collection holds, who created it, how it arrived at the repository, how it is arranged, what rules govern access, and where each folder sits. This chapter reads one finding aid closely: the **Martin Heidegger Collection** at Loyola University Chicago Archives & Special Collections, collection number **UA1999.03**. The collection spans approximately 1918 to 1976 and consists of typescripts and photocopies of Heidegger's manuscripts and notes, together with one record album of a 1960 lecture.
+
+<SourceRef>Loyola University Chicago Archives & Special Collections, Martin Heidegger Collection, ca. 1918–1976, UA1999.03 (finding aid, 5 pp.; processed February 1999, updated September 2009 and August 2015)</SourceRef>
+
+Treating a finding aid as a structured object is not a reduction of scholarship to bookkeeping. Citation, access, copying rules, and textual comparison all depend on knowing exactly which series, box, folder, and date you mean. By the end of the chapter you will be able to account for every entry in the inventory, compute chronological summaries under an explicit rule, repair an ambiguity in the folder addresses, and write a citation that a reading-room librarian can act on.
+
+## 1. What a finding aid is, and what it is not
+
+An archival finding aid is a discovery tool. Its typical parts are a header (title, dates, creator, extent, level of description, processors and revision dates), administrative information (restrictions, copyright, preferred citation, provenance, separations, related collections), a short biographical or historical note, a scope-and-content summary, and an inventory, often arranged into **series** and then into boxes and folders.
+
+<Definition term="Finding aid">
+A **finding aid** is a structured description of an archival collection designed for discovery and access. It records the collection's creator, date span, extent, provenance, access conditions, arrangement into series, and a folder- or item-level inventory, so that a researcher can identify and request relevant material without handling the whole collection.
+</Definition>
+
+Several distinctions keep the document in focus. A finding aid is not a critical edition: it does not establish authoritative texts, collate variants, or supply apparatus. It is not a digitized library: UA1999.03 describes physical holdings and, for this collection, photocopying, scanning, and taking digital images are prohibited. It is not a biography, although a brief biographical sketch helps a researcher orient the papers. And it is not a neutral mirror of the collection: arrangement, folder labels, and dates are scholarly constructions that reflect the processors' decisions, the history of custody, and the limits of what is known.
+
+The Loyola finding aid was processed by Michael Grace, S.J., in February 1999, and updated by K. Young in September 2009 and August 2015. It describes 1.75 linear feet of material, formerly known as the Heidegger–Fiand collection, originally housed in 7 half-size boxes and later incorporated into 5 boxes and re-foldered. Those numbers are already a lesson in archival description: physical extent, box count, and folder count are different quantities, and good note-taking keeps them apart.
+
+<Intuition>
+Think of the finding aid as the building directory for an apartment complex. A street address alone (the collection number) gets you to the building. A series tells you which wing. A box and folder tell you which room and which drawer. A citation tells the next person exactly where to look. If two tenants are listed at the same room number, the directory needs an extra label; that small problem appears in this very collection and we will solve it in Section 2.
+</Intuition>
+
+## 2. The architecture of UA1999.03: two series, five boxes
+
+The collection is organized into two top-level series. **Series 1: Martin Heidegger Manuscripts, ca. 1918-1976 (Boxes 1-4)** holds 46 folder entries of notes and manuscripts typed by Heidegger's brother Fritz Heidegger, together with photocopies. **Series 2: Martin Heidegger Recordings, 1960 (Box 5)** holds a single item: a double record album of Heidegger's Heidelberg address "Hölderlins Erde und Himmel", delivered on 18 January 1960. The two series separate paper from sound recording, which is why the recording sits in its own box rather than at the end of the manuscript run.
+
+<Definition term="Series">
+A **series** is a primary grouping of archival material, usually by function, format, or provenance. In UA1999.03, Series 1 groups manuscript typescripts and photocopies across Boxes 1–4, and Series 2 groups the single 1960 sound recording in Box 5.
+</Definition>
+
+Within Series 1 the folders are numbered per box. Counting the folder entries box by box gives 9 in Box 1, 8 in Box 2, 14 in Box 3, and 15 in Box 4. The last figure deserves attention: Box 4 contains folders numbered 1 through 14, but folder 5 has two entries, a regular one and an "(additional)" one, so the box holds 15 folder entries and 14 folder numbers. That single duplicate is the source of the address problem we solve below.
+
+<Derivation title="From folder lists to a verifiable collection accounting" steps={archiveSteps} />
+
+The first interactive panel makes the cumulative structure visible. Move the box slider to see how the 46 Series 1 entries accumulate from Box 1 to Box 4. The values follow directly from the inventory: $f_1 = 9$, $f_2 = 8$, $f_3 = 14$, $f_4 = 15$, so the cumulative counts are 9, 17, 31, and 46, and the cumulative shares are $19.6\%$, $37.0\%$, $67.4\%$, and $100\%$.
+
+<InteractiveEquation
+  title="Folder entries per box and cumulative share"
+  formula={String.raw`f_b = \#\{\text{entries in Box } b\}, \qquad F(b) = \frac{1}{46}\sum_{j=1}^{b} f_j`}
+  symbols={[
+    { symbol: 'f_b', label: 'Entries in Box b', meaning: 'Number of folder entries listed under Box b in Series 1: 9, 8, 14, 15 for boxes 1 through 4.' },
+    { symbol: 'F(b)', label: 'Cumulative share', meaning: 'Fraction of all 46 Series 1 folder entries contained in Boxes 1 through b.' },
+    { symbol: '46', label: 'Series 1 total', meaning: 'Total folder entries in Series 1, including the additional Box 4, Folder 5 entry.' },
+  ]}
+  controls={[{ key: 'box', label: 'Box number b', min: 1, max: 4, step: 1, defaultValue: 1 }]}
+  readout={(v) => {
+    const counts = [9, 8, 14, 15];
+    const b = Math.min(4, Math.max(1, Math.round(v.box)));
+    const total = counts.reduce((a, c) => a + c, 0);
+    const inBox = counts[b - 1];
+    const cum = counts.slice(0, b).reduce((a, c) => a + c, 0);
+    const share = (cum / total) * 100;
+    return [
+      { label: `Entries in Box ${b}`, value: `${inBox} of ${total} (${((inBox / total) * 100).toFixed(1)}%)` },
+      { label: `Cumulative entries through Box ${b}`, value: `${cum} of ${total}` },
+      { label: 'Cumulative share of Series 1', value: `${share.toFixed(1)}%`, tone: 'accent' },
+      { label: 'Entries remaining after this box', value: `${total - cum}` },
+    ];
+  }}
+  note="Counts are computed from the 46 Series 1 folder entries in the finding aid. Box 4 has 15 entries because Folder 5 carries a second '(additional)' entry, so four boxes hold 46 entries with 45 distinct box–folder pairs."
+/>
+
+<Definition term="Box–folder address" symbol="(b, f, q)">
+Inside a series, an entry is located by its **box–folder address** $(b, f, q)$: box number $b$, folder number $f$, and a qualifier $q$ that is empty for ordinary entries and takes the value **additional** for the second Box 4, Folder 5 item. With the series included, the full address is $(s, b, f, q)$; the repository and collection number complete the citation.
+</Definition>
+
+Why keep the qualifier instead of simply renumbering Box 4? Because the finding aid is an established reference document: citations in the literature, in the repository's own records, and in a researcher's notes refer to the boxes and folders as they are. A data model can add a qualifier without changing the published labels; what it must not do is pretend that $(4, 5)$ alone picks out one thing.
+
+<Counterexample title="Where a naive key breaks">
+Take the two entries "Box 4, Folder 5 — Denken und Dichten (c. 1944)" and "Box 4, Folder 5 (additional) — Zu Hegels Phänomenologie des Geistes (undated)". If a catalogue or spreadsheet uses the pair $(b, f)$ as its unique key, inserting the second row silently overwrites the first, and a search for the Hegel notes returns the wrong record or no record at all. The failure is not hypothetical: it is exactly one collision in 46 entries. The same kind of collision arises with date strings: "c. 1941 or 1948" cannot be stored as a single integer year without discarding information, and "undated" is not the same as year zero.
+</Counterexample>
+
+## 3. Reading a folder entry: title, pagination, date, condition
+
+Each Series 1 entry packs several kinds of information into one line. Consider the first nine folders, all in Box 1. Folder 1 is *Augustinus: Erkenntnis und Glaube* (1918–1919), 35 pages, with page 2 missing. Folder 2 is *Des hl. Augustinus Betrachtung über die Zeit* (1930), 13 pages, with a reference to Confessions Book XI. Folder 3 is *Beilagen zu Phänomenologie der Anschauung und des Ausdrucks: Zusammenfassung* (1920), 49 pages. Folder 4 is *Phänomenologie der Anschauung und des Ausdrucks* (1920), 117 pages. Folder 5 is *Phänomenologie und Theologie* (1927), 41 pages. Folder 6 is *Anmerkungen zum Theologievortrag* (1927), 5 pages. Folder 7 is *Der Anfang der abendländischen Philosophie* (1932), 86 pages. Folder 8 is *Beiträge I*, pages 1–493, dated circa 1931, and Folder 9 is *Beiträge II*, pages 494–933, also circa 1931.
+
+This block is a compact lesson in what archival description can and cannot tell you. It tells you the titles under which the typescripts were filed, the approximate dates, the pagination, and occasional condition notes ("poor copy", "missing page", "not for publication"). It does not tell you the date of composition with finality, nor whether a title matches the one later given in a published edition. Notice that *Beiträge I* and *Beiträge II* share one continuous pagination run: pages 1–493 in Folder 8 and pages 494–933 in Folder 9. The second folder contains $933 - 494 + 1 = 440$ pages, and together the two folders account for $493 + 440 = 933$ pages. A researcher who treated Folder 9 as an independent 440-page manuscript would misdescribe its relation to Folder 8.
+
+<WorkedExample title="Counting, dating, and paginating Box 1" difficulty="Introductory">
+
+We verify the claims about Box 1 using only the finding aid's entries.
+
+<Step n={1} title="Count Box 1 entries and their share of Series 1">
+Box 1 lists folders 1 through 9, so it holds 9 of the 46 Series 1 folder entries. Its share is $9/46 = 0.19565\ldots$, or about $19.6\%$.
+</Step>
+
+<Step n={2} title="Apply the earliest-year rule">
+The date fields read: 1918–1919, 1930, 1920, 1920, 1927, 1927, 1932, c. 1931, c. 1931. Under the rule that a range contributes its first year and a "c." date contributes its stated year, the values are 1918, 1930, 1920, 1920, 1927, 1927, 1932, 1931, 1931. Counting values at or before 1931 gives seven entries dated 1918–1927 plus the two circa-1931 entries, so $R(1931)$ for Box 1 alone is 9; across all of Series 1 it is 11, or $23.9\%$ of 46.
+</Step>
+
+<Step n={3} title="Check the Beiträge pagination">
+Folder 8 covers pages 1 to 493, which is 493 pages. Folder 9 covers pages 494 to 933 inclusive, which is $933 - 494 + 1 = 440$ pages. The two folders form one sequence of $493 + 440 = 933$ pages, consistent with the finding aid treating them as Parts I and II of a single typescript.
+</Step>
+
+<Step n={4} title="Sum the page counts stated for folders 1 through 7">
+The individual page counts for Folders 1–7 are 35, 13, 49, 117, 41, 5, and 86. Their sum is $35 + 13 + 49 + 117 + 41 + 5 + 86 = 346$ pages. This sum is conditional: Folder 1 notes that page 2 is missing, so the physical leaves may not equal the original count. The finding aid records both facts; a careful researcher records both as well.
+</Step>
+
+</WorkedExample>
+
+The page-count convention also matters for the `Beiträge` folders: instead of bracketed page totals in the title, the finding aid gives page ranges, which must be converted to counts. And the folder-level notes carry historical information of their own. Box 2 contains the *Überlegungen* VIII, IX and X, XI entries marked "not for publication" and described as probably composed in the early or mid-1930s—notebooks that later became part of the posthumous *Schwarze Hefte* volumes. Box 3, Folder 13 is described as the last meeting, on 24 February 1957, of a Hegel seminar from 1956. The finding aid is not a literary interpretation, but it preserves traces of how the texts were produced, circulated, and dated.
+
+## 4. Dates, uncertainty, and chronological reach
+
+Dates in an archival inventory are rarely plain. This finding aid uses five forms: a single year (1957), a range (1951–1952), a circa year (c. 1931), a circa range in decades (c. 1930s), an alternative ("c. 1941 or 1948"), and "undated". A computational summary therefore begins by choosing a rule and stating it openly. Our rule is simple: the **earliest-year rule** takes the smallest four-digit year appearing in the date field, treats "c. 1930s" as 1930, takes the earlier year in an alternative, and assigns no year to undated entries.
+
+<Definition term="Earliest-year rule" symbol="d_i">
+For entry $i$, let $d_i$ be the smallest four-digit year stated in its date field; a range contributes its first year, a "c." year contributes the stated year, and "c. 1930s" contributes 1930. Undated entries have no value $d_i$ and are counted separately. The rule is a reporting convention, not a claim that the text was composed in that year.
+</Definition>
+
+Under this rule, 37 of the 46 Series 1 entries have a value $d_i$ and 9 are undated. The 37 dated entries range from 1918 to 1976, with median 1941 and mean about 1940.7. By decade of earliest year, the counts are: 1910s, 1; 1920s, 4; 1930s, 13; 1940s, 9; 1950s, 7; 1960s, 2; 1970s, 1. The 1930s peak reflects the concentration of the *Beiträge*, *Besinnungen*, *Überlegungen*, *Das Ereignis*, and *Die Geschichte des Seyns* material, while the 1950s hold the late lectures and seminars on thinking, poetry, and technology.
+
+<InteractiveEquation
+  title="Chronological reach of dated folder entries"
+  formula={String.raw`R(Y) = \#\{\,i : d_i \le Y\,\}, \qquad \rho(Y) = \frac{R(Y)}{46}`}
+  symbols={[
+    { symbol: 'R(Y)', label: 'Chronological reach', meaning: 'Number of dated Series 1 folder entries whose earliest stated year is at or before cutoff Y.' },
+    { symbol: 'd_i', label: 'Earliest stated year', meaning: 'Smallest four-digit year in entry i, under the earliest-year rule; ranges use their first year and circa dates use the stated year.' },
+    { symbol: 'Y', label: 'Cutoff year', meaning: 'Any year from 1918 to 1976 chosen on the slider.' },
+    { symbol: '\\rho(Y)', label: 'Share of Series 1', meaning: 'R(Y) divided by all 46 Series 1 folder entries; note that undated entries stay in the denominator because the denominator is the whole series.' },
+  ]}
+  controls={[{ key: 'year', label: 'Cutoff year Y', min: 1918, max: 1976, step: 1, defaultValue: 1936 }]}
+  readout={(v) => {
+    const years = [1918, 1930, 1920, 1920, 1927, 1927, 1932, 1931, 1931, 1931, 1930, 1930, 1941, 1937, 1937, 1937, 1936, 1939, 1941, 1941, 1951, 1956, 1941, 1942, 1942, 1956, 1976, 1939, 1943, 1944, 1944, 1951, 1951, 1951, 1957, 1962, 1964];
+    const Y = Math.round(v.year);
+    const reached = years.filter((d) => d <= Y).length;
+    const undated = 46 - years.length;
+    return [
+      { label: `Dated entries with earliest year at most ${Y}`, value: `${reached} of ${years.length} dated entries` },
+      { label: 'Share of all Series 1 entries', value: `${((reached / 46) * 100).toFixed(1)}%`, tone: 'accent' },
+      { label: 'Undated entries excluded from the count', value: `${undated} of 46 (${((undated / 46) * 100).toFixed(1)}%)` },
+      { label: 'Dated entries later than the cutoff', value: `${years.length - reached}` },
+    ];
+  }}
+  note="The 37 earliest years are taken from the 46 Series 1 folder entries under the earliest-year rule. At Y = 1936 the readout shows 13 entries, or 28.3 percent; at Y = 1976 it reaches all 37 dated entries, or 80.4 percent, with 9 undated entries never counted."
+/>
+
+<Why question="Why does the finding aid give so few exact dates, and how would a researcher date an 'undated' or 'c.' folder?">
+  <WhyLevel title="What the dates describe" depth={1}>
+    The date field records the archivist's best available judgment about when the material was written. For a corpus that was mostly unpublished during Heidegger's lifetime, those judgments came from the titles, internal references, page numbering, the physical state of the typescript, and sometimes from Fritz Heidegger's or the donor's recollection. The finding aid is a summary written in 1999 and revised in 2009 and 2015, so it records uncertainty rather than hiding it.
+  </WhyLevel>
+  <WhyLevel title="How the inventory signals uncertainty" depth={2}>
+    The notation is systematic: a plain year such as 1957 is a confident date; a range such as 1951–1952 says only that the text belongs somewhere inside that span; "c." marks an approximation; "c. 1941 or 1948" records two candidate periods that the processor could not choose between; "undated" states that no date was assigned at all. Reading these markers as data is what allows us to compute $R(Y)$ without pretending it measures exact composition dates.
+  </WhyLevel>
+  <WhyLevel title="Dating from internal evidence" depth={3}>
+    A scholar dates an undated folder by triangulating independent clues: cross-references in other manuscripts that are dated; continuous pagination that joins one folder to another (as when *Die Seynsgeschichte* starts on page 167 and continues *Über den Anfang*); paper, watermark, and ribbon evidence; mention of lectures, books, or events; and comparison with the autograph papers in the Deutsches Literaturarchiv in Marbach, Germany, which the finding aid names as a related collection. Each clue gives a constraint, and the constraints are combined into a revised interval, not a single year.
+  </WhyLevel>
+  <WhyLevel title="Why the uncertainty is part of the record" depth={4}>
+    Textual scholarship and digital archives both need to represent interval, circa, and disputed dates as first-class data. In a database, "c. 1941 or 1948" becomes a set of possible years with provenance for each; "undated" becomes an explicit unknown. Once intervals are stored, one can ask which folders could have been written before a given lecture or after a given publication, and one can reconcile Loyola's typescripts with the published *Gesamtausgabe*. The finding aid's hedges are therefore not defects to clean up; they are the honest form of a historical claim under evidence.
+  </WhyLevel>
+</Why>
+
+## 5. Using the archive: access, copyright, and citation
+
+The finding aid's administrative section is as important as its inventory. **Restrictions:** photocopying, scanning, and taking digital images are prohibited; the papers may be used only at the Loyola University Chicago Archives and Special Collections, and the University Archivist should be consulted for further information. **Copyright:** copyright is retained by the Heidegger family. **Preferred citation:** Loyola University of Chicago, Archives & Special Collections, Martin Heidegger Collection, ca. 1918–1976, Box number, folder number. **Provenance:** the transcripts and photocopies were given to Barbara Fiand, SNDdeN, Ph.D., by Fritz Heidegger in 1978; Dr. Fiand donated the typescripts to Loyola on 4 February 1999, with approval from Claire Foley, SNDdeN, Provincial Superior of the Sisters of Notre Dame de Namur, Ohio Province. **Related collection:** the Martin Heidegger papers at the Deutsches Literaturarchiv, Marbach, Germany.
+
+<Definition term="Archival citation">
+An **archival citation** identifies a document by its repository, collection, and exact location within the collection — here the repository, the collection title and date span, and the box and folder numbers. It is distinct from a citation of a published edition, because an archival folder is a physical witness (here usually a typescript or photocopy), not a finalized text.
+</Definition>
+
+The restrictions shape a practical research workflow. Because the Loyola copies cannot be photocopied, scanned, or photographed, a visitor works in the reading room with a laptop or notebook, transcribes passages by hand or by typing, and requests permission separately for any quotation that goes beyond fair use, since copyright remains with the Heidegger family. The finding aid's statement that the collection consists of typescripts and photocopies, typed by Fritz Heidegger, is equally consequential: these are not Heidegger's autograph manuscripts. The autograph papers are in Marbach; Loyola holds a working set of typed transcriptions and copies that made the texts available to a wider circle of readers before and around their eventual publication.
+
+<Rigor>
+A citation is an identification, and identification has a criterion of success: two researchers who cite the same folder should be able to retrieve the same physical folder, and no other. In the notation of this chapter, the citation denotes the tuple $(r, s, b, f, q)$, where $r$ is the repository and collection number, $s$ the series, $b$ and $f$ the box and folder, and $q$ the qualifier needed only for Box 4, Folder 5's second entry. The published edition of a text, by contrast, is denoted by a volume and page in the *Gesamtausgabe*. The map between the two is many-to-one and imperfect: one raw typescript may correspond to sections of a published volume, with reordered pages, revised titles, and deleted passages. Good archival practice keeps the two citation systems separate and records the cross-walk explicitly when it is known.
+</Rigor>
+
+<Misconception belief="The Loyola Heidegger Collection holds Heidegger's own handwritten manuscripts, and the finding aid is essentially a complete edition of his unpublished work.">
+The collection is chiefly composed of **typescripts and photocopies**, typed by Heidegger's brother Fritz Heidegger and donated through Barbara Fiand in 1999. It is a partial set of working copies covering selected manuscripts and notes from about 1918 to 1976, not the full autograph Nachlass; the autograph papers are at the Deutsches Literaturarchiv in Marbach, which the finding aid names under "See Also". The finding aid is a five-page discovery document: it lists folders, page counts, dates, and access conditions, but supplies no critical text, no apparatus, and no complete transcription. Using it well means treating it as a map to physical witnesses, not as a substitute edition.
+</Misconception>
+
+## 6. Why this finding aid matters for research
+
+The manuscripts described in Series 1 are not marginalia. They include the typescripts behind the *Beiträge zur Philosophie (Vom Ereignis)*, published as Volume 65 of the *Gesamtausgabe*, the *Überlegungen* notebooks whose publication in the *Schwarze Hefte* volumes (GA 94–97) provoked wide debate about Heidegger's politics, and treatises such as *Besinnung*, *Die Geschichte des Seyns*, *Das Ereignis*, and *Über den Anfang*. The Loyola folder titles and dates give a concrete, checkable picture of how these texts circulated in typescript during the decades before their posthumous publication.
+
+<Research>
+<ResearchConnection title="From a five-page finding aid to linked archival data and computational textual scholarship">
+In contemporary archival practice, finding aids are encoded as structured data using standards such as DACS and ISAD(G) and exchanged as EAD or linked open data. The small problems in UA1999.03 are exactly the problems those standards address: non-unique box–folder identifiers, qualified dates, alternative date ranges, and provenance relations. Digital humanities adds another layer. Optical character recognition of German typewritten pages, stylometric comparison of typists, collation of the Loyola typescripts against Marbach autographs and printed *Gesamtausgabe* volumes, and graph models of which manuscript continues or cites which all start from the folder-level inventory. Each method depends on an address scheme that distinguishes the two Box 4, Folder 5 entries and on a date model that keeps circa and undated values as intervals rather than false precision.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="heidegger-coll-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={13}
+  tolerance={0.01}
+  unit="entries"
+  wrongAnswers={[
+    { value: 12, explanation: 'You likely omitted Box 3, Folder 4 (Der Anklang, 1936), which sits exactly on the cutoff year.' },
+    { value: 8, explanation: 'You counted only entries dated at or before 1930; the rule includes 1931, 1932, and 1936 as well.' },
+    { value: 22, explanation: 'You probably included undated entries in the cumulative count; undated entries have no earliest year and are excluded from R(Y).' },
+  ]}
+  hints={[
+    'Write down the earliest stated year for each of the 46 entries, using the first year of a range and the stated year of a circa date.',
+    'Group the years into blocks: 1918, 1920 twice, 1927 twice, 1930 three times, 1931 three times, 1932 once, and 1936 once.',
+    'Add the group counts: 1 + 2 + 2 + 3 + 3 + 1 + 1.',
+  ]}
+  solution={'Using the earliest-year rule, the Series 1 entries with d_i at most 1936 are: 1918 (1 entry), 1920 (2), 1927 (2), 1930 (3), 1931 (3), 1932 (1), and 1936 (1). The total is 1 + 2 + 2 + 3 + 3 + 1 + 1 = 13 entries. As a share of all 46 Series 1 entries this is 13/46 = 28.3 percent. The concentration of long 1930s treatises in the inventory explains why that decade dominates the count.'}
+>
+Under the earliest-year rule, how many Series 1 folder entries have an earliest stated year on or before 1936?
+</Exercise>
+
+<Exercise
+  id="heidegger-coll-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'It contains Heidegger’s autograph manuscripts and a complete critical edition of his unpublished works.',
+    'It chiefly contains typescripts and photocopies of Heidegger’s manuscripts and notes, typed by Fritz Heidegger, arranged in two series and five boxes, with copying prohibited and copyright retained by the Heidegger family.',
+    'It is an open digital repository whose scans of Heidegger’s manuscripts may be downloaded and reproduced freely.',
+    'It consists only of the 1960 record album; the manuscript typescripts are held at Marbach.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The collection holds typescripts and photocopies, not Heidegger’s autograph manuscripts, and it is a finding aid and working set of copies rather than a critical edition.',
+    2: 'The finding aid explicitly prohibits photocopying, scanning, and taking digital images, restricts use to the Loyola reading room, and notes that copyright is retained by the Heidegger family.',
+    3: 'The record album is only Series 2 (Box 5); Series 1 (Boxes 1–4) holds 46 folder entries of manuscript material.',
+  }}
+  hints={[
+    'Look at the scope-and-content note and the administrative section of the finding aid.',
+    'Distinguish what Loyola holds (typescripts and photocopies) from where the autograph papers are (Marbach).',
+  ]}
+  solution={'Series 1 (Boxes 1–4) contains typescripts and photocopies of Heidegger’s notes and manuscripts, typed by his brother Fritz Heidegger; Series 2 (Box 5) contains the 1960 record album of “Hölderlins Erde und Himmel”. The administrative section prohibits copying and scanning, limits use to the Loyola Archives and Special Collections, and states that copyright is retained by the Heidegger family. Option 1 is the only description that matches all of these facts.'}
+>
+Which statement best describes the Martin Heidegger Collection at Loyola University Chicago (UA1999.03)?
+</Exercise>
+
+<Exercise
+  id="heidegger-coll-3-proof"
+  kind="proof"
+  difficulty={2}
+  modelAnswerLabel="Model answer"
+  hints={[
+    'Write the address tuple (s, b, f, q) and count how many distinct (b, f) pairs occur among the 46 entries.',
+    'Use the finding aid’s preferred citation wording, adding the qualifier in parentheses after the folder number.',
+  ]}
+  solution={'The finding aid lists two entries with box 4 and folder 5: “Denken und Dichten (c. 1944)” and “Box 4, Folder 5 (additional) — Zu Hegels Phänomenologie des Geistes (undated)”. Among the 46 Series 1 entries there are therefore only 45 distinct pairs (b, f): the pair (4, 5) occurs twice. A key that stores only (b, f) maps two different entries to the same tuple, so it is not injective and cannot be a unique identifier. Repair the scheme by adding a qualifier q with values empty and “additional” (and, if needed, the series s), giving addresses (s, b, f, q). The 45 ordinary pairs with empty qualifier plus one additional entry yield 46 distinct addresses, matching the 46 entries. The citation for the additional item is: Loyola University of Chicago. Archives & Special Collections. Martin Heidegger Collection, ca. 1918–1976. Box 4, folder 5 (additional). One consequence for counting: there are 46 folder entries but only 45 distinct box–folder pairs, so totals must count entries rather than pairs, and data systems must key on the qualified address.'}
+>
+Explain why the pair (box, folder) is not a unique identifier in the Loyola finding aid, give an address scheme that fixes the problem, and write the repository citation for the additional Hegel manuscript in Box 4.
+</Exercise>
+
+## 8. Synthesis
+
+A finding aid is a compact technology for making an archive legible. In UA1999.03 the structure is transparent once you count it: two series, five boxes, 47 leaf entries (46 manuscript folder entries plus one record album), and 49 nodes in the table of contents. The manuscript series is dominated by 1930s and 1940s typescripts, with 37 entries carrying a date under the earliest-year rule and 9 marked undated; the page-level and condition notes, and the continuous pagination of *Beiträge I* and *Beiträge II*, preserve information that no single summary statistic captures. The duplicate Box 4, Folder 5 entry is a small but real lesson in data modelling: identifiers must be injective, and a qualifier or composite key repairs what a flat box–folder pair cannot. The access rules — no copying, reading-room use only, copyright retained by the Heidegger family, citation by repository, collection, box, and folder — complete the picture of how a scholar moves from an entry in a five-page document to a physical typescript and, eventually, to a published *Gesamtausgabe* volume.
+
+<Synthesis title="UA1999.03 at a glance">
+- **Scope:** 1.75 linear feet, ca. 1918–1976; Series 1 (Boxes 1–4) manuscript typescripts and photocopies typed by Fritz Heidegger; Series 2 (Box 5) one 1960 record album.
+- **Counts:** 46 Series 1 folder entries across four boxes (9, 8, 14, 15); 45 distinct box–folder pairs; 47 leaf entries and 49 TOC nodes overall.
+- **Address:** cite $(r, s, b, f, q)$; qualifier “additional” distinguishes the second Box 4, Folder 5 entry.
+- **Time:** 37 dated entries (1918–1976; median 1941) and 9 undated; $R(1936) = 13$ and $R(1976) = 37$ under the earliest-year rule.
+- **Access:** no photocopying, scanning, or digital images; Loyola reading room only; copyright retained by the Heidegger family; preferred citation names repository, collection, box, and folder.
+
+Continue to the manuscript folders themselves through the book’s coverage tree, and use the <Link to="/graph">concept graph</Link> to connect archival description, provenance, and textual scholarship.
+</Synthesis>

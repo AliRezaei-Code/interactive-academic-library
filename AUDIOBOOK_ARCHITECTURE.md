@@ -4,7 +4,7 @@
 
 Every implemented chapter has a **dedicated spoken lecture** — not a text-to-speech rendering of the written chapter. Narration scripts teach conversationally for a listener away from the screen, then synchronise with equations, transcripts and live widgets when the learner is at a computer.
 
-Current totals: **14 lectures · 194 segments · 25,250 words · ~168.3 min estimated at 150 wpm**, with generated MP3s and verified timestamps for all 14 totaling 185.05 min and 63.54 MB (see `AUDIOBOOK_MANIFEST.json`, `AUDIO_QUALITY_REPORT.md`).
+Current totals: **74 lectures · 1,068 segments · 159,278 words · ~1,061.9 min estimated at 150 wpm**. Of these, **14 have generated MP3s** with verified timestamps totaling 185.05 min and 63.54 MB (all 14 original reference modules); the **60 newer lectures are narration-ready** and play through the browser SpeechSynthesis voice until audio is generated (see `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json`, `AUDIO_QUALITY_REPORT.md`).
 
 ## 1. Structured narration (`src/content/books/<book>/narration/<lecture>.json`)
 
@@ -109,7 +109,7 @@ Checks and records in `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json`, `AUD
 - peak and mean volume via FFmpeg `volumedetect`; clipping warning if peak > −0.05 dB;
 - status per lecture: `audio-generated`, `narration-ready`, or `audio-qa-failed` (plus stage definitions in `AUDIOBOOK_PROGRESS.json`).
 
-`--require-all-audio` exits non-zero if any implemented chapter lacks validated audio. The current build passes with 14/14 generated lectures.
+`--require-all-audio` exits non-zero if any implemented chapter lacks validated audio. The current build has **14/74 generated lectures** (the 14 complete modules); the 60 `implemented` modules are narration-ready with browser-voice playback, so `--require-all-audio` reports the 60 missing MP3s until audio is generated for them.
 
 ## 8. Offline listening & limitations
 

@@ -1,0 +1,390 @@
+export const bracketSteps = [
+  {
+    op: 'State a property and the induction principle',
+    from: String.raw`d(A) = \#_L(A) - \#_R(A)`,
+    to: String.raw`\text{Prove } d(A)=0 \text{ for every WFF } A \text{ by induction on } c(A)`,
+    why: String.raw`Here $\#_L(A)$ and $\#_R(A)$ are the numbers of left and right parentheses in the string $A$. The induction principle has three obligations: the claim for every atomic formula, the claim for $(\neg B)$ assuming it for $B$, and the claim for $(B\circ C)$ assuming it for both $B$ and $C$.`,
+  },
+  {
+    op: 'Check the atomic case',
+    from: String.raw`A \text{ is } p,\ \bot,\ \text{or } \top`,
+    to: String.raw`d(A) = 0 - 0 = 0`,
+    why: 'An atomic formula is a single symbol, either a propositional variable or a constant. It contains no parentheses at all, so the left count and the right count are both zero.',
+  },
+  {
+    op: 'Check the negation case',
+    from: String.raw`A = (\neg B), \qquad c(A) = c(B)+1`,
+    to: String.raw`d(A) = 1 + d(B) - 1 = d(B) = 0`,
+    why: String.raw`The string $(\neg B)$ adds exactly one left parenthesis at the front and one right parenthesis at the end around the symbols of $B$. By the induction hypothesis $B$ is balanced, because $c(B)$ is strictly smaller than $c(A)$.`,
+  },
+  {
+    op: 'Check the binary case',
+    from: String.raw`A = (B\circ C), \qquad c(A) = c(B)+c(C)+1`,
+    to: String.raw`d(A) = 1 + d(B) + d(C) - 1 = 0 + 0 = 0`,
+    why: String.raw`The string $(B\circ C)$ adds one outer left parenthesis before $B$ and one outer right parenthesis after $C$. Both $B$ and $C$ have smaller complexity than $A$, so the induction hypothesis applies to each of them separately.`,
+  },
+  {
+    op: 'Record the structural consequence',
+    from: String.raw`d(A)=0 \text{ for all } A, \quad d(P) \gt 0 \text{ for every proper nonempty prefix } P \text{ of } A`,
+    to: String.raw`\text{Unique readability: each compound WFF has exactly one main connective and uniquely determined immediate subformulae}`,
+    why: String.raw`The prefix claim follows by the same induction: a proper prefix of $(B\circ C)$ is either the opening parenthesis, or an unbalanced prefix of $B$, or $B$ together with the opening parenthesis and connective, or an unbalanced prefix of $C$. In every case it has strictly more left parentheses than right ones. Since a WFF itself has balance zero, no WFF can be a proper prefix of another WFF. Comparing the first symbol and then the unique top-level connective therefore recovers $B$, $\circ$, and $C$ without ambiguity.`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable with truth tables as a way of checking a formula, with the principle of mathematical induction, and with simple set notation such as membership and subsets. No prior course in formal logic is assumed: we build the language from its alphabet upward, and we use the interactive widgets to turn the counting and truth-value recursions into concrete numbers you can manipulate.
+</PrereqNote>
+
+Boolean logic is usually introduced through truth tables: assign true or false to $p$ and $q$, compute the value of a formula, and call it a tautology if every row comes out true. That picture is indispensable, but it hides an entire layer of mathematics. Before anyone can ask whether a formula is true, the formula has to be a formula at all. Before anyone can prove a statement about every formula, there has to be a precise generation rule for the collection of formulae. And before anyone can claim that a formula has been *proved*, there has to be a formal calculus that accepts a proof on the basis of its shape alone, without appealing to what its symbols mean.
+
+This chapter follows the opening section of Tourlakis's *Mathematical Logic*, which builds Boolean logic in exactly that order: alphabet and formation rules, complexity and structural induction, recursive definitions justified by unique readability, and finally the proof calculus with axiom schemata, Leibniz, Equanimity, annotated proofs, and the theorem–metatheorem distinction. The rest of Chapter I turns these beginnings into equational proofs, the deduction theorem, soundness, and Post's completeness theorem.
+
+<SourceRef>Tourlakis, Mathematical Logic, Ch. I §1, pp. 3–50</SourceRef>
+
+## 1. The Boolean alphabet and well-formed formulae
+
+A formal language is determined first by what its symbols are and second by which finite strings of those symbols are legal. The alphabet of Boolean logic has four kinds of symbols:
+
+- **Propositional variables**: the letters $p, q, r$, together with primes and subscripts such as $p'$, $q_{13}$, or $r_{\prime\prime}$.
+- **Two constants**: $\top$ (pronounced "top") and $\bot$ (pronounced "bot").
+- **Round parentheses**: the left parenthesis and the right parenthesis.
+- **Five connectives**: $\neg$ (negation), $\land$ (conjunction), $\lor$ (disjunction), $\to$ (implication), and $\equiv$ (equivalence), read left to right as "not", "and", "or", "implies", and "if and only if".
+
+There are no other symbols. In particular, ordinary mathematical punctuation, the turnstile $\vdash$, and the truth values "true" and "false" are not part of the alphabet. Truth values belong to the metatheory, where we talk about formulas; the constants $\top$ and $\bot$ belong to the language itself. That separation looks pedantic at first, but it is one of the main themes of the chapter.
+
+<Definition term="Formula construction" symbol="WFF generation">
+A **formula construction** is a finite ordered sequence of strings over the Boolean alphabet such that each string in the sequence is one of the following: (1) a single symbol from the variables or constants; (2) a string $(\neg A)$ where $A$ is a string that appeared earlier in the sequence; or (3) a string $(A \circ B)$ where $\circ$ is one of $\land, \lor, \to, \equiv$ and both $A$ and $B$ appeared earlier in the sequence. A **well-formed formula** (WFF, or simply formula) is any string that appears in some formula construction.
+</Definition>
+
+The construction definition is procedural: a WFF is something you can build by starting with atoms and repeatedly wrapping one or two already-built formulae in a connective together with its parentheses. The same collection can be described directly, without mentioning a sequence, by three inductive clauses.
+
+<Definition term="Inductive definition of WFF" symbol="A,B,C">
+The set of well-formed formulae is the smallest set of strings over the Boolean alphabet containing every propositional variable, $\bot$, and $\top$, and closed under the rules: if $B$ and $C$ are WFFs, then $(\neg B)$, $(B\land C)$, $(B\lor C)$, $(B\to C)$, and $(B\equiv C)$ are WFFs.
+</Definition>
+
+The construction definition is procedural: a WFF is something built from atoms by wrapping one or two already-built formulae in a connective with its parentheses. The inductive view is better for proofs. To show a string is a WFF, exhibit its construction line by line; repetitions and unused atoms do not matter, only that every compound was assembled from formulae already present.
+
+<Intuition>
+Think of a WFF as a dish in a very strict kitchen. An atom such as $p$ is a finished ingredient. Wrapping $A$ in $(\neg \cdot\,)$ takes one finished dish to a new one; wrapping $A$, a binary connective, and $B$ in parentheses combines two dishes. Nothing else is food. The outer parentheses record where one recipe ends and the next begins.
+</Intuition>
+
+The strict convention matters. The string $(p\lor q)\land r$ is not legal, because its outermost connective is $\land$ yet the whole string is not enclosed by a single pair of parentheses; the legal options are $((p\lor q)\land r)$ and $(p\lor (q\land r))$. Informal notation omits parentheses by precedence rules, but formal syntax should make the parse tree explicit.
+
+## 2. Complexity, structural induction, and unique readability
+
+To prove something about all WFFs we use the fact that every formula is either atomic or is built directly from smaller formulae. The natural measure of size is the number of connectives.
+
+<Definition term="Complexity of a WFF" symbol="c(A)">
+The **complexity** $c(A)$ of a well-formed formula $A$ is defined recursively by $c(p)=c(\bot)=c(\top)=0$ for every variable $p$, $c((\neg B))=c(B)+1$, and $c((B\circ C))=c(B)+c(C)+1$ for each binary connective $\circ$.
+</Definition>
+
+This recursion assigns a nonnegative integer to each WFF. Structural induction follows: a property $P$ holds of every WFF if it holds of all atoms, holds of $(\neg B)$ whenever it holds of $B$, and holds of $(B\circ C)$ whenever it holds of both $B$ and $C$. Equivalently, prove $P(A)$ by strong induction on $c(A)$, since immediate subformulae have strictly smaller complexity.
+
+A typical first application is a bracket-balance theorem. Every WFF has equally many left and right parentheses. The proof is short enough to display as a derivation, and it introduces the pattern you will reuse constantly.
+
+<Derivation title="Structural induction proves bracket balance" steps={bracketSteps} />
+
+<Rigor>
+**Theorem (unique readability).** Every compound WFF decomposes as $(\neg B)$ or as $(B\circ C)$ in exactly one way.
+
+**Proof.** Use the prefix invariant from the derivation: every proper nonempty prefix $P$ of a WFF has $d(P)=\#_L(P)-\#_R(P)$ strictly positive, while the whole WFF has $d=0$. This invariant follows by structural induction: an outer opening parenthesis contributes a surplus of one, and any prefix of a subformula contributes a nonnegative surplus.
+
+Now suppose $(B\circ C)=(D\diamond E)$. If $B\ne D$, one of $B,D$ is a proper prefix of the other. The shorter is a WFF and has bracket difference zero, yet as a proper prefix it has strictly positive difference, a contradiction. Hence $B=D$, the next symbol forces $\circ=\diamond$, and then $C=E$. A negation $(\neg B)$ cannot equal a binary compound, because the second symbol of a negation is $\neg$, while the first symbol of any WFF is a variable, a constant, or a left parenthesis. Comparing $(\neg B)=(\neg D)$ gives $B=D$. $\blacksquare$
+</Rigor>
+
+<WorkedExample title="Parsing and counting a concrete formula" difficulty="Basic">
+
+Let $A$ denote the string $((p\to (\neg q))\lor (r\equiv \bot))$. We determine its parse structure, its complexity, its symbol length, and its truth value under a sample assignment.
+
+<Step n={1} title="Identify the main connective">
+The outermost pair of parentheses encloses $(p\to (\neg q))$ on the left and $(r\equiv \bot)$ on the right, joined by $\lor$. Thus the main connective is $\lor$, with immediate subformulae $B=(p\to (\neg q))$ and $C=(r\equiv \bot)$.
+</Step>
+
+<Step n={2} title="Count connectives and atoms">
+The connectives are $\lor$, $\to$, $\neg$, and $\equiv$, so $c(A)=4$. There are three binary connectives and one negation, and the atoms are $p$, $q$, $r$, and $\bot$: four atoms. This matches $b+1$ with $b=3$.
+</Step>
+
+<Step n={3} title="Count symbols including parentheses">
+Four atoms plus four connectives give 8 non-parenthesis symbols; four pairs of parentheses add 8 more, for 16 symbols total. The formula $L=4b+3n+1$ gives $4\cdot 3+3\cdot 1+1=16$.
+</Step>
+
+<Step n={4} title="Evaluate under a state">
+Let $v(p)=\text{true}$, $v(q)=\text{false}$, $v(r)=\text{false}$. Then $\neg q$ is true, so $p\to(\neg q)$ is true; and $r$ and $\bot$ are both false, so $r\equiv\bot$ is true. Hence $A$ is true. Each step relied on a unique decomposition.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Balanced parentheses are not enough">
+The string `)(` has one left and one right parenthesis, so its balance difference is zero, yet it is not a WFF. Likewise $(p\lor q\land r)$ has balanced parentheses but is not a WFF in strict syntax, because two binary connectives share one pair of parentheses. The string $(\neg p\to q)$ fails more subtly: the negation lacks its own wrapper, so after the initial left parenthesis the parser meets $\neg p$ where a complete WFF is required. Balance is necessary but not sufficient; the inductive generation rules are the actual test.
+</Counterexample>
+
+The syntax also yields quantitative identities. Every binary connective joins two formula trees, increasing the atom count by one, so $a=b+1$. Each connective brings one pair of parentheses, so there are $b+n$ pairs. Counting one symbol per atom, one per connective, and two per pair gives $L=(b+1)+(b+n)+2(b+n)=4b+3n+1$. The next widget tests this bookkeeping across shapes.
+
+<InteractiveEquation
+  title="Symbol and complexity budget of a Boolean WFF"
+  formula={String.raw`L = 4b + 3n + 1, \qquad c(A) = b + n, \qquad a = b + 1`}
+  symbols={[
+    { symbol: 'b', label: 'binary connectives', meaning: 'Number of occurrences of conjunction, disjunction, implication, or equivalence in the formula.' },
+    { symbol: 'n', label: 'negations', meaning: 'Number of occurrences of the unary negation connective.' },
+    { symbol: 'a', label: 'atoms', meaning: 'Number of atomic subformulae: variables, top, or bot.' },
+    { symbol: 'c(A)', label: 'complexity', meaning: 'Total number of connectives, b plus n.' },
+    { symbol: 'L', label: 'symbol length', meaning: 'Total number of symbols including every parenthesis.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Binary connectives b', min: 0, max: 8, step: 1, defaultValue: 3 },
+    { key: 'n', label: 'Negations n', min: 0, max: 6, step: 1, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const b = Math.round(v.b);
+    const n = Math.round(v.n);
+    return [
+      { label: 'Atomic subformulae a = b + 1', value: `${b + 1}` },
+      { label: 'Complexity c(A) = b + n', value: `${b + n}` },
+      { label: 'Parenthesis pairs = b + n', value: `${b + n}` },
+      { label: 'Total symbols L = 4b + 3n + 1', value: `${4 * b + 3 * n + 1}`, tone: 'accent' },
+    ];
+  }}
+  note="Every binary connective adds one atom and one pair of parentheses; every negation adds only a pair of parentheses. The defaults b = 3, n = 1 describe the worked example above, which has 4 atoms, complexity 4, and 16 symbols."
+/>
+
+## 3. Inductive definitions on formulae
+
+Unique readability is what makes recursive definitions legitimate. To define a function $F$ on all WFFs, specify its value on atoms, a rule computing $F((\neg B))$ from $F(B)$, and rules computing $F((B\circ C))$ from $F(B)$ and $F(C)$. Unique decomposition guarantees that no conflict arises. This is recursion on binary trees with unary nodes allowed.
+
+Three recursive definitions recur throughout the book.
+
+**Variables of a formula.** For an atom $A$, let $\operatorname{var}(A)=\{A\}$ if $A$ is a variable and $\varnothing$ otherwise; let $\operatorname{var}((\neg B))=\operatorname{var}(B)$ and $\operatorname{var}((B\circ C))=\operatorname{var}(B)\cup\operatorname{var}(C)$. Thus every formula mentions only finitely many variables.
+
+**Substitution.** Fix a variable $p$ and a WFF $B$. The substitution $A[p:=B]$ replaces every occurrence of $p$ in $A$ by $B$. Formally, $p[p:=B]=B$; $q[p:=B]=q$ for $q\ne p$; constants are unchanged; $(\neg C)[p:=B]=(\neg (C[p:=B]))$; and $(C\circ D)[p:=B]=(C[p:=B]\circ D[p:=B])$. Structural induction shows $A[p:=B]$ is again a WFF: atoms give $B$ or an atom, and compound cases apply the induction hypothesis.
+
+**Truth evaluation under a state.** A state (or valuation) assigns a truth value to every propositional variable at once, while fixing $\bot$ as false and $\top$ as true. Writing $1$ for true and $0$ for false is convenient, and the extended evaluation $\hat v(A)$ is defined by recursion on the syntax:
+
+$$
+\hat v(p)=v(p),\qquad \hat v(\bot)=0,\qquad \hat v(\top)=1,
+$$
+$$
+\hat v((\neg A))=1-\hat v(A),\qquad \hat v((A\land B))=\hat v(A)\hat v(B),
+$$
+$$
+\hat v((A\lor B))=\hat v(A)+\hat v(B)-\hat v(A)\hat v(B),
+$$
+$$
+\hat v((A\to B))=1-\hat v(A)+\hat v(A)\hat v(B),\qquad \hat v((A\equiv B))=1-\hat v(A)-\hat v(B)+2\hat v(A)\hat v(B).
+$$
+
+For inputs in $\{0,1\}$ these polynomials reproduce the truth tables. Implication is false only when $a=1$ and $b=0$; equivalence is true exactly when $a=b$. A formula $A$ is a **tautology** when $\hat v(A)=1$ for every state $v$. Syntax concerns strings; truth tables are a semantic calculation in the metatheory. Chapter I later proves that the two viewpoints agree for the calculus: soundness says every theorem is a tautology, and Post's completeness theorem says every tautology is a theorem.
+
+<InteractiveEquation
+  title="Truth values of compound formulae from two input bits"
+  formula={String.raw`\hat v(A\to B)=1-a+ab, \qquad \hat v(A\equiv B)=1-a-b+2ab, \qquad a=\hat v(A),\ b=\hat v(B)`}
+  symbols={[
+    { symbol: 'a', label: 'value of A', meaning: 'Truth value of the subformula A under the chosen state: 0 for false, 1 for true.' },
+    { symbol: 'b', label: 'value of B', meaning: 'Truth value of the subformula B under the same state.' },
+    { symbol: '\\to', label: 'implication', meaning: 'The material conditional: false only when a is 1 and b is 0.' },
+    { symbol: '\\equiv', label: 'equivalence', meaning: 'True exactly when a and b have the same truth value.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Value a = v(A)', min: 0, max: 1, step: 1, defaultValue: 1 },
+    { key: 'b', label: 'Value b = v(B)', min: 0, max: 1, step: 1, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const a = Math.round(v.a);
+    const b = Math.round(v.b);
+    const conjunction = a * b;
+    const disjunction = a + b - a * b;
+    const implication = 1 - a + a * b;
+    const equivalence = 1 - a - b + 2 * a * b;
+    const label = (x) => (x === 1 ? '1 (true)' : '0 (false)');
+    return [
+      { label: 'Negation of A', value: label(1 - a) },
+      { label: 'A and B', value: label(conjunction) },
+      { label: 'A or B', value: label(disjunction) },
+      { label: 'A implies B', value: label(implication), tone: 'accent' },
+      { label: 'A equivalent B', value: label(equivalence), tone: 'accent' },
+    ];
+  }}
+  note="These polynomials are exact on the inputs 0 and 1; they are the inductive clauses of truth evaluation in arithmetic form. A compound formula's truth value depends on its subformulae only through their truth values."
+/>
+
+## 4. Proofs and theorems: entering the formal calculus
+
+Syntax describes shapes and computation; a proof calculus adds finitary rules for writing formulas so that the last line is claimed as proved. Tourlakis's Boolean calculus centers on equivalence and has two rules. Schematically, for arbitrary WFFs $A, B, C$ and a variable $p$:
+
+<Definition term="Leibniz rule" symbol="(Leibniz)">
+From a line of the form $A\equiv B$, one may write $C[p:=A]\equiv C[p:=B]$, where $C$ is any WFF and $p$ is any variable. The variable $p$ need not actually occur in $C$; if it does not, the conclusion is $C\equiv C$.
+</Definition>
+
+<Definition term="Equanimity rule" symbol="(Eqn)">
+From lines $A$ and $A\equiv B$, in that order of roles, one may write $B$. The formula matching the left side of the equivalence must be the one already present as the other premise.
+</Definition>
+
+The calculus has a collection $\Lambda$ of logical axioms given by eleven schemata: patterns with metavariables $A,B,C$ for arbitrary WFFs. Every substitution of concrete WFFs into a pattern is an axiom instance. The schemata record laws of equivalence, $\top$ and $\bot$, negation, disjunction, excluded middle $A\lor\neg A$, the golden rule linking $\land$, $\equiv$, and $\lor$, and implication. For orientation, one instance of the first schema is $((A\equiv B)\equiv C)\equiv (A\equiv (B\equiv C))$, and one negation instance is $(\neg A)\equiv (A\equiv \bot)$. Every axiom instance is a tautology and the rules preserve truth, facts proved later as soundness.
+
+<Definition term="Proof from assumptions" symbol="Γ-proof">
+Let $\Gamma$ be any set of WFFs, regarded as hypotheses. A **$\Gamma$-proof** is a finite ordered sequence of WFFs $B_1,\dots,B_n$ such that each line $B_i$ is either (1) an instance of an axiom schema (a member of $\Lambda$), (2) a member of $\Gamma$, or (3) obtained from one or two earlier lines by Leibniz or Equanimity. A WFF $A$ is a **$\Gamma$-theorem**, written $\Gamma\vdash A$, if $A$ occurs in some $\Gamma$-proof. When $\Gamma$ is empty we write $\vdash A$ and call $A$ an absolute theorem.
+</Definition>
+
+Proofs are written vertically with line numbers and annotations naming the rule or schema used. A line not justified by a rule is not a proof step, however true it happens to be. Consider the simplest derivation.
+
+<WorkedExample title="A complete annotated Hilbert-style proof" difficulty="Basic">
+
+Let $A$ and $B$ be arbitrary WFFs, and let $\Gamma=\{A,\ A\equiv B\}$. We show $\Gamma\vdash B$ and then add one Leibniz step to obtain a second theorem schema.
+
+<Step n={1} title="Write the three-line proof">
+The sequence below is a $\Gamma$-proof of $B$:
+
+1. $A$ — hypothesis (member of $\Gamma$).
+2. $A\equiv B$ — hypothesis (member of $\Gamma$).
+3. $B$ — from lines (1) and (2) by Equanimity.
+</Step>
+
+<Step n={2} title="Read off the theorem and the metatheorem">
+The formula $B$ appears on line 3, so $B$ is a $\Gamma$-theorem. The assertion $A,\ A\equiv B\vdash B$ is a metatheorem schema: one annotated argument covers every choice of $A$ and $B$. It is not a WFF, because $\vdash$ is not in the Boolean alphabet.
+</Step>
+
+<Step n={3} title="Apply Leibniz inside a context">
+Suppose the hypothesis is $A\equiv B$ and $C$ is $(q\lor p)$ with $q\ne p$. Leibniz gives $(q\lor A)\equiv (q\lor B)$. If $C$ were $(q\lor r)$, the rule would give $(q\lor r)\equiv (q\lor r)$; it places no condition on whether $p$ occurs in $C$.
+</Step>
+
+<Step n={4} title="Check what has and has not been used">
+No step used truth tables. The proof is accepted because its lines match the permitted shapes, which is what lets a machine check it from the grammar alone.
+</Step>
+
+</WorkedExample>
+
+Theoremhood also has an inductive description. A formula $E$ is a $\Gamma$-theorem iff one of three clauses applies: $E$ lies in $\Lambda\cup\Gamma$; or $E$ is $C[p:=A]\equiv C[p:=B]$ where $A\equiv B$ is already a $\Gamma$-theorem; or $E=B$ where both $A$ and $A\equiv B$ are $\Gamma$-theorems. A proof can be truncated at any line, and any use of a clause is realized by concatenating finitely many proofs and appending the final line. In particular, a proof uses only finitely many hypotheses from $\Gamma$.
+
+## 5. Theorems, metatheorems, and where Chapter I goes next
+
+Beginners often blur three things sharing the word "theorem". A **formula** is an expression in the alphabet. A **theorem** is a formula that occurs in some proof. A **metatheorem** is a statement about the calculus, such as monotonicity or soundness. The turnstile $\vdash$ belongs to the metalanguage and is never a connective inside a formula. Tourlakis stresses the point: in $\Gamma\vdash A$, the theorem is $A$, not the whole expression $\Gamma\vdash A$.
+
+<Definition term="Metatheorem" symbol="⊢">
+A **metatheorem** is a true statement in the metalanguage about the formal system: for instance, about which formulas have proofs, how proof length behaves, or how provability relates to truth tables. Metatheorems about Boolean logic are themselves proved mathematically, usually by induction on the length of a proof or on the complexity of a formula.
+</Definition>
+
+**Monotonicity.** If $\Gamma\subseteq\Delta$ and $\Gamma\vdash A$, then $\Delta\vdash A$. Take a $\Gamma$-proof of $A$. Every line justified as a member of $\Gamma$ is also justified as a member of $\Delta$; other justifications are unchanged. The same sequence is therefore a $\Delta$-proof of $A$.
+
+<Why question="Why can a formal proof ignore meaning, and yet still be worth trusting?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine a board game whose pieces are strings of symbols. The axioms are pieces you may place at any time, hypotheses are pieces supplied by the question, and rules say how to place new pieces from pieces already present. A proof is a legal move sequence ending with the desired piece. Checking legality does not require knowing what the pieces mean.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    The syntactic side consists of the alphabet, grammar, schemata, rules Leibniz and Equanimity, and the predicate $\Gamma\vdash A$. The semantic side consists of states $v$, recursive evaluation $\hat v$, and $\Gamma\models A$: every state making all formulas in $\Gamma$ true makes $A$ true. Soundness, $\Gamma\vdash A$ implies $\Gamma\models A$, is proved by induction on proof length because axioms are tautologies and the rules preserve truth. Completeness, Post's theorem in the Boolean case, is the converse. Together they show that the syntactic game cannot produce false conclusions from true hypotheses.
+  </WhyLevel>
+  <WhyLevel title="Formal reconstruction" depth={3}>
+    Several derived tools make the calculus usable. Since proofs are finite, one proves the deduction theorem schema: if $\Gamma, A\vdash B$, then $\Gamma\vdash A\to B$ in the appropriate form for this calculus. Transitivity of $\vdash$ follows by concatenating proofs and treating the earlier conclusion as a hypothesis. The inductive characterization of theoremhood is equivalent to the sequence definition and convenient for proofs about proofs. Later chapters introduce an equational proof layout in which each step is an equivalence justified by Leibniz, making long derivations readable while keeping every step syntactic.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Proof assistants such as Coq, Isabelle, and Lean scale this architecture up. Inductive types declare the syntax of formulas and proofs, recursive functions define operations on formulae, and metatheorems are proved by induction on syntax or derivation length because the kernel checks only rule applications. Automated reasoning uses the same separation: resolution and SAT solvers manipulate syntactic normal forms whose adequacy is guaranteed by soundness and completeness. Unique readability is the formal core of every parser and type checker.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="A formula has a proof exactly when its truth table comes out true, and the turnstile is simply another connective.">
+Truth tables evaluate formulas in the metatheory; $\Gamma\vdash A$ asserts the existence of a finite annotated sequence of a different kind. The notions are independently defined and not even of the same type: $\vdash$ is not in the alphabet, so placing it inside a formula yields a meaningless string. At this stage no truth table justifies any proof line. Soundness and Post's completeness theorem connect the notions as theorems, not definitions. Keeping them apart avoids circular reasoning, since soundness itself assumes proofs are syntactic objects generated without semantic shortcuts.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From Hilbert calculi to mechanized metatheory">
+The calculus here is small enough to implement in a few lines and exhibits the architecture of real formal systems. A proof checker stores the grammar, represents proofs as formulas with justification tags, and checks each line against axioms, hypotheses, and rule instances. Proof assistants generalize this with inductive syntax trees, structural recursion, and automatically generated induction principles. Completeness theorems such as Post's theorem also underlie SAT solvers: an unsatisfiable Boolean formula has a syntactic resolution refutation, guaranteed to reflect a semantic fact. The Leibniz rule appears in equational logic and term rewriting as contextual replacement, which is why this two-rule presentation anticipates practical verification tools.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="logic-boolean-1"
+  kind="numeric"
+  difficulty={2}
+  answer={41}
+  tolerance={0.01}
+  wrongAnswers={[
+    { value: 40, explanation: 'You may have omitted the initial atom or miscounted one symbol; check L = 4b + 3n + 1 with b = 7 and n = 4.' },
+    { value: 33, explanation: 'That counts three symbols per connective (connective plus parentheses) but forgets the atoms; a formula with 7 binary connectives has 8 atoms.' },
+    { value: 30, explanation: 'That counts one parenthesis per connective instead of a pair: 8 atoms + 11 connectives + 11 parentheses = 30, but each of the 11 connectives brings both a left and a right parenthesis.' },
+  ]}
+  hints={[
+    'First find the number of atoms. Each binary connective increases the number of atoms by one compared with its two subformulae, so a formula with b binary connectives has b + 1 atoms.',
+    'Every connective, whether negation or binary, carries exactly one pair of parentheses. Count atoms, connectives, and parenthesis symbols separately.',
+  ]}
+  solution={'With b = 7 binary connectives there are a = b + 1 = 8 atoms. There are b + n = 7 + 4 = 11 connective symbols and 2(b + n) = 22 parenthesis symbols. Adding the three counts gives 8 + 11 + 22 = 41 symbols. The compact formula L = 4b + 3n + 1 gives 4 times 7 plus 3 times 4 plus 1, which is 28 + 12 + 1 = 41.'}
+>
+In the strict syntax where every negation is written $(\neg A)$ and every binary connective is written $(A\circ B)$, a well-formed formula contains 7 binary connectives and 4 negations. How many symbols in total, including atoms, connectives, and parentheses, make up the formula?
+</Exercise>
+
+<Exercise
+  id="logic-boolean-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`$p \lor (q \to r)$`,
+    String.raw`$((p \to q) \lor (\neg r))$`,
+    String.raw`$(p \lor q \land r)$`,
+    String.raw`$(\neg p \to q)$`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The two binary connectives are not enclosed in their own parentheses: the outer disjunction has no enclosing pair around the full string, and (q to r) is missing its outer parentheses as well.',
+    2: 'Two binary connectives share a single pair of parentheses. Strict syntax requires every binary compound to have its own enclosing pair, so this string cannot be generated by the formation rules.',
+    3: 'A negation must be written as its own parenthesized formula (not p). Here the negation has no wrapper of its own and the string cannot be built from the inductive clauses.',
+  }}
+  hints={[
+    'Check each compound subformula: does it start with a left parenthesis and end with its matching right parenthesis?',
+    'In strict syntax the atom is p, and a negation is (not p) with both a left parenthesis and a right parenthesis before it can be combined with q.',
+  ]}
+  solution={'The second string is built step by step: p and q are atoms, so (p to q) is a WFF; r is an atom, so (not r) is a WFF; combining those two with the disjunction schema gives ((p to q) or (not r)). The other strings violate strict parenthesization.'}
+>
+Which of the following strings is a well-formed formula in Tourlakis's strict syntax, where negation is written $(\neg A)$ and every binary connective is written $(A\circ B)$?
+</Exercise>
+
+<Exercise
+  id="logic-boolean-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Argue by structural induction on the WFF A. Cover the atomic case, the negation case, and the binary case separately.',
+    'In the binary case A = (B o C), the number of binary connectives in A is b(B) + b(C) + 1, while the atoms of A are exactly the atoms of B together with the atoms of C.',
+  ]}
+  solution={'Prove by structural induction on A that a WFF with b binary connectives has b + 1 atoms. Base: an atom has b = 0 and one atom. Negation: if A = (not B), the unary negation adds no binary connective and no atom, so b(A) = b(B) and the atom count is unchanged; by the induction hypothesis it is b(B) + 1. Binary: if A = (B o C), then b(A) = b(B) + b(C) + 1, and the atoms of A are those of B together with those of C in disjoint string positions. By the induction hypothesis the count is (b(B) + 1) + (b(C) + 1) = b(B) + b(C) + 2 = b(A) + 1. Structural induction concludes the claim.'}
+>
+Prove by structural induction on WFFs that every well-formed formula containing $b$ binary connectives has exactly $b+1$ atomic subformulae.
+</Exercise>
+
+<Exercise
+  id="logic-boolean-4"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`$((A \lor B) \lor C) \equiv (A \lor (B \lor C))$, an instance of an axiom schema`,
+    String.raw`$\Gamma \vdash A$, meaning that some finite $\Gamma$-proof contains $A$`,
+    String.raw`$(\neg A) \equiv (A \equiv \bot)$, an axiom instance`,
+    String.raw`$A \lor \neg A$, an axiom schema instance for excluded middle`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'This is a WFF and an axiom instance, so it is a formula of the object language rather than a statement in the metalanguage.',
+    2: 'This equivalence is a Boolean formula (indeed an axiom instance); it contains no turnstile and is not a claim about proofs.',
+    3: 'The excluded-middle formula is an axiom instance, hence a WFF. It is an object-language theorem, not a metatheorem.',
+  }}
+  hints={[
+    'A metatheorem talks about the proof calculus. Check whether the expression is itself a string over the Boolean alphabet.',
+    'The turnstile is not one of the Boolean connectives.',
+  ]}
+  solution={'Only Gamma proves A is a statement in the metalanguage about the existence of a finite proof. It is not a WFF, because the turnstile is not in the Boolean alphabet. The other options are object-language formulas, specifically axiom instances.'}
+>
+Which of the following items is a metatheorem rather than a theorem or formula of Boolean logic?
+</Exercise>
+
+## 7. Synthesis
+
+Section 1 of Tourlakis's Boolean Logic builds three layers. **Syntax** supplies the alphabet, formula constructions, and the inductive definition of WFFs. **Reasoning about syntax** uses complexity and structural induction to prove properties of all formulae, while unique readability justifies recursive definitions such as substitution and truth evaluation. **Formal proof** uses axiom schemata, Leibniz, and Equanimity to generate proofs from hypotheses; a formula occurring in a proof is a theorem, and the assertion that it does is a metatheorem.
+
+Two boundaries matter. The turnstile $\vdash$ is not a connective, and $\top,\bot$ inside formulas are not truth values. Semantic truth tables and syntactic proofs remain independent until soundness and completeness connect them. In Chapter I Section 2 you will meet equational proof layouts, richer derived rules, and the deduction theorem; Section 3 proves soundness and Post's theorem and develops resolution.
+
+<Synthesis title="Boolean beginnings at a glance">
+- **Syntax:** atoms are variables, $\bot$, $\top$; compounds are $(\neg B)$ and $(B\circ C)$ with $\circ\in\{\land,\lor,\to,\equiv\}$; nothing else is a WFF.
+- **Complexity:** $c(\text{atom})=0$, $c((\neg B))=c(B)+1$, $c((B\circ C))=c(B)+c(C)+1$; subformulae are smaller, so structural induction is valid.
+- **Unique readability:** bracket balance plus positive prefix excess gives one main connective and unique subformulae.
+- **Recursion on syntax:** variables, substitution $A[p:=B]$, and truth evaluation $\hat v$ are well-defined; semantics lives in the metatheory with values 0 and 1.
+- **Calculus:** axioms $\Lambda$ plus Leibniz and Equanimity; a $\Gamma$-proof is a finite annotated sequence, $\Gamma\vdash A$ means $A$ occurs in one, and $\vdash A$ is the absolute case.
+- **Theorem versus metatheorem:** the theorem is a formula; the metatheorem is a statement about proofs such as monotonicity, soundness, completeness, or the deduction theorem.
+</Synthesis>

@@ -1,0 +1,338 @@
+export const encapSteps = [
+  {
+    op: 'Hand the application payload to TCP, which adds its header',
+    from: String.raw`M = L \ \text{application payload bytes}`,
+    to: String.raw`S = L + 20 + o_{\mathrm{TCP}}`,
+    why: String.raw`TCP prepends a fixed 20-byte header and any negotiated options $o_{\mathrm{TCP}}$, which must be a multiple of 4 bytes and at most 40 bytes. The resulting object is a TCP segment: $L$ payload bytes wrapped in transport control fields such as source port, destination port, sequence number, acknowledgment number, flags and window.`,
+  },
+  {
+    op: 'Hand the segment to IPv4, which adds its own header',
+    from: String.raw`S = L + 20 + o_{\mathrm{TCP}}`,
+    to: String.raw`D = S + 20 + o_{\mathrm{IP}} = L + 40 + o_{\mathrm{TCP}} + o_{\mathrm{IP}}`,
+    why: String.raw`IPv4 prepends a fixed 20-byte header plus optional fields $o_{\mathrm{IP}}$ of at most 40 bytes. The result is an IP datagram of $D$ bytes. The IP header carries the source and destination addresses, the protocol number 6 for TCP, time-to-live, and header checksum, but it does not inspect the TCP header.`,
+  },
+  {
+    op: 'Hand the datagram to Ethernet, which adds a header and a trailer',
+    from: String.raw`D = L + 40 + o_{\mathrm{TCP}} + o_{\mathrm{IP}}`,
+    to: String.raw`F = D + 14 + 4 = L + 58 + o_{\mathrm{TCP}} + o_{\mathrm{IP}}`,
+    why: String.raw`A link layer wraps the datagram in a frame. Ethernet adds a 14-byte header (destination MAC address, source MAC address, EtherType) in front and a 4-byte frame check sequence in the rear, so 18 bytes in total. The frame length is therefore $F$, and only the inner $L$ bytes are application data.`,
+  },
+  {
+    op: 'Measure the fraction of transmitted bytes that carry application data',
+    from: String.raw`F = L + 58 + o_{\mathrm{TCP}} + o_{\mathrm{IP}}`,
+    to: String.raw`\eta = \frac{L}{F} = \frac{L}{L + 58 + o_{\mathrm{TCP}} + o_{\mathrm{IP}}}`,
+    why: String.raw`Dividing payload bytes by total frame bytes gives the payload efficiency $\eta$. Its complement $1-\eta$ is the header-and-trailer overhead. Because the overhead is nearly constant while the payload varies, $\eta$ rises with $L$: large transfers amortise headers, small interactive messages do not.`,
+  },
+  {
+    op: 'Impose the no-fragmentation condition at the IP layer',
+    from: String.raw`D = L + 40 + o_{\mathrm{TCP}} + o_{\mathrm{IP}} \le \mathrm{MTU}`,
+    to: String.raw`L \le \mathrm{MTU} - 40 - o_{\mathrm{TCP}} - o_{\mathrm{IP}} = 1460 - o_{\mathrm{TCP}} - o_{\mathrm{IP}}`,
+    why: String.raw`The 1500-byte Ethernet MTU limits the IP datagram, not the Ethernet frame and not the application payload. Rearranging the inequality for the default MTU of 1500 bytes gives the largest payload that fits in one unfragmented datagram. With no options this is $1460$ bytes; every 4 bytes of options reduces it by 4.`,
+    geometry: 'Picture nested envelopes: the application letter sits inside a TCP envelope, which sits inside an IP envelope, which sits inside an Ethernet envelope. Each envelope adds its own label to the outside and never rewrites the letter inside.',
+  },
+];
+
+<PrereqNote>
+You need only bits, bytes and powers of two. A byte is eight bits; header sizes are counted in bytes. Every protocol concept used below — protocol, layer, encapsulation, address, port and socket — is defined in the chapter, so no prior networking course is assumed.
+</PrereqNote>
+
+Computer networks rarely share a single link technology. One host reaches the network through wired Ethernet, another through Wi-Fi, a third through a cellular modem, and between them sit fibre links, switches and routers. Yet an application on the first host can open a reliable stream to the third as if they shared one homogeneous network. The architecture that makes this possible is the TCP/IP protocol suite, and the first chapter of *TCP/IP Illustrated, Volume 1* surveys it before any single protocol is dissected. The guiding question is architectural: what minimal set of rules lets independent, changing networks cooperate while each link and each application evolves on its own schedule?
+
+W. Richard Stevens approaches the suite from the packet level: every claim about a protocol can be checked by inspecting bytes in a capture. We follow that spirit here. After this chapter you will be able to describe the four layers, follow a message down the stack and back up, compute exactly how many bytes a payload occupies on an Ethernet wire, decode an IPv4 prefix into a network size, and explain why the suite offers two transport protocols rather than one. These tools recur throughout the rest of the book, where each header field becomes a concrete mechanism.
+
+<SourceRef>Stevens, TCP/IP Illustrated, Volume 1: The Protocols, Chapter 1 (Introduction), pp. 16–35</SourceRef>
+
+## 1. The internetworking problem
+
+Suppose every network vendor designed its own complete communication system: addresses, routing, error recovery and applications all in one. Two such systems could not be joined without a translator that understood both entirely. The TCP/IP design instead factors communication into layers, and places a single common protocol, IP, at the narrow waist where all networks meet. A local network can use whatever link technology it likes as long as it can carry IP datagrams; an application can use whatever transport behaviour it needs as long as it runs over IP.
+
+<Definition term="Protocol">
+A **protocol** is a set of rules governing communication between peer entities at the same layer. It specifies the syntax and order of messages exchanged, the meaning of each field, and the actions taken on sending, receiving, timing out or detecting an error. HTTP, TCP, IP and Ethernet are protocols at different layers and on different time scales.
+</Definition>
+
+<Definition term="Layer">
+A **layer** groups functions that share a level of abstraction and provides a defined service to the layer above while hiding how the layer below implements that service. A layer speaks logically with its peer on a remote host, not with the layer immediately below on the same host.
+</Definition>
+
+<Intuition>
+Think of sending a letter through a global postal system. You write the letter and put it in an envelope addressed to a person in another country. The local post office puts your envelope into a sack bound for an international sorting centre; an airline loads the sack into a container; a truck carries the container to an airport. At each stage a new label is added for that stage's routing, and at each stage the previous labels remain intact inside. Neither the airline nor the truck driver reads your letter, and neither needs to know how the foreign postal service sorts mail. The TCP/IP layers work the same way: each layer adds its own envelope for a different audience and trusts the layer below only for the service it provides.
+</Intuition>
+
+The service model is deliberately narrow. A layer does not promise perfection; it promises a specific contract. IP promises to attempt delivery of each datagram toward the destination, with no guarantee about loss, duplication, ordering or delay. That best-effort contract is simple enough for almost any link technology to satisfy, which is why IP can run over so many of them. Richer behaviour, when needed, is added at the endpoints.
+
+## 2. Four layers and two kinds of communication
+
+The TCP/IP suite is usually drawn as four layers, listed here from the top down. Each row names the layer, the typical protocols, the data unit it produces, and the addressing information that layer understands.
+
+| Layer | Typical protocols | Data unit | Scope of address |
+|---|---|---|---|
+| Application | HTTP, SMTP, DNS, Telnet, FTP | Message or stream | Host name, URL, service name |
+| Transport | TCP, UDP | TCP segment, UDP datagram | Port number |
+| Network | IPv4, ICMP, IGMP | IP datagram | IPv4 address |
+| Link | Ethernet, token ring, serial links | Frame | Link-layer (MAC) address |
+
+The layers correspond to two fundamentally different kinds of communication. The **network layer** provides host-to-host delivery across an internetwork: IP routes each datagram from source host to destination host, hop by hop, using the destination IP address. The **transport layer** provides process-to-process delivery on the destination host: TCP and UDP use port numbers to hand the payload to the correct application process. The lower layers therefore care only about getting a packet to a machine or across one link, while the transport layer distinguishes which conversation on that machine the packet belongs to.
+
+<Definition term="Encapsulation">
+**Encapsulation** is the mechanism by which each layer treats the data unit received from the layer above as an opaque payload and prepends its own header, and at the link layer appends a trailer as well. On reception, the process reverses: each layer reads and removes its own header, uses it to decide where the payload goes next, and passes the remainder upward.
+</Definition>
+
+<Definition term="Protocol data unit">
+The **protocol data unit** (PDU) is the named data object at each layer. An application message becomes a transport PDU (a TCP segment or UDP datagram) after the transport header is added, an IP datagram after the IP header is added, and a frame after the link header and trailer are added. The payload of one layer's PDU is the entire PDU of the layer above.
+</Definition>
+
+<Rigor>
+Two structural facts make the four-layer model precise. First, **encapsulation is recursive**: if $X_n$ is the PDU at layer $n$, then $X_n = H_n \,\|\, X_{n+1}$ where $H_n$ is that layer's header and $\|$ denotes concatenation; at the link layer a trailer is appended as well. Second, **demultiplexing keys are local to each layer**: Ethernet uses the 16-bit EtherType value to know that the frame carries IPv4, IPv4 uses the 8-bit protocol field to know that the datagram carries TCP (value 6) or UDP (value 17) or ICMP (value 1), and TCP or UDP uses the 16-bit destination port to select the receiving process. Each layer reads only its own header and never needs to parse the headers of layers above it. Routers therefore operate on IP datagrams and link-layer headers; only end hosts process the transport header.
+</Rigor>
+
+## 3. Encapsulation accounting: bytes on the wire
+
+Header sizes are where the architecture becomes quantitative. In the classic TCP/IPv4 stack without optional fields, the TCP header is 20 bytes, the IPv4 header is 20 bytes, and Ethernet contributes 14 bytes of header plus a 4-byte frame check sequence, 18 bytes altogether. TCP and IPv4 headers may each carry up to 40 bytes of options, always in 4-byte increments. UDP has a fixed 8-byte header and no options. The following derivation tracks an application payload of $L$ bytes through the stack and records the resulting sizes.
+
+<Derivation title="Frame size, payload efficiency, and the MTU limit" steps={encapSteps} />
+
+<InteractiveEquation
+  title="Encapsulation overhead for a TCP/IPv4 payload over Ethernet"
+  formula={String.raw`F = L + h_{\mathrm{TCP}} + h_{\mathrm{IP}} + 18, \qquad \eta = \frac{L}{F}`}
+  symbols={[
+    { symbol: 'L', label: 'Application payload', meaning: 'Bytes of application data handed to TCP. Each slider step is 4 bytes because header options are multiples of 4 bytes.' },
+    { symbol: String.raw`h_{\mathrm{TCP}}`, label: 'TCP header', meaning: '20 fixed bytes plus negotiated TCP options, which range from 0 to 40 bytes.' },
+    { symbol: String.raw`h_{\mathrm{IP}}`, label: 'IPv4 header', meaning: '20 fixed bytes plus IPv4 options, which range from 0 to 40 bytes.' },
+    { symbol: 'F', label: 'Ethernet frame size', meaning: 'Payload plus TCP header, IPv4 header, and the 18 bytes of Ethernet header and trailer.' },
+    { symbol: String.raw`\eta`, label: 'Payload efficiency', meaning: 'Application payload bytes divided by total frame bytes, expressed as a percentage.' },
+  ]}
+  controls={[
+    { key: 'payload', label: 'Application payload L', min: 64, max: 1460, step: 4, defaultValue: 1460, unit: 'bytes' },
+    { key: 'tcpOpt', label: 'TCP options', min: 0, max: 40, step: 4, defaultValue: 0, unit: 'bytes' },
+    { key: 'ipOpt', label: 'IPv4 options', min: 0, max: 40, step: 4, defaultValue: 0, unit: 'bytes' },
+  ]}
+  readout={(v) => {
+    const L = Math.round(v.payload);
+    const tcpH = 20 + Math.round(v.tcpOpt);
+    const ipH = 20 + Math.round(v.ipOpt);
+    const datagram = L + tcpH + ipH;
+    const frame = datagram + 18;
+    const eff = (100 * L) / frame;
+    const overhead = (100 * (frame - L)) / frame;
+    return [
+      { label: 'TCP segment', value: `${L + tcpH} bytes` },
+      { label: 'IPv4 datagram', value: `${datagram} bytes` },
+      { label: 'Ethernet frame', value: `${frame} bytes` },
+      { label: 'Header and trailer overhead', value: `${overhead.toFixed(2)}%` },
+      { label: 'Payload efficiency', value: `${eff.toFixed(2)}%`, tone: datagram <= 1500 ? 'green' : 'red' },
+      { label: '1500-byte MTU check', value: datagram <= 1500 ? 'Fits in one IP datagram (no fragmentation)' : `Exceeds MTU by ${datagram - 1500} bytes (fragmentation needed)`, tone: datagram <= 1500 ? 'green' : 'red' },
+    ];
+  }}
+  note="Assumptions: Ethernet II with a 14-byte header and 4-byte frame check sequence, no VLAN tag and no preamble or inter-frame gap; IPv4 header 20 bytes plus options; TCP header 20 bytes plus options. The 1500-byte MTU limits the IP datagram (IP header + TCP header + payload), not the Ethernet frame."
+/>
+
+Drag the payload slider downward and watch efficiency fall: at the default 1460-byte payload the frame carries 1518 bytes with 96.18 percent efficiency, while at a 64-byte payload with the same headers the frame is 122 bytes and efficiency drops to 52.46 percent. Add TCP options, for instance 12 bytes of timestamps, and the datagram at a 1460-byte payload grows to 1512 bytes, past the MTU, so the red check warns that the IP layer must fragment or the sender must reduce the payload.
+
+<WorkedExample title="A full-size TCP segment on Ethernet" difficulty="Easy">
+
+An application writes 1460 bytes to a TCP socket. TCP and IPv4 use no options, and the packet travels over Ethernet II with a 1500-byte MTU. Find the TCP segment size, the IP datagram size, the Ethernet frame size, the payload efficiency, and the effect of writing one more byte.
+
+<Step n={1} title="Add the TCP header">
+TCP prepends 20 bytes, so the segment is $1460 + 20 = 1480$ bytes. These 1480 bytes are the payload of the IP datagram that follows.
+</Step>
+
+<Step n={2} title="Add the IPv4 header">
+IPv4 prepends another 20 bytes, giving a datagram of $1480 + 20 = 1500$ bytes. This exactly equals the Ethernet MTU, so the datagram fits in one IP packet and no fragmentation occurs.
+</Step>
+
+<Step n={3} title="Add the Ethernet header and trailer">
+Ethernet adds 14 bytes in front and 4 bytes at the end, so the frame is $1500 + 18 = 1518$ bytes from destination MAC address through frame check sequence, excluding the preamble and inter-frame gap.
+</Step>
+
+<Step n={4} title="Compute the efficiency and check the boundary">
+The payload efficiency is $\eta = 1460/1518 = 0.96179$, about 96.18 percent, and the overhead is $58/1518 = 3.82$ percent. If the application writes 1461 bytes instead, the datagram becomes 1501 bytes, one byte over the MTU. With the Don't Fragment flag set the packet is dropped and an ICMP error is returned; otherwise IPv4 splits the datagram into two fragments. The 1460-byte payload is therefore the natural maximum for TCP over IPv4 without options on a 1500-byte MTU link.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="One-byte interactive payloads pay far more than 3.8 percent overhead">
+The 3.82 percent overhead above is a best case that assumes a full payload. Consider a Telnet keystroke: the application sends 1 byte. TCP adds 20 bytes and IPv4 adds 20, producing a 41-byte IP datagram. With the 18 bytes of Ethernet header and trailer the frame is 59 bytes, and Ethernet also requires a minimum frame of 64 bytes from destination address through frame check sequence, so the network interface pads it to 64 bytes. Only 1 of those 64 bytes is user data: efficiency is $1/64 = 1.56$ percent, and overhead is 98.44 percent. Header accounting must always be done relative to the payload size actually carried.
+</Counterexample>
+
+## 4. Addressing and demultiplexing: who and which process
+
+Every layer that delivers data to one of several possible recipients needs an address. At the network layer that address is the 32-bit IPv4 address, traditionally written as four decimal octets separated by dots, such as 192.0.2.17. Bits are divided into a **network prefix** that identifies a network and a **host suffix** that identifies an interface on that network. Stevens' chapter describes the historical classful scheme, in which the first bits fixed the split: class A begins with bit 0 and uses 8 network bits, class B begins with bits 10 and uses 16, class C begins with bits 110 and uses 24. The classful scheme wasted much of the space as networks multiplied, and modern practice generalises it to classless inter-domain routing (CIDR), where any prefix length $p$ from 0 to 32 is allowed and written after a slash, as in 192.0.2.0/24.
+
+With a 32-bit address space there are $2^{32} = 4{,}294{,}967{,}296$ addresses. For a prefix length $p$, the network holds $2^{32-p}$ addresses. Under the classic rule the lowest address (all host bits zero) names the network itself and the highest (all host bits one) is the directed broadcast address, leaving $2^{32-p}-2$ usable interface addresses for $p \le 30$. Two modern exceptions matter in practice: a /31 can be used for a point-to-point link with two addresses, and a /32 names a single host. The visual mask follows the same arithmetic: $p$ leading one-bits followed by $32-p$ zero-bits, written in decimal octets.
+
+<InteractiveEquation
+  title="IPv4 block size from a prefix length"
+  formula={String.raw`N_{\mathrm{addr}} = 2^{32-p}, \qquad N_{\mathrm{host}} = 2^{32-p} - 2`}
+  symbols={[
+    { symbol: 'p', label: 'Prefix length', meaning: 'Number of leading network bits in a 32-bit IPv4 address; 8, 16 and 24 are the historical class A, B and C boundaries.' },
+    { symbol: String.raw`N_{\mathrm{addr}}`, label: 'Block size', meaning: 'Total addresses in the block, equal to two raised to the power 32 minus p.' },
+    { symbol: String.raw`N_{\mathrm{host}}`, label: 'Usable host addresses', meaning: 'Block size minus the network address and the directed broadcast address under the classic rule.' },
+  ]}
+  controls={[{ key: 'prefix', label: 'Prefix length p', min: 8, max: 32, step: 1, defaultValue: 24 }]}
+  readout={(v) => {
+    const p = Math.round(v.prefix);
+    const bits = 32 - p;
+    const total = 2 ** bits;
+    const usable = p <= 30 ? total - 2 : p === 31 ? 2 : 1;
+    const mask = [0, 8, 16, 24].map((shift) => {
+      const part = Math.max(0, Math.min(8, p - shift));
+      return 256 - 2 ** (8 - part);
+    }).join('.');
+    return [
+      { label: 'Host bits 32 − p', value: `${bits}` },
+      { label: 'Network mask', value: mask },
+      { label: 'Total addresses', value: total.toLocaleString('en-US') },
+      { label: 'Usable host addresses', value: usable.toLocaleString('en-US'), tone: 'accent' },
+      { label: 'Classic class', value: p === 8 ? 'Class A (/8)' : p === 16 ? 'Class B (/16)' : p === 24 ? 'Class C (/24)' : 'CIDR block (not a classful boundary)' },
+    ];
+  }}
+  note="The host formula subtracts the all-zero network address and all-ones broadcast address, valid for prefixes up to /30 under the classic rule. Point-to-point /31 links use both addresses and /32 names a single host, so the readout handles those two modern cases separately."
+/>
+
+Above the network layer, delivery to a specific conversation uses **port numbers**. TCP and UDP headers each contain 16-bit source and destination ports, giving 65,536 values from 0 to 65,535. Ports 0 through 1023 are the well-known ports assigned to standard services, for example 80 for HTTP, 25 for SMTP and 53 for DNS; the IANA dynamic range 49152 through 65535 is available for temporary client ports, though many systems use other ranges by configuration. A TCP connection is uniquely named by four values: source IP address, source port, destination IP address and destination port. A server listening on port 80 can therefore serve thousands of clients simultaneously, because each client's connection differs in at least one of the other three fields. A pair of (IP address, port) values at one endpoint is a **socket**, and the pair of sockets identifies the connection.
+
+Demultiplexing proceeds by keys in a fixed order. A frame arrives at a host's network interface; the link layer checks the frame check sequence and reads the destination MAC address. If the frame is addressed to this interface or to a broadcast address, the link layer looks at the EtherType field (0x0800 for IPv4), strips its header and passes the datagram to the IPv4 module. IPv4 validates its header and checksum and reads the protocol field: 1 means ICMP, 6 means TCP, 17 means UDP. Each transport module then reads the destination port and delivers the payload to the matching process. Routers along the path perform only the lower two steps: they decapsulate to the IP datagram, consult their forwarding table for the destination IP address, replace the link header for the next hop and send the frame onward.
+
+<Counterexample title="Why routers forward without reading TCP port numbers">
+It is tempting to imagine that routers look inside TCP headers to decide where packets should go. Consider a packet from a client port 40000 to a server port 80. When a router's routing table has a default route toward one upstream provider, the router forwards the packet using only the destination IP prefix, regardless of the port. Two packets of the same TCP connection can even take different paths after a routing change and arrive reordered; TCP's sequence numbers at the endpoints are what restore order. If the port mattered to the router, encrypted or fragmented packets without a readable transport header could not be forwarded at all.
+</Counterexample>
+
+## 5. TCP and UDP: two transport contracts
+
+IP delivers datagrams host to host without guarantees. Applications often need more, and sometimes they specifically do not want more. TCP and UDP answer that split.
+
+TCP provides a **connection-oriented, reliable byte stream**. Before data flows, the two endpoints perform a three-way handshake to synchronise initial sequence numbers and exchange options. Every byte is numbered; the receiver acknowledges contiguous data received, and the sender retransmits after a timeout or fast retransmit when acknowledgments are missing. A sliding window controls how much unacknowledged data may be in flight, which is how TCP adapts its sending rate to the network. Data arrives as an ordered stream of bytes with no preserved message boundaries: if a sender writes twice, a receiver may read the two writes in one call or split them differently. Flow control prevents a fast sender from overrunning a slow receiver, and congestion control limits the sender's share of network capacity. All of this state lives in the two endpoints; routers remain unaware of connections.
+
+UDP provides a **connectionless, best-effort datagram service**. Its header is only 8 bytes: source port, destination port, length and a checksum covering the payload and parts of the IP header. Each send operation produces one datagram that either arrives intact or not at all, so message boundaries are preserved. UDP performs no handshake, no acknowledgment, no retransmission, no ordering and no congestion control of its own. Applications that use UDP either tolerate occasional loss — as voice and video traffic often does, where a late retransmitted packet is useless — or build their own reliability above UDP. DNS queries are a classic example: a single request and reply fit in one datagram, and a lost query is simply retried by the resolver.
+
+| Property | TCP | UDP |
+|---|---|---|
+| Connection state | Handshake and teardown; per-connection state at both endpoints | None; each datagram is independent |
+| Reliability | Acknowledgments, retransmission, ordering | None at the transport layer |
+| Message boundaries | Not preserved; byte stream | Preserved; one send gives one datagram |
+| Header size | 20 bytes plus up to 40 bytes of options | 8 bytes |
+| Typical uses | Web, email, file transfer, remote login | DNS, real-time voice and video, DHCP, SNMP |
+
+<Misconception belief="Because TCP is reliable, IP underneath it must also be reliable, and once an application uses TCP its data is guaranteed to arrive.">
+IP remains best effort everywhere, and routers drop datagrams whenever queues fill or a link fails. TCP reliability is an end-to-end protocol that detects loss and retries, not a property of the network. If the path stays broken, or the peer host crashes or is disconnected, retransmissions time out and the connection is eventually reset; TCP cannot deliver data to a machine that no longer exists. UDP is not a broken version of TCP but a different contract that leaves recovery to the application.
+</Misconception>
+
+<Why question="Why split communication into layers with separate headers instead of designing one protocol that does everything?">
+  <WhyLevel title="Intuition" depth={1}>
+    A single all-in-one protocol would have to be rewritten every time a new link technology appeared, and every application would have to understand every link detail. Layers give each concern a separate envelope. Ethernet worries about bits on one cable, IP worries about moving a datagram between networks, TCP worries about reliable delivery to a process, and the application worries about meaning. A change inside one envelope does not require rewriting the others.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    Formally, each layer defines a service interface and a peer protocol. Encapsulation composes them: the PDU at layer n is the header of layer n concatenated with the PDU of layer n+1. Demultiplexing is a sequence of key lookups, each local to a layer: EtherType selects IPv4, the IP protocol field selects TCP or UDP or ICMP, and the destination port selects a process. Because each layer's header is self-describing for the layer above, independent implementations can interoperate without sharing internal data structures.
+  </WhyLevel>
+  <WhyLevel title="Formal architecture and the end-to-end argument" depth={3}>
+    The design reflects the end-to-end argument: functions that can be implemented completely and correctly only with the knowledge and help of the communicating endpoints, such as reliable delivery, ordered delivery and encryption, belong in the endpoints rather than in the network. The network keeps only the minimal function needed for every application, forwarding IP datagrams. This explains why IP is best effort and why TCP's state lives only in hosts. It also explains the narrow waist: a single network-layer protocol above arbitrary link layers and below arbitrary transport protocols gives the maximum reach for the minimum set of required functions.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The architecture is still the arena of systems research. QUIC carries streams, encryption and congestion control inside UDP datagrams because middleboxes and operating systems made changing TCP difficult, an encapsulation strategy that deploys new transport behaviour without upgrading routers. Datacenter designs such as RDMA over Converged Ethernet and programmable switch pipelines push congestion control and load balancing into specialised hardware while preserving the IP forwarding model. Each of these systems is an experiment in where to place a function inside the layered envelope.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From Stevens' packet tours to modern Internet transport">
+Stevens wrote when the suite had settled into its classic form: IPv4 everywhere, TCP and UDP as the two transports, Ethernet as the dominant local link. The architecture he described predicted its own extensibility. IPv6 keeps the same layering with 128-bit addresses; mobile and satellite links carry the same IP datagrams; HTTP/3 runs over QUIC over UDP; and video streaming, online gaming and industrial control build application-specific reliability on top of UDP. Each layer's header remains readable by its peer and by diagnostic tools, which is why packet captures and tools such as tcpdump remain the primary microscope of Internet behaviour.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="tcpip-layers-1"
+  kind="numeric"
+  difficulty={1}
+  answer={558}
+  tolerance={0.01}
+  unit="bytes"
+  wrongAnswers={[
+    { value: 540, explanation: 'That is the IPv4 datagram: 512 payload bytes plus an 8-byte UDP header plus a 20-byte IPv4 header. Add the 18 bytes of Ethernet header and trailer to get the frame size.' },
+    { value: 548, explanation: 'You added the 14-byte Ethernet header but omitted the 4-byte frame check sequence at the end of the frame.' },
+    { value: 530, explanation: 'You omitted the 20-byte IPv4 header. The datagram is UDP header plus payload plus IPv4 header.' },
+    { value: 520, explanation: 'You counted only the 8-byte UDP header and forgot both the 20-byte IPv4 header and the 18 bytes of Ethernet header and trailer.' },
+  ]}
+  hints={[
+    String.raw`List the headers in order: UDP (8 bytes), IPv4 (20 bytes, no options), Ethernet header (14 bytes) and Ethernet trailer (4 bytes).`,
+    String.raw`Add them to the 512-byte payload: $512 + 8 + 20 + 14 + 4$.`,
+  ]}
+  solution={String.raw`The UDP datagram is $512 + 8 = 520$ bytes. Adding the 20-byte IPv4 header gives a $540$-byte IP datagram, which is below the 1500-byte MTU. Ethernet adds a 14-byte header and a 4-byte frame check sequence, so the frame has $540 + 14 + 4 = 558$ bytes. Its payload efficiency is $512/558 = 91.76$ percent.`}
+>
+A UDP application sends a 512-byte payload over IPv4 with no IPv4 or UDP options on an Ethernet II network (no VLAN tag). Including the Ethernet header, the IP datagram and the Ethernet trailer, how many bytes long is the Ethernet frame? (Exclude the preamble and inter-frame gap.)
+</Exercise>
+
+<Exercise
+  id="tcpip-layers-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The destination MAC address and the TCP destination port number',
+    'The destination IPv4 address in the IP header',
+    'The destination port number and the TCP sequence number',
+    'The UDP length field and the checksum',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'A router does rewrite the link-layer header for the next hop, and it reads the old destination MAC address only to recognise frames addressed to itself. It does not inspect the TCP destination port; that belongs to the destination host\'s transport layer.',
+    2: 'Port numbers and sequence numbers live in the TCP header, which is payload to IP. Routers forward IP datagrams without parsing TCP, and sequence numbers are meaningful only to the two connection endpoints.',
+    3: 'UDP length and checksum are transport-layer fields. A router does not use them to choose an outgoing interface; forwarding is driven by the destination IP address.',
+  }}
+  hints={[
+    'Which address identifies a network interface on the destination network rather than a process?',
+    'Remember which header each layer reads before handing data upward.',
+  ]}
+  solution={'A router operates at the network layer. It decapsulates the incoming frame to an IP datagram, reads the destination IPv4 address, looks that address up in its forwarding table to choose the next hop, and encapsulates the datagram in a fresh link-layer frame for that hop. TCP and UDP headers are treated as payload and are not parsed by the router.'}
+>
+When an IPv4 router forwards a packet from one Ethernet network to another, which header information drives its forwarding decision?
+</Exercise>
+
+<Exercise
+  id="tcpip-layers-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Describe what each layer assumes about the layer below it and what it exposes to the layer above.',
+    'Use the idea of an opaque payload: TCP sees IP only as a best-effort datagram service, and IP sees the frame only as a link that carries datagrams to the next hop.',
+    'Connect this to demultiplexing keys: EtherType, IP protocol field and port numbers.',
+  ]}
+  solution={'The layers communicate only through service interfaces and headers, so each layer can be replaced without changing the others. TCP builds reliable segments on top of the IP service, which promises only best-effort host-to-host delivery of datagrams; TCP does not depend on Ethernet addresses, frame formats or any guarantee from the link. When a packet is sent over Ethernet, the link layer adds its own header and EtherType and carries the IP datagram to the next hop; when it is sent over Wi-Fi, a different link header and framing are used, but the IP datagram handed down is unchanged. Routers forward based on the destination IP address and the IP protocol field tells the destination host which transport module to invoke. TCP header fields, including ports and sequence numbers, are carried as opaque payload through the network and are interpreted only by the two end hosts. Therefore TCP can run unchanged over any link technology that can carry IP datagrams, and routers never need to understand TCP.'}
+>
+Explain why the same TCP implementation can run over Ethernet, Wi-Fi and a point-to-point serial link without modification, and why a router between those links does not need to understand TCP.
+</Exercise>
+
+<Exercise
+  id="tcpip-layers-4"
+  kind="numeric"
+  difficulty={2}
+  answer={1022}
+  tolerance={0.01}
+  unit="addresses"
+  wrongAnswers={[
+    { value: 1024, explanation: 'You computed the block size 2 to the power 10 but forgot to subtract the all-zero network address and the all-ones broadcast address.' },
+    { value: 510, explanation: 'That is the usable count for a /23 block (2 to the power 9 minus 2). A /22 leaves 32 minus 22 equals 10 host bits.' },
+    { value: 1020, explanation: 'You subtracted 4 instead of 2. The classic rule removes exactly two addresses: the network address and the directed broadcast address.' },
+  ]}
+  hints={[
+    'A /22 prefix leaves how many host bits?',
+    'Usable hosts equal 2 to the power of the host-bit count, minus 2.',
+  ]}
+  solution={String.raw`A /22 prefix fixes 22 of the 32 bits, leaving $32 - 22 = 10$ host bits. The block therefore contains $2^{10} = 1024$ addresses. Under the classic rule, the all-zero address identifies the network and the all-ones address is the directed broadcast, leaving $1024 - 2 = 1022$ usable interface addresses.`}
+>
+An IPv4 subnet is assigned the prefix 198.51.100.0/22. Under the classic host-counting rule, how many usable interface addresses does this block contain?
+</Exercise>
+
+## 7. Synthesis
+
+The TCP/IP architecture is a small set of composable ideas. Layering separates the internetworking problem into four scopes: link technologies move frames between adjacent interfaces, IP moves datagrams between hosts across an internetwork, TCP or UDP moves data between processes on those hosts, and applications give the data meaning. Encapsulation makes the separation physical: every layer prepends its own control information, so a frame on an Ethernet cable is the recursive sum of an application payload, a transport header, an IP header and a link header and trailer. The numbers follow directly from that nesting: a zero-option TCP/IPv4 packet costs 40 bytes of transport and network headers, Ethernet adds 18 more, a full 1460-byte payload achieves 96.18 percent efficiency in a 1518-byte frame, and the 1500-byte MTU caps the IP datagram, leaving 1460 bytes for TCP payload and 1472 bytes for UDP payload.
+
+Addressing and demultiplexing give each layer a local key: an IPv4 prefix and host suffix at the network layer, a protocol number to choose the transport module, and port numbers to choose the process. TCP and UDP are two different answers to the transport question. TCP spends state and handshakes to offer a reliable ordered byte stream with congestion and flow control; UDP stays minimal, preserving message boundaries and leaving recovery to the application. The next chapters zoom into each envelope in turn, beginning with the link layer and the frame formats that carry these nested packets.
+
+<Synthesis title="TCP/IP layering at a glance">
+- **Four layers:** application, transport, network, link. Each offers a service to the layer above and uses only the service of the layer below.
+- **Encapsulation:** message to segment or datagram to IP datagram to frame; each header travels with the payload and is read only by its peer layer.
+- **Sizes on Ethernet:** TCP 20 bytes plus options, IPv4 20 bytes plus options, Ethernet 18 bytes including trailer; frame $F = L + h_{\mathrm{TCP}} + h_{\mathrm{IP}} + 18$.
+- **MTU rule:** the 1500-byte Ethernet MTU limits the IP datagram; without options a TCP payload carries at most 1460 bytes and a UDP payload at most 1472 bytes.
+- **Addressing keys:** IPv4 prefix and host bits at the network layer; protocol field selects ICMP, TCP or UDP; 16-bit ports select processes; the four-tuple names a TCP connection.
+- **Transport choice:** TCP is a reliable ordered byte stream; UDP is a minimal datagram service that preserves boundaries.
+</Synthesis>

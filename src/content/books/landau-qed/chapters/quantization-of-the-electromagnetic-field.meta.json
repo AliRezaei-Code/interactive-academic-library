@@ -1,0 +1,145 @@
+{
+  "id": "quantization-of-the-electromagnetic-field",
+  "bookId": "landau-qed",
+  "title": "Quantization of the Free Electromagnetic Field: Photons and Gauge Invariance",
+  "subtitle": "From Maxwell's transverse waves to photons: oscillator modes, zero-point energy, and why gauge invariance leaves two polarizations",
+  "chapterLabel": "Chapter I · Photons · §§2–4",
+  "pageRefs": "Chapter I, §§2–4, pp. 5–14 (2nd English ed., 1982)",
+  "estimatedMinutes": 45,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "I"
+    ],
+    "sections": [
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Classical electromagnetic potentials, plane waves, and gauge transformations (refresher included)"
+    },
+    {
+      "label": "The quantum harmonic oscillator and ladder operators a, a†"
+    },
+    {
+      "label": "Canonical commutators and basic notation of special relativity"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "field-modes",
+      "label": "Transverse field modes",
+      "description": "Free electromagnetic waves resolved in a box into independent plane-wave oscillators labelled by wavevector k and one of two transverse polarization directions."
+    },
+    {
+      "id": "gauge-invariance",
+      "label": "Gauge invariance",
+      "description": "The freedom to shift the four-potential by a spacetime gradient without changing the electric and magnetic fields; in the quantum theory it removes the scalar and longitudinal photon modes from the physical state space."
+    },
+    {
+      "id": "photons",
+      "label": "Photons",
+      "description": "Bosonic quanta of the free electromagnetic field carrying energy ħω, momentum ħk, zero rest mass, and helicity ±1."
+    },
+    {
+      "id": "zero-point-energy",
+      "label": "Zero-point energy",
+      "description": "The 1/2 ħω energy of each field oscillator in its ground state; the divergent sum is unobservable by itself, but changes in it produce the Casimir effect."
+    },
+    {
+      "id": "coulomb-gauge",
+      "label": "Coulomb gauge",
+      "description": "The gauge choice ∇·A = 0, φ = 0 in free space, which solves the constraints explicitly and leaves only transverse components of A to quantize."
+    },
+    {
+      "id": "helicity",
+      "label": "Helicity of the photon",
+      "description": "The projection of spin angular momentum along momentum, equal to ±ħ for the two circular polarizations of a massless spin-1 quantum."
+    }
+  ],
+  "objectives": [
+    "Expand the classical free electromagnetic field in transverse plane-wave modes and identify each mode as an independent harmonic oscillator.",
+    "Quantize the modes with ladder operators and derive the photon energy spectrum, momentum, and commutation relations.",
+    "Explain why gauge invariance and Gauss's law leave exactly two physical polarizations for a massless photon.",
+    "Compute photon energies, momenta, fluxes, and thermal mode occupations from the quantized mode formulas.",
+    "Distinguish the physical transverse photons from the unphysical scalar and longitudinal modes of covariant quantization."
+  ],
+  "definitions": [
+    {
+      "term": "Gauge transformation",
+      "symbol": "A → A + ∇χ,  φ → φ − ∂χ/∂t",
+      "meaning": "A spacetime-dependent shift of the potentials that leaves E and B unchanged; in four-vector form A^μ → A^μ − ∂^μ χ with A^μ = (φ/c, A)."
+    },
+    {
+      "term": "Coulomb gauge",
+      "symbol": "∇·A = 0,  φ = 0",
+      "meaning": "A choice of gauge valid in free space that makes A purely transverse and eliminates the scalar potential, exposing the two physical degrees of freedom."
+    },
+    {
+      "term": "Photon",
+      "symbol": "γ",
+      "meaning": "A bosonic excitation of a transverse field mode with energy ħω = ħc|k|, momentum ħk, zero rest mass, and helicity ±1."
+    },
+    {
+      "term": "Annihilation and creation operators",
+      "symbol": "a_{kλ}, a†_{kλ}",
+      "meaning": "Operators obeying [a_{kλ}, a†_{k′λ′}] = δ_{kk′}δ_{λλ′} that lower or raise the photon number in mode (k, λ) by one."
+    },
+    {
+      "term": "Zero-point energy",
+      "symbol": "E₀ = Σ ½ħω_k",
+      "meaning": "The ground-state energy of all field oscillators; it diverges as a sum over modes, but energy differences such as the Casimir force are finite and measurable."
+    },
+    {
+      "term": "Gupta-Bleuler condition",
+      "symbol": "(a_0(k) − a_L(k))|Ψ⟩ = 0",
+      "meaning": "The covariant gauge condition on physical states that decouples the scalar and longitudinal photon modes from observable probabilities."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Transverse mode expansion of the vector potential",
+      "latex": "\\mathbf A(\\mathbf r,t)=\\sum_{\\mathbf k,\\lambda}\\sqrt{\\frac{\\hbar}{2\\varepsilon_0 V\\omega_k}}\\,\\mathbf e_{\\mathbf k\\lambda}\\Bigl[a_{\\mathbf k\\lambda}e^{i(\\mathbf k\\cdot\\mathbf r-\\omega_k t)}+a^\\dagger_{\\mathbf k\\lambda}e^{-i(\\mathbf k\\cdot\\mathbf r-\\omega_k t)}\\Bigr]",
+      "note": "A box of volume V with periodic boundary conditions; ω_k = c|k| and e_{kλ}·k = 0."
+    },
+    {
+      "label": "Field Hamiltonian",
+      "latex": "H=\\sum_{\\mathbf k,\\lambda}\\hbar\\omega_k\\left(a^\\dagger_{\\mathbf k\\lambda}a_{\\mathbf k\\lambda}+\\tfrac12\\right)",
+      "note": "Each mode is a harmonic oscillator with spacing ħω_k; a†a counts photons."
+    },
+    {
+      "label": "Field momentum",
+      "latex": "\\mathbf P=\\sum_{\\mathbf k,\\lambda}\\hbar\\mathbf k\\,a^\\dagger_{\\mathbf k\\lambda}a_{\\mathbf k\\lambda}",
+      "note": "After dropping the zero-point piece, which cancels between opposite wavevectors in the symmetric sum."
+    },
+    {
+      "label": "Photon dispersion and masslessness",
+      "latex": "E_\\gamma=\\hbar\\omega=\\hbar c|\\mathbf k|=pc,\\qquad p^\\mu p_\\mu=0",
+      "note": "The photon is massless; E = pc replaces E = p²/2m."
+    },
+    {
+      "label": "Gauge invariance of the field tensor",
+      "latex": "A^\\mu\\to A^\\mu-\\partial^\\mu\\chi,\\qquad F_{\\mu\\nu}=\\partial_\\mu A_\\nu-\\partial_\\nu A_\\mu\\ \\text{ unchanged}",
+      "note": "The four-potential is not unique; only gauge-invariant combinations such as F_{μν} are observable."
+    },
+    {
+      "label": "Thermal occupation of a photon mode",
+      "latex": "\\bar n(\\omega,T)=\\frac{1}{e^{\\hbar\\omega/(k_BT)}-1}",
+      "note": "Bose-Einstein distribution for a single mode; the mean energy is ħω(n̄ + 1/2)."
+    }
+  ],
+  "researchConnections": [
+    "Cavity quantum electrodynamics and circuit QED engineer single-photon and few-photon states in superconducting or optical resonators, where the oscillator-mode quantization described here becomes a design equation.",
+    "The Casimir effect measures the change in zero-point energy between conducting plates, providing precision tests of vacuum fluctuations and of the reality of the ½ħω term.",
+    "Gauge invariance is the organizing principle of the Standard Model: the photon is the massless gauge boson of U(1) electromagnetism, and Ward identities tie its couplings to conservation of electric charge."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "quantization-of-the-electromagnetic-field",
+  "status": "implemented"
+}

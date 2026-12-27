@@ -1,0 +1,383 @@
+export const radarSteps = [
+  {
+    op: 'Write the received echo power',
+    from: String.raw`P_r = \frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 R^4 L}`,
+    to: String.raw`P_r = k T_0 B F\,(S/N)_{\min}`,
+    why: 'A monostatic radar with matched transmit and receive gain $G$ illuminates a target of cross-section $\\sigma$ at range $R$. The echo falls as the fourth power of range because the wave spreads on the way out and again on the way back. At the detection threshold the weakest usable echo equals the receiver noise $kT_0BF$ multiplied by the required signal-to-noise ratio $(S/N)_{\\min}$.',
+    identity: String.raw`N = kT_0 B F,\qquad P_{r,\min} = N\,(S/N)_{\min}`,
+    geometry: 'The factor $R^{-4}$ is two squarings: one outward from the radar to the target, one back from the target to the radar.',
+  },
+  {
+    op: 'Equate echo power and threshold',
+    from: String.raw`\frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 R^4 L} = k T_0 B F\,(S/N)_{\min}`,
+    to: String.raw`R^4 = \frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 k T_0 B F\,(S/N)_{\min} L}`,
+    why: 'Multiply both sides by $R^4$ and divide by the threshold. Every radar parameter now sits on one side and the fourth power of range on the other, so detection range is an explicit function of the system design.',
+  },
+  {
+    op: 'Take the fourth root',
+    from: String.raw`R^4 = \frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 k T_0 B F\,(S/N)_{\min} L}`,
+    to: String.raw`R_{\det} = \left[\frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 k T_0 B F\,(S/N)_{\min} L}\right]^{1/4}`,
+    why: 'The fourth root turns the range equation into a design formula. Doubling any factor in the numerator raises detection range only by $2^{1/4}\\approx 1.189$, while cutting the radar cross-section by a factor of 16 halves the detection range.',
+  },
+  {
+    op: 'Compare two targets with the same radar',
+    from: String.raw`\frac{R_2^4}{R_1^4} = \frac{\sigma_2}{\sigma_1}`,
+    to: String.raw`\frac{R_2}{R_1} = \left(\frac{\sigma_2}{\sigma_1}\right)^{1/4} = 10^{\Delta_\sigma/40}`,
+    why: 'Everything except cross-section cancels from the ratio. Writing the cross-section change in decibels, $\\Delta_\\sigma = 10\\log_{10}(\\sigma_2/\\sigma_1)$, replaces the ratio by $10^{\\Delta_\\sigma/10}$ under the fourth root, which is $10^{\\Delta_\\sigma/40}$. Each 40 dB of RCS reduction divides detection range by ten.',
+    identity: String.raw`\left(10^{\Delta_\sigma/10}\right)^{1/4} = 10^{\Delta_\sigma/40}`,
+  },
+];
+
+export const interceptSteps = [
+  {
+    op: 'Start with the one-way power density',
+    from: String.raw`S_I(R_I) = \frac{P_t G_t(\theta)}{4\pi R_I^2}`,
+    to: String.raw`S_I(R_I) = \frac{P_t G_t(\theta)}{4\pi R_I^2}\,\frac{1}{L_I}`,
+    why: 'An intercept receiver does not wait for an echo. It listens directly to the radar transmitter, whose power spreads over a sphere of radius $R_I$. The gain $G_t(\\theta)$ is the radar antenna gain in the interceptor direction: mainlobe gain when the beam points at the receiver, sidelobe gain otherwise. $L_I$ collects propagation and cable losses.',
+  },
+  {
+    op: 'Multiply by the intercept antenna aperture',
+    from: String.raw`P_I = S_I(R_I)\,A_{e,I} = S_I(R_I)\,\frac{G_I \lambda^2}{4\pi}`,
+    to: String.raw`P_I = \frac{P_t G_t(\theta) G_I \lambda^2}{(4\pi)^2 R_I^2 L_I}`,
+    why: 'The effective aperture of an antenna with gain $G_I$ at wavelength $\\lambda$ is $A_{e,I} = G_I\\lambda^2/(4\\pi)$. Multiplying power density by aperture gives received power. Compare this with the radar echo, which carries a second $1/(4\\pi R^2)$ and a cross-section.',
+    identity: String.raw`A_e = \frac{G\lambda^2}{4\pi}`,
+    geometry: 'One sphere of spreading for intercept, two spheres for radar detection.',
+  },
+  {
+    op: 'Set received power equal to intercept threshold',
+    from: String.raw`P_I = \frac{P_t G_t(\theta) G_I \lambda^2}{(4\pi)^2 R_I^2 L_I} = k T_0 B_I F_I\,(S/N)_{I,\min}`,
+    to: String.raw`R_I^2 = \frac{P_t G_t(\theta) G_I \lambda^2}{(4\pi)^2 k T_0 B_I F_I\,(S/N)_{I,\min} L_I}`,
+    why: 'The intercept receiver must separate the emitter from its own noise. Its sensitivity is set by thermal noise density $kT_0$, the bandwidth $B_I$ it must accept, its noise figure $F_I$, and the signal-to-noise ratio $(S/N)_{I,\\min}$ needed to declare a detection. Solving for $R_I^2$ isolates the one-way range.',
+  },
+  {
+    op: 'Take the square root to obtain intercept range',
+    from: String.raw`R_I^2 = \frac{P_t G_t(\theta) G_I \lambda^2}{(4\pi)^2 k T_0 B_I F_I\,(S/N)_{I,\min} L_I}`,
+    to: String.raw`R_I = \left[\frac{P_t G_t(\theta) G_I \lambda^2}{16\pi^2 k T_0 B_I F_I\,(S/N)_{I,\min} L_I}\right]^{1/2}`,
+    why: 'Intercept range grows only as the square root of transmitted power and inversely as the square root of the bandwidth the interceptor must search. That square-root dependence is why LPI design attacks peak power and concentrates on spreading a fixed average power over as much time and spectrum as the mission allows.',
+    identity: String.raw`(4\pi)^2 = 16\pi^2`,
+  },
+];
+
+export const lpiBudgetSteps = [
+  {
+    op: 'Fix the average power budget',
+    from: String.raw`P_{\mathrm{avg}} = P_t\,d`,
+    to: String.raw`P_t = \frac{P_{\mathrm{avg}}}{d}`,
+    why: 'A pulsed radar transmitting rectangular pulses with duty cycle $d$ (the fraction of time the transmitter is on) delivers average power $P_{\\mathrm{avg}}$ and peak power $P_t = P_{\\mathrm{avg}}/d$. For a fixed energy budget, emitting for a larger fraction of the time lowers the peak power.',
+    identity: String.raw`d = \text{pulse width}\times\text{pulse repetition frequency} \in (0,1]`,
+  },
+  {
+    op: 'Insert peak power into the intercept range',
+    from: String.raw`R_I = \left[\frac{P_t G_t(\theta) G_I \lambda^2}{16\pi^2 k T_0 B_I F_I\,(S/N)_{I,\min} L_I}\right]^{1/2}`,
+    to: String.raw`R_I = \left[\frac{P_{\mathrm{avg}}\,G_t(\theta) G_I \lambda^2}{16\pi^2\,d\,B_I\,k T_0 F_I\,(S/N)_{I,\min} L_I}\right]^{1/2}`,
+    why: 'Substituting $P_t = P_{\\mathrm{avg}}/d$ shows that, at fixed average power, intercept range falls as the inverse square root of duty cycle and bandwidth. Doubling the duty cycle at the same average power lowers peak power by 3 dB and shrinks the intercept radius by $\\sqrt{2}$. Spreading the signal across twice the bandwidth gives another factor of $\\sqrt{2}$ if the receiver must accept that bandwidth.',
+  },
+  {
+    op: 'Read the design trade-off',
+    from: String.raw`R_I \propto \frac{1}{\sqrt{d\,B_I}}\quad\text{at fixed } P_{\mathrm{avg}}`,
+    to: String.raw`\text{Low peak power} \;\Longleftrightarrow\; \text{high duty cycle} \;\Longleftrightarrow\; \text{long, coded pulses}`,
+    why: 'The inequality is one of the central LPI trade-offs. Low interception requires low peak power, which pushes the radar toward high duty cycle and long waveforms such as frequency-modulated continuous waves or coded pulse trains. Those waveforms complicate range resolution, clutter rejection, and receiver processing, so the design must be balanced rather than optimized for one number.',
+  },
+];
+
+<PrereqNote>
+Bring familiarity with power, decibels, and logarithms: a factor of 10 in power is 10 dB, so 20 dB is a factor of 100. You also need the idea of a signal-to-noise ratio and the basic geometry of an antenna beam. The chapter introduces the radar and intercept equations from scratch; the only calculus used is taking fourth and square roots.
+</PrereqNote>
+
+Stealth is often pictured as a coating painted onto an aircraft. That picture misleads in two directions. It treats visibility as one property when a platform can be seen by radar, infrared sensors, cameras, acoustic sensors, and intercept receivers that only listen to its emissions. It also omits the emitter side of the problem: a radar that must radiate to find a target can be found by an electronic intelligence receiver long before its echo returns. This chapter follows the opening chapter of David Lynch's *An Introduction to RF Stealth* to build the engineering picture behind the stealth design challenge: survivability, radar cross-section and the fourth-root range law, the one-way intercept equation, and the design logic of low-probability-of-intercept radar.
+
+<SourceRef>Lynch, An Introduction to RF Stealth, 2nd ed. (IET, 2021), ch. 1, pp. 20–54.</SourceRef>
+
+## 1. Survivability, signatures, and the stealth design challenge
+
+A military system is useful only if it survives to complete its mission. It is conventional to split survivability into two factors. **Susceptibility** is the probability that a threat detects, identifies, tracks, and engages the system. **Vulnerability** is the probability that an engagement damages or destroys it once it has occurred. Armour, redundancy, and fire suppression attack vulnerability; stealth attacks susceptibility. Shaping a fuselage, cooling an engine exhaust, and reducing sidelobe radiation all try to prevent the threat from ever getting a usable track.
+
+<Definition term="Survivability">
+Survivability is the ability of a system to avoid or withstand hostile action. In the simple product picture, survivability is governed by susceptibility (the chance of being found and engaged) and vulnerability (the consequence of being hit). Stealth measures are those design choices that lower susceptibility by shrinking the signatures a threat can observe.
+</Definition>
+
+<Intuition>
+Picture a small boat crossing a busy harbour at night. The boat cannot armour itself against every possible collision, but it can be dark, quiet, low in the water, and careful about when it switches on a lamp. Each sense a pursuer might use is a separate channel: radar sees reflected radio waves, an infrared seeker sees heat, an eye sees shape and contrast, an intercept receiver hears the boat's own radio. A silent, invisible boat that carries a loud radio has not solved its problem. Stealth works only when every observable is reduced together.
+</Intuition>
+
+The observables are usually grouped as **signatures**: radar cross-section, infrared radiation, visual contrast, acoustic noise, and electromagnetic emissions. The opening chapter of Lynch's book reviews how these threats grew together, from early radar and laser radar (ladar) through the first signature-reduction efforts in the Second World War and the Cold War, to the low-probability-of-intercept programs of the late twentieth century. The historical lesson is that signature reduction and sensor performance are locked in an arms race: a countermeasure aimed at one band tends to push the threat toward another.
+
+<Rigor>
+The product decomposition of survivability is a bookkeeping device, not a law of nature. Detection is a statistical process: sensors have finite thresholds and operators or trackers combine evidence over time and across locations. A rigorous treatment defines a mission-dependent probability of survival and computes it from detection, tracking, and kill-chain probabilities. What matters for this chapter is the qualitative structure: reducing any link in the kill chain lowers susceptibility, and links in series multiply probabilities. A radar that never detects the target cannot pass a track to a weapon, no matter how lethal the weapon is. Balanced design means reducing the largest remaining contribution to detection rather than polishing a signature that is already small compared with another observable.
+</Rigor>
+
+## 2. Radar cross-section and the fourth-root range law
+
+A radar does not measure the physical area of a target. It measures the power returned toward the receiving antenna. The **radar cross-section** $\sigma$ is the equivalent area that would scatter isotropically enough to produce that return in the far field.
+
+<Definition term="Radar cross-section" symbol="\sigma">
+The radar cross-section of a target in a given direction, polarization, and frequency is the ratio $\sigma = \lim_{R\to\infty} 4\pi R^2\,|E_s|^2/|E_i|^2$, where $E_i$ is the incident electric field at the target and $E_s$ is the scattered field measured back at the radar. It has units of square metres and is often quoted in decibels relative to one square metre, $\mathrm{dBsm} = 10\log_{10}(\sigma/1\ \mathrm{m^2})$. Thus $0\ \mathrm{dBsm}$ is $1\ \mathrm{m^2}$, $-20\ \mathrm{dBsm}$ is $0.01\ \mathrm{m^2}$, and $-40\ \mathrm{dBsm}$ is $10^{-4}\ \mathrm{m^2}$.
+</Definition>
+
+The cross-section is not a fixed geometric number. It depends on the target's shape, materials, aspect angle, the radar frequency, and the transmitted and received polarizations. A flat plate broadside to the radar returns far more than its area; a shaped facet tilted a few degrees away returns orders of magnitude less. Edges, wedges, cavity-like inlets, and surface discontinuities can dominate the return even when the flat surfaces are treated with absorbing material, which is why accurate prediction requires detailed electromagnetic modelling.
+
+The monostatic radar range equation collects these effects into a single received-power formula. For a radar with peak transmit power $P_t$, antenna gain $G$ (the same antenna used to transmit and receive), wavelength $\lambda$, target cross-section $\sigma$, range $R$, and total system loss $L\ge 1$,
+$$
+P_r = \frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 R^4 L}.
+$$
+The receiver compares this echo with thermal noise $N = kT_0 B F$, where $k$ is Boltzmann's constant, $T_0 \approx 290\ \mathrm{K}$ is the reference temperature, $B$ is the receiver noise bandwidth, and $F$ is the noise figure. Detection requires $P_r \ge N(S/N)_{\min}$, which defines the detection range.
+
+<Derivation title="From the radar range equation to the fourth-root scaling of detection range" steps={radarSteps} />
+
+The range law is the central quantitative fact of radar stealth. Cross-section enters linearly, while range enters as its fourth power; therefore cross-section enters detection range only as the fourth root. The following interactive equation lets you move the cross-section and read the consequence directly.
+
+<InteractiveEquation
+  title="RCS reduction and detection range"
+  formula={String.raw`R_{\det} = R_0\,10^{\Delta_\sigma/40}`}
+  symbols={[
+    { symbol: 'R_{\\det}', label: 'Detected range', meaning: 'Distance at which the echo from the target reaches the radar detection threshold, all other radar parameters held fixed.' },
+    { symbol: 'R_0', label: 'Baseline detection range', meaning: 'Detection range for the reference cross-section at the chosen RCS change of zero decibels.' },
+    { symbol: '\\Delta_\\sigma', label: 'RCS change', meaning: 'Change in radar cross-section in decibels: 10 times the base-ten logarithm of the new cross-section divided by the baseline cross-section. Negative values mean a smaller return.' },
+  ]}
+  controls={[
+    { key: 'delta', label: 'RCS change Δσ', min: -40, max: 0, step: 1, defaultValue: -20, unit: 'dB' },
+    { key: 'R0', label: 'Baseline detection range R₀', min: 20, max: 200, step: 5, defaultValue: 120, unit: 'km' },
+  ]}
+  readout={(v) => {
+    const delta = v.delta;
+    const R0 = v.R0;
+    const factor = Math.pow(10, delta / 10);
+    const range = R0 * Math.pow(10, delta / 40);
+    return [
+      { label: 'RCS relative to baseline', value: factor >= 0.01 ? `${factor.toFixed(3)} ×` : `${factor.toExponential(2)} ×` },
+      { label: 'New detection range', value: `${range.toFixed(1)} km`, tone: 'accent' },
+      { label: 'Range ratio', value: `${Math.pow(10, delta / 40).toFixed(3)} × baseline` },
+      { label: 'Range change in dB', value: `${(delta / 2).toFixed(1)} dB` },
+    ];
+  }}
+  note="All radar parameters except cross-section are held fixed. Because detection range scales as the fourth root of cross-section, a 20 dB RCS reduction cuts range to 31.6 percent, a 30 dB reduction to 17.8 percent, and a 40 dB reduction to 10 percent."
+/>
+
+<WorkedExample title="The detection-range payoff of a 30 dB RCS reduction" difficulty="Introductory">
+
+A radar detects a reference target with $\sigma_1 = 1\ \mathrm{m^2}$ at 150 km. A redesigned vehicle presents $\sigma_2 = -30\ \mathrm{dBsm}$ from the same aspect. How far away can the radar detect it now, and how much RCS would a target need to double the original 150 km range?
+
+<Step n={1} title="Convert decibels to a cross-section ratio">
+A change of $-30$ dB means $\sigma_2/\sigma_1 = 10^{-30/10} = 10^{-3}$, so $\sigma_2 = 0.001\ \mathrm{m^2}$. The cross-section has fallen by a factor of 1000.
+</Step>
+
+<Step n={2} title="Apply the fourth-root law">
+The range ratio is $(10^{-3})^{1/4} = 10^{-0.75} \approx 0.1778$. Thus $R_2 = 150 \times 0.1778 = 26.7\ \mathrm{km}$ to three significant figures. Reducing the return by a factor of 1000 bought only a factor of 5.62 in range.
+</Step>
+
+<Step n={3} title="Check the inverse question">
+To double the detection range at fixed radar parameters requires $\sigma$ to grow by $2^4 = 16$, which is $10\log_{10}16 = 12.04$ dB. Conversely, a 12 dB reduction roughly halves range. The check is consistent with Step 2: $30\ \mathrm{dB}$ is about two and a half halvings, and $2^{-2.5} \approx 0.177$.
+</Step>
+
+</WorkedExample>
+
+The asymmetry in the worked example is the core difficulty of stealth against radar. A 99.9 percent reduction in scattered power yields only a 5.6-fold reduction in detection range. This is why low-observable design aims for tens of decibels of reduction across a wide band of aspect angles, and why a single number for RCS is never a complete specification.
+
+## 3. Low-probability-of-intercept radar and the one-way equation
+
+Active radar has a second vulnerability that shaping cannot fix: the transmitter itself is a beacon. An **intercept receiver** does not need an echo. It detects, characterizes, and localizes the radar's direct emissions. This one-way geometry is far more favourable than the two-way radar geometry, because the signal travels from the radar to the interceptor only once.
+
+<Definition term="Low-probability-of-intercept (LPI) radar" symbol="LPI">
+A low-probability-of-intercept radar is designed so that an uncooperative intercept receiver is unlikely to detect, identify, or localize its emissions within the time available. The design levers are low effective radiated peak power, wide bandwidth and long waveforms that spread energy in time and frequency, low antenna sidelobes, power management, and emission discipline.
+</Definition>
+
+<Definition term="Effective radiated peak power" symbol="P_{\mathrm{ERP}}(\theta) = P_t G_t(\theta)">
+The product of transmitter peak power and antenna gain in a specified direction. In the radar equation, the two-way product $P_t G_t(\theta) G_r(\theta)$ sets illumination; at an interceptor located at angle $\theta$, the one-way product $P_t G_t(\theta)$ sets the received power density. Sidelobe direction $\theta$ therefore matters enormously: reducing a sidelobe by 20 dB reduces received power by the same 20 dB.
+</Definition>
+
+For an interceptor at distance $R_I$ in direction $\theta$ from the radar, the received power follows the one-way Friis formula. The only differences from the radar equation are that the signal makes one trip rather than two, carries no target cross-section, and is compared with the intercept receiver's own noise floor.
+
+<Derivation title="Deriving the one-way intercept range from the Friis transmission formula" steps={interceptSteps} />
+
+In this expression, $G_t(\theta)$ is the radar gain toward the interceptor, $G_I$ is the intercept antenna gain, $B_I$ is the bandwidth the intercept receiver must search, $F_I$ is its noise figure, and $(S/N)_{I,\min}$ is the detection threshold it requires. Notice what is absent: the target's radar cross-section. LPI is about hiding the radar's transmissions, not the target's echo. The typical numerical size of the terms is illuminating.
+
+<WorkedExample title="Intercept range for a sidelobe emission" difficulty="Intermediate">
+
+A radar at 3 GHz ($\lambda = 0.10\ \mathrm{m}$) transmits 2 W peak power. Its antenna sidelobe toward an interceptor has gain $G_t(\theta) = 0.1$ (about $-10$ dBi). The intercept receiver has antenna gain $G_I = 2$ (3 dBi), noise figure $F_I = 5$, requires signal-to-noise ratio 10, searches a bandwidth $B_I = 10\ \mathrm{MHz}$, and has unit losses. Take $kT_0 \approx 4.00\times 10^{-21}\ \mathrm{W/Hz}$ at 290 K. What is the intercept range?
+
+<Step n={1} title="Compute the intercept receiver threshold">
+$P_{I,\min} = kT_0 B_I F_I (S/N)_{I,\min} = (4.00\times10^{-21})(10^7)(5)(10) = 2.0\times10^{-12}\ \mathrm{W}$, or 2.0 picowatts. In decibel terms this is about $-87\ \mathrm{dBm}$.
+</Step>
+
+<Step n={2} title="Substitute into the one-way range equation">
+The numerator is $P_t G_t(\theta) G_I \lambda^2 = (2)(0.1)(2)(0.01) = 4.0\times10^{-3}\ \mathrm{W\,m^2}$. The denominator is $(4\pi)^2 P_{I,\min} = 157.9 \times 2.0\times10^{-12} = 3.16\times10^{-10}\ \mathrm{W}$. The ratio is $1.27\times10^{7}\ \mathrm{m^2}$, and its square root is about $3.56\times10^{3}\ \mathrm{m}$, so $R_I \approx 3.56\ \mathrm{km}$.
+</Step>
+
+<Step n={3} title="Test the sensitivity and interpret">
+Doubling peak power to 4 W multiplies $R_I$ by $\sqrt{2}$, giving 5.03 km. Cutting the search bandwidth from 10 MHz to 1 MHz would raise range by the same $\sqrt{10}$ factor if the interceptor could not exploit the signal's structure, to about 11.2 km. If the radar's mainlobe instead pointed at the interceptor, $G_t(\theta)$ would rise from 0.1 to 10 (a factor of 100), and the intercept range would grow tenfold to 35.6 km. The one-way geometry makes almost any emission audible at long range unless power, spectrum, antenna pattern, and time are managed together.
+</Step>
+
+</WorkedExample>
+
+The trade-off between pulse structure and peak power can be written as a single budget. For a pulsed radar, the average power is $P_{\mathrm{avg}} = P_t d$, where $d$ is the duty cycle. Substituting $P_t = P_{\mathrm{avg}}/d$ into the intercept equation reveals why LPI radars prefer long, coded waveforms.
+
+<Derivation title="Budgeting average power, duty cycle, bandwidth, and intercept range" steps={lpiBudgetSteps} />
+
+<InteractiveEquation
+  title="Peak power, duty cycle, and intercept range"
+  formula={String.raw`R_I = \left[\frac{(P_{\mathrm{avg}}/d)\,G_t G_I \lambda^2}{16\pi^2\,B_I k T_0 F_I (S/N)_{I,\min} L_I}\right]^{1/2}`}
+  symbols={[
+    { symbol: 'P_{\\mathrm{avg}}', label: 'Average transmitted power', meaning: 'Energy per unit time averaged over the pulse repetition interval. Held fixed in this widget.' },
+    { symbol: 'd', label: 'Duty cycle', meaning: 'Fraction of time the transmitter is on. Peak power is P_avg divided by d.' },
+    { symbol: 'B_I', label: 'Intercept bandwidth', meaning: 'Bandwidth the intercept receiver must search. Wider signals spread the same power over more spectrum.' },
+    { symbol: 'R_I', label: 'Intercept range', meaning: 'Distance at which the direct signal just reaches the intercept threshold. Uses lambda = 0.10 m, sidelobe gain 0.1, intercept antenna gain 2, F_I = 5, SNR = 10, and unit losses.' },
+  ]}
+  controls={[
+    { key: 'Pavg', label: 'Average power', min: 0.2, max: 20, step: 0.1, defaultValue: 2, unit: 'W' },
+    { key: 'd', label: 'Duty cycle', min: 0.01, max: 1, step: 0.01, defaultValue: 0.5 },
+    { key: 'B', label: 'Bandwidth', min: 1, max: 20, step: 0.5, defaultValue: 10, unit: 'MHz' },
+  ]}
+  readout={(v) => {
+    const Pavg = v.Pavg;
+    const d = v.d;
+    const B = v.B;
+    const Pt = Pavg / d;
+    const kT0 = 4.0038821e-21;
+    const Pmin = kT0 * B * 1e6 * 5 * 10;
+    const RI = Math.sqrt((Pt * 0.1 * 2 * 0.01) / (Math.pow(4 * Math.PI, 2) * Pmin));
+    const ratio = 1 / Math.sqrt(d);
+    return [
+      { label: 'Peak power Pₜ = P_avg / d', value: `${Pt.toFixed(2)} W` },
+      { label: 'Intercept range', value: `${(RI / 1000).toFixed(2)} km`, tone: 'accent' },
+      { label: 'Versus continuous emission at same average power', value: `${ratio.toFixed(2)} × farther` },
+      { label: 'Peak-to-average ratio', value: `${(1 / d).toFixed(1)}` },
+    ];
+  }}
+  note="Illustrative model with fixed wavelength, sidelobe gain, and intercept receiver parameters. At fixed average power, raising the duty cycle lowers peak power; widening the bandwidth spreads energy in frequency. Both shrink the intercept radius as the inverse square root of the product of duty cycle and bandwidth."
+/>
+
+Two distinct ideas combine in LPI design. The first is **reduced effective radiated peak power**: at a given average power and mission requirement, transmit at lower peak amplitude for longer, so the one-way equation sees less power. The second is **maximum signal uncertainty**: use bandwidth, frequency agility, low duty cycle, and irregular pulse schedules so that a non-cooperative receiver cannot know where or when to integrate. The intercept receiver's bandwidth $B_I$ stands in the equation for that uncertainty. If the receiver must search 1 GHz to find a 10 MHz signal, its noise floor is 20 dB higher than a matched receiver's, and its intercept range is ten times shorter. LPI radar does not merely reduce power; it starves the interceptor's receiver of the processing gain it would enjoy against a predictable waveform.
+
+<Misconception belief="LPI means making the radar beam narrow enough that the interceptor is never illuminated, and stealth means the target reflects no radar energy.">
+Both halves are wrong. A narrow mainlobe does not eliminate sidelobes, and the radar must scan its beam across a search volume, often sweeping it over an interceptor. Sidelobe levels of $-30\ \mathrm{dB}$ still permit detection at useful ranges. On the target side, no passive shape or material removes all reflections across all frequencies and angles; shaping redirects energy and absorbers attenuate it within a finite band and angle range. Stealth is the joint management of residual scattering, emissions, and tactics, and the interceptor equation contains no target cross-section at all.
+</Misconception>
+
+## 4. Signature balance and why X-band measurements are not the whole story
+
+Against radar, the equation says that cross-section is worth only its fourth root in range. That fact explains the emphasis on shaping: tilting reflecting surfaces so that specular returns miss the threat, removing dihedral and corner reflectors, and burying engines behind curved inlets can reduce cross-section by tens of decibels over a sector. It also explains why radar-absorbent materials are a supporting measure rather than a complete solution. A thin absorber works best near a quarter-wavelength resonance, so at 3 GHz ($\lambda = 10\ \mathrm{cm}$) a quarter-wave layer is about 2.5 cm thick, and its performance degrades as frequency moves away or as incidence angle grows. Absorbed energy is converted to heat, which must go somewhere and can become an infrared observable. Adding absorber also adds weight, which costs range and payload.
+
+<Counterexample title="A minus 40 dBsm X-band airframe is still visible to other sensors">
+Take an aircraft shaped and coated to present about $-40\ \mathrm{dBsm}$ ($10^{-4}\ \mathrm{m^2}$) at 10 GHz from its critical aspects. At 10 GHz the wavelength is 3 cm, small compared with most airframe features, so the design can redirect specular returns. Now illuminate the same aircraft with a VHF radar at 150 MHz, where $\lambda = 2\ \mathrm{m}$ and the wavelength is comparable to the vertical stabilizer, wing tips, and fuselage diameter. Those features can scatter in a resonant regime with a cross-section that is no longer controlled by the X-band shaping and may be many orders of magnitude larger. A passive coherent location receiver exploiting a commercial television or FM transmitter can also detect forward-scattered energy from a bistatically illuminated target, exposing it to a geometry for which its monostatic cross-section was never minimized. The airframe remains hot in the infrared, reflects visible light, and may radiate data links and radar altimeters. A single-band cross-section number therefore does not certify a platform as undetectable.
+</Counterexample>
+
+Balanced design is also an aerodynamic and thermodynamic problem. A shape that minimizes radar return may reduce lift-to-drag ratio or internal volume; an exhaust suppressor that spreads and cools hot gas can cost thrust and increase back pressure; an LPI radar that transmits long, low-peak-power waveforms must resolve range through pulse compression and may need more advanced signal processing and clutter rejection. Every reduction in one signature changes the cost of another, so the design team searches for a configuration in which no single observable stands far above the rest of the threat set. The chapter's section on signature balance makes the point bluntly: the weakest link in the detection chain sets the mission risk, and a platform that is invisible to X-band radar but shines in infrared or betrays itself through a data link has not become stealthy.
+
+<Rigor>
+The signature vector is a function of aspect angle, frequency, polarization, and time. Formally, write a set of observables $\mathcal{S}(\theta, f, t) = (\sigma_{\mathrm{RCS}}(\theta,f),\ I_{\mathrm{IR}}(\theta,f_{\mathrm{IR}}),\ E_{\mathrm{RF}}(\theta,f),\ \dots)$ and a corresponding set of threat thresholds $\mathcal{T}$. Detection occurs when any component exceeds its threshold with enough integrated energy for the required decision. Shaping and absorber design act mainly on the radar component over selected angles and bands; power management and waveform design act on the emission component; exhaust management and coatings act on infrared; tactics select the route, altitude, and timing that keep the platform in regions where the thresholds are hardest to satisfy. A rigorous optimization is therefore constrained and multi-objective: minimize a detection probability subject to aerodynamic, propulsion, weight, and cost constraints, not minimize one scalar cross-section.
+</Rigor>
+
+<Research>
+Modern stealth analysis is a computational and multi-sensor discipline. Computational electromagnetics predicts scattering using integral-equation methods such as the method of moments for moderate structures, finite-difference time-domain solvers for broadband transients, and high-frequency asymptotic methods such as physical optics and shooting-and-bouncing rays for electrically large airframes. Design optimization wraps these solvers with surrogate models and evolutionary or gradient-based search to shape surfaces across bands and angles. On the threat side, passive coherent location, bistatic and multistatic radar networks, and VHF/UHF surveillance radars exploit frequencies and geometries outside the band a platform was shaped for. Electronic intelligence systems classify emitters from pulse parameters, frequency-agile patterns, and antenna scan signatures, and machine-learning classifiers are increasingly used to associate emissions with emitter types and operating modes. On the emitter side, waveform diversity, spectrum sharing, and power management turn the intercept equation into a scheduling problem: when must the radar radiate, at what bandwidth, and with which antenna pattern, to collect the required track quality while keeping the probability of intercept below an acceptable level?
+</Research>
+
+<Why question="Why does stealth engineering treat radar cross-section, infrared signature, and intercepted emissions as one coupled design problem rather than a list of independent specifications?">
+  <WhyLevel title="Intuition" depth={1}>
+    A threat finds the target through whichever channel is easiest. If the airframe is invisible to radar but its engine is a bright heat source, an infrared seeker does the job. If both are suppressed but the aircraft's radar shouts across a wide band, an intercept receiver finds the emitter and guides a weapon to it. A chain is only as strong as its weakest link, and a signature is only as small as its largest component relative to the threat that observes it.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    Detection probability combines evidence across sensors and time. For independent channels with detection probabilities $p_i$, the probability that at least one channel detects is $1 - \prod_i (1-p_i)$, which grows with the number of observables and is dominated by the largest $p_i$. Radar detection itself follows the fourth-root law, so a 20 dB reduction in cross-section cuts range only to 31.6 percent; by contrast, turning off an unnecessary emission can eliminate an intercept channel completely. The marginal mission benefit of reducing a signature depends on where it sits relative to the threat threshold, which is why resource allocation across signatures is an optimization problem rather than a checklist.
+  </WhyLevel>
+  <WhyLevel title="Formal coupling" depth={3}>
+    Let $\theta$ denote platform state and design choices, and let $p_{\mathrm{det}}(\theta)$ be a threat detection probability assembled from a radar channel $p_R$, an infrared channel $p_I$, and an emission-intercept channel $p_E$. Reducing radar cross-section by reshaping usually perturbs aerodynamic efficiency and internal volume; adding absorber adds weight and may raise surface temperature, feeding back into $p_I$; designing an LPI radar with long coded pulses constrains platform processing, power, and cooling, and its emissions still feed $p_E$. The feasible region is defined by engineering constraints, and the optimum generally sits where the marginal risk reduction per unit cost equalizes across channels, not at the minimum of any single signature.
+  </WhyLevel>
+  <WhyLevel title="Research and operational frontier" depth={4}>
+    Contemporary work pushes in three directions. First, multi-band and multistatic sensing defeats single-band shaping, so designers must evaluate low-frequency resonance, bistatic scattering, and passive transmitters that exploit civilian illumination. Second, signature control extends to the electromagnetic emissions of the platform and its network: spectrum agility, low-probability-of-exploitation waveforms, and emission scheduling. Third, computational optimization and machine learning accelerate the search over shapes, materials, and emitter schedules, while also improving threat classifiers that fuse radar, infrared, and electronic-support-measures data. The same equations that make shaping powerful also make clear why no single technique dominates: the physics is coupled, and the adversary chooses the channel that is easiest for them.
+  </WhyLevel>
+</Why>
+
+## 5. Exercises
+
+<Exercise
+  id="rfstealth-intro-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={21.34}
+  tolerance={0.05}
+  unit="km"
+  wrongAnswers={[
+    { value: 3.79, explanation: 'You applied a square-root scaling (as if range depended on the square root of RCS) instead of the radar equation fourth root. A 30 dB reduction is a factor 1000 in cross-section; its fourth root is 0.1778, not 0.0316.' },
+    { value: 0.12, explanation: 'You divided the range linearly by 1000. The radar equation puts R to the fourth power, so cross-section enters detection range only through its fourth root.' },
+    { value: 60, explanation: 'You applied half of the 30 dB reduction, as though RCS changed by 15 dB. Remember that 10 dB is a factor of 10 in cross-section and 40 dB divides range by 10.' },
+  ]}
+  hints={[
+    'First convert the 30 dB cross-section reduction into a linear factor.',
+    'The radar range equation makes detection range proportional to the fourth root of the cross-section. Use that factor on the baseline range.',
+  ]}
+  solution={'A reduction of 30 dB means $\\sigma_2/\\sigma_1 = 10^{-30/10} = 10^{-3}$. Detection range scales as the fourth root, so $R_2 = R_1 (10^{-3})^{1/4} = 120 \\times 10^{-0.75}\\ \\mathrm{km}$. Since $10^{-0.75} = 0.17783$, $R_2 = 21.34\\ \\mathrm{km}$, about 21.3 km.'}
+>
+A radar detects a target with a reference radar cross-section at 120 km. A shaped vehicle reduces the cross-section by 30 dB with all radar parameters unchanged. At what range is the vehicle detected?
+</Exercise>
+
+<Exercise
+  id="rfstealth-intro-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={4.24}
+  tolerance={0.02}
+  unit="km"
+  wrongAnswers={[
+    { value: 1.5, explanation: 'You multiplied the range by 1/8 without taking the square root. Intercept range scales as the square root of peak power divided by bandwidth, so the factor is the square root of one eighth.' },
+    { value: 8.49, explanation: 'You accounted only for the doubled bandwidth (a factor of one over square root of two) and ignored the quartered peak power.' },
+    { value: 6, explanation: 'You halved the range as though only peak power mattered and took a linear scaling. The intercept equation uses the square root of power and bandwidth.' },
+  ]}
+  hints={[
+    'Intercept range is proportional to the square root of peak power and inversely proportional to the square root of bandwidth.',
+    'Compute the combined factor inside the square root first: a quarter for power and a half for bandwidth.',
+  ]}
+  solution={'From $R_I \\propto \\sqrt{P_t/B_I}$, reduce $P_t$ by a factor of 4 and increase $B_I$ by a factor of 2. The product inside the square root changes by $(1/4)/2 = 1/8$. Hence $R_{I,new} = 12\\sqrt{1/8} = 12/\\sqrt{8} = 4.243\\ \\mathrm{km}$. All other parameters, including antenna gains and intercept threshold, are unchanged.'}
+>
+An intercept receiver detects a radar at 12 km. The radar reduces its peak transmitted power to one quarter of its former value and doubles its occupied bandwidth, with antenna pattern, wavelength, and receiver parameters unchanged. What is the new approximate intercept range?
+</Exercise>
+
+<Exercise
+  id="rfstealth-intro-3-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Lower the duty cycle and narrow the bandwidth, because both changes reduce the time and spectrum occupied by the radar.',
+    'Raise the duty cycle and widen the bandwidth at fixed average power, because both lower effective radiated peak power spectral density.',
+    'Raise the duty cycle but narrow the bandwidth, because keeping energy in a narrow band guarantees the radar cannot be detected out of band.',
+    'Keep the waveform unchanged and add radar-absorbent material to the antenna, because absorption removes energy before it can be received.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'A lower duty cycle at fixed average power means higher peak power, since P_peak = P_avg / d. Narrowing the bandwidth concentrates the same power into fewer hertz. Both changes increase the power spectral density seen by an intercept receiver and extend its range.',
+    2: 'Raising the duty cycle is helpful at fixed average power, but narrowing the bandwidth raises the power spectral density by the same factor, cancelling the benefit for an interceptor able to match the band. Widening bandwidth is the useful companion.',
+    3: 'Absorber on the antenna cannot remove the radiated mainlobe or sidelobes, which propagate outward by design. At best it affects a narrow band and angle range and it adds loss to the radar itself.',
+  }}
+  hints={[
+    'Write peak power as average power divided by duty cycle.',
+    'Recall that the one-way intercept range goes as the square root of peak power divided by bandwidth.',
+  ]}
+  solution={'At fixed average power $P_{\\mathrm{avg}}$, peak power is $P_t = P_{\\mathrm{avg}}/d$, and the intercept range scales as $R_I \\propto \\sqrt{P_t/B_I} = \\sqrt{P_{\\mathrm{avg}}/(d\\,B_I)}$. Raising the duty cycle lowers peak power for the same energy per second, and widening the bandwidth lowers the power spectral density that the intercept receiver must detect. Both changes shrink the intercept radius. Narrowing bandwidth or lowering duty cycle at fixed average power does the opposite.'}
+>
+For a radar operating at a fixed average transmitted power, which pair of changes most directly reduces the intercept range seen by an uncooperative sidelobe receiver?
+</Exercise>
+
+<Exercise
+  id="rfstealth-intro-4-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Start from the power density P_t G_t(theta) divided by the area 4 pi R_I squared.',
+    'An antenna with gain G_I at wavelength lambda has effective aperture G_I lambda squared divided by 4 pi.',
+    'Set the received power equal to k T_0 B_I F_I times the required signal-to-noise ratio and solve for R_I.',
+  ]}
+  solution={"Start with the power density of the radar's direct signal at the interceptor, $S_I = P_t G_t(\\theta)/(4\\pi R_I^2 L_I)$, where $G_t(\\theta)$ is the radar gain toward the interceptor. The intercept antenna collects this density over its effective aperture $A_{e,I} = G_I \\lambda^2/(4\\pi)$, so the received power is $P_I = P_t G_t(\\theta) G_I \\lambda^2 / (16\\pi^2 R_I^2 L_I)$. The intercept receiver declares a detection when $P_I$ reaches its threshold $P_{I,\\min} = k T_0 B_I F_I (S/N)_{I,\\min}$. Setting the two equal and multiplying by $R_I^2$ gives $R_I^2 = P_t G_t(\\theta) G_I \\lambda^2 / [16\\pi^2 k T_0 B_I F_I (S/N)_{I,\\min} L_I]$, and taking the square root gives the intercept range. The exponents are: $R_I \\propto P_t^{1/2}$ (square root of peak power), $R_I \\propto B_I^{-1/2}$ (inverse square root of intercept bandwidth), and $R_I \\propto \\lambda$ (linear in wavelength through the antenna aperture). The target radar cross-section and the two-way spreading factor do not appear because the interceptor listens to the transmitter, not to an echo."}
+>
+Beginning from the one-way Friis transmission formula, derive the intercept range equation for a receiver in a sidelobe of a radar antenna, and state how intercept range depends on peak power, intercept bandwidth, and wavelength.
+</Exercise>
+
+## 6. Synthesis
+
+The stealth design challenge is a chain of coupled inequalities. On the target side, survivability is reduced by lowering susceptibility across every observable, and the radar contribution is governed by the fourth-root law: detection range scales as the fourth power root of radar cross-section, so large signature reductions buy modest range reductions and shaping must be paired with material absorption, infrared suppression, and tactical discipline. On the emitter side, the same radar that must illuminate a target also broadcasts to every intercept receiver in line of sight. The one-way intercept equation has no cross-section in it and predicts ranges far beyond the radar's own detection range unless peak power is held down, bandwidth is spread widely, sidelobes are suppressed, and emission is managed in time. Together these equations explain the signature-balance principle: no single observable may dominate the threat's detection probability, and every improvement in one domain imposes costs in another.
+
+<Synthesis title="RF stealth at a glance">
+- **Survivability:** lower susceptibility (detection, tracking, engagement) across radar, infrared, visual, acoustic, and emission channels; vulnerability is a separate problem.
+- **Radar range equation:** echo power falls as $R^{-4}$; detection range scales as $\sigma^{1/4}$, so a 40 dB RCS reduction divides range by 10 and a 20 dB reduction divides it by about 3.16.
+- **Intercept range equation:** direct emission falls as $R^{-2}$; $R_I$ grows as $\sqrt{P_t G_t(\theta) G_I \lambda^2 / (B_I \cdot \text{noise} \cdot \text{SNR})}$.
+- **LPI design levers:** low effective radiated peak power, high duty cycle and long coded waveforms, wide bandwidth to impose signal uncertainty, low sidelobes, and power management ($R_I \propto 1/\sqrt{d B_I}$ at fixed average power).
+- **Balance:** shaping, absorbers, exhaust treatment, emission control, and tactics interact through aerodynamics, weight, thermal signature, and processing; a narrowband RCS number is only one coordinate of a multi-sensor signature vector.
+
+From here, the natural next questions are how RCS is actually computed from plates, edges, wedges, and cavities, how absorbing materials and circuit-analog surfaces work, and how an interceptor's receiver architecture and processing set the effective values of $B_I$ and $(S/N)_{I,\min}$.
+</Synthesis>

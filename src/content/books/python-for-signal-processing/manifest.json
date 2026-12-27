@@ -1,0 +1,506 @@
+{
+  "id": "python-for-signal-processing",
+  "code": "TH-ENG-03",
+  "title": "Python for Signal Processing: Featuring IPython Notebooks",
+  "shortTitle": "Python for Signal Processing (Unpingco)",
+  "author": "José Unpingco",
+  "edition": "1st",
+  "year": 2014,
+  "group": "Engineering",
+  "category": "Signal Processing & Scientific Computing",
+  "description": "Signal processing with Python and IPython notebooks: sampling, the discrete-time Fourier transform, spectral analysis and windows, finite impulse response filters, and practical numerical examples.",
+  "source": {
+    "file": "signal.pdf",
+    "dir": "telegram",
+    "pages": 133,
+    "sha256": "2001cf97df98",
+    "actualPages": 133
+  },
+  "concepts": [
+    "sampling",
+    "dft",
+    "spectral-analysis",
+    "fir-filters"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "sampling-theorem"
+  ],
+  "stats": {
+    "pages": 133,
+    "topLevelUnits": 5,
+    "totalNodes": 56,
+    "sectionNodes": 51,
+    "leafNodes": 47
+  },
+  "toc": [
+    {
+      "id": "n-1",
+      "number": "1",
+      "title": "Introduction",
+      "page": 12,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-1-1",
+          "number": "1.1",
+          "title": "Introduction",
+          "page": 12,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-2",
+          "number": "1.2",
+          "title": "Installation and Setup",
+          "page": 13,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-3",
+          "number": "1.3",
+          "title": "Numpy",
+          "page": 14,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-1-3-1",
+              "number": "1.3.1",
+              "title": "Numpy Arrays and Memory",
+              "page": 14,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-3-2",
+              "number": "1.3.2",
+              "title": "Numpy Matrices",
+              "page": 15,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-1-3-3",
+              "number": "1.3.3",
+              "title": "Numpy Broadcasting",
+              "page": 16,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-1-4",
+          "number": "1.4",
+          "title": "Matplotlib",
+          "page": 16,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-5",
+          "number": "1.5",
+          "title": "Alternatives to Matplotlib",
+          "page": 18,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-6",
+          "number": "1.6",
+          "title": "IPython",
+          "page": 19,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-1-6-1",
+              "number": "1.6.1",
+              "title": "IPython Notebook",
+              "page": 20,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-1-7",
+          "number": "1.7",
+          "title": "Scipy",
+          "page": 22,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-8",
+          "number": "1.8",
+          "title": "Computer Algebra",
+          "page": 23,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-9",
+          "number": "1.9",
+          "title": "Interfacing with Compiled Libraries",
+          "page": 24,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-10",
+          "number": "1.10",
+          "title": "Other Resources",
+          "page": 25,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "appendix",
+          "number": null,
+          "title": "Appendix",
+          "page": 26,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-2",
+      "number": "2",
+      "title": "Sampling Theorem",
+      "page": 33,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-2-1",
+          "number": "2.1",
+          "title": "Sampling Theorem",
+          "page": 33,
+          "depth": 2,
+          "children": [],
+          "moduleId": "sampling-theorem"
+        },
+        {
+          "id": "n-2-2",
+          "number": "2.2",
+          "title": "Reconstruction",
+          "page": 37,
+          "depth": 2,
+          "children": [],
+          "moduleId": "sampling-theorem"
+        },
+        {
+          "id": "n-2-3",
+          "number": "2.3",
+          "title": "The Story So Far",
+          "page": 40,
+          "depth": 2,
+          "children": [],
+          "moduleId": "sampling-theorem"
+        },
+        {
+          "id": "n-2-4",
+          "number": "2.4",
+          "title": "Approximately Time-Limited-Functions",
+          "page": 41,
+          "depth": 2,
+          "children": [],
+          "moduleId": "sampling-theorem"
+        },
+        {
+          "id": "n-2-5",
+          "number": "2.5",
+          "title": "Summary",
+          "page": 45,
+          "depth": 2,
+          "children": [],
+          "moduleId": "sampling-theorem"
+        },
+        {
+          "id": "appendix-2",
+          "number": null,
+          "title": "Appendix",
+          "page": 46,
+          "depth": 2,
+          "children": [],
+          "moduleId": "sampling-theorem"
+        }
+      ],
+      "moduleId": "sampling-theorem"
+    },
+    {
+      "id": "n-3",
+      "number": "3",
+      "title": "Discrete-Time Fourier Transform",
+      "page": 54,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-3-1",
+          "number": "3.1",
+          "title": "Fourier Transform Matrix",
+          "page": 54,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-2",
+          "number": "3.2",
+          "title": "Computing the DFT",
+          "page": 56,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-3",
+          "number": "3.3",
+          "title": "Understanding Zero-Padding",
+          "page": 57,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-3-4",
+          "number": "3.4",
+          "title": "Summary",
+          "page": 60,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "appendix-3",
+          "number": null,
+          "title": "Appendix",
+          "page": 61,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-4",
+      "number": "4",
+      "title": "Introducing Spectral Analysis",
+      "page": 65,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-4-1",
+          "number": "4.1",
+          "title": "Seeking Better Frequency Resolution with Longer DFT",
+          "page": 65,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-4-2",
+          "number": "4.2",
+          "title": "The Uncertainty Principle Strikes Back!",
+          "page": 65,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-4-3",
+          "number": "4.3",
+          "title": "Circular Convolution",
+          "page": 68,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-4-4",
+          "number": "4.4",
+          "title": "Spectral Analysis Using Windows",
+          "page": 71,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-4-5",
+          "number": "4.5",
+          "title": "Window Metrics",
+          "page": 74,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-4-5-1",
+              "number": "4.5.1",
+              "title": "Processing Gain",
+              "page": 75,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-5-2",
+              "number": "4.5.2",
+              "title": "Equivalent Noise Bandwidth",
+              "page": 77,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-5-3",
+              "number": "4.5.3",
+              "title": "Peak Sidelobe Level",
+              "page": 78,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "4-5-4-3-db-bandwidth",
+              "number": null,
+              "title": "4.5.4 3-dB Bandwidth",
+              "page": 80,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-5-5",
+              "number": "4.5.5",
+              "title": "Scalloping Loss",
+              "page": 80,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-4-6",
+          "number": "4.6",
+          "title": "Summary",
+          "page": 81,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "appendix-4",
+          "number": null,
+          "title": "Appendix",
+          "page": 83,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-5",
+      "number": "5",
+      "title": "Finite Impulse Response Filters",
+      "page": 100,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-5-1",
+          "number": "5.1",
+          "title": "FIR Filters as Moving Averages",
+          "page": 100,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-2",
+          "number": "5.2",
+          "title": "Continuous-Frequency Filter Transfer Function",
+          "page": 101,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-3",
+          "number": "5.3",
+          "title": "Z-Transform",
+          "page": 104,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-4",
+          "number": "5.4",
+          "title": "Causality",
+          "page": 104,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-5",
+          "number": "5.5",
+          "title": "Symmetry and Anti-symmetry",
+          "page": 105,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-6",
+          "number": "5.6",
+          "title": "Extracting the Real Part of the Filter Transfer Function",
+          "page": 106,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-7",
+          "number": "5.7",
+          "title": "The Story So Far",
+          "page": 107,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-8",
+          "number": "5.8",
+          "title": "Filter Design Using the Window Method",
+          "page": 108,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-5-8-1",
+              "number": "5.8.1",
+              "title": "Using Windows for FIR Filter Design",
+              "page": 111,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-5-9",
+          "number": "5.9",
+          "title": "The Story So Far",
+          "page": 113,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-10",
+          "number": "5.10",
+          "title": "Filter Design Using the Parks-McClellan Method",
+          "page": 113,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-5-11",
+          "number": "5.11",
+          "title": "Summary",
+          "page": 117,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "appendix-5",
+          "number": null,
+          "title": "Appendix",
+          "page": 118,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 7,
+    "coveredTopLevel": 1
+  }
+}

@@ -1,0 +1,417 @@
+export const copySteps = [
+  {
+    op: 'Count the bytes a string actually needs',
+    from: String.raw`L = \operatorname{strlen}(s)`,
+    to: String.raw`S = L + 1\ \text{bytes}`,
+    why: String.raw`A C string of length $L$ contains $L$ non-null characters followed by one null byte, so its storage requirement is $L+1$ bytes. The null byte is a terminator rather than content, which is why strlen does not count it.`,
+    geometry: 'Picture a row of L character boxes followed by one sentinel box marked zero. Every C string routine walks the row until it reaches the sentinel.',
+  },
+  {
+    op: 'Contrast string length with buffer capacity',
+    from: String.raw`\text{char dest}[N]`,
+    to: String.raw`\text{valid byte offsets } 0,1,\dots,N-1`,
+    why: String.raw`An array of $N$ bytes has exactly $N$ writable positions, indexed from $0$ to $N-1$. Writing to offset $N$ or beyond is out of bounds; the C standard treats such a write as undefined behaviour rather than as a recoverable runtime error.`,
+  },
+  {
+    op: 'Write the fit condition for an unbounded copy',
+    from: String.raw`\operatorname{strcpy}(\text{dest}, s)\ \text{writes offsets } 0,\dots,L`,
+    to: String.raw`\text{no overflow} \iff L + 1 \le N \iff L \le N - 1`,
+    why: String.raw`strcpy copies every character and then the terminator, so it writes $L+1$ consecutive bytes beginning at offset $0$. Those bytes all lie inside the array exactly when the last offset, $L$, is at most $N-1$.`,
+    identity: String.raw`\text{overflow bytes} = \max(0,\, L+1-N)`,
+  },
+  {
+    op: 'Separate fitting from termination for a bounded copy',
+    from: String.raw`\operatorname{strncpy}(\text{dest}, s, n)`,
+    to: String.raw`\text{exactly } n \text{ bytes written; NUL present} \iff L \lt n`,
+    why: String.raw`strncpy copies at most $n$ characters and pads with null bytes when the source is shorter. It writes exactly $n$ positions, and the destination contains a terminating null byte only when the source length is strictly less than $n$. If the source has $n$ or more characters, all $n$ copied bytes are non-null and no terminator is written.`,
+  },
+  {
+    op: 'Combine fit and termination',
+    from: String.raw`\text{no overflow: } n \le N, \qquad \text{terminated: } L \lt n`,
+    to: String.raw`\text{both hold} \iff L \lt n \le N`,
+    why: String.raw`Passing $n$ larger than the destination size writes outside the array even though the output is capped at $n$ bytes. Passing $n$ equal to the destination size avoids overflow, but still leaves no terminator whenever the source has at least $n$ characters. Both requirements together force $L \lt n \le N$. That is why the safe limit is at most $N-1$ content characters, and why defensive code often writes an explicit null byte at dest[N-1] after a bounded copy.`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable reading C declarations such as `char buf[24]`, know that an array name decays to a pointer in most expressions, and understand that memory addresses increase byte by byte. We will refresh the parts of the stack layout and the hexadecimal byte order that the exploitation discussion needs; no prior security background is assumed.
+</PrereqNote>
+
+A C string looks harmless: an array of characters with a zero byte at the end. That single design decision — storing no length, and marking the end with a sentinel — is the source of a remarkable share of real-world security failures. Because every string routine must discover the end by scanning, and because many classic routines never receive the capacity of the destination, a small length mistake becomes an out-of-bounds write. In the worst case an attacker converts that write into control over the program's instruction pointer.
+
+This chapter follows the arc of Chapter 2 of Seacord's *Secure Coding in C and C++* through its first four sections: the representation of character strings in C and C++, the recurring manipulation errors, the vulnerabilities and exploits that grow out of them, and the mitigation strategies that make string handling safer. Every explanation, example and number below is original, and all arithmetic is worked explicitly so you can audit it.
+
+<SourceRef>Seacord, Secure Coding in C and C++, 2nd ed., Chapter 2, §§2.1–2.4, pp. 30–84</SourceRef>
+
+## 1. What is a C string?
+
+A **C string** is a contiguous sequence of bytes terminated by a null byte, written `'\0'`, whose integer value is zero. The length returned by `strlen` counts the bytes before the terminator; it does not include the terminator. Consequently a string holding $L$ characters occupies $L+1$ bytes. The distinction between the characters that are content and the sentinel that ends the content is the first place where beginners and experienced developers alike slip.
+
+<Definition term="Null-terminated byte string" symbol="s[0..L]">
+A C string is an array of $L$ non-zero bytes followed by one byte of value zero. Its length is $L$ because that is what `strlen` reports, while its storage footprint is $L+1$ bytes. A pointer to the first byte does not carry the array's capacity; only the caller knows how much space was allocated.
+</Definition>
+
+Consider the declaration and pointer pair below. The left side of the output is the array size because `sizeof` sees the full array; the right side is the pointer size because `sizeof` on a pointer returns the size of the address, not the size of the string literal. This distinction is exploited repeatedly in off-by-one bugs.
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char word[] = "hello";       /* six bytes: h e l l o and a null byte */
+    const char *ptr = "hello";   /* points at the literal's first byte      */
+    printf("%zu %zu %zu\n", strlen(word), sizeof word, sizeof ptr);
+    return 0;
+}
+```
+
+On a 64-bit platform this prints `5 6 8`: length five, array size six, pointer size eight. The literal itself still has six bytes, but the pointer has lost the array's extent.
+
+Three representation details matter for security. First, **encoding and length disagree**. In UTF-8 a code point uses one to four bytes, so `strlen` returns a byte count, not a character count; a buffer sized by the number of visible characters can be too short for non-ASCII input. Wide strings using `wchar_t` were meant to give one code unit per character, but `wchar_t` is two bytes on some platforms and four on others, and UTF-16 still needs surrogate pairs. Second, **plain `char` may be signed or unsigned**. On platforms where `char` is signed, bytes above 127 compare as negative values, so passing a `char` directly to the character-classification functions is a classic portability bug; cast to `unsigned char` first. Third, **a byte need not be eight bits** according to the C standard, although every mainstream platform uses eight-bit bytes; code that assumes 8-bit bytes is portable only in practice, not by the letter of the standard.
+
+C++ offers a different default. `std::string` owns its storage, tracks its size separately, and keeps a null byte after its data so that `c_str()` can interoperate with C APIs. The cost is that pointers and references into a `std::string` can be invalidated when the string grows or is modified, a hazard we return to in the mitigation section. In C, string literals are effectively read-only: modifying one is undefined behaviour, and in C++ string literals have type array of `const char`, so the compiler rejects the attempt.
+
+## 2. Common string manipulation errors
+
+Most string bugs fall into four families: copies that ignore the destination size, boundary mistakes known as off-by-one errors, failures to terminate a string, and silent truncation. A fifth family consists of hand-written loops that reproduce the same problems without calling any library function at all.
+
+<Intuition>
+Picture a destination buffer as a fixed row of $N$ boxes. A C string needs one box for every visible character plus one box for the terminating zero. An unbounded copy is a clerk who keeps placing characters until the source ends, regardless of how many boxes exist. An off-by-one error is a clerk who reserved $N$ boxes for $N$ characters and forgot that the zero also needs a box. A termination error is a clerk who filled exactly $N$ boxes from a long source and left no zero anywhere, so the next reader keeps walking past the row looking for one. A truncation error is a clerk who stops at the last box, writes the zero there, and quietly drops the rest of the message.
+</Intuition>
+
+**Improperly bounded copies.** The traditional routines `strcpy`, `strcat`, `sprintf`, and `gets` do not know the capacity of the destination. `strcpy(dest, src)` writes `strlen(src) + 1` bytes starting at `dest`. If the source has $L$ characters and the destination array has $N$ bytes, the copy is safe only when $L+1 \le N$, equivalently $L \le N-1$. When $L \ge N$, exactly $L+1-N$ bytes land beyond the array. `strcat` has the same problem with an additional twist: it first finds the end of the existing destination string and then appends, so the peak usage is `strlen(dest) + strlen(src) + 1` bytes. `sprintf` can overflow through several format specifiers at once, and `gets` cannot be made safe at all because it never receives a buffer size; it was removed from the C11 standard.
+
+<InteractiveEquation
+  title="Unbounded copy: when does strcpy overflow the buffer?"
+  formula={String.raw`\text{overflow} = \max(0,\, L + 1 - N), \qquad \text{safe} \iff L \le N - 1`}
+  symbols={[
+    { symbol: 'N', label: 'Buffer capacity', meaning: 'Number of bytes in the destination array, including space for the terminator.' },
+    { symbol: 'L', label: 'Source string length', meaning: 'Number of characters before the terminating null byte, as returned by strlen.' },
+    { symbol: 'L+1', label: 'Bytes written', meaning: 'strcpy writes every source character plus one null terminator.' },
+  ]}
+  controls={[
+    { key: 'N', label: 'Destination bytes N', min: 4, max: 64, step: 1, defaultValue: 16 },
+    { key: 'L', label: 'Source length L', min: 0, max: 128, step: 1, defaultValue: 20 },
+  ]}
+  readout={(v) => {
+    const N = Math.round(v.N);
+    const L = Math.round(v.L);
+    const written = L + 1;
+    const overflow = Math.max(0, written - N);
+    const fits = overflow === 0;
+    return [
+      { label: 'Bytes written by strcpy', value: `${written} bytes` },
+      { label: 'Buffer capacity', value: `${N} bytes` },
+      { label: 'Overflow past the buffer', value: fits ? '0 bytes' : `${overflow} bytes`, tone: fits ? 'green' : 'red' },
+      { label: 'Verdict', value: fits ? `Safe: the buffer holds at most ${N - 1} characters` : `Unsafe: exceeds the ${N - 1}-character limit by ${overflow}`, tone: fits ? 'green' : 'red' },
+    ];
+  }}
+  note="Keep the source length and the buffer size separate in your head: a buffer of N bytes holds at most N minus 1 characters. The formula counts the terminator, which is exactly the byte most off-by-one mistakes forget."
+/>
+
+**Off-by-one errors.** An off-by-one error happens when a boundary condition is wrong by exactly one element. Classic forms include allocating `malloc(strlen(src))` instead of `malloc(strlen(src) + 1)`, declaring an array whose size equals the number of characters to be stored, looping with an inclusive bound over a zero-indexed array, and leaving no room for a terminator in a bounded copy. The heap version is especially cruel because the null byte writes into allocator metadata or the next allocation.
+
+**Null-termination errors.** `strncpy(dest, src, n)` is the standard library's most misunderstood function. It copies at most $n$ characters from the source. If the source is shorter than $n$, it pads the rest with null bytes until it has written exactly $n$ bytes. If the source has $n$ or more characters, it copies exactly $n$ characters and writes no terminating null byte at all. The function's return value is simply `dest`, so it cannot tell you whether truncation occurred. A caller who assumes that `strncpy(dest, src, sizeof dest)` always yields a valid C string will eventually pass a full-length input and produce an unterminated array. `strncat(dest, src, n)` behaves differently: it appends at most $n$ characters from the source, always writes a terminating null byte, and requires room for `strlen(dest) + min(n, strlen(src)) + 1` bytes in the destination.
+
+<InteractiveEquation
+  title="strncpy with a size argument: fit, padding, and termination"
+  formula={String.raw`\text{copied} = \min(L, n), \quad \text{written} = n, \quad \text{overflow} = \max(0,\, n - N), \quad \text{terminated} \iff L \lt n`}
+  symbols={[
+    { symbol: 'N', label: 'Buffer capacity', meaning: 'Actual number of bytes in the destination array.' },
+    { symbol: 'L', label: 'Source string length', meaning: 'Number of characters before the source terminator.' },
+    { symbol: 'n', label: 'Size argument', meaning: 'The third argument passed to strncpy; exactly n bytes are written, padded with zeros when the source is shorter.' },
+  ]}
+  controls={[
+    { key: 'N', label: 'Destination bytes N', min: 4, max: 64, step: 1, defaultValue: 16 },
+    { key: 'L', label: 'Source length L', min: 0, max: 128, step: 1, defaultValue: 20 },
+    { key: 'n', label: 'strncpy size argument n', min: 1, max: 64, step: 1, defaultValue: 16 },
+  ]}
+  readout={(v) => {
+    const N = Math.round(v.N);
+    const L = Math.round(v.L);
+    const n = Math.round(v.n);
+    const copied = Math.min(L, n);
+    const overflow = Math.max(0, n - N);
+    const terminated = L < n;
+    const fits = overflow === 0;
+    let verdict;
+    let tone;
+    if (!fits) {
+      verdict = `Overflows the buffer by ${overflow} bytes`;
+      tone = 'red';
+    } else if (!terminated) {
+      verdict = 'Fits, but no NUL byte was written inside the buffer';
+      tone = 'red';
+    } else {
+      verdict = `Fits and ends with NUL (${n - L} padding zero bytes)`;
+      tone = 'green';
+    }
+    return [
+      { label: 'Characters copied from source', value: `${copied} of ${L}` },
+      { label: 'Bytes written (padded to n)', value: `${n} bytes` },
+      { label: 'Overflow past the buffer', value: `${overflow} bytes`, tone: fits ? 'green' : 'red' },
+      { label: 'NUL terminator present', value: terminated ? 'Yes' : 'No', tone: terminated ? 'green' : 'red' },
+      { label: 'Verdict', value: verdict, tone },
+    ];
+  }}
+  note="At the default settings the copy fits exactly in the 16-byte buffer yet writes no terminator, because the source has at least 16 characters. Passing n equal to the buffer size prevents overflow only when the buffer is large enough; it does not guarantee termination. Safe patterns pass N minus 1 and set dest[N-1] to the null byte, or check the source length before copying."
+/>
+
+**Silent truncation.** `snprintf(buf, N, ...)` always writes a terminating null byte when $N$ is positive, but it stores at most $N-1$ characters. Its return value is the number of characters that *would* have been written if the buffer had been large enough, not counting the terminator. A return value of $N$ or larger therefore signals truncation. Ignoring that return value turns a memory-safety fix into a logic bug: a truncated file path, host name, or query can point somewhere unintended. When the return value is negative, an encoding or output error occurred.
+
+**Errors without library functions.** Hand-written copy loops repeat every failure mode. A loop that copies indices from 0 through len inclusive writes one byte too many when len is the character count of the source, because it copies both the characters and one extra position. A read loop with the same inclusive bound can read one byte past the terminator. Allocation arithmetic can overflow: `malloc(count * sizeof(item))` may wrap to a small number if `count` is huge, producing a small allocation followed by a large write; `calloc(count, size)` is required to detect multiplication overflow and return a null pointer, which is one reason to prefer it. Sign comparisons between signed lengths and unsigned sizes can also make a bounds check evaluate unexpectedly.
+
+<Derivation title="From byte counts to a safe bounded copy" steps={copySteps} />
+
+## 3. From string bugs to vulnerabilities and exploits
+
+A memory bug becomes a security vulnerability when untrusted data reaches a copy operation without a trustworthy bound. Security engineers call data **tainted** when its value or length comes from outside the program's trust boundary: network input, command-line arguments, environment variables, file contents, or another process. Tainted data is dangerous at a *sink* such as an unbounded copy, a format string, or a command interpreter. The remedy is not merely to check the length somewhere earlier; the check must be attached to the actual destination capacity and must survive any transformations in between.
+
+A compact authentication-bypass pattern shows why. In the function below, the local flag `ok` is initialized to zero before the copy and is set to one only when the comparison succeeds. If the source is long enough, `strcpy` can write past the end of `stored` and overwrite the adjacent flag with nonzero bytes. The subsequent comparison then fails, but it never resets `ok` to zero, so the function returns true for a wrong password. The C standard does not promise that `ok` sits after `stored` in memory; compilers may reorder locals, insert padding, or keep a variable in a register. The example nevertheless captures the real class of flaw: a write outside one object corrupts the state of another.
+
+```c
+#include <string.h>
+
+int check_password(const char *input) {
+    char stored[16];
+    int ok = 0;
+    strcpy(stored, input);              /* untrusted copy, no bound */
+    if (strcmp(stored, "s3cret") == 0) {
+        ok = 1;
+    }
+    return ok;                          /* overflow can leave ok nonzero */
+}
+```
+
+### Process memory organization and stack frames
+
+A running process is usually described with several regions: executable code and read-only data, initialized and uninitialized globals, a heap for dynamic allocation, and a stack for function calls. On mainstream x86 and x86-64 systems the stack grows toward lower addresses, while arrays are written toward higher addresses. A function's stack frame holds its local variables, a saved frame pointer, and the saved return address that `ret` will jump to when the function finishes. The exact layout is defined by the platform's application binary interface and modified by the compiler, but the typical x86-64 picture is:
+
+```text
+higher addresses
++----------------------------------+
+| caller's stack frame             |
++----------------------------------+
+| saved return address (8 bytes)   |  overwritten to redirect control flow
++----------------------------------+
+| saved frame pointer RBP (8 bytes)|  overwritten first; restored by leave
++----------------------------------+
+| local buffer char buf[N]         |  out-of-bounds writes grow upward
++----------------------------------+
+lower addresses
+```
+
+When the copy of a long source runs past `buf`, it first overwrites the saved frame pointer and then the saved return address. When the function returns, the processor pops the corrupted return address into the instruction pointer. If the attacker chooses the bytes carefully, the program jumps wherever those bytes point. With no protections, the payload can include machine code inside the buffer and point the return address back into that buffer: this is **stack smashing** leading to **code injection**. The catch is that `strcpy` stops at a null byte, so the payload cannot contain zero bytes; on 32-bit systems addresses typically have no zero bytes, which made full 4-byte return-address overwrites straightforward.
+
+**Arc injection** avoids injecting new code altogether. Instead of jumping to the buffer, the attacker redirects control to existing code with useful behaviour, such as a C library routine that starts a shell or a program function that skips a privilege check. The classic `return-to-libc` attack overwrites the return address with the address of a library function and arranges the stack so that arguments for that function are in the expected locations. **Return-oriented programming** (ROP) generalizes the idea into a full Turing-complete technique: the attacker chains many short instruction sequences, each ending in a return instruction, drawn from existing executable memory. A few gadgets can load registers or invoke system calls, so ROP can bypass the older defence of making the stack non-executable.
+
+<WorkedExample title="How far an overflowing copy reaches into a 64-bit stack frame" difficulty="Intermediate">
+
+Suppose a function has a local buffer of 32 bytes, then an 8-byte saved frame pointer, then an 8-byte saved return address, with the buffer at the lowest address as in the diagram. An attacker supplies a 64-character string that contains no null bytes. The program copies it with `strcpy(buf, input)`.
+
+<Step n={1} title="Compute how many bytes the copy writes">
+The source has $L = 64$ characters. `strcpy` writes the characters plus one terminating null byte, so it writes $L+1 = 65$ bytes in total, occupying offsets $0$ through $64$ relative to the start of `buf`.
+</Step>
+
+<Step n={2} title="Map the frame offsets">
+The buffer occupies offsets $0$ through $31$. The saved frame pointer occupies offsets $32$ through $39$. The saved return address occupies offsets $40$ through $47$. The remaining written bytes fill offsets $48$ through $64$, which is $17$ bytes beyond the return address.
+</Step>
+
+<Step n={3} title="Identify which input characters hit the return address">
+Input character positions are one-indexed: position 1 lands at offset 0, so position $k$ lands at offset $k-1$. The return address at offsets $40$ through $47$ therefore receives input positions $41$ through $48$. Those eight characters become the new 64-bit return address, interpreted in little-endian order on x86-64.
+</Step>
+
+<Step n={4} title="Find the minimum prefix needed for a full overwrite">
+To reach the first byte of the saved return address the payload needs 40 bytes of prefix, since offsets $0$ through $39$ come first. To overwrite all eight bytes of the address the attacker needs 48 bytes: 32 for the buffer, 8 for the saved frame pointer, and 8 for the return address. Because the 65th byte is a null byte placed at offset 64, it lands well after the return address and does not interfere with this overwrite.
+</Step>
+
+<Step n={5} title="Check what the arithmetic does and does not prove">
+The arithmetic shows that the copy reaches and fully covers the saved return address. It does not prove that the program will jump to an address of the attacker's choosing. The input bytes must avoid zero, the desired address must be expressible in the chosen bytes, and the build must lack a stack canary, address-space randomization that blocks a known target, and non-executable stack protection if the payload is code. It also assumes the frame layout above; compilers frequently insert a canary between the buffer and the saved frame pointer, and optimizing compilers may eliminate the buffer entirely.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A one-byte overflow can be silent rather than fatal">
+It is tempting to assume that an overflowing copy either crashes loudly or is harmless. Consider `char buf[8];` followed in memory by a one-byte flag, and a copy of the eight-character string `"12345678"`. `strcpy` writes nine bytes: the eight characters land in `buf`, and the terminating null byte lands on the adjacent flag and clears it to zero. The program may run to completion with no crash, yet a permission flag or loop condition has changed. On other layouts a single null byte can clear the low byte of a saved frame pointer, shifting the caller's frame and turning a tiny off-by-one into a control-flow violation. The lesson is that absence of a crash is not evidence of memory safety; undefined behaviour has no obligation to announce itself.
+</Counterexample>
+
+<Rigor>
+The C standard defines an out-of-bounds write as undefined behaviour. That means the compiler may assume it never happens when optimizing, and the resulting program is not required to crash, behave predictably, or even perform the write in the order written in the source. Whether an overflow is exploitable depends on the compiled binary, the platform ABI, memory layout, and active mitigations; it is not a language-level guarantee in either direction. When we say a copy writes $L+1-N$ bytes past a buffer of $N$ bytes, we are describing the abstract machine's contiguous array model, which is the right model for reasoning about the bug's cause and for sizing safe buffers. Exploit analysis then adds a specific memory layout on top of that model.
+</Rigor>
+
+## 4. Mitigation strategies that actually bound strings
+
+String security is layered. The first layer is choosing representations that carry their own length or that refuse out-of-bounds access. The second is choosing APIs whose contracts match the capacities you actually know. The third is compiler and operating-system hardening that detects or blocks exploitation when a bug remains. None of these layers replaces the others.
+
+**Rule one: know the destination capacity and pass it.** Before any copy or concatenation, compute the destination's remaining capacity in bytes and ensure the operation fits, including the terminator. For `snprintf`, pass the full buffer size, check that the return value is nonnegative and strictly less than the buffer size, and handle the truncated case instead of using the truncated string. For `strncat`, the bound argument is the maximum number of source characters to append, not the total size of the destination, so the remaining space must be computed as `capacity - strlen(dest) - 1`. Avoid `gets` entirely, and treat `strcpy`, `strcat`, and `sprintf` on untrusted input as defects. `fgets(buf, size, stream)` is bounded and always terminates when `size` is positive, but it keeps the newline character if there is room and leaves the rest of an overlong line in the input stream, so callers must handle both.
+
+**C11 Annex K bounds-checking interfaces.** The optional Annex K of C11 adds `strcpy_s`, `strncpy_s`, `strcat_s`, `snprintf_s`, `gets_s` and related functions. Each takes a destination size in elements and checks it against the operation. On a detected contract violation, such as a destination that is too small or overlapping objects, the function calls a runtime-constraint handler (which by default may abort the program) and refuses to complete the copy. `strcpy_s(dest, destsz, src)` requires `destsz` to be the actual number of elements in `dest`, and fails when the source does not fit along with its terminator. For an array in scope, `sizeof dest` gives the byte count for `char` arrays; inside a function parameter, a `char dest[]` has decayed to a pointer and `sizeof dest` is the pointer size, which is a common source of wrong sizes. Annex K is optional, was not adopted uniformly across standard libraries, and the Microsoft implementation differs in details from the specification's intent, so portable code often cannot rely on it. Even where it exists, it catches only mistakes that callers feed it honestly.
+
+**Dynamic allocation.** When the result must live on the heap, allocate exactly $L+1$ bytes for a copy of a string of length $L$. A robust pattern computes the length once, checks for arithmetic overflow in the addition, allocates, and copies:
+
+```c
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+char *copy_string(const char *src) {
+    size_t len = strlen(src);
+    if (len == SIZE_MAX) {           /* len + 1 would wrap around */
+        return NULL;
+    }
+    char *out = malloc(len + 1);
+    if (out == NULL) {
+        return NULL;
+    }
+    memcpy(out, src, len + 1);       /* copies the terminator too */
+    return out;
+}
+```
+
+The POSIX functions `strdup` and `strndup` combine allocation and copy, with `strndup` always appending a terminator and allocating at most `n + 1` bytes; both return a null pointer on allocation failure, which the caller must check. Avoid `malloc(count * element_size)` when `count` is untrusted, because the multiplication can wrap; use `calloc(count, element_size)`, which must detect the overflow. When growing a buffer with `realloc`, assign the result to a temporary pointer so that the original allocation is not lost on failure, and free every allocation on every error path.
+
+**C++ `std::string` and `std::string_view`.** `std::string` manages its own storage, tracks its length, and provides bounds-checked element access through `at()`, which throws `std::out_of_range` when the index is outside the string; `operator[]` is unchecked for indices beyond the size. Its `size()` is constant time rather than a scan for a terminator, and `c_str()` returns a null-terminated buffer for C interoperability. The remaining hazards are lifetime and invalidation. Any non-const operation that changes the string's capacity — `append`, `insert`, `erase`, `clear`, `reserve`, assignment — can reallocate the buffer and invalidate every pointer, reference, iterator, and `string_view` into it. Small-string optimization makes this subtler: a short string's buffer can live inside the `std::string` object itself, so even a tiny string has no separately owned heap array. Never return `c_str()` or a `string_view` referring to a local `std::string`; never cast away const and write through `c_str()`.
+
+```cpp
+#include <string>
+#include <string_view>
+
+std::string_view dangling_view() {
+    std::string local = "temporary";
+    return local;                 // local is destroyed; view dangles
+}
+
+void append_safely(std::string &text) {
+    std::string_view before = text;
+    text += " and something long enough to force reallocation";
+    // 'before' may now refer to freed storage; do not use it here
+}
+```
+
+`std::string_view` (C++17) is a non-owning pointer-and-length view. It makes slicing and passing strings cheap, and it is not guaranteed to be null-terminated, so passing `view.data()` to a C function expecting a C string is valid only when the view was created from a null-terminated range whose terminator lies inside the viewed range. A view into a temporary or into a string that is later modified becomes a dangling reference. Use `std::string` when you need ownership, `std::string_view` only for parameters whose lifetime is guaranteed for the duration of the call, and build formatted text with `snprintf` (checking truncation) or C++ formatting facilities rather than unbounded `sprintf`.
+
+<Why question="Why is adding a bounds-checked function or a stack canary not enough to make string code secure?">
+  <WhyLevel title="Intuition" depth={1}>
+    A stack canary is like a tamper seal on a door: it catches some break-ins after the fact, but it neither removes the open window nor repairs the stolen goods. A bounds-checked function is like a clerk who refuses to overfill a box, but only if the clerk is told the box's true size and the caller checks whether the clerk refused. Security improves when every layer makes the dangerous operation harder, yet a single layer always leaves a class of mistakes it cannot see.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The property we actually need is a conjunction: every write stays inside its object, and every C string in use has a null byte inside its object. A canary adds a check that one specific slot between the buffer and saved control data was untouched at function return; it does not detect corruption of other locals, heap metadata, function pointers, or overflows in functions that never return. A bounds-checked interface enforces an inequality such as $L+1 \le N$ only when the supplied $N$ truly equals the destination capacity and the failure path is handled. Each mechanism detects or prevents a subset of violations, not the whole invariant.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    In C's type system the type of a pointer does not include the length of the array it points into. A function receiving `char *dest` cannot recover `sizeof dest`; the capacity must travel as a separate parameter or be encoded in a struct. This is why Annex K functions take an explicit size argument and why `sizeof` on a function parameter silently yields the pointer width. Safer type systems make the extent part of the type: `std::span` in C++ carries pointer and length, fat pointers in Rust and boundary-checked slices in Go do the same, and capability architectures such as CHERI attach hardware-enforced bounds and permissions to every pointer. The bounds-checked function is only as sound as the invariant that its size argument equals the object's extent; a memory-safe language makes that invariant the compiler's responsibility.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Mitigations are active research and engineering areas. Stack canaries (StackGuard, ProPolice) and optimizations such as FORTIFY_SOURCE add runtime checks around common library calls, while AddressSanitizer instruments memory accesses to catch overflows during testing. Non-executable stacks and write-xor-execute policies block classic code injection; address-space layout randomization raises the cost of arc injection and return-oriented programming; control-flow integrity and hardware shadow stacks constrain where indirect branches and returns may go. Industry and government guidance increasingly recommends memory-safe languages for new systems code because spatial and temporal memory errors remain a leading source of exploitable vulnerabilities. Each defence raises cost or coverage, and none turns unsafe C into a memory-safe abstraction without disciplined code.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Calling strncpy with the destination buffer size always produces a safe, null-terminated string.">
+The size argument limits how many bytes are copied and fills the rest with zero bytes only when the source is shorter than that limit. When the source length is at least the size argument, `strncpy` writes exactly that many non-null characters and no terminator. If the size argument equals the buffer size, the buffer is full and unterminated, so the next `strlen`, `strcmp`, or `printf` reads past its end. Passing a size argument larger than the destination also causes an overflow. A safe bounded copy must both fit and terminate: pass at most capacity minus one and set the final byte to zero, use `snprintf` and check its return value, use an Annex K function with the true destination size, or use a length-aware C++ string.
+</Misconception>
+
+<Counterexample title="A truncated path from an unchecked snprintf return value">
+Suppose a program builds a file path in `char path[16]` from a directory of length 7 and a filename of length 16, using `int needed = snprintf(path, sizeof path, "%s/%s", dir, file);`. The formatted result has length $7 + 1 + 16 = 24$ characters, so `snprintf` stores only the first $15$ characters plus a null byte and returns 24. If the code checks only that `needed` is positive and proceeds to open `path`, it opens a different, truncated path such as `uploads/report_` instead of the intended `uploads/report_final.pdf`. The memory operation was bounded, yet the logic silently changed which resource was selected. The correct check is that `needed` is nonnegative and strictly less than the buffer size; otherwise the program must allocate a larger buffer or reject the input.
+</Counterexample>
+
+<Research>
+<ResearchConnection title="From string bugs to memory safety by construction">
+Seacord's chapter sits at the intersection of language design, compiler hardening and vulnerability research. Automated discovery tools such as fuzzers, static taint analyzers and sanitizers hunt for the same unbounded copies and missing terminators discussed here, while compiler mitigations such as stack canaries, FORTIFY_SOURCE and control-flow integrity make exploitation harder at runtime. Operating-system policies add non-executable memory, address-space randomization and shadow stacks. The long-term research direction is to move the invariant into the type system and hardware: length-carrying slices, ownership and borrow checking in Rust, and capability architectures like CHERI give every pointer a checked extent or enforced authority. The practical lesson for a C or C++ programmer is to treat every untrusted length and every destination capacity as explicit data that must be validated at each boundary, and to prefer length-aware interfaces where the invariant is enforced rather than remembered.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="seccoding-strings-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={8}
+  tolerance={0.01}
+  hints={[
+    'Count the null terminator as one of the bytes that strcpy writes.',
+    'The copy writes $31 + 1 = 32$ bytes into a 24-byte array; subtract the capacity.',
+  ]}
+  solution={String.raw`strcpy writes all $L = 31$ characters plus one null terminator, for $L+1 = 32$ bytes in total. A 24-byte array has room for offsets 0 through 23, so the number of bytes written past its end is $32 - 24 = 8$. Equivalently, $\max(0, L+1-N) = \max(0, 31+1-24) = 8$.`}
+  wrongAnswers={[
+    { value: 7, explanation: 'That is 31 minus 24. It forgets the terminating null byte, which strcpy also writes, so the overflow is one byte larger.' },
+    { value: 32, explanation: 'That is the total number of bytes written by strcpy, including the 24 that fit. The question asks only for the bytes past the end of the 24-byte array.' },
+    { value: 24, explanation: 'That is the capacity of the destination, not the overflow count. Subtract the capacity from the 32 bytes written.' },
+  ]}
+>
+A function declares `char buf[24]` and copies a 31-character source string into it with `strcpy(buf, src)`. How many bytes are written beyond the end of `buf`?
+</Exercise>
+
+<Exercise
+  id="seccoding-strings-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={13}
+  tolerance={0.01}
+  hints={[
+    'What does snprintf return when the output does not fit?',
+    'The return value counts the characters that would have been written, excluding the null terminator.',
+  ]}
+  solution={String.raw`The source text has $L = 13$ characters. With a buffer of size $N = 10$, snprintf stores at most $N-1 = 9$ characters plus its null terminator, so the stored string is truncated to 9 characters. Its return value is the number of characters that would have been written without truncation, excluding the null byte, which is $13$. Because $13 \ge 10$, a correct caller detects truncation and does not treat the 9-character result as complete.`}
+  wrongAnswers={[
+    { value: 9, explanation: 'Nine is the number of characters actually stored in the buffer. The return value reports how many characters the full formatted output would need, so the caller can detect truncation.' },
+    { value: 10, explanation: 'Ten is the buffer size, not the return value. The return value of snprintf is the untruncated character count, which is 13.' },
+    { value: 12, explanation: 'You may have subtracted the null terminator twice. The 13 source characters are counted in full, and the terminator is never included in the return value.' },
+  ]}
+>
+A call `snprintf(buf, 10, "%s", text)` formats a 13-character string into a 10-byte buffer. What integer value does `snprintf` return?
+</Exercise>
+
+<Exercise
+  id="seccoding-strings-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'It always writes a terminating null byte, so any size argument that is at most the buffer size is safe.',
+    'If strlen(src) is at least n it copies n characters and writes no null byte; if n exceeds the destination size it overflows.',
+    'It copies only min(strlen(src), n) bytes and never writes the full n bytes when the source is shorter.',
+    'It returns the number of characters copied so the caller can detect truncation.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'strncpy appends padding null bytes only when the source is shorter than n. When the source has n or more characters it fills all n bytes with non-null characters and leaves no terminator.',
+    2: 'When the source is shorter than n, strncpy pads the remaining bytes with null bytes until exactly n bytes have been written.',
+    3: 'strncpy returns dest, a pointer to the destination, not a character count. Callers cannot detect truncation from its return value.',
+  }}
+  hints={[
+    'Recall the two cases: source shorter than n, versus source at least n characters long.',
+  ]}
+  solution={String.raw`strncpy(dest, src, n) copies at most $n$ characters. If $L = \operatorname{strlen}(src) \lt n$, it copies the source and pads with null bytes until $n$ bytes have been written. If $L \ge n$, it copies exactly $n$ non-null characters and writes no terminator. Independently, if $n$ is larger than the destination array, the function writes $n$ bytes and overflows the array. Its return value is dest, so truncation is silent unless the caller compares the source and result lengths.`}
+>
+Which statement about `strncpy(dest, src, n)` is correct?
+</Exercise>
+
+<Exercise
+  id="seccoding-strings-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Let the array be char dest[N] declared in the same scope, so sizeof dest equals N bytes.',
+    'For integers, the condition that L is strictly less than N is equivalent to L being at most N minus 1. Compare the byte write count L + 1 with N.',
+    'For the reverse direction, choose a source with exactly N characters and see where its null terminator lands.',
+  ]}
+  solution={String.raw`Let $N$ be the number of bytes in the array, so $\text{sizeof dest} = N$, and let $L = \operatorname{strlen}(src)$ be the source length. Suppose the guard $L \lt N$ passes. Because $L$ and $N$ are integers, $L \le N-1$. strcpy writes $L$ characters and one null terminator, so it writes $L+1$ bytes at offsets $0$ through $L$. Since $L \le N-1$, the last offset is at most $N-1$, and every byte lies inside the array. Thus the guard is sufficient for a safe copy.
+
+Now replace the comparison with $L \le N$. Choose a source of exactly $N$ characters. The guard passes, but the copy writes $N+1$ bytes, placing the terminator at dest[N], one byte past the end of the array. That is an off-by-one overflow, so the non-strict comparison is not safe. The same reasoning shows the guard is necessary: if $L \ge N$, then $L+1 \ge N+1$, so at least the terminator is written out of bounds.
+
+One caveat: if dest is a function parameter declared as char dest[], it has adjusted to a pointer and sizeof dest is the pointer size, not the array capacity. The guard is valid only when sizeof yields the actual array length, or when the capacity is passed explicitly.`}
+>
+A developer guards a `strcpy(dest, src)` with the condition that the source length is less than `sizeof dest`, where `char dest[N]` is an array in the same scope. Prove that the copy is memory-safe, and explain why changing the comparison to less-than-or-equal creates an off-by-one overflow.
+</Exercise>
+
+## 6. Synthesis
+
+Strings in C are lengthless views onto arrays ended by a sentinel, and almost every string vulnerability is a failure to keep three quantities straight: the source length $L$, the bytes actually written, and the destination capacity $N$. An unbounded copy writes $L+1$ bytes and overflows by $\max(0, L+1-N)$; a bounded copy with `strncpy` writes exactly $n$ bytes and terminates only when $L \lt n$. When untrusted data reaches such a call, the out-of-bounds write can corrupt adjacent stack data, including a saved frame pointer and return address, enabling stack smashing, arc injection, or return-oriented programming. The defence is layered: carry the true capacity explicitly, prefer `snprintf` with a checked return value or a length-aware C++ string, allocate with overflow checks, and combine the code-level discipline with compiler and operating-system hardening.
+
+<Synthesis title="String bugs and mitigations at a glance">
+- **Representation:** a C string of length $L$ occupies $L+1$ bytes; `strlen` excludes the null byte and does not know the buffer's capacity.
+- **Unbounded copy:** `strcpy` writes $L+1$ bytes; safe exactly when $L \le N-1$, overflowing by $\max(0, L+1-N)$ bytes otherwise.
+- **Bounded copy trap:** `strncpy(dest, src, n)` writes exactly $n$ bytes and is terminated only when $L \lt n$; fit and termination together require $L \lt n \le N$.
+- **Truncation check:** `snprintf` returns the untruncated character count; a return value of $N$ or more means the stored string was cut short.
+- **Exploitation:** out-of-bounds writes on the stack can reach saved control data; mitigations include stack canaries, non-executable memory, address-space randomization, control-flow integrity and shadow stacks.
+- **Safe defaults:** use `std::string` for ownership, `std::string_view` only with guaranteed lifetimes, Annex K or `snprintf` with true destination sizes, and overflow-checked allocation.
+</Synthesis>

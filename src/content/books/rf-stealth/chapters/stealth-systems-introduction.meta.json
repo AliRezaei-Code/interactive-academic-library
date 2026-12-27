@@ -1,0 +1,139 @@
+{
+  "id": "stealth-systems-introduction",
+  "bookId": "rf-stealth",
+  "title": "Stealth Systems: Survivability, the Fourth-Root Law, and LPI Radar",
+  "subtitle": "How radar cross-section, one-way intercept range, and signature balance shape the stealth design problem",
+  "chapterLabel": "Chapter 1 · Sections 1.1–1.4",
+  "pageRefs": "pp. 20–54 (ch. 1: §1.1 introduction, §1.2 design challenge, §1.3 LPI introduction, §1.4 basic LPI equations)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": [
+      "1.1"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Decibels, power ratios, and logarithms"
+    },
+    {
+      "label": "Signal-to-noise ratio and basic antenna concepts"
+    },
+    {
+      "label": "Elementary algebra with exponents and roots"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "survivability",
+      "label": "Survivability and susceptibility",
+      "description": "Survivability is the ability to avoid or withstand hostile action; susceptibility is the probability of being detected, tracked, and engaged. Stealth primarily reduces susceptibility across several observables."
+    },
+    {
+      "id": "radar-cross-section",
+      "label": "Radar cross-section",
+      "description": "The effective area that scatters incident radar power back toward a receiver, depending on shape, material, frequency, polarization, and aspect angle."
+    },
+    {
+      "id": "radar-range-equation",
+      "label": "Radar range equation",
+      "description": "The two-way echo power relation whose fourth-power range dependence makes detection range scale only as the fourth root of cross-section."
+    },
+    {
+      "id": "low-probability-of-intercept",
+      "label": "Low probability of intercept",
+      "description": "The design goal of emitting so little effective radiated peak power and power spectral density, with such low sidelobes and disciplined timing, that an intercept receiver cannot reliably detect or localize the radar."
+    },
+    {
+      "id": "intercept-range-equation",
+      "label": "One-way intercept equation",
+      "description": "The Friis relation for power received directly from a radar transmitter; intercept range scales as the square root of peak power and inversely as the square root of receiver bandwidth."
+    },
+    {
+      "id": "signature-balance",
+      "label": "Signature balance",
+      "description": "The coupled design of radar, infrared, visual, acoustic, and emission signatures so that no single observable dominates the threat's detection probability."
+    }
+  ],
+  "objectives": [
+    "Distinguish susceptibility from vulnerability and explain where stealth acts in the survivability chain.",
+    "Derive the fourth-root scaling of radar detection range from the radar range equation.",
+    "Derive the one-way intercept range equation from the Friis transmission formula.",
+    "Explain how duty cycle, bandwidth, sidelobe gain, and power management affect intercept range at fixed average power.",
+    "Analyse why balanced multi-signature design is necessary rather than minimizing a single-band radar cross-section."
+  ],
+  "definitions": [
+    {
+      "term": "Survivability",
+      "symbol": "P_survive",
+      "meaning": "The ability of a system to avoid or withstand hostile action; qualitatively the product of avoiding detection and engagement (low susceptibility) and withstanding an engagement (low vulnerability)."
+    },
+    {
+      "term": "Radar cross-section",
+      "symbol": "\\sigma",
+      "meaning": "The equivalent area that produces a given far-field backscattered power, \\sigma = \\lim_{R\\to\\infty} 4\\pi R^2 |E_s|^2/|E_i|^2; measured in m^2 or dBsm = 10 log10(\\sigma/1 m^2)."
+    },
+    {
+      "term": "Noise-equivalent detection threshold",
+      "symbol": "P_{min} = kT_0 B F (S/N)_{min}",
+      "meaning": "The minimum received power needed for detection: thermal noise density times bandwidth, noise figure, and required signal-to-noise ratio."
+    },
+    {
+      "term": "Effective radiated peak power",
+      "symbol": "P_t G_t(\\theta)",
+      "meaning": "Transmitter peak power multiplied by antenna gain in the direction of a receiver; this one-way product sets the power density an interceptor sees."
+    },
+    {
+      "term": "Low-probability-of-intercept radar",
+      "symbol": "LPI",
+      "meaning": "A radar whose emissions are designed to evade detection, identification, and localization by uncooperative intercept receivers through low peak power, wide bandwidth, low sidelobes, and power management."
+    },
+    {
+      "term": "Duty cycle",
+      "symbol": "d",
+      "meaning": "Fraction of time a pulsed transmitter is radiating; at fixed average power, peak power equals average power divided by d."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Monostatic radar range equation",
+      "latex": "P_r = \\frac{P_t G^2 \\lambda^2 \\sigma}{(4\\pi)^3 R^4 L}",
+      "note": "Received echo power for matched transmit and receive antenna gain G; the echo spreads over two trips, giving R^4 in the denominator."
+    },
+    {
+      "label": "Radar detection range",
+      "latex": "R_{\\det} = \\left[\\frac{P_t G^2 \\lambda^2 \\sigma}{(4\\pi)^3 k T_0 B F (S/N)_{\\min} L}\\right]^{1/4}",
+      "note": "Setting the echo equal to the noise floor times the required signal-to-noise ratio."
+    },
+    {
+      "label": "Fourth-root RCS scaling",
+      "latex": "\\frac{R_2}{R_1} = \\left(\\frac{\\sigma_2}{\\sigma_1}\\right)^{1/4} = 10^{\\Delta_\\sigma/40}",
+      "note": "A 40 dB reduction in cross-section divides detection range by ten; a 20 dB reduction divides it by 3.16."
+    },
+    {
+      "label": "One-way intercept range",
+      "latex": "R_I = \\left[\\frac{P_t G_t(\\theta) G_I \\lambda^2}{16\\pi^2 k T_0 B_I F_I (S/N)_{I,\\min} L_I}\\right]^{1/2}",
+      "note": "Direct emission path; G_t(theta) is the radar gain in the interceptor's direction, mainlobe or sidelobe."
+    },
+    {
+      "label": "LPI trade-off at fixed average power",
+      "latex": "R_I = \\left[\\frac{P_{\\mathrm{avg}}\\,G_t(\\theta) G_I \\lambda^2}{16\\pi^2 d B_I k T_0 F_I (S/N)_{I,\\min} L_I}\\right]^{1/2}",
+      "note": "Peak power is P_avg/d, so higher duty cycle and wider intercept bandwidth both shrink the intercept radius."
+    }
+  ],
+  "researchConnections": [
+    "Computational electromagnetics (method of moments, finite-difference time-domain, physical optics, shooting-and-bouncing rays) enables multi-band RCS prediction and shape optimization across aspect angles.",
+    "Passive coherent location, bistatic and multistatic radar networks, and VHF/UHF surveillance exploit geometries and frequencies outside the band a platform was shaped for.",
+    "Electronic intelligence and machine-learning emitter classification use pulse parameters, frequency agility, and scan signatures to identify and localize LPI emissions.",
+    "Waveform diversity, spectrum sharing, and power scheduling turn LPI design into a constrained optimization of track quality against intercept probability."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "stealth-systems-introduction",
+  "status": "implemented"
+}

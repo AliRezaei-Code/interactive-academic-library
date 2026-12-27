@@ -1,0 +1,362 @@
+export const memeSteps = [
+  {
+    op: 'Write the expected secondary hosts from one host',
+    from: String.raw`n\ \text{exposures},\quad a = P(\text{adopt}),\quad s = P(\text{share})`,
+    to: String.raw`R_0 = n\,a\,s`,
+    why: String.raw`Treat each of the $n$ exposures as an independent opportunity. The probability that one exposure turns into a secondary host who both adopts and later shares is $a s$. Linearity of expectation makes the expected number of secondary hosts the sum of $n$ copies of $a s$, regardless of whether the exposures are truly independent. Independence enters when we model how those secondary hosts behave in the next generation.`,
+  },
+  {
+    op: 'Propagate the expected count through generations',
+    from: String.raw`\mathbb{E}[N_0] = 1`,
+    to: String.raw`\mathbb{E}[N_g] = R_0^{\,g}`,
+    why: String.raw`Generation $g+1$ is produced by generation $g$. Under the branching approximation each host independently produces a random number of secondary hosts with mean $R_0$, so the expected count multiplies by $R_0$ at every step: $\mathbb{E}[N_{g+1}] = R_0\,\mathbb{E}[N_g]$. Induction on $g$ gives $R_0^g$.`,
+    identity: String.raw`\mathbb{E}[N_{g+1}] = R_0\,\mathbb{E}[N_g]`,
+  },
+  {
+    op: 'Sum the expected hosts over all generations',
+    from: String.raw`S = \mathbb{E}\!\left[\sum_{g=0}^{\infty} N_g\right]`,
+    to: String.raw`S = \sum_{g=0}^{\infty} R_0^{\,g}`,
+    why: String.raw`The counts $N_g$ are non-negative, so the expected value of the sum equals the sum of the expected values (monotone convergence). Substituting the geometric sequence from the previous step gives the series on the right. This $S$ counts the index host plus every later host ever recruited.`,
+  },
+  {
+    op: 'Evaluate the geometric series',
+    from: String.raw`(1-R_0)\sum_{g=0}^{m} R_0^{\,g}`,
+    to: String.raw`1 - R_0^{\,m+1}`,
+    why: String.raw`Multiplying the finite sum by $1-R_0$ makes every interior power of $R_0$ cancel in pairs, leaving only the first term and the last. If $0 \le R_0 \lt 1$ then $R_0^{m+1} \to 0$ as $m \to \infty$, so dividing by $1-R_0$ yields $S = 1/(1-R_0)$. If $R_0 \ge 1$ the terms do not shrink and the infinite sum diverges.`,
+    identity: String.raw`\sum_{g=0}^{m} R_0^{\,g} = \frac{1-R_0^{\,m+1}}{1-R_0}\quad (R_0 \ne 1)`,
+  },
+  {
+    op: 'Read off the threshold',
+    from: String.raw`R_0 \lt 1 \;\Longrightarrow\; S = \frac{1}{1-R_0}`,
+    to: String.raw`R_0 \ge 1 \;\Longrightarrow\; \text{unbounded expected total in the infinite-population model}`,
+    why: String.raw`The boundary $R_0 = 1$ separates two regimes. Below it, each host replaces itself fewer than once on average and the expected total is finite. At or above it, expected generation sizes do not decay. That statement concerns expectations in an unlimited population of susceptible hosts. A finite population, a closed network, or competition between variants caps the process and invalidates the simple series.`,
+  },
+];
+
+<PrereqNote>
+No advanced mathematics is assumed beyond ratios, expected values and geometric series, which we derive step by step. You should be comfortable distinguishing a descriptive claim ("this is how cultural transmission behaves") from a normative or metaphysical claim ("this is what the self really is"). The essay we are studying is speculative, so we will test each idea both charitably and critically.
+</PrereqNote>
+
+*Introduction to Memeticism* is a short self-published essay that treats memes not merely as amusing internet images but as active forces in the formation of identity. Its first three sections introduce three linked ideas: **memeticism** as a practice, the **philosopher's meme** as a compressed transformative unit of meaning, and **memæsis** together with **soul fragments** as a vocabulary for describing how minds absorb and carry cultural material. The essay is evocative, aphoristic and deliberately esoteric. It is not a peer-reviewed empirical study, and its central terms are proposals rather than settled scientific constructs.
+
+This chapter reconstructs those ideas carefully and puts them under analytical pressure. For each concept we ask what the essay is trying to capture, what a precise formal model would look like, and where the metaphor outruns the evidence. Our aim is neither devotion nor dismissal: a speculative system can contain real insight about how selves are assembled from borrowed material while still failing as an explanation of culture or consciousness.
+
+<SourceRef>fren anonymous, Introduction to Memeticism (2022), §§1–3, pp. 1–3</SourceRef>
+
+## 1. Memeticism: from cultural replication to identity work
+
+The word **meme** was coined by Richard Dawkins in *The Selfish Gene* (1976) for a unit of cultural transmission analogous to a gene: a tune, an idea, a fashion or a phrase that copies itself from mind to mind and varies in its success. Memetics grew as an informal research programme, most visibly in Susan Blackmore's *The Meme Machine* (1999) and Daniel Dennett's writings on culture, to explain cultural change by analogy with biological evolution. The analogy is powerful, but even its defenders disagree about what a meme is, how faithfully it copies, and whether the gene analogy predicts culture or merely redescribes it.
+
+<Definition term="Meme (replicator sense)" symbol="m">
+A culturally transmitted element — an idea, practice, image, phrase or combination of these — whose variants differ in how readily they are copied, remembered, enacted and passed on. The definition is functional: what makes something a meme is its role in transmission, not whether it is funny or digital.
+</Definition>
+
+<Definition term="Memeticism" symbol="meme + -ism">
+The essay's stance that cultural material can be deliberately selected, cultivated and transmitted as part of forming a self. It treats memes as more than objects of study: they are materials out of which a person's commitments, vocabulary and way of seeing are built.
+</Definition>
+
+We can separate three claims that are often bundled together under the word memetics:
+
+1. **Descriptive transmission:** cultural items spread, vary and are selected by psychological and social factors. This claim is banal and well supported by anthropology, psychology and cultural evolution.
+2. **Strong replicator theory:** cultural items behave enough like genes — with discrete units, copying, mutation and fitness — to justify a general science of memetics. This claim is contested. Cognitive anthropologist Dan Sperber argues that cultural transmission is better modelled as an *epidemiology of representations*, in which people reconstruct ideas through their own cognitive biases rather than copying them faithfully.
+3. **Memetic practice:** one can deliberately use memes as tools for self-transformation and for propagating a philosophy. This is the essay's distinctive move. It shifts from explanation to practice, from "memes spread" to "work with memes to become who you want to be."
+
+<Intuition>
+Think of a mind as a workshop rather than a warehouse. Cultural material does not sit in it unchanged like boxes on shelves. A story, slogan or argument arrives, gets taken apart with the tools already present, is rebuilt in a slightly different shape, and may then be passed to someone else who rebuilds it again. Memeticism notices that the workshop's output becomes part of the workshop's own structure: the stories we repeatedly tell shape what we notice, value and become. The philosopher's meme is an attempt to design a particularly fertile blueprint for that workshop; memæsis names the rebuilding process; soul fragments name the finished pieces that come to feel like part of the self.
+</Intuition>
+
+The essay's anonymity and brevity are part of its genre. It reads less like a treatise than a manifesto or an initiatory text, offering a vocabulary of transformation. That is why it rewards careful analysis: the vocabulary points at recognisable human phenomena, but it also invites the reader to mistake vivid naming for explanation.
+
+## 2. The philosopher's meme: a compressed catalyst
+
+The first section is titled "Memetic Philosopher's Stone — Philosopher's Meme." The alchemical image is deliberate: the philosopher's stone was said to transmute base metal into gold, and the philosopher's meme is presented as a compact cultural object that transmutes ordinary attention and thought into a transformed outlook. It need not be a picture with text on it. It can be a sentence, a parable, a ritual, a symbol, a pattern of behaviour or a well-designed format that carries a way of seeing and provokes the recipient to reconstruct that way of seeing for themselves.
+
+<Definition term="Philosopher's meme" symbol="m*">
+An aspirational cultural object that compresses a philosophical orientation into a transmissible form and, when received, tends to reorganise the recipient's attention, commitments or self-understanding. It is the essay's ideal limit of a meme that carries not just information but a transformative stance.
+</Definition>
+
+What would a philosopher's meme have to do? Four traits recur when we unpack the metaphor:
+
+- **Compression:** it condenses a complex orientation into a small, memorable carrier, such as a maxim, a koan, an image, a ritual or a short narrative.
+- **Generativity:** receiving it does not merely store a sentence; it gives the recipient a generator for new judgments and actions in unfamiliar situations.
+- **Transformation:** it changes the recipient's self-understanding or way of life, not just their stock of trivia.
+- **Propagation:** it travels — through imitation, conversation, teaching or imitation of a person's practice — without requiring coercive institutions to keep it alive.
+
+The tricky word is *philosophical*. A catchy slogan, an advertisement and a philosophical argument can all be compressed and transmitted. What distinguishes a philosopher's meme from propaganda or branding? The essay's alchemical language suggests that the difference lies in the transformation it produces, but that criterion is ambiguous: a cult slogan can transform a person's identity dramatically without being philosophical in any truth-seeking sense. A more defensible criterion is that a philosopher's meme invites the recipient to re-derive, test and criticise the stance it carries, rather than merely mimicking the emotional posture of the originator.
+
+| Carrier | Compression | Generative power | Truth-tracking |
+| --- | --- | --- | --- |
+| Argument | Low to medium | High: yields predictions and objections | Explicit commitment to premises and inference |
+| Slogan or propaganda | High | Low: supplies an attitude and a target | Subordinated to mobilisation or persuasion |
+| Philosopher's meme (ideal) | High | High: seeds reasoning and practice | Kept open to reconstruction and criticism |
+
+<Intuition>
+An argument is like a recipe with full measurements: longer to transmit, easier to verify, harder to remember. A slogan is like a brand logo: instantly recognisable, easy to copy, and empty of instructions for cooking. A philosopher's meme aims to be a sourdough starter: tiny, alive, easy to share, and capable of generating an indefinite variety of loaves — provided the recipient has flour, water and some skill. The metaphor also exposes the risk: starters go sour, and a compressed recipe can lose the very steps that made the original trustworthy.
+</Intuition>
+
+<Rigor>
+The alchemical metaphor should not be mistaken for a mechanism. Calling something a philosopher's meme does not explain why it was adopted, what it changed, or whether the change was an improvement. We can describe a transmitted item along several separate axes: its transmissibility (how many secondary hosts it tends to recruit), its inferential generativity (how many sound inferences or practices it supports), its fidelity (how much survives retelling), and its normative quality (whether it tracks truth and human flourishing). These axes are logically independent. A monstrously effective piece of propaganda can score high on transmissibility and low on the other three; a difficult philosophical treatise can score low on transmissibility and high on inferential generativity. The essay's phrase "philosopher's meme" implicitly asks for high scores on all four at once, which is a design aspiration rather than an empirical discovery.
+</Rigor>
+
+## 3. Memæsis: imitation that transforms
+
+The second section introduces **memæsis**, a coinage visibly built from *meme* and the Greek *mimesis* (imitation), with the ligature æ giving the word an archaic, alchemical flavour. In classical thought mimesis names the imitation or re-presentation of something — in Plato a copy at a remove from the original, in Aristotle the artistic imitation through which audiences learn and feel. The essay borrows that heritage to name the process by which a meme is received, imitated, internalised and re-expressed. The spelling matters: memæsis is meant to sound like both memory and genesis, a taking-in that gives birth to something new.
+
+<Definition term="Memæsis" symbol="memæsis">
+The essay's term for the whole cycle through which cultural material passes: exposure, attention, interpretation, adoption into the self, re-expression and retransmission. Unlike the strict replicator picture, memæsis highlights that the recipient actively re-performs and transforms what is received rather than making a mechanical photocopy.
+</Definition>
+
+We can break the cycle into stages. A mind is exposed to a carrier. Attention selects it from the flood of available material. Interpretation fits it against existing beliefs and emotions. Adoption may be shallow (a phrase one repeats) or deep (a commitment that reorganises behaviour). Re-expression occurs when the person uses the material in speech, action or a new creative artifact, and retransmission occurs when another mind encounters that expression. At every stage something is gained and something is lost. This is why cultural transmission is often described as reconstruction rather than copying.
+
+The contrast with the replicator picture is important. Dawkins's gene analogy encouraged an image of memes as tiny instructions that copy themselves with high fidelity and compete for space in hosts. Later cultural-evolution research replaced that image with models of multiple inheritance, biased transmission, attraction to cognitively attractive forms and ecological scaffolding. In Sperber's account, an idea persists not because it is copied exactly but because each generation of minds is psychologically disposed to reinvent something close enough. Memæsis, read charitably, is a poetic name for that constructive cycle. Read uncharitably, it is a neologism that sounds deeper than the ordinary words "imitation," "learning" and "internalisation."
+
+### A minimal transmission model
+
+To reason about memæsis we need a model simple enough to compute with and honest about its assumptions. Let one host produce $n$ exposures to other minds. Each exposure is adopted with probability $a$ and, conditional on adoption, re-transmitted with probability $s$. Define the basic reproduction number $R_0 = n a s$, the expected number of secondary hosts produced by one host.
+
+<Derivation title="From one host to a transmission threshold" steps={memeSteps} />
+
+<InteractiveEquation
+  title="Memetic transmission: the R₀ threshold"
+  formula={String.raw`R_0 = n \cdot a \cdot s`}
+  symbols={[
+    { symbol: 'n', label: 'Exposures per host', meaning: 'Average number of minds that encounter the meme from one host.' },
+    { symbol: 'a', label: 'Adoption probability', meaning: 'Probability that an exposure is adopted deeply enough to count as a new host.' },
+    { symbol: 's', label: 'Share probability', meaning: 'Probability that an adopter re-transmits the meme to others.' },
+    { symbol: 'R_0', label: 'Basic reproduction number', meaning: 'Expected secondary hosts produced by one host; above 1 the branching model predicts growth while susceptibles remain.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Exposures per host n', min: 1, max: 40, step: 1, defaultValue: 12 },
+    { key: 'a', label: 'Adoption probability a', min: 0.05, max: 1, step: 0.05, defaultValue: 0.25 },
+    { key: 's', label: 'Share probability s', min: 0.05, max: 1, step: 0.05, defaultValue: 0.4 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const a = v.a;
+    const s = v.s;
+    const R0 = n * a * s;
+    const sub = R0 < 1;
+    const critical = Math.abs(R0 - 1) < 1e-9;
+    const total = sub ? 1 / (1 - R0) : null;
+    return [
+      { label: 'Secondary hosts per host R₀', value: R0.toFixed(2), tone: sub ? 'green' : 'red' },
+      { label: 'Adopters per host n·a', value: (n * a).toFixed(2) },
+      { label: 'Regime', value: critical ? 'Critical boundary' : sub ? 'Subcritical: expected chains die out' : 'Supercritical: expected growth while susceptibles last', tone: sub ? 'green' : 'red' },
+      { label: 'Expected total hosts, including index host', value: sub ? total.toFixed(2) : 'Diverges in the infinite-population model' },
+    ];
+  }}
+  note="At the default settings R₀ = 12 × 0.25 × 0.4 = 1.2. Lower the share probability to 0.2 and R₀ falls to 0.6, where the expected total number of hosts is 1/(1−0.6) = 2.5. The threshold describes transmission in a simplified branching process, not the truth or depth of an idea."
+/>
+
+<Counterexample title="Why R₀ = 1.2 does not guarantee endless spread">
+Take a community of 100 people connected in small closed groups, with one initial host in a five-person group. The average host might have $R_0 = 1.2$ across the whole population, yet the first host only ever contacts four people. If none of them adopts and shares, the chain is extinct despite the average. More generally the branching formula $S = 1/(1-R_0)$ is only valid below threshold and in an unlimited susceptible population: above $R_0 = 1$ the series diverges, and in a finite population the process must saturate long before infinity. Network structure, clustering, cognitive resistance and platform algorithms all shape real diffusion, so a population-average reproduction number is a coarse summary rather than a prophecy.
+</Counterexample>
+
+<WorkedExample title="Two variants, one threshold" difficulty="Introductory">
+
+Two versions of a meme compete for the same audience. Variant A is a catchy, shallow slogan with $n = 20$ exposures per host, adoption probability $a = 0.5$ and share probability $s = 0.2$. Variant B is a demanding philosophical formulation with the same $n = 20$, higher adoption $a = 0.6$, but lower share rate $s = 0.05$.
+
+<Step n={1} title="Compute R₀ for the catchy variant">
+$R_{0,A} = 20 \times 0.5 \times 0.2 = 2.0$. Since $2.0 \gt 1$, the simplified model puts variant A in the supercritical regime: each host produces two secondary hosts on average, so expected generation sizes grow while susceptible hosts remain.
+</Step>
+
+<Step n={2} title="Compute R₀ for the demanding variant">
+$R_{0,B} = 20 \times 0.6 \times 0.05 = 0.6$. This is below the threshold. In the infinite-population branching model the expected total number of hosts, including the index host, is $S_B = 1/(1-0.6) = 2.5$.
+</Step>
+
+<Step n={3} title="Explain why the more adopted variant spreads less">
+Variant B is adopted more readily per exposure, $0.6$ versus $0.5$, but its retransmission probability is four times smaller, $0.05$ versus $0.2$. Memæsis is bottlenecked by every stage: adoption without re-expression produces a private conviction, not a cultural lineage. Variant A converts fewer exposures into adopters but turns adopters into sharers far more often.
+</Step>
+
+<Step n={4} title="State what the comparison does and does not show">
+The calculation shows that transmission fitness is not the same as perceived quality. It does not show that shallow memes always win: if variant B's adopters are more likely to teach, write or create durable institutions, the effective exposure count $n$ or sharing probability $s$ could be much higher than a single social-media post suggests. Nor does $R_0 \lt 1$ mean variant B disappears with certainty in some stronger sense; it means the expected total in the simple branching model is finite and equals 2.5 here.
+</Step>
+
+</WorkedExample>
+
+## 4. Soul fragments: identity as a composite
+
+The third section turns from transmission to the receiver. If memes enter minds and are transformed, what do they leave behind? The essay's answer is the **soul fragment**: a unit of internalised cultural material that carries a trace of its source and becomes part of the person's self-composition. Each fragment is tagged with an origin — a person, text, practice or tradition — and carries an affective charge that makes it feel like a piece of who one is, not merely a fact one knows.
+
+<Definition term="Soul fragment" symbol="fragment f_i">
+The essay's speculative unit for an internalised meme-complex experienced as part of one's identity, carrying a felt connection to its origin and some weight in one's self-understanding and behaviour. The term is evocative but not a validated scientific construct.
+</Definition>
+
+The phrase can be read in three very different registers:
+
+1. **Metaphysical reading:** a literal piece of another soul or essence travels through a meme and lodges in the recipient. This invokes a pre-modern ontology of souls and transmission. It has no empirical support, no agreed mechanism, and serious conceptual problems: what carries the soul stuff, how does an individuated soul split without loss, and how would any observation ever decide the question?
+2. **Psychological reading:** a soul fragment is an internalised representation, schema, value or story with affective salience and a perceived origin. One can study such things empirically through self-concept, memory, narrative identity, values and behaviour. This reading connects to real research traditions.
+3. **Rhetorical reading:** the term names a vivid phenomenological texture — the experience of hearing a parent's judgement in one's own inner voice, or noticing that a book has changed what one values. As poetry or phenomenology it can illuminate experience even if it explains nothing causally.
+
+The essay's power, and its danger, lie in the fact that the metaphysical and psychological readings are easy to slide into one another. A reader may begin by noticing that their values come from many sources, then slip into treating those sources as pieces of transmitted soul essence.
+
+<Intuition>
+A personal identity can be pictured as a composition rather than a single block. One's loyalty to a friend, a way of arguing learned from a teacher, a phrase inherited from a family, a political intuition absorbed from a book — these are pieces with different histories and different weights. At one time a single piece may dominate how one describes oneself; at another time the composition may be plural and balanced. The image of soul fragments captures that composite, borrowed, changing texture of selfhood better than a picture of an isolated, self-made ego does.
+</Intuition>
+
+To make the composition idea quantitative for analysis, let a person's self-description draw on $k$ fragments with weights $w_1, \dots, w_k$ summing to 1, where a weight is the share of influence or salience in a given context. A standard diversity measure in ecology and information science is the inverse Simpson concentration, the **effective number of fragments**:
+
+$$
+N_{\mathrm{eff}} = \frac{1}{\sum_{i=1}^{k} w_i^2}.
+$$
+
+If all $k$ fragments have equal weight $1/k$, then $\sum w_i^2 = k (1/k^2) = 1/k$, so $N_{\mathrm{eff}} = k$: a perfectly plural identity counts as $k$ effective fragments. If one fragment has weight 1 and the rest have weight 0, then $N_{\mathrm{eff}} = 1$: a single voice dominates. To explore this, model a dominant fragment sharing fraction $\alpha$ of the weight, with the remaining $1-\alpha$ split equally among $k-1$ other fragments. Then $\sum w_i^2 = \alpha^2 + (1-\alpha)^2/(k-1)$.
+
+<InteractiveEquation
+  title="Soul fragments as a weighted composition"
+  formula={String.raw`N_{\mathrm{eff}} = \frac{1}{\alpha^2 + \frac{(1-\alpha)^2}{k-1}}`}
+  symbols={[
+    { symbol: 'k', label: 'Number of fragments', meaning: 'Number of internalised sources or self-fragments in the toy model.' },
+    { symbol: '\alpha', label: 'Dominant fragment share', meaning: 'Fraction of total weight allocated to the leading fragment; the remainder is split evenly among the other k − 1 fragments.' },
+    { symbol: 'N_{\mathrm{eff}}', label: 'Effective number of fragments', meaning: 'Inverse Simpson concentration: equals k when all weights are equal and approaches 1 when one fragment dominates.' },
+  ]}
+  controls={[
+    { key: 'k', label: 'Fragments k', min: 2, max: 10, step: 1, defaultValue: 4 },
+    { key: 'alpha', label: 'Dominant share α', min: 0.1, max: 0.95, step: 0.05, defaultValue: 0.6 },
+  ]}
+  readout={(v) => {
+    const k = Math.round(v.k);
+    const alpha = v.alpha;
+    const rest = (1 - alpha) / (k - 1);
+    const sumSq = alpha * alpha + (k - 1) * rest * rest;
+    const neff = 1 / sumSq;
+    return [
+      { label: 'Dominant fragment weight', value: `${(alpha * 100).toFixed(0)}%` },
+      { label: 'Weight of each other fragment', value: `${(rest * 100).toFixed(1)}%` },
+      { label: 'Effective number of fragments', value: `${neff.toFixed(2)} of ${k}` },
+      { label: 'Reading', value: neff < 1.5 ? 'One fragment dominates the composition' : neff > 0.8 * k ? 'Nearly balanced plural composition' : 'Mixed: a leading fragment among several', tone: neff < 1.5 ? 'red' : 'green' },
+    ];
+  }}
+  note="At the default settings α = 0.6 and k = 4, the other three fragments each carry 0.4/3 ≈ 13.3% and N_eff ≈ 2.42: the composition behaves like roughly two and a half equal fragments rather than four. The model is a toy description of salience, not a measurement of soul substance."
+/>
+
+<Why question="Why does the language of soul fragments feel explanatory yet resist empirical test?">
+  <WhyLevel title="Intuition" depth={1}>
+    We genuinely experience parts of ourselves as borrowed. A phrase from a parent surfaces in our own voice; a teacher's standard of proof becomes ours; a story reshapes what we notice. Naming these pieces "soul fragments" captures that texture in two words. The feeling of understanding comes from the metaphor fitting the phenomenology, not from having identified a mechanism that could be observed, manipulated and falsified.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    A weighted composition model is easy to write down: identity is summarised by shares $w_i$ over fragments, and diversity by $N_{\mathrm{eff}} = 1/\sum w_i^2$. But many different underlying processes produce the same weights. A shift in $w_i$ could come from persuasion, repetition, emotional conditioning, social conformity or deliberate practice, and the snapshot weights do not identify which process operated. The model is descriptively flexible, which is exactly why it cannot by itself adjudicate between rival explanations.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and testability" depth={3}>
+    For a claim to be empirically testable, it needs operational definitions and risky predictions: measurements that could have come out otherwise. "Soul fragment" as a metaphysical essence supplies neither. To become testable it must be reduced to constructs such as the accessibility of a self-belief, the centrality of a value, or the strength of an internalised norm, each with validated measures and discriminant validity. Even then, identity behaves more like an ongoing process than a fixed partition into conserved pieces: weights depend on context, change over time, and need not obey any conservation law. The metaphysical reading closes off revision by explaining any outcome after the fact, which is a sign of an unfalsifiable framework rather than a mature theory.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Adjacent research programmes study genuine pieces of this picture without soul-talk. Social-cognitive psychology measures self-concept organisation and value internalisation, including the difference between introjected regulation (I adopt a value under pressure or guilt) and integrated regulation (I have reflected on it and made it my own). Narrative psychology, following Paul Ricoeur and others, studies how people assemble a sense of self from culturally available stories. Sociological traditions from George Herbert Mead and Charles Cooley to Pierre Bourdieu describe the self as formed through internalised others, language and habitus. Cultural-evolution research models how representations are transformed as they pass between minds. These programmes are contestable, but each proposes mechanisms, measures and falsifiable predictions that "soul fragments" as literal essence does not.
+  </WhyLevel>
+</Why>
+
+<Counterexample title="Exposure is not incorporation">
+After a few weeks in a new community, a person may repeat its slogans fluently without having integrated them into their values: their behaviour reverts as soon as the social pressure is removed. If exposure alone created a soul fragment, the meme should persist as part of the self even without reinforcement. The contrast between mere compliance or mimicry and reflective internalisation shows that transmission into behaviour is not automatically transmission into identity. It also explains why the essay's own practice of deliberate memetic self-formation would need more than exposure to potent memes: it would need reflection, practice, environments that reinforce the change, and time.
+</Counterexample>
+
+<Rigor>
+Read strictly, the essay's system combines a descriptive claim (culture propagates through memes), a process claim (memæsis transforms material as it is absorbed and re-expressed), and a metaphysical claim (identities are partly composed of soul fragments). The first two can be connected to established research questions and formalised, as we have done with branching models and weighted compositions. The third is not an established scientific claim. Even within academic cultural evolution, the word meme is used cautiously or replaced by terms such as cultural variant, representation, trait or practice, because the gene analogy obscures the mechanisms of human learning. Any rigorous use of the essay must therefore separate the heuristic value of its imagery from assertions of fact.
+</Rigor>
+
+<Research>
+<ResearchConnection title="Memetics, cultural evolution and the empirical study of identity">
+Academic research treats these questions with partly overlapping tools. Cultural evolution and dual-inheritance theory, associated with Boyd, Richerson, Henrich and others, model cultural transmission with biased copying, conformity, prestige and ecological factors, and test predictions against cross-cultural and historical data. Cognitive anthropology, notably Sperber's epidemiology of representations, studies how psychological attraction shapes which representations stabilise. Network science distinguishes simple contagion (one exposure may suffice) from complex contagion (multiple reinforcing exposures are needed), which matters for memæsis on social platforms. Digital trace data and large language models now make the spread and mutation of internet memes measurable at scale, while raising ethical questions about manipulation and platform design. On the identity side, psychology and philosophy offer operational alternatives to soul fragments: narrative identity, self-concept clarity, value internalisation and distributed cognition. None of this validates the essay's metaphysics; it does show how its questions could be pursued empirically once the vocabulary is disciplined.
+</ResearchConnection>
+</Research>
+
+<Misconception belief="Memetics is an established science, and soul fragments are its experimentally confirmed basic particles.">
+The word memetics names a speculative and contested research programme, not an established science. The idea that cultural items spread and vary is well supported, but the strong replicator picture — discrete units copying themselves with high fidelity and competing like genes — is criticised even by researchers who study cultural evolution. The essay's "soul fragments" are even more speculative: a poetic and metaphysical vocabulary with no operational definition, no measurement tradition and no evidence for the literal transmission of soul essence. The mathematics in this chapter formalises possible transmission and composition dynamics; it does not verify the essay's ontology.
+</Misconception>
+
+## 5. Exercises
+
+<Exercise
+  id="memeticism-id-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={1.5}
+  tolerance={0.01}
+  hints={[
+    'The reproduction number multiplies three factors: exposures, adoption probability and share probability.',
+    'Multiply 30 by 0.2 and then by 0.25.',
+  ]}
+  solution={String.raw`The basic reproduction number is $R_0 = n a s$. Substituting $n = 30$, $a = 0.2$ and $s = 0.25$ gives $R_0 = 30 \times 0.2 \times 0.25 = 30 \times 0.05 = 1.5$. Because $1.5 \gt 1$, the simplified branching model places the variant above the critical threshold: each host produces one and a half secondary hosts on average while susceptible minds remain.`}
+  wrongAnswers={[
+    { value: 6, explanation: 'That is 30 × 0.2, the expected number of adopters per host. You still need to multiply by the share probability 0.25 to count secondary hosts.' },
+    { value: 0.05, explanation: 'That is the product of the two probabilities, 0.2 × 0.25. It forgets to multiply by the 30 exposures each host generates.' },
+    { value: 0.75, explanation: 'Check the arithmetic: 30 × 0.2 = 6 and 6 × 0.25 = 1.5, not 0.75.' },
+  ]}
+>
+A meme variant produces an average of $n = 30$ exposures per host. Each exposure is adopted with probability $a = 0.2$, and each adopter re-transmits with probability $s = 0.25$. Compute the basic reproduction number $R_0$.
+</Exercise>
+
+<Exercise
+  id="memeticism-id-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.5}
+  tolerance={0.01}
+  hints={[
+    'One fragment carries weight α = 0.6; the remaining weight 0.4 is split equally among k − 1 = 4 fragments.',
+    'Each of the four smaller fragments has weight 0.1. Sum the squares of all five weights, then take the reciprocal.',
+  ]}
+  solution={String.raw`With $k = 5$ fragments and dominant share $\alpha = 0.6$, the remaining weight is $1 - 0.6 = 0.4$, split equally among $k-1 = 4$ fragments, so each has weight $0.1$. The sum of squared weights is $0.6^2 + 4(0.1)^2 = 0.36 + 0.04 = 0.40$. The effective number of fragments is $N_{\mathrm{eff}} = 1/0.40 = 2.5$. So the five-fragment composition behaves like two and a half equally weighted fragments, reflecting the dominance of the 60% fragment.`}
+  wrongAnswers={[
+    { value: 5, explanation: 'Five would be the effective number only if all five fragments had equal weight 0.2. The dominant fragment takes 0.6 of the weight.' },
+    { value: 3, explanation: 'That is k × α = 5 × 0.6. The effective number is the reciprocal of the sum of squared weights, not the product of k and α.' },
+    { value: 1.67, explanation: 'That is 1/0.6, the reciprocal of the dominant share. You must include the squared weights of all five fragments: 0.36 + 0.04 = 0.40.' },
+  ]}
+>
+In the weighted-fragment model, a person’s identity uses $k = 5$ fragments, with the dominant fragment carrying share $\alpha = 0.6$ and the rest split equally. Compute the effective number of fragments $N_{\mathrm{eff}} = 1/\sum w_i^2$.
+</Exercise>
+
+<Exercise
+  id="memeticism-id-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Memes are literal fragments of a person’s soul that jump between hosts, as the essay’s “soul fragments” assert.',
+    'Cultural traits vary in how faithfully and in what contexts they are transmitted, and their spread depends on psychological biases, social learning and network structure.',
+    'If an idea spreads widely, that proves it is true and philosophically deep.',
+    'The equation R₀ = n·a·s proves that human identity is a weighted sum of memes.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The literal soul-essence reading is a metaphysical proposal with no operational definition or empirical support; the essay’s soul fragments are speculative vocabulary, not a validated finding.',
+    2: 'Transmission fitness measures spread, not truth or depth. A catchy slogan can have R₀ above 1 while a careful argument has R₀ below 1.',
+    3: 'R₀ = n·a·s is a simplified branching-process model of transmission. It says nothing about identity being a weighted sum; that is a separate toy model we constructed for analysis.',
+  }}
+  hints={[
+    'Distinguish a descriptive claim about cultural transmission from a metaphysical claim about souls, and both from a claim about truth.',
+  ]}
+  solution={String.raw`Empirical cultural-evolution research supports the modest claim that cultural traits are transmitted with varying fidelity and are shaped by psychological biases, social learning and network structure. It does not support literal soul fragments, nor does spread imply truth. R₀ summarises transmission in a simplified model and is silent about the metaphysics of identity.`}
+>
+Which claim is best supported by empirical research on cultural transmission?
+</Exercise>
+
+<Exercise
+  id="memeticism-id-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Let N_g be the number of hosts in generation g, with N_0 = 1. Show E[N_g] = R₀^g by induction.',
+    'Write S as the sum over g starting at 0, multiply by 1 − R₀, and watch the terms telescope.',
+    'Name at least two assumptions that fail in real social networks, such as fixed R₀, infinite susceptibles or independent offspring.',
+  ]}
+  solution={String.raw`Let $N_g$ be the number of new hosts in generation $g$, with $N_0 = 1$ for the index host. Under the independent branching approximation, each host in generation $g$ produces a random number of secondary hosts with mean $R_0$, independently of the others. Hence $\mathbb{E}[N_{g+1} \mid N_g] = R_0 N_g$, and taking expectations gives $\mathbb{E}[N_{g+1}] = R_0 \mathbb{E}[N_g]$. By induction with $\mathbb{E}[N_0] = 1$, we obtain $\mathbb{E}[N_g] = R_0^g$.
+
+Because the counts are non-negative, the expected total number of hosts over all generations is $S = \mathbb{E}\!\left[\sum_{g=0}^{\infty} N_g\right] = \sum_{g=0}^{\infty} \mathbb{E}[N_g] = \sum_{g=0}^{\infty} R_0^g$. For the finite partial sum, multiplying by $1 - R_0$ telescopes: $(1 - R_0)\sum_{g=0}^{m} R_0^g = 1 - R_0^{m+1}$.
+When $0 \le R_0 \lt 1$, $R_0^{m+1} \to 0$ as $m \to \infty$, so $\sum_{g=0}^{\infty} R_0^g = 1/(1-R_0)$. When $R_0 \ge 1$ the terms do not go to zero, so the series diverges: expected totals grow without bound in the infinite-population model.
+
+At least two assumptions fail in real social networks: (i) the susceptible population is treated as infinite, whereas finite populations saturate and deplete; (ii) hosts are treated as producing independently with the same mean $R_0$, whereas contacts overlap, clustered groups isolate, and one superspreader or a recommendation algorithm can change the effective reproduction number dramatically.`}
+>
+Under the independent branching model of memæsis, derive the expected total number of hosts $S = 1/(1-R_0)$ for a subcritical variant with $R_0 \lt 1$, and state two assumptions that fail in real social networks.
+</Exercise>
+
+## 6. Synthesis
+
+The essay's first three sections offer a vocabulary for something real and important: selves are partly assembled from cultural material that is borrowed, transformed and weighted differently over time. Memeticism turns that observation into a practice; the philosopher's meme names the aspiration that a compact carrier can transmit a whole orientation; memæsis names the constructive cycle of uptake, interpretation and re-expression; soul fragments name the internalised pieces that come to feel like parts of the self. Our models make the transmission side calculable: $R_0 = n a s$ separates subcritical from supercritical spread, and the effective-number formula turns a composition of fragments into a diversity summary. But the models also mark the limits. Transmission fitness is not truth or depth; a reproduction number is not a metaphysics; and soul fragments are illuminating poetry unless reduced to testable psychological constructs. The right posture toward *Introduction to Memeticism* is appreciative of its questions and sceptical of its ontology.
+
+<Synthesis title="Memeticism's first three sections at a glance">
+- **Memeticism:** a practical stance treating memes as materials for identity formation; distinct from the contested scientific programme of memetics.
+- **Philosopher's meme:** a compressed, generative, transformative cultural carrier; judged by transmissibility, generativity, fidelity and normative quality — four independent axes.
+- **Memæsis:** the cycle of exposure, interpretation, adoption, re-expression and retransmission; emphasises reconstruction rather than faithful copying.
+- **Transmission model:** $R_0 = n a s$; subcritical ($R_0 \lt 1$) chains have finite expected total $1/(1-R_0)$ in the infinite-population branching approximation; finite populations and networks break the approximation.
+- **Soul fragments:** speculative units of internalised meaning; the effective-number index $N_{\mathrm{eff}} = 1/\sum w_i^2$ quantifies diversity of influence, while psychological and narrative research offers testable substitutes.
+- **Critical verdict:** insightful phenomenology and design heuristic; unwarranted as literal metaphysics or as proof that virality tracks truth.
+</Synthesis>

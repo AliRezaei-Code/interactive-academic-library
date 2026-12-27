@@ -1,0 +1,331 @@
+export const meshSteps = [
+  {
+    op: 'Count the vertices of a rooted tree of depth d and branching b',
+    from: String.raw`T_d:\ \text{level } j \text{ has } b^{j} \text{ vertices}`,
+    to: String.raw`V = \sum_{j=0}^{d} b^{j} = \frac{b^{d+1}-1}{b-1}\quad (b\ge 2)`,
+    why: String.raw`At depth 0 there is the root. Each vertex at level $j$ has $b$ children, so level $j+1$ has $b$ times as many vertices as level $j$. Summing the geometric series of level counts gives the closed form. For $b=1$ the tree is a single chain and $V=d+1$.`,
+  },
+  {
+    op: 'Count the edges of any tree on V vertices',
+    from: String.raw`\text{a connected graph with no cycles on } V \text{ vertices}`,
+    to: String.raw`E = V - 1`,
+    why: String.raw`Remove a leaf together with its incident edge: both $V$ and $E$ drop by one, and the remaining graph is still a tree. Repeating until a single vertex remains removes $V-1$ edges, so $E=V-1$. Equivalently, every tree is built from one vertex by attaching each new vertex with exactly one edge.`,
+  },
+  {
+    op: 'Add k cross-links between existing vertices',
+    from: String.raw`E_0 = V - 1`,
+    to: String.raw`E = V - 1 + k`,
+    why: String.raw`Each new edge joins two vertices that are already present and contributes one to the edge count. The vertex set is unchanged, so the extra $k$ edges are the only difference from the tree.`,
+  },
+  {
+    op: 'Compute the cyclomatic number',
+    from: String.raw`\mu = E - V + 1`,
+    to: String.raw`\mu = (V - 1 + k) - V + 1 = k`,
+    why: String.raw`For a connected graph, the cyclomatic number $\mu$ equals the number of independent cycles. Each added edge contributes one new independent cycle because its endpoints were already connected by a path in the tree. A connected graph is a tree exactly when $\mu=0$.`,
+  },
+  {
+    op: 'Read the topological consequence for rupture',
+    from: String.raw`\mu = 0 \;\Longrightarrow\; \text{every edge is a bridge}`,
+    to: String.raw`\mu \ge 1 \;\Longrightarrow\; \text{at least } k \text{ edges lie on cycles and are not bridges}`,
+    why: String.raw`An edge is a bridge exactly when it belongs to no cycle. A tree has only bridges, so cutting any single edge fragments it. Once cross-links exist, the edges on cycles survive deletion without disconnecting the graph. This is a formal analogy for asignifying rupture, not a definition of the philosophical concept.`,
+  },
+];
+
+<PrereqNote>
+You need only the language of graphs: vertices, edges, paths, trees, and cycles. We build the formulas for rooted trees and the cyclomatic number from scratch, so no prior graph theory is assumed. A passing familiarity with Deleuze and Guattari helps but is not required; every technical term from Plateau 1 is defined where it appears.
+</PrereqNote>
+
+*A Thousand Plateaus* (1980; English translation 1987) opens with a chapter that is not a preface. Plateau 1, "Introduction: Rhizome", runs from page 3 to page 25 and sets out the vocabulary the rest of the book will use: the **rhizome** against the **root-book**, **multiplicity**, **lines of flight**, the **map** against the **tracing**, and the six principles that define rhizomatic organization. Gilles Deleuze and Félix Guattari are not offering a metaphor for networks, gardens, or the internet. They are proposing a way of thinking about books, knowledge, language, nature, and social organization that does not begin from unity, hierarchy, and representation. The introduction therefore has to perform what it describes: it has to be an assemblage of concepts rather than a tree of definitions from first principles.
+
+<SourceRef>Gilles Deleuze and Félix Guattari, A Thousand Plateaus: Capitalism and Schizophrenia, trans. Brian Massumi (Minneapolis: University of Minnesota Press, 1987), Plateau 1, pp. 3–25</SourceRef>
+
+This chapter follows Plateau 1 in four movements. First we contrast the book as representation with the book as assemblage. Second we state the six principles of the rhizome and see how each reverses a habit of arborescent thought. Third we build a deliberately modest formal model — rooted trees, added cross-links, and the cyclomatic number — to sharpen what the contrast does and does not mean. Fourth we examine the plateau as a form of composition and the slogan of writing the multiple at $n-1$ dimensions.
+
+## 1. The book as assemblage
+
+Plateau 1 begins by refusing the usual question about a book. A book, on the conventional view, has an object it represents and a subject who expresses itself through it; it is an image of the world, a tree of chapters and sections rooted in an authorial intention. Deleuze and Guattari replace that picture with the book as an **assemblage** (*agencement*): a machine made of heterogeneous matters, dates, and speeds, plugged into other assemblages and into the outside. A book has no subject and no object; it has ways of working, rates of flow, and effects.
+
+<Definition term="Assemblage">
+An **assemblage** is a heterogeneous composition whose components hold together through specific relations without being unified by a subject, an essence, or a transcendent plan. A book, an institution, an ecosystem, or a sentence can be analysed as an assemblage: it has lines that articulate and stratify it, lines that deterritorialize it, and a consistency proper to its arrangement rather than derived from a higher unity.
+</Definition>
+
+The book's organization is described along two kinds of lines. **Lines of articulation or segmentarity** stratify, code, territorialize, and give the assemblage its organized strata and territories. **Lines of flight** deterritorialize and destratify, carrying movements of escape and change. There are no purely segmentary books and no purely fugitive ones: the two kinds of lines coexist, and what a book does depends on their comparative rates, on which lines are accelerated and which are captured. This vocabulary returns throughout *A Thousand Plateaus*, but its first articulation is here.
+
+<Intuition>
+Compare a textbook with a meadow. The textbook is built like a tree: one root topic divides into parts, parts into chapters, chapters into sections, each end point reached by a unique path from the root. Remove the root and the whole structure loses its order. A meadow spreads sideways: grasses and weeds send out runners, seeds arrive from elsewhere, a path crosses the field, a burrow connects to another burrow. There is no root and no crown, yet the meadow is not a chaos. It has local order, repeated forms, and capacities for regrowth after cutting. Plateau 1 asks us to think with the meadow without turning it into a new tree.
+</Intuition>
+
+The alternative to the root-book is not the absence of organization. It is a different logic of organization: connection instead of filiation, alliance instead of ancestry, and a fabric held together by the conjunction "and" rather than by the verb "to be". The rest of the plateau names the features of this logic.
+
+## 2. The root-book and the rhizome
+
+The **root-book** is the arborescent model. It imitates the world as art imitates nature: a unity that divides into two, the two dividing again, every branch tracing back to one trunk. Deleuze and Guattari distinguish a strong pivot root from a fascicular root, but both remain trees. Arborescent thought is not merely the belief that trees exist; it is a whole regime of knowledge and power — hierarchical, centered, signifying, governed by a central memory or automaton, where each element receives its meaning from its place on a pre-established branch. The book of the State, the family tree, the dichotomous key, and the organizational chart all belong to this regime.
+
+<Definition term="Rhizome">
+A **rhizome** is an acentered, nonhierarchical, nonsignifying organization without a General, without an organizing memory, and without a central automaton, defined by a circulation of states and by the six principles of connection, heterogeneity, multiplicity, asignifying rupture, cartography, and decalcomania. It is contrasted with the root-book or arborescent model.
+</Definition>
+
+<Definition term="Arborescent">
+**Arborescent** describes organizations, texts, and modes of thought structured like a rooted tree: a center or origin, binary or hierarchical branching, relations of filiation and subordination, and subordination of connection to a pre-given structure. The adjective names a tendency in any assemblage, not only a kind of diagram.
+</Definition>
+
+The examples in Plateau 1 are deliberately biological and collective rather than merely textual: bulbs and tubers, couch grass, rats, ant colonies, the orchid and the wasp. None of them is a network diagram; each is a way of living, reproducing, and spreading that cannot be explained from a single origin. The wasp and the orchid are especially important. The orchid forms an image of a female wasp that attracts the male; the wasp carries the orchid's pollen to another flower. In this encounter the orchid is deterritorialized into a part of the wasp's reproductive apparatus, and the wasp is reterritorialized onto the orchid's image. The relation is a **becoming**: the orchid becomes-wasp and the wasp becomes-orchid in a rhizome of two heterogeneous terms. It is not imitation and not metaphor; each term is diverted from its own line to enter a block of becoming with the other.
+
+<Rigor>
+Three features of the rhizome as Deleuze and Guattari describe it are easy to miss. First, it is acentered but not structureless: every rhizome contains lines of segmentarity according to which it is stratified, territorialized, organized, and signified, as well as lines of deterritorialization along which it flees. Second, rupture does not take place between the rhizome and something external: a break occurs when a segmentary line explodes into a line of flight, and that line of flight remains part of the rhizome. Third, the rhizome is not a model to be applied. Deleuze and Guattari reject genetic axes and deep structures; the rhizome is a map, not a tracing, and the point of the concept is to change how one writes, links, and acts.
+</Rigor>
+
+## 3. The six principles of the rhizome
+
+Plateau 1 numbers the principles of the rhizome. They are not independent axioms; each corrects a specific arborescent habit.
+
+1. **Connection.** Any point of a rhizome can be connected to any other point, and connections are not optional ornaments. Against the tree, which fixes a point and assigns it a place, the rhizome links semiotic chains, forms of power, and circumstances across the arts, sciences, and social struggles. A tuber agglomerates heterogeneous acts — linguistic, perceptual, gestural, cognitive — without reducing them to one code.
+2. **Heterogeneity.** There is no language in itself and no ideal speaker-listener. A rhizome links dialects, slangs, specialized languages, and non-linguistic semiotics without subordinating them to a master signifier. Writing is a use, a practice, not a transparent medium through which a self-present meaning passes.
+3. **Multiplicity.** It is only when the multiple is treated as a substantive — a multiplicity — that it stops being related to a One as subject or object, natural or spiritual reality, image or world. A multiplicity has no unity that serves as a pivot in the object or a division in the subject. Its only determinations are magnitudes and dimensions that cannot increase without the multiplicity changing in nature. It is not a many that presupposes a prior one.
+4. **Asignifying rupture.** Against the over-signifying break that separates structures and promises a fresh beginning from an outside, the rhizome breaks and starts up again along one of its old lines or along new lines. Cutting a rhizome does not separate it from the world; it produces regrowth. The line of flight that ruptures a stratum is still part of the rhizome, and it reterritorializes somewhere else. A rhizome never stops producing lines of flight, and it also never stops containing segmentary lines that capture them.
+5. **Cartography.** A rhizome is not amenable to a structural or generative model; it has no genetic axis and no deep structure awaiting excavation. It is a **map**. The map is open and connectable in all its dimensions, detachable, reversible, susceptible to constant modification, and it has multiple entryways. The **tracing** (*calque*) is the opposite figure: it reproduces a structure from the outside and always comes back to the same points. The map has to do with performance, the tracing with alleged competence.
+6. **Decalcomania.** The tracing is not simply an enemy to be burned. Every rhizome risks being captured by a tracing, and the operation called decalcomania consists in putting the tracing back on the map: transferring the copy onto the open diagram, reworking it, and reconnecting it to multiple entryways. A tracing that is detached from the map petrifies into a structural model; returned to the map, it becomes a temporary stabilization or a working note.
+
+<Definition term="Map versus tracing">
+The **map** is an open, reversible, multi-entry diagram that is detachable and connectable in every dimension. The **tracing** (*calque*) is a reproductive copy that claims to capture a structure and always returns to the same points. Deleuze and Guattari insist that the tracing must always be put back on the map, never the reverse.
+</Definition>
+
+<Definition term="Multiplicity" symbol="n - 1">
+A **multiplicity** is a substantive multiple with neither subject nor object, constituted by determinations, magnitudes, and dimensions that change in nature as they grow. It is not a set unified by an external One; its unity is subtracted, and it is written at $n-1$ dimensions relative to the available n.
+</Definition>
+
+## 4. A formal reading: trees, meshes, and the cyclomatic number
+
+Deleuze and Guattari are not graph theorists, and the mathematics below is our own reconstruction, not a claim about their intentions. Its purpose is to make the contrast between a tree and a mesh precise enough to test intuitions. Consider a rooted tree with branching factor $b$ and depth $d$: the root sits at level 0, each vertex has $b$ children, and a leaf sits at level $d$. A binary tree with $b=2$ and $d=4$ has the familiar shape of a dichotomizing classification. Now add $k$ cross-links between vertices that already exist, without adding vertices.
+
+<Derivation title="From a rooted tree to a mesh with k cross-links" steps={meshSteps} />
+
+The cyclomatic number $\mu = E - V + 1$ is the canonical measure of how far a connected graph is from being a tree. For a tree $\mu = 0$; every added cross-link raises $\mu$ by one. The interactive panel below computes $V$, the number of root-to-leaf paths $b^d$, the edge count, the cycle rank, the average degree, and a one-line topological verdict for any choice of branching factor, depth, and cross-links.
+
+<InteractiveEquation
+  title="Arborescent tree and rhizomatic cross-links"
+  formula={String.raw`V = \frac{b^{d+1}-1}{b-1}, \qquad E = V - 1 + k, \qquad \mu = E - V + 1 = k`}
+  symbols={[
+    { symbol: 'b', label: 'Branching factor', meaning: 'Number of children attached to each non-leaf vertex of the rooted tree.' },
+    { symbol: 'd', label: 'Depth', meaning: 'Number of edges on a path from the root to a leaf; the root has depth 0.' },
+    { symbol: 'k', label: 'Cross-links', meaning: 'Extra edges added between existing vertices after the tree is built.' },
+    { symbol: 'V', label: 'Vertices', meaning: 'Total number of vertices in the rooted tree, (b^(d+1) − 1)/(b − 1) for b at least 2.' },
+    { symbol: '\\mu', label: 'Cyclomatic number', meaning: 'Number of independent cycles, E − V + 1; it is zero exactly for a tree.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Branching factor b', min: 2, max: 4, step: 1, defaultValue: 2 },
+    { key: 'd', label: 'Depth d', min: 1, max: 5, step: 1, defaultValue: 3 },
+    { key: 'k', label: 'Cross-links k', min: 0, max: 8, step: 1, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const b = Math.round(v.b);
+    const d = Math.round(v.d);
+    const k = Math.round(v.k);
+    const V = Math.round((Math.pow(b, d + 1) - 1) / (b - 1));
+    const L = Math.pow(b, d);
+    const E = V - 1 + k;
+    const mu = E - V + 1;
+    const avg = (2 * E) / V;
+    return [
+      { label: 'Vertices V', value: `${V}` },
+      { label: 'Root-to-leaf paths and leaves', value: `${L}` },
+      { label: 'Edges E', value: `${E} = ${V - 1} tree edges + ${k} cross-links` },
+      { label: 'Cyclomatic number μ', value: `${mu}`, tone: mu === 0 ? 'red' : 'green' },
+      { label: 'Average degree 2E/V', value: avg.toFixed(3) },
+      { label: 'Topology verdict', value: mu === 0 ? 'Tree: every edge is a bridge' : `Mesh with ${mu} independent cycle${mu === 1 ? '' : 's'}: not a tree` },
+    ];
+  }}
+  note="The model is a structural illustration, not an empirical claim about ecosystems or texts. With k = 0 every edge is a bridge; as soon as k is at least 1 the graph has cycles and μ = k independent cycles."
+/>
+
+<WorkedExample title="A binary tree of depth four and five cross-links" difficulty="Intermediate">
+
+Take $b=2$, $d=4$, and $k=5$.
+
+<Step n={1} title="Count vertices and leaves">
+The level counts are $1, 2, 4, 8, 16$, summing to $1+2+4+8+16 = 31$ vertices, which agrees with $(2^{5}-1)/(2-1) = 31$. There are $2^4 = 16$ leaves and therefore 16 root-to-leaf paths.
+</Step>
+
+<Step n={2} title="Count the edges of the tree">
+A tree on 31 vertices has $31 - 1 = 30$ edges. Every one of them is a bridge: removing any single edge splits the tree into two components.
+</Step>
+
+<Step n={3} title="Add five cross-links">
+Adding $k=5$ edges between existing vertices gives $E = 30 + 5 = 35$ edges and leaves $V = 31$ unchanged. The cyclomatic number is $\mu = 35 - 31 + 1 = 5$: five independent cycles.
+</Step>
+
+<Step n={4} title="Compute the average degree">
+The degree sum is $2E = 70$, so the average degree is $70/31 \approx 2.258$. In the tree alone it would be $60/31 \approx 1.935$, below 2. Crossing 2 is a useful signal that the average vertex now participates in at least one cycle on average, though it is only an average and says nothing about any particular vertex.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A star is still a tree">
+A hub connected to eight leaves has $V=9$, $E=8$, and $\mu = 8 - 9 + 1 = 0$. Its drawing can look decentralized — one node in the middle and eight around it — yet it is a tree: every edge is a bridge, and removing the single hub isolates all eight leaves. Conversely, the complete graph on five vertices has $V=5$, $E=10$, and $\mu = 6$, the maximum connectivity for its size, but formal density alone does not make a rhizome. The six principles are not a checklist of graph statistics: a clique with a single prescribed code is as arborescent in Deleuze and Guattari's sense as a hierarchy, while a rhizome always includes segmentary lines. The graph model illuminates bridges and cycles; it does not define the concept.
+</Counterexample>
+
+## 5. The book as a sequence of plateaus
+
+The form of *A Thousand Plateaus* is part of its argument. The book is divided into fifteen numbered plateaus. Most are introduced by a historical date — 1914, 10,000 B.C., 20 November 1923, 587 B.C.–A.D. 70, 28 November 1947, Year Zero, 1874, 1933, 1730, 1837, 1227, 7000 B.C., 1440 — and a title, while the first (Introduction: Rhizome) and the fifteenth (Conclusion: Concrete Rules and Abstract Machines) frame the series without a date label. A **plateau** is a bounded region of intensity that sustains itself without building toward a climax or an external goal. The term comes from Gregory Bateson's *Steps to an Ecology of Mind*, where it describes a level of intensity that remains steady rather than peaking. Deleuze and Guattari borrow it to describe chapters that are not steps toward a conclusion: you can enter the book at any plateau, read it in any order, and leave it by any line.
+
+<Definition term="Plateau">
+A **plateau** is a region of continuous, self-sustaining intensity without orientation toward a culminating point. In *A Thousand Plateaus* each plateau is a titled chapter, most of them stamped with a date, that can be read from any other; Plateau 1 is the introduction and the table of contents is a list of entry points rather than a staircase.
+</Definition>
+
+The interactive table below reads the book's own table of contents quantitatively. For each plateau it shows where it starts, where the next plateau starts, and how many pages it occupies. Moving the slider is a small exercise in reading a book as a map: Plateau 1 runs from page 3 to page 25, 23 pages, while the longest spans belong to the later plateaus, with Plateau 10 (Becoming-Intense, Becoming-Animal) running 78 pages and Plateau 12 (Treatise on Nomadology) running 73. The point is not that page counts explain the philosophy, but that the plateau form makes each chapter a self-contained region with its own entry.
+
+<InteractiveEquation
+  title="Plateau map: start pages and spans from the table of contents"
+  formula={String.raw`\ell_p = s_{p+1} - s_p, \qquad \ell_1 = 26 - 3 = 23\ \text{pages}`}
+  symbols={[
+    { symbol: 'p', label: 'Plateau number', meaning: 'Plateau index from 1 to 14 on the slider; Plateau 15, the Conclusion, starts on page 501.' },
+    { symbol: 's_p', label: 'Start page', meaning: 'First page of plateau p in the 1987 English edition, as listed in the table of contents.' },
+    { symbol: '\\ell_p', label: 'Plateau span', meaning: 'Number of pages from the start of plateau p up to the start of plateau p + 1.' },
+  ]}
+  controls={[{ key: 'p', label: 'Plateau p', min: 1, max: 14, step: 1, defaultValue: 1 }]}
+  readout={(v) => {
+    const starts = [3, 26, 39, 75, 111, 149, 167, 192, 208, 232, 310, 351, 424, 474, 501];
+    const titles = [
+      'Introduction: Rhizome',
+      '1914: One or Several Wolves?',
+      '10,000 B.C.: The Geology of Morals',
+      'November 20, 1923: Postulates of Linguistics',
+      '587 B.C.–A.D. 70: On Several Regimes of Signs',
+      'November 28, 1947: How Do You Make Yourself a Body Without Organs?',
+      'Year Zero: Faciality',
+      '1874: Three Novellas, or "What Happened?"',
+      '1933: Micropolitics and Segmentarity',
+      '1730: Becoming-Intense, Becoming-Animal, Becoming-Imperceptible',
+      '1837: Of the Refrain',
+      '1227: Treatise on Nomadology—The War Machine',
+      '7000 B.C.: Apparatus of Capture',
+      '1440: The Smooth and the Striated',
+      'Conclusion: Concrete Rules and Abstract Machines',
+    ];
+    const p = Math.min(14, Math.max(1, Math.round(v.p)));
+    const s = starts[p - 1];
+    const next = starts[p];
+    const span = next - s;
+    return [
+      { label: `Plateau ${p}`, value: titles[p - 1] },
+      { label: 'Starts on page', value: `${s}` },
+      { label: `Plateau ${p + 1} starts on page`, value: `${next}` },
+      { label: 'Span ℓ_p', value: `${span} pages`, tone: 'accent' },
+      { label: 'Cumulative span from page 3 to end of plateau p', value: `${next - 3} pages` },
+    ];
+  }}
+  note="Start pages are taken from the English edition's table of contents. Plateau 15, the Conclusion, begins on page 501 and has no following plateau start listed; the slider therefore covers plateaus 1 through 14."
+/>
+
+<Why question="Why do Deleuze and Guattari write the multiple at n − 1 dimensions instead of adding a higher unity?">
+  <WhyLevel title="The intuition" depth={1}>
+    Suppose you have a collection with many sides and connections. The habitual move is to add one more thing — a unity, a subject, an essence, a general equivalent — that gathers the many into one. Deleuze and Guattari say that this move reintroduces the tree at the top. If the multiple is written at one fewer dimension, there is no extra level above it to serve as a pivot; unity can only be subtracted from the multiple, never added to it from outside.
+  </WhyLevel>
+  <WhyLevel title="The mathematical resonance" depth={2}>
+    The vocabulary of multiplicities comes from Bernhard Riemann, for whom an n-dimensional multiplicity is a manifold whose dimensions are intrinsic determinations rather than coordinates imposed from outside. Its dimensions can be counted and combined, but increasing them changes the nature of the object: a surface and a solid are not the same kind of thing with more parts. Deleuze and Guattari take over this idea that a multiplicity's dimensions are qualitative and that its unity is not a container. The formula $d_{\text{written}} = n - 1$ is their arithmetical image of that immanence.
+  </WhyLevel>
+  <WhyLevel title="The formal structure" depth={3}>
+    In the graph model of Section 4, a tree's unity is its root: every vertex has a unique path back to it, and the whole is determined by that origin. For a mesh with n vertices and $k$ cross-links, there is no distinguished root; the independent cycles $\mu = k$ and the pairwise connections $\binom{n}{2}$ describe structure without a center. Writing at $n-1$ is the refusal to add a vertex that would stand above the mesh as its principle: the multiple's consistency is in its connections, not in a supplementary one. The plus-one would have to be a transcendence, something outside the multiplicity that grounds it.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The slogan has been taken up far beyond philosophy. Hypertext theorists such as Ted Nelson and George Landow treated non-linear linking as a technological realisation of the rhizome, although a hypertext graph can be as centralized as any encyclopedia. Network science supplies measures — degree distributions, clustering, path lengths, cycle rank — that give empirical content to "mesh" and "hub", while actor-network theory and Manuel DeLanda's assemblage theory develop the anti-hierarchical vocabulary in sociology and history. Graph neural networks are a useful limit case: message passing over a general graph has no root, but its parameters can still impose a hidden hierarchy. The point of $n-1$ is not that networks lack order; it is that order need not be grounded in a One.
+  </WhyLevel>
+</Why>
+
+## 6. Misconceptions and research connections
+
+<Misconception belief="The rhizome means that anything goes: no structure, no hierarchy, no discipline, and A Thousand Plateaus is itself formless because it rejects trees.">
+The opposite is closer to the text. Plateau 1 states that every rhizome contains lines of segmentarity according to which it is stratified, territorialized, organized, and signified; the rhizome is defined by the interplay of these lines with lines of flight, not by the absence of organization. *A Thousand Plateaus* has numbered plateaus, dates, titles, a conclusion, and highly specific concepts. Its rejection of the root-book targets a particular logic — transcendent unity, filiation, over-signification, the tracing that claims to reproduce a structure — not the existence of order. Deleuze and Guattari also warn against turning the rhizome into a new model or tracing: the concept is a practice of mapping, not a licence for vagueness.
+</Misconception>
+
+<Misconception belief="A Thousand Plateaus says that a physical network — a computer network, an ant colony, a decentralized organization — is a rhizome, so graph topology settles the philosophical question.">
+Plateau 1 makes the rhizome a concept with six principles, not a topological test. A physical network can be a rhizome in one respect (connections without a centre) and arborescent in another (a single protocol, a hidden hierarchy, a fixed code). The star and clique counterexamples show that graph statistics do not decide the matter. Later plateaus add the distinction between smooth and striated space, nomad war machines and State apparatuses, none of which reduces to degree distributions. Formal models are useful as analogies and as disciplines of thought; treating them as definitions flattens the argument.
+</Misconception>
+
+<Rigor>
+The argument of Plateau 1 proceeds by distinctions rather than by proofs. Three distinctions do the main work. First, **connection versus filiation**: a rhizome links terms without deriving them from a common ancestor; the tree derives every term from a root. Second, **map versus tracing**: the map is immanent, open, and multi-entry; the tracing is a reproductive copy that refers back to the same structure. Third, **deterritorialization versus reterritorialization**: every line of flight is accompanied by a reterritorialization, which is why the rhizome cannot be purified into pure escape. A rigorous reading keeps all three in view; a reading that keeps only "connection" turns the rhizome into a network diagram and loses its critical edge.
+</Rigor>
+
+<Research>
+<ResearchConnection title="Tree, mesh, and distributed networks: from Paul Baran to graph neural networks">
+In 1964 the RAND analyst Paul Baran distinguished centralized, decentralized, and distributed communication networks; the third figure, a mesh of redundant paths, is a direct visual cousin of the rhizome and motivated packet-switching design. Network science later formalised the contrast with degree distributions, clustering coefficients, and the cyclomatic number, while Albert-László Barabási and Réka Albert showed that many real networks are scale-free rather than random. In the humanities, hypertext theory and media archaeology used the rhizome to describe non-linear reading and linked documents, and actor-network theory replaced agency centered on humans with heterogeneous associations of people and things. Graph neural networks now compute node representations by passing messages along edges, an architecture with no privileged root; the fact that such models can still learn hierarchical structure is a useful reminder that topology alone does not settle how an assemblage works. Reading Plateau 1 alongside these developments clarifies both its power and its limits: the concept diagnoses how organization is produced, not merely what a diagram looks like.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="deleuze-atp-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2}
+  tolerance={0.01}
+  unit="independent cycles"
+  wrongAnswers={[
+    { value: 12, explanation: 'You computed the edges of the tree alone, V − 1 = 12, and forgot to add the two cross-links.' },
+    { value: 14, explanation: 'You reported the total edge count E = V − 1 + k = 14 rather than the cyclomatic number E − V + 1.' },
+    { value: 0, explanation: 'You treated the graph as a tree; a tree has cycle rank zero, but adding cross-links raises it to k.' },
+  ]}
+  hints={[
+    'First compute V = (b^(d+1) − 1)/(b − 1) for b = 3 and d = 2.',
+    'A tree on V vertices has V − 1 edges; add k = 2 cross-links, then compute μ = E − V + 1.',
+  ]}
+  solution={'For b = 3 and d = 2, the level counts are 1, 3, and 9, so V = 13, which agrees with (3^3 − 1)/(3 − 1) = 26/2 = 13. The tree has V − 1 = 12 edges. Adding k = 2 cross-links gives E = 14. The cyclomatic number is μ = E − V + 1 = 14 − 13 + 1 = 2, so the graph has two independent cycles. In general μ = k.'}
+>
+A rooted tree with branching factor $b=3$ and depth $d=2$ is given $k=2$ additional edges between existing vertices. What is the cyclomatic number $\mu$ of the resulting connected graph?
+</Exercise>
+
+<Exercise
+  id="deleuze-atp-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The tracing is the privileged figure of the rhizome because it reproduces every connection exactly and from every entry point.',
+    'The tracing reproduces a structure from the outside and always comes back to the same points; it must be put back on the map, which is open, reversible, connectable in all dimensions, and has multiple entryways.',
+    'The map is a simplified copy of the tracing, used only for navigation, while the tracing is the original open diagram.',
+    'Map and tracing are synonyms in Plateau 1: Deleuze and Guattari reject every kind of diagram and rely on pure prose.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Plateau 1 reverses this priority: the tracing is the reproductive copy that claims external authority, and it is the map that is open and multi-entry.',
+    2: 'The map is not derived from the tracing; Deleuze and Guattari say the tracing must always be put back on the map, never the reverse.',
+    3: 'Deleuze and Guattari make extensive use of diagrams — the rhizome, the map, the tracing, the body without organs — and explicitly privilege the map over the tracing.',
+  }}
+  hints={[
+    'Recall principle 5, cartography, and principle 6, decalcomania.',
+    'Ask which of the two terms is described as open, reversible, and possessing multiple entryways.',
+  ]}
+  solution={'In Plateau 1 the map is open and connectable in all its dimensions, detachable, reversible, susceptible to constant modification, and it has multiple entryways. The tracing (calque) claims to reproduce a structure and always comes back to the same points; it is associated with alleged competence rather than performance. Principle 6, decalcomania, adds that the tracing must always be put back on the map. Option 1 states this relation correctly.'}
+>
+Which statement best captures Deleuze and Guattari’s distinction between the map and the tracing in Plateau 1?
+</Exercise>
+
+<Exercise
+  id="deleuze-atp-3-proof"
+  kind="proof"
+  difficulty={3}
+  modelAnswerLabel="Model answer"
+  hints={[
+    'For the induction, remove a leaf from a tree on n + 1 vertices; what remains is still a tree, with n vertices and one fewer edge.',
+    'For the cross-links, each added edge joins two vertices already connected by a unique path in the tree, so it creates exactly one new independent cycle.',
+    'For the conceptual part, distinguish a formal analogy (bridges and cycles) from the six principles, which include heterogeneity and cartography.',
+  ]}
+  solution={'Claim: every tree on V vertices has exactly V − 1 edges. Proof by induction on V. For V = 1 there are no edges and V − 1 = 0. Assume the claim for trees with n vertices, and let T be a tree with n + 1 vertices. Every tree with at least two vertices has a vertex of degree 1: a longest path begins and ends at leaves. Remove a leaf v and its single incident edge. Removing a leaf cannot disconnect the remaining vertices, because its unique neighbour is the only vertex that could have used it as an intermediate point on a path, and no path needs to do so; the remaining graph is also still acyclic, so it is a tree on n vertices. By the induction hypothesis it has n − 1 edges; restoring v and its one edge gives n edges, which equals (n + 1) − 1. Now let T have V vertices, hence V − 1 edges, and add k edges between existing vertices. The result is still connected and has E = V − 1 + k edges. By definition μ = E − V + 1 = k. Each added edge creates exactly one new independent cycle, because its endpoints were already joined by a unique path in T. Topological consequence: a tree has μ = 0 and every edge is a bridge, so deleting any edge disconnects it. When k is at least 1, each added edge lies on a cycle, and removing an edge on a cycle leaves the graph connected. Conceptual part: this gives a precise image of asignifying rupture — a structure with cycles can lose an edge and keep going, while a tree is destroyed by any single cut — and of why a mesh is not centred. But the image is not the concept. Asignifying rupture is a movement within a rhizome that includes segmentary lines and reterritorializations; a graph cycle is a static property. The six principles, especially heterogeneity and cartography, cannot be read off from μ. The formal model is therefore a limited analogy that clarifies one aspect of Plateau 1 while risking the misconception that any cyclic network is a rhizome.'}
+>
+Prove that a tree with $V$ vertices has $E = V - 1$ edges, and that adding $k$ edges between existing vertices produces cyclomatic number $\mu = k$. Then discuss in a short paragraph how far this formal result illuminates, and how far it fails to capture, Deleuze and Guattari’s principle of asignifying rupture.
+</Exercise>
+
+## 8. Synthesis
+
+Plateau 1 gives *A Thousand Plateaus* its method. The book is an assemblage, not a representation; its lines are segmentary and fugitive at once. Against the root-book — hierarchical, centered, signifying, governed by filiation — the rhizome is defined by six principles: connection, heterogeneity, multiplicity, asignifying rupture, cartography, and decalcomania. The slogan of writing the multiple at $n-1$ dimensions names the refusal to add a transcendent One on top of a multiplicity; the map against the tracing names the refusal to let a reproductive copy stand in for an open, multi-entry diagram. Our formal model of trees and meshes made one strand of the contrast calculable: a tree has $E=V-1$ edges and cycle rank zero, every edge a bridge, while $k$ cross-links raise the cycle rank to $k$ and produce edges that survive a single cut. That model is an analogy, not a definition, and the star and clique counterexamples show why the six principles cannot be reduced to a graph statistic. The plateau form itself — fifteen self-contained regions, most of them stamped with dates, read by multiple entryways — is the book practising what Plateau 1 teaches.
+
+<Synthesis title="Plateau 1 at a glance">
+- **Book:** an assemblage with lines of articulation and lines of flight; ask how it works, not what it means.
+- **Contrast:** root-book (arborescent, hierarchical, signifying, filiation) versus rhizome (acentered, nonhierarchical, nonsignifying, alliance).
+- **Six principles:** connection; heterogeneity; multiplicity; asignifying rupture; cartography; decalcomania.
+- **Multiplicity:** no subject or object, dimensions that change in nature, written at $n-1$ dimensions; connections grow as $\binom{n}{2}$.
+- **Map and tracing:** the map is open, reversible, multi-entry; the tracing always returns to the same and must be put back on the map.
+- **Formal model:** $V = (b^{d+1}-1)/(b-1)$, $E = V-1+k$, $\mu = E-V+1 = k$; trees have only bridges, meshes have cycles.
+
+Next, follow how the rhizome is developed against strata in Plateau 3, *10,000 B.C.: The Geology of Morals*, and against the State in Plateau 12, *Treatise on Nomadology*. The <Link to="/graph">concept graph</Link> connects the rhizome to assemblage, multiplicity, and later plateaus.
+</Synthesis>

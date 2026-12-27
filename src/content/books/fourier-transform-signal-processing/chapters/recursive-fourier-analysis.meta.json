@@ -1,0 +1,143 @@
+{
+  "id": "recursive-fourier-analysis",
+  "bookId": "fourier-transform-signal-processing",
+  "title": "Jacket Matrices and Recursive Fast Fourier Analysis",
+  "subtitle": "Radix-2 decompositions of DCT-II, DST-II and DFT through block-wise inverse Jacket structures and a unified hybrid architecture",
+  "chapterLabel": "Chapter 1 · Sections 1–3",
+  "pageRefs": "pp. 9–29 (Chapter 1)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": [
+      "1",
+      "2",
+      "2.1",
+      "2.2",
+      "2.3",
+      "3",
+      "3.1",
+      "3.2",
+      "3.3",
+      "3.4",
+      "3.5"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Complex numbers, roots of unity and the exponential form e^{iθ}"
+    },
+    {
+      "label": "Matrix algebra: inverse, transpose, conjugate transpose, diagonal matrices and the Kronecker product"
+    },
+    {
+      "label": "Familiarity with the discrete Fourier transform and with cosine and sine transforms at an introductory level"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "jacket-matrix",
+      "label": "Jacket matrix",
+      "description": "An invertible matrix with nonzero entries whose inverse is the transpose of its entrywise reciprocal divided by the matrix order, J^{-1} = (1/N)((a_ij)^{-1})^T."
+    },
+    {
+      "id": "block-wise-inverse-jacket-matrix",
+      "label": "Block-wise inverse Jacket matrix",
+      "description": "A recursively constructed higher-order matrix, typically Kronecker products of a base pattern with the 2 by 2 Hadamard matrix, whose inverse is its transpose divided by its order."
+    },
+    {
+      "id": "recursive-dct-dst-decomposition",
+      "label": "Recursive DCT-II and DST-II decomposition",
+      "description": "Radix-2 factorization of the cosine and sine transform matrices into permutations, diagonal or triangular sparse factors, and a 2 by 2 butterfly repeated recursively."
+    },
+    {
+      "id": "cooley-tukey-radix-2",
+      "label": "Radix-2 Cooley–Tukey DFT",
+      "description": "The factorization of the N-point DFT into two N/2-point DFTs, twiddle factors and a butterfly, reducing O(N^2) work to O(N log N)."
+    },
+    {
+      "id": "hybrid-fast-transform",
+      "label": "Unified hybrid fast transform",
+      "description": "A common recursive butterfly architecture in which changing local sparse blocks, permutations and twiddle or trigonometric diagonals switches between DCT-II, DST-II and DFT computation."
+    }
+  ],
+  "objectives": [
+    "Verify the jacket matrix identity for Hadamard, Kronecker-product and Fourier matrices and prove that Kronecker products preserve the jacket property.",
+    "Derive the radix-2 Cooley–Tukey factorization of the N-point DFT from the even-odd decomposition and count its arithmetic operations.",
+    "Explain how the block-wise inverse Jacket construction produces the recursive butterfly structure of DCT-II, DST-II and DFT matrices.",
+    "Prove and use the identity relating the orthonormal DST-II and DCT-II matrices, and convert between DFT and DCT-II using a symmetric extension.",
+    "Describe how a unified hybrid architecture shares stages across the three transforms and assess its use in coding, OFDM and MIMO applications."
+  ],
+  "definitions": [
+    {
+      "term": "Jacket matrix",
+      "symbol": "J_N",
+      "meaning": "An N by N matrix with nonzero entries a_ij such that J_N^{-1} = (1/N)((a_ij)^{-1})^T. Equivalently, J_N ((a_ij)^{-1})^T = N I_N. Hadamard matrices with entries plus or minus one are the basic real examples; the unnormalized DFT matrix is also a jacket matrix because its entries have unit modulus."
+    },
+    {
+      "term": "Block-wise inverse Jacket matrix",
+      "symbol": "J_{2N} = J_N \\otimes H_2",
+      "meaning": "A higher-order matrix built recursively by Kronecker product with the 2 by 2 Hadamard matrix H_2. When the entries are plus or minus one, the elementwise reciprocal equals the entry itself, so the jacket condition reduces to J_{2N}^{-1} = (1/(2N)) J_{2N}^T."
+    },
+    {
+      "term": "DCT-II",
+      "symbol": "C_N",
+      "meaning": "The orthonormal type-II discrete cosine transform with entries C_N[k,n] = alpha_k cos(pi k (2n+1)/(2N)), where alpha_0 = 1/sqrt(N) and alpha_k = sqrt(2/N) for k greater than zero."
+    },
+    {
+      "term": "DST-II",
+      "symbol": "S_N",
+      "meaning": "The orthonormal type-II discrete sine transform with entries S_N[k,n] = beta_k sin(pi (k+1)(2n+1)/(2N)), where beta_{N-1} = 1/sqrt(N) and beta_k = sqrt(2/N) for k less than N-1."
+    },
+    {
+      "term": "Discrete Fourier transform",
+      "symbol": "F_N",
+      "meaning": "The N-point DFT matrix with entries (F_N)_{kn} = W_N^{kn}, where W_N = exp(-2 pi i / N). Its columns are orthogonal, F_N^{-1} = (1/N) F_N^*, and its action is convolution-friendly frequency analysis."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Jacket matrix inverse",
+      "latex": "J_N^{-1} = \\frac{1}{N}\\bigl((a_{ij})^{-1}\\bigr)^{T}",
+      "note": "The inverse is obtained from the entrywise reciprocal followed by transposition and division by the order N; every entry must be nonzero."
+    },
+    {
+      "label": "Kronecker construction of block-wise inverse Jacket matrices",
+      "latex": "J_{2N} = J_N \\otimes H_2, \\qquad H_2 = \\begin{bmatrix} 1 & 1 \\\\ 1 & -1 \\end{bmatrix}",
+      "note": "Kronecker products preserve the inverse-by-reciprocal-transpose property: (A ⊗ B)^{-1} = A^{-1} ⊗ B^{-1} and (A ⊗ B)^T = A^T ⊗ B^T."
+    },
+    {
+      "label": "DST-II from DCT-II",
+      "latex": "S_N = \\bar{I}_N\\, C_N\\, M_N, \\qquad M_N = \\operatorname{diag}(1,-1,1,-1,\\dots)",
+      "note": "Reversing the output rows of C_N and multiplying the input columns by alternating signs produces the orthonormal DST-II matrix. Because reversal and sign matrices are involutions, C_N = \\bar{I}_N S_N M_N as well."
+    },
+    {
+      "label": "Radix-2 Cooley–Tukey factorization",
+      "latex": "F_N = \\begin{bmatrix} I & D \\\\ I & -D \\end{bmatrix} \\begin{bmatrix} F_{N/2} & 0 \\\\ 0 & F_{N/2} \\end{bmatrix} P_N",
+      "note": "D = diag(W_N^0, ..., W_N^{N/2-1}) holds the twiddle factors and P_N separates even-indexed from odd-indexed inputs. The butterfly block factors as (H_2 ⊗ I_{N/2}) diag(I_{N/2}, D)."
+    },
+    {
+      "label": "DCT-II from a length-2N DFT of an even extension",
+      "latex": "(F_{2N}\\tilde{x})_k = 2 e^{i\\pi k/(2N)} \\sum_{n=0}^{N-1} x_n \\cos\\frac{\\pi k(2n+1)}{2N}",
+      "note": "The extension satisfies x-tilde[n] = x-tilde[2N-1-n] = x[n]. The phase-corrected real part gives the unnormalized DCT-II sum, and multiplying by alpha_k gives the orthonormal transform."
+    },
+    {
+      "label": "Fast-transform operation counts",
+      "latex": "M^{\\mathrm{DFT}}_{\\mathrm{radix2}} = \\frac{N}{2}\\log_2 N, \\qquad M^{\\mathrm{DCT/DST}}_{\\mathrm{radix2}} = \\frac{N}{2}(\\log_2 N + 1)",
+      "note": "Complex multiplications for the DFT and real multiplications for the DCT-II/DST-II networks analysed in the chapter; addition counts are N log_2 N in both cases, far below the N^2 direct matrix-vector cost."
+    }
+  ],
+  "researchConnections": [
+    "Block transforms derived from DCT-II and DST-II are embedded in video coding standards such as H.264, HEVC and newer codecs as integer approximations, often chosen according to boundary prediction conditions.",
+    "The Cooley–Tukey recursion is the basis of FFT libraries and OFDM baseband processors in LTE, WiMAX and digital broadcasting, where transform latency and multiplier count dominate hardware design.",
+    "Jacket and block-wise inverse matrices are studied for low-complexity MIMO precoding, diagonal channel management and unified hardware that switches between DCT, DST and DFT modes without duplicating the butterfly network."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "recursive-fourier-analysis",
+  "status": "implemented"
+}

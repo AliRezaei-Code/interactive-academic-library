@@ -1,0 +1,133 @@
+{
+  "id": "army-electronic-warfare-overview",
+  "bookId": "fm-3-36-electronic-warfare",
+  "title": "Electronic Warfare in the Army: Three Divisions and the Logic of Spectrum Control",
+  "subtitle": "Electronic attack, electronic protection, and electronic warfare support in FM 3-36, with the range and bandwidth models that connect them",
+  "chapterLabel": "Chapter 1 · Electronic Warfare Overview",
+  "pageRefs": "FM 3-36, Electronic Warfare in Operations (25 February 2009), Chapter 1",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "A qualitative picture of radio transmission, radar echoes, and signal-to-interference comparisons"
+    },
+    {
+      "label": "Basic algebra with exponents, ratios, and base-10 logarithms for decibel readouts"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "electronic-warfare",
+      "label": "Electronic warfare (EW)",
+      "description": "Military action using electromagnetic and directed energy to control the electromagnetic spectrum or attack the enemy; FM 3-36 divides it into three divisions."
+    },
+    {
+      "id": "electronic-attack",
+      "label": "Electronic attack (EA)",
+      "description": "Use of electromagnetic energy, directed energy, or anti-radiation weapons to degrade, neutralize, or destroy enemy combat capability; considered a form of fires."
+    },
+    {
+      "id": "electronic-protection",
+      "label": "Electronic protection (EP)",
+      "description": "Actions that protect personnel, facilities, and equipment from the effects of friendly or enemy use of the spectrum that degrade or destroy friendly combat capability."
+    },
+    {
+      "id": "electronic-warfare-support",
+      "label": "Electronic warfare support (ES)",
+      "description": "Commander-tasked search, interception, identification, and location of intentional and unintentional emitters for immediate threat recognition, targeting, planning, and future operations."
+    },
+    {
+      "id": "directed-energy",
+      "label": "Directed energy",
+      "description": "Concentrated electromagnetic energy or atomic or subatomic particle beams used as a weapon; most military directed-energy applications fall under electronic attack."
+    },
+    {
+      "id": "army-spectrum-management",
+      "label": "Electromagnetic spectrum management",
+      "description": "Planning, coordinating, and managing spectrum use through operational, engineering, and administrative procedures; nested within electronic protection and executed by the G-6 or S-6 spectrum manager."
+    }
+  ],
+  "objectives": [
+    "State the Army definition of electronic warfare and name its three divisions.",
+    "Distinguish electronic attack, electronic protection, and electronic warfare support by purpose, authority, and typical actions.",
+    "Explain why electronic attack is treated as a form of fires and how defensive electronic attack differs from electronic protection.",
+    "Derive the inverse-fourth-power burn-through scaling for a standoff jammer and the inverse-square scaling for a self-screening jammer.",
+    "Model how jamming bandwidth dilutes in-band power and explain how that links EA, EP, and spectrum management."
+  ],
+  "definitions": [
+    {
+      "term": "Electronic warfare",
+      "symbol": "EW",
+      "meaning": "Military action involving the use of electromagnetic and directed energy to control the electromagnetic spectrum or to attack the enemy; it consists of electronic attack, electronic protection, and electronic warfare support."
+    },
+    {
+      "term": "Electronic attack",
+      "symbol": "EA",
+      "meaning": "A division of EW using electromagnetic energy, directed energy, or anti-radiation weapons to attack personnel, facilities, or equipment with the intent of degrading, neutralizing, or destroying enemy combat capability; it is considered a form of fires."
+    },
+    {
+      "term": "Electronic protection",
+      "symbol": "EP",
+      "meaning": "A division of EW comprising actions that protect personnel, facilities, and equipment from any effects of friendly or enemy use of the electromagnetic spectrum that degrade, neutralize, or destroy friendly combat capability."
+    },
+    {
+      "term": "Electronic warfare support",
+      "symbol": "ES",
+      "meaning": "A division of EW comprising actions tasked by, or under direct control of, an operational commander to search for, intercept, identify, and locate or localize sources of intentional and unintentional radiated energy for immediate threat recognition, targeting, planning, and future operations."
+    },
+    {
+      "term": "Defensive electronic attack",
+      "symbol": "DEA",
+      "meaning": "Electronic attack used to protect friendly personnel and equipment by denying the enemy use of the spectrum to guide or trigger weapons, for example expendable decoys, jammers, and counter-RCIED systems."
+    },
+    {
+      "term": "Electromagnetic spectrum management",
+      "symbol": "SM",
+      "meaning": "Planning, coordinating, and managing use of the spectrum through operational, engineering, and administrative procedures so systems operate without causing or suffering unacceptable interference."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Three divisions of Army electronic warfare",
+      "latex": "\\mathrm{EW}=\\mathrm{EA}\\cup\\mathrm{EP}\\cup\\mathrm{ES}",
+      "note": "FM 3-36 defines three EW divisions; spectrum management is a key enabler nested within electronic protection rather than a fourth division."
+    },
+    {
+      "label": "Standoff-jamming burn-through scaling",
+      "latex": "\\frac{S}{J}=\\left(\\frac{R_{\\mathrm{BT}}}{R}\\right)^4, \\qquad \\left(\\frac{S}{J}\\right)_{\\mathrm{dB}}=40\\log_{10}\\!\\left(\\frac{R_{\\mathrm{BT}}}{R}\\right)",
+      "note": "Radar echo falls as R to the minus fourth while a fixed standoff jammer arrives by one-way propagation; at R = R_BT the two powers are equal."
+    },
+    {
+      "label": "Self-screening jammer scaling",
+      "latex": "\\frac{S}{J}=\\left(\\frac{R_{\\mathrm{BT}}}{R}\\right)^2",
+      "note": "When the jammer rides on the target, jammer power also falls with range, changing the exponent from four to two."
+    },
+    {
+      "label": "In-band jamming power and spectral density",
+      "latex": "P_{\\mathrm{in}}=P_J\\min\\!\\left(1,\\frac{B_S}{B_J}\\right), \\qquad \\mathrm{PSD}=\\frac{P_J}{B_J}",
+      "note": "A flat-spectrum jammer of total power P_J and bandwidth B_J delivers only the fraction of its power lying inside the victim receiver bandwidth B_S."
+    },
+    {
+      "label": "Burn-through range versus in-band jammer power",
+      "latex": "R_{\\mathrm{BT}}\\propto J^{-1/4} \\quad\\Longrightarrow\\quad R_{\\mathrm{BT}}\\text{ changes by }m^{-1/4}\\text{ when }J\\text{ is multiplied by }m",
+      "note": "Concentrating jamming power into a narrower band shrinks burn-through range; spreading it over a wider band lets the radar see farther."
+    }
+  ],
+  "researchConnections": [
+    "Cognitive and adaptive electronic warfare combines sensing, emitter classification, and waveform or power optimization in a closed loop, often using machine learning.",
+    "Software-defined radio and phased-array beamforming make bandwidth allocation, frequency agility, and spatial nulling central engineering levers in electronic attack and protection.",
+    "Navigation warfare against satellite navigation (jamming and spoofing) and spectrum coexistence with civilian networks make electromagnetic spectrum management an increasingly contested operational problem."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "army-electronic-warfare-overview",
+  "status": "implemented"
+}

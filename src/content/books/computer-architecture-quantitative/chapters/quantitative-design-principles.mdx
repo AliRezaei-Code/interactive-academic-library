@@ -1,0 +1,373 @@
+export const cpuTimeSteps = [
+  {
+    op: 'Count the cycles an average instruction consumes',
+    from: String.raw`\text{IC instructions executed} \times \text{average cycles per instruction}`,
+    to: String.raw`\text{cycles} = IC \times CPI`,
+    why: 'Each instruction needs some number of clock cycles, and summing over the program gives total cycles. The quantity $CPI$ is an average over the whole instruction mix, not the latency of one particular instruction.',
+  },
+  {
+    op: 'Convert cycles to seconds using the clock period',
+    from: String.raw`T_{\text{clk}} = \frac{1}{f}`,
+    to: String.raw`T_{\text{CPU}} = (IC \times CPI) \times T_{\text{clk}}`,
+    why: 'The clock period is the duration of one cycle. Multiplying a count of cycles by seconds per cycle gives seconds, so the cycle unit cancels.',
+    identity: String.raw`1\ \text{GHz} = 10^9\ \text{cycles per second}`,
+  },
+  {
+    op: 'Substitute the frequency form',
+    from: String.raw`T_{\text{CPU}} = (IC \times CPI) \times \frac{1}{f}`,
+    to: String.raw`T_{\text{CPU}} = \frac{IC \times CPI}{f}`,
+    why: 'This compact identity is the starting point for every comparison in this chapter. Doubling $f$ at fixed $IC$ and $CPI$ halves execution time; doubling $CPI$ at fixed $IC$ and $f$ doubles it.',
+  },
+  {
+    op: 'Compare two machines on the same workload',
+    from: String.raw`T_{\text{CPU}} = IC \times CPI \times T_{\text{clk}}`,
+    to: String.raw`S = \frac{T_{\text{ref}}}{T_{\text{new}}} = \frac{IC_{\text{ref}} \, CPI_{\text{ref}} \, f_{\text{new}}}{IC_{\text{new}} \, CPI_{\text{new}} \, f_{\text{ref}}}`,
+    why: 'Across different instruction sets the instruction count itself can change, so speedup is a product of three ratios. Treating clock frequency as the only factor ignores the other two.',
+  },
+];
+
+export const amdahlSteps = [
+  {
+    op: 'Split the reference time into enhanced and untouched parts',
+    from: String.raw`T`,
+    to: String.raw`T = (1-p)T + pT`,
+    why: 'Let $p$ be the fraction of the original execution time spent in the part that will be improved. The remaining fraction $1-p$ is untouched, and the two fractions add to one.',
+  },
+  {
+    op: 'Shrink only the enhanced part by its local speedup s',
+    from: String.raw`T_{\text{new}} = (1-p)T + \frac{pT}{s}`,
+    to: String.raw`T_{\text{new}} = \left((1-p) + \frac{p}{s}\right)T`,
+    why: 'A local speedup of $s$ means the enhanced portion takes $1/s$ of its old time. The unenhanced portion keeps its full duration because the improvement does not touch it.',
+  },
+  {
+    op: 'Form the speedup ratio',
+    from: String.raw`S_{\text{overall}} = \frac{T}{T_{\text{new}}}`,
+    to: String.raw`S_{\text{overall}} = \frac{1}{(1-p) + p/s}`,
+    why: 'Divide the reference time by the new time and cancel the common factor $T$. This is Amdahl’s law, written in terms of time fractions.',
+  },
+  {
+    op: 'Take the limit of unlimited local speedup',
+    from: String.raw`\lim_{s \to \infty} \frac{1}{(1-p) + p/s}`,
+    to: String.raw`\lim_{s \to \infty} S_{\text{overall}} = \frac{1}{1-p}`,
+    why: 'As $s$ grows without bound, $p/s$ tends to zero while the untouched fraction $1-p$ remains in the denominator. This finite limit is the ceiling imposed by the serial remainder.',
+  },
+];
+
+export const powerSteps = [
+  {
+    op: 'Write the energy switched per clock cycle',
+    from: String.raw`E_{\text{cycle}}`,
+    to: String.raw`E_{\text{cycle}} = \alpha C V^2`,
+    why: 'A switching event moves charge onto and off a capacitance $C$ at supply voltage $V$. The factor $\alpha$ is the fraction of nodes that actually switch in a cycle, so it weights the total switched capacitance.',
+  },
+  {
+    op: 'Convert energy per cycle into power at frequency f',
+    from: String.raw`P_{\text{dyn}} = E_{\text{cycle}} \times f`,
+    to: String.raw`P_{\text{dyn}} = \alpha C V^2 f`,
+    why: 'Power is energy per unit time. At clock frequency $f$ there are $f$ cycles each second, so multiplying energy per cycle by $f$ gives the dynamic power.',
+  },
+  {
+    op: 'Scale supply voltage by a factor k at fixed activity and capacitance',
+    from: String.raw`P_{\text{dyn}} = \alpha C V^2 f`,
+    to: String.raw`P_{\text{dyn}}' = \alpha C (kV)^2 f = k^2 P_{\text{dyn}}`,
+    why: 'Voltage enters squared, so reducing voltage to $k$ times its old value scales dynamic power by $k^2$. Halving voltage quarters dynamic power at the same frequency; doubling frequency then doubles it again.',
+  },
+];
+
+<PrereqNote>
+You need only rates, ratios, and percentages: a clock frequency $f$ in gigahertz means $f \times 10^9$ cycles per second, so the clock period is the reciprocal, measured in nanoseconds. You should be comfortable manipulating fractions and taking a simple limit. Every other term is defined as it appears.
+</PrereqNote>
+
+Computer architecture is a quantitative discipline because every design choice spends a finite budget of time, silicon, and electrical power. A wider instruction word may reduce the number of instructions a program executes, but it can also raise the cost of fetching each instruction. An extra pipeline stage may shorten the clock period, but it also adds latency and hazard penalties. Chapter 1 of *Computer Architecture: A Quantitative Approach* supplies the measuring instruments that make such trade-offs explicit: an identity for execution time, a theorem for partial improvements, a physical model of power, and a catalogue of benchmark pitfalls. This module works through those instruments with live calculations so that later chapters on caches, pipelining, parallelism, and accelerators rest on arithmetic you can reproduce.
+
+We will keep three questions in view. How long does a program actually take? How much faster can it become if only one part of the system is improved? And what does that speed cost in power? Every formula in the chapter is an answer to one of these questions, and every formula has assumptions that can be violated.
+
+<SourceRef>Hennessy and Patterson, Computer Architecture: A Quantitative Approach, 5th ed., Chapter 1, pp. 1–68</SourceRef>
+
+## 1. What do we mean by performance?
+
+Two systems cannot be compared until the comparison is tied to a workload and a measurement. A sports car completes a lap quickly, yet a bus moves more passengers per hour. Computer systems show the same split between **response time** (also called latency or execution time) and **throughput**. Response time is how long one task takes from start to finish. Throughput is how many tasks complete per unit time. For a single program on a single processor, the two are reciprocals of each other; for a server handling many concurrent requests, a design can improve throughput while making each individual request wait longer.
+
+<Definition term="Response time and throughput">
+**Response time** is the wall-clock time between the start and completion of a task. **Throughput** is the number of tasks completed per unit time. Latency is a property of a single task's path, while throughput is a property of the whole system, including parallelism and queueing. A design decision can improve one while degrading the other, so a performance claim is incomplete until it names the metric.
+</Definition>
+
+This chapter concentrates on processor execution time for a program, which is the cleanest case. Later chapters will repeatedly distinguish latency from throughput: pipelining raises instruction throughput without shortening the latency of any single instruction, and adding cores usually raises throughput on independent work while leaving the latency of a single serial program almost unchanged. When someone says a processor is “faster,” ask which quantity improved, on which program, relative to which baseline.
+
+<Intuition>
+Think of a checkout lane at a shop. A cashier who scans every item quickly reduces the time one customer waits at the counter, which is like reducing latency. Opening four lanes reduces the average time between completed customers even if each cashier scans at the same speed, which is like increasing throughput. The two improvements are different engineering projects with different costs.
+</Intuition>
+
+## 2. The iron law of CPU time
+
+Execution time is not a primitive quantity that must be measured blindly. It decomposes into three factors that different parts of a design team can influence. **Instruction count** ($IC$) is the number of instructions the program executes. **Cycles per instruction** ($CPI$) is the average number of clock cycles one instruction occupies. **Clock period** ($T_{\text{clk}}$) is the duration of one cycle, the reciprocal of clock frequency $f$. Multiplying instructions by cycles per instruction gives total cycles, and multiplying total cycles by seconds per cycle gives seconds.
+
+$$
+T_{\text{CPU}} = IC \times CPI \times T_{\text{clk}} = \frac{IC \times CPI}{f}
+$$
+
+<Definition term="The CPU-time identity" symbol="T_{\text{CPU}} = IC \times CPI / f">
+The execution time of a program on a processor equals the number of instructions executed, multiplied by the average number of clock cycles per instruction, divided by the clock frequency. Each factor reflects a different layer of the system: the algorithm and compiler shape $IC$, the microarchitecture and instruction mix shape $CPI$, and the circuit and technology shape $f$.
+</Definition>
+
+<Derivation title="From instruction count to elapsed seconds" steps={cpuTimeSteps} />
+
+The identity is exact as a definition, because $CPI$ is simply total cycles divided by instruction count. Its power comes from treating $CPI$ as a weighted average over instruction classes. If a program executes fraction $f_i$ of its instructions of class $i$, and each class costs $CPI_i$ cycles, then the average is $CPI = \sum_i f_i CPI_i$. Optimizing an instruction class that is rare has little effect on the average, no matter how dramatic its individual speedup.
+
+<InteractiveEquation
+  title="The CPU-time identity with live values"
+  formula={String.raw`T_{\text{CPU}} = \frac{IC \times CPI}{f}`}
+  symbols={[
+    { symbol: 'IC', label: 'Instruction count', meaning: 'Total instructions executed by the program, measured in billions of instructions.' },
+    { symbol: 'CPI', label: 'Cycles per instruction', meaning: 'Average clock cycles per instruction for the program’s instruction mix.' },
+    { symbol: 'f', label: 'Clock frequency', meaning: 'Clock cycles per second, in gigahertz; the clock period is 1/f.' },
+    { symbol: 'T_{\\text{CPU}}', label: 'CPU time', meaning: 'Elapsed execution time: instruction count times CPI divided by clock frequency.' },
+  ]}
+  controls={[
+    { key: 'IC', label: 'Instructions IC (billions)', min: 0.5, max: 5, step: 0.1, defaultValue: 2 },
+    { key: 'CPI', label: 'Cycles per instruction CPI', min: 0.5, max: 4, step: 0.1, defaultValue: 1.5 },
+    { key: 'f', label: 'Clock frequency f (GHz)', min: 1, max: 5, step: 0.25, defaultValue: 3 },
+  ]}
+  readout={(v) => {
+    const cycles = v.IC * v.CPI;
+    const time = cycles / v.f;
+    const gips = v.IC / time;
+    const mips = gips * 1000;
+    return [
+      { label: 'Total cycles', value: `${cycles.toFixed(2)} billion` },
+      { label: 'CPU time', value: `${time.toFixed(3)} s`, tone: 'accent' },
+      { label: 'Instruction rate', value: `${gips.toFixed(2)} billion instr/s` },
+      { label: 'Equivalent MIPS', value: `${Math.round(mips)} MIPS` },
+    ];
+  }}
+  note="At the default settings the program executes 2 billion instructions at CPI 1.5 on a 3 GHz clock, giving 3 billion cycles and exactly one second. Notice how CPI and frequency trade off in the time readout."
+/>
+
+Notice a limitation of the equation: $CPI$ is not independent of $f$ or of $IC$. A higher clock frequency usually requires a longer pipeline, which can increase $CPI$ through branch penalties and stalls. A simpler instruction set may reduce cycles per instruction while requiring more instructions, raising $IC$. The identity tells you what must be measured; it does not promise that you can change one factor while holding the others fixed.
+
+<WorkedExample title="Which processor is faster on the same program?" difficulty="Foundation">
+
+Two candidate designs execute the same 3.0 billion instructions. Design A runs at 2.0 GHz with an average CPI of 1.2. Design B runs at 3.0 GHz with an average CPI of 2.0, because its deeper pipeline adds stalls. Which design finishes sooner, and by what factor?
+
+<Step n={1} title="Compute total cycles for each design">
+Design A: $IC \times CPI_A = 3.0 \times 10^9 \times 1.2 = 3.6 \times 10^9$ cycles. Design B: $3.0 \times 10^9 \times 2.0 = 6.0 \times 10^9$ cycles. Design B needs 66.7% more cycles than Design A.
+</Step>
+
+<Step n={2} title="Convert cycles to seconds">
+Divide cycles by clock frequency. Design A: $3.6 \times 10^9 / (2.0 \times 10^9\ \text{Hz}) = 1.8$ s. Design B: $6.0 \times 10^9 / (3.0 \times 10^9\ \text{Hz}) = 2.0$ s.
+</Step>
+
+<Step n={3} title="Compare and check the intuition">
+Design A is faster. The speedup of A over B is $2.0 / 1.8 = 1.111\ldots$, about 11.1%. Design B’s clock is 50% faster, but its CPI is $2.0 / 1.2 = 1.667$ times larger, and the product of those ratios is $1.5 / 1.667 = 0.9$, so B takes 1.111 times as long. A higher clock rate alone does not settle the comparison.
+</Step>
+
+</WorkedExample>
+
+## 3. Amdahl's law and the cost of partial improvement
+
+Most engineering improvements target one component: a faster floating-point unit, a lower-latency cache, a specialized matrix multiplier. **Amdahl's law** answers how much such a local improvement can speed up the whole program. Let $p$ be the fraction of the original execution time spent in the part that is improved, and let $s$ be the speedup of that part alone. The untouched fraction $1-p$ still takes its original time, while the improved fraction shrinks to $p/s$ of its original duration.
+
+<Definition term="Amdahl's law" symbol="S = 1 / ((1-p) + p/s)">
+If a fraction $p$ of a program’s reference execution time is accelerated by a factor $s$ and the remaining fraction $1-p$ is unchanged, the overall speedup is $S_{\text{overall}} = 1 / ((1-p) + p/s)$. The fraction $p$ refers to **time**, not to lines of code or instruction count. The law bounds the benefit of any partial optimization.
+</Definition>
+
+<Derivation title="Deriving Amdahl's law from a time budget" steps={amdahlSteps} />
+
+The ceiling matters even when the local speedup is enormous. If 80% of the time is accelerated, then even an infinitely fast accelerator for that part leaves the 20% untouched, so the overall speedup cannot exceed 5. A 10× improvement of that part gives $1 / (0.2 + 0.08) = 3.57$, already well below 5. This diminishing return is why architects look for bottlenecks that dominate total time rather than optimizing already-small components.
+
+<InteractiveEquation
+  title="Amdahl's law: overall speedup and its ceiling"
+  formula={String.raw`S_{\text{overall}} = \frac{1}{(1-p) + p/s}`}
+  symbols={[
+    { symbol: 'p', label: 'Accelerated fraction of time', meaning: 'Fraction of the reference execution time spent in the part being improved.' },
+    { symbol: 's', label: 'Local speedup', meaning: 'How many times faster the enhanced part runs than before.' },
+    { symbol: 'S_{\\text{overall}}', label: 'Overall speedup', meaning: 'Ratio of original total time to new total time.' },
+  ]}
+  controls={[
+    { key: 'p', label: 'Accelerated time fraction p', min: 0.05, max: 0.95, step: 0.05, defaultValue: 0.8 },
+    { key: 's', label: 'Local speedup s', min: 1, max: 32, step: 1, defaultValue: 8 },
+  ]}
+  readout={(v) => {
+    const denom = (1 - v.p) + v.p / v.s;
+    const speedup = 1 / denom;
+    const ceiling = 1 / (1 - v.p);
+    const timePct = 100 / speedup;
+    const enhancedShare = 100 * (v.p / v.s) / denom;
+    return [
+      { label: 'Overall speedup', value: `${speedup.toFixed(2)}x`, tone: 'accent' },
+      { label: 'Ceiling as s grows without bound', value: `${ceiling.toFixed(2)}x` },
+      { label: 'New time relative to old', value: `${timePct.toFixed(1)}%` },
+      { label: 'Enhanced part’s share of new time', value: `${enhancedShare.toFixed(1)}%` },
+    ];
+  }}
+  note="At p = 0.8 and s = 8, the whole program speeds up by 3.33×, although the improved part runs 8× faster. Raise s to 32 and the speedup only reaches 4.71×, close to the ceiling of 5×."
+/>
+
+<Why question="Why does speeding up one part of a program always leave a hard ceiling on overall speedup?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine a relay race in which one runner becomes twice as fast but the other runners keep their pace. The team gets faster, yet the unchanged legs still consume the same seconds, so the total time can never fall below the sum of those legs. The unchanged fraction of time is the serial remainder that no amount of local acceleration can remove.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The new time is a weighted sum of two terms: $(1-p)T$ unchanged, and $pT/s$ improved. As $s$ increases, only the second term shrinks. The first term sets a positive lower bound on new time, so the ratio $T/T_{\text{new}}$ is bounded above by $T/((1-p)T) = 1/(1-p)$. The speedup curve rises steeply for small $s$ and then flattens as the improved term becomes negligible compared with the remainder.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation" depth={3}>
+    Start from $T_{\text{new}} = (1-p)T + pT/s$. Dividing $T$ by $T_{\text{new}}$ gives $S(s) = 1/((1-p)+p/s)$. Differentiating with respect to $s$ gives $S'(s) = p/(s^2((1-p)+p/s)^2)$, which is positive for $p \gt 0$, so speedup increases monotonically with $s$. Taking $s \to \infty$ sends $p/s \to 0$ and yields the supremum $1/(1-p)$, which is not attained by any finite $s$. When $p = 1$ the denominator is $1/s$ and the speedup equals $s$ without bound; any serial remainder $1-p \gt 0$ restores a finite ceiling.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The same arithmetic appears in parallel computing as the serial-fraction limit: if fraction $p$ of a workload can be parallelized perfectly across $s$ processors, overall speedup is capped by $1/(1-p)$. Gustafson's law answers a different question — how much more work can be done in fixed time with more processors — which changes the normalization and removes the apparent ceiling for scalable problems. In machine learning systems, Amdahl's law explains why accelerating only the matrix kernels eventually stops helping: data loading, synchronization, and optimizer overheads become the serial remainder and motivate pipelined input pipelines and overlap.
+  </WhyLevel>
+</Why>
+
+## 4. Power and energy: the constraint that reshaped architecture
+
+For decades, shrinking transistors allowed architects to raise clock frequency while keeping power density nearly constant. That regime ended when leakage current and thermal limits made further voltage scaling impractical. The relation behind the change is the dynamic-power equation. Each clock cycle charges and discharges circuit capacitances; the energy per cycle is proportional to capacitance times voltage squared, and doing this $f$ times per second gives power.
+
+<Definition term="Dynamic power" symbol="P_{\text{dyn}} = \alpha C V^2 f">
+The power consumed by switching transistors and wires equals $\alpha C V^2 f$, where $\alpha$ is the fraction of capacitance that switches per cycle (activity factor), $C$ is the switched capacitance, $V$ is the supply voltage, and $f$ is the clock frequency. Static power from leakage adds a separate term, so total power is dynamic plus static.
+</Definition>
+
+<Derivation title="Why voltage matters more than frequency" steps={powerSteps} />
+
+<Intuition>
+Picture each transistor gate as a small bucket that must be filled to the supply voltage and then emptied every time the circuit switches. The water is charge; raising the voltage is like pumping the water tower higher, which costs energy proportional to the square of the height. Switching more often repeats the fill-and-empty cycle more times per second. Lowering the tower height saves much more than slowing the switching slightly, which is why voltage scaling was the great lever of the CMOS era.
+</Intuition>
+
+For a concrete illustration, take $\alpha = 0.2$, $C = 2\ \text{nF}$, $V = 1.0\ \text{V}$, and $f = 2\ \text{GHz}$. Then $P_{\text{dyn}} = 0.2 \times 2\times10^{-9} \times 1.0^2 \times 2\times10^9 = 0.8\ \text{W}$. If voltage drops to $0.7\ \text{V}$ while frequency rises to $3\ \text{GHz}$, the new power is $0.2 \times 2\times10^{-9} \times 0.49 \times 3\times10^9 = 0.588\ \text{W}$, lower than before even though the clock is faster. The catch is that lowering voltage eventually makes transistors leak more and switch less reliably, and leakage power grows rapidly as threshold voltage falls.
+
+<Definition term="Energy per task" symbol="E = P \times T">
+The energy consumed to complete a task is average power multiplied by execution time. The same task completed in half the time at the same power uses half the energy; a system that is faster but draws much more power can still consume more energy overall. Energy audits therefore examine both the power envelope and the execution time.
+</Definition>
+
+<Rigor>
+The dynamic-power formula assumes a fixed activity factor and neglects short-circuit current, clock-tree power, and leakage. Real processors add a static term $P_{\text{static}} = V I_{\text{leak}}$ that depends exponentially on threshold voltage and temperature. Supply voltage and frequency are linked by timing constraints: a faster clock needs higher voltage for the same circuit, so frequency scaling comes with a superlinear power cost. This coupling, together with a practical lower limit on threshold voltage, is why the industry turned to multicore designs and specialized accelerators once power density threatened to exceed what cooling could remove. The energy-delay product is a common composite metric that penalizes both slow and power-hungry designs.
+</Rigor>
+
+<Research>
+<ResearchConnection title="From power equations to modern architecture">
+The end of Dennard scaling, the observation that transistor dimensions could shrink while keeping power density constant, is the main reason modern computing is parallel and heterogeneous. Architects now optimize performance per watt: mobile SoCs use dynamic voltage and frequency scaling and heterogeneous cores, GPUs and tensor processors use low-precision arithmetic to pack more operations into the same energy budget, and data centers are limited as much by cooling and power delivery as by silicon area. Amdahl's law and the power equation operate together in accelerator design: speeding up only the parallel kernel runs into the serial-fraction ceiling, while pushing frequency upward runs into the quadratic voltage wall. Roofline analysis extends this reasoning by comparing compute throughput against memory bandwidth, exposing applications that are limited by data movement rather than arithmetic.
+</ResearchConnection>
+</Research>
+
+## 5. Metrics, benchmarks, and their failure modes
+
+A metric is a model of what we care about, and every metric can be gamed. **MIPS** (million instructions per second) equals $f / (CPI \times 10^6)$. It looks like a speed measure, yet it counts instructions, not work. An instruction set with simpler instructions executes more instructions for the same task, so a machine can report a higher MIPS rating while finishing real programs more slowly. Clock rate alone has the same problem: it measures cycles per second, while execution time depends on how many cycles the program needs.
+
+<Counterexample title="Higher MIPS can mean a slower machine">
+Machine A executes 1.0 billion instructions at CPI 1.0 on a 1.0 GHz clock. Its time is $1.0\times10^9 \times 1.0 / (1.0\times10^9) = 1.0$ s, and its rating is $10^9 / (1.0 \times 10^6) = 1000$ MIPS. Machine B executes 10.0 billion instructions at CPI 0.5 on a 2.0 GHz clock. Its time is $10.0\times10^9 \times 0.5 / (2.0\times10^9) = 2.5$ s, and its rating is $2.0\times10^9 / (0.5\times10^6) = 4000$ MIPS. Machine B advertises four times the MIPS, yet it takes 2.5 times as long to run the same workload. MIPS rewards instruction-set inflation and ignores the work each instruction performs.
+</Counterexample>
+
+<Misconception belief="A processor with a higher clock frequency always executes a program faster.">
+Execution time is $IC \times CPI / f$. A higher $f$ helps only if $IC$ and $CPI$ stay fixed or rise less than proportionally. Deeper pipelines can raise the clock while also raising CPI through branch mispredictions and stalls; a different instruction set can change $IC$ by a large factor. The worked example in Section 2 already shows a 3.0 GHz design losing to a 2.0 GHz design because its CPI is higher. Clock frequency is one factor in a product, not a summary of performance.
+</Misconception>
+
+Benchmarks bring their own traps. A suite should be representative of the workloads the machine will run, reproducible, and reported with the full system configuration. When comparing ratios normalized to a reference machine, the **geometric mean** is the appropriate average: it treats equal percentage changes equally regardless of direction and avoids the arithmetic mean's bias toward large ratios. For times measured on the same workload, the arithmetic mean of total times is meaningful; for rates such as throughput, the harmonic mean gives the rate of the average time. Averaging raw performance ratios with an arithmetic mean can make a machine look better or worse simply because of which reference was chosen.
+
+<WorkedExample title="Checking a geometric-mean benchmark claim" difficulty="Intermediate">
+
+A vendor reports speedups of 1.25 and 2.0 on two benchmarks relative to a baseline and claims the geometric-mean speedup. What is it, and how does it compare with the arithmetic mean?
+
+<Step n={1} title="Multiply the ratios">
+The product is $1.25 \times 2.0 = 2.5$.
+</Step>
+
+<Step n={2} title="Take the square root for two benchmarks">
+The geometric mean is $\sqrt{2.5} \approx 1.5811$. The arithmetic mean would be $(1.25 + 2.0)/2 = 1.625$.
+</Step>
+
+<Step n={3} title="Interpret the difference">
+The geometric mean is the single ratio that would give the same product, and it is symmetric under swapping which machine is the baseline: reversing the comparison gives ratios $0.8$ and $0.5$, whose geometric mean is $\sqrt{0.4} \approx 0.6325 = 1/1.5811$. The arithmetic mean does not have this reciprocal symmetry, which is why normalized ratios call for the geometric mean.
+</Step>
+
+</WorkedExample>
+
+## 6. Exercises
+
+<Exercise
+  id="comparch-quant-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={3.3333}
+  tolerance={0.01}
+  hints={[
+    'Use Amdahl’s law with $p = 0.8$ and $s = 8$.',
+    'First compute the new time relative to the old: $(1 - 0.8) + 0.8/8$.',
+  ]}
+  wrongAnswers={[
+    { value: 8, explanation: 'That is the local speedup of the enhanced part alone. The untouched 20% still consumes its original time, so the whole program gains much less.' },
+    { value: 5, explanation: 'That is the asymptotic ceiling $1/(1-p)$ as $s$ grows without bound. With finite $s = 8$, the enhanced part still takes time.' },
+    { value: 6.4, explanation: 'That multiplies the fraction by the local speedup. Amdahl’s law adds the unenhanced fraction to the enhanced fraction divided by $s$.' },
+  ]}
+  solution={String.raw`With $p = 0.8$ and $s = 8$, the new time as a fraction of the old is $(1 - 0.8) + 0.8/8 = 0.2 + 0.1 = 0.3$. The overall speedup is $1/0.3 = 10/3 \approx 3.3333$. The ceiling for $p = 0.8$ is $1/0.2 = 5$, and $3.3333$ is consistent with being below that ceiling.`}
+>
+An optimization speeds up the portion of a program that accounts for 80% of its original execution time by a factor of 8. What is the overall speedup of the whole program? Give your answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="comparch-quant-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={2.56}
+  tolerance={0.01}
+  unit="s"
+  hints={[
+    'Use $T_{\text{CPU}} = IC \times CPI / f$ and convert gigahertz to cycles per second.',
+    'The instruction count is $4.0 \times 10^9$ and the frequency is $2.5 \times 10^9$ cycles per second.',
+  ]}
+  wrongAnswers={[
+    { value: 1, explanation: 'This divides by CPI as well: $IC/(CPI \times f) = 4.0 / (1.6 \times 2.5) = 1.0$ s. CPI multiplies the cycle count, so it belongs in the numerator.' },
+    { value: 16, explanation: 'This multiplies by frequency instead of dividing: $IC \times CPI \times f = 4.0 \times 1.6 \times 2.5 = 16$ s. Frequency converts cycles to seconds by division.' },
+  ]}
+  solution={String.raw`Total cycles are $IC \times CPI = 4.0 \times 10^9 \times 1.6 = 6.4 \times 10^9$ cycles. Dividing by $f = 2.5 \times 10^9$ cycles per second gives $6.4/2.5 = 2.56$ s. Equivalently, $T_{\text{CPU}} = (4.0 \times 10^9 \times 1.6) / (2.5 \times 10^9) = 2.56$ s.`}
+>
+A program executes $4.0 \times 10^9$ instructions with an average CPI of 1.6 on a processor clocked at 2.5 GHz. What is its CPU time in seconds?
+</Exercise>
+
+<Exercise
+  id="comparch-quant-3-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'It doubles.',
+    'It stays the same.',
+    'It halves.',
+    'It falls to one quarter of its original value.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Doubling frequency alone doubles dynamic power, but the supply voltage was also halved. Voltage enters squared, so the net factor is 2 times one fourth, not 2.',
+    1: 'The two changes do not cancel. Frequency doubles (factor 2) while voltage squared falls by a factor of 4, giving a net factor of one half.',
+    3: 'One quarter would result if voltage halved and frequency stayed constant, or if both voltage and frequency were halved. Frequency doubles here, so the net factor is one half.',
+  }}
+  hints={[
+    'Dynamic power is $\alpha C V^2 f$; only $V$ and $f$ change.',
+    'Substitute $V/2$ for $V$ and $2f$ for $f$, then simplify.',
+  ]}
+  solution={String.raw`With $V' = V/2$ and $f' = 2f$, dynamic power becomes $\alpha C (V/2)^2 (2f) = \alpha C (V^2/4)(2f) = \frac{1}{2}\alpha C V^2 f$. Dynamic power halves. The quadratic voltage dependence outweighs the linear frequency increase.`}
+>
+A processor's dynamic power is $\alpha C V^2 f$. Suppose the supply voltage is halved and the clock frequency is doubled while activity factor and capacitance stay fixed. What happens to dynamic power?
+</Exercise>
+
+<Exercise
+  id="comparch-quant-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write the new execution time as the sum of the unchanged fraction and the improved fraction divided by $s$.',
+    'Divide the original time by the new time and take the limit as $s$ grows without bound.',
+  ]}
+  solution={String.raw`Let $T$ be the reference execution time and $p$ the fraction spent in the enhanced part. The new time is $T_{\text{new}} = (1-p)T + (pT)/s$. Dividing gives $S = T/T_{\text{new}} = 1/((1-p) + p/s)$. For $0 \lt p \le 1$, increasing $s$ lowers $p/s$, so $S$ increases monotonically. As $s \to \infty$, $p/s \to 0$ and $S \to 1/(1-p)$ when $p \lt 1$. The bound is sharp: for any target speedup below $1/(1-p)$ one can solve $1/((1-p)+p/s) = S$ for $s$, whereas no finite $s$ reaches or exceeds $1/(1-p)$ because $p/s$ remains strictly positive. If $p = 1$ the bound is infinite and $S = s$.`}
+>
+Starting from the time budget $T_{\text{new}} = (1-p)T + (pT)/s$, derive Amdahl’s law. Then prove that the overall speedup increases with $s$ and is bounded above by $1/(1-p)$ for every $0 \lt p \lt 1$.
+</Exercise>
+
+## 7. Synthesis
+
+The quantitative principles in this chapter form one connected toolkit. The CPU-time identity decomposes latency into instruction count, CPI, and clock frequency, so any performance claim can be checked against what it actually changes. Amdahl's law converts a local speedup into an overall speedup and exposes the serial fraction that caps it. The dynamic-power equation explains why frequency and voltage are not free knobs: voltage contributes quadratically, leakage adds a floor, and the resulting power wall pushed architecture toward parallel and specialized designs. Metrics and benchmarks sit on top of all three, and each metric can mislead when detached from a real workload.
+
+<Synthesis title="Quantitative design at a glance">
+- **Latency decomposition:** $T_{\text{CPU}} = IC \times CPI / f$; every optimization must be traced through all three factors.
+- **Partial improvement:** $S = 1/((1-p)+p/s)$ with $p$ as a fraction of time; the ceiling $1/(1-p)$ limits any local gain.
+- **Power:** $P_{\text{dyn}} = \alpha C V^2 f$ plus leakage; energy is power times time, and voltage scaling is quadratic but bounded by leakage.
+- **Metrics:** report execution time or speedup on a stated workload; geometric mean for normalized ratios, harmonic mean for rates, and never MIPS alone.
+- **Next steps:** these tools are applied to memory hierarchies, instruction-level parallelism, and data-level parallelism in the chapters that follow.
+</Synthesis>

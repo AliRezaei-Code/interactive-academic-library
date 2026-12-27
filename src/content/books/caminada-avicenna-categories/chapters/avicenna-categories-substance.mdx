@@ -1,0 +1,310 @@
+export const gridSteps = [
+  {
+    op: 'Introduce the two independent questions',
+    from: String.raw`x \text{ is considered with respect to a subject } y`,
+    to: String.raw`S(x,y) \in \{0,1\} \quad\text{and}\quad I(x,y) \in \{0,1\}`,
+    why: String.raw`Avicenna separates two relations that ordinary grammar blurs together. $S(x,y)$ asks whether $x$ is said of $y$, that is, whether $x$ is a universal whose definition applies essentially to $y$. $I(x,y)$ asks whether $x$ exists in $y$, that is, whether $x$ inheres in $y$ as in a substrate on which its existence depends. Neither question answers the other in advance.`,
+  },
+  {
+    op: 'Identify the cell with no predication and no inherence',
+    from: String.raw`S(x,y) = 0 \quad\text{and}\quad I(x,y) = 0`,
+    to: String.raw`x = \text{primary substance (this human, this horse)}`,
+    why: String.raw`An individual such as this human is not said of any subject: it is not a universal predicated of many. Nor does it exist in a subject: it is not an accident inhering in something else. It is therefore a primary substance, the basic subject that underlies both essential predication and accidental inherence.`,
+  },
+  {
+    op: 'Identify the cell with predication but no inherence',
+    from: String.raw`S(x,y) = 1 \quad\text{and}\quad I(x,y) = 0`,
+    to: String.raw`x = \text{secondary substance (human, animal)}`,
+    why: String.raw`The species human and the genus animal are said of primary substances: the definition of human applies essentially to this human. But they do not exist in those individuals as further accidents alongside their parts; they tell us what the individuals are. Hence they are secondary substances, universal essences predicated of primary substances.`,
+  },
+  {
+    op: 'Identify the cell with inherence but no predication',
+    from: String.raw`S(x,y) = 0 \quad\text{and}\quad I(x,y) = 1`,
+    to: String.raw`x = \text{particular accident (this whiteness in this snow)}`,
+    why: String.raw`This individual whiteness inheres in this snow: it depends on the snow as its subject and does not belong to the snow's essence. It is not said of a subject in the strict sense, because it is a particular and not a universal predicated of many. It is therefore a particular accident.`,
+  },
+  {
+    op: 'Identify the cell with both predication and inherence',
+    from: String.raw`S(x,y) = 1 \quad\text{and}\quad I(x,y) = 1`,
+    to: String.raw`x = \text{universal accident (color, knowledge)}`,
+    why: String.raw`Color is said of particular colors, and it exists in bodies as an accident. Knowledge is said of particular instances of knowledge, and it exists in a soul. Such items satisfy both relations: they are universal accidents. The four cells exhaust the possibilities, so \kappa = 2s + i runs from zero to three, and the criterion for substance is simply the absence of inherence.`,
+  },
+];
+
+<PrereqNote>
+You need only the elements of traditional logic: a proposition joins a subject and a predicate, a universal term can be predicated of many things, and a definition states what something is. The two formal models in this chapter are squares with two binary switches; no calculus or symbolic logic beyond "0 means no, 1 means yes" is required. Technical terms from Arabic and Greek are explained in English, and a short terminology refresher appears inside the chapter.
+</PrereqNote>
+
+The *Categories* (*al-Maqūlāt*) stands near the beginning of Avicenna's *Book of the Cure* (*al-Shifāʾ*), right after the *Isagoge* and before the books on interpretation and syllogism. Its placement tells us what kind of work it is meant to be. Logic builds propositions out of simple terms, and it builds syllogisms out of propositions. Before it can do that, it needs an inventory of the simple meanings that can be predicated and an account of how they attach to subjects. The first treatise of Avicenna's *Categories* supplies that inventory and those attachments. Niccolò Caminada's 2019 edition, translation, and commentary makes the Arabic text and its interpretive problems accessible to English readers.
+
+The First Treatise has six chapters. Chapter I.1 states the goal of the *Categories*. Chapter I.2 sorts out homonyms, synonyms, heteronyms, paronyms, and related naming relations. Chapter I.3 introduces the distinction between what is said of a subject and what exists in a subject. The remaining chapters draw consequences: I.4 defines the accident as "existent in a subject", I.5 works out the combinations of the two relations, and I.6 refutes the suggestion that one thing could be both substance and accident in different respects. This chapter concentrates on I.1–I.3, the conceptual machinery that makes the rest possible, and shows how those three chapters already prepare the distinction between substance and accident that gives the *Categories* its shape.
+
+Two small formal models will help. The naming relations of I.2 form a square with two binary switches: whether two uses share a name and whether they share a definition. The predication relations of I.3 form a second square: whether an item is said of a subject and whether it exists in a subject. These squares are didactic encodings, not diagrams from Avicenna's text; they make the exhaustiveness and independence of his distinctions easy to inspect.
+
+<SourceRef>Avicenna, *Book of the Cure, Categories (al-Maqūlāt)*, First Treatise I.1–I.3, ed., trans., and comm. Niccolò Caminada (2019), translation pp. 6–27, commentary pp. 8–36.</SourceRef>
+
+## 1. The goal of the Categories (I.1)
+
+Avicenna opens the First Treatise by asking what the *Categories* is about. Three answers are available in the tradition, and each has some plausibility. One might say the work studies words: it begins with homonyms and synonyms, and it classifies names. One might say it studies existing things: it lists ten categories of being, beginning with substance and ending with being acted upon. One might say it studies concepts or meanings insofar as they are expressed in words. Avicenna's answer is closest to the third, but he sharpens it: the subject of the *Categories* is the **simple universal meanings** (*al-maʿānī al-kulliyya al-basīṭa*) insofar as they are fitted to be predicated in propositions.
+
+The qualification matters. Against the grammatical reading, Avicenna insists that logic is not concerned with words as words; the grammarian studies the forms and inflections of a language, while the logician studies the meanings those forms signify. Against the metaphysical reading, he insists that the *Categories* does not study existing things insofar as they exist; that is the task of metaphysics. Logic takes meanings as materials for predication and demonstration. The ten categories are therefore the ten highest genera of predicable meanings, not ten compartments of reality that logic discovers on its own. When Avicenna lists substance, quantity, quality, relation, where, when, position, possession, acting, and being acted upon, the list is ordered under one science, logic, and serves the logician's need for the broadest classification of what can be said of a subject.
+
+<Definition term="Simple universal meaning" symbol="al-maʿnā al-kullī al-basīṭ">
+A **simple universal meaning** is an intelligible content that can serve as a term of a proposition and is predicable of many things, considered apart from the combination it receives in a judgment. The *Categories* studies these meanings as the basic materials of predication; it does not study utterances as grammar does, nor existents as metaphysics does.
+</Definition>
+
+<Intuition>
+Think of building a language of scientific explanation out of a kit. Before you can assert that one thing belongs to another, you need a supply of basic terms with stable meanings and a map of the ways they can be attached to a subject. The *Categories* is Avicenna's inventory of that kit. The ten categories are the largest pigeonholes into which the simple terms fall. The antepredicamental chapters on homonymy and on "said of" versus "exists in" are the safety instructions: make sure your terms do not equivocate, and notice whether a term tells you what the subject is or merely what happens to belong to it.
+</Intuition>
+
+The goal of the work also explains why it contains chapters that seem to belong to linguistics or to ontology. The chapter on homonyms comes first because a term with several definitions cannot function as a stable middle term in demonstration. The distinction between what is said of a subject and what exists in a subject comes next because the categories must be divided into substance and accidents, and that division is exactly the division between what is not in a subject and what is in one. The ten categories are then surveyed in treatises two through seven. Avicenna also includes the relations among categories that the tradition calls postpredicamentals, such as opposition, priority, and simultaneity. Everything in the book serves its single logical goal: preparing the simple meanings for use in propositions and proofs.
+
+## 2. Homonymy, synonymy, and the naming square (I.2)
+
+If meanings are to be stable terms of demonstration, their names must be handled with care. Avicenna therefore begins with the relations that can hold between a name and a definition, or between two names for the same definition. The terminology can be confusing because Aristotle's "synonym" and the modern English "synonym" point in different directions. It is worth stating each relation with its name, its definition count, and an example.
+
+| Relation | Name shared? | Definition shared? | Example | Logical bearing |
+|---|---|---|---|---|
+| Homonymy | Yes | No | "Bank" as financial institution and river edge; "animal" of a real horse and a painted horse | Equivocation: the term must be disambiguated before it can serve as a middle term |
+| Univocity (Aristotle's "synonym") | Yes | Yes | "Animal" of a human and a horse | One definition predicated universally; the basic case for definition and demonstration |
+| Synonymous names | No | Yes | "Sword" and "sabre" | Same meaning, different words; no equivocation |
+| Heteronymy | No | No | "Human" and "stone" | Maximally distinct terms |
+| Paronymy | Derived | Related | "Grammarian" from "grammar"; "white" from "whiteness" | Names a subject through a derived form; useful for assigning things to categories |
+
+**Homonymy** is the case in which one name is applied to different things whose definitions differ. The word "bank" names a financial institution and the edge of a river; the definition of the one is not the definition of the other. Aristotle's stock example is "animal" applied to a real human and to a painted figure: both are called animals in a way, but what it is to be an animal differs. For the logician, homonymy is dangerous because a syllogism requires a middle term with one meaning in both premises. If the middle term equivocates, the argument has four terms rather than three, and nothing follows. Avicenna also notes that not all definitional differences are mere coincidences of spelling: some terms are said in an ordered way from a primary meaning, a phenomenon he develops elsewhere as modulation or analogy.
+
+**Univocity** is the case in which one name and one definition apply equally to several things. "Animal" is said of a human and a horse with the same definition of animate sensitive substance. Aristotle calls this relation *synonymy*, and many translations of Avicenna render the Arabic term by "synonym" or "univocal". In logic, univocity is the desirable case: a univocal predicate can appear in a definition and a demonstrative premise without changing its sense. **Synonymous names**, by contrast, are different words tied to the same definition, such as "sword" and "sabre"; their difference is lexical rather than logical. **Heteronyms** share neither name nor definition. **Paronyms** are names derived from another name by a change of form, as "grammarian" from "grammar" or "white" from "whiteness". Paronymy matters for the categories because a qualified thing, such as a white surface, is named from the quality it possesses; noticing the derivation helps the logician trace the item back to its category.
+
+<InteractiveEquation
+  title="The naming square: one name or two, one definition or two"
+  formula={String.raw`\nu(n,d)=2d+n, \qquad n,d\in\{0,1\}`}
+  symbols={[
+    { symbol: 'n', label: 'Name shared?', meaning: '1 if the two uses share one name, 0 if they use different names.' },
+    { symbol: 'd', label: 'Definition shared?', meaning: '1 if the two uses share one definition or essence, 0 if their definitions differ.' },
+    { symbol: 'ν', label: 'Naming-square index', meaning: 'A didactic code running from 0 to 3 that identifies which of the four naming cells is selected.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Shared name? (0 = no, 1 = yes)', min: 0, max: 1, step: 1, defaultValue: 1 },
+    { key: 'd', label: 'Shared definition? (0 = no, 1 = yes)', min: 0, max: 1, step: 1, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const d = Math.round(v.d);
+    const nu = 2 * d + n;
+    let label;
+    let status;
+    if (n === 1 && d === 1) {
+      label = 'Univocal (Aristotle\'s synonym)';
+      status = 'Same name and same definition: safe in definition and demonstration';
+    } else if (n === 1 && d === 0) {
+      label = 'Homonym (equivocal)';
+      status = 'One name, different definitions: disambiguate before using as a middle term';
+    } else if (n === 0 && d === 1) {
+      label = 'Synonymous names';
+      status = 'Different words, same definition: lexical synonymy, not univocal predication';
+    } else {
+      label = 'Heteronym';
+      status = 'Different names and different definitions: maximally distinct terms';
+    }
+    return [
+      { label: 'Name shared / Definition shared', value: `${n} / ${d}` },
+      { label: 'Naming-square index ν', value: `${nu}` },
+      { label: 'Relation', value: label, tone: n === 1 && d === 0 ? 'red' : 'green' },
+      { label: 'Logical status', value: status },
+    ];
+  }}
+  note="Paronymy sits outside this four-cell square: a paronym shares a root with another name but changes its form, as grammarian derives from grammar. The square classifies only whether a name and a definition are shared."
+/>
+
+<Misconception belief="Avicenna's 'synonym' is the same thing as a modern synonym, so 'sword' and 'sabre' are the central example of his synonymy.">
+In the Aristotelian terminology that Avicenna inherits, the word often translated "synonym" means **univocal**: one name and one definition said of different things, as "animal" of a human and a horse. That is the logical relation that matters for definitions and demonstrations. Two different words with one meaning, such as "sword" and "sabre", are what Avicenna calls synonymous names. Keeping the two apart prevents a reader from thinking that the *Categories* opens with a chapter on style; it opens with a chapter on how a single term can carry one or several definitions.
+</Misconception>
+
+<Counterexample title="'Healthy' is not a simple homonym">
+Consider the word "healthy" as applied to an animal, to a diet, to a complexion, and to a pulse. The definitions differ: a healthy animal is in a good state, a healthy diet produces that state, a healthy complexion is a sign of it, and a healthy pulse indicates it. Yet the uses are not unrelated like the two meanings of "bank"; they are all ordered toward health in the primary sense, namely the well-being of the living body. Avicenna treats such terms as modulated or analogous, intermediate between pure univocity and chance homonymy. The naming square is therefore a first classification: it separates the extremes cleanly, but it does not erase the graded cases that require further logical care.
+</Counterexample>
+
+## 3. Said of a subject and exists in a subject (I.3)
+
+Chapter I.3 introduces the distinction on which the whole *Categories* turns. Aristotle's text distinguishes things that are said of a subject from things that are in a subject. Avicenna reformulates both relations with care. To say that something is **said of a subject** is to say that it is a universal whose definition applies essentially to that subject. "Human" is said of this human; "animal" is said of human and of horse. The predicate is not a further ingredient residing in the individual alongside its parts; it states what the individual is. To say that something **exists in a subject** is to say that it inheres in another as in a substrate, depends on that substrate for its existence, and does not belong to the substrate's essence. This whiteness exists in this snow; knowledge exists in a soul; color exists in a body.
+
+<Definition term="Said of a subject" symbol="S(x, y)">
+A universal $x$ is **said of** a subject $y$ when $x$ can be predicated essentially of $y$ and the definition of $x$ applies to $y$ universally. Examples: "human" said of this human; "animal" said of human. Individuals are not said of subjects, because they are not predicated of many.
+</Definition>
+
+<Definition term="Exists in a subject" symbol="I(x, y)">
+An item $x$ **exists in** a subject $y$ when $x$ inheres in $y$ as in a substrate, cannot exist without a subject of that kind, and does not belong to the essence of $y$. The subject is prior in existence to $x$. Examples: this whiteness in this snow; knowledge in a soul; color in a body.
+</Definition>
+
+The two relations are logically independent. Being said of a subject does not entail existing in it: the species human is said of this human but does not inhere in the individual as an extra accident. Existing in a subject does not entail being said of it in the strict sense: this individual whiteness in this snow inheres in the snow but is a particular, not a universal predicated of many. When the two questions are combined, four cases appear. Avicenna introduces the two relations in I.3 and works out their combinations explicitly in I.5; the resulting fourfold grid locates substance and accident.
+
+| Said of a subject? | Exists in a subject? | Class | Example |
+|---|---|---|---|
+| No | No | Primary substance | This human; this horse |
+| Yes | No | Secondary substance | The species human; the genus animal |
+| No | Yes | Particular accident | This whiteness in this snow |
+| Yes | Yes | Universal accident | Color; knowledge |
+
+<Derivation title="Constructing the fourfold grid from the two relations" steps={gridSteps} />
+
+<Rigor>
+Write $S(x,y)$ for "$x$ is said of $y$" and $I(x,y)$ for "$x$ exists in $y$". The two relations are not interdefinable: there are items satisfying one and not the other in both directions. Avicenna's criterion for substance is the negation of inherence. An item is a **substance** when it does not exist in a subject; it is an **accident** when it does exist in a subject. Within substances, a **primary substance** satisfies neither relation with respect to a prior subject, while a **secondary substance** is said of primary substances but does not exist in them. Within accidents, a **particular accident** exists in a subject without being said of one, while a **universal accident** both exists in bodies or souls and is said of the corresponding particulars. In the didactic index $\kappa = 2s + i$, the four cells are $0$ primary substance, $1$ particular accident, $2$ secondary substance, and $3$ universal accident. The substance cells are exactly those with $i = 0$; the accident cells are those with $i = 1$.
+</Rigor>
+
+<InteractiveEquation
+  title="The fourfold grid: said of a subject and exists in a subject"
+  formula={String.raw`\kappa(s,i)=2s+i, \qquad s,i\in\{0,1\}`}
+  symbols={[
+    { symbol: 's', label: 'Said of a subject?', meaning: '1 if the item is a universal predicated essentially of a subject, 0 if not.' },
+    { symbol: 'i', label: 'Exists in a subject?', meaning: '1 if the item inheres in a subject and depends on it for existence, 0 if it does not.' },
+    { symbol: 'κ', label: 'Cell index', meaning: 'Didactic code from 0 to 3: 0 primary substance, 1 particular accident, 2 secondary substance, 3 universal accident.' },
+  ]}
+  controls={[
+    { key: 's', label: 'Said of a subject? (0 = no, 1 = yes)', min: 0, max: 1, step: 1, defaultValue: 0 },
+    { key: 'i', label: 'Exists in a subject? (0 = no, 1 = yes)', min: 0, max: 1, step: 1, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const s = Math.round(v.s);
+    const i = Math.round(v.i);
+    const kappa = 2 * s + i;
+    const cells = {
+      '0,0': ['Primary substance', 'This human, this horse', 'Substance: neither universal predication nor inherence in another'],
+      '0,1': ['Particular accident', 'This whiteness in this snow', 'Accident: inheres in a subject but is not said of many'],
+      '1,0': ['Secondary substance', 'The species human, the genus animal', 'Substance: said of primary substances but does not inhere in them'],
+      '1,1': ['Universal accident', 'Color, knowledge', 'Accident: both said of particulars and exists in a subject'],
+    };
+    const cell = cells[`${s},${i}`];
+    return [
+      { label: 'Said of / Exists in', value: `${s} / ${i}` },
+      { label: 'Cell index κ', value: `${kappa}` },
+      { label: 'Class', value: cell[0], tone: i === 1 ? 'accent' : 'green' },
+      { label: 'Example', value: cell[1] },
+      { label: 'Substance or accident', value: cell[2] },
+    ];
+  }}
+  note="The two switches are independent. Whenever the lower switch (exists in a subject) is 0, the item belongs on the substance side; whenever it is 1, the item is an accident. The upper switch (said of a subject) then tells whether the substance or accident is universal or particular."
+/>
+
+<WorkedExample title="Sorting four expressions through the grid" difficulty="Introductory">
+
+Apply the two questions to each of the following expressions: (a) this horse; (b) the species animal; (c) this whiteness in this snow; (d) color as a universal.
+
+<Step n={1} title="This horse">
+Is "this horse" said of a subject? No: it is an individual, not a universal predicated of many. Does it exist in a subject? No: it is not an accident inhering in another thing. The cell is $(s,i) = (0,0)$, primary substance. It is the basic subject that underlies everything else said of it or present in it.
+</Step>
+
+<Step n={2} title="The species animal">
+Is "animal" said of a subject? Yes: it is said essentially of this horse and of that human, and its definition applies to them as what they are. Does it exist in them as in a subject? No: it does not inhere in the horse alongside its parts; it tells us what the horse is. The cell is $(1,0)$, secondary substance.
+</Step>
+
+<Step n={3} title="This whiteness in this snow">
+Is "this whiteness" said of a subject? No: it is a particular instance of a quality, not a universal predicated of many. Does it exist in a subject? Yes: it inheres in the snow and depends on it; the snow can lose it without ceasing to be snow. The cell is $(0,1)$, particular accident.
+</Step>
+
+<Step n={4} title="Color as a universal">
+Is "color" said of a subject? Yes: it is said of particular colors, such as this whiteness and that blackness. Does it exist in a subject? Yes: colors exist in bodies. The cell is $(1,1)$, universal accident. With the four cells complete, the classification is exhaustive: $s$ and $i$ each take two values, and the index $\kappa = 2s + i$ assigns a distinct number to each combination.
+</Step>
+
+</WorkedExample>
+
+The fourfold grid also clarifies why Avicenna's analysis leads directly to the definition of accident. An accident is simply what exists in a subject. I.3 identifies the relation; I.4 asks how that relation should be formulated as a definition, and answers that the accident is the existent in a subject. I.5 then explores the combinations of the two relations, and I.6 blocks the objection that a single thing might be substance in one respect and accident in another; the same item cannot both exist in a subject and not exist in one. The distinction between primary and secondary substance also explains why substance is not simply one cell of the grid. Substance is the whole class of things that do not exist in a subject; primary and secondary substance are its two modes, individual and universal. Accidents are the things that do exist in a subject, again with individual and universal modes. The ten categories then divide into one substance category and nine accidental categories, all prepared by the two relations of I.3.
+
+<Why question="Why does Avicenna separate 'said of a subject' from 'exists in a subject' instead of treating both as ordinary predication?">
+  <WhyLevel title="The intuitive difference" depth={1}>
+    Look at two sentences: "This horse is an animal" and "this horse is brown". Both have a subject and a predicate. Yet the first tells us what the horse is; remove animality and the horse is no longer a horse. The second tells us something that happens to belong to the horse; the horse can lose its brown color and remain a horse. If we treated both sentences as the same kind of predication, we would blur the difference between substance and accident, and we would lose the distinction between a definition and a mere property.
+  </WhyLevel>
+  <WhyLevel title="Two independent relations" depth={2}>
+    "Said of" tracks essence: a universal is said of a subject when its definition applies to the subject universally. "Exists in" tracks existential dependence: an item exists in a subject when it inheres in a substrate and cannot exist without it. The two can come apart in both directions. Secondary substances are said of individuals but do not inhere in them; particular accidents inhere in individuals but are not predicated universally. Universal accidents satisfy both, and primary substances satisfy neither. Because the relations are independent, they generate exactly four combinations.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Let $S$ and $I$ be the two binary relations. The pair $(S,I)$ partitions the field of items into four classes, with two substance classes ($I = 0$) and two accident classes ($I = 1$). The definition of substance is simply $\neg I$, and the definition of accident is $I$. The primary-secondary distinction is the difference between $S = 0$ and $S = 1$ within each side. This double dichotomy is what allows the ten categories to be organized: one substance category, with primary individuals as subjects and species and genera as universals, and nine accidental categories, each with particular instances and universal kinds. The same structure governs Avicenna's later distinction between essence and existence, since an accident's existence is dependent being while a substance's existence is not in another.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Modern ontology and knowledge representation face the same sorting tasks. Description logics distinguish class membership from subsumption (the legacy of "said of") and distinguish attributes or properties from parts (the legacy of "exists in"). Ontological frameworks debate whether properties are universals, tropes, or modes, and whether dependence is a real relation. In the metaphysics of essence, the question whether properties belong to an object's essence or merely inhere in it is still live. Avicenna's insistence that predication relations are not one homogeneous thing anticipates these distinctions, and his formula "existent in a subject" remains a compact statement of the dependence view of accidents.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From the fourfold grid to typed knowledge graphs">
+A modern knowledge graph encodes statements as subject-predicate-object triples, and every triple must decide what kind of link it expresses. "Socrates is a human" is a class-membership link; "Socrates is white" is an attribution link. Mixing the two produces errors of the same sort Avicenna warns against when he separates being said of from existing in. In description logics, class membership and subclass relations are formally defined and kept distinct from property assertions, precisely because conflating typology with attribution makes inference unsound. Ontological dependence also appears in the design of upper ontologies, which distinguish independent continuants from dependent entities such as qualities and other accidents. Reading Avicenna's First Treatise alongside these systems shows that his apparently scholastic distinctions answer a problem every formal representation must confront: whether a predicate states what its subject is, or merely what its subject has.
+</ResearchConnection>
+</Research>
+
+## 4. Exercises
+
+<Exercise
+  id="av-cat-subst-1"
+  kind="numeric"
+  difficulty={1}
+  answer={9}
+  tolerance={0.01}
+  hints={[
+    'The four cells of the I.3 grid partition the inventory into primary substances, secondary substances, particular accidents, and universal accidents.',
+    'Add the three given classes and subtract their sum from the total of 24.',
+  ]}
+  solution={String.raw`The given classes contain $6 + 5 + 4 = 15$ items. Since the four cells are exhaustive and disjoint, the number of particular accidents is $24 - 15 = 9$. Check: $6$ primary substances $+ 5$ secondary substances $+ 4$ universal accidents $+ 9$ particular accidents $= 24$.`}
+  wrongAnswers={[
+    { value: 13, explanation: 'This subtracts only primary and secondary substances (6 + 5), forgetting the 4 universal accidents.' },
+    { value: 15, explanation: 'This is the sum of the three known classes, not the remaining class.' },
+  ]}
+>
+An ontology inventory classifies 24 expressions using Avicenna's I.3 fourfold grid: 6 are primary substances, 5 are secondary substances, and 4 are universal accidents. The rest are particular accidents. How many particular accidents are there?
+</Exercise>
+
+<Exercise
+  id="av-cat-subst-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'This individual human being',
+    'The universal species human',
+    'The universal color',
+    'This particular whiteness in this snow',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'An individual human is neither said of a subject nor in a subject; it is a primary substance, the (0,0) cell.',
+    1: 'The species human is said of individual humans but does not exist in them as in a subject; it is a secondary substance, the (1,0) cell.',
+    3: 'This particular whiteness exists in the snow but is not said of a subject, since it is a particular; it is the (0,1) cell.',
+  }}
+  hints={[
+    'You need an item that is universal enough to be said of many things and also dependent enough to exist in a subject.',
+    'Think of a universal quality: it is predicated of particular instances and inheres in bodies.',
+  ]}
+  solution={String.raw`A universal accident satisfies both relations. Color is said of particular colors (this whiteness is a color, that blackness is a color) and it exists in bodies as in a subject. Hence it falls in the (s,i) = (1,1) cell. By contrast, this human is (0,0), the species human is (1,0), and this particular whiteness is (0,1).`}
+>
+Which of the following is both said of a subject and exists in a subject in Avicenna's I.3 grid?
+</Exercise>
+
+<Exercise
+  id="av-cat-subst-3"
+  kind="proof"
+  difficulty={2}
+  modelAnswerLabel="Reveal model answer"
+  hints={[
+    'Name the two relations: said of a subject and exists in a subject, and state briefly what each consists in.',
+    'List the four combinations with an example for each, then explain why the absence of inherence is the criterion for substance and why this sets up the definition of accident as existent in a subject.',
+  ]}
+  solution={String.raw`Avicenna distinguishes two relations. A universal is said of a subject when it is predicated essentially of that subject and its definition applies to it, as human is said of this human and animal is said of human. An item exists in a subject when it inheres in another as in a substrate, depends on that substrate for its existence, and does not belong to its essence, as this whiteness exists in this snow.
+
+Combining the two relations gives four exhaustive cells. (1) Neither said of nor exists in: primary substance, such as this human or this horse. It is an individual, so it is not predicated of many, and it is not an accident depending on another subject. (2) Said of but not exists in: secondary substance, such as the species human or the genus animal. It is predicated essentially of primary substances, but it does not inhere in them as an additional accident. (3) Exists in but not said of: particular accident, such as this whiteness in this snow. It inheres in a subject, but as a particular it is not said of many. (4) Both said of and exists in: universal accident, such as color or knowledge. Color is said of particular colors and exists in bodies; knowledge is said of particular instances and exists in a soul.
+
+Avicenna's criterion for substance is the absence of inherence: what is not in a subject is substance, while what is in a subject is accident. Primary substance occupies the neither cell because an individual is not a universal predicate and does not inhere in another thing; it is the basic subject. The particular whiteness occupies the in-but-not-said-of cell because it depends on the snow as its subject yet is not predicated universally of many things. I.3 thus prepares the definition of accident as existent in a subject, which I.4 formulates explicitly, and it shows why the ten categories divide into one substance category and nine categories of accidents.`}
+>
+Reconstruct Avicenna's fourfold division from Categories I.3. Give the two defining relations, an example for each of the four cells, and explain why primary substance falls in the "neither" cell while a particular accident such as this whiteness is "in but not said of".
+</Exercise>
+
+## 5. Synthesis
+
+The First Treatise of Avicenna's *Categories* is a careful piece of conceptual engineering. Chapter I.1 tells us what the work is for: it studies simple universal meanings as the materials of predication, not words as grammar does and not existing things as metaphysics does. Chapter I.2 clears the ground by sorting names according to whether they share a name and whether they share a definition, separating univocal terms from homonyms, synonymous names, heteronyms, and paronyms. Chapter I.3 then supplies the two relations that organize the whole categorical scheme: being said of a subject, which tracks essential universal predication, and existing in a subject, which tracks existential dependence on a substrate.
+
+The fourfold grid generated by those two relations is the hinge on which the rest of the book turns. Primary substance is the individual that is neither said of nor in a subject; secondary substance is the universal essence said of it; particular accidents inhere in it without being predicated universally; universal accidents both inhere in bodies and are predicated of particulars. The grid's two switches are independent, which is why it has exactly four cells, and the criterion of substance is simply the absence of inherence. That criterion prepares the definition of accident as existent in a subject in I.4, the detailed combinations of I.5, and the rejection in I.6 of any attempt to make one item both substance and accident in different respects. The ten categories, surveyed in the later treatises, are the working out of this single distinction at the highest level of generality.
+
+<Synthesis title="First Treatise I.1–I.3 at a glance">
+- **I.1 Goal:** the *Categories* studies simple universal meanings as terms of predication; logic, not grammar or metaphysics.
+- **I.2 Naming relations:** homonymy (one name, different definitions) threatens demonstration; univocity (one name, one definition) is the logical ideal; synonymous names, heteronyms, and paronyms complete the map. Paronyms are derived names outside the four-cell square.
+- **I.3 Two relations:** said of a subject (essential universal predication) versus exists in a subject (existential inherence and dependence).
+- **Fourfold grid:** primary substance (neither); secondary substance (said of only); particular accident (in only); universal accident (both).
+- **Substance and accident:** substance is what does not exist in a subject; accident is what does. I.3 prepares I.4's definition of accident as existent in a subject.
+- **Next:** continue to I.4–I.6 in Caminada's translation, and see the <Link to="/book/caminada-avicenna-categories">book page</Link> for the Third Treatise on substance and the remaining treatises on the categories.
+</Synthesis>

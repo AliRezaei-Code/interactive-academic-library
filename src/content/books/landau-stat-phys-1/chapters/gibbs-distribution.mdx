@@ -1,0 +1,512 @@
+export const gibbsSteps = [
+  {
+    op: 'Fix one subsystem microstate and count the bath states',
+    from: String.raw`E_{\text{tot}} = E_0, \qquad S_{\text{tot}} = S_{\text{sys}} + S_{\text{bath}}`,
+    to: String.raw`P(\text{subsystem in state } n) \propto \Delta\Omega_{\text{bath}}(E_0 - E_n) = e^{S_{\text{bath}}(E_0 - E_n)/k}`,
+    why: String.raw`Isolate a small subsystem from a macroscopic bath in weak thermal contact. When the subsystem is in a specific microstate $n$ of energy $E_n$, the bath must hold the remaining energy $E_0-E_n$. Its number of accessible microstates is $\Delta\Omega_{\text{bath}} = e^{S_{\text{bath}}/k}$; each such microstate is equally likely in the isolated total system, so this count is proportional to the probability of finding the subsystem in state $n$.`,
+    geometry: 'The bath is a vast reservoir of microstates. Spending energy in the subsystem removes that energy from the bath and reduces the number of ways the bath can arrange itself.',
+  },
+  {
+    op: 'Expand the bath entropy around the total energy',
+    from: String.raw`S_{\text{bath}}(E_0 - E_n)`,
+    to: String.raw`S_{\text{bath}}(E_0) - E_n\left(\frac{\partial S_{\text{bath}}}{\partial E}\right)_{E_0} + \frac{E_n^2}{2}\left(\frac{\partial^2 S_{\text{bath}}}{\partial E^2}\right)_{E_0} + \cdots`,
+    why: String.raw`The energy exchanged with the subsystem is microscopic compared with the bath's total energy. Taylor-expand the entropy of the bath about $E_0$. The first derivative defines the bath temperature; the second derivative is negative and of order $1/(T^2 C_{\text{bath}})$, where $C_{\text{bath}}$ is the heat capacity of the bath.`,
+    identity: String.raw`\left(\frac{\partial S}{\partial E}\right)_V = \frac{1}{T}`,
+  },
+  {
+    op: 'Keep the leading term and drop the bath-dependent constant',
+    from: String.raw`e^{S_{\text{bath}}(E_0-E_n)/k} \approx e^{S_{\text{bath}}(E_0)/k}\,\exp\!\left(-\frac{E_n}{kT}\right)`,
+    to: String.raw`w_n \propto e^{-E_n/kT}`,
+    why: String.raw`Insert $\partial S/\partial E = 1/T$. The prefactor $e^{S_{\text{bath}}(E_0)/k}$ does not depend on the subsystem state and cancels on normalization. The quadratic term contributes a relative correction of order $E_n^2/(kT^2 C_{\text{bath}})$, which vanishes in the thermodynamic limit of a macroscopic bath.`,
+    geometry: 'The probability of a subsystem state is the product of a bath-independent constant and a falling exponential in its energy.',
+  },
+  {
+    op: 'Normalize and introduce the partition function',
+    from: String.raw`\sum_n w_n = 1`,
+    to: String.raw`w_n = \frac{1}{Z}e^{-E_n/kT}, \qquad Z = \sum_n e^{-E_n/kT}`,
+    why: String.raw`Divide every weight by the sum of all weights. The sum over microstates $Z$ is the partition function. If the spectrum is continuous, the sum is replaced by an integral over phase space with the appropriate density of states.`,
+    identity: String.raw`\sum_n \frac{e^{-E_n/kT}}{Z} = 1`,
+  },
+  {
+    op: 'Define the free energy from Z',
+    from: String.raw`Z = \sum_n e^{-E_n/kT}`,
+    to: String.raw`F = -kT\ln Z, \qquad w_n = e^{(F-E_n)/kT}`,
+    why: String.raw`Define $F$ by this logarithm. Then $\ln Z = -F/(kT)$, so the normalized probability can be written as a single exponential of the free energy minus the microstate energy. All thermodynamic quantities follow from derivatives of $F$.`,
+  },
+];
+
+export const pertSteps = [
+  {
+    op: 'Start from the perturbed Hamiltonian',
+    from: String.raw`\hat H = \hat H_0 + \lambda\hat V, \qquad \beta = \frac{1}{kT}`,
+    to: String.raw`Z(\lambda) = \operatorname{Tr}\,e^{-\beta(\hat H_0 + \lambda\hat V)}`,
+    why: String.raw`Let $\hat H_0$ be a Hamiltonian whose partition function is known and add a small perturbation $\lambda\hat V$. The trace runs over a complete set of microstates and equals $\sum_n e^{-\beta E_n(\lambda)}$ in the eigenbasis of the perturbed Hamiltonian.`,
+  },
+  {
+    op: 'Factor out the unperturbed partition function',
+    from: String.raw`Z(\lambda) = Z_0\,\operatorname{Tr}\!\left(\frac{e^{-\beta\hat H_0}}{Z_0}\,e^{-\beta\lambda\hat V}\right)`,
+    to: String.raw`Z(\lambda) = Z_0\,\big\langle e^{-\beta\lambda\hat V}\big\rangle_0`,
+    why: String.raw`Insert $Z_0/Z_0$ and combine the exponentials because $\hat H_0$ commutes with itself. The remaining trace with the unperturbed density operator $e^{-\beta\hat H_0}/Z_0$ is the thermal average in the unperturbed ensemble. This exact rewriting is the starting point of free-energy perturbation theory.`,
+    identity: String.raw`\langle A\rangle_0 = \frac{1}{Z_0}\operatorname{Tr}\!\left(e^{-\beta\hat H_0}A\right)`,
+  },
+  {
+    op: 'Expand the exponential of the perturbation',
+    from: String.raw`\big\langle e^{-\beta\lambda V}\big\rangle_0`,
+    to: String.raw`1 - \beta\lambda\langle V\rangle_0 + \frac{\beta^2\lambda^2}{2}\langle V^2\rangle_0 + O(\lambda^3)`,
+    why: String.raw`Use $e^{-x}=1-x+x^2/2-\cdots$ with $x=\beta\lambda V$ and take the unperturbed thermal average term by term. The expansion parameter is $\beta\lambda V$; it is small when the perturbation energy is small compared with $kT$.`,
+  },
+  {
+    op: 'Take the logarithm and keep terms through second order',
+    from: String.raw`\ln\frac{Z(\lambda)}{Z_0} = \ln\!\left[1 - \beta\lambda\langle V\rangle_0 + \frac{\beta^2\lambda^2}{2}\langle V^2\rangle_0 + \cdots\right]`,
+    to: String.raw`\ln\frac{Z(\lambda)}{Z_0} = -\beta\lambda\langle V\rangle_0 + \frac{\beta^2\lambda^2}{2}\Big(\langle V^2\rangle_0 - \langle V\rangle_0^2\Big) + O(\lambda^3)`,
+    why: String.raw`Use $\ln(1+u)=u-\tfrac12u^2+\cdots$ with $u=-\beta\lambda\langle V\rangle_0+\tfrac12\beta^2\lambda^2\langle V^2\rangle_0$. The square of the first-order piece contributes $-\tfrac12\beta^2\lambda^2\langle V\rangle_0^2$, which combines with the $\langle V^2\rangle_0$ term into the variance.`,
+    identity: String.raw`\ln(1+u)=u-\frac{u^2}{2}+O(u^3)`,
+  },
+  {
+    op: 'Convert the logarithm into the free energy',
+    from: String.raw`F(\lambda) = -kT\ln Z(\lambda) = F_0 - kT\ln\frac{Z(\lambda)}{Z_0}`,
+    to: String.raw`F(\lambda) = F_0 + \lambda\langle V\rangle_0 - \frac{\lambda^2}{2kT}\Big(\langle V^2\rangle_0 - \langle V\rangle_0^2\Big) + O(\lambda^3)`,
+    why: String.raw`Multiply the logarithm by $-kT=-1/\beta$. The first-order term is the unperturbed thermal expectation of $V$. The second-order term is negative for the free energy and equals $-\beta\lambda^2\operatorname{Var}_0(V)/2$; it is the first fluctuation correction beyond mean-field thermodynamics.`,
+    geometry: 'A small perturbation shifts the free energy first by its average value and then downward by half the thermal fluctuation of that value, weighted by inverse temperature.',
+  },
+];
+
+<PrereqNote>
+You need the definition of a microstate and the idea that an isolated system is equally likely to occupy each accessible microstate. You should be comfortable with expectation values and variance of a discrete random variable, with the thermodynamic identity $dS = dE/T$ at fixed volume, and with differentiating exponentials and logarithms. If your thermodynamics is rusty, keep in mind that temperature is defined by $1/T = \partial S/\partial E$ and that the Helmholtz free energy at fixed temperature and volume is the potential whose decrease bounds the work obtainable in an isothermal process.
+</PrereqNote>
+
+Statistical mechanics answers a concrete question: given a macroscopic body held at a fixed temperature, what is the probability that it occupies any particular microscopic state? The answer is the **Gibbs distribution**, a single exponential in the energy. Its power lies in its economy. The entire microscopic complexity of the body and of its thermal environment collapses into one parameter, the temperature, and one normalization sum, the partition function. From that sum, thermodynamics follows by differentiation.
+
+This chapter derives the Gibbs distribution from the counting of bath states, develops the free energy $F=-kT\ln Z$ and its thermodynamic identities, and applies both to two-level systems and harmonic oscillators. It then turns to thermodynamic perturbation theory, which tells us how the free energy shifts when a small interaction is switched on — the engine behind virial expansions, alchemical free-energy calculations, and modern variational methods.
+
+<SourceRef>Landau and Lifshitz, Statistical Physics, Part 1, 3rd English ed., Chapter III, §§28 and 31</SourceRef>
+
+## 1. From a heat bath to the Gibbs distribution
+
+Consider a small system, such as a molecule or a quantum dot with energy levels $E_n$, in weak thermal contact with a much larger body — a heat bath or thermostat — held at temperature $T$. Together the system and bath are isolated, with fixed total energy $E_0$. We do not track the microscopic state of the bath; we ask only for the probability that the small system is found in microstate $n$.
+
+<Definition term="Gibbs distribution" symbol="w_n = e^{-E_n/kT}/Z">
+For a system in thermal equilibrium with a macroscopic bath at temperature $T$, the probability of microstate $n$ with energy $E_n$ is
+$$
+w_n = \frac{1}{Z}e^{-E_n/kT}, \qquad Z = \sum_n e^{-E_n/kT},
+$$
+where $k = 1.380649\times10^{-23}\ \text{J/K}$ is Boltzmann's constant and $\beta = 1/(kT)$. The sum runs over all microstates of the system, including degeneracies; a degenerate level with $g$ distinct states appears $g$ times. The distribution describes the system's own energy fluctuations; the bath is the source and sink of energy that makes those fluctuations possible.
+</Definition>
+
+The derivation is an entropy count. If the subsystem occupies one specific microstate with energy $E_n$, the bath holds energy $E_0-E_n$. Because the total isolated system is ergodic, every accessible microstate of the combined system is equally likely, so the probability of the subsystem state is proportional to the number of bath microstates with that remaining energy. That number is the exponential of the bath entropy. Expanding the bath entropy in the small energy $E_n$ extracts the bath temperature.
+
+<Derivation title="Deriving the Gibbs weight from the entropy of the bath" intro="Only the first derivative of the bath entropy survives in the thermodynamic limit; higher derivatives are suppressed by the bath heat capacity." steps={gibbsSteps} />
+
+Two assumptions make the derivation work. First, the interaction between system and bath must be weak enough that the system's energy levels are approximately unchanged by contact, yet strong enough that energy exchange is rapid compared with observation times. Second, the bath must be macroscopic: its heat capacity $C_{\text{bath}}$ grows with its size, so the correction term $E_n^2/(kT^2 C_{\text{bath}})$ tends to zero. In Landau's units $k=1$, the exponent is simply $-E_n/T$. For classical systems the sum over microstates becomes an integral over phase space,
+$$
+dw = \frac{1}{Z}\,e^{-E(p,q)/kT}\,\frac{d^{3N}q\,d^{3N}p}{(2\pi\hbar)^{3N}N!},
+$$
+where the factor $1/N!$ is the Gibbs correction for identical particles and $(2\pi\hbar)^{3N}$ makes the volume of phase space dimensionless. Both factors are essential for the entropy to be extensive and for quantum mechanics to emerge as the natural unit of phase-space volume.
+
+<Intuition>
+Think of the bath as a huge bank of energy tokens. To give the subsystem an extra amount $E$, the bath must withdraw $E$ from its own reservoir. The number of ways the bath can arrange itself with $E$ less energy is smaller by the factor $\exp(-E/kT)$: removing energy reduces entropy by $E/T$, and the number of configurations falls exponentially with entropy. The bath therefore acts like a thermodynamic tax collector whose marginal rate is the inverse temperature. At low temperature a small energy cost is heavily taxed; at high temperature the tax is mild and many excited states are populated.
+</Intuition>
+
+<Why question="Why is the weight exponential, and why do the details of the bath disappear?">
+  <WhyLevel title="Intuition" depth={1}>
+    Suppose the bath has $\Omega$ microstates when its energy is $E_0$. If it gives up a small energy $E$, its entropy drops by $E/T$, so its number of microstates drops from $\Omega$ to roughly $\Omega e^{-E/kT}$. Probability is proportional to the number of ways the bath can accommodate the remaining energy, so the subsystem state with energy $E$ appears with weight $e^{-E/kT}$. The bath's size only ensures that the entropy loss is accurately linear in $E$.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Write the number of bath states at energy $E_0-E$ as $\exp(S_{\text{bath}}(E_0-E)/k)$ and expand the entropy in a Taylor series. The zeroth term is independent of the subsystem state. The linear term is $-E\,(\partial S/\partial E)_V = -E/T$, using the thermodynamic definition of temperature. The quadratic term is $-E^2/(2kT^2 C_{\text{bath}})$ up to a sign, because $\partial^2 S/\partial E^2 = -1/(T^2 C_V)$ by the chain rule applied to $\partial S/\partial E = 1/T$. Since $C_{\text{bath}}$ is proportional to the number of bath particles, this term vanishes in the thermodynamic limit, leaving exactly the exponential weight.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    The Gibbs state is the unique density operator maximizing the von Neumann entropy $S(\rho)=-k\operatorname{Tr}(\rho\ln\rho)$ subject to fixed normalization $\operatorname{Tr}\rho=1$ and fixed mean energy $\operatorname{Tr}(\rho H)=E$. Introducing Lagrange multipliers $\alpha$ and $\beta$ and varying $\rho$ gives $\rho \propto e^{-\beta H}$, with $\beta$ determined by the energy constraint. The Gibbs distribution is therefore not merely an approximation to a bath: it is the maximum-entropy equilibrium state consistent with what is known about the system. For large systems the microcanonical, canonical, and grand canonical ensembles agree for local observables, up to corrections that vanish as the number of particles grows.
+  </WhyLevel>
+  <WhyLevel title="Research and finite baths" depth={4}>
+    Modern quantum thermodynamics asks how much of this derivation survives when the bath is small, structured, or coherent. Quantum thermal operations and resource theories characterize which state transformations are possible with a finite-dimensional bath at a given temperature; canonical typicality shows that a single eigenstate of a large isolated system looks Gibbs on small subsystems. The exponential weight also underlies the Jarzynski equality $\langle e^{-\beta W}\rangle = e^{-\beta\Delta F}$, which turns the free-energy perturbation identity of this chapter into a statement about non-equilibrium work fluctuations.
+  </WhyLevel>
+</Why>
+
+## 2. The partition function and the free energy
+
+The partition function is the central computational object of equilibrium statistical mechanics. It is a sum derived directly from the energy spectrum, yet it contains enough information to reconstruct every equilibrium thermodynamic function. For a system with discrete microstates,
+$$
+Z(T,V,N) = \sum_n e^{-E_n(V,N)/kT}.
+$$
+Each term is the Boltzmann weight of a microstate; summing counts how many states are thermally accessible at temperature $T$. At very low temperature the ground state dominates and $Z$ approaches its degeneracy; at high temperature many states contribute and $Z$ grows roughly like the number of states within a few $kT$ of the ground state.
+
+<Definition term="Helmholtz free energy" symbol="F = -kT\ln Z">
+The Helmholtz free energy is defined by $F = -kT\ln Z$. It satisfies $F = E - TS$, where $E = \langle H\rangle$ is the mean energy and $S$ is the entropy. At fixed temperature and volume it is the thermodynamic potential that decreases toward equilibrium; the maximum useful work obtainable from an isothermal process is $-\Delta F$.
+</Definition>
+
+Why is $F$ the tidy variable rather than $Z$ itself? Because $Z$ multiplies when two independent subsystems are combined while $F$ adds, and because $Z$ is a sum of exponentials while $F$ enters the probability of a single microstate linearly:
+$$
+w_n = \frac{e^{-E_n/kT}}{Z} = e^{(F-E_n)/kT}.
+$$
+Taking logarithms of this relation gives $\ln w_n = (F-E_n)/(kT)$, which is the route to the entropy. Multiplying by $-w_n$ and summing over $n$ produces a telescoping calculation:
+$$
+S = -k\sum_n w_n\ln w_n
+= -\frac{1}{T}\sum_n w_n(F-E_n)
+= \frac{E-F}{T},
+$$
+so $F = E - TS$. Every thermodynamic derivative of $F$ has a microscopic interpretation as a fluctuation or an expectation value.
+
+- **Entropy:** $S = -\partial F/\partial T$ at fixed volume and particle number. The derivative pulls down the energy in the Boltzmann exponent.
+- **Mean energy:** $E = F + TS = F - T\,\partial F/\partial T = -\partial\ln Z/\partial\beta$. The spread of energies is $\partial^2\ln Z/\partial\beta^2 = \operatorname{Var}(E)$, so the heat capacity is $C_V = \partial E/\partial T = \operatorname{Var}(E)/(kT^2)$.
+- **Pressure:** $P = -\partial F/\partial V$. Because the energy levels depend on volume, differentiating $Z$ with respect to $V$ brings down $-\partial E_n/\partial V$, the generalized force.
+
+<Definition term="Partition function" symbol="Z">
+The partition function $Z(T,V,N) = \sum_n e^{-E_n/kT}$ is the normalizing sum of Boltzmann weights over microstates. For a Hamiltonian $\hat H$ it equals $\operatorname{Tr}e^{-\beta\hat H}$. It is dimensionless in quantum mechanics; in classical mechanics the phase-space measure must be divided by $(2\pi\hbar)^{3N}N!$ to make it dimensionless. Two independent systems have $Z_{\text{tot}} = Z_1 Z_2$.
+</Definition>
+
+The two-level system with energies $0$ and $\Delta$ is the simplest nontrivial example. Its partition function is $Z = 1 + e^{-\beta\Delta}$, so $F = -kT\ln(1+e^{-\beta\Delta})$, the mean energy is $E = \Delta/(e^{\beta\Delta}+1)$, and the heat capacity is
+$$
+C = k\,(\beta\Delta)^2\,\frac{e^{\beta\Delta}}{(1+e^{\beta\Delta})^2}.
+$$
+The heat capacity vanishes both as $T\to 0$ and as $T\to\infty$, and reaches its maximum near $\beta\Delta \approx 2.4$. This bump is the **Schottky anomaly**: a two-level system can absorb energy only when the thermal energy is comparable to the gap, so it stores entropy efficiently in a narrow temperature window. The interactive equation below evaluates all of these quantities for arbitrary gap and temperature.
+
+<InteractiveEquation
+  title="Gibbs distribution of a two-level system"
+  formula={String.raw`Z = 1 + e^{-\Delta/kT}, \qquad F = -kT\ln Z, \qquad w_2 = \frac{e^{-\Delta/kT}}{1+e^{-\Delta/kT}}`}
+  symbols={[
+    { symbol: '\\Delta', label: 'energy gap', meaning: 'Energy difference between the excited state and the ground state, measured in electronvolts.' },
+    { symbol: 'T', label: 'temperature', meaning: 'Absolute temperature of the heat bath in kelvin.' },
+    { symbol: 'Z', label: 'partition function', meaning: 'Sum of the Boltzmann weights of the two microstates.' },
+    { symbol: 'F', label: 'free energy', meaning: 'F = −kT ln Z, the Helmholtz free energy relative to the ground-state energy.' },
+    { symbol: 'w_2', label: 'excited-state probability', meaning: 'Probability of finding the system in the upper level; the ground-state probability is 1 − w_2.' },
+  ]}
+  controls={[
+    { key: 'gap', label: 'Energy gap Δ', min: 0.005, max: 0.15, step: 0.005, defaultValue: 0.01, unit: 'eV' },
+    { key: 'T', label: 'Temperature T', min: 50, max: 1000, step: 10, defaultValue: 300, unit: 'K' },
+  ]}
+  readout={(v) => {
+    const kB = 8.617333262e-5;
+    const gap = v.gap;
+    const T = v.T;
+    const kT = kB * T;
+    const x = gap / kT;
+    const Z = 1 + Math.exp(-x);
+    const w2 = Math.exp(-x) / Z;
+    const F = -kT * Math.log(Z);
+    const E = gap * w2;
+    const S = (E - F) / kT;
+    const C = x * x * w2 * (1 - w2);
+    return [
+      { label: 'Dimensionless gap βΔ', value: x.toFixed(4) },
+      { label: 'Partition function Z', value: Z.toFixed(4), tone: 'accent' },
+      { label: 'Excited probability w₂', value: w2.toFixed(4) },
+      { label: 'Free energy F', value: (F * 1000).toFixed(2) + ' meV' },
+      { label: 'Mean energy E', value: (E * 1000).toFixed(2) + ' meV' },
+      { label: 'Entropy S/k', value: S.toFixed(4) },
+      { label: 'Heat capacity C/k', value: C.toFixed(4) },
+    ];
+  }}
+  note="At Δ = 0.01 eV and T = 300 K, kT = 25.85 meV so βΔ = 0.3868; the excited level is occupied 40.4% of the time. Raising the gap or lowering the temperature suppresses w₂ exponentially. The heat capacity peaks near βΔ = 2.4, where the system switches between its low- and high-temperature limits."
+/>
+
+## 3. Worked example: a two-level defect at room temperature
+
+<WorkedExample title="Gibbs distribution of a defect with a 10 meV gap at 300 K" difficulty="Intermediate">
+
+A defect in a crystal has two non-degenerate states separated by $\Delta = 0.010\ \text{eV}$. It is in thermal equilibrium at $T = 300\ \text{K}$. Compute the partition function, the probability of the excited state, the mean energy, the free energy, the entropy in units of $k$, and the heat capacity in units of $k$.
+
+<Step n={1} title="Compute the dimensionless gap and Z">
+With $k = 8.617333\times10^{-5}\ \text{eV/K}$,
+$$
+kT = 8.617333\times10^{-5}\times300 = 0.025852\ \text{eV}, \qquad
+\beta\Delta = \frac{0.010}{0.025852} = 0.38682 .
+$$
+Then $e^{-\beta\Delta} = 0.67922$ and
+$$
+Z = 1 + 0.67922 = 1.67922 .
+$$
+</Step>
+
+<Step n={2} title="Find the probabilities">
+The excited-state probability is $w_2 = e^{-\beta\Delta}/Z = 0.67922/1.67922 = 0.40448$, and the ground-state probability is $w_1 = 1 - w_2 = 0.59552$. Because the gap is smaller than $kT$, the higher level is populated almost as often as the lower one; a 10 meV gap is not a large barrier at room temperature.
+</Step>
+
+<Step n={3} title="Compute the mean energy and free energy">
+The mean energy is
+$$
+E = \Delta w_2 = 0.010\times0.40448\ \text{eV} = 0.0040448\ \text{eV} = 4.0448\ \text{meV}.
+$$
+The free energy is
+$$
+F = -kT\ln Z = -(0.025852\ \text{eV})\ln(1.67922) = -0.013400\ \text{eV} = -13.400\ \text{meV}.
+$$
+Notice that $F$ is negative even though both energy levels are non-negative. Free energy includes the entropy contribution $-TS$, and at room temperature the entropy term outweighs the mean energy here.
+</Step>
+
+<Step n={4} title="Extract entropy and heat capacity">
+From $F = E - TS$,
+$$
+S = \frac{E - F}{T} = \frac{0.0040448 + 0.013400}{300}\ \text{eV/K} = 5.815\times10^{-5}\ \text{eV/K}.
+$$
+Dividing by $k$ gives $S/k = 0.6748$. The heat capacity is
+$$
+\frac{C}{k} = (\beta\Delta)^2 w_2(1-w_2) = (0.38682)^2(0.40448)(0.59552) = 0.03604,
+$$
+so $C = 0.03604\,k = 3.106\times10^{-6}\ \text{eV/K}$. At this temperature $\beta\Delta = 0.387$ lies below the Schottky peak at $\beta\Delta \approx 2.4$; the system is on its way toward the high-temperature saturation value $C/k \to (\beta\Delta)^2/4 \to 0$.
+</Step>
+
+<Step n={5} title="Check both temperature limits">
+As $T\to 0$, $\beta\Delta\to\infty$, $Z\to 1$, $w_2\to 0$, $E\to 0$, $F\to 0$, and $S\to 0$, consistent with a system locked in its ground state. As $T\to\infty$, $\beta\Delta\to 0$, $Z\to 2$, $w_2\to \tfrac12$, $E\to \Delta/2$, $F\to -kT\ln 2$, and $S\to k\ln 2$, the entropy of two equally likely states. Both limits match the formulas, which is a useful check on any numerical evaluation.
+</Step>
+
+</WorkedExample>
+
+<Rigor>
+The Gibbs distribution assumes weak coupling between system and bath, ergodicity of the combined isolated system, and a bath whose heat capacity is large compared with $k$. If the coupling is not weak, the system's effective Hamiltonian includes a bath-induced self-energy, and the distribution is still formally Gibbs but with a renormalized Hamiltonian and a coupling-dependent free energy. If the system has an unbounded energy spectrum, the sum $\sum_n e^{-\beta E_n}$ converges only for $\beta>0$ (positive temperature); bounded spectra can formally support negative temperatures, where higher levels are more populated than lower ones. For a system with conserved particle number $N$, the grand canonical version replaces $E_n$ by $E_n-\mu N_n$ and sums over $N$ as well, with $\mu$ fixed by the mean particle number.
+</Rigor>
+
+## 4. Thermodynamic perturbation theory
+
+Most realistic Hamiltonians are not exactly solvable. Perturbation theory organizes the free energy as a power series in a small parameter $\lambda$ multiplying a perturbation $\hat V$,
+$$
+\hat H(\lambda) = \hat H_0 + \lambda\hat V,
+$$
+where the Gibbs ensemble of $\hat H_0$ is known. The derivation uses only the definition of $Z$ and the Taylor expansion of an exponential; its result is the cornerstone of thermodynamic perturbation theory and of free-energy calculations in simulation.
+
+<Derivation title="Expanding the free energy in powers of a perturbation" intro="Write Z as an unperturbed average, expand to second order, take the logarithm, and multiply by -kT." steps={pertSteps} />
+
+The first-order shift is the unperturbed thermal average of the perturbation, $\lambda\langle V\rangle_0$. This average depends on temperature; it is *not* the ground-state expectation unless $T\to 0$. The second-order shift,
+$$
+-\frac{\lambda^2}{2kT}\operatorname{Var}_0(V),
+$$
+is negative and proportional to the thermal variance of $V$ in the unperturbed ensemble. The appearance of the connected variance rather than $\langle V^2\rangle$ alone ensures that a constant perturbation cancels: shifting all energies by a constant $c$ changes $F$ by $c$, with no second-order term. The formula also shows that the second-order free-energy shift is large near a phase transition or whenever the perturbation couples strongly to thermal fluctuations, because the variance grows there. In Landau's notation with $k=1$, the result reads $F = F_0 + \lambda\overline V - \lambda^2(\overline{V^2}-\overline V^{\,2})/(2T)$.
+
+The next interactive widget compares the exact free energy of a perturbed two-level system with the first- and second-order expansion, so you can watch the series break down when the perturbation becomes comparable to $kT$.
+
+<InteractiveEquation
+  title="Perturbation expansion for a shifted upper level"
+  formula={String.raw`F(\delta) = -kT\ln\!\left(1 + e^{-(\Delta+\delta)/kT}\right), \qquad F_0 + F_1 + F_2 = F_0 + \delta p_2 - \frac{\delta^2}{2kT}p_2(1-p_2)`}
+  symbols={[
+    { symbol: '\\Delta', label: 'unperturbed gap', meaning: 'Energy separation of the two levels before the perturbation is switched on.' },
+    { symbol: '\\delta', label: 'perturbation shift', meaning: 'Amount λ⟨V⟩ by which the excited level is raised; V equals δ on the upper level and zero on the lower.' },
+    { symbol: 'p_2', label: 'unperturbed excited weight', meaning: 'Probability 1/(1 + e^{βΔ}) of the upper level in the unperturbed Gibbs state.' },
+    { symbol: 'F_0', label: 'unperturbed free energy', meaning: '−kT ln(1 + e^{−βΔ}).' },
+  ]}
+  controls={[
+    { key: 'gap', label: 'Unperturbed gap Δ', min: 0.02, max: 0.15, step: 0.01, defaultValue: 0.05, unit: 'eV' },
+    { key: 'T', label: 'Temperature T', min: 100, max: 600, step: 10, defaultValue: 300, unit: 'K' },
+    { key: 'delta', label: 'Shift δ', min: 0, max: 0.04, step: 0.001, defaultValue: 0.01, unit: 'eV' },
+  ]}
+  readout={(v) => {
+    const kB = 8.617333262e-5;
+    const kT = kB * v.T;
+    const x = v.gap / kT;
+    const p2 = 1 / (1 + Math.exp(x));
+    const F0 = -kT * Math.log(1 + Math.exp(-x));
+    const F1 = v.delta * p2;
+    const F2 = -(v.delta * v.delta) / (2 * kT) * p2 * (1 - p2);
+    const approx = F0 + F1 + F2;
+    const exact = -kT * Math.log(1 + Math.exp(-(v.gap + v.delta) / kT));
+    return [
+      { label: 'Unperturbed free energy F₀', value: (F0 * 1000).toFixed(3) + ' meV' },
+      { label: 'First-order shift F₁', value: (F1 * 1000).toFixed(3) + ' meV', tone: 'accent' },
+      { label: 'Second-order shift F₂', value: (F2 * 1000).toFixed(3) + ' meV' },
+      { label: 'F₀ + F₁ + F₂', value: (approx * 1000).toFixed(3) + ' meV' },
+      { label: 'Exact F', value: (exact * 1000).toFixed(3) + ' meV' },
+      { label: 'Approximation error', value: ((approx - exact) * 1000).toFixed(4) + ' meV' },
+    ];
+  }}
+  note="At Δ = 0.05 eV, T = 300 K, and δ = 0.01 eV the first-order shift is +1.263 meV and the second-order shift is −0.213 meV, leaving an error of about −0.020 meV in the second-order estimate. Push δ to 0.04 eV and the error grows rapidly, because the expansion parameter βδ is no longer small."
+/>
+
+<WorkedExample title="Perturbation theory for a small level shift" difficulty="Intermediate">
+
+Return to the two-level defect with unperturbed gap $\Delta = 0.050\ \text{eV}$ at $T = 300\ \text{K}$ ($kT = 0.025852\ \text{eV}$). Add a perturbation that raises only the excited level by $\delta = 0.010\ \text{eV}$, so $V$ takes values $0$ and $\delta$.
+
+<Step n={1} title="Find the unperturbed excited probability">
+Here $\beta\Delta = 0.050/0.025852 = 1.9341$, so $e^{\beta\Delta} = 6.9175$ and
+$$
+p_2 = \frac{1}{1+e^{\beta\Delta}} = \frac{1}{7.9175} = 0.12630, \qquad
+p_2(1-p_2) = 0.11035.
+$$
+The unperturbed free energy is $F_0 = -kT\ln(1+e^{-\beta\Delta}) = -3.4905\ \text{meV}$.
+</Step>
+
+<Step n={2} title="First-order shift">
+Because $V$ has thermal average $\langle V\rangle_0 = \delta p_2$,
+$$
+F_1 = \delta p_2 = (0.010\ \text{eV})(0.12630) = 0.0012630\ \text{eV} = +1.2630\ \text{meV}.
+$$
+</Step>
+
+<Step n={3} title="Second-order shift">
+The variance is $\operatorname{Var}_0(V) = \delta^2 p_2(1-p_2) = (0.010)^2(0.11035)\ \text{eV}^2 = 1.1035\times10^{-5}\ \text{eV}^2$. Hence
+$$
+F_2 = -\frac{\operatorname{Var}_0(V)}{2kT}
+= -\frac{1.1035\times10^{-5}}{2(0.025852)}\ \text{eV}
+= -2.134\times10^{-4}\ \text{eV} = -0.2134\ \text{meV}.
+$$
+</Step>
+
+<Step n={4} title="Compare with the exact answer">
+The exact free energy is $F = -kT\ln(1+e^{-(\Delta+\delta)/kT}) = -2.4213\ \text{meV}$, compared with $F_0=-3.4905\ \text{meV}$. The exact shift is $+1.0692\ \text{meV}$; the second-order series gives $+1.2630-0.2134=+1.0496\ \text{meV}$, an error of about $0.020\ \text{meV}$ or 1.8 percent of the shift. The next term is positive and reduces the gap between approximation and exact result.
+</Step>
+
+</WorkedExample>
+
+## 5. Counterexample and misconception
+
+<Counterexample title="A single isolated three-level system is not described by a Gibbs distribution">
+Consider one particle with three energy levels $0$, $\varepsilon$, and $2\varepsilon$, thermally isolated with total energy fixed at exactly $\varepsilon$. Only the middle level is accessible, so the microcanonical probability of occupying it is $1$. The Gibbs distribution at any finite temperature assigns nonzero probability to all three levels. For $\varepsilon = 0.05\ \text{eV}$ and $T = 300\ \text{K}$, $\beta\varepsilon = 1.934$, $Z = 1 + 0.1446 + 0.0209 = 1.1655$, and the canonical probability of the middle level is only $0.1446/1.1655 = 0.124$, with the ground level taking $0.858$ and the top level $0.018$. The Gibbs formula is not wrong; it answers a different question. It describes a system that can exchange energy with a bath, not a single isolated system with a sharp energy constraint. Equivalence of the two descriptions requires many degrees of freedom, so that the energy fluctuations of the subsystem are negligible relative to the total energy.
+</Counterexample>
+
+<Misconception belief="The Boltzmann weight exp(-E/kT) is itself the probability of a microstate, so the ground state is always the most probable macrostate.">
+Two corrections are needed. First, $e^{-E/kT}$ is an unnormalized weight; probabilities are obtained only after dividing by $Z$. The quantity $Z$ is a normalizing sum, not a probability: with the ground-state energy set to zero it is at least one and can be enormous, which is why the free energy $F=-kT\ln Z$ can be negative even when all energies are non-negative. Second, the probability of a *level* or macroscopic configuration includes its degeneracy $g(E)$: the weight of a level is $g(E)e^{-E/kT}$. A higher-energy level with much larger degeneracy can dominate. With $g_2=100$, $g_1=1$, $\Delta = 0.01\ \text{eV}$, and $T=300\ \text{K}$, the ratio of level weights is $100\,e^{-0.3868} = 67.9$, so the excited macrostate has probability $67.9/68.9 = 0.985$. Entropy, not energy alone, decides which macrostate prevails.
+</Misconception>
+
+## 6. Research connections
+
+<Research>
+The Gibbs distribution and its perturbation expansion are everyday tools in statistical inference, chemistry, and quantum engineering. In computational chemistry and drug design, **alchemical free-energy calculations** turn on a parameter that morphs one molecule into another and integrate the thermal average of the perturbation, which is exactly the first-order term of the expansion derived here; Zwanzig's exponential averaging formula and the Jarzynski equality extend the same idea to finite, non-equilibrium switches. In machine learning, variational inference replaces an intractable posterior by a tractable distribution and minimizes a variational free energy of the form average energy minus temperature times entropy; the evidence lower bound is the negative of that functional, and Boltzmann machines define models whose equilibrium statistics are Gibbs distributions. In quantum information, the preparation of Gibbs states by shallow quantum circuits, and the resource theory of thermal operations, ask how the canonical state emerges from finite baths and what coherence can survive thermalization.
+</Research>
+
+<ResearchConnection title="From Z to machine learning and non-equilibrium work">
+The free energy $F=-kT\ln Z$ generalizes the partition function of any probabilistic graphical model. Log-sum-exp computations, annealed importance sampling, and parallel tempering are all numerical strategies for estimating ratios of partition functions between nearby parameter values — the same ratio that thermodynamic perturbation theory expands. Conversely, the fluctuation theorem relates the distribution of work done during a finite-time protocol to the equilibrium free-energy difference, providing an exact bridge between equilibrium weights and driven dynamics.
+</ResearchConnection>
+
+## 7. Exercises
+
+<Exercise
+  id="lstat1-gibbs-1"
+  kind="numeric"
+  difficulty={1}
+  answer={0.3157}
+  tolerance={0.002}
+  hints={[
+    String.raw`For a two-level system with gap Δ, the excited-state probability is $w_2 = 1/(1 + e^{\Delta/kT})$.`,
+    String.raw`Compute $\beta\Delta = \Delta/(kT)$ with $kT = 0.025852\ \text{eV}$ at 300 K. You should get about 0.7736.`,
+  ]}
+  solution={String.raw`At $T = 300\ \text{K}$, $kT = 0.025852\ \text{eV}$, so $\beta\Delta = 0.020/0.025852 = 0.77363$. Then $e^{\beta\Delta} = 2.1676$ and $w_2 = 1/(1+2.1676) = 0.31569$, which rounds to $0.3157$. Equivalently $Z = 1 + e^{-\beta\Delta} = 1 + 0.46137 = 1.46137$ and $w_2 = 0.46137/1.46137 = 0.31569$.`}
+  wrongAnswers={[
+    { value: 0.6843, explanation: 'That is the ground-state probability 1 − w₂. The question asks for the excited state.' },
+    { value: 0.7736, explanation: 'That is the dimensionless ratio βΔ = 0.7736, not a probability. Apply 1/(1 + e^{βΔ}) next.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Dropping the exponential and using Δ/kT as the probability', why: 'βΔ is dimensionless but not bounded by one; the probability requires the Boltzmann ratio.' },
+    { mistake: 'Using T in celsius or forgetting the kB conversion', why: 'T must be absolute temperature, and kT in electronvolts is 8.617×10⁻⁵ eV/K times T.' },
+  ]}
+>
+A two-level system with non-degenerate levels separated by $\Delta = 0.020\ \text{eV}$ is in thermal equilibrium at $T = 300\ \text{K}$. What is the probability that the system occupies the excited state?
+</Exercise>
+
+<Exercise
+  id="lstat1-gibbs-2"
+  kind="numeric"
+  difficulty={2}
+  unit="meV"
+  answer={33.45}
+  tolerance={0.2}
+  hints={[
+    String.raw`For a quantum harmonic oscillator the partition function is $Z = e^{-\beta\hbar\omega/2}/(1 - e^{-\beta\hbar\omega})$, so the mean energy is $\hbar\omega/2 + \hbar\omega/(e^{\beta\hbar\omega}-1)$.`,
+    String.raw`Here $\hbar\omega = 0.050\ \text{eV}$ and $kT = 0.025852\ \text{eV}$ at 300 K, giving $\beta\hbar\omega = 1.9341$.`,
+  ]}
+  solution={String.raw`With $\hbar\omega = 50.0\ \text{meV}$ and $kT = 25.852\ \text{meV}$, $x = \beta\hbar\omega = 50.0/25.852 = 1.9341$. Then $e^x = 6.9175$ and
+$$
+E = \frac{\hbar\omega}{2} + \frac{\hbar\omega}{e^x - 1} = 25.0\ \text{meV} + \frac{50.0\ \text{meV}}{5.9175} = 25.0 + 8.449 = 33.45\ \text{meV}.
+$$
+The zero-point energy contributes 25.0 meV and thermal quanta contribute 8.45 meV.`}
+  wrongAnswers={[
+    { value: 8.45, explanation: 'That is only the thermal part ħω/(e^{βħω} − 1); you omitted the zero-point energy ħω/2 = 25 meV.' },
+    { value: 25.0, explanation: 'That is the zero-point energy alone, valid as T → 0; at 300 K the oscillator is also thermally excited.' },
+    { value: 50.0, explanation: 'That is one full quantum ħω, not the thermal mean; the mean energy lies between 25 and 50 meV here.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Replacing the oscillator by classical equipartition E = kT', why: 'Classical equipartition gives 25.85 meV here, which accidentally lies close to the zero-point energy; at 300 K the mode is not yet classical because ħω is about twice kT.' },
+    { mistake: 'Using e^{−x} in the denominator instead of e^{x} − 1', why: 'The Bose occupation is 1/(e^{x} − 1), which is positive and large at low T; the wrong sign gives a negative occupation.' },
+  ]}
+>
+A quantum harmonic oscillator with level spacing $\hbar\omega = 0.050\ \text{eV}$ is in thermal equilibrium at $T = 300\ \text{K}$. What is its mean energy in millielectronvolts?
+</Exercise>
+
+<Exercise
+  id="lstat1-gibbs-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'To first order in λ, F = F₀ + λ⟨V⟩₀, where ⟨V⟩₀ is the thermal average in the unperturbed Gibbs ensemble.',
+    'To first order in λ, F = F₀ + λ times the ground-state expectation of V at every temperature.',
+    'The second-order correction to F is positive and equals +λ² Var₀(V)/(2kT).',
+    'The perturbation expansion requires the operator V to commute with H₀.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The thermal average interpolates between the ground-state expectation at T = 0 and the high-temperature average; at finite T excited states contribute.',
+    2: 'The second-order free-energy shift is negative, −λ² Var₀(V)/(2kT). The partition function has a positive second-order term, but taking −kT ln flips its sign.',
+    3: 'V need not commute with H₀; the expansion is written in the eigenbasis of the full perturbed Hamiltonian and only requires the unperturbed Gibbs average to exist.',
+  }}
+  hints={[
+    'Start from Z(λ) = Z₀ ⟨exp(−βλV)⟩₀ and expand both the exponential and the logarithm.',
+    'Watch the sign when multiplying ln Z by −kT.',
+  ]}
+  solution={String.raw`A is correct. Writing $Z(\lambda)=Z_0\langle e^{-\beta\lambda V}\rangle_0$ and expanding to second order gives $\ln(Z/Z_0)=-\beta\lambda\langle V\rangle_0+\tfrac12\beta^2\lambda^2\operatorname{Var}_0(V)+\cdots$. Multiplying by $-kT=-1/\beta$ yields $F=F_0+\lambda\langle V\rangle_0-\lambda^2\operatorname{Var}_0(V)/(2kT)+\cdots$. Thus the first-order term is a thermal average, not a ground-state expectation (B is false), the second-order term is negative (C is false), and no commutation assumption between V and H₀ is needed (D is false).`}
+  commonMistakes={[
+    { mistake: 'Taking the logarithm term by term before expanding', why: 'The second-order term in ln Z includes the square of the first-order term, which turns ⟨V²⟩ into the variance.' },
+    { mistake: 'Using expectation in the perturbed ensemble instead of the unperturbed ensemble', why: 'The expansion is organized around the known unperturbed state; the first-order term is evaluated with H₀.' },
+  ]}
+>
+For $H = H_0 + \lambda V$ in the canonical ensemble, which statement about the expansion of the free energy is correct?
+</Exercise>
+
+<Exercise
+  id="lstat1-gibbs-4"
+  kind="numeric"
+  difficulty={2}
+  unit="meV"
+  answer={-0.2134}
+  tolerance={0.01}
+  hints={[
+    String.raw`For the perturbation $V = \delta$ on the excited level and $0$ on the ground level, $\operatorname{Var}_0(V) = \delta^2 p_2(1-p_2)$ with $p_2 = 1/(1+e^{\beta\Delta})$.`,
+    String.raw`Here $\Delta = 0.050\ \text{eV}$, $T = 300\ \text{K}$, and $\delta = 0.010\ \text{eV}$. Compute $\beta\Delta = 1.9341$ and $p_2 = 0.12630$ first.`,
+  ]}
+  solution={String.raw`At $T=300\ \text{K}$, $kT = 0.025852\ \text{eV}$ and $\beta\Delta = 0.050/0.025852 = 1.9341$. Then $p_2 = 1/(1+e^{1.9341}) = 0.12630$ and $p_2(1-p_2) = 0.11035$. The variance is $\operatorname{Var}_0(V) = (0.010\ \text{eV})^2(0.11035) = 1.1035\times10^{-5}\ \text{eV}^2$. Therefore
+$$
+F_2 = -\frac{\operatorname{Var}_0(V)}{2kT} = -\frac{1.1035\times10^{-5}}{2(0.025852)}\ \text{eV} = -2.134\times10^{-4}\ \text{eV} = -0.2134\ \text{meV}.
+$$
+The coefficient is negative, as required by the cumulant expansion for the free energy.`}
+  wrongAnswers={[
+    { value: 0.2134, explanation: 'Sign error: ln Z has a positive second-order cumulant, but F = −kT ln Z flips the sign to negative.' },
+    { value: -1.263, explanation: 'That is the first-order shift F₁ = δp₂ in meV up to a sign; second order is smaller by a factor βδ(1−p₂)/2.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Omitting the factor (1 − p₂) in the variance', why: 'For a two-level variable taking values 0 and δ, Var(V) = δ²p₂(1 − p₂), not δ²p₂.' },
+    { mistake: 'Using kT in joules with δ in electronvolts', why: 'Keep all energies in the same unit; here kT = 0.025852 eV is convenient.' },
+  ]}
+>
+For the two-level system with gap $\Delta = 0.050\ \text{eV}$ at $T = 300\ \text{K}$, the perturbation raises the excited level by $\delta = 0.010\ \text{eV}$. Compute the second-order coefficient $F_2$ in the expansion $F = F_0 + \lambda F_1 + \lambda^2 F_2 + \cdots$ (with $\lambda$ absorbed into $\delta$), in millielectronvolts.
+</Exercise>
+
+<Exercise
+  id="lstat1-gibbs-5"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write ln wₙ = (F − Eₙ)/(kT) and substitute into S = −k Σ wₙ ln wₙ.',
+    'Use the normalization Σ wₙ = 1 and the definition of the mean energy E = Σ wₙ Eₙ.',
+  ]}
+  solution={String.raw`From $w_n = e^{(F-E_n)/kT}$ we have $\ln w_n = (F-E_n)/(kT)$. Substitute into the Gibbs entropy:
+$$
+S = -k\sum_n w_n\ln w_n
+= -k\sum_n w_n\frac{F-E_n}{kT}
+= -\frac{1}{T}\left(F\sum_n w_n - \sum_n w_n E_n\right).
+$$
+Using $\sum_n w_n = 1$ and $\sum_n w_n E_n = E$ gives $S = -(F-E)/T = (E-F)/T$, hence $F = E - TS$. Differentiating $F = -kT\ln Z$ with respect to $T$ at fixed energy levels gives $\partial F/\partial T = -k\ln Z - kT\,\partial_T\ln Z$; using $\partial_T\ln Z = E/(kT^2)$ yields $\partial F/\partial T = -k\ln Z - E/T = (F-E)/T = -S$, which is the thermodynamic identity $S = -\partial F/\partial T$. Finally, differentiating $\ln Z$ with respect to $\beta$ gives $\partial_\beta\ln Z = -E$, so $E = -\partial\ln Z/\partial\beta$.`}
+>
+Starting from the Gibbs probability $w_n = e^{(F-E_n)/kT}$, prove that the Shannon–Gibbs entropy $S = -k\sum_n w_n\ln w_n$ satisfies $F = E - TS$. Then show that $S = -\partial F/\partial T$ at fixed energy levels.
+</Exercise>
+
+## 8. Synthesis
+
+The Gibbs distribution turns an intractable microscopic counting problem into a single sum. A macroscopic bath at temperature $T$ weights each microstate of a subsystem by $e^{-E_n/kT}$, with corrections suppressed by the bath heat capacity. Normalizing the weights defines the partition function $Z$, and taking its logarithm defines the free energy $F=-kT\ln Z$. From $F$, differentiation gives the entropy, mean energy, pressure, and heat capacity; conversely, the variance of energy gives the heat capacity. The two-level system displays the whole structure in miniature, including the Schottky heat-capacity peak and the approach to equal populations at high temperature.
+
+When a small perturbation is added to a known Hamiltonian, the free energy expands in powers of the coupling. The first-order term is the thermal average of the perturbation in the unperturbed ensemble, and the second-order term is minus the thermal variance divided by $2kT$. The expansion is the equilibrium limit of free-energy perturbation methods and the starting point for fluctuation relations.
+
+<Synthesis title="Gibbs distribution and perturbation theory at a glance">
+- **Bath counting:** probability proportional to the number of bath states at energy $E_0-E$, giving $e^{-E/kT}$ after expanding the bath entropy; corrections vanish as the bath heat capacity grows.
+- **Normalization:** $Z=\sum_n e^{-E_n/kT}$ and $w_n=e^{(F-E_n)/kT}$.
+- **Thermodynamics:** $F=-kT\ln Z$, $S=-\partial F/\partial T$, $E=-\partial\ln Z/\partial\beta$, $C_V=\operatorname{Var}(E)/(kT^2)$, $P=-\partial F/\partial V$.
+- **Two-level check:** $Z=1+e^{-\beta\Delta}$, $w_2=1/(1+e^{\beta\Delta})$, heat-capacity peak near $\beta\Delta=2.4$.
+- **Perturbation theory:** $F=F_0+\lambda\langle V\rangle_0-\lambda^2\operatorname{Var}_0(V)/(2kT)+O(\lambda^3)$.
+- **Caution:** degeneracy weights macrostates, finite systems are not canonical, and the expansion fails when $\beta\lambda V$ is not small.
+
+The next sections apply the same Gibbs machinery to the Maxwell distribution of velocities (§29), the classical oscillator (§30), and systems with variable particle number (§35), where the grand canonical distribution adds a chemical potential. Use the <Link to="/graph?concept=entropy">concept graph</Link> to connect entropy, temperature, and free energy to the second law and to phase transitions.
+</Synthesis>

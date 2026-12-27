@@ -1,0 +1,316 @@
+export const numogramSteps = [
+  {
+    op: 'Partition the ten decimal zones by nine-sum twinning',
+    from: String.raw`\{0,1,2,3,4,5,6,7,8,9\}`,
+    to: String.raw`9::0,\quad 8::1,\quad 7::2,\quad 6::3,\quad 5::4`,
+    why: String.raw`Pair each digit $d$ with $9-d$. The pair of $d$ and $9-d$ sums to nine, and the map has no fixed point because $2d=9$ has no integer solution. Ten digits therefore fall into exactly five syzygies.`,
+  },
+  {
+    op: 'Let the difference of each syzygy name a tractor zone',
+    from: String.raw`\delta(a::b)=|a-b|`,
+    to: String.raw`9::0 \to 9,\quad 8::1 \to 7,\quad 7::2 \to 5,\quad 6::3 \to 3,\quad 5::4 \to 1`,
+    why: String.raw`The five differences are 9, 7, 5, 3, and 1. The system reads each difference as the number of a tractor zone toward which the syzygy's current flows, naming the currents Plex (9::0), Surge (8::1), Hold (7::2), Warp (6::3), and Sink (5::4).`,
+  },
+  {
+    op: 'Separate self-folding currents from external ones',
+    from: String.raw`\delta(9::0)=9\in\{0,9\},\qquad \delta(6::3)=3\in\{3,6\}`,
+    to: String.raw`\text{Plex loop } (0,9), \qquad \text{Warp loop } (3,6)`,
+    why: String.raw`In two syzygies the difference is one of the two members of the pair. The current then folds back into half of its own syzygy, forming an autonomous loop: the Plex on zones 0 and 9, and the Warp on zones 3 and 6. These are the two outer syzygies and the two "outer-time" regions.`,
+  },
+  {
+    op: 'Interlink the three central syzygies into the Time-Circuit',
+    from: String.raw`\delta(8::1)=7,\quad \delta(7::2)=5,\quad \delta(5::4)=1`,
+    to: String.raw`1 \to 2 \to 4 \to 8 \to 7 \to 5 \to 1 \pmod{9}`,
+    why: String.raw`The remaining tractors 7, 5, and 1 are zones belonging to other central syzygies, so the three currents interlink the six Torque zones {1,2,4,5,7,8}. Under repeated doubling modulo nine these six zones form one orbit of length six: 1, 2, 4, 8, 7, 5, and then back to 1, because 2^6 = 64 is congruent to 1 modulo 9 and no smaller positive power of 2 is.`,
+  },
+  {
+    op: 'Add gates and channels from triangular numbers',
+    from: String.raw`G_n = T_n = \frac{n(n+1)}{2},\qquad \rho(G_n)\equiv G_n \pmod{9}`,
+    to: String.raw`\text{gates } Gt\text{-}00,01,03,06,10,15,21,28,36,45 \;\longrightarrow\; \text{channels to } 0,1,3,6,1,6,3,1,9,9`,
+    why: String.raw`Digital cumulation gives each zone a gate whose value is its triangular number. Reducing the gate to a digital root sends its channel to a zone. The channels knit the three time-systems together: for example Gt-36 carries zone 8 in the Torque to zone 9 in the Plex, while Gt-15 carries zone 5 in the Torque to zone 6 in the Warp.`,
+  },
+];
+
+<PrereqNote>
+Only elementary arithmetic is strictly needed: addition, subtraction, remainders on division by nine, and the formula for triangular numbers. The chapter also uses the idea of a graph as a set of zones joined by edges, but every graph fact is computed in front of you. You do not need to accept any of the system's occult or historical claims; we will take the rules seriously as a formal construction and then step back to assess what kind of object Part 8 is.
+</PrereqNote>
+
+Part 8 of *CCRU: Writings 1997–2003* is a dossier called **Pandemonium**, and it is one of the strangest artifacts of 1990s British theory. The CCRU — the Cybernetic Culture Research Unit, a loose collective of students and faculty at the University of Warwick associated with Nick Land, Sadie Plant, Kodwo Eshun, Mark Fisher, Steve Goodman, and others — mixed cybernetics, Deleuze and Guattari, jungle and drum-and-bass culture, H. P. Lovecraft, and occultism into a mode of writing now usually called **theory-fiction**. Pandemonium is its most systematic construction: a decimal demonology called the **Numogram**, a **Pandemonium Matrix** of forty-five demons, a book of eighty-four rites, and a cycle of creation tales set in the lost continents of Lemuria and Mu.
+
+<SourceRef>CCRU, CCRU: Writings 1997–2003 (Time Spiral Press, 2015), Part 8: Pandemonium, pp. 173–324 (PDF pagination): System, Nomo Chant, Zones, Pandemonium Matrix, Commentary, Time-Mapping, Qabbala Unshelled, Lurgo, Katak, The Book of Paths, Tales of Mu</SourceRef>
+
+The dossier is presented as a recovered archive of **Lemurian demonism and time sorcery**, complete with invented scholars, letters, a 1956 journal polemic, and an editor's introduction describing a manuscript recovered from an estate in 2003. This chapter does two things at once. It reconstructs the system from its own rules — syzygies, currents, gates, channels, zones, phases, demons, and rites — and it uses the CCRU's own concept of **hyperstition** to explain what sort of object Pandemonium is. The result is neither debunking nor initiation. It is a reading that takes the construction seriously enough to compute it and keeps enough critical distance to say what its arithmetic does and does not prove.
+
+## 1. What is inside Pandemonium
+
+Part 8 is not a single essay but a constellation of texts, each with a distinct function. The opening **System** text states the architecture in a page: Pandemonium has two principal components, the **Numogram** or time-map and the **Matrix** listing the names, numbers, and attributes of the demons; the system is said to be constructed from immanent criteria latent in decimal numeracy using only additions and subtractions. It defines the five **syzygies**, the **currents** that connect them to tractor zones, the **gates** and **channels**, the three **time-systems**, and the **forty-five demons** with their net-spans, mesh-serials, pitches, phases, and rites.
+
+<Definition term="Theory-fiction">
+**Theory-fiction** is writing in which theoretical concepts, fictional narrative, and constructed apparatus are inseparable: the fiction does conceptual work and the theory is embodied in a world, an archive, or a system rather than argued as a sequence of propositions. Part 8 is a central example: its Lemurian archive, demonology, and scholarly personae are not decorations on a thesis but the medium in which the thesis is enacted.
+</Definition>
+
+Around the **System** text the rest of Part 8 supplies different layers. **The Nomo Chant** is a ten-line litany invoking a figure called Nomo with the refrain "One", each line pairing a name with a dissolving verb. **The Zones** is a series of ten entries, one per decimal digit, each assembling numeral lore, a planetary correspondence in a system called the Planetwork, system notes on the zone's place in the Numogram, and lists of the "lemurs" or demons of that phase. **The Pandemonium Matrix** is the catalogue of the forty-five demons, serials Mesh-00 to Mesh-44. **The Pandemonium Commentary** contains three essays: one comparing the Numogram with the Kabbalistic Tree of Life, one comparing it with the I Ching, and one presenting the "ethnography" of a people called the Nma. **Numogrammatic Time-Mapping** develops the identification of the six-zone Time-Circuit with the lines of a hexagram and with binary exponentiation. **Qabbala Unshelled** is a polemical letter attributed to "Frater V" arguing that the Tree of Life is a degenerated copy of the Numogram. **Lurgo** and **Katak** are long studies of two demons, Mesh-00 and Mesh-14. **The Book of Paths** presents eighty-four numbered rites framed as a translation from the Tibetan recovered in 2003, and **Tales of Mu** collects short myths of Katak, Oddubb, Murrumur, and their company.
+
+The frame is worth noticing before any calculation. The names Echidna Stillwell, Chaim Horovitz, Peter Vysparov, Daniel Barker, William Kaye, Max Crabbe, and Iris Carver are fictional personae; Mu, Lemuria, Cthelll, and Utterminus are not archaeological or geographical discoveries. Lemuria was a nineteenth-century speculation about a sunken continent in the Indian Ocean, and Mu a similar invention of early twentieth-century occultism; both were abandoned by geology and archaeology long before the CCRU put them to work. Part 8's editor's introduction, letters, and purported manuscript provenance are part of its literary form, not independent evidence for the history it narrates.
+
+<Intuition>
+Think about the difference between a map of a city and a map that a group of people begin to use as if it were a city. If enough of them move, build, and trade according to the map, streets may appear along its lines, and the map becomes partially true without having been copied from a pre-existing territory. A hyperstition is that process taken to its limit: a fiction that acquires causal grip by being circulated, enacted, and fed back into the conditions that sustain it. The CCRU's stronger claim is stranger still — that some fictions are not merely made real by people but are "retrodeposited" from a virtual or future outside. That stronger claim is a metaphysical wager, not a finding; the weaker feedback mechanism is real and well studied.
+</Intuition>
+
+## 2. Hyperstition: fictions that make themselves real
+
+The word **hyperstition** is the CCRU's best-known concept, and the volume's own essay on it defines the coinage loosely as "fictions that make themselves real." The essay develops the idea through William Burroughs, who described a virus as a pictorial series that makes itself real, and through a contrast between two attitudes to fiction. Postmodern relativism, on this account, treats the real and the unreal as indistinguishable or as merely textual; the practitioner of hyperstition instead distinguishes **degrees of realization** and asks how a fiction can acquire operational force. Fiction is not opposed to the real: reality is understood as composed of fictions — consistent semiotic terrains that condition perception, affect, and behaviour — and writing is construed functionally, as an act that can change conditions rather than merely reflect them.
+
+<Definition term="Hyperstition">
+**Hyperstition** is the CCRU's term for a fiction that makes itself real: an operationally efficacious sign-system whose propagation produces some of the conditions of its own realization. In the volume's formulation, hyperstition replaces the binary of fiction and reality with a gradient of degrees of realization and treats writing, ritual, and media as interventions in that gradient rather than as representations of a fixed world.
+</Definition>
+
+The essay's examples are drawn from Burroughs's fiction, in particular his "One God Universe", the control program that presents its own fiction as self-evident truth and denies its fictional status. Against this, hyperstitional practice cultivates what the essay calls **positive unbelief**: a pragmatic provisionalising of any reality frame, not the conclusion that nothing is real but the refusal to grant any single reality program uncritical authority. The distinction matters for reading Part 8. Its Lemurian archive is hyperstitional in exactly this sense: it is offered as a fiction that has effects, whose origin story (a Necronomicon copied episodically from a text retrodeposited from the future into the deep past) is part of its operative machinery.
+
+<Rigor>
+As a concept that can be analysed outside the CCRU's cosmology, hyperstition has four separable components. (1) **Semiotic efficacy:** signs and stories change what agents do, so they are causes and not only descriptions. (2) **Feedback:** the effects of acting on a fiction alter the conditions in which the fiction is repeated, believed, or contested, so the loop between symbol and world is at least partly closed. (3) **Realization gradient:** a fiction can become more or less real in specific respects — institutional, material, affective — without becoming simply true. (4) **Conflict:** because realized fictions compete for the same agents and resources, hyperstition is political; every reality program that realizes itself remakes the ground on which others operate. These four mechanisms are studied in mainstream social science under other names: self-fulfilling prophecy, performativity, reflexivity, and narrative economics. The CCRU's stronger ontological claims — time sorcery, demons, retrocausality — are not consequences of these mechanisms and require separate evaluation.
+</Rigor>
+
+## 3. The Numogram: zones, syzygies, currents, and time-systems
+
+The **Numogram**, or Decimal Labyrinth, begins with the ten digits treated as **zones**. Zone 0 is paired with the Sun and assigned a nominal, virtual phase; zones 1 through 9 correspond in the Planetwork to Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, and Pluto, and each carries a numeral essay, system notes, and a list of demons. The interconnections are generated by three operations: syzygy, current, and gate.
+
+<Definition term="Syzygy">
+A **syzygy** is a pair of zones related by nine-sum twinning, written $a::b$ with $a+b=9$. The five syzygies are $9::0$, $8::1$, $7::2$, $6::3$, and $5::4$; they partition the ten decimal zones with no leftover.
+</Definition>
+
+Nine-sum twinning is the involution $b = 9-a$. It has no fixed point on the digits, so it cuts the ten zones into exactly five pairs. The five pairs are ordered from the outermost (9::0) to the innermost (5::4). Each syzygy has an arithmetical difference $\delta(a::b)=|a-b|$, and the system treats that difference as the number of a **tractor zone** toward which the syzygy's **current** flows. The five differences are 9, 7, 5, 3, and 1, so the five currents are 9::0 toward zone 9, 8::1 toward zone 7, 7::2 toward zone 5, 6::3 toward zone 3, and 5::4 toward zone 1.
+
+<Definition term="Current and tractor zone">
+A **current** is the primary flow of the Numogram generated by a syzygy's difference $\delta(a::b)=|a-b|$. Its **tractor zone** is the zone numbered by that difference. The five currents are named Plex (9::0, tractor 9), Surge (8::1, tractor 7), Hold (7::2, tractor 5), Warp (6::3, tractor 3), and Sink (5::4, tractor 1).
+</Definition>
+
+The arrangement of the five currents divides the maze into three time-systems. In two syzygies the occupation of the tractor zone is internal: the difference of 9::0 is 9, which is a member of the pair, and the difference of 6::3 is 3, also a member. Those currents fold back into half of their own syzygy and form autonomous loops, the **Plex** on zones 0 and 9 and the **Warp** on zones 3 and 6. The remaining three syzygies — 8::1, 7::2, and 5::4 — have tractors 7, 5, and 1 that belong to other syzygies in the same group, so their currents interlink the six zones 1, 2, 4, 5, 7, and 8 into the **Time-Circuit**, also called the **Torque**. The six Torque zones are precisely the orbit of repeated doubling modulo nine: starting at 1 and doubling gives 2, 4, 8, 7, 5, and back to 1, a cycle of length six because $2^6 = 64 \equiv 1 \pmod 9$ while no smaller positive power of 2 is congruent to 1 modulo 9. The multiples of three fall outside this orbit: doubling sends 3 to 6 and 6 back to 3 (modulo 9), the two-cycle of the Warp, while 9 is congruent to 0.
+
+<Derivation title="Building the Numogram from decimal arithmetic" steps={numogramSteps} />
+
+<Definition term="Time-Circuit, Warp, and Plex">
+The **Time-Circuit** or **Torque** is the six-zone circuit 1, 2, 4, 8, 7, 5 generated by the three central syzygies and their currents, equivalently by doubling modulo 9. The **Warp** is the self-folding two-zone loop 3, 6 from the syzygy 6::3, and the **Plex** is the self-folding loop 9, 0 from the syzygy 9::0. The text describes Warp and Plex as outer-time regions and treats their intercommunication as a central enigma of the system.
+</Definition>
+
+## 4. Gates, channels, and the arithmetic of the labyrinth
+
+Where currents are the primary flows linking syzygies to tractors, **gates** and **channels** are the secondary flows that connect zones across the time-systems. Each zone number $n$ is **digitally cumulated** — replaced by its triangular number $T_n = n(n+1)/2$ — and that value is the gate's number; the gate is then reduced by repeated digit summing (its digital root modulo 9, with 0 kept as 0 and multiples of 9 as 9) and the result is the zone its channel reaches.
+
+<Definition term="Gate and channel">
+For zone number $n$, the **gate** is the triangular number $G_n = T_n = n(n+1)/2$, written Gt-00, Gt-01, Gt-03, Gt-06, Gt-10, Gt-15, Gt-21, Gt-28, Gt-36, or Gt-45. The **channel** of the gate leads from zone $n$ to the digital root of $G_n$: zone 0 to 0, 1 to 1, 2 to 3, 3 to 6, 4 to 1, 5 to 6, 6 to 3, 7 to 1, 8 to 9, and 9 to 9.
+</Definition>
+
+The resulting channel map is compact and consequential. Zone 1's gate Gt-01 leads back to zone 1; zone 9's gate Gt-45 leads back to zone 9; zone 0's gate Gt-00 leads back to zone 0, although the System notes treat that zero gate as deeply problematic and record that many versions of the Numogram delete it. Within the Torque, zones 4 and 7 both channel to zone 1, and zone 1 channels to itself. Between time-systems, the gate Gt-15 carries zone 5 (Torque) to zone 6 (Warp), while Gt-03 carries zone 2 (Torque) to zone 3 (Warp); the gates Gt-06 and Gt-21 swap zones 3 and 6 inside the Warp. The gate Gt-36 carries zone 8 (Torque) to zone 9 (Plex), the sole channel from the Torque into the Plex, which is why the text's reception gives it a special status as a passage between incompatible regions. The total of all ten gate values is a curiosity worth checking: $0+1+3+6+10+15+21+28+36+45 = 165$, and the largest gate, Gt-45, is numerically the count of demons in the Pandemonium Matrix.
+
+<InteractiveEquation
+  title="Zone arithmetic: syzygy, current, gate, and channel"
+  formula={String.raw`a::b\ (a+b=9),\qquad \delta=|a-b|,\qquad G_n=\frac{n(n+1)}{2},\qquad \rho(G_n)\equiv G_n \pmod{9}`}
+  symbols={[
+    { symbol: 'n', label: 'Zone number', meaning: 'One of the ten decimal zones, from 0 through 9.' },
+    { symbol: 'a::b', label: 'Syzygy', meaning: 'The nine-sum twin of zone n, written with the larger digit first; for example zone 3 belongs to 6::3.' },
+    { symbol: '\\delta', label: 'Current difference', meaning: '|a − b|; the zone number of the tractor zone toward which the current flows.' },
+    { symbol: 'G_n', label: 'Gate value', meaning: 'The triangular number n(n+1)/2, written Gt-00 through Gt-45.' },
+    { symbol: '\\rho(G_n)', label: 'Digital root', meaning: 'Repeated digit sum of the gate value, giving the zone reached by its channel; 0 stays 0 and multiples of 9 reduce to 9.' },
+  ]}
+  controls={[{ key: 'zone', label: 'Zone n', min: 0, max: 9, step: 1, defaultValue: 3 }]}
+  readout={(v) => {
+    const n = Math.min(9, Math.max(0, Math.round(v.zone)));
+    const twin = 9 - n;
+    const a = Math.max(n, twin);
+    const b = Math.min(n, twin);
+    const diff = a - b;
+    const T = (n * (n + 1)) / 2;
+    const gateLabel = `Gt-${String(T).padStart(2, '0')}`;
+    const dr = T === 0 ? 0 : (T % 9 === 0 ? 9 : T % 9);
+    const region = n === 0 || n === 9 ? 'Plex' : (n === 3 || n === 6 ? 'Warp' : 'Torque (Time-Circuit)');
+    return [
+      { label: `Zone ${n}`, value: `Twin ${twin}; syzygy ${a}::${b}` },
+      { label: 'Current difference and tractor zone', value: `${diff} (tractor zone ${diff})` },
+      { label: 'Region and time-system', value: region },
+      { label: 'Gate value T_n', value: `${T} (${gateLabel})` },
+      { label: 'Channel destination (digital root)', value: `${dr}`, tone: 'accent' },
+    ];
+  }}
+  note="Move the slider through the ten zones to see each rule of the Numogram applied at once. For example zone 8 gives syzygy 8::1, difference 7 (Surge current, tractor 7), gate Gt-36, and channel destination 9 because 3 + 6 = 9."
+/>
+
+<WorkedExample title="Locating Zone 8: syzygy, current, gate, channel, and phase" difficulty="Intermediate">
+
+Take zone 8 and compute every structural coordinate the system assigns to it.
+
+<Step n={1} title="Find the syzygy and the current">
+The nine-sum twin of 8 is $9 - 8 = 1$, so zone 8 belongs to the syzygy 8::1, the second syzygy from the outside. Its difference is $|8 - 1| = 7$, so the Surge current runs to tractor zone 7. Zone 8 lies in the Torque, the six-zone Time-Circuit, alongside 1, 2, 4, 5, and 7.
+</Step>
+
+<Step n={2} title="Compute the gate and channel">
+Digital cumulation gives $G_8 = 8 \times 9 / 2 = 36$, so the gate is Gt-36. Reducing 36 digit by digit gives $3 + 6 = 9$, so the channel of Gt-36 leads from zone 8 to zone 9 in the Plex. It is the only channel from the Torque into the Plex.
+</Step>
+
+<Step n={3} title="Read the demon and phase data">
+The Matrix assigns the syzygy 8::1 to the demon Mur Mur, Mesh-29, pitch Null, a syzygetic chronodemon. Zone 8 initiates and envelops Phase 8: its net-spans run from 8::0 to 8::7, giving 8 demons in the phase, and it contains $2^8 = 256$ impulse-entities.
+</Step>
+
+<Step n={4} title="Check the cumulative counts">
+Cumulative demons through Phase 8 are $1 + 2 + \dots + 8 = 36 = T_8$, which is 36 of the 45 total, or $80\%$. Cumulative impulse-entities through Phase 8 are $2 + 4 + \dots + 256 = 2^9 - 2 = 510$ of the 1022 total, about $49.9\%$. The next phase, Phase 9, adds the remaining 9 demons and 512 impulse-entities.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Nine equals zero and nine does not equal zero">
+The arithmetic of digital roots identifies 9 with 0 modulo 9: casting out nines replaces 9 by 0 in any digit sum, so 36 and 45 both reduce to 9 and also to 0 modulo 9. Yet the Numogram separates zone 9 from zone 0 sharply. Zone 9 is the tractor zone of the Plex current, initiates Phase 9 with 9 demons and 512 impulse-entities, and owns the gate Gt-45; zone 0 is a nominal phase with no separable power of initiation, no door, and a disputed gate Gt-00 that many versions delete. The syzygy 9::0 pairs the two zones while its difference gives 9, not 0. The system does not resolve this double status of nine and zero; it treats the Plex as the region where the arithmetic of nullity becomes obscure. The tension is productive for the mythology, and it illustrates why one must follow the system's own rules rather than assuming that a single operation such as digital reduction exhausts its distinctions.
+</Counterexample>
+
+<InteractiveEquation
+  title="The Pandemonium Matrix by phase"
+  formula={String.raw`\#\text{demons in phase } n = n,\qquad \#\text{imps in phase } n = 2^n,\qquad N_{\text{demons}} = \sum_{n=1}^{9} n = 45`}
+  symbols={[
+    { symbol: 'n', label: 'Phase number', meaning: 'Phase n is initiated and enveloped by zone n, where n runs from 1 to 9; phase 0 is nominal.' },
+    { symbol: '2^n', label: 'Impulse-entities', meaning: 'The impulse-entities ("imps") of phase n; phases 1 through 9 hold 2, 4, 8, 16, 32, 64, 128, 256, and 512.' },
+    { symbol: 'N_{\\text{demons}}', label: 'Demon total', meaning: 'The 45 entries of the Pandemonium Matrix, Mesh-00 to Mesh-44, with descending net-spans summing over n from 1 to 9.' },
+  ]}
+  controls={[{ key: 'phase', label: 'Phase n', min: 1, max: 9, step: 1, defaultValue: 3 }]}
+  readout={(v) => {
+    const n = Math.min(9, Math.max(1, Math.round(v.phase)));
+    const doors = ['The Pod (Mercury)', 'The Crypt (Venus)', 'The Swirl (Earth)', 'The Delta (Mars)', 'Hyperborea (Jupiter)', 'Undu (Saturn)', 'Akasha (Uranus)', 'Limbo (Neptune)', 'Cthelll (Pluto)'];
+    const demons = n;
+    const cumDemons = (n * (n + 1)) / 2;
+    const imps = Math.pow(2, n);
+    const cumImps = Math.pow(2, n + 1) - 2;
+    return [
+      { label: `Phase ${n} door`, value: doors[n - 1] },
+      { label: 'Demons in this phase', value: `${demons} (net-spans ${n}::0 to ${n}::${n - 1})` },
+      { label: 'Cumulative demons through phase n', value: `${cumDemons} of 45 (${((cumDemons / 45) * 100).toFixed(1)}%)`, tone: 'accent' },
+      { label: 'Impulse-entities in this phase', value: `${imps} = 2^${n}` },
+      { label: 'Cumulative impulse-entities', value: `${cumImps} = 2^${n + 1} − 2` },
+    ];
+  }}
+  note="Phase n contains n demons and 2^n impulse-entities according to the system notes. Summing n from 1 to 9 gives 45 demons; summing 2^n gives 1022 impulse-entities."
+/>
+
+<Why question="Why does the Numogram claim to be immanent in decimal arithmetic, and does that make its picture of the world true?">
+  <WhyLevel title="The claim of immanence" depth={1}>
+    The system insists that it does not impose arbitrary meanings on the digits. Everything follows from operations you already possess: pairing digits that sum to nine, subtracting to get a difference, adding consecutive integers to get a triangular number, and summing digits repeatedly. That is why the diagram can feel discovered rather than invented: once the rules are fixed, the syzygies, currents, gates, and channels are consequences, not choices.
+  </WhyLevel>
+  <WhyLevel title="What the arithmetic actually gives" depth={2}>
+    Several genuine elementary theorems are at work. The involution $n \mapsto 9-n$ has no fixed point, so the ten digits split into five pairs. The difference of a pair is $|2a-9|$, which takes the odd values 9, 7, 5, 3, 1. Doubling modulo 9 has order 6 on the units, because $2^6 = 64 \equiv 1 \pmod 9$ and no smaller exponent works, producing the cycle 1, 2, 4, 8, 7, 5 and leaving the multiples of three in the shorter orbits 3, 6 and 0. Triangular numbers $T_n = n(n+1)/2$ give the gate values, and their digital roots must lie among 0, 1, 3, 6, 9. These are real, checkable facts of modular arithmetic.
+  </WhyLevel>
+  <WhyLevel title="The hyperstitional move" depth={3}>
+    What the system adds is a narrative frame that presents this finite closure as a cosmic map. Because the rules constrain the rich demonology — 45 net-spans, 45 serials, gates that match phases, names that must fit the numbers — the result feels like a discovery about the outside rather than a construction. The hyperstitional effect depends on that felt constraint: a system that generates many interlocking coincidences from few axioms is experienced as revelation. But immanence is a virtue of formal systems in general; every finite game, cellular automaton, or esoteric diagram has consequences latent in its rules. Derivation from simple arithmetic establishes internal coherence and nothing about cosmology.
+  </WhyLevel>
+  <WhyLevel title="How to evaluate it" depth={4}>
+    The honest assessment separates three claims. The arithmetic is true and elementary. The psychological and social claim — that fictional systems can acquire causal grip through circulation and feedback — is plausible and studied as self-fulfilling prophecy, performativity, and reflexivity. The cosmological claim — that zones, demons, and time sorcery describe an actual outside — is unsupported and unfalsifiable. A critical reader can therefore enjoy the system's ingenuity, use it as a case study in how formal constraint produces the feeling of necessity, and still decline its metaphysics. The same distinction applies to older esoteric diagrams such as the Tree of Life or the I Ching, which Part 8 itself reinterprets as degenerate versions of its own construction.
+  </WhyLevel>
+</Why>
+
+## 5. The Pandemonium Matrix, the rites, and the tales
+
+The **Pandemonium Matrix** is the second principal component of the system. It lists forty-five demons, each with a **net-span** $n::m$ where $n$ runs from 1 to 9 and $m$ runs from 0 to $n-1$, a mesh-serial from Mesh-00 to Mesh-44 in descending order of net-span, a pitch, a type, a phase, and rites. The count is not arbitrary: $\sum_{n=1}^{9} n = 45$, the ninth triangular number, which is also the value of the ninth gate Gt-45, the "Gate of Pandemonium" that begins and ends in zone 9. The forty-five entries sort into five **syzygetic** demons that carry the five syzygies — Katak (Mesh-14, 5::4), Djynxx (Mesh-18, 6::3), Oddubb (Mesh-23, 7::2), Mur Mur (Mesh-29, 8::1), and Uttunul (Mesh-36, 9::0), all with neutral or Null pitch — and forty others grouped as cyclic chronodemons, amphidemons, and chaotic xenodemons. A direct count from the Matrix gives 12 cyclic chronodemons, 24 amphidemons, 4 chaotic xenodemons, and 5 syzygetic demons, totaling 45.
+
+The **phases** cut the Matrix vertically: Phase $n$ contains the $n$ demons whose net-span begins with $n$, from $n::0$ to $n::(n-1)$, and is opened by a **door** with a planetary affinity and a spinal level. The first door, attributed to Lurgo, is the Door of Doors or "the Pod"; the second, the Crypt; the third, the Swirl; the fourth, the Delta; the fifth, Hyperborea; the sixth, Undu; the seventh, Akasha; the eighth, Limbo; and the ninth, Cthelll. Each phase also contains $2^n$ impulse-entities or "imps": 2 in Phase 1, rising to 512 in Phase 9, with 1022 in total. Phase 0, on the system's own account, is nominal or virtual and tolerates no population at all.
+
+The **rites** connect the Matrix to practice. **The Book of Paths** contains eighty-four numbered rites, each a short oracle-like passage describing a route traced through the Numogram by a demon's net-span, together with an omen and a power. Its editorial frame describes the text as a translation by Chaim Horovitz from the Tibetan, recovered as the "B Manuscript" from the Vysparov estate in 2003, with antecedents in Chinese sources, a set of eighty-four bronze tablets, and an origin older than the I Ching. The two long demon studies show how a single entry is expanded: **Lurgo** (Mesh-00, net-span 1::0), called the Initiator and the Door of Doors, is associated with threshold and opening, with the first phase, with Legba, and with a descent rite that passes through the eighth gate Gt-36; **Katak** (Mesh-14, net-span 5::4), called the Desolator, is the syzygetic demon of the smallest difference, associated with cataclysm and convergence, and is unusual among the syzygetic demons in possessing both a syzygetic rite and a global rite that encircles the entire Time-Circuit. **Tales of Mu** supplies etiological myths in which Katak, Oddubb, Murrumur, and Mummumix make the past, tear the sun, and release a secret plague — narrative restatements of the same relations that the matrix encodes as numbers.
+
+<Definition term="Net-span and mesh-serial">
+A demon's **net-span** is a descending pair $n::m$ with $1 \le n \le 9$ and $0 \le m < n$; its **mesh-serial** is its position Mesh-00 to Mesh-44 in the Pandemonium Matrix. The 45 net-spans and 45 serials are in one-to-one correspondence, giving each demon a double address.
+</Definition>
+
+<Rigor>
+It is worth being precise about what kind of structure Part 8 builds. The Numogram is a small finite object: ten zones, five syzygy edges, five current links to tractors (two of which are loops back into their own syzygy), and ten gate channels, together with phase and demon data. Most of its "immanent" derivations are elementary number theory; the rest is coordinated by stipulation. The Matrix supplies the names and attributes, and the Book of Paths supplies routes. No step requires the Lemurian frame; the frame is a rhetorical and literary layer that converts a combinatorial construction into a cosmology. That is not a refutation of the text's interest — it is an accurate description of how hyperstition works as a practice of concept engineering.
+</Rigor>
+
+## 6. Qabbala, the I Ching, and the critical reading of Pandemonium
+
+The Commentary stages the Numogram's relation to older systems. Against the Kabbalistic Tree of Life, it argues that the Tree is a scrambled descendant of the Numogram: its ten Sephiroth repeat the decimal count but are arranged in an exoteric counting-order, and the division between ten Sephiroth and twenty-two paths (matching the Hebrew alphabet) breaks the original unity of number and language. The polemic **Qabbala Unshelled**, attributed to "Frater V", makes the case aggressively, asking what principle allocates the twenty-two paths and charging that the Tree's authority is merely traditional. Against the I Ching, the Commentary argues for an isomorphism: the six-step cycle of digitally reduced binary powers, 1, 2, 4, 8, 7, 5, corresponds to the six lines of a hexagram and to the six Time-Circuit zones, while the nine-twinning of the zone pairs maps onto the hexagram's line correspondences. The "Ethnography of the Nma" then presents a fictional people whose tripartite kinship, six-digit calendar of 729-day double-years, and hydro-cycle myth of Mur Mur, Oddubb, and Katak are offered as the cultural trace of the same structure.
+
+<Misconception belief="Part 8 transmits an ancient Lemurian demonic system that the CCRU discovered or recovered, so its historical and cosmological claims should be read as reportage.">
+Part 8 is a **theory-fiction** written by a 1990s Warwick collective. Lemuria and Mu were nineteenth- and early twentieth-century speculative lost continents with no basis in archaeology or geology; the Nma, Cthelll, Utterminus, and the scholars Stillwell, Horovitz, Vysparov, Kaye, and Barker are invented within the text. The manuscript provenance, letters, and journal polemic are literary devices. The arithmetic of the Numogram is real and checkable, but it is elementary number theory dressed in a cosmology. Reading the dossier as transmitted ancient lore mistakes its frame for its content; reading it as a merely trivial hoax misses the point of hyperstition, which is precisely the study of how such constructions acquire effects.
+</Misconception>
+
+<Misconception belief="Hyperstition means simply a lie that people believe, or a prediction that comes true because people act on it, so the concept adds nothing to ordinary self-fulfilling prophecy.">
+Hyperstition is not the claim that believing a falsehood makes it true in general. The CCRU's essay stresses **degrees of realization**, the operational efficacy of signs, and a **positive unbelief** that provisionally suspends any reality program rather than settling into credulity or relativism. In mainstream terms, the mechanisms are self-fulfilling prophecy, performativity, and reflexivity, which are well documented. What the CCRU adds is a strong ontological thesis about fictions realizing themselves and a practice of writing designed to exploit the feedback loop. One can accept the mechanism sketch and reject the metaphysics; that is exactly the critical reading this chapter recommends.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From Warwick to media theory: hyperstition, invented religions, and formal reading">
+The CCRU's afterlife is substantial. Nick Land's later writing on accelerationism, Mark Fisher's work on hauntology and capitalist realism, Kodwo Eshun's Afrofuturist criticism, and Steve Goodman's (Kode9) writing on sonic fiction all carry traces of the unit's vocabulary, and "hyperstition" is now widely used in media theory and cultural criticism for self-realizing fictions, memes, and feedback loops. Scholars of religion have described "invented religions" and fiction-based belief — Jediism, Matrixism, Discordianism — where narratives are treated as practices rather than as truth claims, which offers a useful comparative frame for Part 8's Lemurian archive. At the same time, the Numogram repays formal reading: one can compute its graph structure, the orbits of multiplication modulo 9, the triangular-number gates, and the symmetry of the forty-five-entry Matrix with the tools of elementary number theory and graph theory, as we did above. The critical lesson is double: take a constructed system seriously enough to reconstruct its rules exactly, and keep clear the difference between internal coherence and external truth. Hyperstition is most illuminating when read alongside the sociology of self-fulfilling prophecy, the history of lost-continent speculation, and the formal analysis of rule-generated systems — not when it is swallowed whole.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="ccru-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={126}
+  tolerance={0.01}
+  unit="impulse-entities"
+  wrongAnswers={[
+    { value: 64, explanation: 'You computed 2^6, which is the number of impulse-entities in Phase 6 alone, not the cumulative total through Phase 6.' },
+    { value: 127, explanation: 'You used 2^7 − 1, the sum starting from 2^0; the phases start at 2^1, so the total is 2^7 − 2 = 126.' },
+    { value: 21, explanation: 'You summed the phase numbers 1 + 2 + ... + 6, which counts demons rather than impulse-entities.' },
+  ]}
+  hints={[
+    'The system notes assign 2^n impulse-entities to Phase n, starting with 2 in Phase 1.',
+    'Add the first six powers of two from 2^1 to 2^6, or use the geometric sum 2^7 − 2.',
+  ]}
+  solution={'Phase n contains 2^n impulse-entities. For phases 1 through 6 the counts are 2, 4, 8, 16, 32, and 64. Their sum is 2 + 4 + 8 + 16 + 32 + 64 = 126, which agrees with the geometric sum 2^1 + ... + 2^6 = 2^7 − 2 = 128 − 2 = 126. The same geometric pattern gives 1022 impulse-entities across all nine phases, since 2^10 − 2 = 1022.'}
+>
+According to the system notes of Pandemonium, Phase $n$ includes $2^n$ impulse-entities. How many impulse-entities are there in total across Phases 1 through 6?
+</Exercise>
+
+<Exercise
+  id="ccru-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Zones 0 and 9, whose difference 9 folds the Plex current back on itself into an autonomous outer loop.',
+    'The six Torque zones 1, 2, 4, 8, 7, 5, linked by the three central syzygies and their currents and matching the six-step cycle of powers of two modulo nine.',
+    'Zones 3 and 6, the upper syzygy whose difference 3 makes the Warp fold back into itself.',
+    'The linear sequence of zones 0 through 9 in counting order, which represents chronological time.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Zones 0 and 9 form the Plex, one of the two outer self-folding loops, not the Time-Circuit.',
+    2: 'Zones 3 and 6 form the Warp, the upper self-folding loop; the Time-Circuit is the central six-zone circuit.',
+    3: 'The Numogram explicitly contrasts its cyclic recomposition with additive counting order; the Time-Circuit is a modular cycle, not the sequence 0 through 9.',
+  }}
+  hints={[
+    'The Time-Circuit is also called the Torque and has six zones.',
+    'The six zones are the orbit of repeated doubling modulo 9.',
+  ]}
+  solution={'The Time-Circuit, or Torque, is the six-zone system 1, 2, 4, 8, 7, 5. It arises from the three central syzygies 8::1, 7::2, and 5::4, whose currents have differences 7, 5, and 1 pointing to tractors in neighbouring central syzygies, and it coincides with the six-step orbit of powers of two modulo 9: 1, 2, 4, 8, 7, 5, back to 1. Zones 0 and 9 form the Plex, and zones 3 and 6 form the Warp. Option 1 is correct.'}
+>
+Which statement correctly describes the Time-Circuit of the Numogram?
+</Exercise>
+
+<Exercise
+  id="ccru-3-proof"
+  kind="proof"
+  difficulty={3}
+  modelAnswerLabel="Model answer"
+  hints={[
+    'For the partition, note that pairing each digit d with 9 − d has no fixed point among the ten digits, so it produces five disjoint pairs.',
+    'For the currents, compute |a − b| for each pair and compare each difference with the two members of the pair that produced it.',
+    'A current folds back into its own syzygy exactly when the difference equals one of its members; otherwise it points to a tractor in another syzygy.',
+  ]}
+  solution={'The ten zones are 0 through 9. Pair each digit d with 9 − d. Every digit has exactly one partner, because 9 − (9 − d) = d, and the partner is again a digit from 0 to 9. No digit is its own partner, because d = 9 − d would give 2d = 9, which has no integer solution. Hence the ten digits are partitioned into five pairs: 9::0, 8::1, 7::2, 6::3, and 5::4. Their differences |a − b| are, in the same order, 9, 7, 5, 3, and 1. The current of each syzygy connects it to the tractor zone numbered by its difference. For 9::0 the difference is 9, a member of the pair, so the current folds back into the pair, forming the autonomous loop of zones 0 and 9, the Plex. For 6::3 the difference is 3, also a member of the pair, so the current folds back into zones 3 and 6, forming the Warp. The remaining syzygies are 8::1 with difference 7, 7::2 with difference 5, and 5::4 with difference 1. Their tractor zones 7, 5, and 1 lie in other central syzygies: 7 is in 7::2, 5 is in 5::4, and 1 is in 8::1. The three currents therefore link the three central syzygies, and together with the six zones 1, 2, 4, 5, 7, 8 they compose a single closed circuit, the Time-Circuit or Torque. Under doubling modulo 9 those six zones form the cycle 1, 2, 4, 8, 7, 5, 1, confirming that the Time-Circuit is a six-zone orbit while the Warp and Plex are two-zone loops.'}
+>
+Show that nine-sum twinning partitions the ten decimal zones into five pairs, compute the five current differences, and explain how the differences sort the syzygies into two self-folding outer loops (Warp and Plex) and the three central syzygies that form the Time-Circuit.
+</Exercise>
+
+## 8. Synthesis
+
+Part 8 of *CCRU: Writings 1997–2003* is a theory-fiction machine built from decimal arithmetic. Its **Numogram** treats the ten digits as zones, pairs them into five syzygies with sum nine, derives currents from their differences, separates the outer self-folding loops of Warp and Plex from the six-zone Time-Circuit, and adds gates and channels from triangular numbers and digital roots. Its **Pandemonium Matrix** fills the resulting frame with forty-five demons in nine phases, with $n$ demons and $2^n$ impulse-entities in phase $n$, coordinated with doors, planets, pitches, and rites. Its **Book of Paths** turns the matrix into routes and oracles, and its **Tales of Mu** turn it into a cosmology. The CCRU's concept of **hyperstition** — fictions that make themselves real, not as a denial of reality but as a claim about feedback, realization gradients, and operational signs — is the best key to what the dossier is doing. The arithmetic is genuine and elementary; the Lemurian frame is a literary and hyperstitional device; the cosmological claims are unsupported. Reading Pandemonium well means computing its rules exactly, understanding why the construction feels necessary, and refusing to confuse internal coherence with truth.
+
+<Synthesis title="Part 8: Pandemonium at a glance">
+- **Two components:** the Numogram (time-map) and the Pandemonium Matrix (45 demons, Mesh-00 to Mesh-44).
+- **Syzygies:** five nine-sum pairs 9::0, 8::1, 7::2, 6::3, 5::4; differences 9, 7, 5, 3, 1 give the five currents.
+- **Time-systems:** Time-Circuit or Torque on 1, 2, 4, 8, 7, 5 (powers of two modulo 9); Warp on 3, 6; Plex on 9, 0.
+- **Gates and channels:** $G_n = T_n = n(n+1)/2$ (Gt-00 to Gt-45); digital root gives the channel destination, with Gt-36 the only bridge from Torque to Plex.
+- **Matrix:** 45 demons $= \sum_{n=1}^{9} n$; phase $n$ has $n$ demons and $2^n$ impulse-entities; total impulse-entities 1022; 5 syzygetic, 12 cyclic chronodemons, 24 amphidemons, 4 chaotic xenodemons.
+- **Reading stance:** arithmetic is real and elementary; Lemuria, Mu, and the Nma are invented; hyperstition names the feedback between fiction and practice, not a proof of the cosmology.
+
+Compare the Numogram's map of acentred connections with Deleuze and Guattari's rhizome in Plateau 1 of *A Thousand Plateaus*, and explore the <Link to="/graph">concept graph</Link> for further connections between cybernetics, multiplicity, and theory-fiction.
+</Synthesis>

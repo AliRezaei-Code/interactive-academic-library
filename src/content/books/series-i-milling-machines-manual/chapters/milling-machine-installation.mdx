@@ -1,0 +1,384 @@
+export const installSteps = [
+  {
+    op: 'Convert the bubble offset into a surface slope',
+    from: String.raw`m\ \text{divisions},\qquad k = 0.02\ \mathrm{mm/m\ per\ division}`,
+    to: String.raw`s = m\,k \qquad (\mathrm{mm/m})`,
+    why: String.raw`A precision level measures angle, not height directly. Each vial division stands for a fixed slope $k$. If the bubble sits $m$ divisions from the centre mark, the surface under the level is inclined by $s=mk$ along the body of the level. Three divisions on a $0.02\ \mathrm{mm/m}$ vial therefore indicate a slope of $0.06\ \mathrm{mm/m}$.`,
+    identity: String.raw`1\ \mathrm{mm/m} = \frac{1\ \mathrm{mm}}{1000\ \mathrm{mm}} = 10^{-3}`,
+    geometry: 'The curved glass vial is ground so that a displacement of one division corresponds to a fixed angular tilt, so reading divisions is equivalent to reading a slope.',
+  },
+  {
+    op: 'Turn the slope into a small tilt angle',
+    from: String.raw`s = \frac{\Delta z}{L}\ \text{(both lengths in millimetres)}`,
+    to: String.raw`\theta \approx \frac{s}{1000}\ \mathrm{rad}`,
+    why: String.raw`Writing the slope as a pure ratio gives $\Delta z/L = s/1000$. For the small angles found during machine levelling, the tangent of the angle differs from the angle by a negligible amount. With $s=0.06\ \mathrm{mm/m}$ the tilt is $6\times 10^{-5}\ \mathrm{rad}$, or about $12.4$ arcseconds.`,
+    identity: String.raw`\tan\theta = \theta + \frac{\theta^{3}}{3} + \cdots \approx \theta \quad (\theta \ll 1)`,
+    geometry: 'A rise of one millimetre over one kilometre is a slope of one millimetre per metre and an angle of roughly one thousandth of a radian.',
+  },
+  {
+    op: 'Compute the height correction across the support span',
+    from: String.raw`\Delta h = L \tan\theta \approx L\,\theta`,
+    to: String.raw`\Delta h = \frac{L\,m\,k}{1000}\ \mathrm{mm}`,
+    why: String.raw`Substitute $\theta = mk/1000$ with $m$ in divisions and $k$ in millimetres per metre per division. For a support span $L=1000\ \mathrm{mm}$ showing three divisions on a $0.02\ \mathrm{mm/m}$ vial, the low end needs $\Delta h = 1000 \times 3 \times 0.02 / 1000 = 0.06\ \mathrm{mm}$ of shim.`,
+    identity: String.raw`\Delta h = L\,s / 1000`,
+    geometry: 'The shim closes a wedge whose thickness grows linearly with distance from the pivot support.',
+  },
+  {
+    op: 'Shim the low support and redistribute the bolt preload',
+    from: String.raw`\text{high corner reads positive; low corner rocks on its pad}`,
+    to: String.raw`\text{insert }\Delta h\text{ at the low support, snug the anchor bolts, re-measure}`,
+    why: String.raw`Three support points define a plane; the fourth point either sits on its pad or is pulled down by its anchor bolt. Pulling it down bends the bed elastically and twists the ways. A shim at the low point fills the gap so the bolt can be tightened to hold the machine without distorting it. Tightening changes the load distribution, so every adjustment is followed by another level reading.`,
+    geometry: 'Four feet on an uneven floor behave like a four-legged chair: one leg hangs in the air until the frame flexes to reach the floor.',
+  },
+  {
+    op: 'Verify both orthogonal axes against tolerance',
+    from: String.raw`|s_x|,\ |s_y| \text{ measured after bolts are torqued}`,
+    to: String.raw`|s_x| \le 0.02\ \mathrm{mm/m},\qquad |s_y| \le 0.02\ \mathrm{mm/m}`,
+    why: String.raw`A typical installation target is a slope no larger than about $0.02\ \mathrm{mm/m}$ (roughly $0.0002\ \mathrm{in/ft}$) in both horizontal directions. Both axes are checked because a twist about one axis appears as a slope about the other. Readings are repeated after a thermal soak and after the first warm-up cycle, when castings have expanded to their working temperature distribution.`,
+  },
+];
+
+<PrereqNote>
+This chapter assumes you are comfortable with force, pressure, and torque, can read a precision bubble level and a dial test indicator, and can convert between metric and imperial shop units. The electrical section uses the three-phase power relation and the definition of motor efficiency; no circuit design is required, because the motor nameplate is the final authority for every value.
+</PrereqNote>
+
+A milling machine earns its accuracy from geometry long before the spindle turns. The spindle must travel square to the table, the table must move in a flat plane, and the column must stay rigid while interrupted cutting forces push in changing directions. Installation — uncrating, inspecting, lifting, levelling, lubricating, and setting up the head — is the first measurement and adjustment of that geometry. Skip a step, and every later job inherits the error.
+
+<SourceRef>Series I Milling Machines: Installation, Operation, Maintenance, and Parts List, Manual No. M-450, Chapter 1, pp. 17–26</SourceRef>
+
+This chapter works through Chapter 1 in engineering terms: what the installation procedure protects, the numbers that matter (floor pressure, shim thickness, motor current, cutting speed, table feed, tramming error), and how to verify readiness for a first cut. Machine data in the examples are illustrative; for a real machine, use the nameplate, stamped capacities, and manual values.
+
+## 1. Planning the site: foundation, load, and access
+
+A Series I mill is heavy for its footprint. A representative 1,200 kg machine stands on a base roughly 1.5 m long and 0.9 m deep, an area of $1.35\ \mathrm{m^2}$. Its weight is $mg = 1200 \times 9.81 \approx 11{,}772\ \mathrm{N}$, so the average pressure on the floor is
+
+$$
+p = \frac{m g}{A} = \frac{11{,}772\ \mathrm{N}}{1.35\ \mathrm{m^2}} \approx 8.7\ \mathrm{kPa}.
+$$
+
+Average pressure is not the whole story. Most load reaches the floor through four levelling feet, each carrying about $11{,}772/4 \approx 2{,}943\ \mathrm{N}$. On an 80 mm diameter pad the contact area is $\pi (0.04\ \mathrm{m})^2 \approx 5.03\times 10^{-3}\ \mathrm{m^2}$, giving about $0.585\ \mathrm{MPa}$ locally. Good concrete carries that easily, but a thin slab, cracked corner, or soft sub-base can deflect under cutting loads, and foundation deflection looks like levelling error at the table.
+
+<Definition term="Foundation and floor loading" symbol="p = mg/A">
+The **foundation** is the floor region and support pads beneath the machine. Its job is to carry the static weight and the dynamic cutting forces without settling, cracking, or vibrating in resonance with the spindle. Installation checks both the average pressure over the footprint and the local pressure under each levelling pad or anchor point.
+</Definition>
+
+Plan the location before moving the machine: allow full table travel, the longest expected workpiece, operator space, coolant handling, and access to the disconnect, lubrication pump, drawbar, and rear of the column. Keep it away from heat sources that warm one side of the column and from forklift traffic.
+
+<Intuition>
+Think of the mill as a carpenter's try square standing on a table. If the table under the square warps, the square closes or opens even though its own angle never changed. The column and base of the mill are that try square. The floor and support points must hold the base in one flat plane so the spindle axis, column ways, and table ways keep the relationships they had when the machine was built.
+</Intuition>
+
+## 2. Uncrating, inspecting, lifting, and cleaning
+
+Uncrate on a firm, level surface with room to lift the machine clear of the crate base. Cut bands only when the machine is supported, and keep the crating until installation is finished. Compare every loose item — handles, drawbar, cranks, stops, wrenches, electrical hardware, documents — against the packing list before cleaning or moving anything; protective coatings and packing marks are evidence of shipping damage.
+
+<Definition term="Lifting and rigging" symbol="m g">
+**Rigging** is the arrangement of slings, shackles, and lifting equipment used to raise a machine safely. For a turret mill, the lifting point is specified by the manufacturer and usually engages the column or base casting so the head stays upright and the load passes through a strong part of the casting. The table, saddle, handles, motor, and spindle are never lifting points.
+</Definition>
+
+Lifting is where a careful installation can turn expensive. Check hoist and sling ratings, keep clear of the suspended machine, lift slowly, and confirm the head hangs upright with the centre of gravity under the hook. A sling under the table or around the head can bend a lead screw, crack a handwheel, or tip the machine. Leave protective coating on precision surfaces until the machine is in place, then remove it with a plastic scraper and mild cleaner rather than a steel blade.
+
+Cleaning removes shipping coating, grit, and adhesive from the table, ways, quill, spindle taper, and column. Wipe ground surfaces dry and immediately apply a thin film of way oil to prevent rust, and never spin the spindle dry. Remove all shipping brackets, straps, and blocking before moving any axis; a forgotten bolt makes a handwheel feel tight and hides the cause.
+
+## 3. Levelling, shimming, and bed twist
+
+Levelling is the first geometric adjustment. Rest a precision level on a clean, deburred part of the table, centre the table, and take readings along the long (X) axis and the cross (Y) axis. A bubble displaced from centre indicates that one end of the level is higher than the other. The scale on the vial converts that displacement into a slope.
+
+<Definition term="Levelling" symbol="Δz/L">
+**Levelling** brings the machine's reference surfaces to within a stated slope tolerance of horizontal. For a Series I mill a typical target is $0.02\ \mathrm{mm/m}$ or better in both horizontal axes, roughly $0.0002\ \mathrm{in/ft}$. The tolerance is a statement about geometry, not about comfort: a level machine sits without internal twist.
+</Definition>
+
+<Definition term="Shim" symbol="Δh">
+A **shim** is a thin flat plate of metal placed under a support pad to raise that point by a known height. Laminated or peelable shims let you adjust in small steps; a stack should be tight, flat, burr-free, and as small a stack as practical so it does not compress under load.
+</Definition>
+
+<Derivation title="From a bubble-level reading to a shim thickness" steps={installSteps} />
+
+<InteractiveEquation
+  title="Level reading to shim thickness"
+  formula={String.raw`\Delta h = \frac{L\,m\,k}{1000}, \qquad \theta \approx \frac{m\,k}{1000}`}
+  symbols={[
+    { symbol: String.raw`\Delta h`, label: 'shim thickness', meaning: 'Height correction at the low support across a span of L millimetres.' },
+    { symbol: String.raw`L`, label: 'support span', meaning: 'Distance along the axis between the two support points being compared, in millimetres.' },
+    { symbol: String.raw`m`, label: 'bubble offset', meaning: 'Number of vial divisions the bubble is displaced from the centre mark.' },
+    { symbol: String.raw`k`, label: 'vial sensitivity', meaning: 'Slope per division; this calculator uses 0.02 millimetres per metre per division.' },
+    { symbol: String.raw`\theta`, label: 'tilt angle', meaning: 'Small angle of the surface relative to horizontal, in radians.' },
+  ]}
+  controls={[
+    { key: 'L', label: 'Support span L', min: 200, max: 2000, step: 50, defaultValue: 1000, unit: 'mm' },
+    { key: 'm', label: 'Bubble offset m', min: 0, max: 5, step: 1, defaultValue: 2, unit: 'div' },
+  ]}
+  readout={(v) => {
+    const k = 0.02;
+    const slope = v.m * k;
+    const shim = (v.L * slope) / 1000;
+    const arcsec = (slope / 1000) * 206264.806;
+    const within = slope <= 0.02 + 1e-12;
+    return [
+      { label: 'Surface slope', value: `${slope.toFixed(2)} mm/m` },
+      { label: 'Shim correction', value: `${shim.toFixed(3)} mm`, tone: shim > 0 ? 'accent' : 'green' },
+      { label: 'Tilt angle', value: `${arcsec.toFixed(1)} arcsec` },
+      { label: 'Tolerance 0.02 mm/m', value: within ? 'within tolerance' : 'shim needed', tone: within ? 'green' : 'red' },
+    ];
+  }}
+  note="Move the span and bubble offset sliders to see how the same angular error demands a larger shim when the support points are farther apart. The tolerance check compares the slope with 0.02 mm per metre."
+/>
+
+<Counterexample title="How a 0.05 mm shim error reaches the workpiece">
+Suppose an anchor bolt spacing is 500 mm and a missed shim leaves one corner 0.05 mm low relative to the plane of the other three supports. The slope is $0.05/500 = 1.0\times 10^{-4}\ \mathrm{rad}$. Tightening the bolt closes that gap by bending the base and column, and over 300 mm of vertical column travel the same tilt shifts the spindle sideways by about $300 \times 10^{-4} = 0.03\ \mathrm{mm}$, a finishing-scale error produced before any cutting. A chip under the level mimics a slope and sends the shimming in the wrong direction.
+</Counterexample>
+
+<Rigor>
+The small-angle approximation is accurate to better than one part in a million here: at $\theta=6\times 10^{-5}\ \mathrm{rad}$, $\tan\theta-\theta \approx \theta^3/3 \approx 7.2\times 10^{-14}\ \mathrm{rad}$, far below the level's resolution. What matters more is the boundary condition. Three non-collinear support points define a plane; the fourth is over-constrained, so if its pad is not coplanar, tightening its anchor bolt bends the casting. The twist is elastic, which is why readings change as bolts tighten and why the procedure iterates: measure, shim, snug, re-measure, torque in stages, and check after thermal equilibrium.
+</Rigor>
+
+## 4. Electrical supply and motor protection
+
+The motor nameplate is the contract between machine and building supply. A Series I mill may carry a 1 HP (about 0.75 kW) or 2 HP (about 1.49 kW) head motor, single- or three-phase depending on model and voltage option. Confirm that supply voltage, frequency, and phase count match the nameplate and that the motor is wired for the nameplate voltage rather than an alternative; a wrong connection overheats the motor in minutes.
+
+<Definition term="Full-load current" symbol="I_FL">
+The **full-load current** is the line current the motor draws at rated mechanical output, rated voltage, rated frequency, and rated connection. It appears on the nameplate and sets the minimum size of conductors, disconnect, and overload protection. The current calculated from an efficiency and power factor is only a cross-check; the nameplate number governs.
+</Definition>
+
+For a three-phase motor the line current at rated output is approximately
+
+$$
+I = \frac{P_{out}}{\sqrt{3}\, V\, \cos\varphi\, \eta},
+$$
+
+where $P_{out}$ is mechanical output power in watts, $V$ is line-to-line voltage in volts, $\cos\varphi$ is the power factor, and $\eta$ is efficiency. Take an illustrative 2 HP motor, so $P_{out}=2\times 746 = 1{,}492\ \mathrm{W}$, with efficiency $0.85$ and power factor $0.85$. At 230 V,
+
+$$
+I = \frac{1{,}492}{\sqrt{3}\times 230 \times 0.85 \times 0.85} \approx 5.2\ \mathrm{A},
+$$
+
+and at 460 V the same motor draws about 2.6 A. Check that the supply conductors, disconnect, and overload heaters are sized for the nameplate current, and that the frame is bonded to the equipment grounding conductor. A machine tool is a wet, dusty, metal-chip environment; a missing ground is a shock hazard.
+
+Check rotation before cutting: bump the motor briefly with the spindle clear; if three-phase rotation is backwards, swap two supply phases where the manual calls for supply-side phasing. Never run with belt covers or guards removed, and verify that the brake releases, quill feed is disengaged, and speed control is at minimum for the first start.
+
+## 5. Cleaning and lubricating before first motion
+
+Lubrication separates sliding surfaces and protects rolling ones. Before the first start, fill and prime every circuit the manual lists; do not rely on old oil or shipping oil in the head. The table, saddle, knee, and column ways are fed by the one-shot pump, the head reservoir has its own fill and sight glass, and the quill, spindle bearings, lead screws, and power-feed components may have individual points and specific oils.
+
+<Definition term="One-shot lubrication" symbol="p_lube">
+A **one-shot lubricator** is a manual piston pump mounted on the knee or column. Cycling its handle sends a measured quantity of oil through metered lines to the way surfaces, table nut, and knee screw. Because one pump serves several points, the manual's interval and the reservoir level are easy to forget and must be checked routinely.
+</Definition>
+
+<Intuition>
+Ways move slowly under heavy loads. Oil trapped between sliding surfaces keeps metal peaks from touching, spreads the load, and carries chips and wear particles away. A dry start is the worst moment: a stationary table squeezes the film out and then asks the ways to move at full load.
+</Intuition>
+
+A practical pre-start lubrication pass looks like this:
+
+| Assembly | Typical lubricant class | What to verify |
+|---|---|---|
+| Ways (table, saddle, knee, column) | ISO VG 68 way oil | Pump cycles; oil reaches distribution points; ways wet before first move |
+| Lead screws and nuts | Way oil or light machine oil | Visible film; no dry wear track |
+| 2J variable-speed head | Manufacturer-specified head oil | Level at sight glass; no leaks |
+| Quill and spindle area | Light spindle oil | Few drops at wick or cup; taper clean and lightly oiled |
+| Power feed gearbox (if fitted) | Manufacturer-specified gear oil | Level at plug or window; no metal paste on fill plug |
+
+Oil grades follow viscosity: way oil must cling to ways, while spindle oil must flow through close clearances without overheating. Clean filler caps and oil cups before opening them; a chip pushed into a reservoir becomes a lap that grinds bearings.
+
+## 6. Initial settings and head alignment
+
+With the machine clean, level, lubricated, and electrically verified, set the head upright and square to the table. Most Series I heads allow tilt and nod; for ordinary vertical milling both are set to zero and locked. Checking squareness is called **tramming**.
+
+<Definition term="Tramming" symbol="θ ≈ δ/(2R)">
+**Tramming** measures how far the spindle axis departs from the normal to the table. Mount a dial test indicator on a bar or holder in the spindle, position its tip on the table at a radius $R$ from the spindle axis, and rotate the spindle slowly by hand. If the reading at one point on the circle differs from the reading at the diametrically opposite point by $\delta$, the head is tilted by approximately $\theta = \delta/(2R)$.
+</Definition>
+
+For example, at $R=100\ \mathrm{mm}$ a difference of $\delta=0.05\ \mathrm{mm}$ between opposite points corresponds to $\theta = 0.05/200 = 2.5\times 10^{-4}\ \mathrm{rad}$, which is about $0.014^\circ$ or $0.86$ arcminutes. Tramming is done in two directions — nod (front to back) and tilt (side to side) — and the head locking bolts are tightened progressively because locking one bolt can shift the other axis.
+
+Set the remaining controls for a safe first start. Put the high–low range lever in the low range so the spindle has high torque at low speed, turn the variable-speed dial to its minimum, release the spindle brake, place the quill feed selector in neutral or manual, retract the quill, and verify that the drawbar is tight and the correct collet or adaptor is seated. Move the table through its full travel by hand to confirm there is no binding, then check the gib adjustment: the table should move smoothly with the locks released and feel snug without play when gently rocked.
+
+<InteractiveEquation
+  title="Spindle speed, cutting speed, and table feed"
+  formula={String.raw`v_c = \frac{\pi D N}{1000}, \qquad F = f N, \qquad t_{\text{pass}} = \frac{L_w}{F}`}
+  symbols={[
+    { symbol: String.raw`v_c`, label: 'cutting speed', meaning: 'Surface speed of the cutter teeth past the work, in metres per minute.' },
+    { symbol: String.raw`D`, label: 'cutter diameter', meaning: 'Outside diameter of the milling cutter in millimetres.' },
+    { symbol: String.raw`N`, label: 'spindle speed', meaning: 'Spindle revolutions per minute.' },
+    { symbol: String.raw`f`, label: 'feed per revolution', meaning: 'Table advance per spindle revolution, in millimetres.' },
+    { symbol: String.raw`F`, label: 'table feed', meaning: 'Linear table feed rate, in millimetres per minute.' },
+    { symbol: String.raw`L_w`, label: 'cut length', meaning: 'Length of the pass along the table, taken here as 300 millimetres.' },
+  ]}
+  controls={[
+    { key: 'D', label: 'Cutter diameter D', min: 10, max: 120, step: 1, defaultValue: 20, unit: 'mm' },
+    { key: 'N', label: 'Spindle speed N', min: 200, max: 4000, step: 50, defaultValue: 1200, unit: 'rpm' },
+    { key: 'f', label: 'Feed per revolution f', min: 0.02, max: 0.3, step: 0.01, defaultValue: 0.05, unit: 'mm/rev' },
+  ]}
+  readout={(v) => {
+    const vc = (Math.PI * v.D * v.N) / 1000;
+    const feed = v.f * v.N;
+    const minutes = 300 / feed;
+    return [
+      { label: 'Cutting speed', value: `${vc.toFixed(1)} m/min` },
+      { label: 'Table feed', value: `${feed.toFixed(1)} mm/min` },
+      { label: 'Time for 300 mm pass', value: `${minutes.toFixed(2)} min` },
+    ];
+  }}
+  note="At the default settings a 20 mm cutter at 1200 rpm runs at about 75.4 metres per minute and feeds 60 millimetres per minute, so a 300 mm pass takes 5 minutes. Choose cutting speed for the cutter and material, then choose feed to suit the tooth load and finish."
+/>
+
+<WorkedExample title="Floor pressure and shim correction for a representative Series I installation" difficulty="Intermediate">
+A 1,200 kg mill stands on four 80 mm diameter levelling pads spaced 1,000 mm apart along X and 500 mm apart along Y. A precision level with sensitivity $k=0.02\ \mathrm{mm/m}$ per division reads 3 divisions along X and 1 division along Y. Find the average pad pressure, the shim thickness needed on each axis, and the tilt angle before correction.
+
+<Step n={1} title="Compute weight and pad pressure">
+The weight is $W=mg=1200 \times 9.81 = 11{,}772\ \mathrm{N}$, so each of four pads carries about $2{,}943\ \mathrm{N}$. A pad of diameter 80 mm has area $A=\pi(0.04)^2=5.027\times 10^{-3}\ \mathrm{m^2}$, giving local pressure $2943/A \approx 5.85\times 10^5\ \mathrm{Pa}=0.585\ \mathrm{MPa}$. Average pressure over the 1.5 m by 0.9 m footprint is $11{,}772/1.35 \approx 8.72\ \mathrm{kPa}$, so the pads concentrate the load about 67-fold.
+</Step>
+
+<Step n={2} title="Convert level readings to slopes">
+Slope equals divisions times sensitivity. Along X: $s_x = 3 \times 0.02 = 0.06\ \mathrm{mm/m}$. Along Y: $s_y = 1 \times 0.02 = 0.02\ \mathrm{mm/m}$. The Y axis is exactly at the tolerance limit, while X exceeds it by a factor of three.
+</Step>
+
+<Step n={3} title="Compute the shim thicknesses">
+Across the 1,000 mm X support span, $\Delta h_x = L_x s_x/1000 = 1000 \times 0.06/1000 = 0.06\ \mathrm{mm}$. Across the 500 mm Y span, $\Delta h_y = 500 \times 0.02/1000 = 0.01\ \mathrm{mm}$. Place the larger shim under the low end of the X reading, then the smaller correction under the low side in Y, and repeat both readings after snugging the anchor bolts.
+</Step>
+
+<Step n={4} title="Interpret the X tilt angle">
+The X slope of $0.06\ \mathrm{mm/m}$ equals $6\times 10^{-5}\ \mathrm{rad}$, or $6\times 10^{-5} \times 206{,}265 \approx 12.4$ arcseconds (about $0.0034^\circ$). The angle looks small, yet it is enough to twist the base once the anchors are tightened, which is why the shim correction is made.
+</Step>
+
+<Step n={5} title="Sanity-check the result">
+After shimming, the residual slope should be zero within reading resolution: one division is $0.02\ \mathrm{mm/m}$. Recheck with the saddle centred and near each end of travel; if readings change along travel, the ways are worn or the gib is loose, a maintenance issue rather than a levelling error.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="A machine this heavy does not really need careful levelling; tightening the anchor bolts will pull it flat, and any small error will wear in during the first few cuts.">
+Tightening bolts on a non-coplanar support does not flatten the floor; it bends the machine. The base and column are elastic, so a missing 0.05 mm shim can twist the ways and tilt the spindle enough to leave steps and taper. Wear does not correct the geometry: it removes material from high spots and creates lost motion. Levelling must make the support points coplanar before bolts are torqued, and both axes must be verified after tightening.
+</Misconception>
+
+<Rigor>
+Two engineering checks underlie the commissioning sequence. First, plane geometry: any three non-collinear points define a unique plane, so with four feet the fourth height is determined once the other three are fixed. Shimming sets all four feet on one plane within a flatness tolerance; bolt preload then compresses the joint without imposing a bending moment on the casting. Second, similarity of triangles: a slope is scale-free, so a vial reading of 0.06 mm/m describes the same angle whether the support span is 500 mm or 1,000 mm. The height correction scales with span, which is why the shim calculation must use the actual distance between the support points being corrected, not the length of the table.
+</Rigor>
+
+<Why question="Why does a slope of a few hundredths of a millimetre per metre change the accuracy of finished parts?">
+  <WhyLevel title="Intuition" depth={1}>
+    A milling machine is a chain of right angles and parallel lines: the column ways guide the head vertically, the knee ways move the saddle horizontally, and the table ways move the work at right angles to both. If the base is twisted, every link in that chain tilts slightly. A machinist sees the result as a surface that is not flat, a shoulder that is not square, or a table that binds near the end of its travel.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    Imagine the base as a rectangle whose four corners should lie in one plane. Twist raises one corner relative to the opposite diagonal and lowers the other, a rotation about a diagonal axis with components along both horizontal axes. A level measures the slope along its own body, so twist contaminates both X and Y readings and couples the axes: correcting X changes Y and vice versa. Iterating converges because the geometry is linear.
+  </WhyLevel>
+  <WhyLevel title="Formal relation to machining error" depth={3}>
+    For small angles, an angular error $\theta$ produces a position error proportional to lever arm: $\delta = L\theta$. A slope of $0.06\ \mathrm{mm/m}$ is $\theta = 6\times 10^{-5}\ \mathrm{rad}$; over 300 mm of travel it displaces the tool relative to the work by $300 \times 6\times 10^{-5} = 0.018\ \mathrm{mm}$. Because cutting forces change direction between passes, a twisted machine also turns elastic deflection into geometry errors that a spring pass cannot remove.
+  </WhyLevel>
+  <WhyLevel title="Research and metrology practice" depth={4}>
+    Machine-tool acceptance testing goes beyond a bubble level: electronic levels and laser interferometers measure straightness, squareness, and angular pitch; ballbar tests trace circular paths to expose backlash and squareness errors; thermal mapping tracks how castings change shape during a shift, and CNC compensation tables correct repeatable geometric errors. Compensation can fix a known repeatable error, but it cannot stabilise a machine bolted down in a twisted state.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From a bubble level to digital machine-tool metrology">
+Installation accuracy is the first layer of a modern error budget. Laser interferometers measure displacement to nanometres over metres of travel, autocollimators resolve angular errors to fractions of an arcsecond, and vibration isolation pads keep floor disturbances and cutting forces from exciting structural resonances. Condition monitoring adds spindle vibration, bearing temperature, and drive-current signatures so wear is detected before it reaches a part. The quantities checked at commissioning — slope, squareness, preload, lubrication, and thermal state — remain the core variables of machine-tool performance engineering.
+</ResearchConnection>
+</Research>
+
+## 7. Commissioning checklist and first cut
+
+Commissioning is complete when each check has a recorded result, not simply when the machine runs:
+
+- Pads clean, flat, and seated; anchor bolts torqued in stages; no rocking.
+- Level readings along X and Y within $0.02\ \mathrm{mm/m}$ after torqueing, with the table centred and near both ends of travel.
+- Electrical supply matches the nameplate; grounding bonded; rotation correct; overload protection sized to full-load current.
+- Ways and lead screws oiled, head reservoir at the sight glass, one-shot pump delivering oil to every point.
+- Head tilt and nod locked at zero; tramming within tolerance; drawbar tight; quill feed neutral; speed dial at minimum.
+- Short low-speed run-in checking for unusual noise or heat, then a light first cut on scrap with surface finish, flatness, and squareness inspected.
+
+<Definition term="Initial settings" symbol="N_0, f_0">
+The **initial settings** are the control positions and alignments established before the first powered cut: head upright and trammed, range lever in low range for starting, speed dial at minimum, quill feed disengaged, locks released only for the axis in use, and a conservative spindle speed and table feed chosen from cutter diameter and material. They protect both the operator and the machine while confirming that every system works in harmony.
+</Definition>
+
+## 8. Exercises
+
+<Exercise
+  id="milling-install-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.04}
+  tolerance={0.002}
+  unit="mm"
+  hints={[
+    String.raw`First find the slope in millimetres per metre: $s = m k$.`,
+    String.raw`Across a span $L$ in millimetres, the height difference is $\Delta h = L s / 1000$.`,
+  ]}
+  solution={String.raw`The slope is $s = m k = 2 \times 0.02 = 0.04\ \mathrm{mm/m}$. Across the 1,000 mm support span, the height correction is $\Delta h = L s / 1000 = 1000 \times 0.04 / 1000 = 0.04\ \mathrm{mm}$. Placing a 0.04 mm shim at the low end removes the slope, after which the bolts are snugged and the reading is checked again.`}
+>
+A precision level rests on the table along the X axis over a 1,000 mm support span. The bubble sits 2 divisions off centre, and the vial sensitivity is 0.02 millimetres per metre per division. What shim thickness, in millimetres, removes this slope when placed at the low end?
+</Exercise>
+
+<Exercise
+  id="milling-install-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={96}
+  tolerance={0.5}
+  unit="mm/min"
+  hints={[
+    String.raw`Table feed per minute is the feed per revolution multiplied by the number of revolutions per minute.`,
+    String.raw`The cutting speed $v_c = \pi D N / 1000$ is a useful sanity check but does not enter the feed calculation directly.`,
+  ]}
+  solution={String.raw`The table feed is $F = f N = 0.12\ \mathrm{mm/rev} \times 800\ \mathrm{rev/min} = 96\ \mathrm{mm/min}$. As a check on the cutter, the cutting speed is $v_c = \pi \times 50 \times 800 / 1000 \approx 125.7\ \mathrm{m/min}$, a reasonable value for a 50 mm face mill in aluminium or mild steel depending on the insert grade.`}
+>
+A 50 mm diameter face mill turns at 800 rpm. With a feed of 0.12 millimetres per revolution, what table feed in millimetres per minute should the initial setting produce?
+</Exercise>
+
+<Exercise
+  id="milling-install-3-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Tighten all four anchor bolts fully first, then slide shims under any corner that still shows a gap.',
+    'Clean the table and level, check one axis, shim the low support points, snug the bolts, and repeat along the other axis until both readings are within tolerance.',
+    'Level the machine only along the long axis, because the heavy column prevents twist about the cross axis.',
+    'Use the spindle nose as the reference and level the head instead of the table, since the table can be adjusted later with the gibs.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Tightening first pulls the casting into the floor and bends the base. Shimming must establish a coplanar support before the bolts are torqued.',
+    2: 'A four-point support is over-constrained. An error along the cross axis twists the base and shows up as a slope along the long axis too, so both axes must be checked.',
+    3: 'The table is the reference surface for the work. The head must be trammed to the table, not the other way around, and gib adjustment does not correct foundation twist.',
+  }}
+  hints={[
+    'Think about what an anchor bolt does when it is tightened on a corner that is not resting on its pad.',
+    'Three points define a plane; the fourth point has to be brought into that plane with a shim before load is applied.',
+  ]}
+  solution={String.raw`Levelling is an iterative measurement: clean the reference surfaces, read the level along one axis, shim the low support so the machine rests on all four points, snug the anchor bolts, and re-measure. Then repeat along the orthogonal axis, because twist couples the two slopes. Torque the bolts in stages and verify both readings once more after the casting has settled thermally.`}
+>
+Which procedure gives a trustworthy levelling of a Series I milling machine?
+</Exercise>
+
+<Exercise
+  id="milling-install-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start with the geometry of three points defining a plane and a fourth point that does not lie in it.',
+    'Explain what the anchor bolt does to the base casting when the gap is closed by force rather than by a shim, and how that affects the table ways and spindle squareness.',
+    'End with the measurement loop: both axes, snug then torque, re-measure after thermal soak.',
+  ]}
+  solution={String.raw`Three non-collinear support points determine a unique plane. On a four-point foundation, if the pads are not coplanar, the fourth point hangs above or below that plane. Tightening its anchor bolt closes the gap by elastically bending the base, knee, and column. The casting twists, so the table ways are no longer in one plane and the spindle axis tilts relative to the table. Cutting then produces non-flat surfaces, out-of-square shoulders, and binding near the ends of travel.
+
+To avoid this, clean the pads and table, place the machine on flat shims, and take a level reading along X. Shim the low support points by $\Delta h = L m k / 1000$ so all four points rest on their pads, then snug the anchor bolts rather than torqueing them fully. Repeat the reading, adjust if tightening changed it, and perform the same steps along Y. Because twist couples the two axes, alternate X and Y readings until both slopes are within tolerance (for example $0.02\ \mathrm{mm/m}$). Torque the bolts in stages, recheck both axes, and verify again after the machine has reached operating temperature.`}
+>
+Explain why a four-point machine foundation can be tightened into a twisted bed if the supports are not shimmed coplanar, and describe the iterative procedure that avoids it.
+</Exercise>
+
+## 9. Synthesis
+
+Installation sets the geometric contract between the machine and the work. Every later operation — tramming, moving the table, taking a cut — inherits the plane established by the foundation and the shims. Floor loading determines whether that plane stays fixed; uncrating, inspection, and lifting protect the castings and precision surfaces from damage before levelling even begins; electrical verification ensures the spindle and feeds run in the intended direction with proper protection; and lubrication preserves the sliding surfaces that carry the machine's alignment through years of use.
+
+The quantitative thread runs through all of it. A bubble reading of $m$ divisions becomes a slope $s=mk$, then a shim thickness $\Delta h = Lmk/1000$ across a support span $L$. A nameplate horsepower becomes a full-load current through the efficiency and power factor. A cutter diameter and spindle speed become cutting speed $v_c=\pi DN/1000$, a feed per revolution becomes table feed $F=fN$, and a dial-indicator sweep becomes tilt angle $\theta \approx \delta/(2R)$. With these relations, the commissioning checklist is not a ritual but a set of measurable acceptance tests.
+
+<Definition term="Commissioning" symbol="p, Δh, θ, v_c, F">
+**Commissioning** is the documented sequence that moves a machine from delivered crate to verified readiness: site and floor checks, uncrating and inspection, lifting and positioning, levelling in two axes, electrical verification, lubrication, head tramming and initial control settings, followed by a controlled first cut and recheck after thermal stabilization.
+</Definition>
+
+<Synthesis title="Commissioning a Series I mill at a glance">
+- **Plan and protect:** check floor pressure $p=mg/A$ and pad pressure, clearances, and access; inspect against the packing list before moving; lift by the approved column or base point and keep the head upright.
+- **Level without twist:** clean the table, read a precision level in X and Y, shim low points by $\Delta h = Lmk/1000$, snug, re-measure, torque in stages, and recheck after warm-up within about $0.02\ \mathrm{mm/m}$.
+- **Verify power and lubrication:** match supply to nameplate using $I = P_{out}/(\sqrt{3}V\cos\varphi\,\eta)$ as a cross-check, bond the ground, confirm rotation, and prime the one-shot pump, ways, quill, and head reservoir.
+- **Set up the head:** lock tilt and nod at zero, tram with $\theta\approx\delta/(2R)$, choose safe initial speed and feed from $v_c=\pi DN/1000$ and $F=fN$, and run a light first cut on scrap.
+- **Next steps:** after commissioning, the operation and maintenance chapters govern daily lubrication intervals, gib adjustment, and wear checks. Use the <Link to="/graph">concept graph</Link> to connect installation geometry with maintenance, lubrication, and precision machining concepts.
+</Synthesis>

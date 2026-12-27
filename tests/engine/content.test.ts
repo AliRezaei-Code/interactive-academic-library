@@ -12,9 +12,9 @@ const REQUIRED_TAGS = ['Definition', 'Why', 'Derivation', 'WorkedExample', 'Coun
 const TRACKS = new Set(['opening', 'intuition', 'rigor', 'example', 'misconception', 'research', 'recall', 'synthesis', 'revision']);
 
 describe('curriculum manifests', () => {
-  it('catalogues all 39 works with non-empty TOCs', () => {
-    expect(curriculum.bookCount).toBe(39);
-    expect(library.books).toHaveLength(39);
+  it('catalogues all 74 works with non-empty TOCs', () => {
+    expect(curriculum.bookCount).toBe(74);
+    expect(library.books).toHaveLength(74);
     for (const book of library.books) {
       expect(book.toc.length).toBeGreaterThan(0);
       expect(book.stats.totalNodes).toBeGreaterThan(0);
@@ -22,21 +22,23 @@ describe('curriculum manifests', () => {
       const dir = path.join(ROOT, 'src/content/books', book.id, 'manifest.json');
       expect(fs.existsSync(dir)).toBe(true);
     }
-    expect(curriculum.totals.nodes).toBe(4042);
-    expect(curriculum.totals.pages).toBe(23023);
+    expect(curriculum.totals.nodes).toBe(7012);
+    expect(curriculum.totals.pages).toBe(40797);
   });
 
-  it('has 14 implemented modules mapped to real TOC nodes', () => {
-    expect(library.modules).toHaveLength(14);
+  it('has 74 implemented modules mapped to real TOC nodes', () => {
+    expect(library.modules).toHaveLength(74);
     const implementedBooks = new Set(library.modules.map((m: { bookId: string }) => m.bookId));
-    expect(implementedBooks.size).toBe(14);
+    expect(implementedBooks.size).toBe(74);
     for (const mod of library.modules) {
       expect(mod.coveredNodeIds.length).toBeGreaterThan(0);
       const book = library.books.find((b: { id: string }) => b.id === mod.bookId);
       expect(book).toBeTruthy();
       expect(book.implementedModules).toContain(mod.id);
       // A book is complete only when every TOC node is covered and every module is complete.
-      if (book.coverageStats.coveredNodes >= book.stats.totalNodes) expect(book.status).toBe('complete');
+      const bookModules = library.modules.filter((m: { bookId: string }) => m.bookId === book.id);
+      const allBookModulesComplete = bookModules.every((m: { status: string }) => m.status === 'complete');
+      if (book.coverageStats.coveredNodes >= book.stats.totalNodes && allBookModulesComplete) expect(book.status).toBe('complete');
       else expect(book.status).toBe('in-progress');
     }
     // Honesty: no partially covered book may be marked complete.
@@ -112,7 +114,7 @@ describe('chapter metadata and MDX', () => {
       // Why levels: 4 depth levels
       expect((mdx.match(/<WhyLevel\b/g) ?? []).length).toBeGreaterThanOrEqual(4);
     }
-    expect(exerciseIds.size).toBe(50);
+    expect(exerciseIds.size).toBe(272);
   });
 
   it('every narration script is complete, spoken-language, and has active recall + controls', () => {

@@ -1,0 +1,320 @@
+export const growthSteps = [
+  {
+    op: 'Start from a constant annual growth rate g applied once per year',
+    from: String.raw`P(0) = P_0`,
+    to: String.raw`P(t) = P_0(1+g)^t`,
+    why: String.raw`If a quantity grows by the fraction $g$ each year, then after one year it is $P_0(1+g)$, after two years $P_0(1+g)^2$, and after $t$ years $P_0(1+g)^t$. Here $g$ is a decimal rate, so 1.5 percent per year means $g=0.015$. This discrete-compounding model is a deliberately simple instrument for thinking about orders of magnitude, not a demographic or economic forecast.`,
+  },
+  {
+    op: 'Ask when the quantity doubles and cancel the initial value',
+    from: String.raw`P(t_d) = P_0(1+g)^{t_d} = 2P_0`,
+    to: String.raw`(1+g)^{t_d} = 2`,
+    why: String.raw`Set the value at the doubling time $t_d$ equal to twice the starting value. Since $P_0$ is positive, dividing both sides by $P_0$ removes it. The doubling time therefore does not depend on how large the quantity was when we started; it depends only on the growth rate.`,
+  },
+  {
+    op: 'Take natural logarithms of both sides and solve for t_d',
+    from: String.raw`(1+g)^{t_d} = 2`,
+    to: String.raw`t_d = \frac{\ln 2}{\ln(1+g)}`,
+    why: String.raw`The natural logarithm turns a power into a product: $\ln\big((1+g)^{t_d}\big) = t_d \ln(1+g)$. Taking logarithms of both sides gives $t_d \ln(1+g) = \ln 2$, and dividing by the positive number $\ln(1+g)$ isolates $t_d$. At $g=0.015$, this is $\ln 2 / \ln 1.015 = 46.56$ years.`,
+    identity: String.raw`\ln(a^b) = b\ln a \quad (a > 0)`,
+  },
+  {
+    op: 'Solve for the time to reach any threshold power P*',
+    from: String.raw`P(t^*) = P_0(1+g)^{t^*} = P^*`,
+    to: String.raw`t^* = \frac{\ln(P^*/P_0)}{\ln(1+g)}`,
+    why: String.raw`Divide by $P_0$ to get $(1+g)^{t^*} = P^*/P_0$, then take natural logarithms and divide by $\ln(1+g)$. If the threshold exceeds the initial value, the ratio is greater than 1 and its logarithm is positive. With $P_0=20\ \mathrm{TW}$, $P^*=115\ \mathrm{TW}$ and $g=0.015$, the result is $117.5$ years.`,
+  },
+  {
+    op: 'Approximate the logarithm for small growth rates',
+    from: String.raw`\ln(1+g) = g - \frac{g^2}{2} + \frac{g^3}{3} - \cdots`,
+    to: String.raw`t_d \approx \frac{\ln 2}{g} \approx \frac{0.693}{g}`,
+    why: String.raw`For small $g$, the higher powers in the series are negligible, so $\ln(1+g)\approx g$. Substituting into the doubling-time formula gives $t_d\approx 0.693/g$, which for a percentage rate $r=100g$ becomes $t_d\approx 69.3/r$ years, the familiar rule of seventy. At 1.5 percent the exact value is 46.56 years and the approximation gives 46.2 years; at 2 percent the exact value is 35.00 years and the approximation gives 34.66 years.`,
+    geometry: 'On a logarithmic vertical axis, exponential growth is a straight line whose slope is set by the growth rate. The horizontal distance between the line at value P and at value 2P is the constant doubling time.',
+  },
+];
+
+<PrereqNote>
+You need only two mathematical tools: unit conversion between watts, terawatts and exajoules per year, and the natural logarithm. The chapter recaps Vernadsky's biosphere concept, so prior reading is helpful but not required. Every numerical illustration states its assumptions and is labelled as a toy model rather than a forecast.
+</PrereqNote>
+
+By 1945 the world had passed through two industrialised world wars and had just entered the atomic age. In that year Vladimir Vernadsky published a short essay in *American Scientist*, "The Biosphere and the Noösphere", that condensed decades of work into two linked sections. The first, "The Biosphere", restates his geological theory of life: living matter is a planetary force, and the biosphere is the envelope where cosmic energy is transformed into chemical and geological work. The second, "The Noösphere", asks what happens when a species equipped with science and technology becomes that force consciously. Vernadsky's answer is not a science-fiction prophecy but a geological claim: scientific thought has become a new agent of planetary transformation, and the biosphere is entering a stage he calls the noösphere.
+
+This chapter reconstructs both sections together. After a brief recap of the biosphere and living matter, we examine what the noösphere is, why Vernadsky insists it is a stage of the biosphere rather than a separate realm, and how to translate the idea into measurable quantities. Two live calculators — one comparing human power with biospheric energy flows and one exploring exponential growth and doubling times — make the scale of the claim concrete. We then confront the most common misreading of the noösphere, the belief that it names a finished utopia, with the atomic-age counterexample that Vernadsky himself had in front of him.
+
+<SourceRef>Vernadsky, "The Biosphere and the Noösphere", American Scientist 33(1), 1945, pp. 1–12 (section 1, pp. 1–5; section 2, pp. 5–12)</SourceRef>
+
+## 1. The biosphere as a geological body
+
+Vernadsky's biosphere is not a metaphor for nature. It is a planetary envelope with a definite extent, a mass, a chemical composition and a history. It includes the lower atmosphere, the oceans and the upper crust wherever living matter is continuously present, together with the products of life's activity: oxygen, soil organic matter, carbonate rocks, and the dissolved chemistry of the sea. Within that envelope, **living matter** — the total mass of organisms considered quantitatively through its composition and energy — is renewed rapidly. A standing stock of a few hundred gigatonnes of carbon turns over within a few years, and the continuous throughput performs chemical work on a planetary scale.
+
+<Definition term="Biosphere">
+The **biosphere** is Earth's planetary envelope of living matter and its products, and the region where cosmic energy is transformed into geochemical work. It is a historical geological body: its extent, chemistry and energy flows have changed over Earth's history and continue to change.
+</Definition>
+
+<Definition term="Living matter" symbol="B">
+**Living matter** is the totality of living organisms treated as one natural body, measured by its mass, elemental composition, energy and rate of renewal. Its geological importance comes from reproduction and rapid turnover: a small standing mass processes large flows of carbon, oxygen and nutrients and moves chemical elements between atmosphere, water and rock.
+</Definition>
+
+<Intuition>
+Think of the biosphere as a planet's metabolism. A living body keeps its tissues far from chemical equilibrium by eating, breathing and circulating material; a biosphere keeps its atmosphere, oceans and soils far from equilibrium by capturing sunlight, cycling elements and depositing the products of life. For Vernadsky, geology before life was mostly a story of rocks and heat. With life, the planet acquired a thin, fast, sun-powered chemistry that rearranges its own surface.
+</Intuition>
+
+<Rigor>
+Vernadsky's method separates **empirical generalizations** from **hypotheses**. An empirical generalization is a compact statement distilled from reproducible observations and valid whatever explanatory mechanism one prefers. The continuity of life — new living matter arises only from living matter — is his leading example. A hypothesis proposes a mechanism or a past history beyond direct observation, such as a particular account of the first origin of life. The noösphere claim belongs to a third category: it is a historical-geological generalization about a new agent of planetary change, whose effects can be documented in energy use, material flows, communications and land transformation. It is descriptive and open to empirical check, not an article of faith.
+</Rigor>
+
+Two features of the biosphere matter for what follows. First, the biosphere **evolves**. Its chemistry and the composition of its atmosphere have changed over geological time, most dramatically when photosynthetic organisms filled the atmosphere with oxygen. Second, the biosphere's energy budget is dominated by an external source, the Sun, while its internal material cycles are driven by living matter. A new agent that changes the biosphere must therefore do two things: tap large amounts of energy and move large amounts of matter. Vernadsky argues that scientific thought, embodied in technology, now does both.
+
+## 2. The emergence of the noösphere
+
+The word **noösphere** joins the Greek *nous*, meaning mind or reason, with *sphaira*, sphere. It was coined in the 1920s by the French mathematician and philosopher Édouard Le Roy, in conversation with Pierre Teilhard de Chardin, and Vernadsky adopted it in the 1930s and made it his own. His interpretation is naturalistic and geological. Where Teilhard eventually gave the concept a mystical, evolutionary-spiritual colouring, Vernadsky treats the noösphere as a material stage of Earth's history, continuous with the biosphere and studied by the same empirical methods. In the 1945 essay the term names a transition already under way: human scientific thought has become a planetary force.
+
+<Definition term="Noösphere">
+The **noösphere** is the stage in the evolution of the biosphere in which scientifically organised human thought, technology and labour become a planetary geological force. It is not a separate sphere floating above the biosphere, nor a finished state, but a historical phase in which the biosphere's material and energy flows are increasingly reshaped by human knowledge and its applications.
+</Definition>
+
+<Definition term="Scientific thought as a planetary force">
+**Scientific thought as a planetary force** is organised science together with its technical embodiment — energy systems, industry, transport, communication, medicine, agriculture and weapons — operating at a scale that alters the biosphere as a whole. Vernadsky stresses that this force is social and international: it grows through collective institutions, publications, instruments and networks, not only through individual genius.
+</Definition>
+
+What makes thought a geological force? A thought by itself moves no mountains. The claim is about the organised, technological expression of thought. When scientific knowledge is embedded in engines, fertilisers, electrical grids, railways, aircraft, radio and eventually nuclear reactors, it commands energy flows and material transformations comparable to natural planetary processes. Vernadsky's essay was written as industrial economies were mobilising the planet's fossil fuel reserves at unprecedented rates, and as the Manhattan Project had just demonstrated that scientific knowledge could release energy on a scale previously confined to the Sun and the stars. The noösphere, on his reading, is not a metaphor for culture; it is the name for this new state of the biosphere.
+
+<Definition term="Geological force" symbol="F_g">
+A **geological force** is an agent whose transformation of energy and movement of matter are large enough to alter planetary-scale structures and cycles over geological time. Erosion, volcanism, plate tectonics and living matter are geological forces in this sense. Vernadsky's claim is that human technological activity now belongs on the same list.
+</Definition>
+
+<Rigor>
+Three qualifications keep the concept precise. First, the noösphere is **a stage of the biosphere**, not an addition to it: human beings are living matter, their energy comes from the biosphere's historical stores and its present flows, and the noösphere's structures are built from biospheric materials. Second, the noösphere is **descriptive**, not normative: calling human activity a geological force says nothing about whether its effects are good, wise or stable. Third, the transition is **uneven and unfinished**: it is measured by real flows of energy and materials, not by the mere existence of scientific ideas. This is why Vernadsky pairs his geological claim with an ethical appeal to scientific responsibility rather than treating the outcome as guaranteed.
+</Rigor>
+
+## 3. Measuring a planetary force: energy and matter
+
+The claim that human activity is a geological force becomes clearer when expressed in the same units as the biosphere's own energy budget. The simplest indicator is anthropogenic power: population $N$ multiplied by average continuous per-capita power $p_c$,
+
+$$
+P_{\mathrm{anth}} = N\,p_c.
+$$
+
+For a population of 8.0 billion and an average of 2.5 kilowatts per person — a round figure for global primary energy use including conversion losses — the total is $8.0\times10^9 \times 2.5\times10^3\ \mathrm{W} = 2.0\times10^{13}\ \mathrm{W} = 20\ \mathrm{TW}$. Multiplied by the $3.15576\times10^7$ seconds in a Julian year, this is $6.31\times10^{20}$ joules per year, or 631 exajoules per year. In the previous module's illustrative biospheric model, net primary production captured about 115 terawatts and post-albedo solar power was about 121,485 terawatts, so 20 terawatts is roughly 17 percent of biospheric primary production and about 0.017 percent of absorbed sunlight.
+
+<InteractiveEquation
+  title="Human energy use as a share of biospheric flows"
+  formula={String.raw`P_{\mathrm{anth}} = N\,p_c, \qquad f_{\mathrm{NPP}} = \frac{N\,p_c}{P_{\mathrm{NPP}}}`}
+  symbols={[
+    { symbol: 'N', label: 'Population', meaning: 'World population in billions, converted internally to individuals.' },
+    { symbol: String.raw`p_c`, label: 'Per-capita power', meaning: 'Average continuous power per person in kilowatts, including conversion losses. Two and a half kilowatts corresponds to about 60 kilowatt-hours per day.' },
+    { symbol: String.raw`P_{\mathrm{anth}}`, label: 'Anthropogenic power', meaning: 'Total human power use in terawatts, where one terawatt is 10 to the 12 watts.' },
+    { symbol: String.raw`P_{\mathrm{NPP}}`, label: 'Illustrative biospheric production', meaning: 'Fixed at 115 terawatts, the order-of-magnitude net primary production of the chapter\'s illustrative biospheric model.' },
+    { symbol: String.raw`f_{\mathrm{NPP}}`, label: 'Share of primary production', meaning: 'Anthropogenic power divided by the illustrative biospheric production, expressed as a percentage.' },
+  ]}
+  controls={[
+    { key: 'pop', label: 'World population N', min: 1, max: 12, step: 0.1, defaultValue: 8, unit: 'billion' },
+    { key: 'perCap', label: 'Average power per person', min: 0.5, max: 15, step: 0.1, defaultValue: 2.5, unit: 'kW' },
+  ]}
+  readout={(v) => {
+    const TW = (v.pop * 1e9 * v.perCap * 1e3) / 1e12;
+    const EJ = (TW * 1e12 * 365.25 * 86400) / 1e18;
+    const npp = 115;
+    const solarAbs = 121485;
+    const share = (100 * TW) / npp;
+    return [
+      { label: 'Anthropogenic power N × p_c', value: `${TW.toFixed(1)} TW`, tone: 'accent' },
+      { label: 'Annual energy', value: `${Math.round(EJ).toLocaleString('en-US')} EJ/yr` },
+      { label: 'Share of illustrative NPP (115 TW)', value: `${share.toFixed(1)}%`, tone: share > 25 ? 'red' : 'accent' },
+      { label: 'Share of post-albedo solar power', value: `${((100 * TW) / solarAbs).toFixed(4)}%` },
+      { label: 'Per person', value: `${(v.perCap * 24).toFixed(0)} kWh/day` },
+    ];
+  }}
+  note="Illustrative accounting, not a forecast. Per-capita power is continuous average primary energy including conversion losses, so it is roughly twice final-energy consumption per person. The two reference flows are the illustrative biospheric net primary production of 115 TW and post-albedo solar power of 121,485 TW from the companion biosphere module. Note that fossil fuels are ancient stored photosynthesis, so comparing current human power with contemporary net primary production measures the scale of the new force, not a literal percentage of today's photosynthesis being harvested."
+/>
+
+The comparison is striking but needs careful reading. Twenty terawatts is less than a fifth of contemporary net primary production and a tiny fraction of absorbed sunlight. Yet it is the same order of magnitude as major components of the biosphere's energy budget, and it is concentrated in a single species whose population and per-capita energy use grew explosively in the century before 1945. To see how fast such a force can grow, consider exponential growth, $P(t) = P_0(1+g)^t$, with annual growth rate $g$.
+
+<Derivation title="Doubling time and threshold time for exponential growth" steps={growthSteps} />
+
+<InteractiveEquation
+  title="Exponential growth of a planetary force: doubling time and threshold"
+  formula={String.raw`P(t) = P_0(1+g)^t, \qquad t_d = \frac{\ln 2}{\ln(1+g)}, \qquad t^* = \frac{\ln(P^*/P_0)}{\ln(1+g)}`}
+  symbols={[
+    { symbol: String.raw`P_0`, label: 'Initial power', meaning: 'Anthropogenic power at the starting year, in terawatts.' },
+    { symbol: 'g', label: 'Annual growth rate', meaning: 'Growth rate per year, entered as a percentage and converted internally to a decimal.' },
+    { symbol: 't', label: 'Elapsed years', meaning: 'Number of years of compounding at the constant rate g.' },
+    { symbol: String.raw`t_d`, label: 'Doubling time', meaning: 'Years required for the power to double, independent of the starting value.' },
+    { symbol: String.raw`P^*`, label: 'Threshold power', meaning: 'A reference flow; here fixed at 115 terawatts, the illustrative biospheric net primary production.' },
+  ]}
+  controls={[
+    { key: 'p0', label: 'Initial power P0', min: 1, max: 60, step: 1, defaultValue: 20, unit: 'TW' },
+    { key: 'g', label: 'Growth rate g', min: 0.1, max: 5, step: 0.1, defaultValue: 1.5, unit: '%/yr' },
+    { key: 't', label: 'Elapsed years t', min: 0, max: 200, step: 1, defaultValue: 50, unit: 'years' },
+  ]}
+  readout={(v) => {
+    const P0 = v.p0;
+    const g = v.g / 100;
+    const t = Math.round(v.t);
+    const Pt = P0 * Math.pow(1 + g, t);
+    const td = Math.log(2) / Math.log(1 + g);
+    const tStar = Math.log(115 / P0) / Math.log(1 + g);
+    return [
+      { label: `Power after ${t} years`, value: `${Pt.toFixed(1)} TW`, tone: 'accent' },
+      { label: 'Multiple of initial power', value: `${(Pt / P0).toFixed(2)}×` },
+      { label: 'Doubling time t_d', value: `${td.toFixed(1)} years` },
+      { label: 'Years to reach 115 TW', value: tStar > 0 ? `${tStar.toFixed(0)} years` : 'Already above threshold' },
+      { label: 'Share of post-albedo solar power at t', value: `${((100 * Pt) / 121485).toFixed(4)}%` },
+    ];
+  }}
+  note="Toy model with constant annual compounding, not a prediction. Real energy systems change through fuel substitution, efficiency gains, saturation and policy, so growth rates do not stay constant for centuries. The widget is useful for seeing orders of magnitude and the sensitivity of doubling times to the growth rate."
+/>
+
+<WorkedExample title="Human power, biospheric flows, and doubling at 1.5 percent" difficulty="Medium">
+
+A world of 8.0 billion people uses 2.5 kilowatts per person on average. Using the illustrative biospheric figures of 115 terawatts of net primary production and 121,485 terawatts of post-albedo solar power, compute total human power, annual energy, the two shares, the doubling time at 1.5 percent annual growth, and the time to reach 115 terawatts.
+
+<Step n={1} title="Total power">
+$N p_c = 8.0\times10^9 \times 2.5\times10^3\ \mathrm{W} = 2.0\times10^{13}\ \mathrm{W} = 20\ \mathrm{TW}$. Equivalently, each person uses $2.5\ \mathrm{kW} \times 24\ \mathrm{h} = 60\ \mathrm{kWh}$ per day.
+</Step>
+
+<Step n={2} title="Annual energy">
+Multiply by the seconds in a Julian year: $2.0\times10^{13}\ \mathrm{W} \times 3.15576\times10^7\ \mathrm{s} = 6.31\times10^{20}\ \mathrm{J}$, or $631\ \mathrm{EJ}$ per year. Since one watt is one joule per second, the conversion is exact apart from rounding.
+</Step>
+
+<Step n={3} title="Shares of biospheric flows">
+Relative to illustrative net primary production, $20/115 = 0.1739$, or 17.4 percent. Relative to post-albedo solar power, $20/121{,}485 = 1.646\times10^{-4}$, or 0.0165 percent. The first ratio compares a human flow with the biosphere's biological energy throughput; the second compares it with the physical solar input. Both are informative, and they answer different questions.
+</Step>
+
+<Step n={4} title="Doubling time and threshold time">
+At $g=0.015$, the doubling time is $t_d = \ln 2 / \ln(1.015) = 0.69315 / 0.014889 = 46.56$ years. The time to reach the illustrative threshold of 115 terawatts is $t^* = \ln(115/20)/\ln(1.015) = \ln 5.75 / 0.014889 = 1.7492 / 0.014889 = 117.5$ years.
+</Step>
+
+<Step n={5} title="Check and historical perspective">
+Compute $20 \times (1.015)^{117.5}$: the exponent gives $5.75$ after exponentiating, and $20 \times 5.75 = 115.0$ terawatts, so the threshold time is consistent with the formula. For perspective, in 1945 world population was roughly 2.3 billion and per-capita power was far lower; at an illustrative 0.5 kilowatts per person that is 1.15 terawatts, about 1 percent of the 115-terawatt benchmark. The postwar expansion of population, industry and energy is precisely the acceleration Vernadsky was describing.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A planetary force with no built-in moral compass">
+The noösphere is sometimes read as the arrival of a harmonious global mind. Vernadsky's own historical moment supplies the counterexample. The same scientific organisation that enabled electrification, medicine and global communication also produced the atomic bomb, which was used on Hiroshima and Nagasaki months after his essay appeared. In the essay and in his wartime writings Vernadsky insisted that the new geological force is ambivalent: it can create or destroy, and its direction depends on human institutions and responsibility. A geological force is a description of magnitude, not a certificate of wisdom. Scientific thought amplified human power enormously; it did not automatically supply the ethics or the global cooperation needed to use that power well, which is why Vernadsky coupled his geological claim with a plea for scientific and political responsibility.
+</Counterexample>
+
+<Misconception belief="The noösphere is a finished, inevitable utopia that Vernadsky believed humanity would automatically reach.">
+Vernadsky uses the term as a geological-historical category for a transition already under way, measured in energy use, material transformation, communication and technology. It is not a finished state, not guaranteed to be benign, and not automatic. He wrote about it during a world war and the birth of nuclear weapons, aware that the same planetary force could devastate the biosphere. Nor was the term his invention: Le Roy and Teilhard de Chardin coined it, and Vernadsky's distinctive contribution was to interpret it naturalistically as a stage of the biosphere, studied with the methods of empirical science and joined to an ethic of responsibility.
+</Misconception>
+
+<Why question="Why does Vernadsky treat scientific thought as a geological force rather than merely a cultural achievement?">
+  <WhyLevel title="Intuition" depth={1}>
+    A cultural achievement changes what people believe, make or enjoy. A geological force changes the planet's material and energy flows. When scientific knowledge is built into engines, fertilisers, electrical grids, aircraft, communications and nuclear reactors, it moves mountains, re-routes rivers, alters the atmosphere and shifts the climate. Vernadsky's point is that the scale and persistence of these effects now resemble those of erosion, volcanism or living matter.
+  </WhyLevel>
+  <WhyLevel title="Quantitative reasoning" depth={2}>
+    Put the flows in the same units as the biosphere's own budget. A world of 8 billion people at 2.5 kilowatts each commands 20 terawatts of continuous power, about 631 exajoules per year. That is roughly 17 percent of an illustrative biospheric net primary production of 115 terawatts, and though it is only about 0.017 percent of post-albedo solar power, it is concentrated, rapidly growing, and supplemented by large material flows such as land transformation, fertiliser fixation and construction. In 1945 the numbers were far smaller; the growth since then is what makes the geological label compelling.
+  </WhyLevel>
+  <WhyLevel title="Structural and historical argument" depth={3}>
+    Vernadsky's argument has three steps. First, the biosphere has always evolved through the action of living matter as a geological force. Second, scientific thought is itself a product of living matter, emerging in a species whose population, energy use and technical organisation expanded explosively. Third, when that thought becomes organised and embodied in technology, it acts back on the biosphere at the same scale, creating a new stage. Formally, the noösphere is a regime change in which a new agent — organised knowledge and labour — takes over part of the biosphere's energy and material throughput. The transition is empirical and open-ended: its direction depends on what humans do with the new force.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Contemporary research tests the claim in several ways. Earth system scientists debate the Anthropocene as a potential geological epoch defined by human strata, climate and biosphere change. Global metabolism studies quantify the material and energy flows of the world economy; estimates suggest human-made mass may now rival the dry mass of all living things. Energy and computing research tracks the planetary footprint of data centres and large-scale machine learning. At the same time, the noösphere idea faces criticism: it can slide into technocratic optimism, understate inequality and environmental damage, or treat global unity as more complete than it is. These debates are the modern afterlife of Vernadsky's 1945 essay.
+  </WhyLevel>
+</Why>
+
+## 4. Research connections
+
+<Research>
+<ResearchConnection title="From a 1945 essay to Anthropocene science and global metabolism">
+Vernadsky's noösphere is no longer a metaphor in Earth system science. Stratigraphers, climate scientists and Earth system researchers examine whether human activity has left a durable geological signature — radionuclides from nuclear tests, plastic and concrete layers, shifts in the carbon and nitrogen cycles, and rapid biodiversity change. Global metabolism researchers use material and energy flow accounting to measure the throughput of the world economy, an approach close to Vernadsky's own emphasis on energy and the migration of atoms. Estimates of human-made mass, land use, nutrient fixation and energy use now provide the quantitative test of whether thought and technology function as a geological force. The concept is also debated critically: historians and philosophers point out that the term was born in a specific European, technological moment, that the benefits and costs of planetary transformation are distributed unequally, and that treating humanity as a single geological agent can obscure who makes decisions and who bears the effects. Those critiques sharpen rather than dismiss Vernadsky's question. Meanwhile, artificial intelligence and planetary-scale computation raise a fresh version of the same question: when information processing consumes energy and materials at industrial scale, is it itself a geological agent?
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="vernadsky-noo-1"
+  kind="numeric"
+  difficulty={1}
+  answer={35.0}
+  tolerance={0.1}
+  unit="years"
+  wrongAnswers={[
+    { value: 34.66, explanation: 'That is the continuous-time approximation ln 2 divided by g. For discrete annual compounding use ln 2 divided by ln(1+g), which gives 35.00 years at 2.0 percent.' },
+    { value: 50.0, explanation: 'You used the rule t equals 100 divided by the percentage rate. The correct rule of thumb is roughly 69.3 divided by 2.0, close to the exact 35.0 years.' },
+  ]}
+  hints={[
+    'Set P(t) equal to 2 P0 in the equation P(t) = P0 times (1+g)^t.',
+    'Take natural logarithms of both sides: t times ln(1+g) equals ln 2.',
+  ]}
+  solution={String.raw`Set $P(t_d) = P_0(1+g)^{t_d} = 2P_0$. Dividing by $P_0$ gives $(1+g)^{t_d}=2$. Taking natural logarithms, $t_d\ln(1+g)=\ln 2$, so $t_d=\ln 2/\ln(1+g)$. With $g=0.020$, $\ln 1.02 = 0.0198026$ and $\ln 2 = 0.693147$, so $t_d = 0.693147/0.0198026 = 35.00$ years. The continuous approximation $\ln 2/g = 34.66$ years understates the discrete-compounding result because $\ln(1+g)$ is slightly less than $g$.`}
+>
+An illustrative model assumes anthropogenic power grows exponentially at 2.0 percent per year with discrete annual compounding, $P(t)=P_0(1+g)^t$. What is the doubling time in years?
+</Exercise>
+
+<Exercise
+  id="vernadsky-noo-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'A spiritual realm of pure thought detached from the material biosphere',
+    'A new stage in the evolution of the biosphere in which scientific thought, technology and human labour operate as a planetary geological force',
+    'The high-altitude ozone layer that protects living matter from ultraviolet radiation',
+    'A world government established immediately after the Second World War',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Vernadsky\'s reading is naturalistic and geological. The noösphere is made of the same living matter, energy flows and materials as the biosphere, reshaped by scientifically organised human activity; it is not a realm detached from matter.',
+    2: 'The ozone layer is a feature of the biosphere\'s atmosphere, not the noösphere. The noösphere names a historical stage in which human thought and technology become a planetary force.',
+    3: 'Vernadsky\'s concept is a geological-historical category, not a political institution. It describes the scale of human transformation of the biosphere, which continues unevenly and is not completed by any single political event.',
+  }}
+  hints={[
+    'Is the noösphere a separate place or a stage of something that already exists?',
+    'Which agent becomes planetary-scale in Vernadsky\'s account?',
+  ]}
+  solution={'Vernadsky defines the noösphere as a new stage in the evolution of the biosphere: the phase in which scientifically organised human thought, embodied in technology, industry, communication and energy use, becomes a geological force on a planetary scale. It is continuous with the biosphere, naturalistic rather than spiritual, and descriptive rather than a finished political utopia.'}
+>
+Which statement best captures Vernadsky's concept of the noösphere as presented in the 1945 essay?
+</Exercise>
+
+<Exercise
+  id="vernadsky-noo-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Show that human beings and their technologies are made of biospheric matter and powered by biospheric energy flows.',
+    'Use the quantitative scale of human energy and material transformation to explain why the change is geological.',
+    'Explain how scientific thought is itself a product of the biosphere\'s evolution rather than something arriving from outside it.',
+  ]}
+  solution={'Vernadsky treats the noösphere as continuous with the biosphere for three reasons. First, human beings are living matter: they are biological organisms whose food, materials and energy originate in the biosphere, including fossil fuels that are ancient stored photosynthesis. Second, the new force operates through biospheric flows. Scientific thought becomes effective only when embodied in technology that redirects energy and moves matter — agriculture, industry, transport, communication, energy systems — at a scale comparable to other geological agents. Third, the capacity for scientific thought is itself a product of biospheric evolution: it emerged in a species shaped by the same biological history as the rest of life. On this view the noösphere is not a separate realm added to the planet but a new stage in the biosphere\'s own evolution, in which a product of living matter, organised knowledge, becomes an agent that reshapes the biosphere. The transition is measured empirically through energy use, material flows, land transformation and atmospheric change; it is unfinished and not guaranteed to be benign, which is why Vernadsky couples the geological claim with an appeal to scientific responsibility.'}
+>
+Explain why Vernadsky regards the noösphere as continuous with the biosphere — a new stage of it — rather than as a separate realm. Refer to living matter, energy transformation, and the origin of scientific thought.
+</Exercise>
+
+<Exercise
+  id="vernadsky-noo-4"
+  kind="numeric"
+  difficulty={2}
+  answer={17.39}
+  tolerance={0.3}
+  unit="%"
+  wrongAnswers={[
+    { value: 0.1739, explanation: 'You computed the ratio 20/115 correctly but did not convert it to a percentage. Multiply by 100 to get 17.39 percent.' },
+    { value: 0.0165, explanation: 'That is the share of post-albedo solar power (20 divided by 121,485), not the share of the illustrative net primary production of 115 TW.' },
+  ]}
+  hints={[
+    'First compute total power: population times per-capita power, converting billions and kilowatts to watts.',
+    'Total power is 20 TW. Divide by 115 TW and multiply by 100.',
+  ]}
+  solution={String.raw`Population times per-capita power is $8.0\times10^9 \times 2.5\times10^3\ \mathrm{W} = 2.0\times10^{13}\ \mathrm{W} = 20\ \mathrm{TW}$. Dividing by the illustrative biospheric net primary production of $115\ \mathrm{TW}$ gives $20/115 = 0.17391$. Multiplying by 100 gives $17.39$ percent.`}
+>
+A population of 8.0 billion people uses an average of 2.5 kilowatts per person. What percentage of an illustrative biospheric net primary production of 115 TW does this anthropogenic power represent?
+</Exercise>
+
+## 6. Synthesis
+
+Vernadsky's 1945 essay combines a geological theory of life with a claim about the present and future of the planet. The biosphere is the envelope where living matter, renewed rapidly and powered overwhelmingly by sunlight, transforms cosmic energy into chemical and geological work. Scientific thought — organised, cumulative and embodied in technology — has become a new agent within that envelope, capable of commanding energy and moving matter on a planetary scale. Vernadsky names the resulting stage the noösphere. It is continuous with the biosphere, built from its matter and powered by its flows, and its history is part of the same natural history.
+
+The quantitative toys in this chapter make the scale concrete while keeping the claims honest. A population of 8 billion at 2.5 kilowatts per person commands 20 terawatts, roughly 631 exajoules per year, on the order of a fifth of an illustrative biospheric net primary production. At 1.5 percent annual growth that power doubles in about 47 years and reaches the 115-terawatt benchmark in about 118 years; at 2 percent the doubling time falls to 35 years. These calculations are illustrations, not forecasts, but they show why Vernadsky could speak of a geological force. At the same time, the atomic bomb and the environmental costs of industrial transformation show that the noösphere is not a guaranteed utopia. It is a description of unprecedented power and an invitation to responsibility, and it remains an open research question in Anthropocene science, global metabolism accounting, and the ethics of planetary-scale technology.
+
+<Synthesis title="Biosphere and noösphere at a glance">
+- **Biosphere:** planetary envelope of living matter and its products; a geological body powered chiefly by solar energy and renewed by rapid turnover.
+- **Living matter:** the total mass, composition and energy of organisms; its throughput moves chemical elements on a planetary scale.
+- **Noösphere:** a new stage of the biosphere in which scientific thought, technology and organised labour become a geological force.
+- **Not a separate realm:** the noösphere is made of biospheric matter and energy and arises from biospheric evolution; the term was coined by Le Roy and Teilhard and given a naturalistic reading by Vernadsky.
+- **Scale:** human power $P_{\mathrm{anth}} = N p_c$; 20 TW is about 17 percent of an illustrative 115 TW biospheric production and 0.017 percent of post-albedo solar power.
+- **Growth diagnostics:** $P(t)=P_0(1+g)^t$, doubling time $t_d=\ln 2/\ln(1+g)$, threshold time $t^*=\ln(P^*/P_0)/\ln(1+g)$.
+- **Not a utopia:** a descriptive geological claim, ambivalent in its effects, coupled to scientific responsibility.
+</Synthesis>

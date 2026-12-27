@@ -1,0 +1,325 @@
+export const simplicitySteps = [
+  {
+    op: 'Begin with one essence and m candidate attributes',
+    from: String.raw`E,\ A_1,\ A_2,\ \dots,\ A_m`,
+    to: String.raw`\#\{\text{real components}\} = 1 + m \quad \text{if every } A_i \text{ is really distinct from } E`,
+    why: 'Suppose first that knowledge, power, will, and life are properties really distinct from the divine essence. Then God is one thing plus m further things. Their togetherness in one being is not explained by any of them taken alone, so it needs a cause of unity. But the Necessary Existent has no cause. Composition is therefore incompatible with necessary existence.',
+    geometry: 'Picture one central circle with m separate satellites. Unity has to be added from outside; nothing in the picture says why the satellites belong to the centre.',
+  },
+  {
+    op: 'Suppose instead that every attribute is identical in reality with the essence',
+    from: String.raw`A_i = E \quad \text{in reality for all } i`,
+    to: String.raw`C = 1`,
+    why: 'If each attribute is the very same reality as the essence, there are no further constituents to be unified. The distinctness of the attributes is then located in our manner of conceiving the one essence, not in a real plurality inside God. This is Avicenna\'s position: knowledge, power, will, and life are one in reality and many only in meaning.',
+  },
+  {
+    op: 'Introduce a partial measure s of real distinctness',
+    from: String.raw`s = \frac{\text{attributes really distinct from } E}{m},\qquad 0 \le s \le 1`,
+    to: String.raw`C = 1 + s\,m`,
+    why: 'The parameter s turns the question into a bookkeeping device. At s = 0 no attribute adds a constituent; at s = 1 all do; intermediate values show that even a modest real addition breaks simplicity. The model is descriptive: its job is to display why the identity thesis must be all-or-nothing.',
+  },
+  {
+    op: 'Define a simplicity index from the constituent count',
+    from: String.raw`S = \frac{1}{C}`,
+    to: String.raw`S = \frac{1}{1 + s\,m}`,
+    why: 'Normalize the count so that a pure essence has S = 1. Any really distinct attribute lowers S below 1. The index registers only the absence or presence of composition, not a scale of perfection.',
+  },
+  {
+    op: 'State Avicenna\'s conclusion',
+    from: String.raw`\text{God is necessary in Himself and has no cause}`,
+    to: String.raw`s = 0,\qquad C = 1,\qquad S = 1`,
+    why: 'Since composition would require a cause of unity, and the Necessary Existent has no cause, the real constituents of God must be exactly one. Attributes are not denied; they are predicated truly as aspects of one essence. Knowledge, the knower, and the known are one and the same in God, distinguished only by the different meanings our terms carry.',
+  },
+];
+
+<PrereqNote>
+The chapter uses only a small stock of metaphysical terms: essence (what a thing is), existence (that it is), cause (what makes a thing to be), attribute (a property predicated of something), necessary (cannot fail to be), and possible (does not have to be). Each is defined as it enters the argument. You should be able to follow a proof by contradiction, and no Arabic or prior study of Islamic philosophy is assumed.
+</PrereqNote>
+
+The short treatise translated in Arthur Arberry's *Avicenna on Theology* (1951) as "On the Nature of God" compresses the core of Avicenna's natural theology into a few dense pages. It asks what reason can establish about God from the structure of existence itself: that there is a Necessary Existent, that this being is one and has no cause, how essence and attributes are related, how God knows the changing world, and how the many proceed from Him. In content it is a compact companion to the *Metaphysics* of *al-Shifa'* and to the *Najāt*.
+
+We read the treatise as rigorous argument: the modal proof of the Necessary Existent, unity and simplicity, the identity of the attributes with the essence, one unchanging knowledge, and the emanationist account of God's acts. Then we examine the objections that made these doctrines famous, above all al-Ghazālī's charge that the philosophers' God cannot know particulars or act freely. Two interactive models keep the bookkeeping honest: one counts explanatory links in a closed loop and in a chain terminating in the Necessary Existent; the other tracks how many real constituents God would have if the attributes were really distinct from the essence.
+
+<SourceRef>Avicenna, trans. A. J. Arberry, Avicenna on Theology (1951), "On the Nature of God"</SourceRef>
+
+## 1. The setting: demonstrative theology and its vocabulary
+
+Avicenna's theology is demonstrative: the existence and leading attributes of God are established by rational proof from the concept of existence and the distinction between necessary and possible. The treatise still uses the vocabulary of Islamic theology, unity (*tawḥīd*), attributes (*ṣifāt*), acts, and foreknowledge, and treats the God so demonstrated as the God of revelation; later Ash'arite and Ghazālian critics denied that the philosophical God could be the God of the Qur'an.
+
+Three distinctions carry the argument: between the **necessary** and the **possible** in existence; between **essence** (*māhiyya*, what a thing is) and **existence** (*wujūd*, that it is); and between **necessary in itself** and **necessary through another**.
+
+<Definition term="Necessary Existent" symbol="wājib al-wujūd">
+That whose existence is necessitated by its own essence. It depends on no cause, has no quiddity distinct from its existence, and is the ground of every other existent. Everything else is necessary only through another.
+</Definition>
+
+<Definition term="Possible Existent" symbol="mumkin al-wujūd">
+That whose essence does not include existence. Considered in itself it is equally open to being and non-being; if it exists, its existence is necessitated by its cause, so it is necessary through another (*wājib bi-ghayrihi*). "Possible" is ontological, not merely "possible for all we know".
+</Definition>
+
+## 2. From the possible to the Necessary Existent
+
+Take anything that is not God, a stone or a human being. Its essence does not entail its existence. A human being is a rational animal whether or not any exist; the answer to "what is it?" does not include the answer to "does it exist?". In Avicenna's terms the thing is possible in itself: its essence alone does not make existence necessary, so if it exists, something else must make its existence necessary.
+
+<Definition term="Essence and existence" symbol="māhiyya and wujūd">
+**Essence** answers the question what a thing is; **existence** answers the question that it is. In everything other than God the two are distinct, and existence is received from a cause. In God there is no essence apart from necessary existence. Scholars debate how literally to take the "addition" of existence to essence in creatures, but the contrast with God is clear.
+</Definition>
+
+If a thing exists only because its cause makes its existence necessary, the question returns for its cause. Two attempts to stop the regress without a being necessary in itself fail. First, **the closed loop**: suppose a finite set of possible existents causes one another in a circle. Every member has a cause inside the set, yet nothing in the set has existence through itself. The collection is still a possible existent: as a collection it does not carry existence in its essence. Avicenna argues that the totality of possible existents is itself possible in itself and therefore needs a cause. That cause cannot be a member inside the totality, since nothing can be the cause of the whole to which it belongs; and no further possible existent lies outside a totality that includes all of them. Second, **the ungrounded infinite regress**: if the chain of possible existents stretches back forever, its length does not supply what it lacks. A series whose every member is possible in itself still has no member that explains why there is anything; the existence of the whole depends on its cause, and with no necessary being nothing grounds the series.
+
+$$
+\text{Every } P_i \text{ is possible in itself} \;\Longrightarrow\; \exists c_i\,(c_i \neq P_i \text{ causing } P_i);
+$$
+$$
+\text{the totality } \mathcal{P} \text{ of possible existents is itself possible} \;\Longrightarrow\; \exists c\,\bigl(c \notin \mathcal{P} \;\wedge\; c \text{ causes } \mathcal{P}\bigr).
+$$
+
+The cause $c$ cannot be a possible existent, since all of those belong to $\mathcal{P}$. It must exist through itself: a **Necessary Existent**, whose essence is existence and which has no cause.
+
+<Intuition>
+Picture a room lit by mirrors. If they form a circle, each mirror is lit by the next, yet none is a source. The Necessary Existent is the lamp; possible existents are the mirrors. A chain of mirrors that has existed for ever still borrows its light, which is why the argument does not depend on the world having a beginning in time.
+</Intuition>
+
+Avicenna's proof is not a temporal argument from a first event. The world may be without beginning in time and still be caused, because its whole being is received from God, who is prior to it by essence rather than by clock and calendar. That is why he saw no contradiction between an eternal emanation and the dependence of all things on God, while al-Ghazālī saw this as a denial of creation.
+
+<InteractiveEquation
+  title="Why the causal regress must terminate"
+  formula={String.raw`L = N,\qquad U_{\text{loop}} = 0,\qquad U_{\text{chain}} = 1`}
+  symbols={[
+    { symbol: "N", label: "Possible existents in the series", meaning: "The number of members whose existence is not necessary in themselves." },
+    { symbol: "L", label: "Explanatory links", meaning: "Each member needs a link to what necessitates its existence; N members need N links." },
+    { symbol: "U_{\\text{loop}}", label: "Uncaused members in a closed loop", meaning: "In a finite loop every member is caused by another in the set; none is uncaused, so none grounds the whole." },
+    { symbol: "U_{\\text{chain}}", label: "Uncaused members in a terminating chain", meaning: "A chain grounded in the Necessary Existent has one uncaused ground and explains all N members." },
+  ]}
+  controls={[{ key: "N", label: "Possible existents N", min: 2, max: 12, step: 1, defaultValue: 6 }]}
+  readout={(v) => {
+    const N = Math.round(v.N);
+    return [
+      { label: "Possible existents", value: String(N) },
+      { label: "Explanatory links needed", value: String(N) },
+      { label: "Closed loop: net source", value: "0 uncaused members; nothing grounds the set", tone: "red" },
+      { label: "Terminating chain: net source", value: "1 Necessary Existent; all " + String(N) + " explained", tone: "green" },
+      { label: "Links per member", value: (N / N).toFixed(1) },
+    ];
+  }}
+  note="Whatever the value of N, the loop has no member whose existence is self-explanatory, while the terminating chain needs exactly one uncaused ground. The model counts explanatory roles; it does not by itself prove that a loop is impossible. That proof is the argument about the totality of possible existents in the text."
+/>
+
+<Counterexample title="A circle of borrowers with no lender">
+Six people stand in a circle, each holding one gold coin and owing the person on the left one coin. Each can say the coin came from the person on the right. Every member has a source inside the group, yet the group owns six coins minus six debts, which is nothing. Internal links can redistribute what exists; they cannot account for the existence of the whole. Replace one member by a lender who gives a coin outright: every borrower can be repaid, and the chain terminates in a source outside the circle. Existence behaves like the lender's coin, not like the circulating debt.
+</Counterexample>
+
+## 3. Unity and simplicity: why God has no parts or added attributes
+
+The treatise turns next to unity. Suppose there were two Necessary Existents. If they agree in every respect, they are not two. If they differ, something must distinguish them: a difference in essence or in something added or an external individuating cause. But the Necessary Existent has no essence apart from existence, and there is nothing outside existence by which existence itself could be divided. Any differentiating factor would either make the being composite or make its existence depend on another, and both contradict necessary existence. The compact route in the treatise makes the same point through essentiality: only one being can possess necessity of existence as its very essence; a second being either shares that necessity, leaving no basis for distinction, or derives its necessity from the first, in which case it is not necessary in itself.
+
+Simplicity goes beyond numerical unity. God is not a body, because every body is composed of matter and form. He has no genus or differentia, because a definition by genus and difference would make His essence a compound and leave existence to be added from outside. He has no quantity or quality, no place, no potentiality that could be actualized; He is pure actuality and pure perfection. Every perfection belongs to Him and derives from Him, while every deficiency, even in a metaphorical sense, is denied of Him. Because God is not composed, nothing can be predicated of Him as one part is predicated of a whole.
+
+<Definition term="Divine simplicity" symbol="tawḥīd and basāṭa">
+God is absolutely one and uncompounded: not a body, not matter and form, not substance and accident, not essence plus really distinct attributes. Every perfection belongs to His essence, and every deficiency is negated of Him. Unity is not a property added to the essence; it is the essence.
+</Definition>
+
+The hardest case is the attributes. If knowledge, power, will, and life are real properties over and above the essence, then God is composed of an essence and several attributes, and the composition needs a cause. If they are not real, theological language seems to be mere metaphor. Avicenna's solution is that the attributes are **identical with the essence in reality** and **distinct in conception**. Knowledge, power, will, and life are one indivisible reality; our words pick out different aspects of it according to the different effects we are talking about. The treatise applies the point explicitly to knowledge: in God, knowledge, the one who knows, and the thing known are one and the same in essence, although the terms differ in meaning. Will and power are not additions to knowledge: God's knowledge is the cause of the order of things, and in that sense knowledge is itself power.
+
+<Definition term="Attributes identical with the essence">
+The divine attributes are not really distinct properties added to God's essence. They are the same reality as the essence, distinguished only in conception (*iʿtibār*). Predication is therefore true without introducing composition: God is knowing, powerful, willing, and living by one and the same essence.
+</Definition>
+
+<Derivation title="Why really distinct attributes would make God composite" steps={simplicitySteps} />
+
+<InteractiveEquation
+  title="Simplicity accounting: real constituents versus conceptual aspects"
+  formula={String.raw`C = 1 + s\,m,\qquad S = \frac{1}{C}`}
+  symbols={[
+    { symbol: "m", label: "Candidate attributes", meaning: "Perfections predicated of God, such as knowledge, power, will, and life." },
+    { symbol: "s", label: "Real-distinctness fraction", meaning: "The share of attributes taken to be really distinct from the essence: 0 means all are identical with it in reality; 1 means all add real constituents." },
+    { symbol: "C", label: "Real constituents", meaning: "The number of real components in God on this accounting: 1 + s m." },
+    { symbol: "S", label: "Simplicity index", meaning: "1 / C, normalized to 1 for a pure simple essence." },
+  ]}
+  controls={[
+    { key: "m", label: "Attributes m", min: 1, max: 8, step: 1, defaultValue: 4 },
+    { key: "s", label: "Real-distinctness share s", min: 0, max: 1, step: 0.05, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const m = Math.round(v.m);
+    const s = v.s;
+    const C = 1 + s * m;
+    const S = 1 / C;
+    const simple = s < 0.001;
+    return [
+      { label: "Real constituents C", value: C.toFixed(2), tone: simple ? "green" : "red" },
+      { label: "Conceptual aspects m", value: String(m) },
+      { label: "Simplicity index S", value: S.toFixed(3) },
+      { label: "Verdict", value: simple ? "Simple: attributes identical with the essence in reality" : "Composite: really distinct attributes add constituents" },
+    ];
+  }}
+  note="At the default m = 4 and s = 0 the readout shows C = 1.00 and S = 1.000: Avicenna's thesis. Move s to 0.25 and C rises to 2.00, S falls to 0.500; any positive real distinctness breaks simplicity. The parameterization is a teaching model, not an Avicennian calculation."
+/>
+
+The slider shows that the issue is all-or-nothing. A single really distinct attribute already adds a constituent and turns the essence into a whole with parts, so Avicenna cannot make some attributes real and others conceptual. Later scholastics would refine the idea with a distinction of reason; modern analytic theology still debates whether simplicity this strong leaves room for God to be personal.
+
+<Rigor>
+The identity thesis has a precise shape. For each attribute term $A$ (knowledge, power, will, life), Avicenna asserts: (i) $A$ is truly predicated of God; (ii) in reality the referent of $A$ is not a constituent distinct from the divine essence $E$; (iii) the difference between $A$-predication and $E$-predication is a difference in the conception or meaning (*maʿnā*) under which one and the same reality is considered. The thesis claims identity of reference with diversity of sense; it is not "God has no knowledge" and not "knowledge and power are just words". Two objections must be met: can the identity of reference be known rather than stipulated, and does the thesis make God unknowable, since no attribute adds content to "pure existence"? Avicenna's answer to the second is that our concepts are caused by God's effects, so they truly but inadequately signify the one essence.
+</Rigor>
+
+## 4. Divine knowledge: one act, all things, no change
+
+The discussion of knowledge is the most consequential and contested part of the theology. Its claims are compact: God knows His own essence; in God, knowledge, knowing, and the object known are one and the same reality, though the terms differ; God knows everything other than Himself, all genera and species, all contingent things, manifest and hidden, by one knowledge and in a single manner; His knowledge does not change when the thing known passes from non-being to being; and the objects of knowledge are consequent upon His knowledge, not its cause. God's knowledge is not measured by the world; the world is measured by God's knowledge.
+
+<Definition term="Knowledge in a universal way" symbol="ʿalā wajh kullī">
+Avicenna's phrase for God's mode of knowing particulars. God does not know Zayd through a sense impression or a changing mental image. He knows the universal causal order that determines Zayd, including the conditions that individuate him, by one unchanging act of knowledge whose content is His own essence as the principle of that order. The phrase specifies the mode of knowledge, not a limit on its scope.
+</Definition>
+
+The reasoning runs as follows. God's knowledge cannot be caused by the things known, since then God would be passive, dependent, and changing, and the world would be prior to Him. God is the cause of everything other than Himself, and His knowledge is the source of the order of things. In knowing His own essence, the principle of that order, God knows everything that flows from it; the many objects do not divide the knowledge because they are known through their ground. Because God's knowledge is the cause of things and not their effect, it does not change when a thing comes into being or passes away: before the thing existed God knew it as a possible, and when it exists He knows it as actual, by the same act, related to the same order in which the difference between possible and actual is determined. A geometer who has mastered a theory knows many particular theorems by one science without the theorems entering the mind as separate items. God's knowledge of the world is like that, without successive learning and without a plan separate from the knower.
+
+<WorkedExample title="One knowledge, many changing facts" difficulty="Intermediate">
+
+A simple counting model shows what is at stake in the contrast between knowledge of changing particulars and knowledge through the unchanging order.
+
+<Step n={1} title="Count the particular fact-states">
+Suppose a finite model contains $N = 40$ individuals, each with a state at each of $T = 25$ moments. The number of particular fact-states is $N \times T = 40 \times 25 = 1000$.
+</Step>
+
+<Step n={2} title="Count what a receptive knower would need">
+A knower whose knowledge is caused by the objects and changes as they change would need a distinct representation for each state: $1000$ representations over the history, with a new update whenever any individual changes. Its knowledge is as fragmented and temporal as the facts themselves.
+</Step>
+
+<Step n={3} title="Count what the causal model attributes to God">
+On Avicenna's account, God knows all $1000$ states through one unchanging act of knowing the causal order as a whole. The ratio of representational items is $1000 / 1 = 1000$, but the point is not data compression: the content of the single act includes each individual state, since the order that determines the whole also determines every part.
+</Step>
+
+<Step n={4} title="State the limit of the model">
+The model illustrates the contrast between a snapshot knower and a causal knower; it does not prove Avicenna's thesis. Knowing a law without the boundary conditions would not determine particulars, and Avicenna agrees: what God knows is the entire order, including everything that fixes the initial conditions and every stage. Whether a single unchanging act can contain what our concepts divide into universal law and particular fact is exactly what al-Ghazālī denies and Avicenna affirms.
+</Step>
+
+</WorkedExample>
+
+<Why question="Why does Avicenna insist that God knows changing particulars without being changed by them?">
+  <WhyLevel title="Intuition" depth={1}>
+    One person watches a clock's hands and writes down each position; their knowledge changes with every tick. Another understands the mechanism and knows what the clock will show at any moment by knowing how it works. The second knowledge is not ignorant of the moving hands; it grasps all their positions through their cause. Avicenna's God is like the second knower, with the causal understanding identified with God's own essence.
+  </WhyLevel>
+  <WhyLevel title="The modal and causal premises" depth={2}>
+    God is necessary in Himself and cannot be acted upon by anything else. God is the cause of every other existent. A cause knows its effect in knowing its own causality; otherwise it could not give being according to an order. A change in God's knowledge would introduce potentiality and becoming into the Necessary Existent, contradicting divine simplicity. Together these require a knowledge whose content covers all things and whose act is one.
+  </WhyLevel>
+  <WhyLevel title="What 'in a universal way' means" depth={3}>
+    The phrase says that God knows each particular through the universal causal order that determines it, not through a particular mode of apprehension. In Avicenna's causal metaphysics a particular is individuated by its full set of causes, including matter, place, and time; to know the complete order is therefore to know each individual with its individuating conditions. The objects of knowledge are consequent on God's knowledge: because the order is what God knows and what God causes, nothing in it lies outside the single act. Al-Ghazālī objects that this still gives a universal knowledge of the cause and not knowledge of the singular as singular.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The problem survives in contemporary philosophy of religion as the question of divine timelessness and tensed facts. If God knows at once that an event is now happening, now has not yet happened, and now has happened, does His knowledge change? Classical answers often adopt something like Avicenna's route: God knows the temporal order as a whole by an act not located in time. Tense logic makes the alternatives precise, and critics argue that an eternal knower cannot know genuinely tensed propositions. In Avicenna studies, al-Ghazālī's thirteenth discussion remains a reference point, and historians compare Avicenna's causal model with Aquinas's claim that God knows particulars through His essence as their cause. Computational analogies, such as knowing a dynamical system through its generative equations rather than a table of states, are illustrative only.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Avicenna's claim that God knows particulars only 'in a universal way' means that God knows abstract universals and is ignorant of individual people and events.">
+The scope of the phrase is the mode, not the object. In the treatise God is said to know all things, genera and species, contingent things, manifest and secret, by one knowledge. The claim is that God knows each particular through the universal order of causes that determines it, not by receiving a particular impression from it. One may still argue, as al-Ghazālī did, that knowledge of universal causes does not amount to knowledge of the singular as singular; that is a substantive objection, not a quotation from Avicenna.
+</Misconception>
+
+## 5. Acts, will, and the procession of the many from the One
+
+Since God's knowledge is the cause of the order of existents, His act of giving being is not a craft exercised on pre-existing material. Matter itself is created, and so is every form. God's will, like His knowledge and power, is identical with His essence. It is not a desire for something lacking, nor deliberation among alternatives, nor an emotion stirred when a creature pleases or displeases Him. God wills the order that He knows and is pleased with it because it expresses His own goodness. Hence the language of divine generosity (*jūd*): God gives being without seeking any return, because nothing can be added to Him.
+
+Providence follows the same pattern. The order of the whole cosmos is the best order that can proceed from a hierarchy of causes in which each level receives being from above and communicates it to what lies below. Evil, for Avicenna, is not a positive substance for which God is directly responsible; it is a privation, a lack of some good incidental to a system whose overall order is good. The fire that warms also burns; the corruption of one thing may serve the generation of another. This does not make particular evils good in themselves, and the problem of evil remains a serious objection, but it explains why the treatise calls God the source of every perfection and negates every deficiency of Him.
+
+The treatise then describes how the many proceed from the One. A body cannot be the first thing that emanates from God, because a body is composed of matter and form, and producing a composite directly would require either two causes in God or one cause with two distinct aspects, both incompatible with absolute simplicity. Therefore the first thing that proceeds from God is an immaterial substance, the First Intellect. From there the treatise describes an ordered descent and ascent: whatever comes later cannot come earlier, and whatever comes earlier cannot come later, because God is the cause of the order itself. The noblest being comes first, and the descent continues from the nobler to the lower until it reaches the lowest, after which there is a mounting up from the lowest to the noblest.
+
+<Definition term="Emanation" symbol="fayḍ">
+The procession of all beings from God as from a cause whose act is eternal, non-deliberative, and never depleted. Because God is absolutely simple, the immediate effect of His act is one: the First Intellect. Multiplicity arises in the subsequent hierarchy of intellects, celestial souls, and spheres, each lower level proceeding from the knowledge and activity of the level above.
+</Definition>
+
+This passage reflects Avicenna's standard cosmological scheme. The First Intellect, in knowing itself and its principle, gives rise to a second intellect, the soul of the outermost sphere, and the body of that sphere. The same triad recurs at each level, producing the descending hierarchy of intellects and spheres until it reaches the Active Intellect, which governs the sublunary world and illuminates human minds with intelligible forms. The celestial spheres move in longing for their intellects, and the whole cosmos is a circle of descent and return. The return upward, from the lowest to the noblest, is the path of knowledge and purification developed in the other treatises of Arberry's volume, on prophecy, prayer, and the afterlife.
+
+The doctrine has a philosophical cost. If the world proceeds from God by necessary emanation, in what sense is it created freely? Avicenna redefines divine freedom: God is not constrained by anything outside Himself, and He gives being generously and wisely; what He does not do is choose among open alternatives after deliberation, because deliberation implies a lack. Later theologians objected that this makes God a natural cause rather than a free creator. The dispute concerns what kind of origin God is.
+
+## 6. Objections, legacy, and the limits of the treatise
+
+The most influential attack came from Abū Ḥāmid al-Ghazālī in *The Incoherence of the Philosophers* (1095). Ghazālī selected twenty doctrines of the philosophers for criticism and declared three incompatible with Islam: the eternity of the world, the denial of God's knowledge of particulars, and the denial of bodily resurrection. On the first, if God is the cause of the world by necessity, the world is co-eternal with God and there is no genuine creation. On the second, Avicenna's "universal way" of knowing leaves God ignorant of the individual as individual and of changing facts. On emanation, a necessary cascade of intellects leaves no room for a freely chosen world. Whether Ghazālī is a fair reader is debated: defenders from Naṣīr al-Dīn al-Ṭūsī onward argued that the philosophers' God knows every particular through its complete causes and that divine necessity is compatible with wisdom and generosity. But the charges set the agenda for later Islamic theology, and through the Latin translation of Avicenna's *Metaphysics* they entered scholastic philosophy.
+
+The Latin reception transformed the questions. Thomas Aquinas took over the distinction between essence and existence and the thesis that God's essence is His existence, and he accepted that God knows all particulars through His essence as their cause; he rejected the necessity of emanation and the eternity of the world, insisting on free creation. In contemporary analytic philosophy of religion the argument from contingency is a live option, and simplicity has defenders and critics: some argue that a God without really distinct attributes cannot be personal, knowing, or free; others argue that simplicity is required for any non-anthropomorphic perfection.
+
+The deepest tension lies between simplicity and the richness of God's knowledge. In God, knowledge, the knower, and the known are one; yet the known includes all genera and species, all changing particulars, and the entire order of the cosmos. How can one unchanging act contain that much determinacy without becoming many? Avicenna's answer is that the multiplicity exists on the side of the effects and of our conceptions, while the cause is one. Critics reply that a cause which knows a differentiated order must itself be differentiated in its knowledge.
+
+<Misconception belief="Avicenna's God is a cold, remote first cause who does not know or care about particular things.">
+The treatise teaches the opposite on knowledge and providence: God knows all things, is generous and wise, gives being to everything, and orders the whole for the good. The phrase "in a universal way" describes how God knows particulars, not whether He knows them. The impression of a remote God comes partly from reading Avicenna through Aristotle's unmoved mover and partly from accepting al-Ghazālī's polemical summary at face value. Where Avicenna differs from personal theism is in divine freedom and deliberation, not in knowledge or care.
+</Misconception>
+
+<Research>
+<ResearchConnection title="Avicenna's God in medieval and contemporary debates">
+The treatise's problems have not aged. The modal proof from possible existents to a Necessary Existent is a direct ancestor of contemporary contingency arguments, and the distinction between necessary in itself and necessary through another is studied alongside debates about grounding and metaphysical modality. One unchanging knowledge intersects with work on divine timelessness, tensed facts, and the logic of omniscience; simplicity is a live topic in analytic theology, where defenders and critics disagree about whether real attributes or a distinction of reason best captures divine perfection. Historical research has also changed the picture of the treatise: the Arabic text belongs to a corpus of short theological works whose authorship and transmission are studied alongside the *Metaphysics* of *al-Shifa'*, and translations and commentaries by Michael Marmura, Jon McGinnis, Peter Adamson, Amos Bertolacci, and others allow the arguments to be assessed in their own vocabulary. In al-Ghazālī's *Tahāfut* and the responses of later Islamic philosophers and theologians, the dispute over Avicenna's God became the laboratory in which the relation between philosophy and revelation was worked out for centuries.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="avicenna-god-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.526}
+  tolerance={0.002}
+  hints={[
+    "First compute the real constituents: $C = 1 + s m = 1 + 0.15 \\times 6$.",
+    "Then take the reciprocal: $S = 1 / C$.",
+  ]}
+  solution={"With $m = 6$ attributes and $s = 0.15$, the number of real constituents is $C = 1 + 0.15 \\times 6 = 1.9$. The simplicity index is $S = 1/C = 1/1.9 = 0.5263\\ldots$, which rounds to $0.526$. Any positive value of $s$ lowers the index below 1, which is the model's way of displaying Avicenna's claim that any really distinct attribute destroys simplicity."}
+  wrongAnswers={[
+    { value: 1.9, explanation: "That is C, the number of real constituents, not the simplicity index S = 1/C." },
+    { value: 0.15, explanation: "That is the real-distinctness share s itself, not the index computed from it." },
+    { value: 1.0, explanation: "That would be the index only if s = 0 (or m = 0). With s = 0.15 and m = 6, the real constituents exceed one." },
+  ]}
+>
+In the simplicity model $C = 1 + s\,m$ and $S = 1/C$, take $m = 6$ attributes and a real-distinctness share $s = 0.15$. What is the simplicity index $S$? Give your answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="avicenna-god-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    "God knows only abstract universal laws and has no knowledge of individual people or changing events.",
+    "God knows every particular through the complete universal causal order that determines it, by one unchanging act whose object is His own essence as the cause of that order.",
+    "God learns about particular events as they happen, so His knowledge grows and changes with the history of the world.",
+    "God knows particulars only through the senses, because knowledge of an individual requires a bodily organ.",
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: "That is the Ghazālian caricature of Avicenna's position. In the treatise God knows all things, including contingent and individual things, by one knowledge; 'in a universal way' describes the mode of knowing (through causes), not a restriction of scope.",
+    2: "Avicenna explicitly denies that God's knowledge changes when things come to be. A receptive, growing knowledge would make God passive and dependent on the world, which contradicts necessary existence.",
+    3: "God has no body and is not affected by sensible objects. Avicenna's account is intellectual and causal, not sensory.",
+  }}
+  hints={[
+    "Ask whether 'in a universal way' limits what God knows or how God knows it.",
+    "Recall the treatise's claim about whether God's knowledge is caused by things or causes them.",
+  ]}
+  solution={"For Avicenna, God's knowledge is the cause of things, not their effect. God knows His own essence as the principle of the whole order of being, and thereby knows every particular through the universal causal order that determines it, by one unchanging act. The phrase 'in a universal way' specifies the mode of knowledge, not a denial of knowledge of particulars. Ghazālī's objection targets this doctrine, but the doctrine itself is not that God is ignorant of individuals."}
+>
+Which option best states Avicenna's account of divine knowledge in "On the Nature of God"?
+</Exercise>
+
+<Exercise
+  id="avicenna-god-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    "Start from the distinction between possible in itself and necessary in itself.",
+    "Explain why the totality of possible existents cannot be caused by one of its own members.",
+    "State clearly why the conclusion is a Necessary Existent, and mention what the argument does not depend on (for example, a temporal beginning of the world).",
+  ]}
+  solution={"A complete answer reconstructs the proof in stages. (1) Anything considered in itself either has existence as part of its essence or it does not. A possible existent does not: its essence is distinct from its existence, so if it exists, its existence must be necessitated by a cause, making it necessary through another. (2) Suppose every existent were possible in itself. Then each needs a cause, and the chain cannot terminate in any member of the set. A finite closed loop fails because the whole collection is still a possible existent: its members redistribute existence among themselves but none is the source of the existence of the whole; the totality of possible existents would need a cause. (3) That cause cannot be one of the possible existents inside the totality, since nothing can be the cause of the whole that includes itself, and if the totality includes every possible existent, no possible existent is available outside it. Therefore the cause must be a being whose existence is not received from another: a Necessary Existent, whose essence is existence. (4) The argument is not a temporal first-cause argument. It does not require that the world has a beginning in time; an eternal series of possible existents would still need a ground, because every member and the whole series would still be possible in itself. A strong answer should note at least one objection: the premise that the totality of possible existents is itself a possible existent requiring a cause, or the claim that an infinite series cannot be grounded, is contested by critics; and should mention that the conclusion establishes at most one uncaused necessary being, whose further attributes require separate arguments (as in the rest of the treatise)."}
+  modelAnswerLabel="Model reconstruction"
+>
+Reconstruct Avicenna's argument in "On the Nature of God" from the existence of possible existents to a Necessary Existent. Explain why a closed causal loop and an ungrounded infinite regress are both rejected, and why the argument does not depend on the world having a beginning in time.
+</Exercise>
+
+## 8. Synthesis
+
+"On the Nature of God" presents a single chain of reasoning in several stages. From the distinction between essence and existence it derives a Necessary Existent whose existence is not borrowed. From necessary existence it derives unity and simplicity: no body, no matter and form, no genus and differentia, and no really distinct attributes. From simplicity and causality it derives the identity of knowledge, power, will, and life with the essence, and one unchanging knowledge of all things through their universal causes. From knowledge as the cause of order it derives providence, generosity, and the emanation of the many from the One through the First Intellect and the hierarchy of being. Each step tries to think God as the absolute ground of existence without making God one more item within the world.
+
+<Synthesis title="Avicenna's 'On the Nature of God' at a glance">
+- **Necessary vs. possible:** possible existents do not include existence in their essence and require a cause; the Necessary Existent is existence through itself.
+- **Causal-link accounting:** $N$ possible existents need $N$ links; a closed loop has $0$ uncaused members and grounds nothing, while a terminating chain has $1$ Necessary Existent and explains all $N$. The proof is by essence, not by temporal beginning.
+- **Unity and simplicity:** no matter and form, no genus and differentia, no real composition; unity is the essence itself.
+- **Attributes:** identical with the essence in reality, distinct in conception; with $m$ attributes and real-distinctness share $s$, the model gives $C = 1 + s m$ and simplicity index $S = 1/C$; Avicenna holds $s = 0$, so $C = 1$.
+- **Knowledge:** one unchanging act knows all things through the universal causal order; objects of knowledge follow from God's knowledge, not the reverse; $N$ particulars across $T$ moments give $N T$ states, all known through the one act that grounds the order.
+- **Emanation:** because God is simple, the immediate effect is one, the First Intellect; the many descend in an ordered hierarchy and return upward to the noblest.
+- **Objections:** al-Ghazālī's charges (eternal world, no knowledge of particulars, no bodily resurrection), the simplicity-versus-richness tension, and the freedom-versus-necessity debate remain live in Islamic, Latin, and contemporary analytic philosophy.
+
+Use the <Link to="/graph">concept graph</Link> to connect the Necessary Existent, divine simplicity, and divine knowledge to the chapters on Avicenna's metaphysics and theology.
+</Synthesis>

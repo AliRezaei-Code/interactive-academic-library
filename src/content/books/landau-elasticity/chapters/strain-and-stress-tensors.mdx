@@ -1,0 +1,348 @@
+export const strainSteps = [
+  {
+    op: 'Compare the separation of two neighbouring material points before and after deformation',
+    from: String.raw`x'_i = x_i + u_i(\mathbf x), \qquad dx'_i = dx_i + \frac{\partial u_i}{\partial x_k}\,dx_k`,
+    to: String.raw`ds'^2 - ds^2 = \left(\frac{\partial u_i}{\partial x_k} + \frac{\partial u_k}{\partial x_i} + \frac{\partial u_m}{\partial x_i}\frac{\partial u_m}{\partial x_k}\right)dx_i dx_k`,
+    why: String.raw`Square $dx'_i = dx_i + \partial_k u_i\,dx_k$ and subtract $ds^2 = dx_i dx_i$. The two cross terms are equal after relabelling dummy indices, and the last term is quadratic in the displacement gradient.`,
+    geometry: 'A tiny line element is carried by the deformation. Its squared length changes by an amount quadratic in the original components dx_i.',
+  },
+  {
+    op: 'Keep the linear term for small displacement gradients',
+    from: String.raw`ds'^2 - ds^2 = \left(\frac{\partial u_i}{\partial x_k} + \frac{\partial u_k}{\partial x_i} + \frac{\partial u_m}{\partial x_i}\frac{\partial u_m}{\partial x_k}\right)dx_i dx_k`,
+    to: String.raw`ds'^2 - ds^2 = 2u_{ik}\,dx_i dx_k, \qquad u_{ik} = \frac12\left(\frac{\partial u_i}{\partial x_k} + \frac{\partial u_k}{\partial x_i}\right)`,
+    why: String.raw`The small-strain approximation assumes every derivative satisfies $\left|\partial u_i/\partial x_k\right| \ll 1$, so products of two derivatives are negligible compared with the linear terms. The symmetric combination contracts with the symmetric product $dx_i dx_k$.`,
+    identity: String.raw`\frac{\partial u_m}{\partial x_i}\frac{\partial u_m}{\partial x_k} = O(\varepsilon^2)`,
+  },
+  {
+    op: 'Split the displacement gradient into symmetric strain and antisymmetric rotation',
+    from: String.raw`\frac{\partial u_i}{\partial x_k} = u_{ik} + \Omega_{ik}`,
+    to: String.raw`\Omega_{ik} = \frac12\left(\frac{\partial u_i}{\partial x_k} - \frac{\partial u_k}{\partial x_i}\right), \qquad \Omega_{ik}\,dx_i dx_k = 0`,
+    why: String.raw`Every matrix is the sum of its symmetric and antisymmetric parts. An antisymmetric tensor contracted with the symmetric tensor $dx_i dx_k$ vanishes identically, so $\Omega_{ik}$ does not affect any length. It encodes an infinitesimal rigid rotation, whose rotation vector is $\boldsymbol\theta = \frac12\nabla\times\mathbf u$ with $\Omega_{ik} = -\epsilon_{ikj}\theta_j$. For $u_x = \gamma y$ and $u_y = 0$, $\Omega_{xy} = \gamma/2$ while the counterclockwise rotation angle is $\theta_z = \frac12(\partial_x u_y - \partial_y u_x) = -\gamma/2$.`,
+    geometry: 'A small neighbourhood can both deform and turn. The strain tensor records the deformation; the antisymmetric tensor records the turning that a rigid body would also undergo.',
+  },
+  {
+    op: 'Identify the fractional volume change with the trace',
+    from: String.raw`u_{ii} = \frac{\partial u_1}{\partial x_1} + \frac{\partial u_2}{\partial x_2} + \frac{\partial u_3}{\partial x_3} = \nabla\cdot\mathbf u`,
+    to: String.raw`\frac{\delta V}{V} = u_{ii} + O(u^2)`,
+    why: String.raw`A small box with edges along the coordinate axes stretches each edge by the factor $1 + u_{ii}$ to first order (no sum here). Multiplying the three stretch factors gives $1 + u_{11} + u_{22} + u_{33}$ plus quadratic terms. Because the trace is invariant under rotations of the axes, this is the fractional volume change in any coordinate system.`,
+    geometry: 'An isotropic expansion has all three diagonal strains equal; a pure shear has diagonal strains that sum to zero, so it changes shape at constant volume.',
+  },
+];
+
+export const hookeSteps = [
+  {
+    op: 'Write the most general quadratic isotropic elastic energy',
+    from: String.raw`F = F(u_{ik}),\qquad u_{ik} = u_{ki},\qquad \text{isotropic and quadratic in } u`,
+    to: String.raw`F = \tfrac12\lambda\,(u_{ll})^2 + \mu\,u_{ik}u_{ik}`,
+    why: String.raw`A symmetric second-rank tensor in three dimensions has two independent quadratic invariants: the square of its trace $(u_{ll})^2$ and the full contraction $u_{ik}u_{ik}$. Isotropy forbids any other quadratic combination. Keeping only quadratic terms means that stress, the derivative of $F$, is linear in strain.`,
+    geometry: 'The trace term controls volume changes, the contraction term controls shear and shape changes. A rotation of the axes leaves both invariants unchanged.',
+  },
+  {
+    op: 'Differentiate the elastic energy with respect to strain',
+    from: String.raw`F = \tfrac12\lambda\,(u_{ll})^2 + \mu\,u_{mn}u_{mn}`,
+    to: String.raw`\sigma_{ik} = \frac{\partial F}{\partial u_{ik}} = \lambda\,u_{ll}\,\delta_{ik} + 2\mu\,u_{ik}`,
+    why: String.raw`For a reversible isothermal deformation, the work done on a unit volume is $\sigma_{ik}\,du_{ik}$, so the stress is the derivative of the free energy density with respect to the strain. Differentiating $(u_{ll})^2$ with respect to $u_{ik}$ gives $2u_{ll}\delta_{ik}$, and differentiating $u_{mn}u_{mn}$ gives $2u_{ik}$ because the strain tensor is symmetric.`,
+    identity: String.raw`\frac{\partial u_{ll}}{\partial u_{ik}} = \delta_{li}\delta_{lk} = \delta_{ik}`,
+  },
+  {
+    op: 'Invert the relation by taking the trace',
+    from: String.raw`\sigma_{ik} = \lambda\,u_{ll}\,\delta_{ik} + 2\mu\,u_{ik}`,
+    to: String.raw`u_{ik} = \frac{1}{2\mu}\sigma_{ik} - \frac{\lambda}{2\mu(3\lambda+2\mu)}\,\sigma_{ll}\,\delta_{ik}`,
+    why: String.raw`Contract the stress–strain relation with $\delta_{ik}$: $\sigma_{ll} = (3\lambda + 2\mu)u_{ll}$, so $u_{ll} = \sigma_{ll}/(3\lambda+2\mu)$. Solving for $u_{ik}$ and substituting this trace expression gives the inverse law. The coefficient of the traceless part is $1/(2\mu)$; the volumetric part is governed by $3\lambda+2\mu = 3K$.`,
+    identity: String.raw`3\lambda + 2\mu = 3K`,
+  },
+  {
+    op: 'Match the inverted law to a uniaxial tension test',
+    from: String.raw`\sigma_{zz} = \sigma, \qquad \sigma_{xx} = \sigma_{yy} = 0, \qquad \sigma_{ik} = 0\ \text{for } i\neq k`,
+    to: String.raw`u_{zz} = \frac{\sigma}{E}, \quad u_{xx} = u_{yy} = -\frac{\nu\sigma}{E}, \qquad E = \frac{\mu(3\lambda+2\mu)}{\lambda+\mu}, \quad \nu = \frac{\lambda}{2(\lambda+\mu)}`,
+    why: String.raw`Here $\sigma_{ll} = \sigma$. The inverted law gives $u_{zz} = \frac{\sigma}{2\mu} - \frac{\lambda\sigma}{2\mu(3\lambda+2\mu)} = \frac{\sigma(\lambda+\mu)}{\mu(3\lambda+2\mu)}$ and $u_{xx} = u_{yy} = -\frac{\lambda\sigma}{2\mu(3\lambda+2\mu)}$. Comparing with the definitions $u_{zz} = \sigma/E$ and $u_{xx} = -\nu\sigma/E$ fixes $E$ and $\nu$. The bulk modulus follows as $K = \lambda + \frac23\mu = \frac{E}{3(1-2\nu)}$ and the shear modulus as $\mu = \frac{E}{2(1+\nu)}$.`,
+    geometry: 'A rod pulled along z lengthens in z and contracts equally in x and y. Poisson’s ratio measures the lateral contraction relative to the axial extension.',
+  },
+];
+
+<PrereqNote>
+You need index notation with the summation convention, the Kronecker delta $\delta_{ik}$, partial derivatives, and the divergence theorem. From mechanics you should be comfortable with force and torque balance and with potential energy as a function whose derivative gives a force. We will define every tensor we use, so prior exposure to continuum mechanics is helpful but not required.
+</PrereqNote>
+
+Take a rubber band between your fingers and stretch it. Some parts of the band lengthen, the cross-section thins, and the material stores energy. If you twist the band instead, it rotates without changing its intrinsic shape. A theory of elastic solids needs to separate these two kinds of motion — deformation and rigid rotation — and then connect deformation to the internal forces that resist it. The tools that accomplish this are two symmetric second-rank tensors: the **strain tensor**, which encodes everything about local shape change, and the **stress tensor**, which encodes the force transmitted across every imagined cut through the body.
+
+This chapter follows the opening sections of Landau and Lifshitz's Theory of Elasticity. We derive the linear strain tensor from the change in distance between neighbouring points, clarify why it is symmetric and how it decomposes into volume change and shear, and define stress through the traction on an arbitrary plane. We then derive Hooke's law for an isotropic solid from the requirement that elastic energy be a quadratic invariant of the strain tensor, identify the Lamé constants and their relations to Young's modulus and Poisson's ratio, and close with a worked example that extracts the full strain and stress state from a displacement field. The same algebra underlies finite-element stress analysis, seismic wave speeds, and modern machine-learned interatomic potentials.
+
+<SourceRef>Landau and Lifshitz, Theory of Elasticity, Chapter I, §§1, 2, 4, pp. 1–8 and 10–13</SourceRef>
+
+## 1. Deformation as a field: displacement and the strain tensor
+
+Label each material point by its position $\mathbf x$ in an undeformed reference configuration. After deformation the same point sits at $\mathbf x' = \mathbf x + \mathbf u(\mathbf x)$, where $\mathbf u$ is the **displacement field**. For an elastic solid we first study the small-deformation regime, in which the components of the displacement gradient $\partial u_i/\partial x_k$ are all much smaller than one. This is the regime of linear elasticity, adequate for steel, rock, and stiff plastics under ordinary loads, though not for rubber stretched to several times its length or for buckling plates.
+
+Consider two neighbouring material points separated by $dx_i$. After deformation their separation becomes $dx'_i = dx_i + (\partial u_i/\partial x_k)\,dx_k$. The change in squared distance defines the strain tensor: $ds'^2 - ds^2 = 2u_{ik}\,dx_i dx_k$. Because only the symmetric combination of displacement gradients contributes, the strain tensor is symmetric by construction.
+
+<Definition term="Strain tensor" symbol="u_ik">
+The **linear strain tensor** (Landau's notation) is the symmetric tensor $u_{ik} = \frac12\left(\frac{\partial u_i}{\partial x_k} + \frac{\partial u_k}{\partial x_i}\right)$. Its diagonal components $u_{xx}, u_{yy}, u_{zz}$ are fractional extensions along the coordinate axes; its off-diagonal components satisfy $u_{xy} = u_{yx} = \tfrac12\gamma_{xy}$, where $\gamma_{xy}$ is the engineering shear angle. The antisymmetric part $\Omega_{ik} = \frac12\left(\frac{\partial u_i}{\partial x_k} - \frac{\partial u_k}{\partial x_i}\right)$ is the local rigid rotation, related to the rotation vector $\boldsymbol\theta = \tfrac12\nabla\times\mathbf u$ by $\Omega_{ik} = -\epsilon_{ikj}\theta_j$.
+</Definition>
+
+<Derivation title="From displacement gradients to the strain tensor" intro="The derivation shows exactly where the linearisation is made and why the antisymmetric part of the displacement gradient drops out." steps={strainSteps} />
+
+<Definition term="Infinitesimal rotation" symbol="Ω_ik">
+The antisymmetric tensor $\Omega_{ik} = \tfrac12(\partial u_i/\partial x_k - \partial u_k/\partial x_i)$ describes an infinitesimal rigid rotation of a neighbourhood. In three dimensions its three independent components are equivalent to the rotation vector $\boldsymbol\theta = \tfrac12\nabla\times\mathbf u$, with $\Omega_{ik} = -\epsilon_{ikj}\theta_j$. A pure rigid rotation, with $\mathbf u = \boldsymbol\theta\times\mathbf x$, has $u_{ik} = 0$ and $\boldsymbol\theta\neq \mathbf 0$; for a counterclockwise turn by a small angle $\theta$ about $z$, $\theta_z = \theta$ and $\Omega_{xy} = -\theta$.
+</Definition>
+
+Every symmetric tensor can be diagonalised by an orthogonal rotation of axes. The directions in which the strain matrix is diagonal are the **principal axes of strain**, and its eigenvalues $u_1, u_2, u_3$ are the **principal strains**: extensions along three mutually perpendicular directions, with all shear components zero in that frame. Three invariants do not depend on the choice of axes: the trace $u_{ii} = u_1 + u_2 + u_3$, the sum of principal minors (equivalently $\tfrac12[(u_{ii})^2 - u_{ik}u_{ik}]$), and the determinant. The trace has a direct geometric meaning: $u_{ii} = \partial u_i/\partial x_i = \nabla\cdot\mathbf u = \delta V/V$ is the fractional volume change. Splitting the strain into an isotropic part and a traceless deviator,
+$$
+u_{ik} = \tfrac13 u_{ll}\,\delta_{ik} + \left(u_{ik} - \tfrac13 u_{ll}\,\delta_{ik}\right),
+$$
+separates volume change (the first term) from shape change at fixed volume (the second). Simple shear has zero trace: it changes the shape of a small square into a parallelogram without changing its area to first order.
+
+<InteractiveEquation
+  title="Simple shear is pure shear plus a rigid rotation"
+  formula={String.raw`u_x = \gamma y,\quad u_y = 0:\qquad u_{xy} = \Omega_{xy} = \tfrac12\gamma,\quad \theta_z = \tfrac12(\partial_x u_y - \partial_y u_x) = -\tfrac12\gamma,\quad u_{\pm} = \pm\tfrac12\gamma`}
+  symbols={[
+    { symbol: '\\gamma', label: 'shear parameter', meaning: 'Dimensionless slope of the horizontal displacement u_x across the y direction. The engineering shear strain is gamma.' },
+    { symbol: 'u_{xy}', label: 'strain component', meaning: 'Symmetric shear strain, half the engineering shear: one half gamma.' },
+    { symbol: '\\Omega_{xy}', label: 'antisymmetric gradient', meaning: 'Antisymmetric part of the displacement gradient, equal to plus one half gamma for this field.' },
+    { symbol: '\\theta_z', label: 'rotation angle', meaning: 'Counterclockwise rigid rotation about z, equal to half of partial x u_y minus partial y u_x: minus one half gamma.' },
+    { symbol: 'u_{\\pm}', label: 'principal strains', meaning: 'Eigenvalues of the two-dimensional strain matrix: plus and minus one half gamma. Their sum is zero, so shear preserves area.' },
+  ]}
+  controls={[
+    { key: 'gamma', label: 'Shear parameter γ', min: -0.06, max: 0.06, step: 0.002, defaultValue: 0.02 },
+  ]}
+  readout={(v) => {
+    const g = v.gamma;
+    const strain = g / 2;
+    const omegaComp = g / 2;
+    const theta = -g / 2;
+    const deg = theta * 180 / Math.PI;
+    return [
+      { label: 'Engineering shear γ', value: g.toFixed(3) },
+      { label: 'Strain component u_xy', value: strain.toFixed(4) },
+      { label: 'Antisymmetric part Ω_xy', value: omegaComp.toFixed(4) },
+      { label: 'Rotation angle θ_z', value: `${theta.toFixed(4)} rad = ${deg.toFixed(3)}°`, tone: 'accent' },
+      { label: 'Principal strains u₊, u₋', value: `+${(Math.abs(strain) * 1e3).toFixed(1)}×10⁻³, −${(Math.abs(strain) * 1e3).toFixed(1)}×10⁻³` },
+      { label: 'Dilatation u_xx + u_yy', value: '0 (area preserved)' },
+      { label: 'Verdict', value: Math.abs(theta) < 1e-9 ? 'pure shear with no rotation' : `pure shear ±${(Math.abs(strain) * 1e3).toFixed(1)}×10⁻³ plus rigid rotation ${deg.toFixed(3)}°` },
+    ];
+  }}
+  note="For gamma = 0.02 the symmetric strain is a pure shear of ±0.010 (principal axes at 45 degrees to x and y). The antisymmetric gradient is Ω_xy = +0.010, corresponding to a clockwise rigid rotation θ_z = −0.010 rad, about −0.573 degrees. Change the sign of gamma to reverse the rotation while keeping the same principal strain magnitudes."
+/>
+
+What does this example tell us? A displacement field that looks like a simple shear $u_x = \gamma y$ is not a pure deformation: part of it is a rotation. The symmetric strain sees only the pure-shear part, which stretches along one diagonal and compresses along the other. If a body undergoes only a rigid rotation, as in the counterexample later, its displacement gradient is nonzero but its strain tensor and elastic stress vanish.
+
+<Rigor>
+The linear tensor $u_{ik}$ is only the leading approximation to a finite deformation. For large deformations one uses the deformation gradient $F_{ik} = \delta_{ik} + \partial u_i/\partial x_k$, whose polar decomposition $F = RU$ separates a rotation $R$ from a symmetric stretch $U$. The finite strain tensor is $E_{ik} = \tfrac12(F_{mi}F_{mk} - \delta_{ik}) = u_{ik} + \tfrac12(\partial_i u_m)(\partial_k u_m)$, which keeps the quadratic term dropped in the linear theory. Not every symmetric field $u_{ik}$ is a strain field: it must come from a single-valued displacement, a condition expressed by the Saint-Venant compatibility equations. In simply connected domains, compatibility is equivalent to the vanishing of the linearised Riemann curvature built from second derivatives of the strain; in multiply connected bodies, dislocations and incompatible eigenstrains require extra integral conditions. Linear elasticity also ignores the distinction between the reference and deformed configurations, which is justified only while both strains and rotations are small.
+</Rigor>
+
+## 2. Stress: traction on every imagined cut
+
+Deformation is half of the theory; the other half is force. Inside a loaded solid, consider an imaginary plane cut through a point $P$ with unit normal $\mathbf n$. The material on one side of the cut pulls on the material on the other side with a force per unit area called the **traction** $\mathbf t(\mathbf n)$. Because the cut can be oriented in infinitely many directions at the same point, the traction is a vector-valued function of the normal direction. Cauchy's theorem shows that it must be linear in $\mathbf n$:
+$$
+t_i = \sigma_{ik} n_k,
+$$
+which defines the second-rank **stress tensor** $\sigma_{ik}$. The component $\sigma_{xx}$ on a face with normal $\hat{\mathbf x}$ is the normal stress across that face; $\sigma_{xy}$ is a shear component. By convention, normal components are positive in tension; hydrostatic compression of pressure $p$ has $\sigma_{ik} = -p\,\delta_{ik}$.
+
+<Definition term="Stress tensor" symbol="σ_ik">
+The **Cauchy stress tensor** $\sigma_{ik}$ at a point is the symmetric linear map taking a unit normal $\mathbf n$ to the traction $\mathbf t = \sigma\cdot\mathbf n$, that is, $t_i = \sigma_{ik}n_k$. For an ideal fluid at rest, $\sigma_{ik} = -p\,\delta_{ik}$; for a general solid all six independent components of the symmetric tensor may be nonzero. The scalar pressure is $p = -\tfrac13\sigma_{ii}$.
+</Definition>
+
+Why is $\sigma_{ik}$ symmetric? Apply angular momentum balance to a small material cube of side $h$. The tractions on opposite faces produce couples whose net moment is proportional to $h^3$ times differences of stress components, and the antisymmetric part $\sigma_{ik} - \sigma_{ki}$ produces a couple per unit volume. The rotational inertia of the cube scales as mass times $h^2$, hence as $h^5$ times density, while the couple scales as $h^3$. As $h \to 0$ the ratio of torque to inertia grows without bound, so a finite antisymmetric part would demand infinite angular acceleration. In the absence of distributed body couples (as in ordinary non-magnetic, non-chiral continua), the antisymmetric part must vanish: $\sigma_{ik} = \sigma_{ki}$. The symmetry is therefore a consequence of angular momentum conservation, not of Hooke's law.
+
+For a body in static equilibrium, force balance on a small element gives the **equilibrium equations**. The net force on a volume $V$ is the surface integral of the traction plus the body force, and the divergence theorem turns it into a volume integral:
+$$
+\int_V \left(\frac{\partial \sigma_{ik}}{\partial x_k} + \rho g_i\right)dV = 0
+\quad\Longrightarrow\quad
+\frac{\partial \sigma_{ik}}{\partial x_k} + \rho g_i = 0.
+$$
+On the boundary of the body, the traction must match the applied external load: $\sigma_{ik}n_k = t_i^{\text{ext}}$. At an interface between two solids in contact with no friction and no glue, the tractions must balance, so $\sigma^{(1)}_{ik}n_k = \sigma^{(2)}_{ik}n_k$.
+
+<Intuition>
+Stress is not a property of a point in the way that temperature is a single number. At one point inside a loaded beam, a cut perpendicular to the beam sees mostly normal tension, while a cut at 45 degrees sees both normal and shear traction. The stress tensor is the compact list of answers for every possible cut. Its principal axes are the three orthogonal orientations for which the traction is purely normal; the corresponding principal stresses are the eigenvalues of the $3\times3$ matrix $\sigma_{ik}$.
+</Intuition>
+
+Just as the strain tensor has principal values, the stress tensor can be diagonalised. In its principal-axis frame the traction on a face with normal $\mathbf n$ is $\sigma_1 n_1\hat{\mathbf e}_1 + \sigma_2 n_2\hat{\mathbf e}_2 + \sigma_3 n_3\hat{\mathbf e}_3$: there are only normal tractions, with magnitudes $\sigma_1,\sigma_2,\sigma_3$. The largest shear stress in the body equals $(\sigma_1 - \sigma_3)/2$, the radius of the largest Mohr circle; yielding of ductile metals often begins on planes of maximum shear. For an isotropic linear elastic material the principal axes of stress and strain coincide, because $\sigma_{ik} = \lambda u_{ll}\delta_{ik} + 2\mu u_{ik}$ differs from a multiple of the identity only by a multiple of $u_{ik}$.
+
+## 3. Hooke's law for isotropic solids
+
+So far strain and stress are independent fields. An elastic constitutive law connects them. For small departures from an unstressed reference state, the stress must vanish when the strain vanishes and must be a linear function of strain: $\sigma_{ik} = C_{iklm}u_{lm}$. In a general crystal the fourth-rank stiffness tensor $C_{iklm}$ has up to 21 independent components. In an **isotropic** solid it must be built only from the isotropic tensors $\delta_{ik}$, leaving just two independent constants. Equivalently, the elastic free energy density must be an isotropic quadratic function of the symmetric strain.
+
+<Definition term="Hooke's law" symbol="σ_ik = λ u_ll δ_ik + 2μ u_ik">
+For an isotropic linear elastic solid, $\sigma_{ik} = \lambda\,u_{ll}\,\delta_{ik} + 2\mu\,u_{ik}$, where $\lambda$ and $\mu$ are the **Lamé constants**. The constant $\mu$ is the shear modulus: a pure shear strain $u_{xy}$ produces $\sigma_{xy} = 2\mu u_{xy} = \mu\gamma_{xy}$. The constant $\lambda$ has no independent elementary interpretation but combines with $\mu$ to set the bulk modulus $K = \lambda + \tfrac23\mu$ and Poisson's ratio $\nu = \lambda/[2(\lambda+\mu)]$.
+</Definition>
+
+<Derivation title="From isotropic elastic energy to Hooke's law and material moduli" intro="Every step is either an invariance argument, a derivative of the energy, or a trace identity." steps={hookeSteps} />
+
+The elastic energy density is the work stored per unit volume when the strain increases from zero to its final value: $F = \int_0^{u}\sigma_{ik}\,du_{ik} = \tfrac12\sigma_{ik}u_{ik}$. Substituting Hooke's law gives $F = \tfrac12\lambda(u_{ll})^2 + \mu\,u_{ik}u_{ik}$, which is positive for every nonzero strain precisely when the solid is stable. We will check those inequalities explicitly in the exercises: they require $\mu \gt 0$ and $K \gt 0$, which in terms of Young's modulus and Poisson's ratio means $E \gt 0$ and $-1 \lt \nu \lt \tfrac12$.
+
+<InteractiveEquation
+  title="Uniaxial tension in an isotropic elastic solid"
+  formula={String.raw`\varepsilon = \frac{\sigma}{E},\qquad \varepsilon_\perp = -\nu\frac{\sigma}{E},\qquad \frac{\Delta V}{V} = (1-2\nu)\frac{\sigma}{E}`}
+  symbols={[
+    { symbol: '\\sigma', label: 'applied tensile stress', meaning: 'Uniaxial stress along the rod axis in megapascals; all lateral stresses are zero.' },
+    { symbol: 'E', label: "Young's modulus", meaning: 'Axial stiffness in gigapascals. A stiffer solid has smaller strain for the same stress.' },
+    { symbol: '\\nu', label: "Poisson's ratio", meaning: 'Ratio of lateral contraction to axial extension. Stable isotropic solids lie between −1 and 1/2; ordinary metals sit near 0.3.' },
+    { symbol: '\\varepsilon', label: 'axial strain', meaning: 'Fractional elongation along the loading direction, sigma over E.' },
+    { symbol: '\\varepsilon_\\perp', label: 'lateral strain', meaning: 'Fractional contraction in each perpendicular direction, minus nu times sigma over E.' },
+    { symbol: '\\mu, K', label: 'derived moduli', meaning: 'Shear modulus mu = E/[2(1+nu)] and bulk modulus K = E/[3(1−2nu)], both in gigapascals.' },
+  ]}
+  controls={[
+    { key: 'sigma', label: 'Stress σ', min: 10, max: 400, step: 5, defaultValue: 150, unit: 'MPa' },
+    { key: 'E', label: "Young's modulus E", min: 50, max: 300, step: 5, defaultValue: 200, unit: 'GPa' },
+    { key: 'nu', label: "Poisson's ratio ν", min: 0, max: 0.45, step: 0.01, defaultValue: 0.3 },
+  ]}
+  readout={(v) => {
+    const eps = v.sigma / (v.E * 1000);
+    const epsPerp = -v.nu * eps;
+    const dV = (1 - 2 * v.nu) * eps;
+    const mu = v.E / (2 * (1 + v.nu));
+    const K = v.E / (3 * (1 - 2 * v.nu));
+    const energy = 0.5 * v.sigma * eps * 1000;
+    return [
+      { label: 'Axial strain ε', value: `${(eps * 1e3).toFixed(3)}×10⁻³` },
+      { label: 'Lateral strain ε⊥', value: `${(epsPerp * 1e3).toFixed(3)}×10⁻³` },
+      { label: 'Volume change ΔV/V', value: `${(dV * 1e3).toFixed(3)}×10⁻³`, tone: 'accent' },
+      { label: 'Shear modulus μ', value: `${mu.toFixed(1)} GPa` },
+      { label: 'Bulk modulus K', value: `${K.toFixed(1)} GPa` },
+      { label: 'Energy density ½σε', value: `${energy.toFixed(1)} kJ/m³` },
+    ];
+  }}
+  note="At the default values (σ = 150 MPa, E = 200 GPa, ν = 0.30), the axial strain is 0.75×10⁻³, the lateral strain is −0.225×10⁻³, the volume increases by a factor 0.30×10⁻³, μ = 76.9 GPa, K = 166.7 GPa, and the stored energy is 56.3 kJ/m³. Watch K diverge as ν approaches 0.5 while the material becomes nearly incompressible."
+/>
+
+Notice the physical content of the relations. For a uniaxial tensile stress $\sigma$ along $z$, $\sigma_{zz} = \sigma$ and all other stress components vanish, giving $u_{zz} = \sigma/E$, $u_{xx} = u_{yy} = -\nu\sigma/E$, and fractional volume change $\Delta V/V = (1-2\nu)\sigma/E$. Most metals have $\nu$ near $0.3$, so a tensile bar gains volume slightly. Rubber is nearly incompressible with $\nu$ close to $0.5$, so it stretches at almost constant volume. A cork has $\nu$ near zero: it hardly contracts laterally and is therefore useful as a stopper. Some engineered foams have negative Poisson's ratio, expanding sideways when stretched; these **auxetic** materials achieve the effect through hinged cellular microstructure rather than violation of isotropic stability, since $\nu$ remains above $-1$.
+
+<Rigor>
+The two Lamé constants are not all independent degrees of freedom once stability is imposed. A quadratic form is positive definite when its eigenvalues are positive. In the isotropic decomposition below, the bulk term has coefficient $K = \lambda + \tfrac23\mu$ and the shear term has coefficient $\mu$; stability requires $K \gt 0$ and $\mu \gt 0$. Inverting the relations gives $E = 9K\mu/(3K+\mu) = 2\mu(1+\nu)$ and $\nu = (3K-2\mu)/[2(3K+\mu)]$. The map from $(\mu,K)$ in the positive quadrant to $(\mu,\nu)$ is one-to-one onto $\mu \gt 0$ and $-1 \lt \nu \lt \tfrac12$. The value $\nu = \tfrac12$ corresponds to $K \to \infty$ (incompressible), while $\nu \to -1$ corresponds to $K \to 0$ at fixed $\mu$ (a material that easily changes volume but resists shear). The Lamé constant $\lambda$ itself may be negative when $\nu \lt 0$, so negative $\lambda$ is not by itself a sign of instability; $K$ and $\mu$ are the quantities that must be positive. For crystals, the 21 stiffness constants must satisfy analogous positive-definiteness inequalities, and the elastic energy is invariant under the point group of the crystal.
+</Rigor>
+
+## 4. Worked example: strain and stress from a displacement field
+
+<WorkedExample title="A plane-strain field in a steel-like solid" difficulty="Intermediate">
+
+A small deformation of an isotropic solid has displacement field, with coordinates in metres and displacements in metres,
+$u_x = 10^{-3}(3x + 1.5y)$, $u_y = 10^{-3}(1.5x - y)$, $u_z = 0$.
+Take $\lambda = 100$ GPa and $\mu = 50$ GPa. Find the strain tensor, the rotation, the principal strains, the stress tensor, the principal stresses, and the elastic energy density.
+
+<Step n={1} title="Compute the displacement gradients and the strain matrix">
+The partial derivatives are $\partial_x u_x = 3\times10^{-3}$, $\partial_y u_x = 1.5\times10^{-3}$, $\partial_x u_y = 1.5\times10^{-3}$, $\partial_y u_y = -1\times10^{-3}$, and all derivatives with respect to $z$ vanish. Symmetrising gives $u_{xx} = 3\times10^{-3}$, $u_{yy} = -1\times10^{-3}$, $u_{zz} = 0$, and $u_{xy} = u_{yx} = \tfrac12(1.5 + 1.5)\times10^{-3} = 1.5\times10^{-3}$. In matrix form the strain tensor is $\begin{pmatrix} 3 & 1.5 & 0 \\ 1.5 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix}\times10^{-3}$. The rotation angle is $\theta_z = \tfrac12(\partial_x u_y - \partial_y u_x) = \tfrac12(1.5 - 1.5)\times10^{-3} = 0$ (equivalently $\Omega_{xy} = 0$), so the deformation has no local rigid rotation. The dilatation is $u_{ii} = (3 - 1 + 0)\times10^{-3} = 2\times10^{-3}$, a 0.2 percent volume increase.
+</Step>
+
+<Step n={2} title="Find the principal strains">
+The $z$ direction is already a principal axis with eigenvalue $0$. For the $2\times2$ block in the $xy$ plane, the characteristic equation is $(3-s)(-1-s) - 1.5^2 = 0$ with $s$ in units of $10^{-3}$, which becomes $s^2 - 2s - 5.25 = 0$. The roots are $s = (2 \pm \sqrt{4 + 21})/2 = (2 \pm 5)/2$, so the principal strains are $3.5\times10^{-3}$, $-1.5\times10^{-3}$, and $0$. The eigenvector for $3.5\times10^{-3}$ is $(3,1,0)/\sqrt{10}$ and that for $-1.5\times10^{-3}$ is $(1,-3,0)/\sqrt{10}$. As a check, the sum of the eigenvalues is $3.5 - 1.5 + 0 = 2$ in units of $10^{-3}$, equal to the dilatation.
+</Step>
+
+<Step n={3} title="Apply Hooke's law to get the stress tensor">
+With $u_{ll} = 2\times10^{-3}$ and $\lambda = 100$ GPa, the isotropic term is $\lambda u_{ll}\delta_{ik} = 200\,\delta_{ik}$ MPa. Also $2\mu = 100$ GPa, so $2\mu u_{ik}$ contributes $100\times10^{9}$ times each strain component. Hence $\sigma_{xx} = 200 + 300 = 500$ MPa, $\sigma_{yy} = 200 - 100 = 100$ MPa, $\sigma_{zz} = 200 + 0 = 200$ MPa, and $\sigma_{xy} = 100\times10^{9}\times1.5\times10^{-3} = 150$ MPa, with all other off-diagonal components zero. The trace of the stress is $500 + 100 + 200 = 800$ MPa, which agrees with $(3\lambda + 2\mu)u_{ll} = (300 + 100)\ \mathrm{GPa}\times2\times10^{-3} = 800$ MPa.
+</Step>
+
+<Step n={4} title="Principal stresses and elastic energy density">
+Because the material is isotropic, the principal axes of stress coincide with those of strain. The principal stresses are $\sigma_1 = 200 + 100\times10^{9}\times3.5\times10^{-3} = 550$ MPa, $\sigma_2 = 200 - 150 = 50$ MPa, and $\sigma_3 = 200$ MPa; their sum is again $800$ MPa. The energy density is $F = \tfrac12\sigma_{ik}u_{ik} = \tfrac12(\sigma_{xx}u_{xx} + \sigma_{yy}u_{yy} + \sigma_{zz}u_{zz} + 2\sigma_{xy}u_{xy}) = \tfrac12(1.5\times10^{6} - 1.0\times10^{5} + 0 + 4.5\times10^{5})\ \mathrm{J/m^3} = 9.25\times10^{5}\ \mathrm{J/m^3} = 0.925\ \mathrm{MJ/m^3}$. Equivalently, the moduli are $E = \mu(3\lambda+2\mu)/(\lambda+\mu) = 133.3$ GPa and $\nu = \lambda/[2(\lambda+\mu)] = 1/3$, and $F = \tfrac12\sigma_{ik}u_{ik}$ matches $\tfrac12\lambda(u_{ll})^2 + \mu u_{ik}u_{ik}$.
+</Step>
+
+</WorkedExample>
+
+## 5. Limits, counterexamples, and deeper reasons
+
+<Counterexample title="Rigid rotation moves every point but produces zero strain">
+Take the displacement field $u_x = -\theta y$, $u_y = \theta x$, $u_z = 0$ with small constant $\theta$. Its gradient matrix is $\begin{pmatrix} 0 & -\theta & 0 \\ \theta & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$, which is nonzero. Yet its symmetric part vanishes: $\partial_x u_y = \theta$ and $\partial_y u_x = -\theta$ cancel in $u_{xy}$, and all diagonal strains are zero. The rotation vector component is $\theta_z = \tfrac12(\partial_x u_y - \partial_y u_x) = \tfrac12(\theta - (-\theta)) = \theta$, and the antisymmetric gradient is $\Omega_{xy} = -\theta$. This displacement is a rigid rotation about the $z$ axis; every distance between material points is preserved to first order, so there is no strain and, in linear elasticity, no stress. The example refutes the idea that any nonzero displacement gradient means deformation. For a finite rotation of angle $\theta$, the linear strain tensor is no longer zero but of order $\theta^2$, which shows why the linear theory requires small rotations as well as small strains; finite elasticity uses the deformation gradient and the Green–Lagrange strain instead.
+</Counterexample>
+
+<Misconception belief="Stress is just pressure, a single scalar at each point that pushes equally in all directions, so one number per point should describe the forces inside an elastic solid.">
+Pressure is only the isotropic part of stress: $p = -\tfrac13\sigma_{ii}$. A solid under uniaxial tension has a stress tensor with one large tensile eigenvalue and two zero eigenvalues; its mean pressure is negative (a tension) of one third the applied stress, but the full tensor is needed to know the force on any cut. On a plane whose normal makes an angle with the tension axis, the traction has both a normal component and a shear component of magnitude $\tfrac12\sigma\sin 2\theta$. Even in a fluid at rest, where the stress happens to be isotropic, the pressure is the negative of that isotropic stress; once the fluid moves with shear, a single scalar cannot describe it either. The tensor nature of stress is what makes principal stresses, maximum shear, and Mohr's circles meaningful.
+</Misconception>
+
+<Why question="Why are the strain and stress tensors symmetric, and why does an isotropic linear elastic solid need only two elastic constants?">
+  <WhyLevel title="Intuition" depth={1}>
+    Symmetry of strain comes from the geometry of distance: rotating a small neighbourhood changes no lengths, and rotation is precisely the antisymmetric part of the displacement gradient, so only the symmetric part can change distances. Symmetry of stress comes from balance of angular momentum: an antisymmetric stress would spin an infinitesimally small element faster and faster. For the elastic constants, a solid with no preferred direction cannot tell one axis from another. Rotating the strain tensor must leave the energy unchanged, and only two independent quadratic combinations of a symmetric three-dimensional tensor survive that requirement: the square of its trace and its squared norm.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Write $u_{ik} = \tfrac12(\partial_i u_k + \partial_k u_i)$ and note that any antisymmetric part contracted with the symmetric tensor $dx_i dx_k$ vanishes. For stress, balance of angular momentum on a small tetrahedron or cube gives $\varepsilon_{ijk}\sigma_{kj} = 0$ pointwise in the absence of body couples, hence $\sigma_{ij} = \sigma_{ji}$. For isotropy, the energy $F$ is a quadratic form on symmetric $3\times3$ tensors invariant under the rotation group $SO(3)$. The representation of $SO(3)$ on symmetric tensors is irreducible and contains exactly one quadratic invariant from the trace and one from the traceless part, so $F = \tfrac12\lambda(u_{ll})^2 + \mu u_{ik}u_{ik}$ is the most general possibility.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and stability" depth={3}>
+    Decompose $u_{ik} = \tfrac13 u_{ll}\delta_{ik} + e_{ik}$ with $e_{ii} = 0$. Then $u_{ik}u_{ik} = \tfrac13(u_{ll})^2 + e_{ik}e_{ik}$, so $F = \tfrac12 K(u_{ll})^2 + \mu e_{ik}e_{ik}$ with $K = \lambda + \tfrac23\mu$. The two terms are orthogonal under the scalar product on symmetric tensors: $\delta_{ik}e_{ik} = 0$. Positive definiteness of $F$ is therefore equivalent to $K \gt 0$ and $\mu \gt 0$. Solving for Poisson's ratio, $\nu = (3K-2\mu)/[2(3K+\mu)]$, maps the open quadrant $(K,\mu) \in (0,\infty)^2$ monotonically onto $-1 \lt \nu \lt \tfrac12$, with $E = 9K\mu/(3K+\mu) \gt 0$. If $\mu$ were negative, a shear deformation would lower the energy and the solid would be unstable; if $K$ were negative, the solid would collapse under hydrostatic compression. In a crystal, the same positivity argument applies to the $6\times6$ Voigt matrix of stiffness constants, giving 21 independent components constrained by positive definiteness and crystal symmetry.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The decomposition into symmetric and antisymmetric parts and the two-constant isotropic law reappear throughout modern mechanics. In finite elasticity, objectivity requires constitutive laws to depend on the right Cauchy–Green tensor $C = F^T F$, which is symmetric and invariant under rigid rotations; the linear strain is the small-deformation limit of $\tfrac12(C - I)$. In generalised continua with internal rotational degrees of freedom, such as Cosserat micropolar solids, couple stresses allow an antisymmetric part of stress to be balanced by a moment stress tensor rather than by inertia, so stress symmetry can genuinely fail at small scales. In computational materials science, graph neural network interatomic potentials predict the full $3\times3$ stress tensor from atomic environments and enforce rotational equivariance and stress symmetry by construction; isotropic two-constant relations serve as the baseline against which anisotropic crystals, metamaterials, and biological tissues are measured.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From Hooke's law to finite elements, seismology, and learned constitutive laws">
+The equilibrium equations, strain–displacement relation, and Hooke's law derived in this chapter are the three field equations of linear elastostatics. The finite-element method discretises them by minimising the elastic energy over piecewise-polynomial displacement fields, producing element stiffness matrices from $F = \frac12\sigma_{ik}u_{ik}$. In seismology, the same two isotropic moduli determine the speeds of longitudinal and shear waves in rock, $v_p = \sqrt{(K + 4\mu/3)/\rho}$ and $v_s = \sqrt{\mu/\rho}$; measuring both speeds constrains the ratio $K/\mu$ and therefore the composition and partial melting of the mantle. In materials engineering, the elastic tensor is measured by Brillouin scattering or resonant ultrasound spectroscopy, and density-functional theory calculations now supply the full stiffness tensor for thousands of crystals in databases such as Materials Project. In modern machine learning, equivariant neural networks learn stress–strain maps for polymers, alloys, and granular media, using the symmetry of strain and stress as inductive bias; in biomaterials and soft robotics, finite-strain and viscoelastic generalisations replace linear Hooke's law, because tissues and elastomers undergo large, history-dependent deformations.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="lelast-tensors-1"
+  kind="numeric"
+  difficulty={1}
+  answer={0.00048}
+  tolerance={0.000001}
+  hints={[
+    'In uniaxial tension along z, Hooke\'s law in E and ν form gives u_zz = σ/E and u_xx = u_yy = −νσ/E.',
+    'The fractional volume change is the trace of the strain tensor: ΔV/V = u_xx + u_yy + u_zz = (1 − 2ν)σ/E.',
+  ]}
+  solution={String.raw`For uniaxial tension $\sigma = 240$ MPa along $z$, the axial strain is $u_{zz} = \sigma/E = 240\times10^{6}/(200\times10^{9}) = 1.2\times10^{-3}$. Each lateral strain is $u_{xx} = u_{yy} = -\nu\sigma/E = -0.30\times1.2\times10^{-3} = -3.6\times10^{-4}$. The fractional volume change is the trace: $\frac{\Delta V}{V} = u_{xx} + u_{yy} + u_{zz} = (1 - 2\nu)\frac{\sigma}{E} = (1 - 0.60)\times1.2\times10^{-3} = 4.8\times10^{-4}$. So the block's volume increases by $0.048$ percent, or $\Delta V/V = 0.00048$.`}
+  wrongAnswers={[
+    { value: 0.00036, explanation: 'You multiplied the axial strain by ν instead of (1 − 2ν); Poisson contraction reduces the volume increase from 0.0012 to 0.00048.' },
+    { value: 0.0012, explanation: 'You used only the axial strain σ/E and ignored the lateral contraction in the trace.' },
+    { value: 0.00024, explanation: 'You used (1 − 2ν)σ/(2E), which is half the correct trace.' },
+  ]}
+>
+A steel block is loaded in uniaxial tension with axial stress $\sigma = 240$ MPa. Take $E = 200$ GPa and $\nu = 0.30$. Find the fractional volume change $\Delta V/V$ as a decimal.
+</Exercise>
+
+<Exercise
+  id="lelast-tensors-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Because the strain tensor is symmetric and Hooke\'s law maps symmetric tensors to symmetric tensors.',
+    'Angular momentum balance on a small volume element: the torque from an antisymmetric stress scales as volume while rotational inertia falls faster, so in the absence of body couples the antisymmetric part vanishes.',
+    'Because tractions on opposite faces of a volume element are equal and opposite by Newton\'s third law.',
+    'Because stress is pressure plus shear, and shear is symmetric by definition.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Hooke\'s law produces a symmetric stress from a symmetric strain, so symmetry holds in a particular isotropic elastic constitutive model. But the symmetry of stress is required more generally, including in anisotropic elastic solids and fluids, and it follows from angular momentum balance rather than from the constitutive law.',
+    1: '',
+    2: 'Equal and opposite tractions on opposite faces express force balance on a volume element, not moment balance. They do not by themselves equate σ_xy and σ_yx; those act on perpendicular faces, and their equality comes from torque balance.',
+    3: 'Shear components are not symmetric by definition. σ_xy acts on a face with normal x in the y direction, while σ_yx acts on a face with normal y in the x direction; these are distinct components until angular momentum balance identifies them.',
+  }}
+  hints={[
+    'Which conservation law forbids an unbalanced couple on a tiny material element?',
+    'Compare how the antisymmetric stress contribution to torque scales with element size h versus how the element moment of inertia scales.',
+  ]}
+  solution={String.raw`Apply angular momentum balance to a small cube of side $h$. The antisymmetric combination $\sigma_{ik} - \sigma_{ki}$ produces a net couple per unit volume, so the total torque scales as $h^3$. The angular momentum of the cube scales as its moment of inertia times angular velocity, which is proportional to $\rho h^5$ times the rate of rotation. Dividing torque by inertia gives an angular acceleration proportional to $h^{-2}$, which diverges as $h \to 0$ unless the antisymmetric part vanishes. With no distributed body couples to absorb the torque, $\sigma_{ik} = \sigma_{ki}$ pointwise. The strain tensor is symmetric because it is defined as the symmetric part of the displacement gradient; that symmetry is kinematic, whereas stress symmetry is dynamical.`}
+>
+In classical continuum mechanics with no distributed body couples, why is the Cauchy stress tensor symmetric?
+</Exercise>
+
+<Exercise
+  id="lelast-tensors-3"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Write u_ik = (1/3)u_ll δ_ik + e_ik with e_ii = 0 and expand u_ik u_ik, remembering that δ_ik δ_ik = 3 and e_kk = 0.',
+    'Substitute the expanded quadratic form into F = ½λ(u_ll)² + μ u_ik u_ik and collect the coefficient of (u_ll)² to identify K = λ + 2μ/3.',
+    'Positive definiteness requires both coefficients to be positive. Express ν in terms of K and μ and examine the limits K → 0 and K → ∞ at fixed μ.',
+  ]}
+  solution={String.raw`Decompose the symmetric strain tensor into its isotropic and traceless parts: $u_{ik} = \tfrac13 u_{ll}\delta_{ik} + e_{ik}$, where $e_{ii} = 0$. Then $u_{ik}u_{ik} = \left(\tfrac13 u_{ll}\delta_{ik} + e_{ik}\right)\left(\tfrac13 u_{ll}\delta_{ik} + e_{ik}\right) = \tfrac19 (u_{ll})^2 \delta_{ik}\delta_{ik} + \tfrac23 u_{ll} e_{kk} + e_{ik}e_{ik}$. Because $\delta_{ik}\delta_{ik} = 3$ and $e_{kk} = 0$, this simplifies to $u_{ik}u_{ik} = \tfrac13 (u_{ll})^2 + e_{ik}e_{ik}$. Substituting into the elastic energy density gives $F = \tfrac12\lambda (u_{ll})^2 + \mu\left[\tfrac13(u_{ll})^2 + e_{ik}e_{ik}\right] = \tfrac12\left(\lambda + \tfrac23\mu\right)(u_{ll})^2 + \mu\,e_{ik}e_{ik} = \tfrac12 K (u_{ll})^2 + \mu\,e_{ik}e_{ik}$. The two terms involve independent degrees of freedom: the trace $u_{ll}$ can be varied with $e_{ik} = 0$, and the traceless part $e_{ik}$ can be varied with $u_{ll} = 0$. Hence $F \gt 0$ for every nonzero strain if and only if $K \gt 0$ and $\mu \gt 0$. Using $\nu = \lambda/[2(\lambda+\mu)]$ and $K = \lambda + \tfrac23\mu$, one finds $\nu = (3K - 2\mu)/[2(3K + \mu)]$. For fixed $\mu \gt 0$, this is a strictly increasing function of $K$: as $K \to 0^{+}$, $\nu \to -2\mu/(2\mu) = -1$; as $K \to \infty$, $\nu \to 3K/(6K) = \tfrac12$. Therefore $K \gt 0$ and $\mu \gt 0$ are equivalent to $-1 \lt \nu \lt \tfrac12$ together with $\mu \gt 0$ (equivalently $E = 9K\mu/(3K+\mu) \gt 0$).`}
+>
+Starting from the isotropic elastic energy density $F = \tfrac12\lambda(u_{ll})^2 + \mu\,u_{ik}u_{ik}$, decompose the strain into isotropic and traceless parts and show that $F = \tfrac12 K(u_{ll})^2 + \mu\,e_{ik}e_{ik}$ with $K = \lambda + \tfrac23\mu$ and $e_{ik} = u_{ik} - \tfrac13 u_{ll}\delta_{ik}$. Deduce the stability conditions on $K$ and $\mu$, and show that they are equivalent to $-1 \lt \nu \lt \tfrac12$ with $E \gt 0$.
+</Exercise>
+
+## 7. Synthesis
+
+Elasticity in the small-deformation regime is the geometry and mechanics of two symmetric tensors. The **strain tensor** $u_{ik} = \tfrac12(\partial_i u_k + \partial_k u_i)$ is the symmetric part of the displacement gradient; the antisymmetric part is rigid rotation and leaves all distances unchanged. The trace $u_{ii}$ is the fractional volume change, the eigenvalues are the principal strains, and the traceless part is pure shear. The **stress tensor** $\sigma_{ik}$ is defined by the traction $t_i = \sigma_{ik}n_k$ across any plane; its symmetry follows from angular momentum balance, its divergence balances body forces in equilibrium, and its eigenvalues are the principal stresses. **Hooke's law** for an isotropic solid, $\sigma_{ik} = \lambda u_{ll}\delta_{ik} + 2\mu u_{ik}$, is the unique linear isotropic relation between the two, obtained by differentiating the most general quadratic rotational invariant $F = \tfrac12\lambda(u_{ll})^2 + \mu u_{ik}u_{ik}$. Stability requires $\mu \gt 0$ and $K = \lambda + \tfrac23\mu \gt 0$, equivalently $-1 \lt \nu \lt \tfrac12$ and $E \gt 0$. Young's modulus, Poisson's ratio, the shear modulus, and the bulk modulus are four faces of the same two Lamé constants.
+
+The next steps in the theory build directly on this foundation: the thermodynamics of deformation adds thermal expansion and temperature-dependent moduli, anisotropic crystals generalise two constants to a stiffness tensor with up to 21 independent components, and the equilibrium equations in displacements yield the Navier–Cauchy equations whose wave solutions give seismic velocities. Finite elasticity replaces the linear strain with the Green–Lagrange tensor and the stress with the second Piola–Kirchhoff tensor to treat large deformations and buckling.
+
+<Synthesis title="Strain, stress, and Hooke's law at a glance">
+- **Strain:** $u_{ik} = \tfrac12(\partial_i u_k + \partial_k u_i)$; symmetric; the antisymmetric part $\Omega_{ik}$ (rotation vector $\boldsymbol\theta = \tfrac12\nabla\times\mathbf u$) drops out of $ds'^2 - ds^2 = 2u_{ik}dx_idx_k$.
+- **Invariants:** trace $u_{ii} = \delta V/V$; principal strains are eigenvalues; deviator $e_{ik} = u_{ik} - \tfrac13 u_{ll}\delta_{ik}$ is volume-preserving shear.
+- **Stress:** $t_i = \sigma_{ik}n_k$; symmetric from angular momentum balance; equilibrium $\partial_k\sigma_{ik} + \rho g_i = 0$.
+- **Hooke:** $\sigma_{ik} = \lambda u_{ll}\delta_{ik} + 2\mu u_{ik}$; inverse $u_{ik} = \frac{1+\nu}{E}\sigma_{ik} - \frac{\nu}{E}\sigma_{ll}\delta_{ik}$.
+- **Moduli:** $\mu = E/[2(1+\nu)]$, $K = \lambda + \tfrac23\mu = E/[3(1-2\nu)]$, $E = \mu(3\lambda+2\mu)/(\lambda+\mu)$, $\nu = \lambda/[2(\lambda+\mu)]$.
+- **Energy and stability:** $F = \tfrac12\sigma_{ik}u_{ik} = \tfrac12 K(u_{ll})^2 + \mu e_{ik}e_{ik} \gt 0$ for nonzero strain iff $K \gt 0$ and $\mu \gt 0$, i.e. $-1 \lt \nu \lt \tfrac12$.
+
+Use the <Link to="/graph?concept=vector-space">concept graph</Link> to connect vector spaces and linear transformations to tensor diagonalisation, and consult the <Link to="/read/landau-mechanics/least-action">least-action chapter</Link> for the variational principles behind equilibrium and elastic energy.
+</Synthesis>

@@ -1,0 +1,378 @@
+export const bayesSteps = [
+  {
+    op: 'Write the joint probability through the fraud branch',
+    from: String.raw`P(F \cap A)`,
+    to: String.raw`P(F \cap A) = P(A \mid F)\,P(F) = s\,p`,
+    why: String.raw`By the definition of conditional probability, $P(A \mid F) = P(A \cap F)/P(F)$. Rearranging gives the product rule $P(A \cap F) = P(A \mid F)P(F)$. Here $F$ is the event that a request is fraudulent, $A$ is the event that a verification signal fires, $p = P(F)$, and $s = P(A \mid F)$ is the signal's sensitivity.`,
+    identity: String.raw`P(A \cap F) = P(A \mid F)P(F)`,
+  },
+  {
+    op: 'Split the event that the signal fires into two disjoint cases',
+    from: String.raw`A`,
+    to: String.raw`A = (A \cap F) \cup (A \cap F^{c})`,
+    why: String.raw`A request is either fraudulent or legitimate, so $F$ and its complement $F^{c}$ partition the sample space. Intersecting both sides with $A$ divides the alerts into those raised on fraudulent requests and those raised on legitimate requests. The two pieces are disjoint because $F$ and $F^{c}$ cannot both occur.`,
+  },
+  {
+    op: 'Measure the legitimate-request branch',
+    from: String.raw`P(A \cap F^{c})`,
+    to: String.raw`P(A \cap F^{c}) = P(A \mid F^{c})\,P(F^{c}) = f\,(1-p)`,
+    why: String.raw`Apply the same product rule to the legitimate branch. The false-positive rate is $f = P(A \mid F^{c})$, the probability that the signal fires on a legitimate request, and $P(F^{c}) = 1-p$. This term is easy to underestimate: when $p$ is small, the legitimate population $1-p$ is nearly the whole population.`,
+  },
+  {
+    op: 'Add the branches using the law of total probability',
+    from: String.raw`P(A) = P(A \cap F) + P(A \cap F^{c})`,
+    to: String.raw`P(A) = s\,p + f\,(1-p)`,
+    why: String.raw`Because the two pieces of $A$ are disjoint, their probabilities add. The total alert rate is the sum of true alerts per request, $sp$, and false alerts per request, $f(1-p)$.`,
+    identity: String.raw`P(A) = \sum_{i} P(A \mid B_i)P(B_i)`,
+  },
+  {
+    op: 'Divide to obtain Bayes\' rule and the odds form',
+    from: String.raw`P(F \mid A) = \frac{P(F \cap A)}{P(A)}`,
+    to: String.raw`P(F \mid A) = \frac{s\,p}{s\,p + f\,(1-p)}, \qquad O(F \mid A) = \frac{p}{1-p}\cdot\frac{s}{f}`,
+    why: String.raw`Substitute the numerator from step one and the denominator from step four. Dividing numerator and denominator by $1-p$ and writing odds $O = P/(1-P)$ shows the same result multiplicatively: the prior odds are multiplied by the likelihood ratio $s/f$. A finite amount of evidence can only multiply the prior odds by a fixed factor, which is why a rare threat needs a very strong or very specific signal before alerts become mostly genuine.`,
+    identity: String.raw`O(F \mid A) = O(F)\cdot \frac{P(A \mid F)}{P(A \mid F^{c})}`,
+  },
+];
+
+<PrereqNote>
+No technical background is assumed. The only mathematics used is conditional probability and a little algebra, both reviewed in the derivation of Bayes' rule. The chapter is written for defensive analysis: it explains how social engineering works at the level needed to recognize, measure, and resist it, and it deliberately omits operational scripts or step-by-step manipulation instructions.
+</PrereqNote>
+
+Security is often pictured as cryptographic locks and network defenses. Yet many breaches begin when someone inside an organization is persuaded to approve a payment, reset a password, send a file, or reveal a detail about internal systems. *Social engineering* studies how people and organizational routines are influenced this way — and how to build processes that do not depend on every individual spotting every deception. Chapter 1 of Christopher Hadnagy's *Social Engineering: The Art of Human Hacking* introduces what social engineering is, why it succeeds, and why purely technical defenses miss it.
+
+This module develops that overview as a defensive introduction, connecting the opening chapter to information gathering and elicitation: how public information becomes a target picture, how conversation becomes a channel for disclosure, and how probability, process design, and verification reduce risk. You should finish able to explain why a helpful employee is not a weak link to blame, why public data is not automatically harmless, why a good signal can still produce mostly false alarms, and why layered controls outperform training alone.
+
+<SourceRef>Hadnagy, Social Engineering: The Art of Human Hacking (Wiley, 2011), ch. 1</SourceRef>
+
+## 1. Social engineering as a human and organizational phenomenon
+
+<Definition term="Social engineering">
+**Social engineering** is the use of influence, deception, or exploitation of routine processes to persuade a person to take an action or reveal information. It targets human and organizational vulnerabilities — trust, helpfulness, authority, habit, and overload — and often works without any technical exploit at all.
+</Definition>
+
+It helps to separate the technical attack surface from the human one. A technical vulnerability is a flaw in software or configuration that an attacker can trigger directly. A social-engineering attempt goes through a person: a phone call to a help desk, a message that appears to come from a manager, a visitor at a badge-controlled door, or a routine-looking vendor request. Technical controls still matter — multi-factor authentication, access limits, and logging raise the cost of a successful manipulation — but they cannot decide whether a payment request is genuine or whether a caller should receive a password reset.
+
+<Intuition>
+Imagine a locked office building. The technical defenses are the door, the lock, and the alarm. Social engineering is the person hurrying to the door with an armful of boxes who asks you to hold it open. Most of the time the request is exactly what it seems. The security problem is not that helpfulness is a flaw; it is that routine helpfulness becomes a channel an adversary can borrow. Good defenses keep the building helpful while giving people a simple, blameless way to verify a request.
+</Intuition>
+
+Why does influence work? Persuasion research identifies ordinary social heuristics people use to decide quickly, especially under time pressure. **Authority** cues (a title, a plausible executive request) reduce scrutiny. **Urgency and scarcity** narrow attention. **Reciprocity** creates obligation after a courtesy. **Liking** and shared identity increase trust. **Social proof** makes a request seem normal when others appear to comply. **Commitment and consistency** make people reluctant to contradict an earlier small yes. These shortcuts usually serve us well; they become vulnerabilities when one unverified interaction carries high-consequence authority.
+
+<Definition term="Human attack surface">
+The **human attack surface** is the set of people, roles, relationships, and business processes through which an adversary can influence an organization. It includes what employees know about systems and procedures, who can approve payments or access changes, which vendors and partners are trusted, and how much routine work depends on unverified phone calls or messages.
+</Definition>
+
+## 2. The human attack surface and the adversary's workflow, seen defensively
+
+Textbook treatments of social engineering often describe a cycle: gather information about the target, build rapport and elicit details, construct a pretext for a request, influence a decision, and obtain the action. Seeing the cycle from the defender's side turns each stage into a place where detection and friction can be inserted. Information gathering can be reduced by lowering public exposure and noticing unusual interest. Elicitation can be interrupted by verification scripts and a culture that rewards pausing. Pretexts lose force when requests are checked against independently known contacts. High-impact actions can be split across people and systems so that no single conversation grants them.
+
+<Definition term="Pretext">
+A **pretext** is a constructed identity or scenario that makes a request seem routine or justified — for instance, a caller claiming to be from an expected vendor or an internal support team. For defenders, the lesson is that a plausible story is not authentication. Verification must check identity and authority through a channel the requester does not control.
+</Definition>
+
+<Rigor>
+Model one sensitive action as a random loss. Let $P(\text{attempt})$ be the rate at which adversaries attempt the relevant kind of interaction, $P(\text{success} \mid \text{attempt})$ the probability that the attempt obtains the action, $P(\text{undetected} \mid \text{success})$ the probability that it escapes timely detection, and $\text{Impact}$ the loss if it succeeds and remains undetected. A simple risk decomposition is:
+
+$$
+\text{Risk} = P(\text{attempt}) \times P(\text{success} \mid \text{attempt}) \times P(\text{undetected} \mid \text{success}) \times \text{Impact}.
+$$
+
+Each defensive control acts on one or more factors. Public-footprint reduction and monitoring lower or intercept attempts. Training, verification, and least privilege lower the probability of success. Logging and reporting raise detection. Spending limits, separation of duties, and reversibility lower impact. Treating the factors as independent is an approximation used for prioritization, not an exact law; in reality a single control can move several factors.
+</Rigor>
+
+Authorized security testing uses the same concepts under strict boundaries. A red-team engagement requires written authorization, a defined scope, safety constraints, agreed stop conditions, and a reporting process. The objective is to test whether processes and people can be deceived so that the organization can fix systemic weaknesses, not to embarrass individuals. Attempts that target people's health, safety, or personal privacy, or that operate outside the agreed scope, are unethical and often unlawful. This module therefore stays at the level of concepts, recognition signals, measurement, and defense.
+
+## 3. Information gathering: public footprint and the mosaic effect
+
+The first stage of most social-engineering campaigns is learning about the target. In security assessment, the same activity is performed legitimately to show an organization what it exposes.
+
+<Definition term="Open-source intelligence" symbol="OSINT">
+**Open-source intelligence** (OSINT) is information collected from publicly available or lawfully accessible sources and analyzed to answer a question. Sources commonly include an organization's website and press releases, job postings, public filings, conference talks, social-media posts, professional profiles, domain registration records, and document metadata. Gathering can be **passive**, reading without directly interacting with the target's systems, or **active**, which interacts with them and therefore leaves its own traces and may require authorization.
+</Definition>
+
+Individually, most public facts look harmless. An org chart names a chief financial officer. A job advertisement mentions a new enterprise resource planning platform. A conference agenda lists the finance team's quarter-end schedule. A social-media post mentions a new payment approval workflow. Combined, those fragments answer questions an adversary cares about: who can approve a payment, which system holds the records, and when the team is busiest and most likely to accept a hurried request. This aggregation is the **mosaic effect**.
+
+<Counterexample title="The mosaic effect: public fragments, private picture">
+Consider four facts published by a mid-sized company: a press release announcing a new chief financial officer, two job postings naming the accounting platform and saying the finance team is expanding, a conference bio listing a financial controller's attendance at a two-day event, and a social-media post from an employee mentioning month-end close. Each item was shared intentionally and is individually unremarkable. Together they identify a decision maker, the system used for invoices, a two-day window when that decision maker is travelling, and a stressful period when staff are juggling deadlines. No confidential document was stolen, yet the combined picture is operationally sensitive. This is why defensive review asks what a collection of facts reveals together, not only whether each individual fact is public.
+</Counterexample>
+
+Defensive information gathering works in the other direction. An organization maps its own public footprint, identifies which roles and systems are visible from outside, and reduces unnecessary exposure: scrubbing metadata from published documents, limiting detailed organizational charts to those who need them, avoiding public disclosure of internal tool names in job postings where possible, coaching staff about travel and workflow posts, and setting social-media guidance that does not rely on blame. Domain registration and email authentication records can also be reviewed so that lookalike domains and impersonation attempts are easier to detect. Privacy and lawful-use constraints apply throughout: public availability does not automatically make collection ethical, and security assessments must respect scope, consent, and data-protection rules.
+
+## 4. Elicitation: how conversation carries information
+
+Information can also be gathered in direct conversation, without a formal interview.
+
+<Definition term="Elicitation">
+**Elicitation** is a conversation-based approach to drawing out information through dialogue rather than direct interrogation. It relies on rapport, open questions, shared context, and the natural flow of conversation. The same skills are used transparently and with consent in interviewing, user research, and journalism; adversarial elicitation applies them deceptively to obtain information the target did not intend to disclose.
+</Definition>
+
+From a defensive standpoint, recognize general conversational mechanisms rather than memorizing scripts. People disclose more when they feel rapport and reciprocity. Open-ended questions invite narrative, and narratives contain unrequested details. Jargon and shared context lower vigilance because the conversation feels internal. Framing a question as casual curiosity, or asserting a plausible but unverified detail to invite a correction, can lead a speaker to confirm or refine it. Circling back to a topic after apparent changes of subject collects fragments across exchanges. These mechanisms resemble ordinary small talk, sales conversation, and interviews.
+
+Because the mechanisms are ordinary, a single disclosure is not evidence that the employee who spoke was careless or gullible. Organizational conditions shape what is safe to say: unclear classification of information, no simple rule for what may be discussed externally, pressure to be responsive, and a culture that punishes reporting. A defensive program therefore focuses on making the safe response easy and socially normal. Useful signals that a conversation may be steering toward sensitive disclosure include persistent curiosity about internal procedures, technical specifics that the role would not normally need, flattery combined with escalating requests, urgency or authority that discourages checking, and resistance when the employee suggests verifying the request through another channel.
+
+<Definition term="Out-of-band verification">
+**Out-of-band verification** means confirming a request through a separate channel with an independently known contact point — for example, calling the requester back on a number from the internal directory rather than using a number supplied in the message, or confirming a payment change with a second approver in the finance system. The requester does not control the verification channel.
+</Definition>
+
+A simple defensive rule follows: *verify, then trust*, especially for requests involving credentials, personal data, payments, or changes to access and configuration. Verification should be scripted and routine so that asking for it is not an accusation. Employees should have a low-friction, blameless way to report suspicious interactions and near misses; reporting turns a private worry into an organizational signal that can trigger warnings, blocks, or monitoring. Legitimate elicitation remains valuable: interviewers and user researchers practice it with informed consent, transparent purpose, and the participant's right to stop.
+
+<Misconception belief="Social engineering means fake login pages and malicious links, so an organization that blocks suspicious links is protected.">
+Phishing websites are only one delivery channel. Social-engineering attempts also arrive by phone, text, chat, in person, through vendors, or as ordinary workflow requests that contain no link or attachment at all. A request to change a bank account, reset a multi-factor authentication method, or read out a one-time code can succeed through a help desk or a colleague's message. Blocking links reduces one avenue but does not verify identity, authority, or the legitimacy of the request. Defenses therefore combine technical controls such as multi-factor authentication and payment controls with procedure-level verification, least privilege, and reporting.
+</Misconception>
+
+## 5. Quantifying exposure: base rates, false alarms, and layered defenses
+
+Suppose an organization deploys a signal for suspicious requests — for example, a warning that is raised when a request combines an urgent payment change with an unusual sender. The signal is imperfect. Let $F$ be the event that a request is fraudulent, with prior probability $p = P(F)$. Let $A$ be the event that the signal fires. The signal's sensitivity is $s = P(A \mid F)$, and its false-positive rate is $f = P(A \mid F^{c})$. What the defense team actually wants to know is the posterior probability $P(F \mid A)$ that a flagged request is fraudulent.
+
+<Derivation title="Deriving the Bayesian update for a suspicious-request signal" steps={bayesSteps} />
+
+<InteractiveEquation
+  title="How often is a flagged request actually fraudulent?"
+  formula={String.raw`P(F \mid A) = \frac{p\,s}{p\,s + (1-p)\,f}`}
+  symbols={[
+    { symbol: 'p', label: 'Prior P(F)', meaning: 'Base rate of fraudulent requests before looking at the signal.' },
+    { symbol: 's', label: 'Sensitivity P(A | F)', meaning: 'Probability that the signal fires on a fraudulent request.' },
+    { symbol: 'f', label: 'False-positive rate P(A | not F)', meaning: 'Probability that the signal fires on a legitimate request.' },
+    { symbol: String.raw`P(F \mid A)`, label: 'Posterior', meaning: 'Probability that a request is fraudulent given that the signal fired.' },
+  ]}
+  controls={[
+    { key: 'p', label: 'Base rate p (fraudulent requests)', min: 0.001, max: 0.2, step: 0.001, defaultValue: 0.05 },
+    { key: 's', label: 'Sensitivity s', min: 0.5, max: 1, step: 0.01, defaultValue: 0.85 },
+    { key: 'f', label: 'False-positive rate f', min: 0.01, max: 0.5, step: 0.01, defaultValue: 0.1 },
+  ]}
+  readout={(v) => {
+    const p = v.p;
+    const s = v.s;
+    const f = v.f;
+    const trueJoint = p * s;
+    const falseJoint = (1 - p) * f;
+    const alertRate = trueJoint + falseJoint;
+    const posterior = trueJoint / alertRate;
+    const falseShare = falseJoint / alertRate;
+    return [
+      { label: 'P(fraud and alert)', value: `${(trueJoint * 100).toFixed(2)}%` },
+      { label: 'P(legitimate and alert)', value: `${(falseJoint * 100).toFixed(2)}%` },
+      { label: 'Alert rate P(A)', value: `${(alertRate * 100).toFixed(2)}%` },
+      { label: 'Posterior P(fraud given alert)', value: `${(posterior * 100).toFixed(1)}%`, tone: 'accent' },
+      { label: 'False-alarm share of alerts', value: `${(falseShare * 100).toFixed(1)}%`, tone: falseShare > 0.5 ? 'red' : 'green' },
+      { label: 'Alerts per 1,000 requests', value: `${Math.round(alertRate * 1000)}` },
+    ];
+  }}
+  note="At the default settings, 5 percent of requests are fraudulent, the signal catches 85 percent of them, and it fires on 10 percent of legitimate requests. Only 4.25 percent of all requests are true alerts, while 9.5 percent are false alerts. The overall alert rate is 13.75 percent and just 30.9 percent of flags are genuine. Raise the base rate or sensitivity, or lower the false-positive rate, and watch the posterior move. A signal changes beliefs; it does not replace verification."
+/>
+
+<WorkedExample title="Why a strong signal still produces mostly false alarms" difficulty="Intermediate">
+
+A shared service center receives many payment-detail change requests. Historically 2 percent of requests are fraudulent, so $p = 0.02$. A screening rule flags a request when it matches a risky pattern. It flags 80 percent of fraudulent requests, so $s = 0.80$, and it flags 5 percent of legitimate requests, so $f = 0.05$. What fraction of flagged requests are actually fraudulent?
+
+<Step n={1} title="Choose a convenient population">
+Consider 1,000 requests. Since $p = 0.02$, about 20 are fraudulent and 980 are legitimate. Working with counts keeps the conditional probabilities concrete and avoids confusion about which denominator to use.
+</Step>
+
+<Step n={2} title="Count true alerts">
+Of the 20 fraudulent requests, the rule flags $0.80 \times 20 = 16$. These are the true alerts.
+</Step>
+
+<Step n={3} title="Count false alerts">
+Of the 980 legitimate requests, the rule flags $0.05 \times 980 = 49$. These are false alarms. The rate on legitimate requests is small, but it applies to a much larger group.
+</Step>
+
+<Step n={4} title="Compute the posterior probability">
+In total $16 + 49 = 65$ requests are flagged. The share that is fraudulent is $16/65 = 0.24615\ldots$, about 24.6 percent. Equivalently, $75.4$ percent of flags are false alarms.
+</Step>
+
+<Step n={5} title="Check the base-rate threshold and interpret">
+The posterior exceeds one half only when $p \gt f/(s+f) = 0.05/0.85 \approx 0.0588$. Here $p = 0.02$ is below that threshold, so false alarms must dominate. The signal is still useful — it concentrates fraud from 2 percent to nearly 25 percent — but treating every alert as confirmed fraud would overload investigators and unfairly burden legitimate requesters. Pair the signal with a quick verification step rather than automatic rejection.
+</Step>
+
+</WorkedExample>
+
+The pattern in the worked example is the **base-rate fallacy**: judging the strength of a signal by its sensitivity and false-positive rate while ignoring how rare the event is. For rare events, even a specific test produces many false positives. Defensively, this argues for calibrating signals against the actual base rate, reserving high-friction responses for high-posterior cases, and building cheap verification steps that resolve the remaining uncertainty. It also explains alert fatigue: if investigators learn that most flags are noise, they may start ignoring the signal altogether.
+
+Layer on training and process design, and the same probability logic describes disclosure risk. Suppose each social interaction independently carries a baseline probability $q$ that an employee discloses sensitive information before verifying the request. A training and verification program reduces that probability by a fraction $e$, so the effective per-interaction disclosure probability is $q(1-e)$. The probability of at least one disclosure across $n$ independent interactions is then $1 - (1 - q(1-e))^{n}$.
+
+<InteractiveEquation
+  title="Disclosure risk across independent interactions with a layered control"
+  formula={String.raw`R = 1 - \left(1 - q(1-e)\right)^{n}, \qquad q_{\text{eff}} = q(1-e)`}
+  symbols={[
+    { symbol: 'q', label: 'Baseline disclosure probability', meaning: 'Probability that one interaction leads to a sensitive disclosure before any training or verification control.' },
+    { symbol: 'e', label: 'Control effectiveness', meaning: 'Fractional reduction in disclosure probability from training, scripts, and verification.' },
+    { symbol: 'n', label: 'Number of interactions', meaning: 'Independent opportunities in the model; in reality opportunities may be correlated.' },
+    { symbol: 'R', label: 'Probability of at least one disclosure', meaning: 'Complement of the probability that no interaction results in disclosure.' },
+  ]}
+  controls={[
+    { key: 'q', label: 'Baseline disclosure probability q', min: 0.01, max: 0.3, step: 0.01, defaultValue: 0.1 },
+    { key: 'n', label: 'Number of interactions n', min: 1, max: 40, step: 1, defaultValue: 12 },
+    { key: 'e', label: 'Control effectiveness e', min: 0, max: 0.9, step: 0.05, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const q = v.q;
+    const n = Math.round(v.n);
+    const e = v.e;
+    const qeff = q * (1 - e);
+    const risk = 1 - Math.pow(1 - qeff, n);
+    const risk0 = 1 - Math.pow(1 - q, n);
+    const arr = risk0 - risk;
+    const rel = risk0 > 0 ? arr / risk0 : 0;
+    return [
+      { label: 'Effective per-interaction disclosure q(1 - e)', value: `${(qeff * 100).toFixed(1)}%` },
+      { label: 'P(at least one disclosure) with control', value: `${(risk * 100).toFixed(1)}%`, tone: 'accent' },
+      { label: 'P(at least one disclosure) without control', value: `${(risk0 * 100).toFixed(1)}%` },
+      { label: 'Absolute risk reduction', value: `${(arr * 100).toFixed(1)} percentage points` },
+      { label: 'Relative risk reduction', value: `${(rel * 100).toFixed(1)}%` },
+    ];
+  }}
+  note="This is a stylised independence model, not a forecast for a specific organization: real interactions are correlated, attackers adapt, and training decays without reinforcement. At q = 0.10, n = 12, and e = 0.5, the per-interaction probability halves from 10 to 5 percent, yet the chance of at least one disclosure over twelve interactions is still 46.0 percent, down from 71.8 percent without the control. A 35.9 percent relative reduction is valuable and still leaves substantial residual risk. Verification that makes disclosure much less likely, least privilege that limits what can be disclosed, and detection that catches disclosures quickly act on the other factors in the risk decomposition."
+/>
+
+<Why question="Why is awareness training by itself not enough to stop social engineering?">
+  <WhyLevel title="Intuition" depth={1}>
+    Training teaches people what a suspicious request might look like and what to do. That helps, but people are busy, tired, and social. A request that arrives during a crisis, from a senior person, or inside an otherwise normal workflow can bypass even well-informed judgment. Training also fades: a memorable lesson in March may not influence a rushed decision in November. If the organization has no easy verification step, an employee who suspects a problem may still feel pressured to comply.
+  </WhyLevel>
+  <WhyLevel title="Probabilistic structure" depth={2}>
+    In the disclosure model, training reduces $q$ by a fraction $e$ but does not set it to zero. Over $n$ interactions the probability of at least one lapse is $1 - (1 - q(1-e))^{n}$, which grows quickly with $n$ and stays high when $q$ is moderate. Even if each interaction is 95 percent safe, twelve independent interactions leave a 46 percent chance of at least one disclosure. Risk decomposition makes the same point: training acts mainly on $P(\text{success} \mid \text{attempt})$, while attempts, detection failures, and impact remain.
+  </WhyLevel>
+  <WhyLevel title="Signal detection and base rates" depth={3}>
+    If employees are expected to detect deception unaided, they act as an imperfect signal. Low base rates make false alarms frequent: a suspicious-looking request is often legitimate, and repeated false alarms can erode trust and attention. Conversely, a high-consequence request that passes one person's judgment has no second barrier. Layered controls change the problem: out-of-band verification supplies an independent check that does not rely on the employee's confidence, least privilege caps what a single approval can accomplish, and logging detects failures quickly.
+  </WhyLevel>
+  <WhyLevel title="Organizational and research perspective" depth={4}>
+    Security-culture research finds that reporting behavior depends heavily on trust: employees report suspicious contacts and mistakes when doing so is safe, praised, and clearly acted upon, and stay silent when they fear blame. Awareness programs therefore work best when paired with a blameless reporting channel, realistic exercises, and visible improvements to procedures. Studies of phishing simulations also show that click rates are not a clean measure of individual susceptibility; context, workload, and message quality matter. Modern generative language models make convincing pretexts cheap and abundant, which strengthens the case for process-level verification over a model of every possible message.
+  </WhyLevel>
+</Why>
+
+## 6. Ethics, research, and defensive practice
+
+<Research>
+<ResearchConnection title="Human risk management, simulation ethics, and generative-model pressure">
+Contemporary work in security organizations treats social engineering as a human-risk problem rather than a search for gullible individuals. Researchers study how organizational culture, workload, hierarchy, and reporting systems shape whether people verify and report. Authorized simulations, such as controlled phishing or voice exercises, are used to test procedures and train reporting, but they raise ethical questions when they embarrass individuals, collect real credentials, or publish department league tables that encourage blame and concealment. Good programs constrain scope, protect data, provide immediate education, and report systemic gaps rather than individual scores. On the threat side, generative language models and synthesized voices lower the cost of fluent, targeted pretexts and can produce messages at scale in many languages. Defensive research responds with out-of-band verification workflows, anomaly detection on account and payment changes, email and domain authentication, behavioral and transaction monitoring, and limit controls that cap what a single manipulated interaction can achieve. Privacy-preserving OSINT review helps organizations reduce the public footprint that feeds these campaigns.
+</ResearchConnection>
+</Research>
+
+<Definition term="Social-engineering risk program">
+A **social-engineering risk program** is the coordinated set of policies, technical controls, and people processes an organization uses to reduce manipulation risk: public-footprint management, classification and need-to-know rules, verification procedures for sensitive actions, least privilege and separation of duties, authentication and payment controls, monitoring, blameless reporting, and authorized exercises with clear ethics and scope.
+</Definition>
+
+A defensive stance also keeps the analysis proportionate. Most employees are not adversaries, and most unfamiliar requests are legitimate. A workable procedure is therefore fast and ordinary: verify sensitive requests through a known channel, pause and escalate when someone discourages verification, log unusual contacts, and make reporting easy. Overly hostile controls that treat every colleague as a suspect damage the working relationships that security depends on. The aim is not paranoia; it is removing the assumption that a plausible conversation, by itself, authorizes a consequential action.
+
+## 7. Exercises
+
+<Exercise
+  id="soceng-overview-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.319}
+  tolerance={0.002}
+  hints={[
+    'Use Bayes\' rule: the numerator is the joint probability of fraud and alert, $p s$.',
+    'The denominator adds the legitimate branch, $(1-p) f$, to the numerator.',
+    'Compute $0.04 \\times 0.90 = 0.036$ and $0.96 \\times 0.08 = 0.0768$, then divide.',
+  ]}
+  wrongAnswers={[
+    { value: 0.036, explanation: 'This is the joint probability P(fraud and alert). Bayes\' rule divides by the total alert rate P(A) = 0.1128 to obtain the posterior.' },
+    { value: 0.681, explanation: 'You computed the complement, the probability that a flagged request is legitimate: 0.0768/0.1128 = 0.681.' },
+    { value: 0.9, explanation: 'This is the sensitivity, the probability that a fraudulent request is flagged. The question asks for the probability of fraud given that a request was flagged.' },
+  ]}
+  solution={String.raw`Let $F$ be "fraudulent" and $A$ be "flagged". We have $p = 0.04$, $s = P(A \mid F) = 0.90$, and $f = P(A \mid F^{c}) = 0.08$. The joint probability of fraud and alert is $p s = 0.04 \times 0.90 = 0.036$. The joint probability of a legitimate request and an alert is $(1-p) f = 0.96 \times 0.08 = 0.0768$. The total alert rate is $0.036 + 0.0768 = 0.1128$. By Bayes' rule, $P(F \mid A) = 0.036 / 0.1128 = 0.31915\ldots \approx 0.319$. More than two thirds of flagged requests are legitimate because fraudulent requests are rare.`}
+>
+A request-review team estimates that 4 percent of incoming payment-change requests are fraudulent. A signal correctly flags 90 percent of fraudulent requests and incorrectly flags 8 percent of legitimate requests. What is the probability that a flagged request is actually fraudulent? Give a decimal between 0 and 1 to three decimal places.
+</Exercise>
+
+<Exercise
+  id="soceng-overview-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.337}
+  tolerance={0.002}
+  hints={[
+    'First compute the effective per-interaction disclosure probability $q(1-e)$.',
+    'With $q = 0.10$ and $e = 0.50$, the effective probability is $0.05$.',
+    'The probability of at least one disclosure is $1 - (1-0.05)^8$. Compute $0.95^8$ first.',
+  ]}
+  wrongAnswers={[
+    { value: 0.4, explanation: 'You multiplied the effective probability by the number of interactions (0.05 times 8). Risks of independent events combine multiplicatively through the no-disclosure probability, not linearly.' },
+    { value: 0.57, explanation: 'You forgot to apply the training effect: $1 - 0.9^8 = 0.570$. The per-interaction probability after training is $0.10 \\times (1-0.5) = 0.05$.' },
+    { value: 0.663, explanation: 'This is the probability of no disclosure, $0.95^8 = 0.663$. Subtract it from 1 to get the probability of at least one disclosure.' },
+  ]}
+  solution={String.raw`The training and verification control halves the per-interaction disclosure probability: $q_{\text{eff}} = q(1-e) = 0.10 \times (1 - 0.50) = 0.05$. The probability that none of the eight independent interactions leads to disclosure is $(1 - 0.05)^8 = 0.95^8 = 0.66342$. Therefore $P(\text{at least one disclosure}) = 1 - 0.66342 = 0.33658 \approx 0.337$. The linear shortcut $8 \times 0.05 = 0.4$ overstates the risk because it double-counts overlaps.`}
+>
+Under the stylised independence model, an organization has 8 independent social interactions, each with baseline probability $q = 0.10$ of leading to a sensitive disclosure. A training and verification program reduces that probability by $e = 50$ percent. What is the probability of at least one disclosure? Give a decimal to three decimal places.
+</Exercise>
+
+<Exercise
+  id="soceng-overview-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Individually public details become more revealing when combined into a detailed operational picture.',
+    'Encrypting separate files makes them unreadable to outsiders.',
+    'Social engineering relies only on stolen data, so public sources are irrelevant.',
+    'Any single public fact is always enough to expose an account password.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Encryption protects file contents, but the mosaic effect concerns combining public facts such as roles, schedules, and technology names; it is not defeated by encrypting unrelated files.',
+    2: 'Public sources are central to information gathering. Job postings, org charts, publications, and social posts can reveal targets, tools, and timing without any stolen data.',
+    3: 'A single public fact is rarely sufficient on its own; the mosaic effect is precisely about many small facts combining into something sensitive.',
+  }}
+  hints={[
+    'Think about an org chart, a job posting naming a finance system, and a conference schedule.',
+    'Ask what the combined set of facts supports, not what each fact supports alone.',
+  ]}
+  solution={'The mosaic effect is the increase in sensitivity when separate, individually public facts are aggregated. A decision maker named in a press release, a platform named in a job posting, and a travel schedule from a conference page can together reveal who to target, which system to mention, and when a request is most likely to be accepted. Defensive review therefore evaluates what collections of public data reveal.'}
+>
+Which option best describes the mosaic effect in information gathering?
+</Exercise>
+
+<Exercise
+  id="soceng-overview-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from $P(F \\mid A) = ps/(ps + (1-p)f)$ and set it greater than one half.',
+    'Cross-multiply by the positive denominator and collect terms containing $p$.',
+    'Show the inequality is equivalent to $p \\gt f/(s+f)$, then illustrate with $s = 0.8$ and $f = 0.05$.',
+  ]}
+  solution={String.raw`Let $p = P(F)$ lie strictly between 0 and 1, let $s = P(A \mid F) \gt 0$, and let $f = P(A \mid F^{c}) \gt 0$. Bayes' rule gives $P(F \mid A) = ps/(ps + (1-p)f)$. The denominator is positive, so $P(F \mid A) \gt 1/2$ holds exactly when $2ps \gt ps + (1-p)f$. Subtract $ps$ from both sides: $ps \gt (1-p)f = f - pf$. Add $pf$ to both sides: $p(s+f) \gt f$. Since $s+f \gt 0$, divide by $s+f$ to obtain $p \gt f/(s+f)$. Equivalently, the posterior odds exceed one when $(p/(1-p))(s/f) \gt 1$. With $s = 0.8$ and $f = 0.05$, the threshold is $p \gt 0.05/0.85 = 1/17 \approx 0.0588$. If only 2 percent of requests are fraudulent, which is below 5.88 percent, then most flagged requests are false alarms even though the signal catches 80 percent of fraud and fires on only 5 percent of legitimate requests. The practical implication is that verification effort should be calibrated to the posterior, not to the sensitivity alone.`}
+>
+A signal fires on fraudulent requests with probability $s$ and on legitimate requests with probability $f$, while the prior probability that a request is fraudulent is $p$. Prove that the posterior probability $P(F \mid A)$ exceeds one half if and only if $p \gt f/(s+f)$. Then evaluate the threshold for $s = 0.8$ and $f = 0.05$, and state what it implies when the true fraud rate is 2 percent.
+</Exercise>
+
+<Exercise
+  id="soceng-overview-5-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Pause the request and verify it through an independently known channel, such as calling the requester back on a number from the internal directory.',
+    'Ask the caller for an employee identification number and proceed if the number looks plausible.',
+    'Share a small amount of the requested information to be helpful, then ask for confirmation.',
+    'Forward the request to a busy colleague without logging it so the decision is shared.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'An identification number supplied by the caller is not authentication; it can be invented or obtained from the same information gathering that set up the request.',
+    2: 'Partial disclosure already leaks sensitive information and can be leveraged in a later request. Helpfulness does not replace verification.',
+    3: 'Forwarding spreads responsibility without creating a record or a check. Logging and reporting the request is what allows the organization to respond.',
+  }}
+  hints={[
+    'Which option uses a channel the requester does not control?',
+    'Verification should be independent of the story and contact details supplied in the request.',
+  ]}
+  solution={'The safe response is to pause and verify through a separately known channel, such as the internal directory, rather than using contact details supplied by the requester. Verification is most reliable when it is routine and scripted, and the interaction should be logged or reported so the organization can monitor repeated attempts. Employee identification numbers supplied by the caller, partial disclosure, or unlogged forwarding do not establish identity or authority.'}
+>
+An employee receives an urgent call from someone claiming to be an executive assistant who needs immediate confirmation of a vendor payment change. What is the best defensive response?
+</Exercise>
+
+## 8. Synthesis
+
+Social engineering borrows the ordinary machinery of trust, helpfulness, authority, and routine process. Its attack surface is human and organizational: the people who know things, the roles that can approve actions, and the workflows that accept a plausible story as authorization. Information gathering builds a target picture from public fragments, and the mosaic effect makes individually harmless facts sensitive together. Elicitation turns conversation into a disclosure channel through rapport, framing, and social pressure, so verification must rely on an independent channel rather than the target's confidence. Bayes' rule shows why rare threats generate false alarms even with good signals, and the disclosure-risk model shows why training and verification reduce risk without eliminating it. Defenses are layered: reduce public exposure, verify sensitive requests out of band, limit authority through least privilege and separation of duties, log consequential actions, and make reporting safe and blameless.
+
+<Synthesis title="Social engineering overview at a glance">
+- **Definition and scope:** social engineering influences people and processes, not just software; technical controls support but do not replace verification.
+- **Human levers:** authority, urgency, reciprocity, liking, social proof, commitment, and scarcity are normal heuristics that can be exploited under pressure.
+- **Information gathering:** public sources (OSINT) combine into an operational picture; counter it with footprint reduction, metadata hygiene, and monitoring.
+- **Mosaic effect:** sensitivity can emerge from aggregation even when every individual fact is public.
+- **Elicitation:** conversation extracts information through rapport and framing; recognize persistent curiosity and verification resistance, and use out-of-band confirmation.
+- **Bayesian view:** $P(F \mid A) = ps/(ps+(1-p)f)$; alerts are mostly false when $p \lt f/(s+f)$.
+- **Disclosure risk:** $R = 1 - (1 - q(1-e))^{n}$; layered controls lower $q$, limit impact, and raise detection.
+- **Ethics:** authorized testing needs written scope, safety, proportionality, and reporting focused on systemic fixes rather than blame.
+</Synthesis>

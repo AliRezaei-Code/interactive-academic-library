@@ -1,0 +1,394 @@
+export const calculusSteps = [
+  {
+    op: 'Form the slope of the secant through two points',
+    from: String.raw`m_{\sec} = \frac{f(a+h)-f(a)}{(a+h)-a}`,
+    to: String.raw`m_{\sec} = \frac{f(a+h)-f(a)}{h}`,
+    why: 'The points $P(a,f(a))$ and $Q(a+h,f(a+h))$ lie on the graph of $f$. The slope of the line through them is rise over run. The run is $(a+h)-a = h$, provided $h \\neq 0$, so the secant slope is the difference quotient.',
+    geometry: 'As $h$ varies, $Q$ slides along the curve. A large positive $h$ gives a secant far to the right of $P$; a small $h$ gives a secant that hugs the curve near $P$.',
+  },
+  {
+    op: 'Let the second point approach the first',
+    from: String.raw`m_{\sec} = \frac{f(a+h)-f(a)}{h}`,
+    to: String.raw`m_{\tan} = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}`,
+    why: 'The tangent line at $P$ is the limiting position of the secant as $Q$ approaches $P$ along the curve. Taking $h\\to 0$ is exactly this approach. If the limit exists, its value is the slope of the tangent; if the limit fails to exist, the graph has no tangent line of finite slope at $P$.',
+    identity: String.raw`h\to 0 \quad\Longleftrightarrow\quad Q(a+h,f(a+h))\to P(a,f(a))`,
+  },
+  {
+    op: 'Rewrite the same limit with x approaching a',
+    from: String.raw`f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}`,
+    to: String.raw`f'(a) = \lim_{x\to a}\frac{f(x)-f(a)}{x-a}`,
+    why: 'Set $x = a+h$. Then $h = x-a$, and $h\\to 0$ is equivalent to $x\\to a$. The condition $h\\neq 0$ becomes $x\\neq a$. This is the same limit written in the second standard form, useful when $f$ is given as a formula in $x$.',
+  },
+  {
+    op: 'Apply the difference quotient to f(x) = x squared',
+    from: String.raw`f'(a) = \lim_{h\to 0}\frac{(a+h)^2-a^2}{h}`,
+    to: String.raw`f'(a) = \lim_{h\to 0}\frac{a^2+2ah+h^2-a^2}{h} = \lim_{h\to 0}\frac{h(2a+h)}{h}`,
+    why: 'Expand the square: $(a+h)^2 = a^2+2ah+h^2$. Subtracting $a^2$ cancels the constant terms. Factor $h$ from the remaining $2ah+h^2$. Since $h\\neq 0$ in the limit, the factor $h$ may be cancelled before taking the limit.',
+    identity: String.raw`(a+h)^2 = a^2 + 2ah + h^2`,
+  },
+  {
+    op: 'Evaluate the limit of the simplified expression',
+    from: String.raw`f'(a) = \lim_{h\to 0}(2a+h)`,
+    to: String.raw`f'(a) = 2a`,
+    why: 'The expression $2a+h$ is a polynomial in $h$. As $h\\to 0$, it approaches the value obtained by setting $h=0$, namely $2a$. This is consistent with the limit laws for sums and constant multiples. At $a=1$ the tangent slope is $2$; at $a=-3$ it is $-6$.',
+  },
+];
+
+export const epsilonSteps = [
+  {
+    op: 'Simplify the error to be controlled',
+    from: String.raw`|(3x-1)-5|`,
+    to: String.raw`|3x-6| = 3|x-2|`,
+    why: 'Combine the constants inside the absolute value and factor out the coefficient of $x$. The quantity $|(3x-1)-5|$ measures how far the function value is from the proposed limit $5$. The goal is to make this smaller than an arbitrary $\\varepsilon \\gt 0$.',
+  },
+  {
+    op: 'Relate the error to the distance from x to a',
+    from: String.raw`3|x-2|`,
+    to: String.raw`3|x-2| \lt 3\delta`,
+    why: 'Assume $0 \\lt |x-2| \\lt \\delta$ for a positive number $\\delta$ that we will choose. Multiplying the inequality $|x-2| \\lt \\delta$ by $3$ gives $3|x-2| \\lt 3\\delta$. The strict inequality is preserved because $3$ is positive.',
+  },
+  {
+    op: 'Choose delta in terms of epsilon',
+    from: String.raw`3\delta \le \varepsilon`,
+    to: String.raw`\delta = \frac{\varepsilon}{3}`,
+    why: 'Given any $\\varepsilon \\gt 0$, the choice $\\delta = \\varepsilon/3$ is positive and makes $3\\delta = \\varepsilon$. Then $3|x-2| \\lt 3\\delta = \\varepsilon$, which is exactly the required conclusion. The value of $\\delta$ depends on $\\varepsilon$; that dependence is the content of the definition.',
+  },
+  {
+    op: 'Chain the inequalities into the formal conclusion',
+    from: String.raw`0 \lt |x-2| \lt \delta = \frac{\varepsilon}{3}`,
+    to: String.raw`|(3x-1)-5| = 3|x-2| \lt 3\cdot\frac{\varepsilon}{3} = \varepsilon`,
+    why: 'Every step is reversible algebra applied to the assumption. Hence for every $\\varepsilon \\gt 0$ there exists $\\delta = \\varepsilon/3 \\gt 0$ such that $0 \\lt |x-2| \\lt \\delta$ implies $|(3x-1)-5| \\lt \\varepsilon$. By definition, $\\lim_{x\\to 2}(3x-1) = 5$.',
+    geometry: 'On the graph of the line $y=3x-1$, an $\\varepsilon$-band around $y=5$ corresponds to a horizontal $x$-window of half-width $\\varepsilon/3$ around $x=2$. The line stays inside the band throughout that window.',
+  },
+];
+
+<PrereqNote>
+You should be comfortable with function notation, factoring quadratics, rationalizing expressions with square roots, and solving simple inequalities with absolute values. Familiarity with the graphs of polynomials, square roots, trigonometric functions, and exponential functions helps when checking continuity and domains. The chapter builds the limit concept from scratch; everything else rests on the algebra you already have.
+</PrereqNote>
+
+What does it mean to say that a curve has a slope at a single point, or that a moving object has a velocity at a single instant? Both questions ask for a rate of change at a point rather than over an interval, and ordinary algebra alone cannot answer them: the slope formula needs two points, and the speed formula needs two times. The device that turns an interval calculation into a point calculation is the limit. This chapter develops that device, beginning with the tangent and velocity problems, passing through the limit laws and the precise epsilon–delta definition, applying the result to continuity, and arriving at the derivative as the limit of a difference quotient.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 2, pp. 112–200.</SourceRef>
+
+## 1. The tangent and velocity problems
+
+Consider the graph of a function $y=f(x)$ and a point $P(a,f(a))$ on it. Choose a second point $Q(x,f(x))$ with $x\neq a$. The line through $P$ and $Q$ is a **secant line**, and its slope is easy to compute from two coordinates. Imagine now sliding $Q$ along the curve toward $P$. The secant lines pivot around $P$, and their slopes change. If the slopes settle toward a single number as $Q$ approaches $P$, that number is the natural candidate for the slope of the curve at $P$, and the limiting line is the tangent.
+
+The same structure appears in motion. If $s(t)$ is the position of an object at time $t$, the average velocity over $[a,a+h]$ is the change in position divided by the elapsed time, $(s(a+h)-s(a))/h$. That is a difference quotient in disguise. Instantaneous velocity at time $a$ is the limit of average velocities as the interval shrinks to zero. The tangent problem and the velocity problem are one mathematical problem wearing two costumes.
+
+<Definition term="Secant line and tangent line" symbol="P(a,f(a)),\ Q(x,f(x))">
+For $x\neq a$, the secant line through $P(a,f(a))$ and $Q(x,f(x))$ has slope $m_{\sec}=\frac{f(x)-f(a)}{x-a}$. The tangent line to the graph at $P$ is the line through $P$ whose slope is $m_{\tan}=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}$, provided this limit exists as a finite number.
+</Definition>
+
+<Intuition>
+Zoom in on a smooth curve near a point. Because a smooth curve is locally almost straight, a window small enough makes the graph indistinguishable from a line, and that line is the tangent. The secant slope over a window of width $h$ is an average rate of change; it includes some of the curve's bending. Shrinking $h$ removes more and more of the bending. The limit is the instantaneous rate, the slope you would see with infinite magnification.
+</Intuition>
+
+<InteractiveEquation
+  title="Secant slopes approach the tangent slope of f(x) = x²"
+  formula={String.raw`m_{\sec}(h) = \frac{(a+h)^2-a^2}{h} = 2a+h \;\xrightarrow{h\to 0}\; 2a`}
+  symbols={[
+    { symbol: 'a', label: 'Point of tangency', meaning: 'The x-coordinate of the point P(a, a squared) where the tangent is taken.' },
+    { symbol: 'h', label: 'Step size', meaning: 'Horizontal distance from P to the second point Q. The secant slope is computed from the difference quotient.' },
+    { symbol: 'm_{\\sec}', label: 'Secant slope', meaning: 'Average rate of change between a and a+h. For this parabola it equals 2a+h exactly.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Point a', min: -2, max: 3, step: 0.1, defaultValue: 1 },
+    { key: 'h', label: 'Step h', min: 0.05, max: 2, step: 0.05, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const h = v.h;
+    const f = (x) => x * x;
+    const secant = (f(a + h) - f(a)) / h;
+    const tangent = 2 * a;
+    return [
+      { label: 'f(a) = a²', value: f(a).toFixed(2) },
+      { label: 'f(a + h) = (a + h)²', value: f(a + h).toFixed(2) },
+      { label: 'Secant slope m_sec', value: secant.toFixed(3), tone: 'accent' },
+      { label: 'Tangent slope 2a', value: tangent.toFixed(2) },
+      { label: 'Gap m_sec − 2a', value: (secant - tangent).toFixed(2) },
+    ];
+  }}
+  note="The difference quotient simplifies exactly to 2a + h, so the gap between secant and tangent slopes is just h. Decrease h toward 0.05 and the secant slope closes in on 2a without the slider ever setting h equal to zero — the limit describes the target of that approach."
+/>
+
+The algebra in the widget is short enough to see entirely: $(a+h)^2-a^2 = 2ah+h^2$, and dividing by the nonzero step $h$ leaves $2a+h$. Setting $a=1$ gives secant slopes $2+h$. At $h=0.5$ the secant slope is $2.5$; at $h=0.05$ it is $2.05$; the tangent slope is $2$. No single positive $h$ gives exactly $2$, because every secant is steeper than the tangent for this parabola. The limit is the value approached, not a value attained by a particular finite step.
+
+## 2. The limit of a function
+
+The informal idea of a limit is that $f(x)$ gets arbitrarily close to $L$ when $x$ gets sufficiently close to $a$, without requiring $x=a$. Formally, the phrase "arbitrarily close" and "sufficiently close" are quantified by two positive tolerances, epsilon and delta.
+
+<Definition term="Limit of a function" symbol="\lim_{x\to a} f(x) = L">
+We write $\lim_{x\to a} f(x) = L$ when for every $\varepsilon \gt 0$ there exists $\delta \gt 0$ such that $0 \lt |x-a| \lt \delta$ implies $|f(x)-L| \lt \varepsilon$. The condition $0 \lt |x-a|$ excludes $x=a$: the limit depends on the values of $f$ near $a$, not on whether $f(a)$ is defined or on what value it has. The number $L$ is read as "the limit of $f(x)$ as $x$ approaches $a$."
+</Definition>
+
+The table below shows a concrete limit where $f(a)$ is not defined. For $f(x)=(x^2-1)/(x-1)$ and $a=1$, direct substitution gives $0/0$, which has no value. For every $x\neq 1$ the numerator factors as $(x-1)(x+1)$, so $f(x)=x+1$ on the punctured domain.
+
+| $x$ | 0.9 | 0.99 | 0.999 | 1.001 | 1.01 | 1.1 |
+|---|---|---|---|---|---|---|
+| $f(x)=x+1$ | 1.9 | 1.99 | 1.999 | 2.001 | 2.01 | 2.1 |
+
+The values on both sides of $1$ approach $2$. The hole at $x=1$ does not matter: the limit is $2$. A function can also have a limit at a point where it is defined with the "wrong" value, as when $f(x)=x+1$ for $x\neq 1$ but $f(1)=5$. The limit remains $2$ because the definition ignores the value at $1$.
+
+<Definition term="One-sided and infinite limits">
+The right-hand limit $\lim_{x\to a^+} f(x)=L$ requires $f(x)$ to be close to $L$ for $x\gt a$ close to $a$; the left-hand limit $\lim_{x\to a^-} f(x)=L$ does the same for $x\lt a$. The two-sided limit exists and equals $L$ if and only if both one-sided limits exist and both equal $L$. If $f(x)$ grows without bound as $x\to a$, we write $\lim_{x\to a} f(x)=\infty$, which is notation for unbounded growth, not a real limit value; the line $x=a$ is then a vertical asymptote.
+</Definition>
+
+For example, $\lim_{x\to 0^+} 1/x = \infty$ and $\lim_{x\to 0^-} 1/x = -\infty$, so $\lim_{x\to 0} 1/x$ does not exist and $x=0$ is a vertical asymptote. The one-sided limits differ, and neither is finite. On the other hand, $\lim_{x\to 0} 1/x^2 = \infty$: both sides grow without bound in the positive direction.
+
+<Misconception belief="If substituting x = a gives 0/0, the limit does not exist; and whenever f(a) is defined, the limit must equal f(a).">
+Neither statement is correct. The expression $0/0$ is an **indeterminate form**: it tells you that the numerator and denominator both vanish and that further algebra is needed, not that the limit fails to exist. In the example $f(x)=(x^2-1)/(x-1)$, cancellation gives $x+1$ for $x\neq 1$, and the limit is $2$ even though $f(1)$ is undefined. Conversely, a function may be defined at $a$ with a value different from its limit, or may jump between two one-sided limits, in which case the two-sided limit fails to exist or differs from $f(a)$. The limit is determined by behaviour near $a$, not by $f(a)$.
+</Misconception>
+
+## 3. Limit laws and computing limits
+
+The basic limits are combined by a short list of rules. Suppose $\lim_{x\to a} f(x)=L$ and $\lim_{x\to a} g(x)=M$, both finite. Then the sum has limit $L+M$, the difference has limit $L-M$, a constant multiple has limit $cL$, the product has limit $LM$, and the quotient has limit $L/M$ provided $M\neq 0$. Powers and roots follow for values where the expressions are defined, with the usual care for even roots. These laws follow from the epsilon–delta definition; the intuition is that errors add and multiply but remain small when both inputs are close to their limits.
+
+Direct substitution is therefore valid for every polynomial—its limit at $a$ is its value at $a$—and for every rational function whose denominator is nonzero at $a$. For instance, $\lim_{x\to 2}(3x^2-5x+1) = 12-10+1 = 3$. When substitution produces $0/0$, algebra can often expose the common factor. When a square root is involved, multiplying by the conjugate rationalizes the expression. For instance,
+
+$$
+\lim_{x\to 0}\frac{\sqrt{x+4}-2}{x}
+= \lim_{x\to 0}\frac{(\sqrt{x+4}-2)(\sqrt{x+4}+2)}{x(\sqrt{x+4}+2)}
+= \lim_{x\to 0}\frac{x}{x(\sqrt{x+4}+2)}
+= \lim_{x\to 0}\frac{1}{\sqrt{x+4}+2}
+= \frac{1}{4}.
+$$
+
+The cancellation of $x$ is legitimate because $x\to 0$ keeps $x$ away from zero. The final expression is continuous at $0$, so substitution finishes the job.
+
+A third tool is the **squeeze theorem**. If $g(x)\le f(x)\le h(x)$ near $a$ and $\lim_{x\to a} g(x)=\lim_{x\to a} h(x)=L$, then $\lim_{x\to a} f(x)=L$. The standard example is $\lim_{x\to 0} x^2\sin(1/x)=0$: the sine factor oscillates between $-1$ and $1$ and never settles, but $-x^2\le x^2\sin(1/x)\le x^2$ and both bounding functions tend to $0$. The oscillation is trapped in a shrinking envelope.
+
+Limits at infinity describe long-run behaviour. We write $\lim_{x\to\infty} f(x)=L$ when $f(x)$ can be made arbitrarily close to $L$ by taking $x$ sufficiently large, and call $y=L$ a horizontal asymptote. For $p\gt 0$, $\lim_{x\to\infty} 1/x^p = 0$. For a rational function, divide numerator and denominator by the highest power of $x$ in the denominator. Thus
+
+$$
+\lim_{x\to\infty}\frac{3x^2+2}{x^2-5}
+= \lim_{x\to\infty}\frac{3+2/x^2}{1-5/x^2}
+= \frac{3+0}{1-0} = 3.
+$$
+
+If the numerator has lower degree than the denominator, the limit is $0$; if it has higher degree, the expression grows without bound and has no finite limit. Square-root expressions need the same algebra: $\lim_{x\to\infty}(\sqrt{x^2+x}-x)$ is not $0$, because the two large terms nearly cancel. Multiplying by the conjugate gives $\frac{x^2+x-x^2}{\sqrt{x^2+x}+x} = \frac{x}{\sqrt{x^2+x}+x} = \frac{1}{\sqrt{1+1/x}+1}$, which tends to $1/2$.
+
+## 4. The precise definition of a limit
+
+The epsilon–delta definition is a challenge–response game. An adversary chooses any tolerance $\varepsilon \gt 0$ around the claimed limit $L$. You must answer with a tolerance $\delta \gt 0$ around $a$ such that every point $x$ in the punctured interval $(a-\delta,a+\delta)$ with $x\neq a$ is mapped by $f$ into the band $(L-\varepsilon,L+\varepsilon)$. The order of quantifiers matters: $\delta$ is allowed to depend on $\varepsilon$ and on $a$ and $f$, but not on $x$. The same $\delta$ must work for every $x$ in the punctured window.
+
+Geometrically, draw the horizontal band between $y=L-\varepsilon$ and $y=L+\varepsilon$. The definition says that for every such band, no matter how thin, there is a vertical window around $x=a$ such that the graph over that window, except possibly at $x=a$ itself, stays inside the band. If the graph has a jump or blows up at $a$, some horizontal band will inevitably be crossed outside the window, and no $\delta$ will suffice.
+
+<Derivation title="An epsilon–delta proof that the limit of 3x − 1 is 5 as x approaches 2" steps={epsilonSteps} />
+
+<InteractiveEquation
+  title="An epsilon–delta checker for lim (2x + 1) = 2a + 1"
+  formula={String.raw`0 \lt |x-a| \lt \delta \;\Longrightarrow\; |(2x+1)-(2a+1)| = 2|x-a| \lt 2\delta \le \varepsilon`}
+  symbols={[
+    { symbol: 'a', label: 'Approach point', meaning: 'The x-value being approached. For f(x) = 2x + 1 the limit is L = 2a + 1.' },
+    { symbol: '\\varepsilon', label: 'Error tolerance', meaning: 'Radius of the horizontal band around the limit. The challenger chooses it freely.' },
+    { symbol: '\\delta', label: 'Input tolerance', meaning: 'Half-width of the punctured window around a. The defender chooses it; here δ = ε/2 always works.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Approach point a', min: -2, max: 2, step: 0.5, defaultValue: 1 },
+    { key: 'eps', label: 'Epsilon ε', min: 0.1, max: 2, step: 0.05, defaultValue: 0.5 },
+    { key: 'delta', label: 'Chosen delta δ', min: 0.01, max: 1, step: 0.01, defaultValue: 0.2 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const eps = v.eps;
+    const delta = v.delta;
+    const L = 2 * a + 1;
+    const maxError = 2 * delta;
+    const ok = maxError <= eps + 1e-12;
+    return [
+      { label: 'Limit value L = 2a + 1', value: L.toFixed(2) },
+      { label: 'Largest admissible δ = ε/2', value: (eps / 2).toFixed(3) },
+      { label: 'Error bound 2δ on the window', value: maxError.toFixed(3), tone: ok ? 'green' : 'red' },
+      { label: 'Verdict', value: ok ? 'Guaranteed: 2δ ≤ ε, so the whole window maps inside L ± ε' : 'Fails: some x in the window has |f(x) − L| larger than ε', tone: ok ? 'green' : 'red' },
+    ];
+  }}
+  note="For the linear function 2x + 1, the error is exactly 2|x − a|, so the valid choice δ = ε/2 is independent of a. Move δ above ε/2 and the verdict turns red: points just inside the window escape the horizontal band. The graph of the error is checked from the definition, not assumed."
+/>
+
+<Rigor>
+The definition has several structural consequences worth stating explicitly. First, a limit is unique: if both $L$ and $M$ satisfy the definition, then for any $\varepsilon \gt 0$ one can pick points with $|f(x)-L|\lt\varepsilon$ and $|f(x)-M|\lt\varepsilon$, so $|L-M|\le |L-f(x)|+|f(x)-M|\lt 2\varepsilon$; letting $\varepsilon\to 0$ forces $L=M$. Second, limits behave with one-sided limits: $\lim_{x\to a} f(x)=L$ if and only if both $\lim_{x\to a^-} f(x)$ and $\lim_{x\to a^+} f(x)$ exist and equal $L$. Third, the limit laws are theorems, proved by bounding $|(f(x)+g(x))-(L+M)|$ by $|f(x)-L|+|g(x)-M|$ and choosing tolerances $\varepsilon/2$ for each term. The squeeze theorem follows by writing $|f(x)-L|\le\max(|g(x)-L|,|h(x)-L|)$ near $a$. Finally, the same definition at infinity replaces $0\lt |x-a|\lt\delta$ by $x\gt N$: for every $\varepsilon\gt 0$ there is $N$ such that $x\gt N$ implies $|f(x)-L|\lt\varepsilon$.
+</Rigor>
+
+## 5. Continuity and the Intermediate Value Theorem
+
+Continuity is what happens when the limit at a point agrees with the value at the point. It rules out holes, jumps, and vertical blow-ups inside an interval, and it is the hypothesis behind the theorems that let us locate roots and evaluate limits by substitution.
+
+<Definition term="Continuity at a point" symbol="f \text{ continuous at } a">
+A function $f$ is continuous at $a$ if $f(a)$ is defined, $\lim_{x\to a} f(x)$ exists, and $\lim_{x\to a} f(x) = f(a)$. Equivalently, for every $\varepsilon \gt 0$ there is $\delta \gt 0$ such that $|x-a|\lt \delta$ implies $|f(x)-f(a)|\lt\varepsilon$; the punctured condition disappears because the value at $a$ is now required to match the limit. A function is continuous on an interval if it is continuous at every interior point and has the appropriate one-sided continuity at endpoints.
+</Definition>
+
+Discontinuities are classified by how the limit fails. A **removable discontinuity** occurs when the limit exists but $f(a)$ is undefined or differs from the limit, as with $(x^2-1)/(x-1)$ at $1$ (the graph has a hole that could be filled by redefining one value). A **jump discontinuity** occurs when the one-sided limits exist but differ, as with the step function that is $0$ for $x\lt 0$ and $1$ for $x\ge 0$. An **infinite discontinuity** occurs when $f$ grows without bound at $a$, as with $1/x$ at $0$ or $1/x^2$ at $0$. A function that is not defined on one side, like $\sqrt{x}$ at $0$, is right-continuous there.
+
+Polynomials are continuous everywhere. Rational functions are continuous wherever their denominators are nonzero. Square-root functions are continuous on their domains, and trigonometric, exponential, and logarithmic functions are continuous on their domains. Arithmetic combinations and compositions of continuous functions are continuous wherever they are defined. This is why direct substitution works for the elementary functions in their domains.
+
+<Definition term="Intermediate Value Theorem">
+If $f$ is continuous on the closed interval $[a,b]$ and $N$ is any number between $f(a)$ and $f(b)$, then there exists at least one $c$ in the open interval $(a,b)$ with $f(c)=N$. In particular, if $f(a)$ and $f(b)$ have opposite signs, then $f(c)=0$ for some $c$ between $a$ and $b$.
+</Definition>
+
+The theorem is an existence statement: it guarantees a root or a crossing without telling you how to find it. For $f(x)=x^3+x-1$, we have $f(0)=-1$ and $f(1)=1$, so a root lies in $(0,1)$. Checking further, $f(0.68)=0.68^3+0.68-1=-0.005568$ and $f(0.69)=0.69^3+0.69-1=0.018509$, so the root is trapped between $0.68$ and $0.69$; bisection would shrink the bracket further. The theorem requires continuity on the whole closed interval: the step function that equals $-1$ below $0$ and $+1$ above $0$ jumps over $0$ without taking the value $0$.
+
+## 6. The derivative as a function
+
+The limit of the secant slopes defines a new function. At each point where the limit exists, assign to $a$ the number $f'(a)$. This function is the derivative, and it packages all the tangent slopes of $f$ into one object.
+
+<Definition term="Derivative at a point" symbol="f'(a)">
+The derivative of $f$ at $a$ is $f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h} = \lim_{x\to a}\frac{f(x)-f(a)}{x-a}$, provided the limit exists as a finite number. When it exists, $f$ is differentiable at $a$. The derivative $f'(a)$ is the instantaneous rate of change of $f$ with respect to its input at $a$, measured in output units per input unit. In Leibniz notation, if $y=f(x)$, then $\frac{dy}{dx}\big|_{x=a}$ denotes the same number.
+</Definition>
+
+<Definition term="Tangent line and linear approximation" symbol="y = f(a) + f'(a)(x-a)">
+If $f$ is differentiable at $a$, the tangent line to the graph at $(a,f(a))$ is $y = f(a)+f'(a)(x-a)$. For $x$ near $a$, $f(x)\approx f(a)+f'(a)(x-a)$, and the approximation error is small compared with $|x-a|$; this linear approximation is the first-order Taylor polynomial of $f$ at $a$.
+</Definition>
+
+<Derivation title="From secant slope to the derivative of x squared" steps={calculusSteps} />
+
+The derivative is itself a function of $a$. Replacing $a$ by $x$ in the definition at points where the limit exists gives $f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}$. For $f(x)=x^2$ the computation above gives $f'(x)=2x$: the derivative maps each input to twice that input. The notation $f'$ is read "f prime," and the process of computing it is differentiation. Differentiating again produces the second derivative $f''$, which for position is acceleration; further derivatives $f'''$, $f^{(4)}$, and so on follow the same pattern, with primes becoming unwieldy beyond three.
+
+<WorkedExample title="Differentiating the square root at x = 4" difficulty="Introductory">
+
+Use the definition of the derivative to find $f'(4)$ for $f(x)=\sqrt{x}$, and write the equation of the tangent line at $(4,2)$.
+
+<Step n={1} title="Write the difference quotient">
+With $a=4$ and $f(4)=2$, the derivative is the limit of the slope between $(4,2)$ and $(4+h,\sqrt{4+h})$: $f'(4) = \lim_{h\to 0}\frac{\sqrt{4+h}-2}{h}$. Substituting $h=0$ gives $0/0$, so this is an indeterminate form that requires algebra.
+</Step>
+
+<Step n={2} title="Rationalize the numerator">
+Multiply numerator and denominator by the conjugate $\sqrt{4+h}+2$. The numerator becomes $(4+h)-4=h$ by the difference-of-squares identity, so $\frac{\sqrt{4+h}-2}{h}\cdot\frac{\sqrt{4+h}+2}{\sqrt{4+h}+2} = \frac{h}{h(\sqrt{4+h}+2)} = \frac{1}{\sqrt{4+h}+2}$. The cancellation of $h$ is valid because $h\neq 0$ in the limit.
+</Step>
+
+<Step n={3} title="Evaluate the limit">
+The simplified expression is continuous at $h=0$, so substitution gives $f'(4) = \lim_{h\to 0}\frac{1}{\sqrt{4+h}+2} = \frac{1}{\sqrt{4}+2} = \frac{1}{4}$.
+</Step>
+
+<Step n={4} title="Write the tangent line and check numerically">
+The tangent line is $y = 2 + \frac{1}{4}(x-4) = \frac{x}{4}+1$. At $x=4.04$ it predicts $y=2.01$, while $\sqrt{4.04}\approx 2.009975$. The secant slope between $x=4$ and $x=4.04$ is $(2.009975-2)/0.04\approx 0.2494$, close to $0.25$, confirming that the tangent slope is the limit of nearby secant slopes.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Continuity without differentiability: |x| at zero">
+The absolute-value function $f(x)=|x|$ is continuous everywhere, including at $x=0$, since $\lim_{x\to 0}|x|=0=|0|$. Check differentiability at $0$ with one-sided difference quotients. For $h\gt 0$, $|h|/h = 1$, so the right-hand limit is $1$. For $h\lt 0$, $|h|/h = -1$, so the left-hand limit is $-1$. Because the two one-sided limits disagree, $\lim_{h\to 0}|h|/h$ does not exist, and $f$ is not differentiable at $0$. The graph has a corner there and no unique tangent line. A vertical tangent also defeats differentiability in the finite sense: for $g(x)=x^{1/3}$ the difference quotient at $0$ is $h^{-2/3}$, which grows without bound, so $g'(0)$ does not exist as a finite number even though $g$ is continuous. A jump discontinuity is worse still: a function that is discontinuous at $a$ can never be differentiable at $a$.
+</Counterexample>
+
+<Rigor>
+Differentiability at $a$ implies continuity at $a$. To prove it, write for $x\neq a$ the identity $f(x)-f(a) = \frac{f(x)-f(a)}{x-a}\,(x-a)$. As $x\to a$, the difference quotient tends to $f'(a)$ by hypothesis, and $x-a\to 0$. The product rule for limits therefore gives $\lim_{x\to a}(f(x)-f(a)) = f'(a)\cdot 0 = 0$, so $\lim_{x\to a} f(x)=f(a)$, which is continuity. The converse fails, as $|x|$ shows. The difference-quotient limit exists exactly when the left and right limits of the quotient exist and agree; this criterion produces the corner, cusp, and vertical-tangent failures. On an interval, differentiability is a pointwise property, and a function can be differentiable everywhere except at isolated points or at a dense set of points. A differentiable function need not have a continuous derivative: the function $x^2\sin(1/x)$ for $x\neq 0$ with value $0$ at the origin is differentiable at $0$, but its derivative oscillates without a limit near $0$.
+</Rigor>
+
+<Research>
+The limit and derivative machinery of this chapter is the foundation of numerical optimization and machine learning. Gradient descent minimizes a loss function by repeatedly stepping opposite its gradient, the vector of partial derivatives; in one dimension that gradient is exactly the derivative defined here. Numerical software can approximate $f'(x)$ with a forward difference $(f(x+h)-f(x))/h$, whose truncation error is proportional to $h$, or with a central difference $(f(x+h)-f(x-h))/(2h)$, whose truncation error is proportional to $h^2$. Both suffer from round-off when $h$ becomes too small, which is why automatic differentiation is preferred: it evaluates exact derivatives of a computation to working precision by applying the chain rule to elementary operations and storing intermediate values. Automatic differentiation computes the same mathematical derivative that the limit defines, without forming a limit or choosing a step size. Non-smooth functions such as the rectified linear unit $\max(0,x)$ are continuous but not differentiable at zero; optimization there uses one-sided derivatives or subgradients, a direct practical consequence of the $\lvert x\rvert$ counterexample.
+</Research>
+
+<Why question="Why is the derivative defined as a limit of difference quotients, and why does the epsilon–delta definition matter for it?">
+  <WhyLevel title="Intuition" depth={1}>
+    Average speed over an interval is easy to measure: distance divided by time. Instantaneous speed on a speedometer cannot be measured by dividing over zero seconds, but as the interval gets shorter the average speed settles onto the reading. The difference quotient is the average; the limit extracts the instantaneous value. A finite step $h$ always leaves a little curvature in the answer, so no fixed $h$ is exact for a curved graph. The limit removes the arbitrary choice of $h$ by asking what all small steps are converging toward.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The secant slope $(f(a+h)-f(a))/h$ is an average rate of change. If those slopes converge to the same number no matter how $h$ approaches zero from either side, the graph has a well-defined tangent slope at $a$, and we call that number $f'(a)$. The limit exists only when both one-sided difference quotients exist and agree, which is why corners such as $\lvert x\rvert$ at zero are excluded. Differentiability is stronger than continuity: the difference quotient identity $f(x)-f(a)=\frac{f(x)-f(a)}{x-a}(x-a)$ shows that a finite derivative forces $f(x)\to f(a)$.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    Differentiability at $a$ is equivalent to the existence of a number $m$ such that $f(a+h)-f(a)-mh = o(h)$ as $h\to 0$, meaning the remainder divided by $h$ tends to zero. Taking $m=f'(a)$ turns this into the epsilon–delta statement that for every $\varepsilon\gt 0$ there is $\delta\gt 0$ with $|h|\lt\delta$ implying $|f(a+h)-f(a)-f'(a)h|\le\varepsilon|h|$. This says the graph is approximated by its tangent line to first order. In one dimension it is the definition of the Fréchet derivative, and it generalises directly to functions of several variables, where a linear map replaces the slope, and to manifolds, where derivatives act between tangent spaces.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Limits and derivatives underpin numerical analysis, differential equations, control theory, physics, and optimization. Finite-difference formulas approximate derivatives with controllable truncation error: central differences are second-order accurate, and Richardson extrapolation combines step sizes to cancel leading error terms. Automatic differentiation instead propagates exact derivative values through a program via the chain rule, enabling gradients for neural networks with millions of parameters. The epsilon–delta viewpoint also clarifies numerical stability: a limit that exists in exact arithmetic may be obscured by round-off when subtraction cancels leading digits. Modern machine learning adds another twist: models contain continuous but non-differentiable pieces such as ReLU, so training relies on subgradients or smoothed surrogates, and the mathematics of limits tells us exactly what is lost at those kinks.
+  </WhyLevel>
+</Why>
+
+## 7. Exercises
+
+<Exercise
+  id="calculus-limits-1"
+  kind="numeric"
+  difficulty={1}
+  answer={6}
+  tolerance={0.001}
+  hints={[
+    'Try direct substitution first and notice what happens at $x=3$.',
+    'Factor the numerator as a difference of squares and cancel the common factor for $x \\neq 3$.',
+  ]}
+  solution={'Direct substitution gives $0/0$, so factor: $x^2-9=(x-3)(x+3)$. For every $x \\neq 3$, the factor $x-3$ cancels and the expression equals $x+3$. Therefore $\\lim_{x\\to 3}\\frac{x^2-9}{x-3}=\\lim_{x\\to 3}(x+3)=3+3=6$. The cancellation is valid because the limit never evaluates at $x=3$ itself.'}
+>
+Evaluate $\lim_{x\to 3}\dfrac{x^2-9}{x-3}$.
+</Exercise>
+
+<Exercise
+  id="calculus-limits-2"
+  kind="numeric"
+  difficulty={2}
+  answer={0.1667}
+  tolerance={0.001}
+  hints={[
+    'Write the derivative at $9$ as the limit of the difference quotient with $f(x)=\\sqrt{x}$.',
+    'Multiply numerator and denominator by the conjugate $\\sqrt{9+h}+3$ to remove the square root from the numerator.',
+  ]}
+  solution={"By definition, $f'(9)=\\lim_{h\\to 0}\\frac{\\sqrt{9+h}-\\sqrt{9}}{h}$. Rationalize the numerator: $\\frac{\\sqrt{9+h}-3}{h}\\cdot\\frac{\\sqrt{9+h}+3}{\\sqrt{9+h}+3}=\\frac{(9+h)-9}{h(\\sqrt{9+h}+3)}=\\frac{1}{\\sqrt{9+h}+3}$. Now substitute $h=0$: $f'(9)=\\frac{1}{3+3}=\\frac{1}{6}\\approx 0.1667$."}
+>
+For $f(x)=\sqrt{x}$, use the definition of the derivative to find $f'(9)$. Give your answer as a decimal to four places.
+</Exercise>
+
+<Exercise
+  id="calculus-limits-3"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'If $f$ is continuous at $a$, then $f$ is differentiable at $a$.',
+    'If $f$ is differentiable at $a$, then $f$ is continuous at $a$.',
+    'A function is differentiable at $a$ only if its graph has a vertical tangent at $a$.',
+    'Continuity and differentiability are equivalent conditions at every point.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Continuity does not imply differentiability. The absolute-value function is continuous at zero but has no derivative there because the one-sided difference quotients are minus one and plus one.',
+    2: 'A vertical tangent makes the difference quotient grow without bound, so the derivative fails to exist as a finite number. Differentiability requires a finite limit.',
+    3: 'The implication runs in one direction only: differentiability implies continuity, but continuity does not imply differentiability.',
+  }}
+  hints={[
+    'Test each direction of implication with a simple example such as the absolute-value function.',
+    'Recall the proof that writes f(x) minus f(a) as the difference quotient times (x minus a).',
+  ]}
+  solution={'Differentiability at $a$ means $f\'(a)=\\lim_{x\\to a}(f(x)-f(a))/(x-a)$ exists and is finite. Writing $f(x)-f(a)=[(f(x)-f(a))/(x-a)](x-a)$ and letting $x\\to a$ shows the product tends to $f\'(a)\\cdot 0=0$, so $f(x)\\to f(a)$, which is continuity. The converse fails for $f(x)=\\lvert x\\rvert$ at $0$, and a vertical tangent fails the existence of a finite derivative.'}
+>
+Which implication is always true at a point $a$?
+</Exercise>
+
+<Exercise
+  id="calculus-limits-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start by simplifying $|(x^2+2x)-3|$ and factoring it when $x$ is near $1$.',
+    'Bound the factor $|x+3|$ by first restricting $|x-1|$ to be less than $1$, then choose $\\delta$ as the minimum of $1$ and a multiple of $\\varepsilon$.',
+  ]}
+  solution={'We want $\\lim_{x\\to 1}(x^2+2x)=3$. The absolute error is $|x^2+2x-3|=|x-1||x+3|$. First restrict $x$ to be within $1$ of $1$: if $0\\lt|x-1|\\lt 1$, then $1\\lt x\\lt 2$, so $4\\lt x+3\\lt 5$ and $|x+3|\\lt 5$. Hence $|x^2+2x-3|\\lt 5|x-1|$. Given $\\varepsilon\\gt 0$, choose $\\delta=\\min(1,\\varepsilon/5)$. Then whenever $0\\lt|x-1|\\lt\\delta$, both $|x-1|\\lt 1$ and $|x-1|\\lt\\varepsilon/5$ hold, so $|(x^2+2x)-3|\\lt 5\\cdot(\\varepsilon/5)=\\varepsilon$. By the epsilon–delta definition, the limit is $3$. The preliminary restriction $\\delta\\le 1$ is what allows the variable factor $|x+3|$ to be bounded by a constant independent of $x$; removing it and choosing $\\delta=\\varepsilon/5$ alone would leave the bound unjustified when $x$ is large.'}
+>
+Prove from the epsilon–delta definition that $\lim_{x\to 1}(x^2+2x)=3$.
+</Exercise>
+
+<Exercise
+  id="calculus-limits-5"
+  kind="numeric"
+  difficulty={1}
+  answer={3}
+  tolerance={0.001}
+  hints={[
+    'Divide numerator and denominator by the highest power of $x$ appearing in the denominator.',
+    'Use $\\lim_{x\\to\\infty} 1/x^2 = 0$.',
+  ]}
+  solution={'Divide numerator and denominator by $x^2$: $\\frac{3x^2+2}{x^2-5}=\\frac{3+2/x^2}{1-5/x^2}$. As $x\\to\\infty$, both $2/x^2$ and $5/x^2$ tend to $0$, so the quotient tends to $(3+0)/(1-0)=3$. The horizontal asymptote is $y=3$.'}
+>
+Evaluate $\lim_{x\to\infty}\dfrac{3x^2+2}{x^2-5}$.
+</Exercise>
+
+## 8. Synthesis
+
+Limits turn local behaviour into precise mathematics. The secant slope and average velocity are difference quotients, and their limits define tangent slope and instantaneous velocity. A limit exists when the values of the function can be forced into any horizontal band around $L$ by confining $x$ to a sufficiently small punctured window around $a$; the epsilon–delta formulation makes that statement quantitative and rules out relying on $f(a)$ or on one side of the point alone. Limit laws, factoring, rationalization, and the squeeze theorem compute limits in practice, while limits at infinity describe horizontal asymptotes. Continuity is the agreement of limit and value, and it yields the Intermediate Value Theorem for locating roots. Finally, the derivative is the limit of the difference quotient as a function of its point: slopes of tangents, rates of change, and the linear approximation that best fits the graph to first order. Differentiability implies continuity, but continuous functions such as $|x|$ can have corners where no derivative exists.
+
+<Synthesis title="Limits and derivatives at a glance">
+- **Secant to tangent:** $m_{\sec}=\frac{f(a+h)-f(a)}{h}$, and $f'(a)=\lim_{h\to 0}m_{\sec}=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}$.
+- **Limit:** $\lim_{x\to a}f(x)=L$ means every horizontal $\varepsilon$-band around $L$ has a punctured $\delta$-window around $a$ that stays inside it; the value at $a$ is irrelevant.
+- **Limit laws and techniques:** polynomial and rational direct substitution where defined, factoring, conjugate multiplication, squeeze theorem, and leading-order division at infinity.
+- **Continuity:** $f$ is continuous at $a$ when $\lim_{x\to a}f(x)=f(a)$; the Intermediate Value Theorem turns continuity on $[a,b]$ into guaranteed crossings and roots.
+- **Derivative:** instantaneous rate of change and tangent slope, with $f'(a)=2a$ for $f(x)=x^2$ and $f'(4)=1/4$ for $\sqrt{x}$; differentiability implies continuity but not conversely ($\lvert x\rvert$ at zero).
+
+The next chapter turns these limits into efficient differentiation rules—constant multiple, sum, product, quotient, and chain rules—for polynomials, exponentials, and trigonometric functions. The definitions here remain the justification for every one of those shortcuts.
+</Synthesis>

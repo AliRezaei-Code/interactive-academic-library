@@ -1,0 +1,382 @@
+export const valueSteps = [
+  {
+    op: 'Expand the return inside the expectation',
+    from: String.raw`V^\pi(s) = \mathbb{E}_\pi\!\left[G_t \mid S_t = s\right]`,
+    to: String.raw`V^\pi(s) = \mathbb{E}_\pi\!\left[R_{t+1} + \gamma G_{t+1} \mid S_t = s\right]`,
+    why: String.raw`The return $G_t$ is the discounted sum of all rewards from step $t$ onward. Separate its first term $R_{t+1}$ from the rest: every later reward carries one extra factor of $\gamma$, so the tail is exactly $\gamma G_{t+1}$. Expectation is linear, so the split passes through it.`,
+    identity: String.raw`G_t = R_{t+1} + \gamma G_{t+1}`,
+    geometry: 'On a reward timeline, moving the origin one step to the right removes the first reward and rescales the remaining discounted stream by γ.',
+  },
+  {
+    op: 'Condition on the first action and the next state',
+    from: String.raw`V^\pi(s) = \mathbb{E}_\pi\!\left[R_{t+1} + \gamma G_{t+1} \mid S_t = s\right]`,
+    to: String.raw`V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s'} T(s' \mid s, a)\left[R(s,a,s') + \gamma\, \mathbb{E}_\pi\!\left[G_{t+1} \mid S_{t+1} = s', A_t = a, S_t = s\right]\right]`,
+    why: String.raw`Use the law of total expectation twice. First average over the action $A_t$, drawn from $\pi(\cdot \mid s)$. Then average over the next state $S_{t+1}$, drawn from $T(\cdot \mid s, a)$. The immediate reward is summarized by its conditional mean $R(s,a,s') = \mathbb{E}[R_{t+1} \mid S_t=s, A_t=a, S_{t+1}=s']$.`,
+    identity: String.raw`\mathbb{E}[X \mid S_t = s] = \sum_a \pi(a \mid s) \sum_{s'} T(s' \mid s, a)\, \mathbb{E}[X \mid S_t=s, A_t=a, S_{t+1}=s']`,
+  },
+  {
+    op: 'Apply the Markov property to the future return',
+    from: String.raw`\mathbb{E}_\pi\!\left[G_{t+1} \mid S_{t+1} = s', A_t = a, S_t = s\right]`,
+    to: String.raw`\mathbb{E}_\pi\!\left[G_{t+1} \mid S_{t+1} = s'\right] = V^\pi(s')`,
+    why: String.raw`The Markov property says that once $S_{t+1}=s'$ is known, the earlier state $s$ and action $a$ carry no additional information about future rewards. The conditional expected return from $t+1$ onward is therefore the value of $s'$ under the same policy $\pi$, namely $V^\pi(s')$.`,
+    identity: String.raw`P(G_{t+1} \mid S_{t+1}=s', H_{t+1}) = P(G_{t+1} \mid S_{t+1}=s')`,
+  },
+  {
+    op: 'Collect the result as the Bellman expectation equation',
+    from: String.raw`V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s'} T(s' \mid s, a)\left[R(s,a,s') + \gamma V^\pi(s')\right]`,
+    to: String.raw`Q^\pi(s,a) = \sum_{s'} T(s' \mid s, a)\left[R(s,a,s') + \gamma V^\pi(s')\right], \qquad V^\pi(s) = \sum_a \pi(a \mid s)\, Q^\pi(s,a)`,
+    why: String.raw`Define the inner sum over next states as the action value $Q^\pi(s,a)$. Then $V^\pi(s)$ is the policy-weighted average of the action values. This is one Bellman backup: it replaces the unknown value of each state by a one-step lookahead into its successors.`,
+  },
+  {
+    op: 'Replace the policy average by a maximum to obtain optimality',
+    from: String.raw`V^\pi(s) = \sum_a \pi(a \mid s)\, Q^\pi(s,a) \quad \text{for every policy } \pi`,
+    to: String.raw`V^*(s) = \max_a \sum_{s'} T(s' \mid s, a)\left[R(s,a,s') + \gamma V^*(s')\right]`,
+    why: String.raw`In state $s$ the agent is free to choose any action, so the best value achievable is the largest action value. Writing $V^*$ on both sides gives the Bellman optimality equation. With bounded rewards and $\gamma \lt 1$, the operator on the right is a contraction in the maximum norm with factor $\gamma$, so it has a unique fixed point and value iteration converges to it from any starting vector.`,
+    identity: String.raw`\|TV - TV'\|_\infty \le \gamma \|V - V'\|_\infty`,
+  },
+];
+
+<PrereqNote>
+You need the idea of a random variable, expectation, and conditional expectation, plus finite sums and basic algebra. The derivation of the Bellman equation reviews the law of total expectation as it is used. No neural-network background is required: PyTorch and function approximation appear only as ways to parameterize the objects defined here.
+</PrereqNote>
+
+A reinforcement-learning agent is not handed a list of correct actions. It acts in an environment, observes rewards, and gradually improves its behavior. Before any learning algorithm can run, the task itself has to be written down precisely: what the agent can observe, what it can do, how the world responds, and how rewards accumulate over time. In Chapter 2 of *Deep Reinforcement Learning in Action*, Zai and Brown build this language in stages: multi-armed bandits, epsilon-greedy and softmax exploration, contextual bandits for ad placement, neural-network function approximation, and finally the full Markov decision process with policy and value functions. This chapter follows that arc from first principles and works out the mathematics in full. You will learn to cast a sequential decision problem as a Markov decision process, derive the Bellman expectation and optimality equations, compute returns and values for small models, and recognize when a proposed state representation violates the Markov property.
+
+The payoff is practical as well as conceptual. Every later deep reinforcement-learning method in the book — deep Q-networks, REINFORCE, actor-critic methods — is solving the optimization problem defined by the MDP in this chapter. When training misbehaves, the first diagnostic question is often whether the state representation, reward signal, or discount factor was specified correctly.
+
+## 1. From tasks to the agent–environment loop
+
+Time is divided into discrete steps $t = 0, 1, 2, \ldots$. At step $t$ the agent observes a state $S_t$, chooses an action $A_t$, and then the environment produces a reward $R_{t+1}$ and a next state $S_{t+1}$. The loop repeats until the task ends or forever. This differs from supervised learning in three ways: there are no labeled correct actions, the agent's own choices change the data it sees, and reward may arrive long after the action that earned it.
+
+<Definition term="Markov decision process" symbol="(\mathcal{S}, \mathcal{A}, T, R, \gamma)">
+A **Markov decision process** (MDP) is a tuple with state space $\mathcal{S}$, action space $\mathcal{A}$, transition kernel $T(s' \mid s,a) = \Pr(S_{t+1}=s' \mid S_t=s, A_t=a)$, expected reward $R(s,a,s') = \mathbb{E}[R_{t+1} \mid S_t=s, A_t=a, S_{t+1}=s']$, and discount factor $\gamma$. In this chapter the spaces are finite unless stated otherwise, rewards are bounded, and the dynamics are stationary: $T$ and $R$ do not depend on absolute time. An **episode** is one run from an initial state to a terminal state or a fixed horizon; a **continuing** task has no terminal state.
+</Definition>
+
+<Intuition>
+Think of the MDP as the rulebook of a board game. The state is the position on the board — everything you need to know before choosing a move. The action is the move you choose. The transition kernel is the rule that says where the dice or the opponent can take you next. The reward is the change in your score. The discount factor says how much a point next turn is worth compared with a point now. The policy is your strategy for choosing moves, and solving the MDP means finding the strategy with the largest expected score.
+</Intuition>
+
+## 2. Bandits and contextual bandits: one-step MDPs
+
+A multi-armed bandit strips the MDP down to a single decision. There is no meaningful state: at each round the agent picks one of $|\mathcal{A}|$ arms and receives a random reward from that arm's unknown distribution. The agent's history is a list of pulls and payoffs. A natural estimate of arm $a$'s value is the running average $\hat Q_t(a)$ of the rewards observed so far.
+
+The central tension is **exploration versus exploitation**. Pulling the arm with the highest current estimate exploits existing knowledge; trying another arm may reveal that it is better, but costs one round of possibly lower reward. A fully greedy rule can lock onto a lucky arm forever. The **epsilon-greedy** policy fixes this by choosing a maximal-estimate arm with probability $1-\varepsilon$ and choosing uniformly at random with probability $\varepsilon$:
+
+$$
+\pi(a \mid s) =
+\begin{cases}
+1 - \varepsilon + \dfrac{\varepsilon}{|\mathcal{A}|}, & a = \arg\max_{a'} \hat Q(s, a'),\\[6pt]
+\dfrac{\varepsilon}{|\mathcal{A}|}, & \text{otherwise.}
+\end{cases}
+$$
+
+Exploration is spread evenly over all arms, including clearly poor ones. The **softmax** or Boltzmann policy instead allocates exploratory probability according to estimated value:
+
+$$
+\pi(a \mid s) = \frac{\exp\!\left(\hat Q(s,a)/\tau\right)}{\sum_b \exp\!\left(\hat Q(s,b)/\tau\right)}, \qquad \tau \gt 0.
+$$
+
+The temperature $\tau$ controls how sharply the policy concentrates on the current leader. As $\tau \to 0^{+}$ the policy becomes greedy; as $\tau$ grows the distribution flattens toward uniform. A poor arm still receives some probability, but much less than a nearly tied one.
+
+A **contextual bandit** adds a state without adding multi-step consequences. Before each decision the agent observes a context vector $x$ — for the ad-placement example in the book, features of the user, page, and time of day — chooses an action $a$, and receives a reward such as a click or conversion. The context changes between rounds, but the action does not influence the next context; each decision is effectively a one-step MDP. When contexts are rich, tabular averages are impractical, so a parametric model such as a neural network estimates $\hat Q_\theta(x,a)$ or $\pi_\theta(a \mid x)$. This is where the book's PyTorch section enters: autodiff supplies gradients of a loss comparing predicted and observed rewards, while the modeling language of states, actions, and rewards stays the same.
+
+## 3. The Markov property and what counts as a state
+
+The transition kernel and reward function in the definition above depend only on the current state and action, never on the earlier trajectory. That is the **Markov property**.
+
+<Definition term="Markov property">
+A state representation satisfies the **Markov property** if for every time $t$, every history $H_t = (S_0, A_0, R_1, \ldots, S_t, A_t)$, and all $s, a, s', r$,
+
+$$
+\Pr(S_{t+1}=s', R_{t+1}=r \mid S_t=s, A_t=a, H_t) = \Pr(S_{t+1}=s', R_{t+1}=r \mid S_t=s, A_t=a).
+$$
+
+In words: once the current state and action are known, the past adds no information about the next state and reward. The state is a **sufficient statistic** for predicting the future.
+</Definition>
+
+This is a claim about the chosen state representation, not a metaphysical claim that the world has no memory. A financial market, a card game, or a robot's surroundings all have hidden variables and long histories. If the representation omits something that affects future rewards, the property fails for that representation. One can always force the property by declaring the entire history to be the state, but then the state space is unbounded and generalization becomes hard. Modeling skill lies in finding a compact state that keeps what matters.
+
+<Rigor>
+For later results we assume a **finite MDP**: $\mathcal{S}$ and $\mathcal{A}$ are finite, $T(\cdot \mid s,a)$ is a probability distribution for every pair $(s,a)$, and rewards satisfy $|R_{t+1}| \le R_{\max}$. A policy can in principle depend on the full history, but in an MDP with the Markov property, history-dependent policies bring no advantage: for any policy there exists a Markov policy with at least as large an expected return at every state. This is the content of the dynamic-programming principle behind the Bellman optimality equation. The discount factor is taken in $[0,1)$ for continuing tasks; for episodic tasks with a finite horizon $T$, $\gamma = 1$ is also well defined.
+</Rigor>
+
+<Counterexample title="Aliased observations break the Markov property">
+A delivery robot navigates a warehouse using only its grid coordinates as the state. At coordinate $(4,2)$, a hidden maintenance lock is sometimes engaged: when it is off, the "advance" action succeeds with probability $0.9$ and yields reward $+1$; when it is on, advance stalls with probability $0.9$ and yields reward $-1$. The coordinate is the same in both cases, so the same state-and-action pair produces different transition and reward laws. The coordinate alone is not Markov. A history of recent failed advances carries real information about the lock, so an optimal decision may depend on that history even though the observed state is identical. Adding the lock indicator to the state, or maintaining a belief over it from history, restores the Markov property. This is exactly the passage from an MDP to a partially observable MDP.
+</Counterexample>
+
+## 4. Policies, returns, and discounting
+
+A **policy** tells the agent how to act. A deterministic stationary policy maps each state to an action, $a = \pi(s)$; a stochastic policy $\pi(a \mid s)$ gives a probability for each action. In an MDP it is enough to consider stationary policies that depend only on the current state, because the current state is all that matters for the future. The agent's trajectory under a policy is a sequence $S_0, A_0, R_1, S_1, A_1, R_2, \ldots$.
+
+<Definition term="Discounted return">
+The **discounted return** from time $t$ is
+
+$$
+G_t = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1} = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots
+$$
+
+with $0 \le \gamma \le 1$. For a terminal state the sum stops at the end of the episode, so the return after termination is zero. Because $|R_{t+k+1}| \le R_{\max}$, the geometric bound $|G_t| \le R_{\max} \sum_{k\ge 0} \gamma^k = R_{\max}/(1-\gamma)$ holds for $\gamma \lt 1$.
+</Definition>
+
+Discounting does three jobs at once. It guarantees that an infinite reward stream has a finite expected sum when rewards are bounded. It encodes time preference: a reward now is worth more than the same reward later. And it sets the agent's effective planning horizon, roughly $1/(1-\gamma)$ steps, since $\gamma^k$ falls below a fixed threshold after that many steps. The value $\gamma = 0$ makes an agent completely myopic; a value close to $1$ makes far-future rewards matter almost as much as immediate ones. The discount factor is part of the problem statement, not a numerical afterthought: changing it can change which policy is optimal.
+
+<InteractiveEquation
+  title="Discounted return of a constant reward stream"
+  formula={String.raw`G_0 = \sum_{k=0}^{T-1} \gamma^k r = r\,\frac{1-\gamma^{T}}{1-\gamma}, \qquad 0 \le \gamma \lt 1`}
+  symbols={[
+    { symbol: 'r', label: 'Reward per step', meaning: 'The same reward is received at every step and is then discounted by the next power of gamma.' },
+    { symbol: String.raw`\gamma`, label: 'Discount factor', meaning: 'Each step into the future multiplies the reward by gamma. Values near one make distant rewards matter more.' },
+    { symbol: 'T', label: 'Horizon', meaning: 'Number of rewards in the finite stream. As T grows, the finite sum approaches the infinite-horizon limit.' },
+    { symbol: 'G_0', label: 'Return from time zero', meaning: 'The discounted sum of the T rewards.' },
+  ]}
+  controls={[
+    { key: 'r', label: 'Reward per step r', min: -5, max: 5, step: 0.5, defaultValue: 2 },
+    { key: 'gamma', label: 'Discount factor gamma', min: 0, max: 0.99, step: 0.01, defaultValue: 0.9 },
+    { key: 'T', label: 'Horizon T (steps)', min: 1, max: 50, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const r = v.r;
+    const g = v.gamma;
+    const T = Math.round(v.T);
+    const finite = r * (1 - Math.pow(g, T)) / (1 - g);
+    const limit = r / (1 - g);
+    const lastWeight = Math.pow(g, T - 1);
+    const share = r === 0 ? 'not defined when r = 0' : `${((finite / limit) * 100).toFixed(1)}%`;
+    return [
+      { label: `Finite-horizon return G_0 (T = ${T})`, value: finite.toFixed(3), tone: 'accent' },
+      { label: 'Infinite-horizon limit r / (1 - gamma)', value: limit.toFixed(3) },
+      { label: `Weight on the last reward (gamma^${T - 1})`, value: lastWeight.toFixed(4) },
+      { label: 'Share of infinite-horizon value captured', value: share },
+    ];
+  }}
+  note="At r = 2, gamma = 0.9, and T = 10, the finite return is 2 times (1 minus 0.9 to the tenth) over 0.1, which equals 13.026. The infinite stream would be worth 20, so ten steps capture about 65.1 percent of it. Raise gamma and the last reward keeps more weight; lower T and the sum approaches the single immediate reward r."
+/>
+
+## 5. Value functions and the Bellman expectation equation
+
+A policy's quality is measured by expected return from each state.
+
+<Definition term="State-value and action-value functions">
+For a policy $\pi$, the **state-value function** is $V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s]$, the expected discounted return starting from $s$ and following $\pi$. The **action-value function** is $Q^\pi(s,a) = \mathbb{E}_\pi[G_t \mid S_t = s, A_t = a]$, the expected return after taking action $a$ in state $s$ and then following $\pi$. Averaging over the policy's first action gives $V^\pi(s) = \sum_a \pi(a \mid s)\,Q^\pi(s,a)$.
+</Definition>
+
+The **advantage** of an action compares it with the policy's average behavior: $A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s)$. If $A^\pi(s,a)$ is positive, taking $a$ once and then continuing with $\pi$ beats simply following $\pi$ from $s$. This quantity reappears in actor-critic algorithms, where it reduces the variance of gradient estimates by subtracting a baseline.
+
+Values are not defined by an endless sum over complete trajectories. They satisfy a recursive equation obtained by separating the first reward from the rest.
+
+<Derivation title="From the definition of return to the Bellman expectation equation" steps={valueSteps} />
+
+The resulting equation is called the **Bellman expectation equation**. It expresses the value of every state in terms of the values of its successor states, so a system of $|\mathcal{S}|$ linear equations determines $V^\pi$ for a fixed policy. Iterating the right-hand side as an operator — policy evaluation — converges geometrically at rate $\gamma$ when $\gamma \lt 1$. Monte Carlo estimation, discussed earlier in the book, estimates the same quantity from sampled trajectories instead of using the model $T$ and $R$; both routes target $V^\pi$.
+
+<Why question="Why does the Markov property let us replace the entire future with a single number, the value of the next state?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine planning a route from a city you have never visited. If you know nothing except the current city, a map that gives each city a single number — the best score you can still collect from there — is enough to choose your next road: add the reward of the road to the discounted score of its destination. The past route only matters through which city you are standing in.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    The return satisfies $G_t = R_{t+1} + \gamma G_{t+1}$. Conditioning on $S_t=s$ and splitting the expectation over the first action and next state leaves the term $\mathbb{E}_\pi[G_{t+1} \mid S_{t+1}=s', S_t=s, A_t=a]$. The Markov property makes this conditional expectation equal to $\mathbb{E}_\pi[G_{t+1} \mid S_{t+1}=s']$, which is the definition of $V^\pi(s')$. Without the Markov property the conditioned expectation would still depend on the earlier history, and no single number per state would suffice.
+  </WhyLevel>
+  <WhyLevel title="Formal contraction argument" depth={3}>
+    Define the Bellman operator $(T^\pi V)(s) = \sum_a \pi(a \mid s)\sum_{s'} T(s' \mid s,a)[R(s,a,s') + \gamma V(s')]$. For any two value vectors $V$ and $W$, the triangle inequality and $\sum_{s'} T(s' \mid s,a) = 1$ give $\|T^\pi V - T^\pi W\|_\infty \le \gamma \|V - W\|_\infty$. If $\gamma \lt 1$, $T^\pi$ is a contraction on $\mathbb{R}^{|\mathcal{S}|}$, so by the Banach fixed-point theorem it has exactly one fixed point, which is $V^\pi$. The same argument applies to the optimality operator with a maximum in place of the policy sum.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The expectation form underlies temporal-difference learning, where the difference between a sampled one-step target and the current estimate drives updates; Q-learning and deep Q-networks combine the optimality form with function approximation. When the Markov property fails, as in partial observability, the value of the next observation is no longer sufficient. Practitioners then use recurrent memory, frame stacking, or explicit belief states, and the theory extends to POMDPs where the sufficient statistic is a probability distribution over hidden states.
+  </WhyLevel>
+</Why>
+
+## 6. Optimality: Q-values, advantage, and Bellman optimality
+
+Before defining optimal values, notice what has to be optimized. A policy $\pi$ is at least as good as $\pi'$ if $V^\pi(s) \ge V^{\pi'}(s)$ for every state $s$. Among finitely many deterministic stationary policies, at least one attains the maximum value at every state; call it $\pi^*$, with value functions $V^*$ and $Q^*$.
+
+<Definition term="Optimal value functions and optimal policy">
+The **optimal state-value function** is $V^*(s) = \max_\pi V^\pi(s)$ and the **optimal action-value function** is $Q^*(s,a) = \max_\pi Q^\pi(s,a)$. They satisfy $V^*(s) = \max_a Q^*(s,a)$. A policy $\pi^*$ is optimal if and only if at every state it assigns positive probability only to actions maximizing $Q^*(s,a)$; in particular, the deterministic greedy policy $\pi^*(s) \in \arg\max_a Q^*(s,a)$ is optimal.
+</Definition>
+
+Substituting the definition of $Q^*$ into $V^*(s) = \max_a Q^*(s,a)$ gives the **Bellman optimality equation**:
+
+$$
+V^*(s) = \max_a \sum_{s'} T(s' \mid s,a)\left[R(s,a,s') + \gamma V^*(s')\right].
+$$
+
+The only change from the expectation equation is that the average over actions weighted by $\pi(a \mid s)$ is replaced by a maximum. The optimal advantage is $A^*(s,a) = Q^*(s,a) - V^*(s)$. Since $V^*(s)$ is the maximum of $Q^*(s,a)$ over actions, $A^*(s,a) \le 0$ for every action, with equality exactly on optimal actions. For a suboptimal policy, the sign of $A^\pi(s,a)$ tells whether switching to $a$ once would improve the expected return — the idea behind policy improvement.
+
+<InteractiveEquation
+  title="The Bellman optimality equation on a two-action stopping problem"
+  formula={String.raw`V^*(s) = \max\left\{\, r_{\text{stay}} + \gamma V^*(s),\;\; r_{\text{exit}} \,\right\}`}
+  symbols={[
+    { symbol: String.raw`r_{\text{stay}}`, label: 'Stay reward', meaning: 'Reward received immediately for choosing stay; the state returns to itself with certainty.' },
+    { symbol: String.raw`r_{\text{exit}}`, label: 'Exit reward', meaning: 'Reward received for choosing exit; the episode then terminates, so no future value is added.' },
+    { symbol: String.raw`\gamma`, label: 'Discount factor', meaning: 'Scales the continuation value of staying in the same state.' },
+    { symbol: String.raw`V^*(s)`, label: 'Optimal value', meaning: 'Fixed point of the maximum over the stay and exit branches.' },
+  ]}
+  controls={[
+    { key: 'rStay', label: 'Stay reward r_stay', min: 0, max: 5, step: 0.1, defaultValue: 1 },
+    { key: 'rExit', label: 'Exit reward r_exit', min: 0, max: 20, step: 0.5, defaultValue: 6 },
+    { key: 'gamma', label: 'Discount factor gamma', min: 0, max: 0.99, step: 0.01, defaultValue: 0.9 },
+  ]}
+  readout={(v) => {
+    const rStay = v.rStay;
+    const rExit = v.rExit;
+    const g = v.gamma;
+    const stayValue = rStay / (1 - g);
+    const exitValue = rExit;
+    const vStar = Math.max(stayValue, exitValue);
+    const optimal = Math.abs(stayValue - exitValue) < 1e-9 ? 'Either action (tie)' : stayValue > exitValue ? 'Stay' : 'Exit';
+    let threshold;
+    if (rExit <= 0) {
+      threshold = rStay > 0 ? 'Stay wins for every gamma from 0 to 1' : 'Both branches pay 0';
+    } else {
+      const t = 1 - rStay / rExit;
+      if (t <= 0) threshold = 'Stay wins for every gamma from 0 to 1';
+      else if (t >= 1) threshold = 'Exit wins for every gamma below 1';
+      else threshold = `Stay wins when gamma is above ${t.toFixed(3)}`;
+    }
+    return [
+      { label: 'Stay branch fixed point r_stay / (1 - gamma)', value: stayValue.toFixed(3) },
+      { label: 'Exit branch value r_exit', value: exitValue.toFixed(3) },
+      { label: 'Optimal value V*(s)', value: vStar.toFixed(3), tone: 'accent' },
+      { label: `Optimal action from s`, value: optimal, tone: optimal === 'Exit' ? 'red' : 'green' },
+      { label: 'One Bellman backup from V = 0', value: Math.max(rStay, rExit).toFixed(3) },
+      { label: 'Break-even comparison', value: threshold },
+    ];
+  }}
+  note="The stay branch is the fixed point of V = r_stay + gamma V, namely r_stay / (1 - gamma). Compare it with the exit payoff. At the default settings stay is worth 10 while exit pays 6, so the optimal value is 10 and staying is optimal even though its immediate reward is only 1. Dragging gamma below 1 - r_stay / r_exit flips the optimal action to exit."
+/>
+
+At the default slider values, staying pays only $r_{\text{stay}} = 1$ immediately while exiting pays $r_{\text{exit}} = 6$, yet the optimal action is to stay because $1/(1-0.9) = 10 \gt 6$. The break-even discount factor is $1 - 1/6 = 5/6 \approx 0.8333$: above it, staying wins; below it, exiting wins. At $\gamma = 0.8$, the stay branch is worth $1/0.2 = 5$, so $V^*(s) = 6$ and one Bellman backup from $V=6$ gives $\max\{1 + 0.8 \cdot 6, 6\} = \max\{5.8, 6\} = 6$, consistent with exiting.
+
+<Misconception belief="An optimal agent always chooses the action with the largest immediate reward, so exit with reward 6 beats staying with reward 1.">
+Bellman optimality compares immediate reward plus discounted continuation value, not immediate reward alone. Staying returns to the same state, so its value solves $V = 1 + 0.9V$, giving $V = 10$; exiting ends the episode with 6. The immediate-greedy rule is correct only when $\gamma = 0$, or when the action has no effect on future rewards. More generally, the discount factor is part of the objective: changing $\gamma$ can change which action is optimal, as the break-even point in the widget shows.
+</Misconception>
+
+## 7. Worked example: returns and a Bellman fixed point
+
+<WorkedExample title="A four-step return and a two-action stopping decision" difficulty="Intermediate">
+
+A small episode and a two-action MDP exercise the two equations side by side.
+
+<Step n={1} title="Compute a discounted return">
+A trajectory produces rewards $R_1 = 1$, $R_2 = 2$, $R_3 = 2$, and then terminates with $R_4 = 0$. With $\gamma = 0.9$, the return from time zero is $G_0 = 1 + 0.9(2) + 0.9^2(2) + 0.9^3(0) = 1 + 1.8 + 1.62 + 0 = 4.42$. The weights are $1$, $0.9$, $0.81$, and $0.729$; the terminal zero contributes nothing.
+</Step>
+
+<Step n={2} title="Write the Bellman optimality equation for the stopping state">
+At state $s$ the agent may **stay**, receiving reward $1$ and returning to $s$ deterministically, or **exit**, receiving reward $6$ and terminating. With $\gamma = 0.9$ the optimality equation is $V^*(s) = \max\{1 + 0.9\,V^*(s),\; 6\}$.
+</Step>
+
+<Step n={3} title="Solve the stay branch and check the exit branch">
+If stay is optimal, the equation reduces to $V = 1 + 0.9V$, so $0.1V = 1$ and $V = 10$. The exit branch is worth $6$, and $10 \ge 6$, so the guess is consistent. Hence $V^*(s) = 10$ and the greedy optimal action at $s$ is stay.
+</Step>
+
+<Step n={4} title="Locate the switch point in the discount factor">
+Stay is at least as good as exit when $1/(1-\gamma) \ge 6$. Multiplying by $1-\gamma$ (positive for $\gamma \lt 1$) gives $1 \ge 6 - 6\gamma$, so $\gamma \ge 5/6 \approx 0.8333$. At $\gamma = 0.8$ the stay branch is $1/0.2 = 5$, below the exit payoff $6$. Therefore $V^*(s) = 6$ and exit is optimal, confirmed by the backup $\max\{1 + 0.8 \cdot 6, 6\} = \max\{5.8, 6\} = 6$.
+</Step>
+
+</WorkedExample>
+
+Both steps use the same logic: write the return or value recursively, solve the resulting scalar equation, and check the maximizing branch. The first calculation is what Monte Carlo methods estimate from samples; the second is what dynamic programming and value iteration compute when the model is known.
+
+## 8. From tabular MDPs to deep reinforcement learning
+
+<Research>
+<ResearchConnection title="Where the MDP model meets neural networks and modern applications">
+The MDP formalism does not care whether values live in a table or inside a neural network. When the state space is large or continuous, a function approximator with parameters $\theta$ represents either $Q_\theta(s,a)$ or a stochastic policy $\pi_\theta(a \mid s)$. Deep Q-networks, developed in Chapter 3 of the book, train $Q_\theta$ toward the Bellman optimality target and stabilize learning with experience replay and a target network. Policy-gradient methods, developed in Chapter 4, differentiate an objective $J(\theta) = \mathbb{E}_{\pi_\theta}[G_0]$ directly; actor-critic methods in Chapter 5 combine a learned value function with a policy and often use the advantage $A(s,a)$ to reduce variance. Contextual bandits remain a workhorse for recommendation, advertising, and online experiments, where only one-step feedback is available. Beyond these, partially observable MDPs replace the state by a belief state, and human-feedback alignment methods for language models treat generation as a sequential decision process scored by a learned reward model. In every case the modeling questions from this chapter return: is the state sufficient, is the reward aligned with the goal, and how is exploration handled?
+</ResearchConnection>
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="drl-mdp-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={4.42}
+  tolerance={0.01}
+  unit="return units"
+  wrongAnswers={[
+    { value: 5, explanation: 'You added the undiscounted rewards 1 + 2 + 2. Discounting down-weights every reward after the first.' },
+    { value: 3.42, explanation: 'You omitted the first reward: 0.9(2) + 0.81(2) = 3.42. The first reward enters with weight 1.' },
+    { value: 4.6, explanation: 'You applied one factor of 0.9 to all later rewards instead of gamma to the second reward and gamma squared to the third.' },
+  ]}
+  hints={[
+    'Write $G_0 = R_1 + \\gamma R_2 + \\gamma^2 R_3 + \\gamma^3 R_4$.',
+    'The powers of $0.9$ are $1$, $0.9$, $0.81$, and $0.729$.',
+    'The fourth reward is zero, so the last term vanishes.',
+  ]}
+  solution={String.raw`With $\gamma = 0.9$, the return is $G_0 = 1 + 0.9(2) + 0.9^2(2) + 0.9^3(0) = 1 + 1.8 + 1.62 + 0 = 4.42$. The weights are $1$, $0.9$, $0.81$, and $0.729$. Adding undiscounted rewards would give $5$, which overstates the value of later rewards.`}
+>
+A trajectory yields rewards $R_1 = 1$, $R_2 = 2$, $R_3 = 2$, and then terminates with $R_4 = 0$. With discount factor $\gamma = 0.9$, what is the discounted return $G_0$?
+</Exercise>
+
+<Exercise
+  id="drl-mdp-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.778}
+  tolerance={0.001}
+  unit="discount factor"
+  wrongAnswers={[
+    { value: 0.889, explanation: 'You solved 1 - gamma = 1/9, which uses a unit stay reward instead of r_stay = 2.' },
+    { value: 0.222, explanation: 'You computed r_stay/r_exit = 2/9 instead of 1 - r_stay/r_exit.' },
+    { value: 0.8, explanation: 'At gamma = 0.8 the stay branch is worth 2/0.2 = 10, which already exceeds 9; the threshold is slightly lower.' },
+  ]}
+  hints={[
+    'Staying is optimal when $r_{\\text{stay}}/(1-\\gamma) \\ge r_{\\text{exit}}$.',
+    'With $r_{\\text{stay}} = 2$ and $r_{\\text{exit}} = 9$, solve $2/(1-\\gamma) = 9$.',
+    'Rearrange: $1 - \\gamma = 2/9$, so $\\gamma = 7/9$.',
+  ]}
+  solution={String.raw`Set the fixed point of the stay branch equal to the exit payoff: $\frac{2}{1-\gamma} = 9$. Then $1-\gamma = \frac{2}{9}$, so $\gamma = 1 - \frac{2}{9} = \frac{7}{9} \approx 0.7778$. For any $\gamma \gt 7/9$, the stay branch exceeds $9$ and staying is optimal; for $\gamma \lt 7/9$, exiting is optimal. At $\gamma = 0.8$ the stay branch is $2/0.2 = 10 \gt 9$, consistent with the threshold.`}
+>
+In the stopping MDP, staying yields reward $r_{\text{stay}} = 2$ and returns to the same state, while exiting pays $r_{\text{exit}} = 9$ and ends the episode. What is the smallest discount factor $\gamma$ (to three decimal places) at which staying is optimal?
+</Exercise>
+
+<Exercise
+  id="drl-mdp-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The next state and reward depend on the entire history even after the current state and action are known.',
+    'Conditioned on the current state and action, the next state and reward are independent of the earlier history.',
+    'The agent must remember every past state to act optimally in every MDP.',
+    'Rewards must be deterministic functions of the state.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'That is the negation of the Markov property. The Markov property says the earlier history adds no information once the current state and action are fixed.',
+    2: 'In a Markov MDP a stationary Markov policy is sufficient for optimality; remembering the whole past is unnecessary when the state is sufficient.',
+    3: "MDP rewards may be stochastic; R(s,a,s') denotes the expected immediate reward, and the Bellman equations average over the randomness.",
+  }}
+  hints={[
+    'Write the Markov property as a conditional-independence statement: future depends on past only through the present state and action.',
+    'Stochastic rewards are allowed as long as their conditional distribution depends only on the current state and action.',
+  ]}
+  solution={'The Markov property states that conditioned on the current state and action, the next state and reward are independent of the earlier history. This makes the state a sufficient statistic for the future and justifies Bellman equations that condition only on the next state. Stochastic rewards are permitted because the reward function records the conditional expectation.'}
+>
+Which statement expresses the Markov property used in an MDP?
+</Exercise>
+
+<Exercise
+  id="drl-mdp-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Begin with $V^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid S_t = s]$ and split $G_t = R_{t+1} + \\gamma G_{t+1}$.',
+    'Use the law of total expectation over $A_t \\sim \\pi(\\cdot \\mid s)$ and $S_{t+1} \\sim T(\\cdot \\mid s, a)$.',
+    'At the step where the past disappears from the conditional expectation, say exactly which assumption you are using.',
+  ]}
+  solution={String.raw`Start from $V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s]$. Since $G_t = R_{t+1} + \gamma G_{t+1}$, linearity of expectation gives $V^\pi(s) = \mathbb{E}_\pi[R_{t+1} + \gamma G_{t+1} \mid S_t = s]$. Condition on the first action $A_t$ and the next state $S_{t+1}$ using the law of total expectation: average over $a$ with $\pi(a \mid s)$ and over $s'$ with $T(s' \mid s,a)$. The immediate reward contributes its conditional mean $R(s,a,s')$. For the tail, the Markov property says that given $S_{t+1} = s'$, the earlier state $s$ and action $a$ add no information about $G_{t+1}$, so the conditional expectation collapses to $\mathbb{E}_\pi[G_{t+1} \mid S_{t+1} = s'] = V^\pi(s')$. Combining the pieces yields $V^\pi(s) = \sum_a \pi(a \mid s)\sum_{s'} T(s' \mid s,a)[R(s,a,s') + \gamma V^\pi(s')]$. Conversely, iterating this backup defines the unique fixed point $V^\pi$ because the operator is a $\gamma$-contraction when $\gamma \lt 1$.`}
+>
+Derive the Bellman expectation equation for $V^\pi(s)$ from the definition of the discounted return. State explicitly where the Markov property is used.
+</Exercise>
+
+## 10. Synthesis
+
+An MDP is the mathematical contract between a sequential decision problem and a reinforcement-learning algorithm. Its five ingredients — states, actions, transitions, rewards, and a discount factor — say what the agent sees, what it can do, what happens next, and what counts as a good outcome. The Markov property is the load-bearing assumption: the state must be a sufficient statistic for predicting future rewards and transitions, and if the raw observation hides relevant variables, the model has to be repaired by enriching the state or carrying a belief. The discounted return $G_t$ is the objective; expected returns define $V^\pi$ and $Q^\pi$; separating the first reward yields the Bellman expectation equation; replacing the policy average by a maximum yields the Bellman optimality equation. Bandits are the one-step special case, and their epsilon-greedy and softmax exploration rules reappear inside full algorithms. Value iteration, policy iteration, deep Q-networks, and policy-gradient methods all compute or approximate the quantities derived here.
+
+<Synthesis title="Modeling RL problems at a glance">
+- **MDP tuple:** $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$ with $T(s' \mid s,a)$ and expected reward $R(s,a,s')$.
+- **Markov property:** $S_t, A_t$ screen off the past; the state is a sufficient statistic. Validate the state representation before trusting any algorithm.
+- **Objective:** discounted return $G_t = \sum_{k\ge 0}\gamma^k R_{t+k+1}$, with $|G_t| \le R_{\max}/(1-\gamma)$ for bounded rewards and $\gamma \lt 1$.
+- **Policy evaluation:** $V^\pi(s) = \sum_a \pi(a \mid s)\sum_{s'} T(s' \mid s,a)[R(s,a,s') + \gamma V^\pi(s')]$.
+- **Control:** $V^*(s) = \max_a \sum_{s'} T(s' \mid s,a)[R(s,a,s') + \gamma V^*(s')]$; take the greedy action with respect to $Q^*$.
+- **Bandits and exploration:** contextual bandits are one-step MDPs; epsilon-greedy and softmax keep action values of alternatives improving.
+- **Next steps:** deep Q-networks (Chapter 3), policy gradients and REINFORCE (Chapter 4), and actor-critic methods (Chapter 5) all build on these equations.
+</Synthesis>

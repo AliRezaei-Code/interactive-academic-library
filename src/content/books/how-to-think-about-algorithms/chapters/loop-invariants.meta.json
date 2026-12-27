@@ -1,0 +1,131 @@
+{
+  "id": "loop-invariants",
+  "bookId": "how-to-think-about-algorithms",
+  "title": "Iterative Algorithms, Measures of Progress, and Loop Invariants",
+  "subtitle": "Assertions at loop checkpoints plus a decreasing measure prove that an iterative algorithm terminates and returns the right answer",
+  "chapterLabel": "Part I · Chapter 1",
+  "pageRefs": "pp. 23–50 (Chapter 1)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Arrays, indexing and sums, with careful attention to off-by-one boundaries"
+    },
+    {
+      "label": "Basic propositional logic: implication, conjunction, negation, and the meaning of an invariant"
+    },
+    {
+      "label": "Familiarity with mathematical induction or proof by induction on the number of loop iterations"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "loop-invariant",
+      "label": "Loop invariant",
+      "description": "An assertion about the program state that is true immediately before the loop and remains true at the loop header after every complete iteration."
+    },
+    {
+      "id": "measure-of-progress",
+      "label": "Measure of progress",
+      "description": "A quantity, usually a nonnegative integer, that strictly decreases with every iteration and reaches its lower bound when the loop exits, guaranteeing termination and bounding the iteration count."
+    },
+    {
+      "id": "pre-postconditions",
+      "label": "Preconditions and postconditions",
+      "description": "Assertions describing the legal inputs to an algorithm and the required state of its outputs; the specification that an invariant bridges."
+    },
+    {
+      "id": "partial-total-correctness",
+      "label": "Partial versus total correctness",
+      "description": "Partial correctness means that if the loop terminates, the postcondition holds. Total correctness adds the guarantee that the loop actually terminates."
+    },
+    {
+      "id": "more-of-the-input-output",
+      "label": "Invariant families",
+      "description": "More-of-the-input invariants describe a growing prefix of processed input; more-of-the-output invariants describe a partially constructed solution; narrowing invariants shrink a search space."
+    }
+  ],
+  "objectives": [
+    "Distinguish a sequence-of-actions description of a loop from the sequence-of-assertions view built on preconditions, invariants and postconditions.",
+    "State and prove the four proof obligations for an iterative algorithm: initialization, preservation, progress and exit.",
+    "Derive a loop invariant and a progress measure for prefix sums, linear search, binary search and simple sorting or construction loops.",
+    "Recognise typical loop errors: weak invariants, off-by-one errors, non-well-founded measures and guards that do not match the exit condition.",
+    "Connect loop invariants and ranking functions to formal verification, termination analysis and contract-based software engineering."
+  ],
+  "definitions": [
+    {
+      "term": "Precondition",
+      "symbol": "P",
+      "meaning": "An assertion about the input state that the caller must satisfy before an algorithm begins; for example, the array a has length n at least one and is sorted."
+    },
+    {
+      "term": "Postcondition",
+      "symbol": "Q",
+      "meaning": "An assertion about the final state that the algorithm promises whenever it is started in a state satisfying P and terminates; for example, the returned index equals the position of the target or is minus one if absent."
+    },
+    {
+      "term": "Loop invariant",
+      "symbol": "I",
+      "meaning": "An assertion true at the loop header before every test of the guard. It must hold after initialization, be preserved by one complete iteration, and together with the negation of the guard imply the postcondition."
+    },
+    {
+      "term": "Measure of progress",
+      "symbol": "\\mu",
+      "meaning": "A ranking function from program states to a well-ordered set, typically the nonnegative integers, that strictly decreases on each iteration and is bounded below. It proves that the loop cannot run forever."
+    },
+    {
+      "term": "Total correctness",
+      "symbol": "\\{P\\}\\,S\\,\\{Q\\}",
+      "meaning": "The guarantee that every execution starting in a state satisfying P terminates in a state satisfying Q. Partial correctness drops the termination guarantee and only says that any terminating execution ends in Q."
+    },
+    {
+      "term": "More-of-the-input invariant",
+      "symbol": "I(k)",
+      "meaning": "A loop invariant asserting that the first k input items have been processed correctly and the stored partial result summarises exactly them, as in prefix sums or finding a maximum."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Initialization obligation",
+      "latex": "\\{P\\}\\;\\text{initialize}\\;\\{I\\}",
+      "note": "After the setup code and before the first guard test, the invariant must hold."
+    },
+    {
+      "label": "Preservation obligation",
+      "latex": "\\{I \\land \\text{guard}\\}\\;\\text{body}\\;\\{I\\}",
+      "note": "Assuming the invariant and that the guard is true, one complete execution of the loop body must restore the invariant."
+    },
+    {
+      "label": "Progress and exit",
+      "latex": "\\mu(s') \\lt \\mu(s),\\quad \\mu \\ge 0,\\qquad I \\land \\neg\\text{guard} \\Rightarrow Q",
+      "note": "The measure rules out infinite runs; when the guard fails, the invariant must already be strong enough to imply the postcondition."
+    },
+    {
+      "label": "Prefix-sum invariant",
+      "latex": "s = \\sum_{i=0}^{k-1} a_i,\\qquad \\mu = n - k",
+      "note": "At the loop header, s is the sum of the first k elements; each iteration adds a_k and increments k, reducing the measure by one."
+    },
+    {
+      "label": "Binary-search comparison bound",
+      "latex": "L_t \\le \\left\\lfloor \\frac{n}{2^t} \\right\\rfloor,\\qquad T(n) = \\lfloor \\log_2 n \\rfloor + 1",
+      "note": "The candidate interval size halves at each comparison; the worst-case number of comparisons grows logarithmically in n."
+    }
+  ],
+  "researchConnections": [
+    "Loop invariants are the foundation of Hoare logic and of deductive verification tools such as Dafny, Why3 and SPARK/Ada, where programs are annotated with contracts and checked with SMT solvers.",
+    "Termination analysis uses ranking functions like the progress measure to prove that loops and rewrite systems terminate; synthesising invariants and ranking functions automatically is an active area of programming-languages and AI research.",
+    "In concurrent and distributed systems the same split appears as safety properties (the invariant always holds) and liveness properties (the measure makes progress), while smart-contract audits check invariants such as conservation of token balances."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "loop-invariants",
+  "status": "implemented"
+}

@@ -1,0 +1,312 @@
+export const motionSteps = [
+  {
+    op: 'Unpack the two clauses of the definition',
+    from: String.raw`K_1(X) = \text{first perfection of what is potentially } X \text{ as potentially } X`,
+    to: String.raw`B \text{ is in motion toward } X \iff \operatorname{act}\!\left(\operatorname{pot}_X\right) \text{ is present and } \operatorname{pot}_X \text{ remains}`,
+    why: String.raw`Avicenna's definition joins two claims. First, the moving body $B$ is really actualized with respect to a terminus $X$: something is happening, so motion is not a bare absence. Second, this actuality belongs to $B$ precisely as still being in potentiality to $X$: the capacity is in use but not exhausted. If the capacity were exhausted, the body would have reached its second perfection and would be at rest at the terminus.`,
+  },
+  {
+    op: 'Represent directed progress by a fraction between zero and one',
+    from: String.raw`\operatorname{pot}_X \text{ remains active and is directed toward } X`,
+    to: String.raw`u(t) = \frac{x(t)}{L}, \qquad 0 \lt u(t) \lt 1 \;\Longleftrightarrow\; \text{motion toward } X \text{ at } t`,
+    why: String.raw`For a uniform motion along a path of length $L$, let $x(t)$ be the distance already actualized at time $t$ and set $u = x/L$. At $u = 0$ the body is in pure potentiality at its starting point; at $u = 1$ it has reached $X$ and is in second perfection. Only the open interval between $0$ and $1$ satisfies both clauses of the definition, because there the act is real and the residual potentiality is still positive. This parameterization is a teaching model; Avicenna's analysis does not require uniform speed.`,
+  },
+  {
+    op: 'Separate the whole path from the form in the mover',
+    from: String.raw`u(t) \text{ considered across the whole interval } [0,T]`,
+    to: String.raw`\text{traversal} = \{(t,u(t)) : 0 \le t \le T\} \qquad \text{medial form } m(t) \text{ present in } B \text{ at each } t`,
+    why: String.raw`If we collect every stage of the progress into one ordered whole, we obtain what Avicenna calls motion as traversal. The collection is a unity only for the mind that remembers earlier stages and anticipates later ones. What exists in the body at any given time is only the medial form: an intermediate directedness toward $X$. Hence the same word, "motion", names an abstract whole and a concrete form in the moving thing.`,
+  },
+  {
+    op: 'Test which categories satisfy the conditions for motion',
+    from: String.raw`\text{a species of motion needs a persisting subject, contrariety or degrees, and gradual succession}`,
+    to: String.raw`\mu = p \cdot c \cdot g \in [0,1], \qquad \text{motion admitted as a species} \iff \mu = 1`,
+    why: String.raw`Let $p$ record whether a subject persists through the change, $c$ whether the relevant feature admits contrariety or more-and-less, and $g$ whether the actualization can proceed by degrees through time. Encoding each as a number in $[0,1]$ and multiplying gives an admissibility score $\mu$. This product is a didactic device, not a formula in Avicenna's text; its role is to display the conjunction of conditions that his examples and exclusions all respect. A category admits motion as a species only when all three factors equal one.`,
+  },
+  {
+    op: 'Combine the generic and specific answers',
+    from: String.raw`\mu = 1 \text{ for quantity, quality, where, and position}`,
+    to: String.raw`\text{generic placement: passion or sui generis} \qquad \text{species: quantity, quality, where, position}`,
+    why: String.raw`The specific question of Physics II.3 has a four-member answer: motion occurs in quantity, quality, where, and position. The generic question of Physics II.2 is harder. If motion were a single genus, its species would be coordinate divisions of one highest kind, yet the four species fall under four different categories. Avicenna therefore hesitates: among the canonical ten categories motion seems most aptly to be a passion of the mobile, but he allows that the list may not be exhaustive and that motion may be a genus of its own or only analogically common.`,
+  },
+];
+
+<PrereqNote>
+You need three pieces of background: the distinction between potentiality (a capacity not yet exercised) and actuality (that capacity in operation or completed); the list of the ten categories (substance, quantity, quality, relation, where, when, position, possession, acting, being acted upon); and enough algebra to read a fraction and a product. The two interactive models below use only multiplication and percentages, and each symbol is defined in place.
+</PrereqNote>
+
+Natural philosophy, for Avicenna, is the science of body insofar as it is subject to motion. Before he asks what causes motion, what place and time are, or whether the cosmos is finite, he must say what motion is and where it belongs in the scheme of the ten categories. Book II of *The Physics of the Healing* opens with exactly these questions. Its first chapter defines motion, its second asks where motion itself sits among the categories, and its third lists the categories in which motion occurs as a species.
+
+The difficulty is sharp. A moving body is not merely potential, because something is actually happening to it; yet it has not reached the end toward which it is moving. Walking changes where a body is, warming changes how it is, growing changes how much of it there is, and spinning changes how its parts are arranged while the body stays in the same place. Does motion itself belong to one category, or is it something the ten categories cannot contain? And if motion appears in several categories, can it still be one genus with several species?
+
+This chapter follows Book II, chapters 1–3, in Jon McGinnis's translation. We will reconstruct Avicenna's definition of motion as first perfection, his distinction between two senses of the word "motion", his hesitant verdict on motion's categorical genus, and his four species of motion, including his original addition of motion in the category of position. Along the way we will build two small formal models: a progress parameter that separates pure potentiality, motion, and completed actuality, and an admissibility score that displays why only certain categories can host motion. Both models are didactic reconstructions rather than claims about Avicenna's own notation.
+
+<SourceRef>Avicenna, *The Physics of the Healing*, Book II, ch. 1–3, trans. Jon McGinnis (Brigham Young University Press, 2009), pp. 107–152. Secondary orientation: Jon McGinnis, “Ibn Sina's Natural Philosophy”, *Stanford Encyclopedia of Philosophy*.</SourceRef>
+
+## 1. Motion as first perfection
+
+Motion is a kind of change, but not every change is motion. Avicenna inherits from Aristotle the idea that motion is the actuality of what is potential precisely insofar as it is potential. The Arabic reception of Aristotle's term for actuality, *entelecheia*, rendered it as *kamāl*, perfection or completion. That translation helped focus attention on a question the Greek term already contained: is motion the process by which a capacity is exercised, or the finished state in which it has been exercised? Commentators before Avicenna distinguished a first actuality, the possession of a capacity, from a second actuality, the exercise of that capacity. A person who knows a language has a first actuality; the same person speaking it has a second actuality. Avicenna applies a version of this distinction to motion itself.
+
+<Definition term="Motion (ḥaraka)" symbol="K₁(X)">
+Motion is the **first perfection of what is in potentiality insofar as it is in potentiality**. In a symbol, $K_1(X)$ is the actuality of a body with respect to a terminus $X$ while the body remains in potentiality to $X$. Motion is therefore a real, incomplete act directed toward a term that has not yet been reached.
+</Definition>
+
+Each phrase does work. **First** distinguishes the act from completed possession of the terminus. **Perfection** marks it as positive actuality rather than a mere lack. **Of what is in potentiality** names the subject: a body that already exists but is potentially in a new place, quality, or size. **Insofar as it is in potentiality** restricts the act: the body is actualized with respect to $X$ only under the description that it is still on the way. Once at $X$, the body is actualized as having arrived, and motion has ceased.
+
+<Intuition>
+Picture walking from your door to the market. Standing at the door, you are potentially at the market, but nothing directed toward the market is yet being actualized in you. After arriving, you are actually at the market, and your walking is over. During the walk, however, you are neither merely able to be at the market nor already there. Your body is actually oriented toward the market and actually under way; the market is still potential for you, and that very residual potentiality is what the walk is actualizing. The act is as real as an arrow in flight, and as unfinished as a sentence whose verb has not yet arrived. That combination of reality and incompleteness is what the phrase "first perfection" captures.
+</Intuition>
+
+The same structure describes warming water, growing taller, and turning around: in each case a subject persists, a terminus is not yet reached, and an act is genuinely present while the terminus is still outstanding. If motion were only privation, a stationary body that is not yet at the market would be in motion simply because it lacks the market. If motion were only the completed state of being at the market, there would be no motion at all. The definition locates motion precisely in the positive, incomplete actuality between those two states.
+
+<Derivation title="From first perfection to the categories" steps={motionSteps} />
+
+The derivation makes the temporal structure explicit. For a uniform motion along a path of length $L$ traversed in time $T$, the distance already actualized is $x(u) = uL$ and the remaining potentiality is $R(u) = (1-u)L$. Avicenna does not write a progress fraction; its role here is to track the residual potentiality that makes the act a first perfection rather than a second one. The case $u=0$ is pure potentiality at the start; $u=1$ is the second perfection at the terminus; everything in between is motion.
+
+<InteractiveEquation
+  title="First perfection: actualized progress and residual potentiality"
+  formula={String.raw`x(u) = uL, \qquad R(u) = (1-u)L, \qquad u = \frac{t}{T}`}
+  symbols={[
+    { symbol: 'u', label: 'Progress fraction', meaning: 'The fraction of the path already actualized at a given moment, between 0 and 1. Intermediate values correspond to motion.' },
+    { symbol: 'L', label: 'Path length', meaning: 'The total length of the directed magnitude from the starting terminus to the endpoint X, in metres.' },
+    { symbol: 'T', label: 'Duration', meaning: 'The total time the uniform motion takes to traverse the whole path, in seconds.' },
+    { symbol: 'x(u)', label: 'Actualized amount', meaning: 'How much of X has been realized so far; the positive act that makes motion a first perfection.' },
+    { symbol: 'R(u)', label: 'Residual potentiality', meaning: 'How much of X is still outstanding. Motion lasts only while this quantity is positive.' },
+  ]}
+  controls={[
+    { key: 'u', label: 'Progress fraction u', min: 0, max: 1, step: 0.05, defaultValue: 0.4 },
+    { key: 'L', label: 'Path length L (m)', min: 10, max: 100, step: 5, defaultValue: 40 },
+    { key: 'T', label: 'Duration T (s)', min: 5, max: 60, step: 5, defaultValue: 20 },
+  ]}
+  readout={(v) => {
+    const u = Math.min(1, Math.max(0, v.u));
+    const actualized = u * v.L;
+    const residual = (1 - u) * v.L;
+    const speed = v.L / v.T;
+    const status = u <= 0
+      ? 'Pure potentiality at the start: no motion yet'
+      : u >= 1
+        ? 'Second perfection: terminus reached, motion ceases in rest'
+        : 'First perfection: motion under way with residual potentiality';
+    return [
+      { label: 'Actualized toward X', value: `${actualized.toFixed(2)} m` },
+      { label: 'Residual potentiality', value: `${residual.toFixed(2)} m`, tone: residual > 0 ? 'accent' : 'green' },
+      { label: 'Uniform speed L/T', value: `${speed.toFixed(2)} m/s` },
+      { label: 'Status', value: status, tone: u > 0 && u < 1 ? 'accent' : 'green' },
+    ];
+  }}
+  note="Push the progress slider to either endpoint. At u = 0 nothing directed toward X is yet actual; at u = 1 the residual potentiality vanishes and the body is at rest. Motion exists only in the open interval, where the act is real and something is still outstanding."
+/>
+
+## 2. Two senses of motion: traversal and medial form
+
+Avicenna's analysis goes beyond a gloss on Aristotle's definition when he observes that "motion" is said in two ways. In one sense, motion is the whole transition from an initial term to a final term. Call this **traversal-motion**: the entire walk from the door to the market, the whole heating from cold water to boiling, the full rotation of a sphere through one revolution. In another sense, motion is the form that belongs to the moving body at each moment of the process. Call this **medial-motion**: the body's being positioned between its start and its endpoint, directed to the endpoint, and not remaining at the point where it now is.
+
+The distinction is forced by a simple observation about time. The whole traversal is never present all at once in the body. By the time you reach the market, the earlier stages have ceased to exist; before you reach it, the later stages do not yet exist. Only the mind gathers earlier and later stages into one completed path by remembering the beginning and anticipating the end. Traversal-motion therefore has being only in the mind. What exists extra-mentally at each moment is the medial form: a genuine state of the moving body, intermediate between the two termini. Avicenna describes it as an intermediacy such that, at any point where one posits the body, it was not there before and will not remain there afterwards.
+
+This does not mean that Avicenna builds motion out of instantaneous positions. He defends the continuity of magnitudes and time: neither a magnitude nor a motion is composed of indivisible points or instants. Talk of a form at an instant isolates what is actual in the moving body as the motion passes through that instant. The body is not resting and then starting again; its very act is to be on the way, directed toward a terminus that remains outstanding. The instant is a limit of the continuous interval, not a smallest piece of it. The medial form is the concrete counterpart of the definition "first perfection of the potential insofar as it is potential".
+
+<Counterexample title="Film frames and the missing motion">
+Suppose each frame of a film is a sharp state in which the moving object sits still at one position. Inspect the frames one at a time: every one depicts rest, and a mere aggregate of rest states contains no directedness toward an endpoint, yet projecting the sequence produces the appearance of motion. The example separates a kinematic record of positions from the moving body's medial act of being on the way. For Avicenna the medial form is not an extra frozen frame hidden between the visible frames; it is the incomplete actuality of the body at each instant, which is why motion is a positive act rather than a privation or a collection of termini.
+</Counterexample>
+
+<Rigor>
+Two claims should be separated. The ontological claim is that medial-motion is a real form in the moved body, while traversal-motion is an abstraction assembled by an observer. The semantic claim is that "motion" is equivocal or analogical between the two: "the walk took an hour" names the whole traversal, while "the walk is now at its midpoint" names a stage of the medial form. The definition's conditions apply directly to medial-motion: a subject persists, a terminus is not yet reached, and the act actualizes the capacity just insofar as it remains a capacity. They apply only derivatively to traversal-motion, a whole constituted by an ordered succession of medial stages. Motion is continuous rather than constructed from instants: there is no first instant of motion and no smallest part of a motion.
+</Rigor>
+
+<Why question="Why is motion not simply the privation of the terminus, or the relation of the body to the place it will reach?">
+  <WhyLevel title="The intuitive failure of both reductions" depth={1}>
+    If motion were the privation "not yet at X", every body resting far from X would be in motion for the entire time it lacks X, which is absurd. If motion were the relation "not at X yet", the same relation would hold before the body starts moving and while it is moving; it could not distinguish rest from motion. Relations do not become faster or slower, while motions plainly have degrees of intensity and speed. Rest and motion differ in what the body is actually doing, not merely in which term it lacks.
+  </WhyLevel>
+  <WhyLevel title="The conceptual distinction" depth={2}>
+    A relation has its being in pointing to another term; it is exhausted by the holding of that reference and does not admit more and less in itself. A privation is the absence of a perfection in a subject capable of receiving it; it is real only as an absence. Motion, by contrast, is a positive act in the mobile subject, produced by the mover, that unfolds through time and admits degrees. Avicenna's medial form captures this: the body is actually in a state of being-toward X, neither the absence of X nor a bare comparison between body and X.
+  </WhyLevel>
+  <WhyLevel title="The formal argument" depth={3}>
+    Let R be the relation "not at X". R holds whenever the body's position differs from X, so it holds at rest before departure, throughout the motion, and even if the body moves away and never arrives; it has the same truth value across states that are essentially different. The medial form instead requires that the capacity for X be actively exercised while still potential: it appears only after departure, vanishes at arrival, and is directed in a sense mere non-arrival is not. Motion is defined by positive actuality plus residual potentiality, a conjunction no static relation or pure privation satisfies. This is also why motion can be predicated of the body as passion.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Whether motion is a relation or an intrinsic state reappears in process metaphysics and formal ontology. Top-level ontologies must decide whether a process such as walking is a continuant, an occurrent, or a relation between endpoint states; the choice affects how events and dispositions are represented in knowledge graphs and simulation systems. Avicenna's distinction between the medial form and the whole traversal also separates describing an action by its trajectory from modelling the directed state of an agent while the action is in progress, an issue in robotics and temporal reasoning.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="Process ontology, rotation, and the grammar of motion">
+Avicenna's two questions about motion map onto two modern concerns. Formal and process ontologies distinguish continuants, such as a body, from occurrents, such as its motion; whether an occurrent falls under a category of being or forms its own top-level kind is still debated. And Avicenna's positional motion anticipates a kinematic fact: a rigid body has rotational degrees of freedom not captured by the position of its centre of mass. A satellite that orbits while spinning, or a top that stays at one point while its axis sweeps, changes orientation without changing place. Modern mechanics encodes orientation with rotation matrices or quaternions, and the dynamics cannot be reduced to the translation of a point particle. Avicenna lacks modern kinematics, but he isolates the same categorical gap between being somewhere and being arranged in a certain way.
+</ResearchConnection>
+</Research>
+
+## 3. The categorical status of motion
+
+Book II, chapter 2 turns from the definition to classification. The ten categories are supposed to be the highest genera of what exists: every item falls under one of them, and within each category a genus is divided by differentiae into species. Where does motion itself fit? Earlier thinkers disagreed. Motion looks like a relation, because every motion is from something to something. It looks like an action of the mover and a passion of the mobile. It might also be prior to the categories, since it runs across several of them.
+
+Avicenna's verdict is carefully hedged. If motion must be assigned to one of the canonical ten categories, it is most aptly assigned to **passion** (*infiʿāl*, being acted upon). Motion is undergone by the moved body: the mover produces an incomplete actualization in the mobile, and this act is the mobile's passion. Action belongs to the mover in the same transaction, but the motion as a state resides in the moved thing. Relation is not enough, because the relation between body and terminus does not capture the successive actuality of the mobile. Yet Avicenna concedes that the canonical list may not be exhaustive, and he suggests that motion might be a kind of its own outside the ten categories. The hesitation records a real structural problem.
+
+The problem is this. If motion were a single genus, locomotion, alteration, growth or diminution, and rotation would be its species. But species of one genus are differentiated inside that genus; they do not migrate to other categories. Locomotion belongs to where, rotation to position, alteration to quality, and growth to quantity. The four "species" of motion sit in four different highest genera, and a single genus cannot have its species dispersed across four other genera. So "motion" is either said equivocally or analogically, or it is a sui generis kind standing apart from the category tree. This is why Avicenna separates the generic question of II.2 from the specific question of II.3.
+
+<Misconception belief="Avicenna simply files motion under the category of relation because every motion is 'from something to something'.">
+The from–to structure of motion is real, but Avicenna refuses to identify motion with a relation. The relation between a body and its terminus is present in a slightly different form before, during, and after the change; the motion itself comes to be, intensifies, and ceases. Avicenna's medial form is an actual state of the moving body, not a comparison between two terms. In II.2, when he is forced to choose among the canonical categories, he leans toward passion, not relation, and he even entertains that motion may be outside the ten categories altogether. The from–to language describes the structure of the act, not its categorical genus.
+</Misconception>
+
+## 4. The categories in which motion occurs
+
+Book II, chapter 3 changes the question. Grant that motion is not straightforwardly one genus; ask instead which categories contain motions among their subdivisions. The tradition handed down three: quantity (growth and diminution), quality (alteration), and place (locomotion). Avicenna accepts all three and adds a fourth: motion in the category of **position** (*waḍʿ*), namely rotation. A sphere spinning about its axis stays in the same place, keeps its size and shape, and need not change its qualities, yet it is plainly in motion. What changes is the relative arrangement of its parts, and that arrangement is position.
+
+| Species of motion | Category | What is actualized | Example |
+|---|---|---|---|
+| Growth and diminution | Quantity | Size of the body | A tree growing; a body shrinking |
+| Alteration | Quality | A quality of the body | Water warming; fruit ripening |
+| Locomotion | Where | The body's place | Walking; a stone falling |
+| Rotation | Position | Arrangement of the body's parts | A spinning sphere; an orb turning on its axis |
+
+Why these four and not others? Three conditions recur in Avicenna's exclusions and examples. First, a subject must persist through the change. Second, the relevant feature must admit contrariety or degrees. Third, the actualization must be gradual and successive, not instantaneous. A category that lacks one condition cannot contain motion. To make the conjunction explicit, assign each category a value $p$ for a persisting subject, $c$ for contrariety or degrees, and $g$ for gradual succession, each in $[0,1]$. The product $\mu = p \cdot c \cdot g$ equals one only when all three hold. This is a bookkeeping device for the analysis, not a claim about Avicenna's mathematics.
+
+<InteractiveEquation
+  title="Admissibility test for a category of motion"
+  formula={String.raw`\mu(p,c,g) = p \cdot c \cdot g, \qquad p,c,g \in [0,1]`}
+  symbols={[
+    { symbol: 'p', label: 'Persisting subject', meaning: '1 if the change has a subject that remains through the process and 0 if the subject itself comes to be or perishes as such.' },
+    { symbol: 'c', label: 'Contrariety or degrees', meaning: '1 if the relevant feature admits opposites or more-and-less, and 0 if it is all-or-nothing.' },
+    { symbol: 'g', label: 'Gradual succession', meaning: '1 if the actualization can proceed by degrees through time, and 0 if it is instantaneous.' },
+    { symbol: 'μ', label: 'Admissibility score', meaning: 'The product p times c times g. The category admits motion as a species only when μ equals 1.' },
+  ]}
+  controls={[
+    { key: 'p', label: 'Persisting subject p', min: 0, max: 1, step: 0.05, defaultValue: 1 },
+    { key: 'c', label: 'Contrariety or degrees c', min: 0, max: 1, step: 0.05, defaultValue: 1 },
+    { key: 'g', label: 'Gradual succession g', min: 0, max: 1, step: 0.05, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const p = v.p;
+    const c = v.c;
+    const g = v.g;
+    const mu = p * c * g;
+    const factors = [
+      ['persisting subject', p],
+      ['contrariety or degrees', c],
+      ['gradual succession', g],
+    ];
+    const weakest = factors.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const verdict = mu >= 0.999
+      ? 'Admitted: this profile fits a category that hosts motion'
+      : mu <= 0.001
+        ? 'Excluded: a necessary condition is absent'
+        : 'Partial fit only: motion is not admitted as a species';
+    const tone = mu >= 0.999 ? 'green' : mu <= 0.001 ? 'red' : 'accent';
+    return [
+      { label: 'Admissibility score μ', value: mu.toFixed(3), tone },
+      { label: 'Weakest condition', value: `${weakest[0]} (${weakest[1].toFixed(2)})` },
+      { label: 'Verdict', value: verdict, tone },
+      { label: 'Categories passing in Avicenna', value: '4 of 10: quantity, quality, where, position' },
+    ];
+  }}
+  note="Set any slider to zero and the verdict flips to excluded, because the product vanishes. The profile p = c = g = 1 describes quantity, quality, where, and position. Substance fails contrariety and gradual succession; relations do not undergo a successive act in themselves; time, possession, and the other categories fail one or more conditions."
+/>
+
+Apply the test to the ten categories. **Quantity** passes: a body persists while its magnitude grows or shrinks by degrees. **Quality** passes: a body persists through alteration, qualities have contraries, and change of quality can be gradual. **Where** passes: a body persists while its place changes continuously. **Position** passes: the parts of a rotating body persist while their arrangement changes gradually. **Substance** fails: substance does not admit contrariety or more and less in its substantial being, and coming to be or passing away is not a gradual actualization of a substantial potential. **Relation** fails the gradual condition: a relation as such does not undergo a successive act of its own; it changes concomitantly when its terms change. **When**, **possession**, **acting**, and **being acted upon** are measures, external attachments, or correlated relational states rather than the locus of a motion's terminus. Hence four of the ten categories host motion as a species.
+
+This does not deny that other changes occur. A substance can come to be or perish, a relation can begin or cease, an agent can act and a patient can be acted upon. Avicenna's claim is narrower: these are not motions in the strict sense, because they fail a condition built into the definition. The four species are the only ones in which a persisting subject is actualized piecemeal while remaining in potentiality to its terminus.
+
+<WorkedExample title="A walk, a score, and two senses of motion" difficulty="Introductory">
+
+A walker moves uniformly along a straight path of length $L = 600\ \mathrm{m}$ in $T = 600\ \mathrm{s}$. At time $t = 240\ \mathrm{s}$ we ask: is the walker in motion, how much of the path is actualized, and which category hosts this motion?
+
+<Step n={1} title="Compute the progress fraction">
+At $t = 240\ \mathrm{s}$ the progress fraction is $u = t/T = 240/600 = 0.4$. Since $0 \lt u \lt 1$, the walker is in the open interval where the capacity for the market is active and still unexhausted. By the definition, the walker is in motion: the walk is a first perfection of the walker's potentiality to be at the market.
+</Step>
+
+<Step n={2} title="Compute actualized and residual amounts">
+With $L = 600\ \mathrm{m}$, the actualized distance is $x = uL = 0.4 \times 600 = 240\ \mathrm{m}$. The residual potentiality is $R = (1-u)L = 0.6 \times 600 = 360\ \mathrm{m}$. The continued positivity of $R$ makes the act a first perfection; when the walker arrives, $R = 0$ and the walk is over.
+</Step>
+
+<Step n={3} title="Separate traversal from medial form">
+The whole walk as a 600-metre path is traversal-motion, a unity assembled in the mind from the remembered start and the anticipated arrival. At each moment the walker's body has a medial form: it is actually intermediate between start and market and directed to the market. The two descriptions of "the walk" name different things, one abstract and one real in the walker.
+</Step>
+
+<Step n={4} title="Classify the motion">
+The walker's body persists, places admit contrariety and degrees along a path, and the displacement develops gradually, so $p = c = g = 1$ and $\mu = 1$. The terminus is a place, so the motion is locomotion and its species belongs to the category of where. That answers the specific question of Physics II.3, not the generic question of II.2 about whether motion as such is passion or something outside the ten categories.
+</Step>
+
+</WorkedExample>
+
+<Research>
+<ResearchConnection title="Why positional motion still matters">
+Engineering systems that track moving bodies distinguish translation from rotation because a rigid body's configuration cannot be specified by position alone; a full pose includes orientation. Avicenna's argument for positional motion rests on the same intuition: an orb spinning in place is genuinely changing although none of the traditional three species fits it. Rotation is also a test case for the definition. If celestial rotation is everlasting, does it still have a terminus a quo and a terminus ad quem? Avicenna answers that one may posit any point on the circular path as a start and the return to that point as the endpoint of one revolution; once that proximate potentiality is actualized, the motion continues from a new starting point. The schema of potentiality and actuality is thus kept even where motion has no absolute beginning or end.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="av-phys-motion-1"
+  kind="numeric"
+  difficulty={1}
+  answer={9}
+  tolerance={0.01}
+  unit="m"
+  hints={[
+    'First compute the progress fraction u = t/T at t = 2.5 s and T = 7 s.',
+    'The residual distance is R = (1 - u)L, with L = 14 m.',
+  ]}
+  solution={String.raw`With $L = 14\ \mathrm{m}$ and $T = 7\ \mathrm{s}$, the progress fraction at $t = 2.5\ \mathrm{s}$ is $u = 2.5/7 = 5/14$. The actualized distance is $x = uL = (5/14)(14) = 5\ \mathrm{m}$. The residual potentiality is $R = (1-u)L = (9/14)(14) = 9\ \mathrm{m}$. Since $0 \lt u \lt 1$, the body is in motion and 9 metres remain to be traversed.`}
+  wrongAnswers={[
+    { value: 5, explanation: 'This is the distance already actualized, x = uL, not the distance still remaining.' },
+    { value: 4, explanation: 'This looks like L minus the time, not the residual distance. Compute u = t/T first, then multiply by L.' },
+  ]}
+>
+A body moves uniformly along a straight segment of length $14\ \mathrm{m}$ in $7\ \mathrm{s}$. Using the progress model $u(t) = t/T$ and residual distance $R = (1-u)L$, how many metres remain to be traversed at $t = 2.5\ \mathrm{s}$?
+</Exercise>
+
+<Exercise
+  id="av-phys-motion-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Quantity, quality, relation, and place',
+    'Quantity, quality, place, and position',
+    'Substance, quantity, quality, and place',
+    'Quantity, quality, position, and being acted upon',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Relation does not admit a gradual actualization of its own; Avicenna replaces relation with position, the category of rotation.',
+    2: 'Substance is excluded because a substance does not admit contrariety or degrees in its substantial being, and substantial becoming is not motion in the strict sense.',
+    3: 'Being acted upon is Avicenna\'s tentative generic placement for motion in Physics II.2, not one of the specific categories in which a motion terminates. Position is present, but passion is not a species-location.',
+  }}
+  hints={[
+    'Think of rotation: which category captures a body changing the arrangement of its parts while staying in the same place?',
+    'Avicenna adds one category to the traditional three of quantity, quality, and place.',
+  ]}
+  solution={String.raw`In Physics II.3 Avicenna accepts the traditional three species of motion — growth and diminution in quantity, alteration in quality, and locomotion in place — and adds a fourth, rotation in the category of position. The four categories are therefore quantity, quality, where, and position. Relation is not a category of motion because it does not undergo a successive act in itself; substance is excluded because substantial becoming is not gradual motion; and being acted upon belongs to the generic discussion of motion's categorical status in II.2, not to the list of species-terminating categories.`}
+>
+According to Avicenna's *Physics* Book II, chapter 3, which list gives the categories in which motion occurs as a species?
+</Exercise>
+
+<Exercise
+  id="av-phys-motion-3"
+  kind="proof"
+  difficulty={2}
+  modelAnswerLabel="Reveal model answer"
+  hints={[
+    'Start from the spinning sphere or the outermost celestial sphere: it stays in the same place and keeps its size, yet it is visibly moving.',
+    'Explain why rotation requires a new category, then use a designated point on the circular path to supply a terminus a quo and a terminus ad quem.',
+  ]}
+  solution={String.raw`Avicenna notes that the inherited list of motions contains three species: growth and diminution in quantity, alteration in quality, and locomotion in place. None of these can describe a sphere that rotates about its own axis while remaining in the same place: its size is unchanged, its qualities need not change, and its place stays the same. Yet it is plainly in motion because the relative arrangement of its parts changes. Avicenna therefore adds motion in the category of position (waḍʿ), which he also calls positional motion or rotation. This addition solves a further difficulty about the outermost celestial sphere. For Avicenna, place is the inner boundary of a containing body, so the outermost sphere, having nothing outside it to contain it, has no place; its daily rotation therefore cannot be locomotion. It can, however, be motion in position.
+
+The addition raises a question about the definition of motion. Motion is the first perfection of a potentiality toward a terminus, so it requires a terminus a quo and a terminus ad quem, but an everlasting circular rotation seems to have no absolute starting point or endpoint. Avicenna replies that one may posit a point on the circular path, for example the position of the sun directly overhead, as terminus a quo, and the return to that same position after one full revolution as terminus ad quem. The potentiality to arrive at that proximate position is actualized gradually during the turn, and when it is reached the motion can continue by taking the same point as a new starting point for the next revolution. Thus circular motion is genuinely motion, with genuine termini whenever we designate them, even though the rotation as a whole has no first or last moment.`}
+>
+Explain why Avicenna adds position to the traditional three species of motion, and how his account of rotation answers the apparent problem of finding termini for an everlasting circular motion.
+</Exercise>
+
+## 6. Synthesis
+
+Motion, for Avicenna, is the first perfection of a potentiality insofar as it remains a potentiality. That single definition gives us three things at once. It explains why motion is real rather than privation: during motion something is positively actualized. It explains why motion is incomplete rather than rest: the terminus is still outstanding, so the residual potentiality is positive. And it explains why "motion" has two senses: the medial form is the incomplete act present in the moving body, while traversal-motion is the whole path assembled only in the mind.
+
+The categorical consequences are equally systematic. Motion as a genus is hard to place: among the canonical ten categories Avicenna leans toward passion, yet he concedes that motion may be outside the list or only analogically common, because its alleged species fall under four different highest genera. At the level of species, the answer is clearer: motion occurs in quantity (growth and diminution), quality (alteration), where (locomotion), and position (rotation). These four categories, and only these, satisfy the three conditions of a persisting subject, contrariety or degrees, and gradual succession. Substance and relation are excluded, and Avicenna's addition of position solves the case of rotation, including the outermost sphere that has no place but still turns.
+
+<Synthesis title="Avicenna on motion and the categories at a glance">
+- **Definition:** motion is the first perfection of what is potentially X insofar as it is potentially X — a real, unfinished act directed toward a terminus.
+- **Two senses:** medial-motion is the intermediate form in the moving body; traversal-motion is the whole extended path, a unity of the mind.
+- **Generic question (II.2):** where does motion itself sit among the ten categories? Most aptly passion, but possibly sui generis, since motion's species are spread across different categories.
+- **Specific question (II.3):** motion occurs as a species in quantity, quality, where, and position; the fourth is Avicenna's addition for rotation.
+- **Three tests:** a persisting subject, contrariety or degrees, and gradual succession. In the didactic score, their product must equal one.
+- **Next steps:** Book II continues with the opposition of motion and rest (ch. 4), place (chs. 5–9), and time (chs. 10–13). Return to the <Link to="/book/avicenna-physics-healing">book page</Link> to see how these chapters fit into the *Physics of the Healing*.
+</Synthesis>

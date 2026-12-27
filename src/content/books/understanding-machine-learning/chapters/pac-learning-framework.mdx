@@ -1,0 +1,415 @@
+export const pacSteps = [
+  {
+    op: 'Bound the chance that one bad hypothesis fits the sample perfectly',
+    from: String.raw`\mathbb{P}_{S\sim D^m}\big[L_S(h)=0\big]`,
+    to: String.raw`\big(1-L_D(h)\big)^m \;\le\; e^{-\varepsilon m}`,
+    why: String.raw`Fix one hypothesis $h$ with $L_D(h) \gt \varepsilon$. Each fresh example agrees with $h$ independently with probability $1-L_D(h)$, so the probability that $h$ makes no mistake on all $m$ examples is $(1-L_D(h))^m$. Since $L_D(h) \gt \varepsilon$, monotonicity gives $(1-L_D(h))^m \le (1-\varepsilon)^m$, and the inequality $1-x \le e^{-x}$ with $x=\varepsilon$ gives $(1-\varepsilon)^m \le e^{-\varepsilon m}$.`,
+    identity: String.raw`1-x \le e^{-x}\quad\text{for all real }x`,
+  },
+  {
+    op: 'Union bound over all hypotheses whose true error exceeds ε',
+    from: String.raw`\mathbb{P}\Big[\exists h\in H:\ L_D(h)\gt\varepsilon\ \text{and}\ L_S(h)=0\Big]`,
+    to: String.raw`\sum_{h\in H}\mathbb{P}\big[L_S(h)=0\big] \;\le\; |H|\,e^{-\varepsilon m}`,
+    why: String.raw`The event that at least one bad hypothesis has zero empirical error is a union over the hypotheses in $H$. The union bound says the probability of a union is at most the sum of the probabilities. Hypotheses with $L_D(h) \le \varepsilon$ cannot be in the union at all, and every remaining term is bounded by the previous step.`,
+    identity: String.raw`\mathbb{P}\Big[\bigcup_{h\in H} E_h\Big] \le \sum_{h\in H}\mathbb{P}[E_h]`,
+  },
+  {
+    op: 'Relate the bad event to the output of ERM',
+    from: String.raw`\mathbb{P}\big[L_D(h_{\mathrm{ERM}})\gt\varepsilon\big]`,
+    to: String.raw`\le \mathbb{P}\Big[\exists h\in H:\ L_D(h)\gt\varepsilon\ \text{and}\ L_S(h)=0\Big] \;\le\; |H|\,e^{-\varepsilon m}`,
+    why: String.raw`Realizability gives a hypothesis $h^*\in H$ with $L_D(h^*)=0$, and therefore $L_S(h^*)=0$ for every sample. The minimum empirical error is thus zero, so ERM returns a hypothesis with $L_S(h_{\mathrm{ERM}})=0$. If in addition $L_D(h_{\mathrm{ERM}}) \gt \varepsilon$, then $h_{\mathrm{ERM}}$ itself witnesses the bad event on the right. The failure event is therefore contained in the union event.`,
+  },
+  {
+    op: 'Solve the exponential inequality for the sample size m',
+    from: String.raw`|H|\,e^{-\varepsilon m} \le \delta`,
+    to: String.raw`m \;\ge\; \frac{\ln|H| + \ln(1/\delta)}{\varepsilon}`,
+    why: String.raw`Take natural logarithms of both sides: $\ln|H| - \varepsilon m \le \ln\delta$. Rearranging gives $\varepsilon m \ge \ln|H| + \ln(1/\delta)$, and dividing by $\varepsilon \gt 0$ gives the stated bound. Because the sample size is an integer, a sufficient choice is the ceiling of the right-hand side.`,
+    geometry: String.raw`Larger classes add $\ln|H|$ to the numerator, smaller accuracy tolerances divide by a smaller $\varepsilon$, and higher confidence adds $\ln(1/\delta)$ to the required number of samples.`,
+  },
+];
+
+<PrereqNote>
+You need basic discrete probability: random variables, expectation, independence of i.i.d. draws, and the union bound $\mathbb{P}[\bigcup_i E_i] \le \sum_i \mathbb{P}[E_i]$. You also use the elementary inequality $1-x \le e^{-x}$ for real $x$, and natural logarithms $\ln$. Everything else is defined as it appears.
+</PrereqNote>
+
+Suppose a program sees a thousand labelled emails, a few hundred labelled images, or a table of patients with outcomes. When should we believe that its decisions on new, unseen cases are good? A hypothesis that agrees with every observed label may have memorized the sample. A hypothesis that ignores the sample may be confidently wrong. Learning theory makes this tension precise: it specifies what the learner sees, what it may output, and what kind of guarantee counts as success on unseen data.
+
+This chapter develops the formal learning model of Shalev-Shwartz and Ben-David, Chapter 3. We begin with the true error that we care about and the empirical error that we can compute, then introduce empirical risk minimization and the realizability assumption. The central definition is **probably approximately correct (PAC) learning**: a learner succeeds if it returns a hypothesis whose true error is at most $\varepsilon$ with probability at least $1-\delta$, uniformly over all relevant data-generating distributions. For finite hypothesis classes we derive the sample-complexity bound from the union bound, release realizability to obtain the agnostic model, and finish with the bias–complexity trade-off that explains why neither a tiny nor an enormous hypothesis class is automatically the right choice.
+
+<SourceRef>Shalev-Shwartz and Ben-David, Understanding Machine Learning, Chapter 3, pp. 40–46</SourceRef>
+
+## 1. What does it mean to learn a concept?
+
+The statistical learning framework has four ingredients. There is a **domain set** $\mathcal{X}$ of possible objects, for example vectors in $\mathbb{R}^d$ or binary feature vectors. There is a **label set** $\mathcal{Y}$, which for binary classification is $\{0,1\}$. There is an unknown probability distribution $\mathcal{D}$ that describes how examples are generated, together with an unknown labelling rule. Finally, there is a **hypothesis class** $\mathcal{H}$, the set of predictors the learner is allowed to consider. A learner receives a finite training set $S=((x_1,y_1),\dots,(x_m,y_m))$ of $m$ examples drawn independently from the unknown distribution and outputs a hypothesis $h=A(S)\in\mathcal{H}$.
+
+The label set and distribution can be packaged in two equivalent ways. Under the **realizable** description, a target function $f:\mathcal{X}\to\mathcal{Y}$ exists and the sample is $x_i\sim\mathcal{D}$, $y_i=f(x_i)$. Under the general description, a joint distribution $\mathcal{D}$ over $\mathcal{X}\times\mathcal{Y}$ generates pairs $(x_i,y_i)$ directly, allowing label noise and allowing the best predictor in $\mathcal{H}$ to make mistakes. The second description is more general, and we will use it once realizability is released.
+
+<Definition term="Hypothesis class" symbol="H">
+A set of functions $h:\mathcal{X}\to\mathcal{Y}$ from which a learner selects its output. Choosing $\mathcal{H}$ encodes the learner's **inductive bias**: the assumptions that make generalization from finitely many examples possible.
+</Definition>
+
+What does it mean for a hypothesis to be good? We care about the chance that it makes a mistake on a *fresh* example, not on the examples it was trained on. That probability is the true error.
+
+<Definition term="True error (risk)" symbol="L_D(h)">
+For a distribution $\mathcal{D}$ over $\mathcal{X}\times\mathcal{Y}$ and the 0–1 loss $\ell(h(x),y)=\mathbf{1}[h(x)\ne y]$, the true error of $h$ is
+$$
+L_{\mathcal{D}}(h) \;=\; \mathbb{P}_{(x,y)\sim \mathcal{D}}\big[h(x)\ne y\big] \;=\; \mathbb{E}_{(x,y)\sim\mathcal{D}}\big[\mathbf{1}[h(x)\ne y]\big].
+$$
+It is a fixed but unknown number between $0$ and $1$; the learner never observes it directly.
+</Definition>
+
+Two hypothesis classes illustrate the range of what $\mathcal{H}$ can be. In $\mathbb{R}^2$, the class of **halfspaces** consists of all sets of points on one side of a line, $h(x)=\mathbf{1}[w^\top x+b\ge 0]$. It is infinite. On binary inputs $x\in\{0,1\}^n$, the class of **conjunctions of literals** allows each variable to appear positively, negatively, or not at all, so it has exactly $3^n$ hypotheses. It is finite, and counting it is the first step toward a quantitative guarantee.
+
+## 2. Empirical error and the ERM rule
+
+The learner only sees $S$, so the only error it can compute is the average loss on $S$.
+
+<Definition term="Empirical error" symbol="L_S(h)">
+For a sample $S=((x_1,y_1),\dots,(x_m,y_m))$ and a hypothesis $h$, the empirical error is
+$$
+L_S(h) \;=\; \frac{1}{m}\sum_{i=1}^{m}\mathbf{1}\big[h(x_i)\ne y_i\big].
+$$
+It is the fraction of training examples that $h$ misclassifies.
+</Definition>
+
+For any fixed hypothesis $h$, each indicator in $L_S(h)$ is an unbiased estimate of a Bernoulli probability with mean $L_{\mathcal{D}}(h)$, so linearity of expectation gives $\mathbb{E}_{S\sim\mathcal{D}^m}[L_S(h)] = L_{\mathcal{D}}(h)$. The averaging over samples is exact in expectation. The trouble is that we do not evaluate a fixed hypothesis: we evaluate the hypothesis that was *chosen after looking at $S$*.
+
+<Definition term="Empirical risk minimization (ERM)" symbol="h_ERM ∈ argmin L_S(h)">
+Given a sample $S$ and a hypothesis class $\mathcal{H}$, the ERM rule outputs a hypothesis in $\mathcal{H}$ with the smallest empirical error on $S$. For a finite class this is a finite search; for many infinite classes it is an optimization problem.
+</Definition>
+
+ERM is the most direct response to the data: among the candidates, pick the one that makes the fewest observed mistakes. Its empirical error can only be smaller than the empirical error of any particular competitor, including the true target if the target lies in $\mathcal{H}$. Yet minimizing the sample average over many candidates introduces **selection bias**: the minimum of noisy numbers tends to be smaller than the expectation of the number that achieves it. Two hypotheses can have the same true error and very different empirical errors; ERM systematically prefers the luckier one. The next sections quantify how much luck can matter and how to control it.
+
+The **realizability assumption** is the cleanest setting in which to start. It says that the unknown labelling rule belongs to $\mathcal{H}$ and has no noise.
+
+<Definition term="Realizability assumption">
+There exists a hypothesis $h^*\in\mathcal{H}$ such that $L_{\mathcal{D}}(h^*)=0$. Equivalently, in the deterministic description, the labels satisfy $y_i=f(x_i)$ for some $f\in\mathcal{H}$.
+</Definition>
+
+Under realizability, $L_S(h^*)=0$ for every sample, so the minimum empirical error is $0$ and ERM returns a hypothesis with $L_S(h_{\mathrm{ERM}})=0$. This does not settle the question. There may be many hypotheses in $\mathcal{H}$ that agree with all $m$ labels yet disagree with each other elsewhere. ERM can pick the wrong one, and its true error can be large. Realizability turns the problem into choosing among consistent hypotheses, and the sample size decides how many such hypotheses survive.
+
+## 3. PAC learning: approximate correctness with high confidence
+
+No finite sample can pin down the labels of every point in an infinite domain. The PAC model responds by relaxing the demand in two separate ways. First, we accept an error up to a tolerance $\varepsilon$ instead of demanding zero error: the output must be **approximately correct**. Second, we allow the procedure to fail on an unlucky sample with probability at most $\delta$, so it succeeds **probably**. The two parameters play different roles and must not be conflated: $\varepsilon$ controls accuracy on a typical unseen example, while $\delta$ controls how often the random draw of the training set produces an output that misses the accuracy target.
+
+<Definition term="PAC learnability" symbol="m_H(ε, δ)">
+A hypothesis class $\mathcal{H}$ is **PAC learnable** if there exist a learner $A$ and a function $m_{\mathcal{H}}:(0,1)^2\to\mathbb{N}$ such that for every $\varepsilon,\delta\in(0,1)$, every distribution $\mathcal{D}$ on $\mathcal{X}$, and every target $f:\mathcal{X}\to\mathcal{Y}$ with $f\in\mathcal{H}$ and labels generated by $f$, if $m\ge m_{\mathcal{H}}(\varepsilon,\delta)$ then
+$$
+\mathbb{P}_{S\sim\mathcal{D}^m}\big[L_{\mathcal{D}}(A(S))\le \varepsilon\big]\;\ge\;1-\delta.
+$$
+The smallest such $m_{\mathcal{H}}(\varepsilon,\delta)$ is the **sample complexity** of learning $\mathcal{H}$.
+</Definition>
+
+Read the quantifiers in order. The learner $A$ is fixed first. Then come all choices of $\varepsilon$ and $\delta$, and the sample size is allowed to depend on both. The guarantee must hold for *every* distribution $\mathcal{D}$ and *every* target consistent with the class, not merely for one convenient distribution. This uniformity is what makes PAC learning a worst-case theory. Chapter 3 studies sample complexity and leaves computational efficiency aside; whether ERM can actually be computed in reasonable time is the subject of Chapter 8.
+
+<Intuition>
+Think of an examiner who may choose any distribution of exam questions. A student cannot be promised a perfect score on every possible exam, and cannot be promised a perfect score for every random draw of questions. The PAC promise is weaker and more useful: for any question distribution and any accuracy threshold $\varepsilon$, a student who has studied at least $m$ practice questions has at least a $1-\delta$ chance of scoring above $1-\varepsilon$ on a fresh exam. The numbers $\varepsilon$ and $\delta$ are the two dials of that promise.
+</Intuition>
+
+<Why question="Why does PAC learning tolerate a failure probability δ, and why can no learner remove it completely?">
+  <WhyLevel title="Intuition" depth={1}>
+    With finitely many examples, some regions of the domain are never visited. If two hypotheses in the class differ only on a rarely visited region, the data may look identical under both, yet only one of them is the target. A learner must choose one, and an adversary can make the other one true. Allowing a small failure probability $\delta$ reflects the unavoidable chance of an unrepresentative sample.
+  </WhyLevel>
+  <WhyLevel title="A two-hypothesis counting argument" depth={2}>
+    Let $\mathcal{H}=\{h_1,h_2\}$, where $h_1$ and $h_2$ differ exactly on a region $A$ with $\mathcal{D}(A)=2\varepsilon$. If no example falls in $A$, which happens with probability $(1-2\varepsilon)^m$, the two targets produce identical samples. A deterministic learner returns the same hypothesis in both worlds, so it fails on one of them with error $2\varepsilon \gt \varepsilon$. With a uniform prior on the two targets, the failure probability is at least $\frac12(1-2\varepsilon)^m$. Making this at most $\delta$ requires $m \ge \ln(1/(2\delta))/\big(-\ln(1-2\varepsilon)\big)$, which grows like $\ln(1/\delta)/(2\varepsilon)$. Certainty, $\delta=0$, would require infinitely many samples.
+  </WhyLevel>
+  <WhyLevel title="Quantifiers and one-sided versus two-sided error" depth={3}>
+    The failure event is $\{S: L_{\mathcal{D}}(A(S))\gt\varepsilon\}$, and its probability is over $S\sim\mathcal{D}^m$ with $\mathcal{D}$ fixed. Randomizing the learner cannot remove the ambiguity between hypotheses that agree on the observed sample; averaging over deterministic choices inherits the same lower bound. The realizable and agnostic definitions differ in what counts as failure: in the realizable case a hypothesis is bad when its true error exceeds the fixed threshold $\varepsilon$, whereas in the agnostic case the threshold is the random quantity $\min_{h\in\mathcal{H}}L_{\mathcal{D}}(h)+\varepsilon$.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Finite-sample lower bounds of this kind are proved rigorously with Le Cam's two-point method and its many-point extensions (Assouad, Fano). They are the reason sample complexity is stated with both $\varepsilon$ and $\delta$ and why the minimax risk of a class is written as an infimum over learners of a supremum over distributions. Modern PAC-Bayes bounds replace the fixed failure probability by a distribution-dependent confidence expression, and online or adaptive versions of PAC track the failure budget over a sequence of rounds rather than a single draw.
+  </WhyLevel>
+</Why>
+
+## 4. Why finite classes are PAC learnable
+
+Consider a finite hypothesis class with $N=|\mathcal{H}|$ members. Suppose the labels are realizable and the learner runs ERM. Which unlucky samples could make ERM output a hypothesis with true error above $\varepsilon$? Such a sample must contain some hypothesis $h$ that makes no empirical mistakes (otherwise ERM would not pick a zero-error hypothesis) and whose true error is larger than $\varepsilon$. For each individual bad hypothesis, the probability that all $m$ i.i.d. examples happen to avoid its error region decays geometrically. A union bound combines the individual probabilities, and the logarithm of the class size appears.
+
+<Derivation title="Sample complexity of a finite class in the realizable case" intro="Every step uses either independence, the union bound, or a logarithm; the only assumption about H is that it has finitely many members." steps={pacSteps} />
+
+The resulting bound is
+$$
+m \;\ge\; \frac{\ln|\mathcal{H}| + \ln(1/\delta)}{\varepsilon}.
+$$
+Setting $m$ to the ceiling of the right-hand side guarantees that ERM is $\varepsilon$-accurate with probability at least $1-\delta$. The bound grows logarithmically in the number of hypotheses: multiplying $|\mathcal{H}|$ by a thousand adds only $\ln 1000 \approx 6.91$ to the numerator. It grows linearly in $1/\varepsilon$: asking for half the error doubles the required sample. Confidence enters only through $\ln(1/\delta)$, so moving from $95\%$ confidence to $99\%$ confidence costs a modest additive amount.
+
+<InteractiveEquation
+  title="Sample complexity of a finite hypothesis class"
+  formula={String.raw`m_{\mathrm{real}} = \left\lceil \frac{\ln |H| + \ln(1/\delta)}{\varepsilon} \right\rceil, \qquad m_{\mathrm{agn}} = \left\lceil \frac{2\ln(2|H|/\delta)}{\varepsilon^2} \right\rceil`}
+  symbols={[
+    { symbol: 'H', label: 'class size |H|', meaning: 'Number of hypotheses in the finite class. The slider sets log10 of this number.' },
+    { symbol: String.raw`\varepsilon`, label: 'accuracy ε', meaning: 'The allowed true error of the returned hypothesis.' },
+    { symbol: String.raw`\delta`, label: 'failure probability δ', meaning: 'The maximum allowed probability that the learner misses the accuracy target.' },
+    { symbol: 'm', label: 'sample size', meaning: 'Number of i.i.d. training examples required by the union-bound analysis.' },
+  ]}
+  controls={[
+    { key: 'logH', label: 'Class size log10 |H|', min: 1, max: 8, step: 0.5, defaultValue: 3 },
+    { key: 'eps', label: 'Accuracy ε', min: 0.01, max: 0.3, step: 0.005, defaultValue: 0.05 },
+    { key: 'delta', label: 'Failure probability δ', min: 0.01, max: 0.2, step: 0.01, defaultValue: 0.05 },
+  ]}
+  readout={(v) => {
+    const H = Math.pow(10, v.logH);
+    const real = (Math.log(H) + Math.log(1 / v.delta)) / v.eps;
+    const agn = 2 * Math.log(2 * H / v.delta) / (v.eps * v.eps);
+    const mReal = Math.ceil(real);
+    const mAgn = Math.ceil(agn);
+    const failReal = H * Math.exp(-v.eps * mReal);
+    return [
+      { label: 'Realizable bound m', value: `${mReal} samples`, tone: 'accent' },
+      { label: 'Agnostic bound m', value: `${mAgn} samples` },
+      { label: 'Class size |H|', value: Math.round(H).toLocaleString('en-US') },
+      { label: 'Realizable failure bound at m', value: `${(100 * failReal).toFixed(2)}%` },
+    ];
+  }}
+  note="Defaults: |H| = 1000, ε = 0.05, δ = 0.05. The realizable bound gives 199 samples and a failure bound of 4.77%. Dropping realizability raises the requirement to 8478 samples, the 1/ε² price of uniform two-sided convergence."
+/>
+
+At the default settings the bound rounds up from $198.07$ to $199$ samples. The rounding matters: $1000\,e^{-0.05\cdot 198} \approx 0.05017$ is still above $0.05$, while $1000\,e^{-0.05\cdot 199} \approx 0.0477$ is below it. Notice also what the bound does *not* require. The domain could be all of $\mathbb{R}^{1000}$ and the distribution could be arbitrarily complicated; the union bound never looks at the geometry of $\mathcal{X}$ at all. It only counts hypotheses. That is why infinite classes need a different tool: for example, thresholds on the real line form an infinite class, yet they are learnable because their behavior on any finite sample is much simpler than their cardinality suggests. This gap is precisely what VC dimension and the growth function address in Chapter 6.
+
+<Rigor>
+The same union-bound template extends to the **agnostic** setting at the cost of a slower rate. For any fixed $h$, the 0–1 loss lies in $[0,1]$, so Hoeffding's inequality gives
+$$
+\mathbb{P}\Big[\big|L_S(h)-L_{\mathcal{D}}(h)\big| \gt \varepsilon/2\Big] \;\le\; 2\exp\!\big(-m\varepsilon^2/2\big).
+$$
+A union bound over the $|\mathcal{H}|$ hypotheses shows that with probability at least $1-\delta$, every $h\in\mathcal{H}$ simultaneously satisfies $|L_S(h)-L_{\mathcal{D}}(h)|\le \varepsilon/2$, provided
+$$
+2|\mathcal{H}|\exp\!\big(-m\varepsilon^2/2\big)\le\delta, \qquad\text{that is,}\qquad m\ge\frac{2\ln(2|\mathcal{H}|/\delta)}{\varepsilon^2}.
+$$
+Let $h^*$ minimize $L_{\mathcal{D}}$ over $\mathcal{H}$ and let $h_{\mathrm{ERM}}$ minimize $L_S$. On that high-probability event,
+$$
+L_{\mathcal{D}}(h_{\mathrm{ERM}}) \;\le\; L_S(h_{\mathrm{ERM}})+\frac{\varepsilon}{2} \;\le\; L_S(h^*)+\frac{\varepsilon}{2} \;\le\; L_{\mathcal{D}}(h^*)+\varepsilon.
+$$
+The two-sided absolute values are needed because in the agnostic case a hypothesis with small empirical error might merely have been lucky on $S$; we must control upward and downward deviations at once. The one-sided argument of the realizable case only needs to rule out a true error much larger than the fixed target $\varepsilon$, which is why its probability decays like $e^{-\varepsilon m}$ rather than $e^{-m\varepsilon^2/2}$.
+</Rigor>
+
+## 5. Releasing realizability: agnostic PAC learning
+
+Realizability is a strong promise: it says the true labelling rule is inside $\mathcal{H}$ and the labels have no noise. In practice we choose a convenient class of linear classifiers, small decision trees, or bounded-depth networks, and the truth is rarely inside that class. The agnostic model drops the promise and changes the benchmark from zero error to the best error available in the class.
+
+<Definition term="Agnostic PAC learnability" symbol="L_D(A(S)) ≤ min_{h∈H} L_D(h) + ε">
+A hypothesis class $\mathcal{H}$ is **agnostic PAC learnable** if there exist a learner $A$ and a sample complexity $m_{\mathcal{H}}:(0,1)^2\to\mathbb{N}$ such that for every $\varepsilon,\delta\in(0,1)$ and every distribution $\mathcal{D}$ over $\mathcal{X}\times\mathcal{Y}$, if $m\ge m_{\mathcal{H}}(\varepsilon,\delta)$ then with probability at least $1-\delta$ over $S\sim\mathcal{D}^m$,
+$$
+L_{\mathcal{D}}(A(S)) \;\le\; \min_{h\in\mathcal{H}} L_{\mathcal{D}}(h) + \varepsilon.
+$$
+The same definition with a general loss $\ell:\mathcal{H}\times\mathcal{Y}\to\mathbb{R}_+$ replaces the 0–1 loss throughout.
+</Definition>
+
+For a finite class, ERM is agnostic PAC learnable with sample complexity $m\ge 2\ln(2|\mathcal{H}|/\delta)/\varepsilon^2$, as shown in the Rigor block above. Compare the two rates. In the realizable case, $m$ scales like $1/\varepsilon$; in the agnostic case, it scales like $1/\varepsilon^2$. For small $\varepsilon$ the difference is dramatic: for $|\mathcal{H}|=1000$ and $\delta=0.05$, the ratio of the two bounds is about forty at $\varepsilon=0.05$ and exceeds two hundred at $\varepsilon=0.01$.
+
+Why does removing one assumption cost a square in the denominator? In the realizable case, the only hypotheses that matter are the consistent ones, and for a consistent hypothesis with true error $p\gt\varepsilon$, the chance of seeing $m$ clean examples is $(1-p)^m \le e^{-\varepsilon m}$. The bound has a single exponential tail with rate $\varepsilon$. In the agnostic case, empirical error is a noisy estimate of true error for *every* hypothesis, including the best one, and we must control the maximum of $|\mathcal{H}|$ two-sided deviations with variance at most $1/4$; the sub-Gaussian tail has rate $m\varepsilon^2$. If the best error in the class is positive, the effective variance of the per-example loss can be closer to $1$, not to a small $\varepsilon$, and estimating a Bernoulli parameter to additive accuracy $\varepsilon$ requires $O(1/\varepsilon^2)$ observations. The two-point argument for two hypotheses with errors near $1/2$ shows that the $1/\varepsilon^2$ scaling is not an artifact of the proof: when the optimal error is a constant, distinguishing whether a better hypothesis exists requires that many samples.
+
+What does the agnostic guarantee mean in words? The learner is compared with the best hypothesis in its own class on the very same distribution. If $\mathcal{H}$ is too small to represent the truth, $\min_{h\in\mathcal{H}} L_{\mathcal{D}}(h)$ can be large, and agnostic PAC learning does not promise to make that number small. It promises something else: the learner will not do much worse than the best hypothesis that was available. This is the sense in which it is a statement about **estimation**, not about the adequacy of the model class.
+
+<Intuition>
+An agnostic learner is a forecaster who is judged against the best forecaster on the team, not against an oracle who knows the future. If every forecaster on the team is poor, the team's best member has a large error, and beating that member by more than $\varepsilon$ is not required. What is required is that the learner's choice after seeing data is close to the best choice on the team, uniformly over possible data-generating processes.
+</Intuition>
+
+## 6. The bias–complexity trade-off
+
+For any learner output $h_S\in\mathcal{H}$, split its true error at the best hypothesis in the class:
+$$
+L_{\mathcal{D}}(h_S) \;=\; \underbrace{\min_{h\in\mathcal{H}} L_{\mathcal{D}}(h)}_{\varepsilon_{\mathrm{app}}(\mathcal{H})} \;+\; \underbrace{\Big(L_{\mathcal{D}}(h_S)-\min_{h\in\mathcal{H}} L_{\mathcal{D}}(h)\Big)}_{\varepsilon_{\mathrm{est}}(h_S)}.
+$$
+The first term, the **approximation error** $\varepsilon_{\mathrm{app}}(\mathcal{H})$, measures how well the class itself can describe the data-generating process. It is a property of $\mathcal{H}$ and $\mathcal{D}$ only; more data cannot reduce it, and a larger, more expressive class can only decrease it. The second term, the **estimation error** $\varepsilon_{\mathrm{est}}(h_S)$, measures the extra loss caused by choosing $h_S$ from finitely many noisy observations instead of choosing the best member of $\mathcal{H}$ with full knowledge of $\mathcal{D}$. It is nonnegative and random, and it tends to grow with the size or richness of $\mathcal{H}$.
+
+For a finite class, the uniform-convergence argument bounds the estimation error with high probability by a term proportional to $\sqrt{\ln(2|\mathcal{H}|/\delta)/m}$. Enlarging $\mathcal{H}$ moves the approximation error down while pushing the estimation-error bound up. Shrinking $\mathcal{H}$ does the reverse: a singleton class has zero estimation error and no ability to adapt. The sum of the two is the **bias–complexity trade-off**. If we embed a nested family $\mathcal{H}_1\subset\mathcal{H}_2\subset\cdots$, then $\varepsilon_{\mathrm{app}}(\mathcal{H}_k)$ is nonincreasing in $k$, whereas the complexity penalty is nondecreasing. The best expected test error is typically achieved at an intermediate $k$, which is the theoretical origin of model-selection techniques such as structural risk minimization and validation-based selection.
+
+<InteractiveEquation
+  title="Bias–complexity decomposition with a uniform-convergence bound"
+  formula={String.raw`L_D(h_S) \;\le\; \underbrace{L_D(h^*)}_{\varepsilon_{\mathrm{app}}} + \underbrace{\sqrt{\frac{2\ln(2|H|/\delta)}{m}}}_{\text{estimation bound}}, \qquad \delta = 0.05`}
+  symbols={[
+    { symbol: String.raw`\varepsilon_{\mathrm{app}}`, label: 'approximation error', meaning: 'The best true error achievable inside the class, min over h in H of L_D(h).' },
+    { symbol: 'H', label: 'class size |H|', meaning: 'Number of hypotheses; the slider sets log10 of the class size.' },
+    { symbol: 'm', label: 'training set size m', meaning: 'Number of i.i.d. training samples used by ERM.' },
+    { symbol: String.raw`\delta`, label: 'confidence δ', meaning: 'Failure probability of the high-probability statement; fixed at 0.05 in this display.' },
+  ]}
+  controls={[
+    { key: 'epsApp', label: 'Approximation error ε_app', min: 0, max: 0.3, step: 0.01, defaultValue: 0.05 },
+    { key: 'logH', label: 'Class size log10 |H|', min: 0, max: 6, step: 0.5, defaultValue: 3 },
+    { key: 'm', label: 'Training samples m', min: 100, max: 5000, step: 100, defaultValue: 1000 },
+  ]}
+  readout={(v) => {
+    const H = Math.pow(10, v.logH);
+    const delta = 0.05;
+    const est = Math.sqrt(2 * Math.log(2 * H / delta) / v.m);
+    return [
+      { label: 'Approximation error', value: v.epsApp.toFixed(2), tone: 'accent' },
+      { label: 'Estimation-error bound', value: est.toFixed(4) },
+      { label: 'Total upper bound', value: (v.epsApp + est).toFixed(4), tone: 'green' },
+      { label: 'Class size |H|', value: Math.round(H).toLocaleString('en-US') },
+    ];
+  }}
+  note="This is the bound from the Rigor block, rewritten as a bias–complexity split: the estimation term 2ε with ε = sqrt(ln(2|H|/δ)/(2m)) simplifies to sqrt(2 ln(2|H|/δ)/m). At the defaults it equals 0.1456, so the total bound is 0.1956. The bound is sufficient rather than tight; it makes the qualitative trade-off visible."
+/>
+
+This bound is deliberately conservative, but the decomposition itself is an identity and the qualitative trade-off is real: capacity helps approximation and hurts estimation. The name "bias" in *bias–complexity trade-off* means approximation bias, the systematic error from restricting attention to $\mathcal{H}$; it is not the statistical bias of an estimator in the bias–variance decomposition of squared loss.
+
+<Counterexample title="A zero-error memorizer with unrestricted hypothesis class">
+Let $\mathcal{X}=[0,1]$ with $\mathcal{D}$ uniform, and let the label $y$ be an independent fair coin flip, so $y$ is uniform on $\{0,1\}$ regardless of $x$. Take $\mathcal{H}$ to be the class of *all* functions from $\mathcal{X}$ to $\{0,1\}$. For every sample $S$, define $h_S(x_i)=y_i$ on the observed points and $h_S(x)=0$ elsewhere. Then $L_S(h_S)=0$ with certainty, yet on a fresh point the label is still a fair coin flip independent of the fixed guess $h_S(x)$, so the true error of $h_S$ is exactly $\tfrac12$. The approximation error of this class is zero, but its estimation error is maximal: size without capacity control is not learning.
+</Counterexample>
+
+<Misconception belief="If empirical risk minimization finds a hypothesis with zero training error, then the learner has succeeded and the hypothesis will have small true error.">
+Zero empirical error is good news only relative to a class small enough to be pinned down by the sample, and only when the labels are close to realizable by that class. The memorizer has true error one half despite perfect training error. Even for a finite class, the guarantee requires roughly $(\ln|\mathcal{H}|+\ln(1/\delta))/\varepsilon$ samples and holds only with probability $1-\delta$. The PAC framework separates empirical fit from the generalization guarantee.
+</Misconception>
+
+## 7. Worked example: counting conjunctions and paying for agnostic learning
+
+<WorkedExample title="Sample complexity of conjunctions over eight Boolean variables" difficulty="Intermediate">
+
+Let $\mathcal{X}=\{0,1\}^8$ and let $\mathcal{H}$ be the class of conjunctions of literals: each of the eight variables may appear positively, negatively, or be omitted. The labels are assumed realizable. We want an $\varepsilon=0.05$, $\delta=0.05$ PAC guarantee from the union-bound bound, and we want to know what dropping realizability costs.
+
+<Step n={1} title="Count the hypotheses">
+Each of the $8$ variables has $3$ independent choices, so $|\mathcal{H}|=3^8=6561$. As a check, $\ln 6561 = 8\ln 3 \approx 8(1.098612)=8.7889$.
+</Step>
+
+<Step n={2} title="Evaluate the realizable sample bound">
+The numerator is $\ln|\mathcal{H}|+\ln(1/\delta)=\ln 6561+\ln 20 \approx 8.7889+2.9957=11.7846$. Dividing by $\varepsilon=0.05$ gives $m\ge 235.69$, so the smallest sufficient integer is $m=236$.
+</Step>
+
+<Step n={3} title="Check the failure bound on both sides of the rounding point">
+With $m=236$, the union bound is $6561\,e^{-0.05\cdot 236}=6561\,e^{-11.8}\approx 0.04924\le 0.05$. With $m=235$ it would be $6561\,e^{-11.75}\approx 0.05176\gt 0.05$. Rounding up is therefore necessary, not cosmetic.
+</Step>
+
+<Step n={4} title="Compare with the agnostic bound">
+Without realizability, the agnostic bound requires
+$$
+m \ge \frac{2\ln(2\cdot 6561/0.05)}{0.05^2} = \frac{2\ln(262440)}{0.0025} \approx \frac{2(12.4776)}{0.0025} \approx 9982.2,
+$$
+so $m=9983$ samples suffice. That is about $42$ times more data than the realizable calculation demanded.
+</Step>
+
+<Step n={5} title="Interpret the gap">
+Both numbers depend on $\mathcal{H}$ only through $|\mathcal{H}|=6561$. The realizable guarantee only has to eliminate consistent-but-inaccurate hypotheses, giving rate $1/\varepsilon$; the agnostic guarantee must control sampling noise for every hypothesis simultaneously, giving rate $1/\varepsilon^2$. The agnostic number is a worst-case upper bound over all distributions, including noisy ones that make learning genuinely harder.
+</Step>
+
+</WorkedExample>
+
+## 8. Research connections
+
+<Research>
+<ResearchConnection title="From finite classes to capacity measures and fast rates">
+The union-bound analysis is the first rung of a ladder. For infinite classes, the number of distinct labelings of an $m$-point sample is at most $2^m$, and the growth function with Sauer's lemma bounds it polynomially in $m$ when the VC dimension is finite, yielding the fundamental theorem of PAC learning (Chapter 6). Rademacher complexity averages over random sign flips and gives data-dependent bounds for neural networks, kernel machines, and boosting. Distribution-dependent analyses replace the worst-case rate by local complexities: under low-noise or margin conditions, ERM can achieve the fast $1/\varepsilon$ rate even without exact realizability (Tsybakov, Massart, Bartlett and Mendelson). Compression bounds and PAC-Bayes inequalities give further routes to generalization guarantees that do not count hypotheses one by one.
+</ResearchConnection>
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="uml-pac-1"
+  kind="numeric"
+  difficulty={1}
+  answer={199}
+  tolerance={0.01}
+  hints={[
+    String.raw`Start from the realizable failure bound $|H|\,e^{-\varepsilon m}\le\delta$ and solve for $m$.`,
+    String.raw`Take natural logarithms: $\ln|H|-\varepsilon m\le\ln\delta$, so $m\ge(\ln|H|+\ln(1/\delta))/\varepsilon$.`,
+    String.raw`Substitute $|H|=1000$, $\varepsilon=0.05$, $\delta=0.05$, compute the quotient, and round up to an integer.`,
+  ]}
+  solution={String.raw`With $|H|=1000$, $\varepsilon=0.05$ and $\delta=0.05$,
+$$
+m \ge \frac{\ln 1000 + \ln 20}{0.05} = \frac{6.9078 + 2.9957}{0.05} = \frac{9.9035}{0.05} = 198.07.
+$$
+Since $m$ counts samples, the smallest integer that satisfies the bound is $m=199$. Checking: $1000\,e^{-0.05\cdot 199}=1000\,e^{-9.95}\approx 0.0477\le 0.05$, whereas $m=198$ gives $0.0502\gt 0.05$.`}
+  wrongAnswers={[
+    { value: 139, explanation: String.raw`This is $\ln(1000)/0.05 = 138.16$ rounded up: the $\ln(1/\delta)=\ln 20$ term was dropped, which would only guarantee $\delta\approx 1$ rather than $0.05$.` },
+    { value: 60, explanation: String.raw`This is $\ln(20)/0.05 = 59.9$ rounded up: the $\ln|H|=\ln 1000$ term was dropped, so the bound ignores the number of hypotheses being compared.` },
+    { value: 198, explanation: String.raw`This rounds $198.07$ down. Because $1000\,e^{-0.05\cdot 198}\approx 0.05017$ is slightly above $\delta=0.05$, $198$ does not guarantee the requested confidence; the ceiling is $199$.` },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using base-10 logarithms instead of natural logarithms', why: String.raw`The bound $|H|e^{-\varepsilon m}\le\delta$ has an exponential with base $e$, so isolating $m$ requires $\ln$. Using $\log_{10}$ gives the smaller, invalid answer $87$.` },
+    { mistake: 'Rounding down because the bound is an upper bound on failure', why: 'The inequality must hold, and the failure bound decreases with m; rounding down makes the failure bound slightly too large.' },
+  ]}
+>
+A finite hypothesis class contains $|H| = 1000$ hypotheses. You want a realizable PAC guarantee with accuracy $\varepsilon = 0.05$ and failure probability $\delta = 0.05$. Using the union-bound sample complexity, what is the smallest integer number of samples $m$ that suffices?
+</Exercise>
+
+<Exercise
+  id="uml-pac-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`There exists a learner that, for every distribution and every $\varepsilon,\delta$, outputs a hypothesis with true error exactly zero with probability at least $1-\delta$.`,
+    String.raw`For every learner there exists a distribution on which the learner fails, so no class is PAC learnable.`,
+    String.raw`There exist a learner $A$ and a sample complexity $m_H(\varepsilon,\delta)$ such that for every $\varepsilon,\delta\in(0,1)$ and every distribution $D$ on $\mathcal{X}\times\mathcal{Y}$, if $m\ge m_H(\varepsilon,\delta)$ then with probability at least $1-\delta$, $L_D(A(S))\le\min_{h\in H}L_D(h)+\varepsilon$.`,
+    String.raw`For every distribution $D$ there exists a hypothesis $h\in H$ with $L_D(h)\le\varepsilon$, with no requirement that the learner find it from samples.`,
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Exact zero error with high probability is not agnostic PAC learning; even in the realizable case PAC permits error up to ε, and with label noise no hypothesis in a restricted class need have zero error.',
+    1: 'This resembles a no-free-lunch statement for unrestricted classes, but it is not the definition; finite classes are agnostic PAC learnable by ERM.',
+    3: 'This says a good hypothesis exists in the class, but says nothing about a learner that selects it from a finite sample. PAC learning is about the learner and its sample complexity.',
+  }}
+  hints={[
+    'Which quantifiers come first: the learner, the parameters, the distribution, or the sample?',
+    'In the agnostic model the benchmark is the best error achievable inside H, not zero.',
+  ]}
+  solution={String.raw`Choice C is the definition. A learner $A$ and a sample complexity function $m_H$ are fixed first; then for every accuracy $\varepsilon$, confidence $\delta$, and joint distribution $D$ over $\mathcal{X}\times\mathcal{Y}$, a sample of size at least $m_H(\varepsilon,\delta)$ makes ERM's output (or $A$'s output) within $\varepsilon$ of the best true error in $H$ with probability at least $1-\delta$. Choice A confuses PAC with exact identification; choice B describes a no-free-lunch impossibility for unrestricted classes; choice D states an existential property of $H$ with no learning from data.`}
+>
+Which option states the definition of agnostic PAC learnability for a hypothesis class $H$ with 0–1 loss?
+</Exercise>
+
+<Exercise
+  id="uml-pac-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Apply Hoeffding's inequality to each fixed $h\in H$ with accuracy $\varepsilon/2$, then take a union bound over the $|\mathcal{H}|$ hypotheses.`,
+    String.raw`On the event where all empirical errors are simultaneously within $\varepsilon/2$ of their true errors, sandwich $L_D(h_{\mathrm{ERM}})$ using the empirical optimality of $h_{\mathrm{ERM}}$ and the closeness of $h^*$.`,
+    'Choose m large enough that the union-bound failure probability is at most δ.',
+  ]}
+  solution={String.raw`Let $\mathcal{H}$ be finite and let $S\sim D^m$ with 0–1 loss. For a fixed $h$, the losses $\mathbf{1}[h(x_i)\ne y_i]$ are i.i.d. in $[0,1]$ with mean $L_D(h)$, so Hoeffding's inequality gives
+$$
+\mathbb{P}\Big[|L_S(h)-L_D(h)| \gt \varepsilon/2\Big] \le 2\exp\!\big(-m\varepsilon^2/2\big).
+$$
+By the union bound,
+$$
+\mathbb{P}\Big[\exists h\in\mathcal{H}:\ |L_S(h)-L_D(h)| \gt \varepsilon/2\Big] \le 2|\mathcal{H}|\exp\!\big(-m\varepsilon^2/2\big).
+$$
+If $m\ge 2\ln(2|\mathcal{H}|/\delta)/\varepsilon^2$, this probability is at most $\delta$. On the complementary event, every $h$ satisfies $L_D(h)\le L_S(h)+\varepsilon/2$ and $L_S(h)\le L_D(h)+\varepsilon/2$. Let $h^*\in\arg\min_{h\in\mathcal{H}}L_D(h)$ and let $h_{\mathrm{ERM}}$ minimize $L_S$. Then
+$$
+L_D(h_{\mathrm{ERM}})\le L_S(h_{\mathrm{ERM}})+\frac{\varepsilon}{2}\le L_S(h^*)+\frac{\varepsilon}{2}\le L_D(h^*)+\varepsilon.
+$$
+This is exactly the agnostic PAC guarantee, so ERM with this sample size is an agnostic PAC learner.`}
+>
+Prove that every finite hypothesis class is agnostic PAC learnable by empirical risk minimization with sample complexity $m \ge 2\ln(2|H|/\delta)/\varepsilon^2$.
+</Exercise>
+
+<Exercise
+  id="uml-pac-4"
+  kind="numeric"
+  difficulty={2}
+  answer={1659}
+  tolerance={0.01}
+  hints={[
+    String.raw`Use the agnostic bound $m\ge 2\ln(2|H|/\delta)/\varepsilon^2$; the factor $2$ in front and the factor $2$ inside the logarithm both matter.`,
+    String.raw`Compute $2|H|/\delta = 2(100)/0.05 = 4000$, then take its natural logarithm.`,
+    String.raw`Divide $2\ln 4000$ by $\varepsilon^2 = 0.01$ and round up.`,
+  ]}
+  solution={String.raw`Here $|H|=100$, $\varepsilon=0.1$, $\delta=0.05$. Then
+$$
+m \ge \frac{2\ln(2\cdot 100/0.05)}{0.1^2} = \frac{2\ln 4000}{0.01} \approx \frac{2(8.29405)}{0.01} = 1658.81.
+$$
+Rounding up gives $m=1659$. Checking the failure bound: $2(100)e^{-1659(0.01)/2}=200\,e^{-8.295}\approx 0.04995\le 0.05$.`}
+  wrongAnswers={[
+    { value: 830, explanation: String.raw`This is $\ln 4000/0.01 \approx 829.4$ rounded up: the factor of $2$ from the two-sided Hoeffding tail and union bound was dropped.` },
+    { value: 166, explanation: String.raw`This uses $\varepsilon$ instead of $\varepsilon^2$ in the denominator: $2\ln 4000/0.1 \approx 165.9$. The agnostic rate is $1/\varepsilon^2$, not $1/\varepsilon$.` },
+    { value: 1658, explanation: 'This rounds $1658.81$ down. The bound must hold, so the ceiling 1659 is required.' },
+  ]}
+>
+A finite class has $|H| = 100$ hypotheses. Using the agnostic union-bound sample complexity, what is the smallest integer number of samples that guarantees $L_D(h_{\mathrm{ERM}}) \le \min_{h\in H} L_D(h) + \varepsilon$ with probability at least $1-\delta$ when $\varepsilon = 0.1$ and $\delta = 0.05$?
+</Exercise>
+
+## 10. Synthesis
+
+The formal learning model separates three questions that informal talk about learning often blurs. What is the goal? Low true error $L_{\mathcal{D}}(h)$, not low training error. What information is available? Only a sample $S$ of size $m$, summarized by empirical error $L_S(h)$ and minimized by ERM. What guarantee is achievable? For a class $\mathcal{H}$, accuracy $\varepsilon$, and confidence $1-\delta$, a sample bound that grows with the capacity of $\mathcal{H}$, with $1/\varepsilon$, and only logarithmically with $1/\delta$.
+
+The realizable analysis used one-sided geometric decay and delivered the rate $1/\varepsilon$. Releasing realizability replaces the fixed target zero with the random benchmark $\min_{h\in\mathcal{H}}L_{\mathcal{D}}(h)$, requires two-sided concentration for every hypothesis at once, and changes the rate to $1/\varepsilon^2$. In both cases the proof has the same skeleton: a tail bound for one hypothesis, a union bound over hypotheses, and an arithmetic optimization of the sample size. When $\mathcal{H}$ is infinite, the union bound over individual hypotheses is unavailable, and measuring the effective number of hypotheses on a sample leads to VC dimension and the fundamental theorem of PAC learning.
+
+<Synthesis title="PAC learning at a glance">
+- **True error:** $L_{\mathcal{D}}(h)=\mathbb{P}[h(x)\ne y]$, the quantity to bound; **empirical error:** $L_S(h)=\frac1m\sum_i\mathbf{1}[h(x_i)\ne y_i]$, the quantity we can compute.
+- **ERM:** choose $h_{\mathrm{ERM}}\in\arg\min_{h\in\mathcal{H}}L_S(h)$.
+- **Realizability:** some $h^*\in\mathcal{H}$ has $L_{\mathcal{D}}(h^*)=0$; ERM then returns zero empirical error, and $m\ge(\ln|\mathcal{H}|+\ln(1/\delta))/\varepsilon$ suffices for the one-sided union-bound guarantee.
+- **Agnostic PAC:** $L_{\mathcal{D}}(A(S))\le\min_{h\in\mathcal{H}}L_{\mathcal{D}}(h)+\varepsilon$ with probability at least $1-\delta$; for finite classes, $m\ge 2\ln(2|\mathcal{H}|/\delta)/\varepsilon^2$ suffices via Hoeffding plus union bound.
+- **Bias–complexity:** $L_{\mathcal{D}}(h_S)=\varepsilon_{\mathrm{app}}(\mathcal{H})+\varepsilon_{\mathrm{est}}(h_S)$; expressive classes lower approximation error and raise estimation error, so capacity must be balanced against sample size.
+- **Next steps:** infinite classes via VC dimension, no-free-lunch as the necessity of inductive bias, and model selection through structural risk minimization or validation.
+</Synthesis>

@@ -1,0 +1,2557 @@
+{
+  "id": "inside-the-machine",
+  "code": "TH-CS-04",
+  "title": "Inside the Machine: An Illustrated Introduction to Microprocessors and Computer Architecture",
+  "shortTitle": "Inside the Machine",
+  "author": "Jon Stokes",
+  "edition": "1st",
+  "year": 2007,
+  "group": "Computation",
+  "category": "Microarchitecture",
+  "description": "An illustrated tour of microprocessor design: basic execution, pipelining, superscalar execution, caches, and the microarchitectures of the Pentium, PowerPC, Pentium 4, Core 2, and PowerPC 970.",
+  "source": {
+    "file": "Inside Machine.pdf",
+    "dir": "downloads",
+    "pages": 320,
+    "sha256": "b9c0bd73c816",
+    "actualPages": 320
+  },
+  "concepts": [
+    "microarchitecture",
+    "pipelining",
+    "superscalar",
+    "caching"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "basic-computing-concepts"
+  ],
+  "stats": {
+    "pages": 320,
+    "topLevelUnits": 13,
+    "totalNodes": 303,
+    "sectionNodes": 290,
+    "leafNodes": 230
+  },
+  "toc": [
+    {
+      "id": "introduction",
+      "number": null,
+      "title": "Introduction",
+      "page": 21,
+      "depth": 1,
+      "children": []
+    },
+    {
+      "id": "n-1",
+      "number": "1",
+      "title": "Basic Computing Concepts",
+      "page": 23,
+      "depth": 1,
+      "children": [
+        {
+          "id": "the-calculator-model-of-computing",
+          "number": null,
+          "title": "The Calculator Model of Computing",
+          "page": 24,
+          "depth": 2,
+          "children": [],
+          "moduleId": "basic-computing-concepts"
+        },
+        {
+          "id": "the-file-clerk-model-of-computing",
+          "number": null,
+          "title": "The File-Clerk Model of Computing",
+          "page": 25,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-stored-program-computer",
+              "number": null,
+              "title": "The Stored-Program Computer",
+              "page": 26,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            },
+            {
+              "id": "refining-the-file-clerk-model",
+              "number": null,
+              "title": "Refining the File-Clerk Model",
+              "page": 28,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            }
+          ],
+          "moduleId": "basic-computing-concepts"
+        },
+        {
+          "id": "the-register-file",
+          "number": null,
+          "title": "The Register File",
+          "page": 29,
+          "depth": 2,
+          "children": [],
+          "moduleId": "basic-computing-concepts"
+        },
+        {
+          "id": "ram-when-registers-alone-won-t-cut-it",
+          "number": null,
+          "title": "RAM: When Registers Alone Won't Cut It",
+          "page": 30,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-file-clerk-model-revisited-and-expanded",
+              "number": null,
+              "title": "The File-Clerk Model Revisited and Expanded",
+              "page": 31,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            },
+            {
+              "id": "an-example-adding-two-numbers",
+              "number": null,
+              "title": "An Example: Adding Two Numbers",
+              "page": 32,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            }
+          ],
+          "moduleId": "basic-computing-concepts"
+        },
+        {
+          "id": "a-closer-look-at-the-code-stream-the-program",
+          "number": null,
+          "title": "A Closer Look at the Code Stream: The Program",
+          "page": 33,
+          "depth": 2,
+          "children": [
+            {
+              "id": "general-instruction-types",
+              "number": null,
+              "title": "General Instruction Types",
+              "page": 33,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            },
+            {
+              "id": "the-dlw-1-s-basic-architecture-and-arithmetic-in",
+              "number": null,
+              "title": "The DLW-1's Basic Architecture and Arithmetic Instruction Format",
+              "page": 34,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-dlw-1-s-arithmetic-instruction-format",
+                  "number": null,
+                  "title": "The DLW-1's Arithmetic Instruction Format",
+                  "page": 34,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "basic-computing-concepts"
+                },
+                {
+                  "id": "the-dlw-1-s-memory-instruction-format",
+                  "number": null,
+                  "title": "The DLW-1's Memory Instruction Format",
+                  "page": 35,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "basic-computing-concepts"
+                },
+                {
+                  "id": "an-example-dlw-1-program",
+                  "number": null,
+                  "title": "An Example DLW-1 Program",
+                  "page": 35,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "basic-computing-concepts"
+                }
+              ],
+              "moduleId": "basic-computing-concepts"
+            }
+          ],
+          "moduleId": "basic-computing-concepts"
+        },
+        {
+          "id": "a-closer-look-at-memory-accesses-register-vs-imm",
+          "number": null,
+          "title": "A Closer Look at Memory Accesses: Register vs. Immediate",
+          "page": 36,
+          "depth": 2,
+          "children": [
+            {
+              "id": "immediate-values",
+              "number": null,
+              "title": "Immediate Values",
+              "page": 36,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            },
+            {
+              "id": "register-relative-addressing",
+              "number": null,
+              "title": "Register-Relative Addressing",
+              "page": 38,
+              "depth": 3,
+              "children": [],
+              "moduleId": "basic-computing-concepts"
+            }
+          ],
+          "moduleId": "basic-computing-concepts"
+        }
+      ],
+      "moduleId": "basic-computing-concepts"
+    },
+    {
+      "id": "n-2",
+      "number": "2",
+      "title": "The Mechanics of Program Execution",
+      "page": 41,
+      "depth": 1,
+      "children": [
+        {
+          "id": "opcodes-and-machine-language",
+          "number": null,
+          "title": "Opcodes and Machine Language",
+          "page": 41,
+          "depth": 2,
+          "children": [
+            {
+              "id": "machine-language-on-the-dlw-1",
+              "number": null,
+              "title": "Machine Language on the DLW-1",
+              "page": 42,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "binary-encoding-of-arithmetic-instructions",
+              "number": null,
+              "title": "Binary Encoding of Arithmetic Instructions",
+              "page": 43,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "binary-encoding-of-memory-access-instructions",
+              "number": null,
+              "title": "Binary Encoding of Memory Access Instructions",
+              "page": 45,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-load-instruction",
+                  "number": null,
+                  "title": "The load Instruction",
+                  "page": 45,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-store-instruction",
+                  "number": null,
+                  "title": "The store Instruction",
+                  "page": 46,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "translating-an-example-program-into-machine-lang",
+              "number": null,
+              "title": "Translating an Example Program into Machine Language",
+              "page": 47,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-programming-model-and-the-isa",
+          "number": null,
+          "title": "The Programming Model and the ISA",
+          "page": 48,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-programming-model",
+              "number": null,
+              "title": "The Programming Model",
+              "page": 48,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-instruction-register-and-program-counter",
+              "number": null,
+              "title": "The Instruction Register and Program Counter",
+              "page": 48,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-instruction-fetch-loading-the-instruction-re",
+              "number": null,
+              "title": "The Instruction Fetch: Loading the Instruction Register",
+              "page": 50,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "running-a-simple-program-the-fetch-execute-loop",
+              "number": null,
+              "title": "Running a Simple Program: The Fetch-Execute Loop",
+              "page": 50,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-clock",
+          "number": null,
+          "title": "The Clock",
+          "page": 51,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "branch-instructions",
+          "number": null,
+          "title": "Branch Instructions",
+          "page": 52,
+          "depth": 2,
+          "children": [
+            {
+              "id": "unconditional-branch",
+              "number": null,
+              "title": "Unconditional Branch",
+              "page": 52,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "conditional-branch",
+              "number": null,
+              "title": "Conditional Branch",
+              "page": 52,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "branch-instructions-and-the-fetch-execute-loop",
+                  "number": null,
+                  "title": "Branch Instructions and the Fetch-Execute Loop",
+                  "page": 54,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-branch-instruction-as-a-special-type-of-load",
+                  "number": null,
+                  "title": "The Branch Instruction as a Special Type of Load",
+                  "page": 54,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "branch-instructions-and-labels",
+                  "number": null,
+                  "title": "Branch Instructions and Labels",
+                  "page": 55,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "excursus-booting-up",
+          "number": null,
+          "title": "Excursus: Booting Up",
+          "page": 56,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-3",
+      "number": "3",
+      "title": "Pipelined Execution",
+      "page": 57,
+      "depth": 1,
+      "children": [
+        {
+          "id": "the-lifecycle-of-an-instruction",
+          "number": null,
+          "title": "The Lifecycle of an Instruction",
+          "page": 58,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "basic-instruction-flow",
+          "number": null,
+          "title": "Basic Instruction Flow",
+          "page": 60,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "pipelining-explained",
+          "number": null,
+          "title": "Pipelining Explained",
+          "page": 62,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "applying-the-analogy",
+          "number": null,
+          "title": "Applying the Analogy",
+          "page": 65,
+          "depth": 2,
+          "children": [
+            {
+              "id": "a-non-pipelined-processor",
+              "number": null,
+              "title": "A Non-Pipelined Processor",
+              "page": 65,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "a-pipelined-processor",
+              "number": null,
+              "title": "A Pipelined Processor",
+              "page": 67,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "shrinking-the-clock",
+                  "number": null,
+                  "title": "Shrinking the Clock",
+                  "page": 69,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "shrinking-program-execution-time",
+                  "number": null,
+                  "title": "Shrinking Program Execution Time",
+                  "page": 69,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-speedup-from-pipelining",
+              "number": null,
+              "title": "The Speedup from Pipelining",
+              "page": 70,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "program-execution-time-and-completion-rate",
+              "number": null,
+              "title": "Program Execution Time and Completion Rate",
+              "page": 73,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-relationship-between-completion-rate-and-pro",
+              "number": null,
+              "title": "The Relationship Between Completion Rate and Program Execution Time",
+              "page": 74,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "instruction-throughput-and-pipeline-stalls",
+              "number": null,
+              "title": "Instruction Throughput and Pipeline Stalls",
+              "page": 75,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "instruction-throughput",
+                  "number": null,
+                  "title": "Instruction Throughput",
+                  "page": 75,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "pipeline-stalls",
+                  "number": null,
+                  "title": "Pipeline Stalls",
+                  "page": 76,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "instruction-latency-and-pipeline-stalls",
+              "number": null,
+              "title": "Instruction Latency and Pipeline Stalls",
+              "page": 79,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "limits-to-pipelining",
+              "number": null,
+              "title": "Limits to Pipelining",
+              "page": 80,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "clock-period-and-completion-rate",
+                  "number": null,
+                  "title": "Clock Period and Completion Rate",
+                  "page": 80,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-cost-of-pipelining",
+                  "number": null,
+                  "title": "The Cost of Pipelining",
+                  "page": 82,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n-4",
+      "number": "4",
+      "title": "Superscalar Execution",
+      "page": 83,
+      "depth": 1,
+      "children": [
+        {
+          "id": "superscalar-computing-and-ipc",
+          "number": null,
+          "title": "Superscalar Computing and IPC",
+          "page": 86,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "expanding-superscalar-processing-with-execution-",
+          "number": null,
+          "title": "Expanding Superscalar Processing with Execution Units",
+          "page": 87,
+          "depth": 2,
+          "children": [
+            {
+              "id": "basic-number-formats-and-computer-arithmetic",
+              "number": null,
+              "title": "Basic Number Formats and Computer Arithmetic",
+              "page": 88,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "arithmetic-logic-units",
+              "number": null,
+              "title": "Arithmetic Logic Units",
+              "page": 89,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "memory-access-units",
+              "number": null,
+              "title": "Memory-Access Units",
+              "page": 91,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "microarchitecture-and-the-isa",
+          "number": null,
+          "title": "Microarchitecture and the ISA",
+          "page": 91,
+          "depth": 2,
+          "children": [
+            {
+              "id": "a-brief-history-of-the-isa",
+              "number": null,
+              "title": "A Brief History of the ISA",
+              "page": 93,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "moving-complexity-from-hardware-to-software",
+              "number": null,
+              "title": "Moving Complexity from Hardware to Software",
+              "page": 95,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "challenges-to-pipelining-and-superscalar-design",
+          "number": null,
+          "title": "Challenges to Pipelining and Superscalar Design",
+          "page": 96,
+          "depth": 2,
+          "children": [
+            {
+              "id": "data-hazards",
+              "number": null,
+              "title": "Data Hazards",
+              "page": 96,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "structural-hazards",
+              "number": null,
+              "title": "Structural Hazards",
+              "page": 98,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-register-file-2",
+              "number": null,
+              "title": "The Register File",
+              "page": 99,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "control-hazards",
+              "number": null,
+              "title": "Control Hazards",
+              "page": 100,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n-5",
+      "number": "5",
+      "title": "The Intel Pentium and Pentium Pro",
+      "page": 101,
+      "depth": 1,
+      "children": [
+        {
+          "id": "the-original-pentium",
+          "number": null,
+          "title": "The Original Pentium",
+          "page": 102,
+          "depth": 2,
+          "children": [
+            {
+              "id": "caches",
+              "number": null,
+              "title": "Caches",
+              "page": 103,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-pentium-s-pipeline",
+              "number": null,
+              "title": "The Pentium's Pipeline",
+              "page": 104,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-branch-unit-and-branch-prediction",
+              "number": null,
+              "title": "The Branch Unit and Branch Prediction",
+              "page": 107,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-pentium-s-back-end",
+              "number": null,
+              "title": "The Pentium's Back End",
+              "page": 109,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-integer-alus",
+                  "number": null,
+                  "title": "The Integer ALUs",
+                  "page": 109,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-floating-point-alu",
+                  "number": null,
+                  "title": "The Floating-Point ALU",
+                  "page": 110,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "x86-overhead-on-the-pentium",
+              "number": null,
+              "title": "x86 Overhead on the Pentium",
+              "page": 113,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-pentium-in-historical-context",
+              "number": null,
+              "title": "Summary: The Pentium in Historical Context",
+              "page": 114,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-intel-p6-microarchitecture-the-pentium-pro",
+          "number": null,
+          "title": "The Intel P6 Microarchitecture: The Pentium Pro",
+          "page": 115,
+          "depth": 2,
+          "children": [
+            {
+              "id": "decoupling-the-front-end-from-the-back-end",
+              "number": null,
+              "title": "Decoupling the Front End from the Back End",
+              "page": 116,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-issue-phase",
+                  "number": null,
+                  "title": "The Issue Phase",
+                  "page": 118,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-completion-phase",
+                  "number": null,
+                  "title": "The Completion Phase",
+                  "page": 120,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-p6-s-issue-phase-the-reservation-station",
+                  "number": null,
+                  "title": "The P6's Issue Phase: The Reservation Station",
+                  "page": 120,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-p6-s-completion-phase-the-reorder-buffer",
+                  "number": null,
+                  "title": "The P6's Completion Phase: The Reorder Buffer",
+                  "page": 121,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-instruction-window",
+                  "number": null,
+                  "title": "The Instruction Window",
+                  "page": 122,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-p6-pipeline",
+              "number": null,
+              "title": "The P6 Pipeline",
+              "page": 122,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "branch-prediction-on-the-p6",
+              "number": null,
+              "title": "Branch Prediction on the P6",
+              "page": 124,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-p6-back-end",
+              "number": null,
+              "title": "The P6 Back End",
+              "page": 124,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "cisc-risc-and-instruction-set-translation",
+              "number": null,
+              "title": "CISC, RISC, and Instruction Set Translation",
+              "page": 125,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-p6-microarchitecture-s-instruction-decoding-",
+              "number": null,
+              "title": "The P6 Microarchitecture's Instruction Decoding Unit",
+              "page": 128,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-cost-of-x86-legacy-support-on-the-p6",
+              "number": null,
+              "title": "The Cost of x86 Legacy Support on the P6",
+              "page": 129,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-p6-microarchitecture-in-historical-c",
+              "number": null,
+              "title": "Summary: The P6 Microarchitecture in Historical Context",
+              "page": 129,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-pentium-pro",
+                  "number": null,
+                  "title": "The Pentium Pro",
+                  "page": 130,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-pentium-ii",
+                  "number": null,
+                  "title": "The Pentium II",
+                  "page": 130,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-pentium-iii",
+                  "number": null,
+                  "title": "The Pentium III",
+                  "page": 131,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "conclusion",
+          "number": null,
+          "title": "Conclusion",
+          "page": 132,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-6",
+      "number": "6",
+      "title": "PowerPC Processors: 600 Series, 700 Series, and 7400",
+      "page": 133,
+      "depth": 1,
+      "children": [
+        {
+          "id": "a-brief-history-of-powerpc",
+          "number": null,
+          "title": "A Brief History of PowerPC",
+          "page": 134,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-powerpc-601",
+          "number": null,
+          "title": "The PowerPC 601",
+          "page": 134,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-601-s-pipeline-and-front-end",
+              "number": null,
+              "title": "The 601's Pipeline and Front End",
+              "page": 135,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-powerpc-instruction-queue",
+                  "number": null,
+                  "title": "The PowerPC Instruction Queue",
+                  "page": 135,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "instruction-scheduling-on-the-601",
+                  "number": null,
+                  "title": "Instruction Scheduling on the 601",
+                  "page": 136,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-601-s-back-end",
+              "number": null,
+              "title": "The 601's Back End",
+              "page": 137,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-integer-unit",
+                  "number": null,
+                  "title": "The Integer Unit",
+                  "page": 137,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-floating-point-unit",
+                  "number": null,
+                  "title": "The Floating-Point Unit",
+                  "page": 137,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-branch-execution-unit",
+                  "number": null,
+                  "title": "The Branch Execution Unit",
+                  "page": 138,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-sequencer-unit",
+                  "number": null,
+                  "title": "The Sequencer Unit",
+                  "page": 138,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "latency-and-throughput-revisited",
+              "number": null,
+              "title": "Latency and Throughput Revisited",
+              "page": 139,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-601-in-historical-context",
+              "number": null,
+              "title": "Summary: The 601 in Historical Context",
+              "page": 140,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-powerpc-603-and-603e",
+          "number": null,
+          "title": "The PowerPC 603 and 603e",
+          "page": 140,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-603e-s-back-end",
+              "number": null,
+              "title": "The 603e's Back End",
+              "page": 141,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-603e-s-front-end-instruction-window-and-bran",
+              "number": null,
+              "title": "The 603e's Front End, Instruction Window, and Branch Prediction",
+              "page": 144,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-603-and-603e-in-historical-context",
+              "number": null,
+              "title": "Summary: The 603 and 603e in Historical Context",
+              "page": 144,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-powerpc-604",
+          "number": null,
+          "title": "The PowerPC 604",
+          "page": 145,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-604-s-pipeline-and-back-end",
+              "number": null,
+              "title": "The 604's Pipeline and Back End",
+              "page": 145,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-604-s-front-end-and-instruction-window",
+              "number": null,
+              "title": "The 604's Front End and Instruction Window",
+              "page": 148,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-issue-phase-the-604-s-reservation-stations",
+                  "number": null,
+                  "title": "The Issue Phase: The 604's Reservation Stations",
+                  "page": 148,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-four-rules-of-instruction-dispatch",
+                  "number": null,
+                  "title": "The Four Rules of Instruction Dispatch",
+                  "page": 149,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-completion-phase-the-604-s-reorder-buffer",
+                  "number": null,
+                  "title": "The Completion Phase: The 604's Reorder Buffer",
+                  "page": 150,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "summary-the-604-in-historical-context",
+              "number": null,
+              "title": "Summary: The 604 in Historical Context",
+              "page": 151,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-powerpc-604e",
+          "number": null,
+          "title": "The PowerPC 604e",
+          "page": 151,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-powerpc-750-aka-the-g3",
+          "number": null,
+          "title": "The PowerPC 750 (aka the G3)",
+          "page": 151,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-750-s-front-end-instruction-window-and-branc",
+              "number": null,
+              "title": "The 750's Front End, Instruction Window, and Branch Instruction",
+              "page": 152,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-powerpc-750-in-historical-context",
+              "number": null,
+              "title": "Summary: The PowerPC 750 in Historical Context",
+              "page": 154,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-powerpc-7400-aka-the-g4",
+          "number": null,
+          "title": "The PowerPC 7400 (aka the G4)",
+          "page": 155,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-g4-s-vector-unit",
+              "number": null,
+              "title": "The G4's Vector Unit",
+              "page": 157,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-powerpc-g4-in-historical-context",
+              "number": null,
+              "title": "Summary: The PowerPC G4 in Historical Context",
+              "page": 157,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "conclusion-2",
+          "number": null,
+          "title": "Conclusion",
+          "page": 157,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-7",
+      "number": "7",
+      "title": "Intel's Pentium 4 vs. Motorola's G4e: Approaches and Design Philosophies",
+      "page": 159,
+      "depth": 1,
+      "children": [
+        {
+          "id": "the-pentium-4-s-speed-addiction",
+          "number": null,
+          "title": "The Pentium 4's Speed Addiction",
+          "page": 160,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-general-approaches-and-design-philosophies-o",
+          "number": null,
+          "title": "The General Approaches and Design Philosophies of the Pentium 4 and G4e",
+          "page": 163,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "an-overview-of-the-g4e-s-architecture-and-pipeli",
+          "number": null,
+          "title": "An Overview of the G4e's Architecture and Pipeline",
+          "page": 166,
+          "depth": 2,
+          "children": [
+            {
+              "id": "stages-1-and-2-instruction-fetch",
+              "number": null,
+              "title": "Stages 1 and 2: Instruction Fetch",
+              "page": 167,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-3-decode-dispatch",
+              "number": null,
+              "title": "Stage 3: Decode/Dispatch",
+              "page": 167,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-4-issue",
+              "number": null,
+              "title": "Stage 4: Issue",
+              "page": 168,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-5-execute",
+              "number": null,
+              "title": "Stage 5: Execute",
+              "page": 168,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-6-and-7-complete-and-write-back",
+              "number": null,
+              "title": "Stages 6 and 7: Complete and Write-Back",
+              "page": 169,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "branch-prediction-on-the-g4e-and-pentium-4",
+          "number": null,
+          "title": "Branch Prediction on the G4e and Pentium 4",
+          "page": 169,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "an-overview-of-the-pentium-4-s-architecture",
+          "number": null,
+          "title": "An Overview of the Pentium 4's Architecture",
+          "page": 170,
+          "depth": 2,
+          "children": [
+            {
+              "id": "expanding-the-instruction-window",
+              "number": null,
+              "title": "Expanding the Instruction Window",
+              "page": 171,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-trace-cache",
+              "number": null,
+              "title": "The Trace Cache",
+              "page": 171,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "shortening-instruction-execution-time",
+                  "number": null,
+                  "title": "Shortening Instruction Execution Time",
+                  "page": 172,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-trace-cache-s-operation",
+                  "number": null,
+                  "title": "The Trace Cache's Operation",
+                  "page": 173,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "an-overview-of-the-pentium-4-s-pipeline",
+          "number": null,
+          "title": "An Overview of the Pentium 4's Pipeline",
+          "page": 177,
+          "depth": 2,
+          "children": [
+            {
+              "id": "stages-1-and-2-trace-cache-next-instruction-poin",
+              "number": null,
+              "title": "Stages 1 and 2: Trace Cache Next Instruction Pointer",
+              "page": 177,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-3-and-4-trace-cache-fetch",
+              "number": null,
+              "title": "Stages 3 and 4: Trace Cache Fetch",
+              "page": 177,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-5-drive",
+              "number": null,
+              "title": "Stage 5: Drive",
+              "page": 177,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-6-through-8-allocate-and-rename-rob",
+              "number": null,
+              "title": "Stages 6 Through 8: Allocate and Rename (ROB)",
+              "page": 177,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-9-queue",
+              "number": null,
+              "title": "Stage 9: Queue",
+              "page": 178,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-10-through-12-schedule",
+              "number": null,
+              "title": "Stages 10 Through 12: Schedule",
+              "page": 178,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-13-and-14-issue",
+              "number": null,
+              "title": "Stages 13 and 14: Issue",
+              "page": 179,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-15-and-16-register-files",
+              "number": null,
+              "title": "Stages 15 and 16: Register Files",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-17-execute",
+              "number": null,
+              "title": "Stage 17: Execute",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-18-flags",
+              "number": null,
+              "title": "Stage 18: Flags",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-19-branch-check",
+              "number": null,
+              "title": "Stage 19: Branch Check",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stage-20-drive",
+              "number": null,
+              "title": "Stage 20: Drive",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "stages-21-and-onward-complete-and-commit",
+              "number": null,
+              "title": "Stages 21 and Onward: Complete and Commit",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-pentium-4-s-instruction-window",
+          "number": null,
+          "title": "The Pentium 4's Instruction Window",
+          "page": 181,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-8",
+      "number": "8",
+      "title": "Intel's Pentium 4 vs. Motorola's G4e: The Back End",
+      "page": 183,
+      "depth": 1,
+      "children": [
+        {
+          "id": "some-remarks-about-operand-formats",
+          "number": null,
+          "title": "Some Remarks About Operand Formats",
+          "page": 183,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-integer-execution-units",
+          "number": null,
+          "title": "The Integer Execution Units",
+          "page": 185,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-g4e-s-ius-making-the-common-case-fast",
+              "number": null,
+              "title": "The G4e's IUs: Making the Common Case Fast",
+              "page": 185,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-pentium-4-s-ius-make-the-common-case-twice-a",
+              "number": null,
+              "title": "The Pentium 4's IUs: Make the Common Case Twice as Fast",
+              "page": 186,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-floating-point-units-fpus",
+          "number": null,
+          "title": "The Floating-Point Units (FPUs)",
+          "page": 187,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-g4e-s-fpu",
+              "number": null,
+              "title": "The G4e's FPU",
+              "page": 188,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-pentium-4-s-fpu",
+              "number": null,
+              "title": "The Pentium 4's FPU",
+              "page": 189,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "concluding-remarks-on-the-g4e-s-and-pentium-4-s-",
+              "number": null,
+              "title": "Concluding Remarks on the G4e's and Pentium 4's FPUs",
+              "page": 190,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-vector-execution-units",
+          "number": null,
+          "title": "The Vector Execution Units",
+          "page": 190,
+          "depth": 2,
+          "children": [
+            {
+              "id": "a-brief-overview-of-vector-computing",
+              "number": null,
+              "title": "A Brief Overview of Vector Computing",
+              "page": 190,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "vectors-revisited-the-altivec-instruction-set",
+              "number": null,
+              "title": "Vectors Revisited: The AltiVec Instruction Set",
+              "page": 191,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "altivec-vector-operations",
+              "number": null,
+              "title": "AltiVec Vector Operations",
+              "page": 192,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "intra-element-arithmetic-and-non-arithmetic-inst",
+                  "number": null,
+                  "title": "Intra-Element Arithmetic and Non-Arithmetic Instructions",
+                  "page": 193,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "inter-element-arithmetic-and-non-arithmetic-inst",
+                  "number": null,
+                  "title": "Inter-Element Arithmetic and Non-Arithmetic Instructions",
+                  "page": 194,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-g4e-s-vu-simd-done-right",
+              "number": null,
+              "title": "The G4e's VU: SIMD Done Right",
+              "page": 195,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "intel-s-mmx",
+              "number": null,
+              "title": "Intel's MMX",
+              "page": 196,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "sse-and-sse2",
+              "number": null,
+              "title": "SSE and SSE2",
+              "page": 197,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-pentium-4-s-vector-unit-alphabet-soup-done-q",
+              "number": null,
+              "title": "The Pentium 4's Vector Unit: Alphabet Soup Done Quickly",
+              "page": 198,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "increasing-floating-point-performance-with-sse2",
+              "number": null,
+              "title": "Increasing Floating-Point Performance with SSE2",
+              "page": 199,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "conclusions",
+          "number": null,
+          "title": "Conclusions",
+          "page": 199,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-9",
+      "number": "9",
+      "title": "64-Bit Computing and x86-64",
+      "page": 201,
+      "depth": 1,
+      "children": [
+        {
+          "id": "intel-s-ia-64-and-amd-s-x86-64",
+          "number": null,
+          "title": "Intel's IA-64 and AMD's x86-64",
+          "page": 202,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "why-64-bits",
+          "number": null,
+          "title": "Why 64 Bits?",
+          "page": 203,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "what-is-64-bit-computing",
+          "number": null,
+          "title": "What Is 64-Bit Computing?",
+          "page": 203,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "current-64-bit-applications",
+          "number": null,
+          "title": "Current 64-Bit Applications",
+          "page": 205,
+          "depth": 2,
+          "children": [
+            {
+              "id": "dynamic-range",
+              "number": null,
+              "title": "Dynamic Range",
+              "page": 205,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-benefits-of-increased-dynamic-range-or-how-t",
+              "number": null,
+              "title": "The Benefits of Increased Dynamic Range, or, How the Existing 64-Bit Computing Market Uses 64-Bit Integers",
+              "page": 206,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "virtual-address-space-vs-physical-address-space",
+              "number": null,
+              "title": "Virtual Address Space vs. Physical Address Space",
+              "page": 207,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-benefits-of-a-64-bit-address",
+              "number": null,
+              "title": "The Benefits of a 64-Bit Address",
+              "page": 208,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-64-bit-alternative-x86-64",
+          "number": null,
+          "title": "The 64-Bit Alternative: x86-64",
+          "page": 209,
+          "depth": 2,
+          "children": [
+            {
+              "id": "extended-registers",
+              "number": null,
+              "title": "Extended Registers",
+              "page": 209,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "more-registers",
+              "number": null,
+              "title": "More Registers",
+              "page": 210,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "switching-modes",
+              "number": null,
+              "title": "Switching Modes",
+              "page": 211,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "out-with-the-old",
+              "number": null,
+              "title": "Out with the Old",
+              "page": 214,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "conclusion-3",
+          "number": null,
+          "title": "Conclusion",
+          "page": 214,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-10",
+      "number": "10",
+      "title": "The G5: IBM's PowerPC 970",
+      "page": 215,
+      "depth": 1,
+      "children": [
+        {
+          "id": "overview-design-philosophy",
+          "number": null,
+          "title": "Overview: Design Philosophy",
+          "page": 216,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "caches-and-front-end",
+          "number": null,
+          "title": "Caches and Front End",
+          "page": 216,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "branch-prediction",
+          "number": null,
+          "title": "Branch Prediction",
+          "page": 217,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-trade-off-decode-cracking-and-group-formatio",
+          "number": null,
+          "title": "The Trade-Off: Decode, Cracking, and Group Formation",
+          "page": 218,
+          "depth": 2,
+          "children": [
+            {
+              "id": "dispatching-and-issuing-instructions-on-the-powe",
+              "number": null,
+              "title": "Dispatching and Issuing Instructions on the PowerPC 970",
+              "page": 219,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-970-s-dispatch-rules",
+              "number": null,
+              "title": "The 970's Dispatch Rules",
+              "page": 220,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "predecoding-and-group-dispatch",
+              "number": null,
+              "title": "Predecoding and Group Dispatch",
+              "page": 221,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "some-preliminary-conclusions-on-the-970-s-group-",
+              "number": null,
+              "title": "Some Preliminary Conclusions on the 970's Group Dispatch Scheme",
+              "page": 221,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-powerpc-970-s-back-end",
+          "number": null,
+          "title": "The PowerPC 970's Back End",
+          "page": 222,
+          "depth": 2,
+          "children": [
+            {
+              "id": "integer-unit-condition-register-unit-and-branch-",
+              "number": null,
+              "title": "Integer Unit, Condition Register Unit, and Branch Unit",
+              "page": 223,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-integer-units-are-not-fully-symmetric",
+              "number": null,
+              "title": "The Integer Units Are Not Fully Symmetric",
+              "page": 223,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "integer-unit-latencies-and-throughput",
+              "number": null,
+              "title": "Integer Unit Latencies and Throughput",
+              "page": 224,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-cru",
+              "number": null,
+              "title": "The CRU",
+              "page": 224,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-powerpc-condition-register",
+                  "number": null,
+                  "title": "The PowerPC Condition Register",
+                  "page": 224,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "preliminary-conclusions-about-the-970-s-integer-",
+              "number": null,
+              "title": "Preliminary Conclusions About the 970's Integer Performance",
+              "page": 225,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "load-store-units",
+          "number": null,
+          "title": "Load-Store Units",
+          "page": 225,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "front-side-bus",
+          "number": null,
+          "title": "Front-Side Bus",
+          "page": 226,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-floating-point-units",
+          "number": null,
+          "title": "The Floating-Point Units",
+          "page": 227,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "vector-computing-on-the-powerpc-970",
+          "number": null,
+          "title": "Vector Computing on the PowerPC 970",
+          "page": 228,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "floating-point-issue-queues",
+          "number": null,
+          "title": "Floating-Point Issue Queues",
+          "page": 231,
+          "depth": 2,
+          "children": [
+            {
+              "id": "integer-and-load-store-issue-queues",
+              "number": null,
+              "title": "Integer and Load-Store Issue Queues",
+              "page": 232,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "bu-and-cru-issue-queues",
+              "number": null,
+              "title": "BU and CRU Issue Queues",
+              "page": 232,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "vector-issue-queues",
+              "number": null,
+              "title": "Vector Issue Queues",
+              "page": 233,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-performance-implications-of-the-970-s-group-",
+          "number": null,
+          "title": "The Performance Implications of the 970's Group Dispatch Scheme",
+          "page": 233,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "conclusions-2",
+          "number": null,
+          "title": "Conclusions",
+          "page": 235,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-11",
+      "number": "11",
+      "title": "Understanding Caching and Performance",
+      "page": 237,
+      "depth": 1,
+      "children": [
+        {
+          "id": "caching-basics",
+          "number": null,
+          "title": "Caching Basics",
+          "page": 237,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-level-1-cache",
+              "number": null,
+              "title": "The Level 1 Cache",
+              "page": 239,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "the-level-2-cache",
+              "number": null,
+              "title": "The Level 2 Cache",
+              "page": 240,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "example-a-byte-s-brief-journey-through-the-memor",
+              "number": null,
+              "title": "Example: A Byte's Brief Journey Through the Memory Hierarchy",
+              "page": 240,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "cache-misses",
+              "number": null,
+              "title": "Cache Misses",
+              "page": 241,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "locality-of-reference",
+          "number": null,
+          "title": "Locality of Reference",
+          "page": 242,
+          "depth": 2,
+          "children": [
+            {
+              "id": "spatial-locality-of-data",
+              "number": null,
+              "title": "Spatial Locality of Data",
+              "page": 242,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "spatial-locality-of-code",
+              "number": null,
+              "title": "Spatial Locality of Code",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "temporal-locality-of-code-and-data",
+              "number": null,
+              "title": "Temporal Locality of Code and Data",
+              "page": 244,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "locality-conclusions",
+              "number": null,
+              "title": "Locality: Conclusions",
+              "page": 244,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "cache-organization-blocks-and-block-frames",
+          "number": null,
+          "title": "Cache Organization: Blocks and Block Frames",
+          "page": 245,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "tag-ram",
+          "number": null,
+          "title": "Tag RAM",
+          "page": 246,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "fully-associative-mapping",
+          "number": null,
+          "title": "Fully Associative Mapping",
+          "page": 246,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "direct-mapping",
+          "number": null,
+          "title": "Direct Mapping",
+          "page": 247,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-way-set-associative-mapping",
+          "number": null,
+          "title": "N-Way Set Associative Mapping",
+          "page": 248,
+          "depth": 2,
+          "children": [
+            {
+              "id": "four-way-set-associative-mapping",
+              "number": null,
+              "title": "Four-Way Set Associative Mapping",
+              "page": 248,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "two-way-set-associative-mapping",
+              "number": null,
+              "title": "Two-Way Set Associative Mapping",
+              "page": 250,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "two-way-vs-direct-mapped",
+              "number": null,
+              "title": "Two-Way vs. Direct-Mapped",
+              "page": 251,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "two-way-vs-four-way",
+              "number": null,
+              "title": "Two-Way vs. Four-Way",
+              "page": 251,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "associativity-conclusions",
+              "number": null,
+              "title": "Associativity: Conclusions",
+              "page": 251,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "temporal-and-spatial-locality-revisited-replacem",
+          "number": null,
+          "title": "Temporal and Spatial Locality Revisited: Replacement/Eviction Policies and Block Sizes",
+          "page": 252,
+          "depth": 2,
+          "children": [
+            {
+              "id": "types-of-replacement-eviction-policies",
+              "number": null,
+              "title": "Types of Replacement/Eviction Policies",
+              "page": 252,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "block-sizes",
+              "number": null,
+              "title": "Block Sizes",
+              "page": 253,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "write-policies-write-through-vs-write-back",
+          "number": null,
+          "title": "Write Policies: Write-Through vs. Write-Back",
+          "page": 254,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "conclusions-3",
+          "number": null,
+          "title": "Conclusions",
+          "page": 255,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "n-12",
+      "number": "12",
+      "title": "Intel's Pentium M, Core Duo, and Core 2 Duo",
+      "page": 257,
+      "depth": 1,
+      "children": [
+        {
+          "id": "code-names-and-brand-names",
+          "number": null,
+          "title": "Code Names and Brand Names",
+          "page": 258,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "the-rise-of-power-efficient-computing",
+          "number": null,
+          "title": "The Rise of Power-Efficient Computing",
+          "page": 259,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "power-density",
+          "number": null,
+          "title": "Power Density",
+          "page": 259,
+          "depth": 2,
+          "children": [
+            {
+              "id": "dynamic-power-density",
+              "number": null,
+              "title": "Dynamic Power Density",
+              "page": 259,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "static-power-density",
+              "number": null,
+              "title": "Static Power Density",
+              "page": 260,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "the-pentium-m",
+          "number": null,
+          "title": "The Pentium M",
+          "page": 261,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-fetch-phase",
+              "number": null,
+              "title": "The Fetch Phase",
+              "page": 261,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-hardware-loop-buffer",
+                  "number": null,
+                  "title": "The Hardware Loop Buffer",
+                  "page": 262,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-decode-phase-micro-ops-fusion",
+              "number": null,
+              "title": "The Decode Phase: Micro-ops Fusion",
+              "page": 262,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "fused-stores",
+                  "number": null,
+                  "title": "Fused Stores",
+                  "page": 264,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "fused-loads",
+                  "number": null,
+                  "title": "Fused Loads",
+                  "page": 265,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-impact-of-micro-ops-fusion",
+                  "number": null,
+                  "title": "The Impact of Micro-ops Fusion",
+                  "page": 265,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "branch-prediction-2",
+              "number": null,
+              "title": "Branch Prediction",
+              "page": 266,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-loop-detector",
+                  "number": null,
+                  "title": "The Loop Detector",
+                  "page": 266,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-indirect-predictor",
+                  "number": null,
+                  "title": "The Indirect Predictor",
+                  "page": 267,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-stack-execution-unit",
+              "number": null,
+              "title": "The Stack Execution Unit",
+              "page": 268,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "pipeline-and-back-end",
+              "number": null,
+              "title": "Pipeline and Back End",
+              "page": 268,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "summary-the-pentium-m-in-historical-context",
+              "number": null,
+              "title": "Summary: The Pentium M in Historical Context",
+              "page": 268,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "core-duo-solo",
+          "number": null,
+          "title": "Core Duo/Solo",
+          "page": 269,
+          "depth": 2,
+          "children": [
+            {
+              "id": "intel-s-line-goes-multi-core",
+              "number": null,
+              "title": "Intel's Line Goes Multi-Core",
+              "page": 269,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "processor-organization-and-core-microarchitectur",
+                  "number": null,
+                  "title": "Processor Organization and Core Microarchitecture",
+                  "page": 269,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "multiprocessing-and-chip-multiprocessing",
+                  "number": null,
+                  "title": "Multiprocessing and Chip Multiprocessing",
+                  "page": 271,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "core-duo-s-improvements",
+              "number": null,
+              "title": "Core Duo's Improvements",
+              "page": 273,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "micro-ops-fusion-of-sse-and-sse2-store-and-load-",
+                  "number": null,
+                  "title": "Micro-ops Fusion of SSE and SSE2 store and load-op Instructions",
+                  "page": 273,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "micro-ops-fusion-and-lamination-of-sse-and-sse2-",
+                  "number": null,
+                  "title": "Micro-ops Fusion and Lamination of SSE and SSE2 Arithmetic Instructions",
+                  "page": 273,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "micro-ops-fusion-of-miscellaneous-non-sse-instru",
+                  "number": null,
+                  "title": "Micro-ops Fusion of Miscellaneous Non-SSE Instructions",
+                  "page": 274,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "improved-loop-detector",
+                  "number": null,
+                  "title": "Improved Loop Detector",
+                  "page": 274,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "sse3",
+                  "number": null,
+                  "title": "SSE3",
+                  "page": 274,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "floating-point-improvement",
+                  "number": null,
+                  "title": "Floating-Point Improvement",
+                  "page": 274,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "integer-divide-improvement",
+                  "number": null,
+                  "title": "Integer Divide Improvement",
+                  "page": 275,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "virtualization-technology",
+                  "number": null,
+                  "title": "Virtualization Technology",
+                  "page": 275,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "summary-core-duo-in-historical-context",
+              "number": null,
+              "title": "Summary: Core Duo in Historical Context",
+              "page": 276,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "core-2-duo",
+          "number": null,
+          "title": "Core 2 Duo",
+          "page": 276,
+          "depth": 2,
+          "children": [
+            {
+              "id": "the-fetch-phase-2",
+              "number": null,
+              "title": "The Fetch Phase",
+              "page": 278,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "macro-fusion",
+                  "number": null,
+                  "title": "Macro-Fusion",
+                  "page": 279,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "the-decode-phase",
+              "number": null,
+              "title": "The Decode Phase",
+              "page": 279,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "core-s-pipeline",
+              "number": null,
+              "title": "Core's Pipeline",
+              "page": 280,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "core-s-back-end",
+          "number": null,
+          "title": "Core's Back End",
+          "page": 280,
+          "depth": 2,
+          "children": [
+            {
+              "id": "integer-units",
+              "number": null,
+              "title": "Integer Units",
+              "page": 282,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "floating-point-units",
+              "number": null,
+              "title": "Floating-Point Units",
+              "page": 282,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "vector-processing-improvements",
+              "number": null,
+              "title": "Vector Processing Improvements",
+              "page": 284,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "128-bit-vector-execution-on-the-p6-through-core-",
+                  "number": null,
+                  "title": "128-bit Vector Execution on the P6 Through Core Duo",
+                  "page": 284,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "128-bit-vector-execution-on-core",
+                  "number": null,
+                  "title": "128-bit Vector Execution on Core",
+                  "page": 285,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "memory-disambiguation-the-results-stream-version",
+              "number": null,
+              "title": "Memory Disambiguation: The Results Stream Version of Speculative Execution",
+              "page": 286,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "the-lifecycle-of-a-memory-access-instruction",
+                  "number": null,
+                  "title": "The Lifecycle of a Memory Access Instruction",
+                  "page": 287,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "the-memory-reorder-buffer",
+                  "number": null,
+                  "title": "The Memory Reorder Buffer",
+                  "page": 287,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "memory-aliasing",
+                  "number": null,
+                  "title": "Memory Aliasing",
+                  "page": 288,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "memory-reordering-rules",
+                  "number": null,
+                  "title": "Memory Reordering Rules",
+                  "page": 290,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "false-aliasing",
+                  "number": null,
+                  "title": "False Aliasing",
+                  "page": 290,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "memory-disambiguation",
+                  "number": null,
+                  "title": "Memory Disambiguation",
+                  "page": 291,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "summary-core-2-duo-in-historical-context",
+              "number": null,
+              "title": "Summary: Core 2 Duo in Historical Context",
+              "page": 292,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 18,
+    "coveredTopLevel": 1
+  }
+}

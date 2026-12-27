@@ -1,0 +1,145 @@
+{
+  "id": "polynomial-curve-fitting-probability",
+  "bookId": "pattern-recognition-machine-learning",
+  "title": "Polynomial Curve Fitting and the Probabilistic View of Regression",
+  "subtitle": "Least squares, overfitting and regularisation, the Gaussian likelihood, and Bayesian predictive uncertainty",
+  "chapterLabel": "Chapter 1 · Introduction",
+  "pageRefs": "Chapter 1, pp. 21–86 (especially §1.1 pp. 24–31 and §1.2.5–1.2.6 pp. 48–52)",
+  "estimatedMinutes": 48,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Single-variable calculus: derivatives, stationary points, and chain rule"
+    },
+    {
+      "label": "Vectors, matrices, transposes, and solving linear systems"
+    },
+    {
+      "label": "Probability refresher: conditional probability, expectation, variance, and the normal distribution"
+    },
+    {
+      "label": "Summation notation and the idea of a parameterised model"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "polynomial-regression",
+      "label": "Polynomial regression",
+      "description": "Approximating a target variable by a polynomial in the input whose coefficients are chosen to minimise a sum-of-squares error over observed data."
+    },
+    {
+      "id": "overfitting",
+      "label": "Overfitting",
+      "description": "Fitting the noise in a finite sample so closely that training error keeps falling while error on new data rises."
+    },
+    {
+      "id": "regularisation",
+      "label": "Regularisation",
+      "description": "Adding a penalty on weight magnitude to the fitting objective, shrinking coefficients and controlling effective model complexity."
+    },
+    {
+      "id": "maximum-likelihood",
+      "label": "Maximum likelihood",
+      "description": "Choosing parameters that maximise the probability of the observed targets under an assumed noise model; Gaussian noise makes this identical to least squares."
+    },
+    {
+      "id": "bayesian-regression",
+      "label": "Bayesian regression",
+      "description": "Placing a prior over weights, updating it to a posterior given data, and integrating over weights to obtain a predictive distribution for new targets."
+    },
+    {
+      "id": "model-evidence",
+      "label": "Model evidence",
+      "description": "The marginal likelihood obtained by integrating over parameters, used to compare models and to set prior and noise hyperparameters."
+    }
+  ],
+  "objectives": [
+    "Formulate polynomial curve fitting as minimising a sum-of-squares error and derive the normal equations.",
+    "Diagnose overfitting by comparing training and validation error as model order and regularisation change.",
+    "Derive the equivalence between least squares and maximum likelihood under i.i.d. Gaussian noise, including the maximum-likelihood variance.",
+    "Explain how a Gaussian prior over weights turns maximum a posteriori estimation into ridge regularisation.",
+    "Write the Bayesian predictive distribution for a linear model and interpret its two variance terms.",
+    "Connect curve fitting to model selection, the curse of dimensionality, decision theory, and information theory."
+  ],
+  "definitions": [
+    {
+      "term": "Polynomial model",
+      "symbol": "y(x, w)",
+      "meaning": "A function linear in the coefficients w_0 through w_M, y(x,w) = sum_{j=0}^{M} w_j x^j, used as a flexible basis for regression."
+    },
+    {
+      "term": "Sum-of-squares error",
+      "symbol": "E(w)",
+      "meaning": "One half of the sum over training points of squared differences between model predictions and observed targets; the factor one half simplifies differentiation."
+    },
+    {
+      "term": "Design matrix",
+      "symbol": "Φ",
+      "meaning": "The N by (M+1) matrix whose i-th row contains the basis functions evaluated at input x_i; it turns the normal equations into Φ^T Φ w = Φ^T t."
+    },
+    {
+      "term": "Regulariser",
+      "symbol": "λ",
+      "meaning": "A non-negative coefficient multiplying a penalty on weight size, such as (λ/2) times the squared Euclidean norm of w, to trade training fit against model complexity."
+    },
+    {
+      "term": "Likelihood",
+      "symbol": "p(t | w, σ²)",
+      "meaning": "The probability density of the observed targets viewed as a function of the parameters, under an assumed noise distribution."
+    },
+    {
+      "term": "Posterior and predictive distributions",
+      "symbol": "p(w | t) and p(t | x, t)",
+      "meaning": "The posterior describes belief about weights after seeing data; the predictive distribution averages the likelihood over the posterior to describe a new target."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Polynomial model",
+      "latex": "y(x,\\mathbf{w}) = \\sum_{j=0}^{M} w_j x^j = \\boldsymbol{\\phi}(x)^{\\mathsf{T}}\\mathbf{w}",
+      "note": "Linear in the weights; the basis vector contains powers of x from zero to M."
+    },
+    {
+      "label": "Sum-of-squares objective",
+      "latex": "E(\\mathbf{w}) = \\frac{1}{2}\\sum_{i=1}^{N}\\left(y(x_i,\\mathbf{w}) - t_i\\right)^2",
+      "note": "Minimised by the least-squares fit; the leading one half cancels the factor two from differentiation."
+    },
+    {
+      "label": "Normal equations",
+      "latex": "\\mathbf{w}_{\\mathrm{ML}} = \\left(\\Phi^{\\mathsf{T}}\\Phi\\right)^{-1}\\Phi^{\\mathsf{T}}\\mathbf{t}",
+      "note": "Unique when the design matrix Φ has full column rank; otherwise regularisation or a pseudoinverse is needed."
+    },
+    {
+      "label": "Regularised objective and solution",
+      "latex": "E_{\\lambda}(\\mathbf{w}) = E(\\mathbf{w}) + \\frac{\\lambda}{2}\\lVert\\mathbf{w}\\rVert^{2}, \\qquad \\left(\\Phi^{\\mathsf{T}}\\Phi + \\lambda I\\right)\\mathbf{w} = \\Phi^{\\mathsf{T}}\\mathbf{t}",
+      "note": "Ridge regression; λ controls weight shrinkage and restores invertibility when Φ^T Φ is singular."
+    },
+    {
+      "label": "Gaussian likelihood",
+      "latex": "p(\\mathbf{t}\\mid\\mathbf{w},\\sigma^{2}) = \\prod_{i=1}^{N}\\mathcal{N}\\!\\left(t_i \\mid y(x_i,\\mathbf{w}),\\sigma^{2}\\right)",
+      "note": "Independent Gaussian noise around the curve; maximising it gives least squares and σ²_ML = (1/N) sum of squared residuals."
+    },
+    {
+      "label": "Bayesian predictive distribution",
+      "latex": "p(t\\mid x,\\mathbf{t},\\alpha,\\beta) = \\mathcal{N}\\!\\left(t \\mid \\mathbf{m}_N^{\\mathsf{T}}\\boldsymbol{\\phi}(x),\\; \\beta^{-1} + \\boldsymbol{\\phi}(x)^{\\mathsf{T}}\\mathbf{S}_N\\boldsymbol{\\phi}(x)\\right)",
+      "note": "Uncertainty combines observation noise β^{-1} with parameter uncertainty that depends on the input x."
+    }
+  ],
+  "researchConnections": [
+    "Bayesian linear regression with a Gaussian prior over basis-function weights leads directly to Gaussian process regression, where the basis is replaced by a kernel and the predictive variance depends on distance from observed inputs.",
+    "Uncertainty quantification in scientific machine learning uses the same decomposition into irreducible noise and parameter or model uncertainty; ridge regularisation is equivalent to a Gaussian prior, and the evidence approximation sets hyperparameters by marginal likelihood.",
+    "Modern robust and heteroscedastic regression generalises the Gaussian likelihood to input-dependent noise and heavy-tailed distributions such as Student-t, while model selection by validation or information criteria remains the practical counterpart of marginal likelihood."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "polynomial-curve-fitting-probability",
+  "status": "implemented"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "sampling-theorem",
+  "bookId": "python-for-signal-processing",
+  "title": "The Sampling Theorem: Reconstruction, Aliasing, and Bandlimited Signals",
+  "subtitle": "Why sampling above twice the highest frequency lets a discrete sequence carry a continuous signal",
+  "chapterLabel": "Chapter 2 · Sampling Theorem",
+  "pageRefs": "Ch. 2, pp. 33–53; §§2.1–2.5 and Appendix",
+  "estimatedMinutes": 44,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Fourier transforms, convolution, and the impulse train (refresher included)"
+    },
+    {
+      "label": "Sinusoids, complex exponentials, and frequency in hertz"
+    },
+    {
+      "label": "Basic Python or NumPy familiarity for numerical experiments"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "ideal-sampling",
+      "label": "Ideal sampling",
+      "description": "Multiplication of a continuous signal by a periodic impulse train, producing weighted impulses at spacing Ts = 1/fs."
+    },
+    {
+      "id": "spectrum-replication",
+      "label": "Spectrum replication",
+      "description": "Sampling in time copies the signal spectrum at integer multiples of the sampling rate, each scaled by 1/Ts."
+    },
+    {
+      "id": "nyquist-criterion",
+      "label": "Nyquist criterion",
+      "description": "A signal bandlimited to B can be reconstructed exactly when the sampling rate exceeds 2B."
+    },
+    {
+      "id": "aliasing",
+      "label": "Aliasing",
+      "description": "Overlap of spectral replicas when sampling is too slow; high-frequency components appear at folded lower frequencies."
+    },
+    {
+      "id": "sinc-reconstruction",
+      "label": "Sinc interpolation",
+      "description": "Ideal low-pass reconstruction in time, summing shifted sinc kernels weighted by the sample values."
+    },
+    {
+      "id": "time-bandwidth-uncertainty",
+      "label": "Time–bandwidth uncertainty",
+      "description": "A nonzero signal cannot be both strictly bandlimited and strictly time-limited; finite records trade leakage against resolution."
+    }
+  ],
+  "objectives": [
+    "Model ideal sampling as multiplication by an impulse train and derive the replicated spectrum.",
+    "State and justify the Nyquist criterion fs > 2B, distinguishing the strict inequality from the boundary case fs = 2B.",
+    "Compute aliased frequencies by folding a tone into the interval from zero to fs/2.",
+    "Explain ideal sinc reconstruction and why it needs a low-pass filter and an infinite observation record.",
+    "Quantify the resolution of a finite record as Δf = fs/N = 1/T and separate resolution from zero-padding interpolation.",
+    "Explain why strictly bandlimited and strictly time-limited signals cannot coexist, and connect the trade-off to windows, leakage, and practical sampling systems."
+  ],
+  "definitions": [
+    {
+      "term": "Sampling",
+      "symbol": "x[n] = x(nTs)",
+      "meaning": "Recording the value of a continuous-time signal at equally spaced instants separated by Ts = 1/fs."
+    },
+    {
+      "term": "Bandlimited signal",
+      "symbol": "X(f) = 0 for |f| > B",
+      "meaning": "A signal whose Fourier transform vanishes above a highest frequency B; it contains no energy at frequencies beyond B."
+    },
+    {
+      "term": "Nyquist rate",
+      "symbol": "2B",
+      "meaning": "The minimum sampling rate at the boundary of the sampling theorem; exact reconstruction of a signal bandlimited to B requires fs > 2B."
+    },
+    {
+      "term": "Folding frequency",
+      "symbol": "fs/2",
+      "meaning": "The highest frequency uniquely representable at sampling rate fs; also called the Nyquist frequency."
+    },
+    {
+      "term": "Aliasing",
+      "symbol": "fa = |f0 − k fs|",
+      "meaning": "The false lower frequency at which a component above fs/2 appears after sampling, with k chosen so fa lies between zero and fs/2."
+    },
+    {
+      "term": "Whittaker–Shannon reconstruction",
+      "symbol": "Σ x[n] sinc(t/Ts − n)",
+      "meaning": "Ideal bandlimited interpolation through the samples using sinc kernels; equivalent to multiplying the sampled spectrum by an ideal low-pass filter."
+    },
+    {
+      "term": "Approximately time-limited signal",
+      "meaning": "A signal whose energy is concentrated in a finite interval to good approximation; real measurements have finite duration even though ideal bandlimited signals extend forever."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Ideal sampling model",
+      "latex": "x_s(t) = x(t)\\sum_{n=-\\infty}^{\\infty}\\delta(t-nT_s), \\qquad f_s = \\frac{1}{T_s}",
+      "note": "Multiplication by an impulse train keeps the sample values as impulse weights."
+    },
+    {
+      "label": "Replicated spectrum",
+      "latex": "X_s(f) = \\frac{1}{T_s}\\sum_{k=-\\infty}^{\\infty} X(f-k f_s)",
+      "note": "Sampling copies the baseband spectrum at every integer multiple of the sampling rate."
+    },
+    {
+      "label": "Nyquist condition",
+      "latex": "f_s > 2B = f_{\\mathrm{Nyquist}}",
+      "note": "Replicas do not overlap when the sampling rate exceeds twice the highest signal frequency."
+    },
+    {
+      "label": "Ideal reconstruction",
+      "latex": "x(t) = \\sum_{n=-\\infty}^{\\infty} x[n]\\,\\operatorname{sinc}\\!\\left(\\frac{t}{T_s}-n\\right), \\qquad \\operatorname{sinc}(u) = \\frac{\\sin(\\pi u)}{\\pi u}",
+      "note": "The sinc kernel is the impulse response of an ideal low-pass filter with cutoff fs/2."
+    },
+    {
+      "label": "Alias folding",
+      "latex": "f_a = \\left|f_0 - k f_s\\right|, \\qquad k = \\operatorname{round}\\!\\left(\\frac{f_0}{f_s}\\right)",
+      "note": "A tone at f0 above fs/2 appears at the folded frequency fa in the interval from zero to fs/2; a real sine flips sign when the nearest multiple k fs lies above f0."
+    },
+    {
+      "label": "Finite-record frequency resolution",
+      "latex": "\\Delta f = \\frac{f_s}{N} = \\frac{1}{T}, \\qquad T = \\frac{N}{f_s}",
+      "note": "Resolution is set by the observation duration T, not by sampling rate alone; zero padding only interpolates the spectrum."
+    }
+  ],
+  "researchConnections": [
+    "Software-defined radio uses bandpass sampling to place a high-frequency carrier into a Nyquist zone and digitise it directly, deliberately exploiting spectral replication.",
+    "Oversampled analogue-to-digital converters relax anti-alias filter requirements and use digital filtering and decimation to trade sampling rate for amplitude resolution.",
+    "Compressed sensing, magnetic-resonance imaging k-space sampling, and finite-record spectral analysis all confront the time–bandwidth uncertainty and aliasing trade-offs formalised by the sampling theorem."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "sampling-theorem",
+  "status": "implemented"
+}

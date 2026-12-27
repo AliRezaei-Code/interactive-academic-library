@@ -1,0 +1,150 @@
+{
+  "id": "measuring-networks",
+  "bookId": "social-economic-networks",
+  "title": "Representing and Measuring Networks: Graphs, Paths, and Centrality",
+  "subtitle": "Adjacency matrices, degree and density, shortest paths, and the major centrality measures on social and economic networks",
+  "chapterLabel": "Chapter 2 · Representing and Measuring Networks",
+  "pageRefs": "Chapter 2, pp. 39–82",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Basic set notation and ordered pairs"
+    },
+    {
+      "label": "Matrix and vector operations, including multiplication and transposes"
+    },
+    {
+      "label": "Elementary probability: expectation, variance, and random sampling"
+    },
+    {
+      "label": "Comfort with finite sums and index notation"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "graph-representation",
+      "label": "Graph representation",
+      "description": "Encoding a network as a set of vertices and a set of edges or directed arcs, summarised by an adjacency matrix whose entries record links and weights."
+    },
+    {
+      "id": "degree-density",
+      "label": "Degree and density",
+      "description": "Node degree counts neighbours, mean degree averages it, and density compares the number of edges with the maximum possible, linking local and global connectivity."
+    },
+    {
+      "id": "paths-geodesics",
+      "label": "Paths and geodesic distance",
+      "description": "Walks, simple paths, shortest paths, distance between nodes, diameter, and the connected components or reachability structure of a graph."
+    },
+    {
+      "id": "closeness-betweenness",
+      "label": "Closeness and betweenness centrality",
+      "description": "Closeness measures how short the total distance from a node to everyone else is; betweenness measures how often a node lies on shortest paths between other pairs, capturing brokerage."
+    },
+    {
+      "id": "eigenvector-centrality",
+      "label": "Eigenvector centrality",
+      "description": "A recursive measure in which a node's centrality is proportional to the sum of its neighbours' centralities, obtained from the principal eigenvector of the adjacency matrix."
+    },
+    {
+      "id": "network-measurement",
+      "label": "Network measurement and sampling",
+      "description": "Boundary specification, name generators, snowball and respondent-driven sampling, recall error, and sampling biases such as the friendship paradox that affect observed network statistics."
+    }
+  ],
+  "objectives": [
+    "Represent undirected, directed, and weighted networks as graphs and adjacency matrices.",
+    "Relate node degree, mean degree, and edge density through the handshake lemma and derive the density–mean-degree identity.",
+    "Define walks, paths, geodesics, distance, diameter, and connected components, and compute them on small graphs.",
+    "Compute and normalise degree, closeness, betweenness, and eigenvector centrality, and explain what each measure captures.",
+    "Show through examples that degree sequence and density do not determine a network's structure or a node's brokerage role.",
+    "Describe how sampling and measurement error distort observed network statistics, including the friendship paradox."
+  ],
+  "definitions": [
+    {
+      "term": "Graph and adjacency matrix",
+      "symbol": "G = (V, E), A",
+      "meaning": "A network with vertex set V and edge set E ⊆ V × V. The adjacency matrix A has entry a_ij = 1 when i links to j (or the link weight in a weighted network) and 0 otherwise; undirected graphs have symmetric A."
+    },
+    {
+      "term": "Degree and density",
+      "symbol": "d_i, ρ",
+      "meaning": "In an undirected graph, d_i = sum_j a_ij counts the neighbours of node i. Density ρ = m / binom(n, 2) = 2m / (n(n−1)) is the share of all possible undirected edges that are present."
+    },
+    {
+      "term": "Geodesic and distance",
+      "symbol": "ℓ(i, j)",
+      "meaning": "A geodesic is a shortest path between two nodes. The distance ℓ(i, j) is the number of edges on a geodesic; it is infinite (or undefined) when the nodes lie in different connected components."
+    },
+    {
+      "term": "Closeness centrality",
+      "symbol": "C_C(i)",
+      "meaning": "The inverse of the average distance from node i to all other nodes, normalised as (n−1) divided by the sum of distances from i to every other node. Larger values mean shorter travel to everyone."
+    },
+    {
+      "term": "Betweenness centrality",
+      "symbol": "C_B(i)",
+      "meaning": "The share of shortest paths between other nodes that pass through i, with ties split equally among multiple geodesics. Normalised for an undirected graph by dividing by binom(n−1, 2)."
+    },
+    {
+      "term": "Eigenvector centrality",
+      "symbol": "A x = λ x",
+      "meaning": "Assigns each node a score x_i proportional to the sum of its neighbours' scores. For a connected graph with nonnegative adjacency matrix, the Perron–Frobenius eigenvector associated with the largest eigenvalue gives a positive unique score vector."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Handshake lemma",
+      "latex": "\\sum_{i \\in V} d_i = 2m",
+      "note": "Each undirected edge contributes one to the degree of each of its two endpoints."
+    },
+    {
+      "label": "Density and mean degree",
+      "latex": "\\rho = \\frac{2m}{n(n-1)} = \\frac{\\bar{d}}{n-1}, \\qquad \\bar{d} = \\frac{2m}{n}",
+      "note": "Density is the fraction of the n(n−1)/2 possible undirected edges that are present."
+    },
+    {
+      "label": "Normalised degree centrality",
+      "latex": "C_D(i) = \\frac{d_i}{n-1}",
+      "note": "Rescales a node's degree to lie between zero and one for a simple undirected graph."
+    },
+    {
+      "label": "Closeness centrality",
+      "latex": "C_C(i) = \\frac{n-1}{\\sum_{j \\neq i} \\ell(i,j)}",
+      "note": "Inverse average distance; finite only when i reaches every other node, which requires a connected graph or a component-restricted convention."
+    },
+    {
+      "label": "Betweenness centrality",
+      "latex": "C_B(i) = \\frac{2}{(n-1)(n-2)} \\sum_{\\{j,k\\} \\subseteq V \\setminus \\{i\\}} \\frac{\\sigma_{jk}(i)}{\\sigma_{jk}}",
+      "note": "σ_jk is the number of geodesics between j and k and σ_jk(i) the number passing through i; the prefactor normalises unordered pairs to the unit interval."
+    },
+    {
+      "label": "Eigenvector centrality",
+      "latex": "\\lambda x_i = \\sum_{j \\in V} a_{ij} x_j, \\qquad A\\mathbf{x} = \\lambda \\mathbf{x}",
+      "note": "For connected undirected graphs the largest eigenvalue has a positive eigenvector; the score depends on both the number and the centrality of a node's neighbours."
+    },
+    {
+      "label": "Friendship paradox",
+      "latex": "\\frac{\\mathbb{E}[d^{2}]}{\\mathbb{E}[d]} = \\bar{d} + \\frac{\\mathrm{Var}(d)}{\\bar{d}} \\ge \\bar{d}",
+      "note": "Size-biased sampling of a random neighbour yields a mean degree at least as large as the population mean, with strict inequality whenever degree varies."
+    }
+  ],
+  "researchConnections": [
+    "Centrality measures underlie empirical work on diffusion, learning, labour-market referral, and networked markets: degree captures direct access, closeness captures reach, betweenness captures brokerage, and eigenvector or PageRank-style scores capture prestige through neighbours.",
+    "Computing centralities on large networks relies on graph algorithms such as breadth-first search and Brandes' algorithm for betweenness, which runs in O(nm) time on unweighted graphs and scales to millions of edges with parallel and approximate variants.",
+    "Network measurement is a research field in its own right: boundary specification, name generators, snowball and respondent-driven sampling, and missing-data models determine whether observed degree and centrality statistics reflect the true network or the data-collection procedure."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "measuring-networks",
+  "status": "implemented"
+}

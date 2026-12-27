@@ -1,0 +1,128 @@
+{
+  "id": "mcwp-electronic-warfare-overview",
+  "bookId": "mcwp-3-40-5-electronic-warfare",
+  "title": "Electronic Warfare in the Marine Corps: Support, Attack, Protection, and Spectrum Management",
+  "subtitle": "How MCWP 3-40.5 divides electronic warfare into four functions and why they must be coordinated in time and frequency",
+  "chapterLabel": "Chapter 1 · Overview",
+  "pageRefs": "MCWP 3-40.5, Electronic Warfare (2003), Chapter 1, Overview",
+  "estimatedMinutes": 35,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Everyday familiarity with radio, radar, and the electromagnetic spectrum"
+    },
+    {
+      "label": "Comfort reading a simple probability expression and comparing fractions of a time window"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "electromagnetic-environment",
+      "label": "Electromagnetic environment",
+      "description": "The aggregate of radiated and conducted electromagnetic energy, friendly and hostile, that shapes what sensors, radios, and weapons can do on the battlefield."
+    },
+    {
+      "id": "electronic-warfare-support",
+      "label": "Electronic warfare support",
+      "description": "Searching for, intercepting, identifying, and locating sources of intentional or unintentional radiated energy to support immediate threat recognition, targeting, planning, and future operations."
+    },
+    {
+      "id": "electronic-attack",
+      "label": "Electronic attack",
+      "description": "Actions that prevent or reduce an adversary's effective use of the spectrum, including jamming, electromagnetic deception, and weapons whose primary effect is electromagnetic or directed energy."
+    },
+    {
+      "id": "electronic-protection",
+      "label": "Electronic protection",
+      "description": "Actions that protect personnel, facilities, and equipment from the degrading, neutralizing, or destroying effects of friendly or enemy electronic warfare."
+    },
+    {
+      "id": "spectrum-management",
+      "label": "Spectrum management",
+      "description": "Operational, engineering, and administrative procedures that plan, coordinate, and deconflict use of the spectrum so friendly systems can operate without unacceptable interference."
+    },
+    {
+      "id": "ew-coordination",
+      "label": "EW coordination and deconfliction",
+      "description": "The staff and scheduling work that aligns support, attack, protection, and frequency assignments so that effects on the enemy do not blind or silence friendly forces."
+    }
+  ],
+  "objectives": [
+    "Define electronic warfare and explain why the electromagnetic environment is treated as an operational medium.",
+    "Distinguish electronic warfare support, electronic attack, electronic protection, and spectrum management by purpose, inputs, and outputs.",
+    "Explain how a single emitter or platform can participate in several EW functions at once, and why labels attach to roles rather than hardware.",
+    "Model time-sharing and deconfliction between electronic attack and friendly spectrum use using overlap bounds and emission-control exposure arithmetic.",
+    "Describe how MCWP 3-40.5's overview connects to command and control, planning, and joint or multinational operations in later chapters."
+  ],
+  "definitions": [
+    {
+      "term": "Electronic warfare",
+      "symbol": "EW",
+      "meaning": "Military action using electromagnetic energy to determine, exploit, reduce, or prevent hostile use of the electromagnetic spectrum while retaining friendly use of the spectrum."
+    },
+    {
+      "term": "Electronic warfare support",
+      "symbol": "ES",
+      "meaning": "Actions to search for, intercept, identify, and locate sources of intentional and unintentional radiated electromagnetic energy for immediate threat recognition, targeting, planning, and conduct of future operations."
+    },
+    {
+      "term": "Electronic attack",
+      "symbol": "EA",
+      "meaning": "Actions taken to prevent or reduce an enemy's effective use of the spectrum, such as jamming and electromagnetic deception, plus employment of weapons using electromagnetic or directed energy as their primary destructive mechanism."
+    },
+    {
+      "term": "Electronic protection",
+      "symbol": "EP",
+      "meaning": "Actions taken to protect personnel, facilities, and equipment from any effects of friendly or enemy electronic warfare that degrade, neutralize, or destroy friendly combat capability."
+    },
+    {
+      "term": "Spectrum management",
+      "symbol": "SM",
+      "meaning": "Planning, coordinating, and managing use of the electromagnetic spectrum through operational, engineering, and administrative procedures so friendly systems avoid unacceptable interference."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Four-function overview",
+      "latex": "\\mathrm{EW}=\\mathrm{ES}\\cup\\mathrm{EA}\\cup\\mathrm{EP}, \\qquad \\mathrm{SM}\\ \\text{allocates and deconflicts the spectrum all three share}",
+      "note": "MCWP 3-40.5's overview treats three EW divisions and gives spectrum management separate treatment as an enabling function."
+    },
+    {
+      "label": "Overlap bounds for two time fractions",
+      "latex": "\\max(0,\\,a+f-1)\\;\\le\\;|A\\cap F|\\;\\le\\;\\min(a,f)",
+      "note": "If EA is active on a band for a fraction a of a window and friendly receivers need it for a fraction f, the overlap is bounded below and above."
+    },
+    {
+      "label": "Independent-schedule expected overlap",
+      "latex": "\\mathbb{E}\\big[|A\\cap F|\\big]=af",
+      "note": "When the two schedules are placed independently and uniformly in the window, the expected overlap fraction is the product af."
+    },
+    {
+      "label": "Probability of at least one intercept over k looks",
+      "latex": "P_{\\mathrm{exposed}}=1-(1-d)^k, \\qquad T_{\\mathrm{active}}=dT",
+      "note": "Conceptual emission-control model: duty cycle d over k independent scan intervals and a window of length T."
+    },
+    {
+      "label": "Expected number of exposed looks",
+      "latex": "\\mathbb{E}[\\text{exposed looks}]=kd",
+      "note": "Follows from linearity of expectation and does not require independence, unlike the probability of at least one exposure."
+    }
+  ],
+  "researchConnections": [
+    "Cognitive and adaptive electronic warfare combines real-time spectrum sensing, emitter classification, and adaptive jamming or waveform selection; machine learning is applied to each stage.",
+    "Software-defined radio and dynamic spectrum access make spectrum management an algorithmic scheduling problem rather than only a paper frequency-assignment process.",
+    "Electromagnetic spectrum operations and joint electromagnetic battle management extend the 2003 MCWP framework to coordinated multi-domain operations and commercial spectrum sharing."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "mcwp-electronic-warfare-overview",
+  "status": "implemented"
+}

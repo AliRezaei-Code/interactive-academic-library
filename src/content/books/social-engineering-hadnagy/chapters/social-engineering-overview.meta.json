@@ -1,0 +1,148 @@
+{
+  "id": "social-engineering-overview",
+  "bookId": "social-engineering-hadnagy",
+  "title": "Social Engineering: The Human Attack Surface, Information Gathering, and Elicitation",
+  "subtitle": "An analytical and defensive introduction to manipulation, open-source intelligence, conversation-based disclosure, and layered verification",
+  "chapterLabel": "Chapter 1 · A Look into the World of Social Engineering",
+  "pageRefs": "Ch. 1 (ebook edition; chapter-level TOC)",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "No technical prerequisites; conditional probability and Bayes' rule are reviewed from scratch"
+    },
+    {
+      "label": "Basic familiarity with workplaces, roles, and routine business processes"
+    },
+    {
+      "label": "An interest in security awareness, incident response, or the ethics of authorized testing"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "social-engineering",
+      "label": "Social engineering",
+      "description": "Influencing a person to take an action or disclose information by exploiting human tendencies, relationships, and organizational routines rather than technical flaws alone."
+    },
+    {
+      "id": "human-attack-surface",
+      "label": "Human attack surface",
+      "description": "The people, roles, authorities, and processes through which an adversary can influence an organization. It includes what employees know, whom they trust, and which routine requests they can approve."
+    },
+    {
+      "id": "information-gathering",
+      "label": "Information gathering (OSINT)",
+      "description": "Collecting and analyzing information available from public or semi-public sources to build a picture of an organization's people, systems, and timing. Passive collection does not interact directly with the target's systems."
+    },
+    {
+      "id": "mosaic-effect",
+      "label": "Mosaic effect",
+      "description": "The increase in sensitivity that occurs when individually public facts are combined. An org chart, a job posting, and a conference agenda can together reveal who approves what and when."
+    },
+    {
+      "id": "elicitation",
+      "label": "Elicitation",
+      "description": "Drawing out information through conversation rather than direct interrogation. It is a normal skill in interviewing and user research and a threat technique when used deceptively without consent."
+    },
+    {
+      "id": "pretext",
+      "label": "Pretext",
+      "description": "A constructed identity or scenario used to justify a request. Defensively, requests should be verified against procedure instead of being accepted because the surrounding story sounds plausible."
+    },
+    {
+      "id": "layered-verification",
+      "label": "Layered verification",
+      "description": "Combining training, out-of-band confirmation, least privilege, separation of duties, and accessible reporting so that no single human decision can grant access or move money alone."
+    }
+  ],
+  "objectives": [
+    "Define social engineering and distinguish it from purely technical attacks.",
+    "Explain how authority, urgency, reciprocity, liking, social proof, commitment, and scarcity operate as normal social heuristics that can be exploited.",
+    "Describe how information gathering combines public sources into a target picture, and explain the mosaic effect and its defensive consequences.",
+    "Explain how elicitation works at the level of conversational mechanisms, recognize defensive signals, and apply out-of-band verification.",
+    "Apply Bayes' rule to a suspicious-request signal and explain why low base rates produce mostly false alarms.",
+    "Quantify how layered training and verification reduce disclosure risk and discuss the ethics and authorization required for social-engineering testing."
+  ],
+  "definitions": [
+    {
+      "term": "Social engineering",
+      "symbol": "",
+      "meaning": "The use of influence, deception, or exploitation of routine processes to persuade a person to take an action or reveal information. It targets human and organizational vulnerabilities, often without any technical exploit."
+    },
+    {
+      "term": "Human attack surface",
+      "symbol": "",
+      "meaning": "The collection of people, roles, relationships, and business processes that an adversary can influence. Its size depends on what information people hold, what authority they exercise, and how much they rely on unverified requests."
+    },
+    {
+      "term": "Open-source intelligence",
+      "symbol": "OSINT",
+      "meaning": "Information gathered from publicly available or lawfully and ethically accessible sources and then analyzed for decision-making. In security assessment it helps an organization see its own public footprint."
+    },
+    {
+      "term": "Mosaic effect",
+      "symbol": "",
+      "meaning": "The phenomenon in which separate, individually public data points become sensitive when aggregated. Defensive review therefore asks what a collection of facts reveals together, not only whether each fact is public."
+    },
+    {
+      "term": "Elicitation",
+      "symbol": "",
+      "meaning": "A conversation-based method of drawing information from someone through rapport, open questions, and framing rather than direct demands. Adversarial elicitation lacks consent; legitimate interviewing and research use it transparently with consent."
+    },
+    {
+      "term": "Pretext",
+      "symbol": "",
+      "meaning": "A fabricated or assumed role and backstory that makes a request seem routine or justified. Defensively, the plausibility of a story is not authentication; procedure must verify identity and authority independently."
+    },
+    {
+      "term": "Out-of-band verification",
+      "symbol": "",
+      "meaning": "Confirming a request through a separate channel with an independently known contact point, such as calling back a number from the internal directory, rather than replying to the requester or using contact details supplied in the request."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Bayesian detection update",
+      "latex": "P(F \\mid A) = \\frac{p\\,s}{p\\,s + (1-p)\\,f}",
+      "note": "p is the prior probability that a request is fraudulent, s is the probability the signal fires on fraud, and f is the probability it fires on a legitimate request."
+    },
+    {
+      "label": "Posterior odds form",
+      "latex": "O(F \\mid A) = \\frac{p}{1-p}\\cdot\\frac{s}{f}",
+      "note": "The posterior odds equal the prior odds multiplied by the likelihood ratio s/f. A signal only shifts beliefs by a factor."
+    },
+    {
+      "label": "Majority-fraud threshold for alerts",
+      "latex": "P(F \\mid A) \\gt \\tfrac{1}{2} \\iff p \\gt \\frac{f}{s+f}",
+      "note": "When the prior p is below f/(s+f), most alerts are false alarms even for a sensitive, specific signal."
+    },
+    {
+      "label": "Disclosure risk over independent interactions",
+      "latex": "R = 1 - \\left(1 - q(1-e)\\right)^{n}",
+      "note": "q is the baseline per-interaction probability of disclosure, e is the fractional reduction from training or verification, and n is the number of independent interactions."
+    },
+    {
+      "label": "Risk decomposition",
+      "latex": "\\text{Risk} = P(\\text{attempt})\\times P(\\text{success} \\mid \\text{attempt})\\times P(\\text{undetected} \\mid \\text{success})\\times \\text{Impact}",
+      "note": "Layered defenses act on different factors: reducing attempt volume, lowering success probability, raising detection, and limiting impact through least privilege."
+    }
+  ],
+  "researchConnections": [
+    "Security awareness and human-risk research studies how training, simulation, and reporting culture affect real behavior, and debates the ethics and measurement validity of phishing simulations.",
+    "Behavioral economics and dual-process psychology explain why authority, urgency, and reciprocity influence decisions, and how verification procedures can interrupt automatic compliance.",
+    "Generative language models lower the cost of convincing pretexts and scale social engineering, motivating out-of-band verification, anomaly detection, and process controls rather than link-blocking alone.",
+    "OSINT and privacy research examines how public data aggregation exposes organizations and individuals, and how data minimization and metadata hygiene reduce exposure."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "social-engineering-overview",
+  "status": "implemented"
+}

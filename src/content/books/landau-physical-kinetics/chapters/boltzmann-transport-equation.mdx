@@ -1,0 +1,444 @@
+export const boltzmannSteps = [
+  {
+    op: 'Count molecules in a phase-space cell',
+    from: String.raw`dN = f(t,\mathbf r,\mathbf p)\,d^3r\,d^3p`,
+    to: String.raw`n(t,\mathbf r)=\int f\,d^3p,\qquad \mathbf u(t,\mathbf r)=\frac{1}{n}\int \mathbf v\,f\,d^3p`,
+    why: "The distribution function is a number density in six-dimensional phase space: multiplying by the spatial volume $d^3r$ and the momentum volume $d^3p$ counts molecules whose position and momentum lie in those ranges. Integrating over all momenta removes the momentum information and leaves the ordinary number density $n$; weighting by $\\mathbf v=\\mathbf p/m$ averages the molecular velocity to give the bulk flow velocity $\\mathbf u$.",
+    geometry: 'A phase-space cell is a small box whose axes are the three position coordinates and the three momentum coordinates. Its six-dimensional volume is $d^3r\\,d^3p$.',
+  },
+  {
+    op: 'Write conservation of molecules for a cell carried along free trajectories',
+    from: String.raw`\frac{\partial f}{\partial t}+\nabla_{\mathbf r}\!\cdot(\mathbf v f)+\nabla_{\mathbf p}\!\cdot(\mathbf F f)=0`,
+    to: String.raw`\frac{\partial f}{\partial t}+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=0`,
+    why: "In the absence of collisions, molecules stream through phase space with velocity field $(\\dot{\\mathbf r},\\dot{\\mathbf p})=(\\mathbf v,\\mathbf F)$. Liouville’s theorem says this flow is incompressible: the phase-space divergence of the flow vanishes. Expanding the divergence, $\\nabla_{\\mathbf r}\\cdot\\mathbf v=0$ because $\\mathbf v=\\mathbf p/m$ does not depend on $\\mathbf r$, and $\\nabla_{\\mathbf p}\\cdot\\mathbf F=0$ for a force that depends only on position and time. The two middle terms therefore combine into $\\mathbf v\\cdot\\nabla_{\\mathbf r}f+\\mathbf F\\cdot\\nabla_{\\mathbf p}f$, the total derivative of $f$ along a free trajectory.",
+    identity: String.raw`\nabla_{\mathbf r}\cdot\mathbf v=0,\qquad \nabla_{\mathbf p}\cdot\mathbf F=0`,
+    geometry: 'A blob of nearby molecules in phase space keeps its volume as it moves freely; it shears and stretches, but its density $f$ stays constant along the flow.',
+  },
+  {
+    op: 'Add gain and loss from binary collisions',
+    from: String.raw`\frac{df}{dt}=0\quad\text{(free streaming)}`,
+    to: String.raw`\frac{df}{dt}=C[f],\qquad C[f]=\int w'\bigl[f'f_1'-ff_1\bigr]\,d^3p_1\,d^3p'\,d^3p_1'`,
+    why: "Collisions instantaneously change the momenta of pairs of molecules without changing their positions. A collision $(\\mathbf p,\\mathbf p_1)\\to(\\mathbf p',\\mathbf p_1')$ removes molecules from the cell at $\\mathbf p$ at a rate proportional to $w f f_1$, where $w$ is the transition rate and $f f_1$ is the product of the two one-particle densities. The inverse collision creates molecules at $\\mathbf p$ at a rate proportional to $w' f' f_1'$. Unitarity of the collision matrix and detailed balance allow the loss integral to be rewritten with the same kernel $w'$ as the gain integral, giving the compact form displayed.",
+    identity: String.raw`\int w(\mathbf p,\mathbf p_1;\mathbf p',\mathbf p_1')\,d^3p'\,d^3p_1'=\int w'\,d^3p'\,d^3p_1'`,
+  },
+  {
+    op: 'State the assumption that closes the equation',
+    from: String.raw`f_2^{(+)}(\mathbf r,\mathbf p_1;\mathbf r,\mathbf p_2)\ \text{for two incoming molecules}`,
+    to: String.raw`f_2^{(+)}\simeq f(\mathbf r,\mathbf p_1)\,f(\mathbf r,\mathbf p_2)`,
+    why: "The exact collision rate involves the two-particle distribution of molecules that are about to meet. To express it through $f$ alone, Boltzmann assumes molecular chaos: in a dilute gas the incoming molecules have practically no memory of one another, because each has undergone many collisions with other partners since they last interacted. Their joint density then factorizes. This Stosszahlansatz is the step that introduces irreversibility into an otherwise time-reversal-symmetric microscopic dynamics.",
+    geometry: 'Two molecules approaching each other in a gas are drawn from independent streams; the chance of finding both with the specified momenta is the product of the two one-particle probabilities.',
+  },
+  {
+    op: 'Assemble the Boltzmann transport equation',
+    from: String.raw`\frac{\partial f}{\partial t}+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=0`,
+    to: String.raw`\frac{\partial f}{\partial t}+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=\int w'\bigl[f'f_1'-ff_1\bigr]\,d^3p_1\,d^3p'\,d^3p_1'`,
+    why: "Free streaming moves probability density through phase space without changing its value along a trajectory; collisions redistribute it between momenta while conserving particle number, momentum, and energy. Adding the collision term to the streaming equation produces a closed integro-differential equation for $f$: the Boltzmann transport equation. It is valid for a dilute gas of structureless molecules whose interactions are short-ranged binary encounters, with a mean free path much larger than the range of the force and much smaller than the scale over which macroscopic fields vary.",
+  },
+];
+
+export const hTheoremSteps = [
+  {
+    op: 'Define the H-functional and differentiate',
+    from: String.raw`H(t)=\int f\ln f\,d^3x\,d^3p`,
+    to: String.raw`\frac{dH}{dt}=\int (1+\ln f)\frac{\partial f}{\partial t}\,d^3x\,d^3p`,
+    why: "The functional $H$ is a local average of $\\ln f$ weighted by the number density $f$. Differentiating under the integral sign gives $\\partial_t(f\\ln f)=(1+\\ln f)\\,\\partial_t f$. The volume element $d^3x\\,d^3p$ is fixed in phase space, so only $f$ is differentiated.",
+    geometry: 'Integrating $f\\ln f$ over all positions and momenta collapses the six-dimensional phase-space distribution to one number that measures how spread out the gas is in phase space.',
+  },
+  {
+    op: 'Substitute the transport equation and integrate the streaming term',
+    from: String.raw`\frac{\partial f}{\partial t}=-\,\mathbf v\cdot\nabla_{\mathbf r}f-\mathbf F\cdot\nabla_{\mathbf p}f+C[f]`,
+    to: String.raw`\frac{dH}{dt}=\int \ln f\,C[f]\,d^3x\,d^3p`,
+    why: "The streaming contributions are $\\int(1+\\ln f)(\\mathbf v\\cdot\\nabla_{\\mathbf r}f+\\mathbf F\\cdot\\nabla_{\\mathbf p}f)$. Since $\\nabla_{\\mathbf r}\\cdot\\mathbf v=0$ and $\\nabla_{\\mathbf p}\\cdot\\mathbf F=0$, these combine into divergences: $(1+\\ln f)\\,\\mathbf v\\cdot\\nabla_{\\mathbf r}f=\\nabla_{\\mathbf r}\\cdot(\\mathbf v\\,f\\ln f)$ and $(1+\\ln f)\\,\\mathbf F\\cdot\\nabla_{\\mathbf p}f=\\nabla_{\\mathbf p}\\cdot(\\mathbf F\\,f\\ln f)$. Their integrals become surface terms at spatial and momentum infinity, where $f\\ln f\\to0$. The term with $1$ multiplying $C[f]$ also vanishes because collisions conserve particle number, $\\int C[f]\\,d^3p=0$.",
+    identity: String.raw`\int C[f]\,d^3p=0`,
+  },
+  {
+    op: 'Symmetrize the collision integral using detailed balance',
+    from: String.raw`\int \ln f\,C[f]\,d^3p`,
+    to: String.raw`\frac{1}{4}\int w'\bigl(f'f_1'-ff_1\bigr)\ln\!\left(\frac{ff_1}{f'f_1'}\right)d\Gamma`,
+    why: "Write the collision integral with the pre-collision product $f f_1$ and integrate over all four momenta; denote $d\\Gamma=d^3p\\,d^3p_1\\,d^3p'\\,d^3p_1'$. Relabeling the dummy variables swaps primed and unprimed momenta, and swapping the two colliding molecules exchanges $\\mathbf p\\leftrightarrow\\mathbf p_1$. Averaging these equivalent forms, using the symmetry of $w'$ under the exchange of the two particles and detailed balance $w(\\mathbf p,\\mathbf p_1;\\mathbf p',\\mathbf p_1')=w'(\\mathbf p,\\mathbf p_1)$, turns the integrand into $(1/4)w'(f'f_1'-ff_1)\\ln(ff_1/f'f_1')$. In effect, each physical collision is counted four times in the original integral, once for each of its four particles.",
+    identity: String.raw`\int \phi(\mathbf p)\,C[f]\,d^3p=\frac{1}{4}\int w'\bigl(\phi+\phi_1-\phi'-\phi_1'\bigr)\bigl(f'f_1'-ff_1\bigr)\,d\Gamma`,
+  },
+  {
+    op: 'Apply the logarithmic inequality',
+    from: String.raw`\frac{dH}{dt}=\frac{1}{4}\int w'\bigl(f'f_1'-ff_1\bigr)\ln\!\left(\frac{ff_1}{f'f_1'}\right)d\Gamma`,
+    to: String.raw`\frac{dH}{dt}=-\frac{1}{4}\int w'\bigl(f'f_1'-ff_1\bigr)\ln\!\left(\frac{f'f_1'}{ff_1}\right)d\Gamma\le 0`,
+    why: "Let $A=f'f_1'$ and $B=ff_1$, both positive wherever the transition rate is nonzero. The integrand is $(A-B)\\ln(B/A)=-(A-B)\\ln(A/B)$. For positive $A$ and $B$, the function $(A-B)\\ln(A/B)$ is non-negative: if $A>B$, both factors are positive; if $A<B$, both are negative; if $A=B$, it vanishes. Hence every point in the integration domain contributes a non-positive amount.",
+    identity: String.raw`(A-B)\ln\frac{A}{B}\ge 0\qquad (A,B>0)`,
+  },
+  {
+    op: 'Find the equality condition and equilibrium distribution',
+    from: String.raw`\frac{dH}{dt}=0\quad\Longleftrightarrow\quad f'f_1'=ff_1\ \ \text{for all allowed collisions}`,
+    to: String.raw`f_0(\mathbf p)=\exp\!\bigl(\alpha+\boldsymbol\beta\cdot\mathbf p-\gamma\,p^2/2m\bigr)`,
+    why: "The integral vanishes only when the integrand vanishes for every allowed collision (assuming $w'>0$ on the energy-momentum shell). Taking logarithms, $\\ln f'+\\ln f_1'=\\ln f+\\ln f_1$: the quantity $\\ln f$ is additive over colliding pairs. The only smooth functions of momentum with that property are linear combinations of the conserved pair quantities $1$, $\\mathbf p$, and $p^2/2m$. Positivity of $f$ requires the coefficient of $p^2$ to be negative, and normalizing to density $n$ with zero bulk velocity gives the Maxwell-Boltzmann distribution with inverse temperature $\\gamma=1/(k_BT)$.",
+    geometry: 'Detailed balance says every microscopic collision is matched by equally many reverse collisions; the gas reaches a stationary state in which the momentum distribution is a shifted Gaussian.',
+  },
+];
+
+<PrereqNote>
+You need phase space, partial derivatives, the divergence theorem, and the fact that an elastic collision conserves total momentum and kinetic energy. Gaussian integrals and the ideal gas law appear briefly; the kinetic-theory refresher in the text supplies the rest. No prior exposure to kinetic equations is assumed.
+</PrereqNote>
+
+A gas left alone relaxes: the smell of coffee spreads through a room, a temperature difference flattens out, and fast and slow molecules exchange energy until one temperature describes the sample. Microscopic mechanics knows nothing about this direction of time; Newton’s equations are reversible, and every collision run backward is legal. Where does the arrow of time come from? This chapter develops the answer given by Boltzmann and refined in Landau and Lifshitz’s *Physical Kinetics*: a one-particle density $f(t,\mathbf r,\mathbf p)$ obeys a transport equation whose collision term rests on a statistical assumption, and a functional $H[f]$ decreases monotonically until $f$ becomes Maxwellian. We will also see how the equation generates the conservation laws of fluid mechanics and why its predictions are testable in rarefied gases.
+
+<SourceRef>Landau &amp; Lifshitz, Physical Kinetics, Chapter I, §§1, 3–4, pp. 1–13</SourceRef>
+
+## 1. The distribution function: a density in phase space
+
+Tracking $10^{23}$ molecules by their individual positions and momenta is neither possible nor useful. What matters macroscopically is how many molecules occupy each region of phase space. For a molecule of mass $m$ with position $\mathbf r$ and momentum $\mathbf p=m\mathbf v$, define $f(t,\mathbf r,\mathbf p)$ so that
+
+$$
+dN=f(t,\mathbf r,\mathbf p)\,d^3r\,d^3p
+$$
+
+is the mean number of molecules whose positions lie in a small volume $d^3r$ around $\mathbf r$ and whose momenta lie in $d^3p$ around $\mathbf p$. The phrase “mean number” hides a coarse-graining procedure. The volume $d^3r$ must be large compared with the range of intermolecular forces and the mean spacing, so that many molecules are present and fluctuations are small, yet small compared with the macroscopic length $L$ over which density or temperature change appreciably. Similarly, $d^3p$ must be small on the scale of macroscopic momentum variations but large enough to contain many quantum states. In this classical presentation we normalize $f$ as a number density in phase space; for a quantum gas the same reasoning applies with $d^3p$ replaced by the density of states $d^3p/(2\pi\hbar)^3$ and $f$ acquires the interpretation of an occupation probability.
+
+<Definition term="Distribution function" symbol="f(t, r, p)">
+The phase-space number density of a dilute gas: $f(t,\mathbf r,\mathbf p)\,d^3r\,d^3p$ is the mean number of molecules in the phase-space cell $d^3r\,d^3p$ at time $t$. Its momentum integral is the spatial number density,
+$n(t,\mathbf r)=\int f(t,\mathbf r,\mathbf p)\,d^3p$,
+and its first moment defines the bulk velocity,
+$\mathbf u(t,\mathbf r)=\frac{1}{n}\int \mathbf v\,f\,d^3p$.
+</Definition>
+
+Two integrations recover the fields we can measure. Multiplying $f$ by the molecular energy $\varepsilon(p)=p^2/2m$ (plus any internal energy) and integrating over momentum gives the local energy density; weighting by $v_i v_j$ gives the pressure tensor that controls momentum transport. The distribution function therefore sits between the microscopic world of individual trajectories and the macroscopic world of fluid fields.
+
+<Intuition>
+Picture a six-dimensional space whose three “position” axes are $x,y,z$ and whose three “velocity” axes are $v_x,v_y,v_z$. Each molecule is a moving point in this space. The function $f$ is not the probability that one particular molecule is somewhere; it is the density of a cloud of points. A uniform gas at rest is a cloud whose density is independent of position and falls off as a Gaussian in velocity. A sound wave is a ripple in the spatial density of the cloud, and a heat pulse is a local widening of its velocity spread.
+</Intuition>
+
+If collisions were switched off, each molecule would move independently under the external force $\mathbf F=-\nabla U(\mathbf r)$: $\dot{\mathbf r}=\mathbf v=\mathbf p/m$ and $\dot{\mathbf p}=\mathbf F$. Phase-space volume is preserved by this flow (Liouville’s theorem), so the density $f$ is constant along each trajectory. Expressed as a partial differential equation for the cloud, this statement is
+
+$$
+\frac{\partial f}{\partial t}+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=0.
+$$
+
+The derivation is one line of vector calculus: conservation of molecules in phase space reads $\partial_t f+\nabla_{\mathbf r}\cdot(\mathbf v f)+\nabla_{\mathbf p}\cdot(\mathbf F f)=0$, and the divergence terms simplify because $\nabla_{\mathbf r}\cdot\mathbf v=0$ and $\nabla_{\mathbf p}\cdot\mathbf F=0$. Notice what this collisionless equation does to a non-equilibrium distribution: it moves it around, stretches it into ever finer filaments, but never smooths it. A gas of non-interacting particles would never thermalize.
+
+<Rigor>
+The derivation assumes a dilute gas: the number density $n$ and molecular diameter $d$ satisfy $n d^3\ll 1$, so that the mean interparticle spacing is much larger than the interaction range and three-body encounters are negligible on the timescale of a single binary collision. It also assumes that the distribution varies slowly compared with $d$ and the duration of a collision. Under these conditions molecular trajectories between collisions are straight and collisions are isolated binary events. Landau and Lifshitz state the validity conditions as a chain of length scales: molecular size and force range are much smaller than the mean free path, which in turn is much smaller than the macroscopic scale $L$ on which $f$ changes. The ratio $\lambda/L$ is the Knudsen number; the Boltzmann description is quantitatively controlled when $\mathrm{Kn}\ll 1$ and the gas is not so dense that correlated multi-particle collisions matter.
+</Rigor>
+
+## 2. Binary collisions and the Boltzmann transport equation
+
+Now restore interactions. In a dilute monatomic gas, molecules spend almost all their time in free flight and occasionally undergo brief binary encounters. An elastic collision takes two incoming momenta $(\mathbf p,\mathbf p_1)$ to two outgoing momenta $(\mathbf p',\mathbf p_1')$, conserving momentum and kinetic energy,
+
+$$
+\mathbf p+\mathbf p_1=\mathbf p'+\mathbf p_1',\qquad \frac{p^2}{2m}+\frac{p_1^2}{2m}=\frac{p'^2}{2m}+\frac{p_1'^2}{2m}.
+$$
+
+Let $w(\mathbf p',\mathbf p_1';\mathbf p,\mathbf p_1)$ be the transition rate for the collision, defined so that the number of collisions of this type per unit time in a phase-space volume is proportional to $w\,f f_1$. The rate $w$ contains the physics of the intermolecular force, or the differential cross-section in a scattering description. Two general properties of $w$ matter. First, the laws of mechanics are symmetric under time reversal (and the quantum $S$-matrix is unitary), which relates the probability of a process to its inverse:
+
+$$
+w(\mathbf p',\mathbf p_1';\mathbf p,\mathbf p_1)=w(\mathbf p,\mathbf p_1;\mathbf p',\mathbf p_1')\equiv w'.
+$$
+
+Second, for identical particles $w$ is symmetric under exchanging the two incoming (or two outgoing) molecules. In equilibrium these symmetries express themselves as the principle of detailed balancing: the number of collisions of every type equals the number of reverse collisions, so $f'f_1'=ff_1$ in the equilibrium state.
+
+<Definition term="Boltzmann collision integral" symbol="C[f]">
+The net rate of change of $f$ produced by binary collisions:
+$C[f]=\int w'(\mathbf p',\mathbf p_1';\mathbf p,\mathbf p_1)\bigl[f'f_1'-ff_1\bigr]\,d^3p_1\,d^3p'\,d^3p_1'$.
+The first term is the gain of molecules with momentum $\mathbf p$ from inverse collisions; the second is the loss from direct collisions. The product $f f_1$ assumes molecular chaos: the two incoming molecules are uncorrelated.
+</Definition>
+
+The appearance of the product $f f_1$ is the decisive approximation. The true rate involves the joint density of two molecules at the same place with momenta $\mathbf p$ and $\mathbf p_1$. In a dilute gas each molecule has collided many times with other partners since it last met its present partner, so memory of that earlier encounter is erased and the two distributions factorize. Boltzmann called this the *Stosszahlansatz*, the collision-number assumption; today it is usually called molecular chaos. It is not a consequence of Hamiltonian mechanics but an additional statistical hypothesis, and we will see in the H-theorem that all of the irreversibility enters through it.
+
+Adding the collision term to the free-streaming equation gives the **Boltzmann transport equation**:
+
+$$
+\frac{\partial f}{\partial t}+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=\int w'\bigl[f'f_1'-ff_1\bigr]\,d^3p_1\,d^3p'\,d^3p_1'.
+$$
+
+For molecules with internal degrees of freedom, $\varepsilon(p)$ is replaced by the appropriate energy level and $w'$ sums over internal transitions; for a gas mixture, one equation is written for each species and collisions transfer momentum and energy between species. The structure remains the same: streaming on the left, binary gain minus loss on the right.
+
+<Derivation title="Why the Boltzmann equation has this form" steps={boltzmannSteps} />
+
+The collision integral can also be written in terms of the differential cross-section. Since the transition probability per unit time is proportional to the relative speed $v_{\mathrm{rel}}=|\mathbf v-\mathbf v_1|$ and to a differential cross-section $d\sigma$ into the appropriate solid angle, a common equivalent form is
+
+$$
+C[f]=\int d^3p_1\int v_{\mathrm{rel}}\,d\sigma\,\bigl[f'f_1'-ff_1\bigr],
+$$
+
+where for identical particles the scattering integral is taken over half the solid angle to avoid double counting. In this form the conservation laws are manifest: every collision event contributes equally and oppositely to the gains and losses of the two molecules, so the total number, total momentum, and total kinetic energy of the gas are untouched by $C[f]$.
+
+The equation is local in space and time but nonlocal and nonlinear in momentum. Two dimensionless combinations control its qualitative behavior: the Knudsen number $\mathrm{Kn}=\lambda/L$ comparing mean free path to macroscopic scale, and the Knudsen or rarefaction parameter comparing mean free time to the observation time. When collisions dominate ($\mathrm{Kn}\ll 1$), $f$ is driven close to a local Maxwellian determined by the local density, temperature, and bulk velocity; when collisions are rare ($\mathrm{Kn}\gg 1$), the streaming terms dominate and the equation reduces to free molecular flow.
+
+<InteractiveEquation
+  title="Maxwellian speed distribution and its three characteristic speeds"
+  formula={String.raw`f_M(v)=4\pi\left(\frac{M}{2\pi RT}\right)^{3/2}v^2 e^{-Mv^2/(2RT)},\qquad v_{\rm mp}=\sqrt{\frac{2RT}{M}}`}
+  symbols={[
+    { symbol: 'M', label: 'Molar mass', meaning: 'Mass per mole of the gas in kg/mol; for nitrogen M = 0.028 kg/mol.' },
+    { symbol: 'T', label: 'Temperature', meaning: 'Absolute temperature in kelvin of the equilibrium gas.' },
+    { symbol: 'v_{\\rm mp}', label: 'Most probable speed', meaning: 'Location of the maximum of the speed distribution: sqrt(2RT/M).' },
+    { symbol: 'R', label: 'Gas constant', meaning: 'R = N_A k_B = 8.314 J/(mol K), converting molar quantities to molecular ones.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Temperature T', min: 100, max: 1200, step: 5, defaultValue: 300, unit: 'K' },
+    { key: 'M', label: 'Molar mass M', min: 2, max: 100, step: 1, defaultValue: 28, unit: 'g/mol' },
+  ]}
+  readout={(v) => {
+    const R = 8.314462618;
+    const T = v.T;
+    const M = v.M / 1000;
+    const vmp = Math.sqrt((2 * R * T) / M);
+    const vmean = Math.sqrt((8 * R * T) / (Math.PI * M));
+    const vrms = Math.sqrt((3 * R * T) / M);
+    return [
+      { label: 'Most probable speed v_mp', value: `${vmp.toFixed(1)} m/s`, tone: 'accent' },
+      { label: 'Mean speed <v>', value: `${vmean.toFixed(1)} m/s` },
+      { label: 'Root-mean-square speed', value: `${vrms.toFixed(1)} m/s` },
+      { label: 'Ratio <v> / v_mp = 2/sqrt(pi)', value: (vmean / vmp).toFixed(4) },
+    ];
+  }}
+  note="For a nitrogen-like gas (M = 28 g/mol) at 300 K the three speeds are about 422, 476, and 517 m/s. Increasing temperature or decreasing molar mass shifts the whole distribution to higher speeds by a square-root factor. The ratio mean/peak depends only on the shape of the Gaussian, not on the gas."
+/>
+
+Notice how the three speeds are related: $v_{\mathrm{mp}}=\sqrt{2RT/M}$, $\langle v\rangle=\sqrt{8RT/(\pi M)}$, and $v_{\mathrm{rms}}=\sqrt{3RT/M}$, with $v_{\mathrm{mp}}<\langle v\rangle<v_{\mathrm{rms}}$ because the speed distribution has a longer tail at high speed than a symmetric bell curve. For nitrogen at $300\ \mathrm K$ these evaluate to $422$, $476$, and $517\ \mathrm{m/s}$. The Maxwellian distribution is not an assumption smuggled into the kinetic equation: it will emerge as the unique stationary solution of the collision integral.
+
+<InteractiveEquation
+  title="Mean free path and collision frequency in a dilute hard-sphere gas"
+  formula={String.raw`\lambda=\frac{1}{\sqrt{2}\,n\,\pi d^2}=\frac{k_B T}{\sqrt{2}\,\pi d^2 p},\qquad \nu=\frac{\bar v}{\lambda}`}
+  symbols={[
+    { symbol: '\\lambda', label: 'Mean free path', meaning: 'Average distance a molecule travels between successive collisions.' },
+    { symbol: 'd', label: 'Molecular diameter', meaning: 'Hard-sphere diameter in angstroms (1 Å = 10^-10 m); nitrogen is about 3.7 Å.' },
+    { symbol: 'p', label: 'Pressure', meaning: 'Ideal-gas pressure in kilopascals; n = p/(k_B T).' },
+    { symbol: '\\nu', label: 'Collision frequency', meaning: 'Average number of collisions per molecule per second, nu = mean speed / mean free path.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Temperature T', min: 200, max: 600, step: 5, defaultValue: 300, unit: 'K' },
+    { key: 'p', label: 'Pressure p', min: 0.1, max: 101.3, step: 0.1, defaultValue: 101.3, unit: 'kPa' },
+    { key: 'd', label: 'Molecular diameter d', min: 1, max: 6, step: 0.1, defaultValue: 3.7, unit: 'Å' },
+  ]}
+  readout={(v) => {
+    const kB = 1.380649e-23;
+    const T = v.T;
+    const p = v.p * 1000;
+    const d = v.d * 1e-10;
+    const M = 0.0280134;
+    const n = p / (kB * T);
+    const lambda = kB * T / (Math.SQRT2 * Math.PI * d * d * p);
+    const vbar = Math.sqrt((8 * 8.314462618 * T) / (Math.PI * M));
+    const nu = vbar / lambda;
+    const lambdaLabel = lambda < 1e-6 ? `${(lambda * 1e9).toFixed(1)} nm` : `${(lambda * 1e6).toFixed(2)} μm`;
+    return [
+      { label: 'Number density n', value: `${n.toExponential(2)} m^-3` },
+      { label: 'Mean free path λ', value: lambdaLabel, tone: 'accent' },
+      { label: 'Mean speed of N2', value: `${vbar.toFixed(0)} m/s` },
+      { label: 'Collision frequency ν', value: `${nu.toExponential(2)} s^-1` },
+      { label: 'Knudsen number at L = 1 cm', value: (lambda / 0.01).toExponential(2) },
+    ];
+  }}
+  note="At 300 K and 101.3 kPa with d = 3.7 Å the model gives n ≈ 2.45×10^25 m^-3, λ ≈ 67 nm, and about 7.1×10^9 collisions per molecule per second. Lowering pressure by a factor of 100 lengthens the mean free path by the same factor while leaving the speed distribution almost unchanged."
+/>
+
+The widget computes everything from the ideal-gas law $n=p/(k_BT)$ and the hard-sphere cross-section $\sigma=\pi d^2$. The factor $\sqrt2$ in the mean free path is not decoration: if all other molecules were at rest, a test molecule would sweep out a cylinder of cross-section $\sigma$ at speed $v$, giving $\lambda=1/(n\sigma)$; when the other molecules also move with a Maxwellian velocity distribution, the average relative speed of a colliding pair is $\sqrt2\,\bar v$, shortening the mean free path by $\sqrt2$. Since the typical molecular speed is several hundred metres per second while the mean free path at atmospheric pressure is only tens of nanometres, a molecule in air at room conditions experiences billions of collisions each second. This is why local equilibrium is established so quickly on human scales, and why the hydrodynamic description works so well.
+
+<Definition term="Collision invariant" symbol="ψ(p)">
+A molecular quantity $\psi(\mathbf p)$ that is conserved in every binary collision: $\psi(\mathbf p)+\psi(\mathbf p_1)=\psi(\mathbf p')+\psi(\mathbf p_1')$. For a monatomic gas the independent collision invariants are $\psi=1$ (particle number), $\psi=\mathbf p$ (momentum), and $\psi=p^2/(2m)$ (kinetic energy); any linear combination of these is also a collision invariant.
+</Definition>
+
+Collision invariants control which moments of $f$ evolve only by streaming. Multiplying the Boltzmann equation by a collision invariant $\psi(\mathbf p)$, integrating over $d^3p$, and using
+
+$$
+\int \psi(\mathbf p)\,C[f]\,d^3p=0
+$$
+
+eliminates the collision term entirely. With $\psi=1$ the result is the continuity equation for mass; with $\psi=p_i$ it is the momentum balance equation containing the pressure tensor; with $\psi=p^2/2m$ it is the energy balance equation containing the heat flux. This is how the Boltzmann equation reproduces the Euler and Navier-Stokes equations of fluid mechanics: the macroscopic conservation laws are exact moments of the kinetic equation, while the constitutive laws (viscosity, thermal conductivity) require an approximate solution for the deviation of $f$ from local equilibrium.
+
+## 3. The H-theorem: why collisions smooth the distribution
+
+We now prove that the collision term drives $H$ in one direction. Define
+
+$$
+H[f]=\int f\ln f\,d^3x\,d^3p.
+$$
+
+The same quantity appears in thermodynamics as the negative of entropy (up to constants and the additive normalization of $f$): for an ideal gas $S=-k_B\int f(\ln f-1)\,d^3x\,d^3p$, so $dH/dt\le 0$ is equivalent to $dS/dt\ge 0$. Landau and Lifshitz call this result the law of increase of entropy and note that it is historically called the H-theorem because Boltzmann’s symbol $H$ was later read as an entropy.
+
+<Definition term="Boltzmann H-functional" symbol="H[f]">
+$H[f]=\int f\ln f\,d^3x\,d^3p$. Under the Boltzmann equation with molecular chaos, $dH/dt\le 0$ for every positive distribution $f$ that decays at infinity. Equality holds if and only if $f$ is a local Maxwellian (or, in a closed isolated gas, a global Maxwellian with uniform temperature and no bulk flow).
+</Definition>
+
+<Derivation title="Proof of the H-theorem step by step" steps={hTheoremSteps} />
+
+The proof has a clear logical shape. The streaming part of the Boltzmann equation cannot change $H$ because free motion is volume-preserving in phase space and merely rearranges the phase-space density; only collisions change $H$. The collision integral, symmetrized over incoming and outgoing pairs, produces a sum of terms of the form $(A-B)\ln(B/A)$ with $A,B>0$, each non-positive. Equality requires $A=B$, which is precisely the detailed-balance condition $f'f_1'=ff_1$. Taking the logarithm converts this multiplicative condition into the additive condition that $\ln f$ is a collision invariant. The collision invariants are spanned by $1,\mathbf p,p^2$, so $\ln f=\alpha+\boldsymbol\beta\cdot\mathbf p-\gamma p^2/2m$, and normalizability forces $\gamma>0$. Completing the square in momentum shows this is a Gaussian centred at the bulk velocity $\mathbf u=\boldsymbol\beta/(2m\gamma)$ with temperature $k_BT=1/(2m\gamma)$, namely the Maxwell-Boltzmann distribution.
+
+For a gas that is not spatially uniform, the same algebra applied to the collision term at each spatial point shows that collisions increase the entropy density locally. Free streaming can transport entropy from one region to another, so the local entropy density need not be monotonic, but the volume integral $H$ is. The local Maxwellian $f_0$ with slowly varying $n(\mathbf r,t)$, $\mathbf u(\mathbf r,t)$, and $T(\mathbf r,t)$ makes $C[f_0]=0$ while the streaming terms are small, of order the Knudsen number; the slow evolution of these fields is governed by the moment equations.
+
+<WorkedExample title="Mean free path from sea level to the stratosphere" difficulty="Intermediate">
+
+Model dry air as a hard-sphere gas with molecular diameter $d=3.7\ \text{Å}=3.7\times10^{-10}\ \mathrm m$ and molar mass $M=0.02897\ \mathrm{kg/mol}$. Compare the mean free path and collision frequency at sea level ($T=288\ \mathrm K$, $p=101.3\ \mathrm{kPa}$) with conditions near $30\ \mathrm{km}$ altitude ($T=227\ \mathrm K$, $p=1.20\ \mathrm{kPa}$).
+
+<Step n={1} title="Compute the sea-level number density">
+From the ideal-gas law, $n=p/(k_BT)=101300/(1.380649\times10^{-23}\times288)=2.55\times10^{25}\ \mathrm{m^{-3}}$. For $d=3.7\times10^{-10}\ \mathrm m$, the cross-section is $\sigma=\pi d^2=\pi(3.7\times10^{-10})^2=4.30\times10^{-19}\ \mathrm{m^2}$.
+</Step>
+
+<Step n={2} title="Sea-level mean free path and collision frequency">
+$\lambda=k_BT/(\sqrt2\,\sigma p)=1.380649\times10^{-23}\times288/(1.4142\times4.30\times10^{-19}\times101300)=6.45\times10^{-8}\ \mathrm m$, about $64.5\ \mathrm{nm}$. The mean molecular speed is $\bar v=\sqrt{8RT/(\pi M)}=\sqrt{8\times8.314\times288/(\pi\times0.02897)}\approx459\ \mathrm{m/s}$, so $\nu=\bar v/\lambda\approx7.1\times10^9\ \mathrm{s^{-1}}$.
+</Step>
+
+<Step n={3} title="Repeat at 30 km">
+Now $n=1200/(1.380649\times10^{-23}\times227)=3.83\times10^{23}\ \mathrm{m^{-3}}$, and $\lambda=1.380649\times10^{-23}\times227/(1.4142\times4.30\times10^{-19}\times1200)=4.29\times10^{-6}\ \mathrm m$, about $4.29\ \mu\mathrm m$. The mean speed is $\bar v\approx407\ \mathrm{m/s}$, giving $\nu\approx9.5\times10^7\ \mathrm{s^{-1}}$.
+</Step>
+
+<Step n={4} title="Check the ratio and the continuum assumption">
+The mean free path increases by the factor $(T_2/T_1)(p_1/p_2)=(227/288)\times(101.3/1.20)\approx66.5$, matching $4.29\times10^{-6}/6.45\times10^{-8}\approx66.5$. Even at $30\ \mathrm{km}$ the Knudsen number for a $1\ \mathrm m$ body is about $4\times10^{-6}$, deep in the continuum regime; for a $4\ \mu\mathrm m$ body, however, it would be of order unity and the Boltzmann description, not fluid mechanics, would be required. The hard-sphere diameter is an effective model parameter: real transport cross-sections depend on temperature and on the intermolecular potential, so these numbers are order-of-magnitude kinetic-theory estimates rather than precision air data.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="The H-theorem follows automatically from the Boltzmann transport equation for every solution, so the equation by itself explains why gases relax and proves that microscopic mechanics is irreversible.">
+The Boltzmann collision term already contains the molecular-chaos assumption $f_2\simeq f f_1$, which selects uncorrelated incoming pairs and discards the correlations that would be needed to run the gas backward. The exact Liouville equation for the full many-body distribution is reversible and conserves fine-grained entropy. The H-theorem is a statement about the coarse-grained one-particle description generated by the Boltzmann equation, and its monotonic decrease holds only for solutions of that approximate equation with appropriate boundary conditions. A collisionless Vlasov gas, which also has a one-particle equation but no collision term, conserves $H$ for every initial distribution. The second law emerges statistically from the overwhelmingly likely evolution of a low-entropy initial condition, not from a flaw in Newton’s laws.
+</Misconception>
+
+<Counterexample title="A collisionless gas keeps its H constant">
+Take an ideal gas so dilute that collisions can be ignored over the observation time, or a collisionless plasma described by the Vlasov equation. Let the initial distribution be the sum of two narrow beams moving in opposite directions, $f(0,\mathbf p)\propto e^{-(\mathbf p-\mathbf p_0)^2/2\Delta^2}+e^{-(\mathbf p+\mathbf p_0)^2/2\Delta^2}$. This $f$ is far from Maxwellian, yet for the collisionless equation $\partial_t f+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=0$ one finds
+$dH/dt=-\int \nabla_{\mathbf r}\cdot(\mathbf v f\ln f)\,d^3x\,d^3p-\int\nabla_{\mathbf p}\cdot(\mathbf F f\ln f)\,d^3x\,d^3p=0$.
+Folding of the phase-space filaments can make the distribution look smoother on a coarse-grained scale (the mechanism behind Landau damping), but the fine-grained functional $H$ does not decrease. Without collisions, or some other irreversible process, there is no H-theorem and the two beams never equilibrate in the Boltzmann sense.
+</Counterexample>
+
+<Why question="Why does H decrease monotonically rather than oscillate, and why is it the right measure of approach to equilibrium?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine a gas made of many pairs of molecules with different speeds. Every collision swaps and rotates momenta in a way that, on average, moves probability from where the distribution is overly concentrated to where it is depleted, because there are more ways to share a fixed total energy among many momenta than to keep it concentrated in a few. The function $f\ln f$ is designed to detect exactly this spreading: when a density spreads out at fixed total number and energy, $\int f\ln f$ falls, just as a probability distribution spreading over more outcomes increases its Shannon entropy.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The collision operator is built from transitions between pairs of momenta that preserve particle number, momentum, and energy. For any pair of states connected by a collision, the net change of $f\ln f$ is governed by the sign of $(f'f_1'-ff_1)\ln(ff_1/(f'f_1'))$, which is never positive. Detailed balance guarantees that every reverse transition has the same rate coefficient, so the gains and losses pair up exactly and no collision can increase $H$. The only way the sum of non-positive terms can vanish is for every term to vanish, which forces $f'f_1'=ff_1$ on every energetically allowed channel and hence a Maxwellian $f$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and information theory" depth={3}>
+    For a spatially uniform gas with fixed number density $n$, bulk momentum $n\mathbf u$, and energy density, let $f_0$ be the Maxwellian with the same three moments. Then $\ln f_0$ is a linear combination of the collision invariants $1,\mathbf p,p^2$, so
+    $H[f]-H[f_0]=\int f\ln\frac{f}{f_0}\,d^3x\,d^3p$,
+    because $\int f\ln f_0=\int f_0\ln f_0$ when the moments agree. The right-hand side is the Gibbs-Gibbs relative entropy (Kullback-Leibler divergence) of $f$ with respect to $f_0$, which is non-negative and vanishes only for $f=f_0$. Collisions conserve the moments, hence $H[f_0]$ is constant, and $dH/dt\le0$ says precisely that the relative entropy to the equilibrium Maxwellian decreases. The Maxwellian is the maximum-entropy distribution under the constraints of fixed particle number, momentum, and energy.
+  </WhyLevel>
+  <WhyLevel title="Research consequences and modern echoes" depth={4}>
+    The same entropy-dissipation structure reappears far beyond dilute gases. It justifies entropy-based numerical schemes and DSMC simulations of rarefied flows; in plasma physics the Landau or Balescu-Lenard collision operator still satisfies an H-theorem. In applied mathematics, $H$ is a Lyapunov functional for the Boltzmann equation and motivates gradient-flow discretizations. Fluctuation theorems quantify the exponentially small probability of temporary entropy-decreasing trajectories, reconciling the H-theorem with reversible microdynamics. In machine learning, relative entropy against a reference density is a central objective, and diffusion models evolve distributions by Fokker-Planck equations with the same entropy-production structure.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From Boltzmann's equation to rarefied-flow and plasma computation">
+The Boltzmann equation is not only a historical foundation; it is a working computational model. Direct simulation Monte Carlo (DSMC) represents the gas by simulator particles that stream freely and collide stochastically with rates derived from $w$, recovering the collision integral without discretizing the six-dimensional distribution. Lattice Boltzmann methods approximate the same kinetic structure on velocity lattices for multiphase and microscale flows. In plasmas, collisionless Vlasov streaming is paired with the Landau collision integral; in neutron transport and radiative transfer, linearized Boltzmann equations track particle or photon distributions through matter. Existence theory, hydrodynamic limits, and entropy dissipation remain active research areas.
+</ResearchConnection>
+</Research>
+
+## 4. From kinetic theory to fluid mechanics
+
+The transport equation contains the conservation laws as exact consequences. Multiply the Boltzmann equation by a collision invariant and integrate over momentum. The collision term drops out by symmetry, leaving the balance laws for number density, momentum, and energy:
+
+$$
+\frac{\partial n}{\partial t}+\nabla\cdot(n\mathbf u)=0,
+$$
+
+$$
+\frac{\partial (\rho u_\alpha)}{\partial t}+\frac{\partial \Pi_{\alpha\beta}}{\partial x_\beta}=n F_\alpha,
+$$
+
+$$
+\frac{\partial (n\varepsilon)}{\partial t}+\nabla\cdot\mathbf q=\mathbf j\cdot\mathbf F,
+$$
+
+where $\rho=mn$, $\Pi_{\alpha\beta}=\int m v_\alpha v_\beta f\,d^3p$ is the momentum-flux tensor, $\varepsilon$ is the mean energy per molecule, $\mathbf q=\int \varepsilon\mathbf v f\,d^3p$ is the heat flux, and $\mathbf j$ is the particle-current density. These equations are not closed because $\Pi_{\alpha\beta}$ and $\mathbf q$ involve higher moments of $f$. Closure comes from the smallness of the Knudsen number: expand $f=f_0+\mathrm{Kn}\,f_1+\cdots$ around the local Maxwellian (the Chapman-Enskog expansion). At leading order $\Pi_{\alpha\beta}=p\delta_{\alpha\beta}$ with $p=nk_BT$, giving the Euler equations. At first order the deviation of $f$ from $f_0$ produces viscous stresses proportional to velocity gradients and a heat flux proportional to the temperature gradient, giving the Navier-Stokes and Fourier equations. Evaluating the transport coefficients for a given interatomic potential is the programme of the later sections of Landau and Lifshitz’s chapter.
+
+A useful qualitative model is the relaxation-time approximation, $C[f]\approx -(f-f_0)/\tau$, where $\tau$ is a mean collision time. It captures the tendency of collisions to restore local equilibrium without resolving the scattering kernel, and linearizing it yields simple estimates for viscosity and thermal conductivity in terms of $\tau$, $n$, and $T$. It is crude because different moments relax at different rates, but it clarifies why the Boltzmann equation reduces to fluid dynamics when $\mathrm{Kn}\ll1$ and to free streaming when $\mathrm{Kn}\gg1$.
+
+## 5. Exercises
+
+<Exercise
+  id="lkin-boltzmann-1"
+  kind="numeric"
+  difficulty={1}
+  answer={6.81}
+  tolerance={0.05}
+  unit="μm"
+  hints={[
+    'Use $\\lambda=k_BT/(\\sqrt{2}\\,\\pi d^2 p)$ and convert the pressure to pascals.',
+    'The molecular diameter is $3.7\\ \\text{Å}=3.7\\times10^{-10}\\ \\mathrm m$, so $\\pi d^2=4.30\\times10^{-19}\\ \\mathrm{m^2}$.',
+  ]}
+  solution={String.raw`At T = 300 K and p = 1.00 kPa = 1000 Pa, with d = 3.7 Å, the hard-sphere formula gives
+λ = (1.380649×10^-23 × 300) / (√2 × π × (3.7×10^-10)^2 × 1000)
+  = 4.142×10^-21 / (6.082×10^-16) m
+  = 6.81×10^-6 m = 6.81 μm.
+The number density is n = p/(k_B T) = 2.41×10^23 m^-3, and the mean speed of nitrogen at this temperature is about 476 m/s, so the collision frequency would be about 7.0×10^7 s^-1.`}
+  wrongAnswers={[
+    { value: 9.63, explanation: 'You left out the factor √2 that comes from averaging the relative speed of colliding pairs. Divide your result by √2.' },
+    { value: 27.2, explanation: 'You used σ = πd²/4, treating d as a radius. The hard-sphere collision cross-section is πd²; using d²/4 makes the mean free path four times too long.' },
+  ]}
+>
+A hard-sphere model gas with molecular diameter $d=3.7\ \text{Å}$ is held at $T=300\ \mathrm K$ and pressure $p=1.00\ \mathrm{kPa}$. Using $\lambda=k_BT/(\sqrt2\,\pi d^2 p)$, compute the mean free path in micrometres.
+</Exercise>
+
+<Exercise
+  id="lkin-boltzmann-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The distribution is independent of momentum, $f(\\mathbf p)=\\text{constant}$.',
+    'Every allowed binary collision satisfies detailed balance $f(\\mathbf p\')f(\\mathbf p_1\')=f(\\mathbf p)f(\\mathbf p_1)$, so the collision integral vanishes.',
+    'The gas is so rarefied that collisions can be ignored, so $C[f]=0$ automatically.',
+    'The second moment of $f$ is finite, so the gas has a well-defined temperature.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'A constant momentum distribution cannot be normalized over all of momentum space, and it does not balance energy conservation in collisions. The stationary distribution must be exponential in energy, not flat.',
+    2: 'A collisionless gas has $C[f]=0$ for any $f$, so $dH/dt=0$ but $H$ is not at its minimum; it simply stays wherever it started. Detailed balance is the condition for the collision-driven equilibrium reached from non-equilibrium states.',
+    3: 'Finite energy fixes the second moment but says nothing about higher moments or the detailed balance of collision pairs. Many non-Maxwellian distributions have finite energy.',
+  }}
+  hints={[
+    'Look at the integrand of $H$ production: each collision contributes $(f\'f_1\'-ff_1)\\ln(ff_1/(f\'f_1\'))$.',
+    'Equality in the H-theorem requires the integrand to vanish for every collision channel, not merely for the integral to be small.',
+  ]}
+  solution={String.raw`For a spatially uniform gas with no external field, dH/dt = (1/4)∫ w′(f′f₁′ − ff₁) ln(ff₁/(f′f₁′)) dΓ. Every term in the integrand is non-positive, so dH/dt = 0 if and only if each term vanishes: f′f₁′ = ff₁ for all collisions with nonzero transition rate. Taking logarithms makes ln f additive over colliding pairs, which forces ln f to be a linear combination of the collision invariants 1, p, and p². Normalizability and positivity select the Maxwell-Boltzmann Gaussian.`}
+>
+For a spatially uniform gas with no external field, the H-functional $H=\int f\ln f\,d^3p$ reaches its minimum (so $dH/dt=0$ and $H$ stops decreasing) precisely when:
+</Exercise>
+
+<Exercise
+  id="lkin-boltzmann-3"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Start from $dH/dt=\int(1+\\ln f)\\,\\partial_t f\\,d^3x\\,d^3p$ and argue that the streaming terms integrate to zero and that $\\int C[f]\\,d^3p=0$.',
+    'Write $d\\Gamma=d^3p\\,d^3p_1\\,d^3p\'\\,d^3p_1\'$ and use the relabeling symmetries $(p,p_1)\\leftrightarrow(p\',p_1\')$ and $p\\leftrightarrow p_1$ together with $w(\\mathbf p,\\mathbf p_1;\\mathbf p\',\\mathbf p_1\')=w\'(\\mathbf p,\\mathbf p_1)$.',
+    'Set $A=f\'f_1\'$ and $B=ff_1$ and show $(A-B)\\ln(B/A)\\le0$ for positive $A,B$.',
+  ]}
+  solution={String.raw`Differentiate H = ∫ f ln f d³x d³p:
+dH/dt = ∫ (1 + ln f) ∂_t f d³x d³p.
+Substitute the Boltzmann equation ∂_t f = −v·∇_r f − F·∇_p f + C[f]. In the streaming part, (1 + ln f) v·∇_r f = ∇_r·(v f ln f) and (1 + ln f) F·∇_p f = ∇_p·(F f ln f), because v has zero divergence in r and F has zero divergence in p. These are divergences in phase space; integrating over all space and momentum leaves surface terms that vanish because f → 0 at infinity and f ln f → 0. The term ∫ C[f] d³x d³p vanishes because C[f] conserves particle number. Hence
+dH/dt = ∫ ln f C[f] d³x d³p
+     = ∫ w′(p′,p₁′;p,p₁) ln f(p) [f′(p′)f₁′(p₁′) − f(p)f₁(p₁)] d³p d³p₁ d³p′ d³p₁′ d³x.
+Denote dΓ = d³p d³p₁ d³p′ d³p₁′. Using w′ = w(p′,p₁′;p,p₁) = w(p,p₁;p′,p₁′) and the symmetry of w under exchange of the two incoming and two outgoing particles, relabel the integration variables:
+• interchange the dummy pairs (p,p₁) ↔ (p′,p₁′), which turns ln f(p) into ln f′(p′) (with Δ = f′f₁′ − ff₁ changing sign);
+• swap p ↔ p₁, and separately p′ ↔ p₁′.
+Averaging the four equivalent expressions replaces ln f(p) by (1/4)[ln f + ln f₁ − ln f′ − ln f₁′] and combines the products into (1/4)(f′f₁′ − ff₁). Therefore
+dH/dt = (1/4) ∫ w′ (f′f₁′ − ff₁) ln(ff₁/(f′f₁′)) dΓ d³x.
+Let A = f′f₁′ and B = ff₁. The integrand is (A − B) ln(B/A) = −(A − B) ln(A/B). Since (A − B) and ln(A/B) always have the same sign for positive A and B, each integrand is non-positive, and w′ ≥ 0. Thus dH/dt ≤ 0. Equality requires A = B wherever w′ > 0, i.e. f′f₁′ = ff₁, which gives ln f as a collision invariant and hence the Maxwell-Boltzmann distribution.`}
+>
+Prove the H-theorem: starting from the Boltzmann equation with a collision integral obeying detailed balance, show that $dH/dt\le0$ for $H=\int f\ln f\,d^3x\,d^3p$, and state the equality condition.
+</Exercise>
+
+<Exercise
+  id="lkin-boltzmann-4"
+  kind="numeric"
+  difficulty={1}
+  answer={422}
+  tolerance={3}
+  unit="m/s"
+  hints={[
+    'Use $v_{\\mathrm{mp}}=\\sqrt{2RT/M}$ with $M$ in kg/mol and $T$ in kelvin.',
+    'For $M=28\\ \\mathrm{g/mol}=0.028\\ \\mathrm{kg/mol}$ and $T=300\\ \\mathrm K$, compute $2RT/M$ first.',
+  ]}
+  solution={String.raw`With R = 8.314 J/(mol K), T = 300 K and M = 0.028 kg/mol:
+v_mp = sqrt(2RT/M) = sqrt(2 × 8.314 × 300 / 0.028) = sqrt(178,171) ≈ 422 m/s.
+For comparison, the mean speed is sqrt(8RT/(πM)) ≈ 476 m/s and the rms speed is sqrt(3RT/M) ≈ 517 m/s.`}
+>
+For a nitrogen-like gas with molar mass $M=28\ \mathrm{g/mol}$ at $T=300\ \mathrm K$, what is the most probable molecular speed $v_{\mathrm{mp}}$?
+</Exercise>
+
+## 6. Synthesis
+
+The kinetic theory of a dilute gas rests on three moves. First, the many-body problem is compressed into a one-particle phase-space density $f(t,\mathbf r,\mathbf p)$, whose moments give the macroscopic fields. Second, free molecular motion preserves $f$ along Hamiltonian trajectories, while binary collisions change it according to the collision integral; closing that integral requires molecular chaos, the hypothesis that incoming molecules are uncorrelated. The resulting Boltzmann transport equation balances streaming against collisions and yields the conservation laws of fluid mechanics whenever collisions are fast compared with macroscopic gradients. Third, the H-functional $H=\int f\ln f\,d^3x\,d^3p$ satisfies $dH/dt\le0$: the symmetrized collision integral and the inequality $(A-B)\ln(A/B)\ge0$ force monotonic decrease until detailed balance $f'f_1'=ff_1$ selects the Maxwell-Boltzmann distribution. The H-theorem bridges reversible molecular dynamics and irreversible thermodynamics: it governs the coarse-grained kinetic equation, not the exact reversible microdynamics, and its entropy production vanishes only at local equilibrium. The next step is to linearize around local equilibrium and derive the transport coefficients for thermal conductivity, viscosity, and diffusion.
+
+<Synthesis title="Boltzmann transport in one page">
+- **Distribution function:** $f(t,\mathbf r,\mathbf p)$ counts molecules per $d^3r\,d^3p$; its integrals give $n$, $\mathbf u$, pressure, and energy density.
+- **Transport equation:** $\partial_t f+\mathbf v\cdot\nabla_{\mathbf r}f+\mathbf F\cdot\nabla_{\mathbf p}f=C[f]$; streaming is reversible Liouville flow, $C[f]$ encodes binary collisions with molecular chaos.
+- **Collision invariants:** $1$, $\mathbf p$, $p^2/2m$ annihilate $C[f]$ in the integral, yielding continuity, momentum, and energy conservation; the small Knudsen number closes them into hydrodynamics.
+- **H-theorem:** $H=\int f\ln f\,d^3x\,d^3p$ obeys $dH/dt\le0$, with equality only for the Maxwellian $f_0$; entropy is $S=-k_BH+\text{const}$.
+- **Limits:** the collisionless Vlasov equation conserves $H$; the theorem relies on molecular chaos and coarse-graining, and fluctuation theorems quantify the microscopic exceptions.
+</Synthesis>

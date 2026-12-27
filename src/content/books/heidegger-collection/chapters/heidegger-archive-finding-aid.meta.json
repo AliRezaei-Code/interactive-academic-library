@@ -1,0 +1,151 @@
+{
+  "id": "heidegger-archive-finding-aid",
+  "bookId": "heidegger-collection",
+  "title": "The Loyola Heidegger Collection: Reading an Archival Finding Aid",
+  "subtitle": "Series, boxes, folders, dates, citation practice and research use in UA1999.03, the Martin Heidegger typescripts held at Loyola University Chicago",
+  "chapterLabel": "Series 1 · Boxes 1–4 · Folder inventory and archival use",
+  "pageRefs": "UA1999.03 finding aid, 5 pp. (Series 1, Boxes 1–4; Series 2, Box 5; processed 1999, updated 2009 and 2015)",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Series 1: Martin Heidegger Manuscripts, ca. 1918-1976 (Boxes 1-4)"
+    ],
+    "sections": [
+      "Box 1, Folder 1 — Augustinus: Erkenntnis und Glaube (1918-1919)",
+      "Box 1, Folder 2 — Des hl. Augustinus Betrachtung über die Zeit (1930)",
+      "Box 1, Folder 3 — Beilagen zu Phänomenologie der Anschauung und des Ausdrucks: Zusammenfassung (1920)",
+      "Box 1, Folder 4 — Phänomenologie der Anschauung und des Ausdrucks (1920)",
+      "Box 1, Folder 5 — Phänomenologie und Theologie (1927)",
+      "Box 1, Folder 6 — Anmerkungen zum Theologievortrag (1927)",
+      "Box 1, Folder 7 — Der Anfang der abendländischen Philosophie (1932)",
+      "Box 1, Folder 8 — Beiträge I, pp. 1-493 (c. 1931)",
+      "Box 1, Folder 9 — Beiträge II, pp. 494-933 (c. 1931)"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Basic familiarity with library and archive terminology (box, folder, collection number)"
+    },
+    {
+      "label": "Willingness to read German titles as labels rather than as arguments"
+    },
+    {
+      "label": "Arithmetic with whole numbers, percentages, and simple set notation (refresher included)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "archival-finding-aid",
+      "label": "Archival finding aid",
+      "description": "A structured description of a collection — creator, dates, extent, provenance, access conditions, arrangement, and folder-level inventory — that lets researchers locate and cite material before requesting it."
+    },
+    {
+      "id": "series-arrangement",
+      "label": "Series and box arrangement",
+      "description": "The division of a collection into primary series (here manuscripts in Boxes 1–4 and a recording in Box 5) and the physical ordering of folders across boxes."
+    },
+    {
+      "id": "provenance",
+      "label": "Provenance and custody",
+      "description": "The chain by which the typescripts passed from Fritz Heidegger to Barbara Fiand in 1978 and were donated to Loyola University Chicago Archives & Special Collections in 1999."
+    },
+    {
+      "id": "folder-address",
+      "label": "Archival address and qualifier",
+      "description": "The tuple (series, box, folder, qualifier) that identifies one folder entry; in UA1999.03 the pair (4, 5) occurs twice, so a qualifier is required for uniqueness."
+    },
+    {
+      "id": "date-qualification",
+      "label": "Date qualification",
+      "description": "Entries carry exact years, ranges, circa dates ('c.'), alternative years ('c. 1941 or 1948'), or 'undated'; searching and counting require an explicit rule for turning these strings into numbers."
+    },
+    {
+      "id": "archival-citation",
+      "label": "Archival citation",
+      "description": "The repository-prescribed reference form naming repository, collection, and box and folder, independent of any published edition of the text."
+    }
+  ],
+  "objectives": [
+    "Explain what a finding aid is and distinguish it from a critical edition, a catalogue raisonné, and a digitized full-text library.",
+    "Describe the two series, five boxes, and 46 Series 1 folder entries of UA1999.03 and account for the collection totals (2 top-level series, 47 leaf entries, 49 TOC nodes).",
+    "Parse the folder-level date vocabulary into a transparent rule and compute chronological reach R(Y) from the inventory.",
+    "Repair the non-unique Box 4, Folder 5 address with a qualifier and write a repository-compliant citation for any Series 1 folder.",
+    "State the access and copyright conditions on the collection and explain what they imply for a research visit."
+  ],
+  "definitions": [
+    {
+      "term": "Finding aid",
+      "symbol": "FA",
+      "meaning": "A structured description of an archival collection designed for discovery: creator, dates, extent, provenance, access restrictions, arrangement into series, and an inventory of boxes and folders."
+    },
+    {
+      "term": "Series",
+      "symbol": "S",
+      "meaning": "A primary grouping of archival material by format, function, or provenance. UA1999.03 has Series 1 (manuscripts, Boxes 1–4) and Series 2 (recordings, Box 5)."
+    },
+    {
+      "term": "Box–folder address",
+      "symbol": "(b, f, q)",
+      "meaning": "The location tuple inside Series 1: box number b, folder number f, and qualifier q. Without q the address of Box 4, Folder 5 is ambiguous because two entries share that box and folder."
+    },
+    {
+      "term": "Provenance",
+      "symbol": "π",
+      "meaning": "The history of ownership and custody of a collection. Here the typescripts were given by Fritz Heidegger to Barbara Fiand in 1978 and donated by Fiand to Loyola on 4 February 1999."
+    },
+    {
+      "term": "Date qualifier",
+      "symbol": "q_d",
+      "meaning": "The hedging marker attached to a date: an exact year, a range, 'c.' for circa, an alternatives set, or 'undated'. The qualifier is part of the record, not noise to be dropped."
+    },
+    {
+      "term": "Chronological reach",
+      "symbol": "R(Y)",
+      "meaning": "The number of Series 1 entries whose earliest stated year is on or before cutoff year Y, with undated entries excluded from the count."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Series 1 folder count",
+      "latex": "N_{S1} = \\sum_{b=1}^{4} f_b = 9 + 8 + 14 + 15 = 46",
+      "note": "46 folder entries across four boxes; there are 45 distinct (box, folder) pairs because Box 4, Folder 5 carries an additional entry."
+    },
+    {
+      "label": "Archival address with qualifier",
+      "latex": "a = (s,\\, b,\\, f,\\, q), \\qquad q \\in \\{\\varnothing,\\, \\text{additional}\\}",
+      "note": "Including the series, box, folder and qualifier makes the map from entries to addresses injective."
+    },
+    {
+      "label": "Cumulative box share",
+      "latex": "F(b) = \\frac{1}{N_{S1}} \\sum_{j=1}^{b} f_j, \\qquad F(1)=19.6\\%,\\; F(2)=37.0\\%,\\; F(3)=67.4\\%,\\; F(4)=100\\%",
+      "note": "Cumulative fraction of Series 1 folder entries through Box b."
+    },
+    {
+      "label": "Earliest-year rule",
+      "latex": "d_i = \\min\\,\\{ y : y \\text{ is a four-digit year in entry } i \\text{ with } \\text{undated} \\notin \\text{entry } i \\}",
+      "note": "Ranges use their first year; 'c.' uses the stated year; 'c. 1930s' uses 1930; alternative years use the earlier one; undated entries have no d_i."
+    },
+    {
+      "label": "Chronological reach",
+      "latex": "R(Y) = \\#\\{\\, i : d_i \\le Y \\,\\}, \\qquad \\frac{R(Y)}{46} \\text{ is the share of all Series 1 entries}",
+      "note": "For example R(1936) = 13, or 28.3 percent; R(1976) = 37, or 80.4 percent, leaving 9 undated entries outside the count."
+    },
+    {
+      "label": "Repository citation form",
+      "latex": "\\text{Loyola University of Chicago. Archives \\& Special Collections. Martin Heidegger Collection, ca. 1918–1976. Box } b, \\text{ folder } f.",
+      "note": "Use the finding aid's citation wording; append the qualifier when citing the additional Box 4, Folder 5 item."
+    }
+  ],
+  "researchConnections": [
+    "Archival description standards (DACS, ISAD(G), EAD) turn finding aids into shareable structured metadata; duplicates, qualifiers, and uncertain dates are standard data-quality problems in linked archival data.",
+    "Textual scholarship compares the Loyola typescripts with the Marbach autographs and the published Gesamtausgabe volumes (for example Beiträge zur Philosophie as GA 65 and the Überlegungen notebooks within the Schwarze Hefte volumes GA 94–97).",
+    "Digital humanities pipelines — OCR of German typewritten pages, collation, stylometry, and provenance graphs — depend on explicit address schemes and date-uncertainty models of exactly the sort this chapter builds."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "heidegger-archive-finding-aid",
+  "status": "implemented"
+}

@@ -1,0 +1,141 @@
+{
+  "id": "basic-computing-concepts",
+  "bookId": "inside-the-machine",
+  "title": "Basic Computing Concepts: From Calculator to File Clerk",
+  "subtitle": "How registers, RAM, instruction formats, and the fetch-execute cycle turn arithmetic circuits into stored-program computers",
+  "chapterLabel": "Chapter 1 · Basic Computing Concepts",
+  "pageRefs": "Chapter 1, pp. 23–39 (Inside the Machine)",
+  "estimatedMinutes": 38,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Binary numbers, bytes, and powers of two (refresher included)"
+    },
+    {
+      "label": "Basic arithmetic and the idea of an algorithm"
+    },
+    {
+      "label": "No prior architecture or assembly-language experience required"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "calculator-model",
+      "label": "Calculator model of computing",
+      "description": "A human-driven sequence of arithmetic operations on entered numbers; it explains the arithmetic unit but has no stored program or automatic sequencing."
+    },
+    {
+      "id": "file-clerk-model",
+      "label": "File-clerk model of computing",
+      "description": "The control unit as a clerk that fetches instruction slips from memory, uses registers as a scratch pad, and repeats a fetch-decode-execute cycle."
+    },
+    {
+      "id": "stored-program",
+      "label": "Stored-program concept",
+      "description": "Instructions and data live in the same addressable memory and are distinguished by how the processor fetches and interprets them."
+    },
+    {
+      "id": "register-file",
+      "label": "Register file",
+      "description": "A small, fast array of registers inside the processor, addressed by fields in an instruction and used to hold operands and results."
+    },
+    {
+      "id": "random-access-memory",
+      "label": "Random-access memory (RAM)",
+      "description": "A large array of addressed words that stores programs and data, accessible in roughly constant time per address but much slower than registers."
+    },
+    {
+      "id": "effective-address",
+      "label": "Effective address",
+      "description": "The memory address computed by adding a base register value to an immediate offset in a load or store instruction."
+    }
+  ],
+  "objectives": [
+    "Explain what the calculator model captures and why it cannot describe a general-purpose stored-program computer.",
+    "Trace the fetch-decode-execute cycle using the file-clerk model and identify the roles of the program counter, instruction register, register file, and RAM.",
+    "Derive the relationship between register-field width, register count, and instruction width.",
+    "Compute effective addresses for register-relative loads and stores, including word alignment.",
+    "Explain why computers use a hierarchy of registers and memory rather than a single uniform storage technology."
+  ],
+  "definitions": [
+    {
+      "term": "Calculator model",
+      "symbol": "y = f(x_1, x_2, ...)",
+      "meaning": "Computation as a sequence of arithmetic operations chosen and entered by a human operator; arithmetic is performed on supplied operands, but no program is stored and no step is sequenced automatically."
+    },
+    {
+      "term": "File-clerk model",
+      "symbol": "(PC, registers, memory)",
+      "meaning": "A model in which a control unit acts as a clerk: it fetches an instruction from memory at the address in the program counter, decodes it, performs the operation using registers, and repeats."
+    },
+    {
+      "term": "Stored-program concept",
+      "symbol": "instructions and data share memory",
+      "meaning": "Program instructions and data are stored in the same addressable memory array. The processing path determines whether a fetched word is decoded as an instruction or used as data."
+    },
+    {
+      "term": "Register file",
+      "symbol": "R_0, ..., R_{2^r - 1}",
+      "meaning": "A small set of fast storage locations inside the processor. Instructions name registers with fixed-width fields, so r bits per field can name 2^r registers."
+    },
+    {
+      "term": "Random-access memory",
+      "symbol": "M[address]",
+      "meaning": "A large array of words indexed by address. Any word can be read or written in roughly the same time regardless of its address, though that time is much longer than a register access."
+    },
+    {
+      "term": "Effective address",
+      "symbol": "EA = B + offset",
+      "meaning": "The byte address computed for a load or store by adding an offset supplied in the instruction to a base address held in a register."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Instruction word width",
+      "latex": "W = o + 3r",
+      "note": "An instruction with an o-bit opcode and three r-bit register fields; widening register fields enlarges every instruction."
+    },
+    {
+      "label": "Register file size",
+      "latex": "N_{\\text{reg}} = 2^r",
+      "note": "r bits in a register field can name 2 to the r distinct registers."
+    },
+    {
+      "label": "Effective address",
+      "latex": "\\mathrm{EA} = B + \\text{offset}",
+      "note": "Base register value plus the immediate offset encoded in a load or store instruction."
+    },
+    {
+      "label": "Word index and byte offset",
+      "latex": "\\text{word} = \\left\\lfloor \\frac{\\mathrm{EA}}{4} \\right\\rfloor, \\qquad \\text{byte} = \\mathrm{EA} \\bmod 4",
+      "note": "For 32-bit words, integer division by four gives the word index and the remainder gives the byte position inside that word."
+    },
+    {
+      "label": "Average memory access time",
+      "latex": "T_{\\text{avg}} = t_{\\text{hit}} + m \\, t_{\\text{miss}}",
+      "note": "Hit time plus the miss rate m multiplied by the miss penalty; the arithmetic behind cached memory hierarchies."
+    },
+    {
+      "label": "Sequential program counter update",
+      "latex": "\\mathrm{PC} \\leftarrow \\mathrm{PC} + 4",
+      "note": "For fixed-width 32-bit instructions, the next sequential instruction is four bytes later; a taken branch overwrites the PC."
+    }
+  ],
+  "researchConnections": [
+    "Modern processors generalize the clerk's desk-and-filing-cabinet picture with multi-level caches, out-of-order register renaming, and hardware prefetchers; GPUs and machine-learning accelerators spend large areas on register files and scratchpad SRAM for the same locality reasons.",
+    "The load-store RISC design that grew out of these ideas, with fixed-width instructions, explicit loads and stores, and register-register arithmetic, underlies ARM, RISC-V, and similar instruction sets.",
+    "The growing latency gap between processor registers and DRAM, often called the memory wall, motivates dataflow architectures, near-memory computing, and high-bandwidth memory stacks."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "basic-computing-concepts",
+  "status": "implemented"
+}

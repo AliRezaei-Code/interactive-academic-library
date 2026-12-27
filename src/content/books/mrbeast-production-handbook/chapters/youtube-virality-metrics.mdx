@@ -1,0 +1,376 @@
+export const funnelSteps = [
+  {
+    op: 'Count clicks from impressions',
+    from: String.raw`I\ \text{impressions},\quad c = \text{CTR as a fraction}`,
+    to: String.raw`V = I\,c`,
+    why: String.raw`Each impression is one appearance of the thumbnail on a platform surface. If a fraction $c$ of impressions are clicked, the expected number of views from those impressions is the product $I c$. When CTR is reported as a percentage, convert it to a fraction by dividing by 100.`,
+  },
+  {
+    op: 'Accumulate watch time per view',
+    from: String.raw`V\ \text{views},\quad d = \text{average view duration in minutes}`,
+    to: String.raw`W = V\,d`,
+    why: String.raw`Average view duration is total watch time divided by views, so multiplying views by average view duration recovers total watch minutes. This is an identity for the observed average, not a causal claim about any single viewer.`,
+  },
+  {
+    op: 'Substitute views into watch time',
+    from: String.raw`W = V\,d,\qquad V = I\,c`,
+    to: String.raw`W = I\,c\,d`,
+    why: String.raw`Replace $V$ in the watch-time identity by its expression in terms of impressions and CTR. The result writes total watch time as a product of reach, packaging appeal and depth of viewing.`,
+    identity: String.raw`W = (I c)\,d = I\,(c d)`,
+  },
+  {
+    op: 'Isolate the yield of one impression',
+    from: String.raw`w = \frac{W}{I}`,
+    to: String.raw`w = c\,d`,
+    why: String.raw`Dividing total watch time by impressions gives expected watch minutes per impression. At fixed impressions, this yield completely determines total watch time, and it is simply the product of CTR and average view duration.`,
+    geometry: 'Treat CTR and AVD as the width and height of a rectangle. Watch minutes per impression is its area; a packaging change that stretches one side while shrinking the other changes the area by the same proportion as the product.',
+  },
+  {
+    op: 'Compare two packaging variants at fixed impressions',
+    from: String.raw`c_2 = c_1(1+\delta_c),\qquad d_2 = d_1(1+\delta_d)`,
+    to: String.raw`\frac{W_2}{W_1} = (1+\delta_c)(1+\delta_d) = 1 + \delta_c + \delta_d + \delta_c\,\delta_d`,
+    why: String.raw`Divide $W_2 = I c_2 d_2$ by $W_1 = I c_1 d_1$ and cancel the common impressions. The fractional change in CTR and the fractional change in AVD multiply rather than add. The cross term $\delta_c \delta_d$ is exact, not an approximation, and a packaging change improves watch time at fixed impressions exactly when the product exceeds 1. A 25 percent CTR gain cancelled by a 20 percent AVD loss gives $1.25 \times 0.80 = 1$, leaving watch time unchanged.`,
+  },
+];
+
+<PrereqNote>
+You need percentages and ratios, the idea of an expected value, and the conversion that one hour contains sixty minutes. The algebra is multiplication and one factorization. No calculus is required for the main results; the Why section uses logarithms only to describe proportional sensitivities. We distinguish the simple funnel model we can compute from the proprietary ranking systems that actually distribute videos.
+</PrereqNote>
+
+The first chapter of *How to Succeed in MrBeast Production* asks a deceptively simple question: what makes a YouTube video viral? The handbook is an internal production document rather than a peer-reviewed study, and its answer is practical: videos spread when many people click on them and then keep watching. That sentence hides a quantitative structure. Impressions, clicks, watch time, video length and average view duration fit together into an accounting identity, and once the identity is explicit, several popular beliefs about virality turn out to be false or incomplete.
+
+This chapter turns the handbook's opening themes — click-through rate, average view duration, and the expectations created by titles and thumbnails — into a small model you can calculate with. We define each metric precisely, derive how the pieces multiply, check the arithmetic on concrete examples, and examine the tension between a provocative thumbnail and the promise it makes to the viewer. The model is a lens for reasoning, not a reverse-engineering of any platform's hidden recommendation algorithm.
+
+<SourceRef>Donaldson, How to Succeed in MrBeast Production, Chapter 1, “What Makes a YouTube Video Viral?”, pp. 5–9</SourceRef>
+
+## 1. What virality means, and the metrics that measure it
+
+A video going **viral** means its audience expands far beyond the creator's existing followers, typically because recommendation surfaces and sharing push it to new people faster than the baseline audience can explain. Virality is therefore a property of a video's distribution over time, not a badge earned by a single ratio. A video with a brilliant click-through rate shown to a thousand people is not viral; a video shown to ten million people with modest ratios can be.
+
+To reason about distribution we need to separate the stages a viewer passes through. A platform shows a thumbnail and title: that is an **impression**. If the viewer clicks, that is a **view** from an impression. If the viewer watches, they contribute **watch time**. The dashboard metrics summarise these stages:
+
+| Metric | Symbol | Definition | What it diagnoses |
+| --- | --- | --- | --- |
+| Impressions | $I$ | Number of times the thumbnail was shown on a surface such as Home, Search or a recommendation list | Reach and distribution |
+| Views | $V$ | Plays originating from impressions, or total plays depending on the report | Audience captured |
+| Click-through rate | $c$ | $V / I$, usually shown as a percentage | Appeal of title and thumbnail |
+| Total watch time | $W$ | Sum of minutes watched across all views | Total attention delivered |
+| Average view duration | $d$ | $W / V$, in minutes or seconds | Depth of viewing per play |
+| Average percentage viewed | $r$ | $d / L$, where $L$ is video length | Retention relative to the video's length |
+
+<Definition term="Impression" symbol="I">
+One appearance of a video's thumbnail and title on a platform surface. Impressions measure opportunity, not attention: a person may scroll past without registering the video at all.
+</Definition>
+
+<Definition term="Click-through rate (CTR)" symbol="c = V / I">
+The fraction of impressions that become views from that surface, usually reported as a percentage. A CTR of 6 percent means six clicks per hundred impressions. CTR depends on the audience being shown the thumbnail, the surface, and the competition beside it, so it is not a pure property of the image alone.
+</Definition>
+
+<Definition term="Average view duration (AVD)" symbol="d = W / V">
+Total watch time divided by the number of views, expressed in minutes or seconds. It measures how long an average play lasts. A single mean can hide a polarised distribution: some viewers leave after a few seconds while others watch almost to the end.
+</Definition>
+
+<Definition term="Average percentage viewed (AVP)" symbol="r = d / L">
+Average view duration divided by the video's length $L$. An AVD of four minutes is 80 percent of a five-minute video but only 20 percent of a twenty-minute video, so AVD in minutes should not be compared naively across videos of different lengths.
+</Definition>
+
+<Intuition>
+Picture a street of shops. An impression is a passer-by noticing your shop window. The title and thumbnail are the window display and the sign above the door. CTR is the fraction of passers-by who step inside. Average view duration is how long they stay once inside. The platform acts like a mall manager who routes more foot traffic toward shops that turn window-shoppers into engaged visitors and fewer toward shops whose signs promise something the interior does not deliver. A misleading sign can raise the fraction who enter, but people who feel tricked leave quickly, and the manager notices.
+</Intuition>
+
+## 2. The funnel: impressions, clicks, and watch time
+
+The accounting starts with two multiplications. If $I$ impressions are shown and a fraction $c$ of them are clicked, the resulting views are $V = I c$. If those views average $d$ minutes each, total watch time is $W = V d = I c d$. When $c$ is given as a percentage, write it as a fraction first: 6 percent is $0.06$.
+
+<Definition term="Watch time per impression" symbol="w = c d">
+Expected minutes watched per impression shown, obtained by multiplying CTR (as a fraction) by average view duration in minutes. At fixed impressions it orders packaging variants exactly as total watch time does, because $W = I w = I c d$.
+</Definition>
+
+For example, $100{,}000$ impressions with a 6 percent CTR yield $100{,}000 \times 0.06 = 6{,}000$ views. If each view averages 8 minutes, total watch time is $6{,}000 \times 8 = 48{,}000$ minutes, and dividing by 60 gives 800 hours. Watch minutes per impression are $0.06 \times 8 = 0.48$.
+
+<InteractiveEquation
+  title="From impressions to views and watch time"
+  formula={String.raw`V = I \cdot \frac{c}{100}, \qquad W = \frac{V \cdot d}{60}`}
+  symbols={[
+    { symbol: 'I', label: 'Impressions', meaning: 'Number of thumbnail appearances on the chosen surface.' },
+    { symbol: 'c', label: 'Click-through rate (percent)', meaning: 'Percentage of impressions that become views; the slider is in percent, so the formula divides by 100.' },
+    { symbol: 'd', label: 'Average view duration', meaning: 'Average minutes watched per view.' },
+    { symbol: 'V', label: 'Views', meaning: 'Total plays from those impressions.' },
+    { symbol: 'W', label: 'Watch time (hours)', meaning: 'Total watch minutes divided by 60 to give hours.' },
+  ]}
+  controls={[
+    { key: 'I', label: 'Impressions I', min: 10000, max: 1000000, step: 10000, defaultValue: 100000 },
+    { key: 'c', label: 'CTR c (percent)', min: 1, max: 20, step: 0.1, defaultValue: 6 },
+    { key: 'd', label: 'AVD d (minutes)', min: 1, max: 30, step: 0.5, defaultValue: 8 },
+  ]}
+  readout={(v) => {
+    const I = Math.round(v.I);
+    const c = v.c;
+    const d = v.d;
+    const views = I * c / 100;
+    const minutes = views * d;
+    const hours = minutes / 60;
+    return [
+      { label: 'Views V = I·c', value: Math.round(views).toLocaleString('en-US') },
+      { label: 'Watch time in minutes', value: `${Math.round(minutes).toLocaleString('en-US')} min` },
+      { label: 'Watch time in hours', value: `${hours.toLocaleString('en-US', { maximumFractionDigits: 1 })} h` },
+      { label: 'Watch minutes per impression', value: `${(c / 100 * d).toFixed(3)} min` },
+    ];
+  }}
+  note="At the defaults, 100,000 impressions at 6 percent yield 6,000 views, and 8 minutes average view duration gives 48,000 watch minutes, or 800 hours. Doubling CTR and halving AVD leaves watch minutes per impression unchanged at 0.48; the product measures the trade."
+/>
+
+<Derivation title="How CTR and AVD multiply into watch time" steps={funnelSteps} />
+
+<WorkedExample title="Two thumbnails, same impressions: does the higher CTR win?" difficulty="Introductory">
+
+A video is shown to $I = 200{,}000$ impressions on the home surface. Its length is 16 minutes. Packaging variant A uses a clear, understated thumbnail; variant B uses a more provocative image. Variant A achieves a 5 percent CTR and 8 minutes average view duration. Variant B achieves a 7 percent CTR and 5 minutes average view duration.
+
+<Step n={1} title="Compute views for each variant">
+For A: $V_A = 200{,}000 \times 0.05 = 10{,}000$ views. For B: $V_B = 200{,}000 \times 0.07 = 14{,}000$ views. Variant B earns $14{,}000 - 10{,}000 = 4{,}000$ more views, a 40 percent increase over A.
+</Step>
+
+<Step n={2} title="Compute total watch time for each variant">
+For A: $W_A = 10{,}000 \times 8 = 80{,}000$ watch minutes, and $80{,}000 / 60 \approx 1{,}333.3$ hours. For B: $W_B = 14{,}000 \times 5 = 70{,}000$ watch minutes, and $70{,}000 / 60 \approx 1{,}166.7$ hours.
+</Step>
+
+<Step n={3} title="Compare watch time as a ratio">
+The ratio is $W_B / W_A = 70{,}000 / 80{,}000 = 0.875$. Variant B produces 12.5 percent less total watch time despite 40 percent more views. Check with the product rule: CTR rises by 40 percent, so $1 + \delta_c = 1.4$; AVD falls from 8 to 5, so $1 + \delta_d = 5/8 = 0.625$; their product is $1.4 \times 0.625 = 0.875$.
+</Step>
+
+<Step n={4} title="Express retention relative to the 16-minute length">
+Average percentage viewed is $r_A = 8/16 = 50$ percent for A and $r_B = 5/16 = 31.25$ percent for B. The provocative packaging pulled in more clicks but lost roughly nineteen percentage points of retention, a signature consistent with a promise the video did not fulfil quickly enough.
+</Step>
+
+<Step n={5} title="Find the break-even AVD for the higher-CTR variant">
+For variant B to match A's 80,000 watch minutes at its 14,000 views, its AVD would need to be $d_{\text{break-even}} = 80{,}000 / 14{,}000 \approx 5.71$ minutes, which is 35.7 percent of the 16-minute video. In general, if CTR changes from $c_1$ to $c_2$ at fixed impressions, break-even requires $d_2 = d_1 c_1 / c_2$; here $8 \times 5/7 \approx 5.71$ minutes. Variant B's actual 5 minutes falls below that line, so the click gain does not pay for itself in watch time.
+</Step>
+
+</WorkedExample>
+
+<CodePlayground
+  title="Funnel sensitivity calculator"
+  initialCode={`const scenarios = [
+  { name: 'A', impressions: 200000, ctr: 0.05, avd: 8, length: 16 },
+  { name: 'B', impressions: 200000, ctr: 0.07, avd: 5, length: 16 },
+];
+for (const s of scenarios) {
+  const views = s.impressions * s.ctr;
+  const watchMinutes = views * s.avd;
+  const avp = (s.avd / s.length) * 100;
+  console.log(
+    s.name,
+    '| views:', Math.round(views),
+    '| watch hours:', (watchMinutes / 60).toFixed(2),
+    '| AVP:', avp.toFixed(2) + '%'
+  );
+}`}
+  description="Run the scenario comparison from the worked example, then edit the numbers. Changing CTR and AVD in opposite directions shows how the product moves: a 40 percent CTR gain with a 37.5 percent AVD loss leaves watch time at 87.5 percent of the baseline."
+/>
+
+## 3. Average view duration and the length trap
+
+Average view duration is the most misunderstood metric in creator dashboards because its units are minutes, and minutes mean different things for different videos. A four-minute AVD is strong for a five-minute video and weak for a forty-minute video. Average percentage viewed normalises by length: $r = d / L$. For a 12-minute video with a 7.2-minute AVD, $r = 7.2/12 = 0.6$, or 60 percent. For a 40-minute video with the same 7.2-minute AVD, $r = 18$ percent.
+
+Neither number alone tells the whole story. AVP rewards concision, and a very short video can post a high percentage simply because leaving takes no time. AVD in minutes rewards long videos only if viewers actually stay, and a mean AVD can be pulled upward by a small group of rewatchers while most viewers leave early. The informative complement is the retention curve: the fraction of the audience still watching at each moment. A cliff in the first fifteen seconds points to a broken opening promise or a slow hook; a gradual decline may be normal; a spike near the end suggests looping or rewatching. In practice, creators read AVD, AVP and the retention curve together, and they compare videos within the same length band and audience.
+
+<InteractiveEquation
+  title="Retention and the watch-hour arithmetic"
+  formula={String.raw`r = \frac{d}{L}, \qquad V_{4{,}000} = \frac{240{,}000}{d}`}
+  symbols={[
+    { symbol: 'L', label: 'Video length', meaning: 'Total duration in minutes.' },
+    { symbol: 'd', label: 'Average view duration', meaning: 'Average minutes watched per view; for a single-pass video it cannot exceed the length L.' },
+    { symbol: 'r', label: 'Average percentage viewed', meaning: 'AVD divided by length, shown as a percentage in the readout.' },
+    { symbol: 'V_{4{,}000}', label: 'Views for 4,000 watch hours', meaning: 'Views needed to accumulate 240,000 watch minutes, the classic monetization illustration; thresholds change, so treat this as arithmetic practice.' },
+  ]}
+  controls={[
+    { key: 'L', label: 'Video length L (min)', min: 2, max: 60, step: 1, defaultValue: 16 },
+    { key: 'd', label: 'AVD d (min)', min: 0.5, max: 40, step: 0.5, defaultValue: 8 },
+  ]}
+  readout={(v) => {
+    const L = Math.round(v.L);
+    const d = v.d;
+    const r = d / L;
+    const valid = d <= L;
+    const views = Math.ceil(240000 / d);
+    return [
+      { label: 'Average percentage viewed', value: `${(r * 100).toFixed(1)}%`, tone: valid ? 'green' : 'red' },
+      { label: 'AVD and length', value: `${d.toFixed(1)} min of ${L} min` },
+      { label: 'Views needed for 4,000 watch hours', value: views.toLocaleString('en-US') },
+      { label: 'Check', value: valid ? `${views.toLocaleString('en-US')} views × ${d.toFixed(1)} min ≈ 240,000 min` : 'AVD exceeds length, which is impossible for ordinary single-pass viewing', tone: valid ? 'green' : 'red' },
+    ];
+  }}
+  note="At 16 minutes with 8-minute AVD, average percentage viewed is 50 percent and 30,000 views supply 240,000 minutes, or 4,000 hours. Shorter videos need more views to reach the same watch-hour total at the same AVD, which is why total watch time and average percentage viewed pull creators in different directions."
+/>
+
+<Rigor>
+The funnel identities are exact definitions for the reported aggregates: $V = I c$ when $c$ is defined as views from impressions divided by impressions, and $W = V d$ when $d$ is defined as total watch time divided by views. Real dashboards complicate the bookkeeping. Total views may include traffic that did not come from thumbnail impressions, such as external links, embedded players, notifications or channel-page starts, while CTR is defined only over impressions. Shorts use different surfaces and signals, including whether viewers swipe away. Average view duration is a mean over plays, so a small number of repeat viewers can shift it, and the sample behind a percentage matters: for $I$ impressions and an estimated CTR $c$, the binomial standard error is approximately $\sqrt{c(1-c)/I}$. At $c = 0.08$ and $I = 2{,}000$, that standard error is about $0.0061$, or 0.61 percentage points, so a difference of half a percentage point between thumbnails could easily be noise. Decisions should use enough impressions and should be framed as tests rather than verdicts. Finally, none of these definitions specify how a platform decides how many impressions to grant; recommendation systems are multi-objective and proprietary.
+</Rigor>
+
+<Counterexample title="A high CTR with a cliff can lose badly to a sober thumbnail">
+Suppose two videos each receive 500,000 impressions. Video A uses an aggressive thumbnail and earns a 14 percent CTR, so it gets 70,000 views. Viewers feel misled and leave after an average of 0.6 minutes, producing $70{,}000 \times 0.6 = 42{,}000$ watch minutes, or 700 hours, and an AVP of only 5 percent on a 12-minute video. Video B uses a clear, accurate thumbnail and earns 5 percent CTR, or 25,000 views, but holds viewers for 6 minutes each. That produces $25{,}000 \times 6 = 150{,}000$ watch minutes, or 2,500 hours, with 50 percent AVP. Video A has nearly three times the CTR and almost three times the views, yet only 28 percent of the watch time. If the platform rewards sustained viewing and viewer satisfaction, the aggressive packaging is a losing trade even though its CTR looks exceptional in isolation.
+</Counterexample>
+
+## 4. Title and thumbnail expectations
+
+A title and thumbnail together make a promise. The viewer sees a tiny image and a handful of words, predicts what the next few minutes will feel like, and decides whether that predicted payoff beats the alternative. Once the video starts, the viewer checks whether the promise is being kept. This gives a simple diagnostic map:
+
+| | Weak promise | Strong, accurate promise |
+| --- | --- | --- |
+| **Delivered by the video** | Low CTR, decent AVD: good content that nobody notices | High CTR, high AVD, rising impressions: breakout candidate |
+| **Not delivered** | Low CTR, low AVD: neither packaging nor content works | High CTR, low AVD, early retention cliff: clickbait spike that decays |
+
+<Definition term="Title–thumbnail promise" symbol="P">
+The expectation about content, stakes, emotion or payoff that a viewer forms from the title and thumbnail before playback. Aligned packaging makes the promise compelling and accurate; misaligned packaging trades long-term retention and trust for short-term clicks.
+</Definition>
+
+This map is a diagnostic starting point rather than a law. Low CTR with strong AVD usually means the packaging fails to communicate the value or reaches the wrong audience; test new titles and thumbnails while keeping the content fixed. High CTR with weak AVD points to a mismatch between promise and delivery, an overlong hook, or an audience attracted by the wrong reason. When both are low, no thumbnail tweak rescues a weak idea or a poorly made video. The practical lesson from the handbook's production process is that packaging and content must be designed together. A title or thumbnail that cannot honestly and compellingly state why someone should click is a warning about the video idea itself, not merely a marketing afterthought.
+
+Several packaging properties can be evaluated without pretending they are universal laws. Legibility at small size matters because thumbnails are often rendered no larger than a postage stamp on a phone; high contrast, a single focal subject and few words survive that scale. Clarity matters because a viewer must grasp the premise in about a second. A curiosity gap can motivate clicks, but it must close in a satisfying way inside the video, or it becomes clickbait. Consistency between title and thumbnail matters because repeating the same words wastes two channels of communication; the image can show the situation and the title can name the stake or the twist. Deception may lift CTR in the short run while teaching viewers and recommendation signals that the channel overpromises.
+
+<Definition term="Clickbait" symbol="mismatch">
+Packaging that deliberately creates an expectation the video does not satisfy in order to harvest clicks. In the model, clickbait raises $c$ while lowering $d$ and often raising early drop-off; whether the net effect on distribution is positive depends on how much $d$ falls and how the platform weights satisfaction and retention.
+</Definition>
+
+<Misconception belief="If a video has a higher click-through rate, it will always earn more watch time and get promoted more.">
+Watch time depends on the product of CTR and average view duration, not on CTR alone. In the worked example, a 40 percent CTR gain paired with a 37.5 percent AVD loss reduced watch time by 12.5 percent. A 14 percent CTR with a 0.6-minute AVD produced far less total watch time than a 5 percent CTR with a 6-minute AVD on the same impressions. Click-through rate measures whether the packaging attracts attention; it does not measure whether the video keeps the promise. Platforms also combine multiple signals — watch time, retention, satisfaction surveys, returns to the app and more — so no single metric guarantees promotion.
+</Misconception>
+
+<Why question="Why are CTR and AVD coupled as a product rather than independent scores?">
+  <WhyLevel title="Intuition" depth={1}>
+    The title and thumbnail are a promise made before playback; the video is the delivery. Promising more than the video delivers can pull people through the door, but they leave as soon as they realise the mismatch. Promising too little keeps the experience pleasant for the few who click, but few click. The platform routes attention toward videos that turn impressions into sustained watching, so the two stages multiply rather than add.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    At fixed impressions, total watch time is $W = I c d$, so the quantity being maximised by packaging alone is the product $c d$, the watch minutes per impression. If CTR rises by a fraction $\delta_c$ and AVD changes by a fraction $\delta_d$, the watch-time ratio is $(1+\delta_c)(1+\delta_d)$. A packaging change that raises CTR by 25 percent and lowers AVD by 20 percent leaves watch time exactly unchanged because $1.25 \times 0.80 = 1$. The break-even AVD after a CTR change from $c_1$ to $c_2$ is $d_2 = d_1 c_1 / c_2$.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation" depth={3}>
+    Taking positive quantities, $\ln W = \ln I + \ln c + \ln d$. At fixed impressions the partial elasticities are $\frac{\partial \ln W}{\partial \ln c} = 1$ and $\frac{\partial \ln W}{\partial \ln d} = 1$. If packaging is summarised by a design choice $p$ that moves both CTR and AVD, then at fixed impressions $\frac{d \ln W}{dp} = \frac{c'(p)}{c(p)} + \frac{d'(p)}{d(p)}$. Watch time rises only while the proportional gain in CTR exceeds the proportional loss in AVD. In reality $c$ and $d$ are both functions of $p$ and of audience composition, and $I$ is not fixed either: if the platform responds to early retention by expanding impressions, a packaging change can also move $I$. The product rule is the exact accounting for the first stage; the feedback loop through $I$ makes the full system dynamic and platform-dependent.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Real recommender systems do not optimise a single public formula. They combine predictions of click-through, watch time, completion, survey satisfaction and long-term viewer value, often under constraints for diversity, freshness and safety, and they differ across surfaces such as Home, Search and Suggested. Online controlled experiments for creative testing — randomly showing different thumbnails or titles to comparable audiences — are the practical way to estimate causal effects on CTR and retention, and they require enough impressions and attention to novelty and seasonality. Research on attention and digital media also studies the long-run cost of clickbait: eroded trust and audience narrowing. The product model survives all this as a useful baseline: whatever else a system rewards, a video must first be clicked and then watched to deliver value.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From funnel arithmetic to multi-objective recommendation">
+The funnel identities in this chapter are deliberately simple, while industrial recommendation and creator analytics are not. A modern video platform predicts many outcomes per candidate impression — the probability of a click, expected watch time, probability of completion, likelihood of a satisfying rating, and downstream effects on session length — and blends them in a ranking model that is tested against live behaviour. Creators run their own experiments, often called thumbnail testing or A/B testing, comparing variants on CTR and retention across comparable impression streams. Because traffic composition shifts with day of week, audience growth and competitor releases, a responsible analysis tracks uncertainty and avoids declaring a winner from a few hundred clicks. The broader research question is how packaging, content quality and recommendation interact over a video's lifecycle: a strong thumbnail buys attention, but retention and satisfaction determine whether the platform keeps buying more impressions. This is why the handbook's emphasis on titles, thumbnails and retention belongs to one feedback system rather than a checklist of independent tricks.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="mrbeast-viral-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={3000}
+  tolerance={1}
+  unit="hours"
+  hints={[
+    'First find views: multiply impressions by CTR written as a fraction, 0.06.',
+    'Multiply views by AVD to get watch minutes, then divide by 60 to convert to hours.',
+  ]}
+  solution={String.raw`Views are $V = I c = 400{,}000 \times 0.06 = 24{,}000$. Total watch minutes are $W = V d = 24{,}000 \times 7.5 = 180{,}000$ minutes. Dividing by 60 minutes per hour gives $180{,}000 / 60 = 3{,}000$ hours. Equivalently, watch minutes per impression are $0.06 \times 7.5 = 0.45$, and $400{,}000 \times 0.45 = 180{,}000$ minutes, which is 3,000 hours.`}
+  wrongAnswers={[
+    { value: 180000, explanation: 'That is total watch time in minutes. The question asks for hours, so divide by 60.' },
+    { value: 24000, explanation: 'That is the number of views, 400,000 × 0.06. Views still need to be multiplied by average view duration and converted to hours.' },
+  ]}
+>
+A video receives 400,000 impressions with a 6 percent click-through rate and an average view duration of 7.5 minutes. What is its total watch time in hours?
+</Exercise>
+
+<Exercise
+  id="mrbeast-viral-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={-12.5}
+  tolerance={0.1}
+  unit="%"
+  hints={[
+    'Watch time per impression is CTR times AVD. Compare the new product with the old product.',
+    'New product: 0.07 × 5. Old product: 0.05 × 8. Divide the new by the old, then subtract 1 and express as a percentage.',
+  ]}
+  solution={String.raw`Watch time per impression is $w = c d$ when $c$ is a fraction. Before: $w_1 = 0.05 \times 8 = 0.40$ minutes per impression. After: $w_2 = 0.07 \times 5 = 0.35$ minutes per impression. The ratio is $w_2 / w_1 = 0.35 / 0.40 = 0.875$. The percentage change is $(0.875 - 1) \times 100 = -12.5$ percent. So watch time per impression falls by 12.5 percent even though CTR rose by 40 percent; the 37.5 percent fall in AVD more than cancels the click gain.`}
+  wrongAnswers={[
+    { value: 40, explanation: 'That is the percentage increase in CTR alone. AVD fell from 8 to 5 minutes, a 37.5 percent decrease, so watch time fell overall.' },
+    { value: -37.5, explanation: 'That is the percentage change in AVD alone. CTR rose from 5 to 7 percent, which partially offsets the retention loss; the net change is -12.5 percent.' },
+    { value: 0, explanation: 'The changes do not cancel. 1.40 × 0.625 = 0.875, not 1, so watch time per impression falls by 12.5 percent.' },
+  ]}
+>
+A packaging change raises CTR from 5 percent to 7 percent while average view duration falls from 8 minutes to 5 minutes. By what percentage does watch time per impression change? Give a negative value for a decrease.
+</Exercise>
+
+<Exercise
+  id="mrbeast-viral-3-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={60}
+  tolerance={0.1}
+  unit="%"
+  hints={[
+    'Average percentage viewed is AVD divided by video length.',
+    'Divide 7.2 minutes by 12 minutes and multiply by 100.',
+  ]}
+  solution={String.raw`Average percentage viewed is $r = d / L = 7.2 / 12 = 0.6$. Multiplying by 100 gives 60 percent. A 7.2-minute average view on a 12-minute video means the average play watches 60 percent of the video.`}
+  wrongAnswers={[
+    { value: 72, explanation: 'That looks like the AVD digits with a shifted decimal. Divide 7.2 by 12 rather than by 10.' },
+    { value: 7.2, explanation: 'That is the average view duration in minutes, not a percentage of the 12-minute length.' },
+    { value: 166.7, explanation: 'That is the inverted ratio, 12 divided by 7.2. Percentage viewed is AVD divided by length.' },
+  ]}
+>
+A 12-minute video has an average view duration of 7.2 minutes. What is the average percentage viewed?
+</Exercise>
+
+<Exercise
+  id="mrbeast-viral-4-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Low CTR with high AVP.',
+    'High CTR with low AVP and a steep early retention drop.',
+    'Low CTR with low AVP.',
+    'High CTR with high AVP and expanding impressions.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Low CTR with high AVP suggests the opposite problem: packaging fails to attract clicks, yet the people who do click stay and watch. It points to weak title or thumbnail communication, not overpromising.',
+    2: 'Low CTR with low AVP suggests both packaging and delivery are weak, or the video reaches the wrong audience. It is not the signature of an overpromise specifically.',
+    3: 'High CTR with high AVP and expanding impressions is the aligned breakout pattern: the promise attracts attention and the video delivers, so the platform expands distribution.',
+  }}
+  hints={[
+    'Which combination says the promise pulled people in but the video did not keep them?',
+  ]}
+  solution={String.raw`Overpromising shows up as a strong click rate followed by weak retention: viewers click because of the title or thumbnail, then leave early when the content does not deliver the expected payoff. In the funnel model this is high $c$ with low $d$ (and low $r = d/L$) plus an early drop on the retention curve. Low CTR with high AVP is the under-promising pattern; low CTR with low AVP suggests a weak video or wrong audience; high CTR with high AVP and expanding impressions is the aligned success pattern.`}
+>
+Which metrics pattern most strongly suggests that a video's title and thumbnail overpromised relative to the video's content?
+</Exercise>
+
+<Exercise
+  id="mrbeast-viral-5-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write W as I c d. If impressions I are fixed and c changes to c(1 + δc) and d to d(1 + δd), divide the new watch time by the old.',
+    'Watch time increases exactly when (1 + δc)(1 + δd) is greater than 1. For a 25 percent CTR gain, set 1 + δc = 1.25 and solve for δd.',
+  ]}
+  solution={String.raw`Let total watch time be $W = I c d$ with impressions $I$ fixed and positive. After a packaging change, CTR becomes $c(1+\delta_c)$ and AVD becomes $d(1+\delta_d)$. The new watch time is $W_2 = I c(1+\delta_c) d(1+\delta_d)$. Dividing by the original $W_1 = I c d$ cancels $I$, $c$ and $d$ and leaves
+$W_2 / W_1 = (1+\delta_c)(1+\delta_d)$.
+Since $W_1$ is positive, $W_2$ is greater than $W_1$ exactly when $(1+\delta_c)(1+\delta_d) \gt 1$. Expanding gives $1 + \delta_c + \delta_d + \delta_c\delta_d \gt 1$, or $\delta_c + \delta_d + \delta_c\delta_d \gt 0$.
+
+If CTR rises by 25 percent, then $1+\delta_c = 1.25$. The condition becomes $1.25(1+\delta_d) \gt 1$, so $1+\delta_d \gt 0.8$ and $\delta_d \gt -0.2$. Thus AVD must fall by less than 20 percent for watch time to increase. An exact 20 percent drop gives $1.25 \times 0.80 = 1$, leaving watch time unchanged, which matches break-even AVD $d_2 = d_1/1.25 = 0.8 d_1$.`}
+>
+Starting from $W = I c d$, suppose impressions $I$ are held fixed and a packaging change alters CTR and AVD by fractional amounts $\delta_c$ and $\delta_d$. Prove that total watch time increases if and only if $(1+\delta_c)(1+\delta_d) \gt 1$, and find the exact percentage drop in AVD that cancels a 25 percent increase in CTR.
+</Exercise>
+
+## 6. Synthesis
+
+The handbook's first chapter treats virality as the outcome of a simple exchange: earn the click, then keep the viewer. In our model that exchange is the product $W = I c d$. Impressions measure opportunity, CTR measures how well the title and thumbnail convert opportunity into views, and average view duration measures how much of the promised value each view receives. Dividing watch time by length gives average percentage viewed, which makes retention comparable across different video lengths, and watch time per impression $c d$ captures the coupling between packaging and delivery. Titles and thumbnails set an expectation; content must fulfil it. High CTR with poor retention is an unstable trade, while strong retention with weak CTR leaves a good video unseen. The model is an accounting baseline, not the platform's algorithm: real recommendation blends many engagement and satisfaction signals, and real tests need enough impressions to separate signal from noise.
+
+<Synthesis title="YouTube virality metrics at a glance">
+- **Virality:** broad, rapid audience expansion through recommendation and sharing, not a single ratio on a small sample.
+- **Funnel identities:** $V = I c$, $W = V d = I c d$; convert CTR from percent to a fraction and minutes to hours by dividing by 60.
+- **Coupling:** watch minutes per impression $w = c d$; relative change multiplies, $W_2/W_1 = (1+\delta_c)(1+\delta_d)$, so a CTR gain helps only if AVD falls by less than the matching factor.
+- **Length normalisation:** average percentage viewed $r = d/L$; compare AVP and retention curves, not raw minutes across different lengths.
+- **Packaging promise:** legible, clear, honest title and thumbnail set a compelling expectation; mismatch shows up as high CTR with low AVP and early drop-off.
+- **Evidence:** sample size matters for CTR estimates, and platform ranking is multi-objective and proprietary, so treat the model as a reasoning baseline and test variants.
+</Synthesis>

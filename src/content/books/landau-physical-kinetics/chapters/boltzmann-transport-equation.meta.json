@@ -1,0 +1,145 @@
+{
+  "id": "boltzmann-transport-equation",
+  "bookId": "landau-physical-kinetics",
+  "title": "The Distribution Function, the Boltzmann Equation, and the H-Theorem",
+  "subtitle": "How a dilute gas forgets its past: phase-space bookkeeping, binary collisions, and irreversible entropy growth",
+  "chapterLabel": "Chapter I · Kinetic Theory of Gases · §§1, 3–4",
+  "pageRefs": "Chapter I, §§1, 3, 4, pp. 1–13 (1st English ed., 1981)",
+  "estimatedMinutes": 42,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "I"
+    ],
+    "sections": [
+      "1",
+      "3",
+      "4"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Phase space, partial derivatives, and the divergence theorem (refresher included)"
+    },
+    {
+      "label": "Basic Hamiltonian mechanics: conservation of energy and momentum in collisions"
+    },
+    {
+      "label": "Ideal gas law and elementary kinetic theory of gases"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "distribution-function",
+      "label": "Phase-space distribution function",
+      "description": "The mean number of molecules per unit phase-space volume, f(t, r, p), whose integrals give number density, bulk velocity, and energy density."
+    },
+    {
+      "id": "boltzmann-equation",
+      "label": "Boltzmann transport equation",
+      "description": "An evolution equation for f that balances free streaming in phase space against the gain and loss of molecules from binary collisions."
+    },
+    {
+      "id": "molecular-chaos",
+      "label": "Molecular chaos (Stosszahlansatz)",
+      "description": "The assumption that the two incoming molecules in a binary collision are statistically uncorrelated, so their joint density factorizes as f f₁."
+    },
+    {
+      "id": "collision-integral",
+      "label": "Boltzmann collision integral",
+      "description": "The rate of change of f from binary collisions, written as a gain term minus a loss term weighted by the transition rate and detailed balance."
+    },
+    {
+      "id": "h-theorem",
+      "label": "H-theorem",
+      "description": "The statement that H = ∫ f ln f d³x d³p cannot increase under the Boltzmann equation and is stationary only for a local Maxwellian distribution."
+    },
+    {
+      "id": "collision-invariant",
+      "label": "Collision invariants",
+      "description": "Functions of momentum such as 1, p, and p²/2m whose total is conserved by binary collisions, yielding continuity, momentum, and energy laws."
+    }
+  ],
+  "objectives": [
+    "Interpret the distribution function f(t, r, p) and derive the collisionless transport equation from Liouville's theorem.",
+    "Construct the Boltzmann collision integral for binary elastic collisions and explain the role of detailed balance and molecular chaos.",
+    "Compute mean free paths, collision frequencies, and characteristic molecular speeds from the Maxwellian distribution.",
+    "Prove the H-theorem by symmetrizing the collision integral and identify the equilibrium distribution from the equality condition.",
+    "Explain how collision invariants turn moments of the Boltzmann equation into macroscopic conservation laws and why the H-theorem is an irreversible, statistical statement."
+  ],
+  "definitions": [
+    {
+      "term": "Distribution function",
+      "symbol": "f(t, r, p)",
+      "meaning": "Defined so that f(t, r, p) d³r d³p is the mean number of molecules in the spatial volume element d³r around r with momentum in d³p around p."
+    },
+    {
+      "term": "Boltzmann collision integral",
+      "symbol": "C[f]",
+      "meaning": "The net rate per unit phase-space volume at which binary collisions create minus destroy molecules with momentum p."
+    },
+    {
+      "term": "Molecular chaos",
+      "symbol": "f₂(r, p₁; r, p₂) ≈ f f₁",
+      "meaning": "The assumption that momenta of molecules about to collide are uncorrelated, allowing the collision term to be closed in terms of the one-particle distribution."
+    },
+    {
+      "term": "Boltzmann H-functional",
+      "symbol": "H[f]",
+      "meaning": "H = ∫ f ln f d³x d³p. The theorem states dH/dt ≤ 0, so S = −k_B H + const is non-decreasing."
+    },
+    {
+      "term": "Collision invariant",
+      "symbol": "ψ(p)",
+      "meaning": "A molecular quantity whose sum over both incoming (or both outgoing) particles is unchanged in a collision: ψ(p) + ψ(p₁) = ψ(p′) + ψ(p₁′)."
+    },
+    {
+      "term": "Local Maxwellian",
+      "symbol": "f₀(t, r, p)",
+      "meaning": "The momentum distribution n(r,t) (2πmk_BT(r,t))^{-3/2} exp[−|p−mu(r,t)|²/(2mk_BT(r,t))] that makes the collision integral vanish while n, u, and T vary slowly in space and time."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Spatial density and bulk velocity",
+      "latex": "n(\\mathbf r,t)=\\int f(t,\\mathbf r,\\mathbf p)\\,d^3p,\\qquad \\mathbf u=\\frac{1}{n}\\int \\mathbf v\\,f\\,d^3p",
+      "note": "The first moments of the distribution function give the macroscopic fields."
+    },
+    {
+      "label": "Boltzmann transport equation",
+      "latex": "\\frac{\\partial f}{\\partial t}+\\mathbf v\\cdot\\nabla_{\\mathbf r}f+\\mathbf F\\cdot\\nabla_{\\mathbf p}f=C[f]",
+      "note": "Free streaming on the left, binary collisions on the right; F is an external force."
+    },
+    {
+      "label": "Collision integral",
+      "latex": "C[f]=\\int w'(\\mathbf p',\\mathbf p_1';\\mathbf p,\\mathbf p_1)\\bigl[f'f_1'-ff_1\\bigr]\\,d^3p_1\\,d^3p'\\,d^3p_1'",
+      "note": "The gain term creates pairs (p, p₁) from (p′, p₁′); detailed balance relates w′ to the reverse rate."
+    },
+    {
+      "label": "H-theorem",
+      "latex": "H=\\int f\\ln f\\,d^3x\\,d^3p,\\qquad \\frac{dH}{dt}\\le 0",
+      "note": "Equality holds only when f′f₁′ = f f₁ for every allowed collision, which forces f to be Maxwellian."
+    },
+    {
+      "label": "Maxwell-Boltzmann equilibrium",
+      "latex": "f_0(\\mathbf p)=n\\left(\\frac{1}{2\\pi m k_BT}\\right)^{3/2}\\exp\\!\\left(-\\frac{p^2}{2mk_BT}\\right)",
+      "note": "Normalized so that ∫ f₀ d³p = n; with bulk motion replace p by m(v − u)."
+    },
+    {
+      "label": "Mean free path estimate",
+      "latex": "\\lambda\\simeq\\frac{1}{\\sqrt{2}\\,n\\,\\sigma},\\qquad \\sigma=\\pi d^2",
+      "note": "For a hard-sphere gas of diameter d; the √2 comes from averaging the relative speed of colliding pairs."
+    }
+  ],
+  "researchConnections": [
+    "Direct simulation Monte Carlo (DSMC) and lattice Boltzmann methods solve the Boltzmann equation for rarefied and complex flows where the Navier-Stokes equations fail.",
+    "Kinetic equations of the Boltzmann type govern plasmas (Vlasov-Landau), neutron transport, radiative transfer, and phonon transport in solids.",
+    "The H-functional is a relative-entropy Lyapunov function; entropy-dissipating kinetic schemes and score-based diffusion models are built on closely related Fokker-Planck and transport equations."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "boltzmann-transport-equation",
+  "status": "implemented"
+}

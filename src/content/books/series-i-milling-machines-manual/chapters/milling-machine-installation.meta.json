@@ -1,0 +1,145 @@
+{
+  "id": "milling-machine-installation",
+  "bookId": "series-i-milling-machines-manual",
+  "title": "Installing, Levelling, and Commissioning a Series I Milling Machine",
+  "subtitle": "From uncrating and floor loads to lubrication and initial head settings for accurate first cuts",
+  "chapterLabel": "Chapter 1 · Installation",
+  "pageRefs": "Chapter 1, pp. 17–26 (Uncrating, Shortages, Cleaning, Installation, Handling, Foundation, Power Supply, Lubrication, Initial Settings)",
+  "estimatedMinutes": 42,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Basic mechanics: force, pressure, torque, and centre of gravity"
+    },
+    {
+      "label": "Reading a precision bubble level and a dial test indicator"
+    },
+    {
+      "label": "Working comfortably with metric and imperial machine-shop units"
+    },
+    {
+      "label": "Elementary electrical power relations for single- and three-phase motors"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "foundation-floor-loading",
+      "label": "Foundation and floor loading",
+      "description": "Checking that the floor, pads, and anchor points can carry the machine's weight and cutting forces without settlement or excessive vibration."
+    },
+    {
+      "id": "lifting-and-positioning",
+      "label": "Lifting and positioning",
+      "description": "Uncrating, inspecting for shortages, cleaning protective coatings, and lifting the machine by the column or base so the head stays upright and the table is never used as a sling point."
+    },
+    {
+      "id": "levelling-and-shimming",
+      "label": "Levelling and shimming",
+      "description": "Using a precision level on the table in two orthogonal axes and placing shims at support points so that anchor bolts preload the base without twisting it."
+    },
+    {
+      "id": "power-supply-protection",
+      "label": "Power supply and motor protection",
+      "description": "Matching the branch circuit, grounding, overload protection, and phase rotation to the motor nameplate before the spindle is first energised."
+    },
+    {
+      "id": "lubrication-circuits",
+      "label": "Lubrication circuits",
+      "description": "Applying the correct way oil, head oil, and spindle lubricant to sliding ways, lead screws, the quill, and the head reservoir before running under load."
+    },
+    {
+      "id": "initial-settings-tramming",
+      "label": "Initial settings and tramming",
+      "description": "Setting head tilt and nod to zero, checking spindle squareness with a dial indicator, and configuring the speed range, feed controls, and locks for the first cut."
+    }
+  ],
+  "objectives": [
+    "Plan a machine location from floor pressure, table travel, and service clearances.",
+    "Describe the safe sequence for uncrating, inspecting, cleaning, lifting, and positioning the machine.",
+    "Convert a precision-level reading into a shim thickness and level the table in both horizontal axes.",
+    "Verify that the electrical supply, grounding, rotation, and overload protection match the motor nameplate.",
+    "Prepare the lubrication points and head reservoir before the first spindle start.",
+    "Set the head upright, tram the spindle, and choose initial spindle speed and table feed from cutter diameter and feed per revolution."
+  ],
+  "definitions": [
+    {
+      "term": "Levelling",
+      "symbol": "Δz / L",
+      "meaning": "Making the machine's reference surfaces horizontal within a stated slope tolerance, measured as height change per unit span (for example millimetres per metre)."
+    },
+    {
+      "term": "Shim",
+      "symbol": "Δh",
+      "meaning": "A thin metal plate placed between a machine foot and its foundation pad to raise a low support point by a controlled height."
+    },
+    {
+      "term": "Bed twist",
+      "symbol": "τ",
+      "meaning": "Elastic warping of the base, knee, and column caused by bolting a non-coplanar four-point support down to the floor; it misaligns the table ways and tilts the spindle relative to the table."
+    },
+    {
+      "term": "Tramming",
+      "symbol": "θ ≈ δ / (2R)",
+      "meaning": "Sweeping a dial test indicator mounted in the spindle around a circle of radius R on the table to measure head tilt or nod from the reading difference δ at opposite points."
+    },
+    {
+      "term": "One-shot lubrication",
+      "symbol": "p_lube",
+      "meaning": "A manual pump that delivers metered oil through distribution lines to the table, saddle, knee, and column ways in a single stroke or handle pull."
+    },
+    {
+      "term": "Full-load current",
+      "symbol": "I_FL",
+      "meaning": "The current drawn by the motor at rated output, voltage, frequency, power factor, and efficiency; printed on the nameplate and used to size conductors and overload heaters."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Average floor contact pressure",
+      "latex": "p = \\frac{m g}{A}",
+      "note": "Static pressure under the machine footprint; check local pad pressure as well as the average."
+    },
+    {
+      "label": "Shim correction from a level reading",
+      "latex": "\\Delta h = \\frac{L\\,m\\,k}{1000}",
+      "note": "L is the support span in millimetres, m the bubble offset in divisions, and k the vial sensitivity in millimetres per metre per division."
+    },
+    {
+      "label": "Three-phase motor current",
+      "latex": "I = \\frac{P_{out}}{\\sqrt{3}\\,V\\,\\cos\\varphi\\,\\eta}",
+      "note": "Estimate full-load line current from rated mechanical output, line voltage, power factor, and efficiency; the nameplate value always governs."
+    },
+    {
+      "label": "Cutting speed from spindle speed",
+      "latex": "v_c = \\frac{\\pi D N}{1000}",
+      "note": "Cutter diameter D in millimetres and spindle speed N in revolutions per minute give surface speed v_c in metres per minute."
+    },
+    {
+      "label": "Table feed rate",
+      "latex": "F = f N",
+      "note": "Feed per revolution f in millimetres multiplied by spindle speed N gives linear table feed F in millimetres per minute."
+    },
+    {
+      "label": "Spindle tilt from a tramming sweep",
+      "latex": "\\theta \\approx \\frac{\\delta}{2R}",
+      "note": "A reading difference δ between diametrically opposite points at radius R measures angular misalignment of the spindle axis from the table normal."
+    }
+  ],
+  "researchConnections": [
+    "Precision machine-tool metrology uses laser interferometry, electronic levels, and ballbar tests to map geometric errors and verify that installation tolerances hold under thermal load.",
+    "Foundation and isolation design draws on structural dynamics: stiffness, damping, and natural frequency determine how cutting forces excite vibration and surface finish.",
+    "Condition monitoring of spindle bearings and feed drives uses vibration and temperature signatures, extending the manual's initial checks into predictive maintenance."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "milling-machine-installation",
+  "status": "implemented"
+}

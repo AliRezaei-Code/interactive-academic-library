@@ -1,0 +1,1324 @@
+{
+  "id": "how-to-think-about-algorithms",
+  "code": "TH-CS-06",
+  "title": "How to Think about Algorithms",
+  "shortTitle": "How to Think about Algorithms (Edmonds)",
+  "author": "Jeff Edmonds",
+  "edition": "2nd",
+  "year": 2024,
+  "group": "Computation",
+  "category": "Algorithms & Problem Solving",
+  "description": "A structured introduction to algorithm design through loop invariants, recursion, optimization problems, greedy algorithms, dynamic programming, and reductions, with exercises and partial solutions.",
+  "source": {
+    "file": "Jeff Edmonds - How to Think about Algorithms-Cambridge University Press (2024).pdf",
+    "dir": "downloads",
+    "pages": 618,
+    "sha256": "ae274216792b",
+    "alternateFile": "Jeff Edmonds - How to Think about Algorithms-Cambridge University Press (2024) (1).pdf",
+    "actualPages": 618
+  },
+  "concepts": [
+    "loop-invariants",
+    "recursion",
+    "dynamic-programming",
+    "greedy-algorithms"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "loop-invariants"
+  ],
+  "stats": {
+    "pages": 618,
+    "topLevelUnits": 7,
+    "totalNodes": 155,
+    "sectionNodes": 148,
+    "leafNodes": 122
+  },
+  "toc": [
+    {
+      "id": "introduction",
+      "number": null,
+      "title": "Introduction",
+      "page": 19,
+      "depth": 1,
+      "children": []
+    },
+    {
+      "id": "part-i-iterative-algorithms-and-loop-invariants",
+      "number": null,
+      "title": "Part I Iterative Algorithms and Loop Invariants",
+      "page": 21,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-1",
+          "number": "1",
+          "title": "Iterative Algorithms: Measures of Progress and Loop Invariants",
+          "page": 23,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-1-1",
+              "number": "1.1",
+              "title": "A Paradigm Shift: A Sequence of Actions vs. a Sequence of Assertions",
+              "page": 23,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            },
+            {
+              "id": "n-1-2",
+              "number": "1.2",
+              "title": "The Steps to Develop an Iterative Algorithm",
+              "page": 27,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            },
+            {
+              "id": "n-1-3",
+              "number": "1.3",
+              "title": "More about the Steps",
+              "page": 31,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            },
+            {
+              "id": "n-1-4",
+              "number": "1.4",
+              "title": "Different Types of Iterative Algorithms",
+              "page": 39,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            },
+            {
+              "id": "n-1-5",
+              "number": "1.5",
+              "title": "Code from Loop Invariants",
+              "page": 46,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            },
+            {
+              "id": "n-1-6",
+              "number": "1.6",
+              "title": "Typical Errors",
+              "page": 49,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            },
+            {
+              "id": "n-1-7",
+              "number": "1.7",
+              "title": "Exercises",
+              "page": 50,
+              "depth": 3,
+              "children": [],
+              "moduleId": "loop-invariants"
+            }
+          ],
+          "moduleId": "loop-invariants"
+        },
+        {
+          "id": "n-2",
+          "number": "2",
+          "title": "Examples Using More-of-the-Input Loop Invariants",
+          "page": 51,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-2-1",
+              "number": "2.1",
+              "title": "Coloring the Plane",
+              "page": 51,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-2-2",
+              "number": "2.2",
+              "title": "Deterministic Finite Automaton",
+              "page": 53,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-2-3",
+              "number": "2.3",
+              "title": "More of the Input vs. More of the Output",
+              "page": 60,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-3",
+          "number": "3",
+          "title": "Abstract Data Types",
+          "page": 65,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-3-1",
+              "number": "3.1",
+              "title": "Specifications and Hints at Implementations",
+              "page": 65,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-3-2",
+              "number": "3.2",
+              "title": "Link List Implementation",
+              "page": 73,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-3-3",
+              "number": "3.3",
+              "title": "Merging with a Queue",
+              "page": 79,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-3-4",
+              "number": "3.4",
+              "title": "Parsing with a Stack",
+              "page": 80,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-4",
+          "number": "4",
+          "title": "Narrowing the Search Space: Binary Search",
+          "page": 82,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-4-1",
+              "number": "4.1",
+              "title": "Binary Search Trees",
+              "page": 82,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-2",
+              "number": "4.2",
+              "title": "Magic Sevens",
+              "page": 84,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-3",
+              "number": "4.3",
+              "title": "VLSI Chip Testing",
+              "page": 86,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-4",
+              "number": "4.4",
+              "title": "Exercises",
+              "page": 90,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-5",
+          "number": "5",
+          "title": "Iterative Sorting Algorithms",
+          "page": 92,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-5-1",
+              "number": "5.1",
+              "title": "Bucket Sort by Hand",
+              "page": 92,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-2",
+              "number": "5.2",
+              "title": "Counting Sort (a Stable Sort)",
+              "page": 93,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-3",
+              "number": "5.3",
+              "title": "Radix Sort",
+              "page": 96,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-6",
+          "number": "6",
+          "title": "More Iterative Algorithms",
+          "page": 98,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-6-1",
+              "number": "6.1",
+              "title": "Euclid's GCD Algorithm",
+              "page": 98,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-2",
+              "number": "6.2",
+              "title": "Multiplying",
+              "page": 102,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-7",
+          "number": "7",
+          "title": "The Loop Invariant for Lower Bounds",
+          "page": 106,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-8",
+          "number": "8",
+          "title": "Key Concepts Summary: Loop Invariants and Iterative Algorithms",
+          "page": 115,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-8-1",
+              "number": "8.1",
+              "title": "Loop Invariants and Iterative Algorithms",
+              "page": 115,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-2",
+              "number": "8.2",
+              "title": "System Invariants",
+              "page": 117,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-9",
+          "number": "9",
+          "title": "Additional Exercises: Part I",
+          "page": 120,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-10",
+          "number": "10",
+          "title": "Partial Solutions to Additional Exercises: Part I",
+          "page": 142,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "part-ii-recursion",
+      "number": null,
+      "title": "Part II Recursion",
+      "page": 149,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-11",
+          "number": "11",
+          "title": "Abstractions, Techniques, and Theory",
+          "page": 151,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-11-1",
+              "number": "11.1",
+              "title": "Thinking about Recursion",
+              "page": 151,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-2",
+              "number": "11.2",
+              "title": "Looking Forward vs. Backward",
+              "page": 152,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-3",
+              "number": "11.3",
+              "title": "With a Little Help from Your Friends",
+              "page": 153,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-4",
+              "number": "11.4",
+              "title": "The Towers of Hanoi",
+              "page": 156,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-5",
+              "number": "11.5",
+              "title": "Checklist for Recursive Algorithms",
+              "page": 157,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-6",
+              "number": "11.6",
+              "title": "The Stack Frame",
+              "page": 162,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-7",
+              "number": "11.7",
+              "title": "Proving Correctness with Strong Induction",
+              "page": 164,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-12",
+          "number": "12",
+          "title": "Some Simple Examples of Recursive Algorithms",
+          "page": 167,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-12-1",
+              "number": "12.1",
+              "title": "Sorting and Selecting Algorithms",
+              "page": 167,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-2",
+              "number": "12.2",
+              "title": "Operations on Integers",
+              "page": 175,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-3",
+              "number": "12.3",
+              "title": "Ackermann's Function",
+              "page": 180,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-4",
+              "number": "12.4",
+              "title": "Fast Fourier Transformations",
+              "page": 181,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-5",
+              "number": "12.5",
+              "title": "Exercise",
+              "page": 186,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-13",
+          "number": "13",
+          "title": "Recursion on Trees",
+          "page": 187,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-13-1",
+              "number": "13.1",
+              "title": "Tree Traversals",
+              "page": 192,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-2",
+              "number": "13.2",
+              "title": "Simple Examples",
+              "page": 195,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-3",
+              "number": "13.3",
+              "title": "Heap Sort and Priority Queues",
+              "page": 198,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-4",
+              "number": "13.4",
+              "title": "Representing Expressions with Trees",
+              "page": 205,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-14",
+          "number": "14",
+          "title": "Recursive Images",
+          "page": 210,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-14-1",
+              "number": "14.1",
+              "title": "Drawing a Recursive Image from a Fixed Recursive and a Base Case Image",
+              "page": 210,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-14-2",
+              "number": "14.2",
+              "title": "Randomly Generating a Maze",
+              "page": 213,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-15",
+          "number": "15",
+          "title": "Parsing with Context-Free Grammars",
+          "page": 216,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-16",
+          "number": "16",
+          "title": "Key Concepts Summary: Recursion",
+          "page": 226,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-17",
+          "number": "17",
+          "title": "Additional Exercises: Part II",
+          "page": 229,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-18",
+          "number": "18",
+          "title": "Partial Solutions to Additional Exercises: Part II",
+          "page": 248,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "part-iii-optimization-problems",
+      "number": null,
+      "title": "Part III Optimization Problems",
+      "page": 257,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-19",
+          "number": "19",
+          "title": "Definition of Optimization Problems",
+          "page": 259,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-20",
+          "number": "20",
+          "title": "Graph Search Algorithms",
+          "page": 261,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-20-1",
+              "number": "20.1",
+              "title": "A Generic Search Algorithm",
+              "page": 261,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-2",
+              "number": "20.2",
+              "title": "Breadth-First Search for Shortest Paths",
+              "page": 266,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-3",
+              "number": "20.3",
+              "title": "Dijkstra's Shortest-Weighted-Path Algorithm",
+              "page": 271,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-4",
+              "number": "20.4",
+              "title": "Depth-First Search",
+              "page": 277,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-5",
+              "number": "20.5",
+              "title": "Recursive Depth-First Search",
+              "page": 281,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-6",
+              "number": "20.6",
+              "title": "Linear Ordering of a Partial Order",
+              "page": 282,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-7",
+              "number": "20.7",
+              "title": "Exercise",
+              "page": 285,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-21",
+          "number": "21",
+          "title": "Network Flows and Linear Programming",
+          "page": 286,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-21-1",
+              "number": "21.1",
+              "title": "A Hill-Climbing Algorithm with a Small Local Maximum",
+              "page": 288,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-2",
+              "number": "21.2",
+              "title": "The Primal-Dual Hill-Climbing Method",
+              "page": 294,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-3",
+              "number": "21.3",
+              "title": "The Steepest-Ascent Hill-Climbing Algorithm",
+              "page": 302,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-4",
+              "number": "21.4",
+              "title": "Linear Programming",
+              "page": 306,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-5",
+              "number": "21.5",
+              "title": "Exercises",
+              "page": 311,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-22",
+          "number": "22",
+          "title": "Greedy Algorithms",
+          "page": 312,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-22-1",
+              "number": "22.1",
+              "title": "Abstractions, Techniques, and Theory",
+              "page": 312,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-22-2",
+              "number": "22.2",
+              "title": "Examples of Greedy Algorithms",
+              "page": 325,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-22-3",
+              "number": "22.3",
+              "title": "Exercises",
+              "page": 338,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-23",
+          "number": "23",
+          "title": "Recursive Backtracking",
+          "page": 339,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-23-1",
+              "number": "23.1",
+              "title": "Recursive Backtracking Algorithms",
+              "page": 339,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-2",
+              "number": "23.2",
+              "title": "The Steps in Developing a Recursive Backtracking",
+              "page": 343,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-3",
+              "number": "23.3",
+              "title": "Pruning Branches",
+              "page": 347,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-4",
+              "number": "23.4",
+              "title": "Satisfiability",
+              "page": 349,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-5",
+              "number": "23.5",
+              "title": "Exercises",
+              "page": 352,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-24",
+          "number": "24",
+          "title": "Dynamic Programming Algorithms",
+          "page": 354,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-24-1",
+              "number": "24.1",
+              "title": "Start by Developing a Recursive Backtracking Algorithm",
+              "page": 354,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-2",
+              "number": "24.2",
+              "title": "The Steps in Developing a Dynamic Programming Algorithm",
+              "page": 358,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-3",
+              "number": "24.3",
+              "title": "Subtle Points",
+              "page": 364,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-4",
+              "number": "24.4",
+              "title": "The Longest-Common-Subsequence Problem",
+              "page": 382,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-5",
+              "number": "24.5",
+              "title": "Dynamic Programs as More-of-the-Input Iterative Loop Invariant Algorithms",
+              "page": 386,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-6",
+              "number": "24.6",
+              "title": "A Greedy Dynamic Program: The Weighted Job/Event Scheduling Problem",
+              "page": 389,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-25",
+          "number": "25",
+          "title": "Designing Dynamic Programming Algorithms via Reductions",
+          "page": 393,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-26",
+          "number": "26",
+          "title": "The Game of Life",
+          "page": 398,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-26-1",
+              "number": "26.1",
+              "title": "Graph G from Computation",
+              "page": 398,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-26-2",
+              "number": "26.2",
+              "title": "The Graph of Life",
+              "page": 400,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-26-3",
+              "number": "26.3",
+              "title": "Examples of the Graph of Life",
+              "page": 403,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-27",
+          "number": "27",
+          "title": "Solution Is a Tree",
+          "page": 408,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-27-1",
+              "number": "27.1",
+              "title": "The Solution Viewed as a Tree: Chains of Matrix Multiplications",
+              "page": 408,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-27-2",
+              "number": "27.2",
+              "title": "Generalizing the Problem Solved: Best AVL Tree",
+              "page": 413,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-27-3",
+              "number": "27.3",
+              "title": "All Pairs Using Matrix Multiplication",
+              "page": 415,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-27-4",
+              "number": "27.4",
+              "title": "Parsing with Context-Free Grammars",
+              "page": 416,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-28",
+          "number": "28",
+          "title": "Reductions and NP-Completeness",
+          "page": 420,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-28-1",
+              "number": "28.1",
+              "title": "Satisfiability Is at Least as Hard as Any Optimization Problem",
+              "page": 422,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-28-2",
+              "number": "28.2",
+              "title": "Steps to Prove NP-Completeness",
+              "page": 425,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-28-3",
+              "number": "28.3",
+              "title": "Example: 3-Coloring Is NP-Complete",
+              "page": 433,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-28-4",
+              "number": "28.4",
+              "title": "An Algorithm for Bipartite Matching Using the Network Flow Algorithm",
+              "page": 437,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-29",
+          "number": "29",
+          "title": "Randomized Algorithms",
+          "page": 441,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-29-1",
+              "number": "29.1",
+              "title": "Using Randomness to Hide the Worst Cases",
+              "page": 441,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-29-2",
+              "number": "29.2",
+              "title": "Solutions of Optimization Problems with a Random Structure",
+              "page": 445,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-30",
+          "number": "30",
+          "title": "Machine Learning",
+          "page": 449,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-31",
+          "number": "31",
+          "title": "Key Concepts Summary: Greedy Algorithms and Dynamic Programming",
+          "page": 457,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-31-1",
+              "number": "31.1",
+              "title": "Greedy Algorithms",
+              "page": 457,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-31-2",
+              "number": "31.2",
+              "title": "Dynamic Programming",
+              "page": 462,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-32",
+          "number": "32",
+          "title": "Additional Exercises: Part III",
+          "page": 472,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-32-1",
+              "number": "32.1",
+              "title": "Graph Algorithms",
+              "page": 472,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-32-2",
+              "number": "32.2",
+              "title": "Greedy Algorithms",
+              "page": 475,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-32-3",
+              "number": "32.3",
+              "title": "Dynamic Programming",
+              "page": 483,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-32-4",
+              "number": "32.4",
+              "title": "Reductions and NP-Completeness",
+              "page": 494,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-33",
+          "number": "33",
+          "title": "Partial Solutions to Additional Exercises: Part III",
+          "page": 500,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-33-1",
+              "number": "33.1",
+              "title": "Graph Algorithms",
+              "page": 500,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-33-2",
+              "number": "33.2",
+              "title": "Greedy Algorithms",
+              "page": 500,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-33-3",
+              "number": "33.3",
+              "title": "Dynamic Programming",
+              "page": 503,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-33-4",
+              "number": "33.4",
+              "title": "Reductions and NP-Completeness",
+              "page": 510,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-iv-additional-topics",
+      "number": null,
+      "title": "Part IV Additional Topics",
+      "page": 515,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-34",
+          "number": "34",
+          "title": "Existential and Universal Quantifiers",
+          "page": 517,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-35",
+          "number": "35",
+          "title": "Time Complexity",
+          "page": 526,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-35-1",
+              "number": "35.1",
+              "title": "The Time (and Space) Complexity of an Algorithm",
+              "page": 526,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-35-2",
+              "number": "35.2",
+              "title": "The Time Complexity of a Computational Problem",
+              "page": 531,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-36",
+          "number": "36",
+          "title": "Logarithms and Exponentials",
+          "page": 533,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-37",
+          "number": "37",
+          "title": "Asymptotic Growth",
+          "page": 536,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-37-1",
+              "number": "37.1",
+              "title": "Steps to Classify a Function",
+              "page": 537,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-37-2",
+              "number": "37.2",
+              "title": "More about Asymptotic Notation",
+              "page": 543,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-38",
+          "number": "38",
+          "title": "Adding-Made-Easy Approximations",
+          "page": 547,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-38-1",
+              "number": "38.1",
+              "title": "The Technique",
+              "page": 548,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-38-2",
+              "number": "38.2",
+              "title": "Some Proofs for the Adding-Made-Easy Technique",
+              "page": 552,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-39",
+          "number": "39",
+          "title": "Recurrence Relations",
+          "page": 558,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-39-1",
+              "number": "39.1",
+              "title": "The Technique",
+              "page": 558,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-39-2",
+              "number": "39.2",
+              "title": "Some Proofs",
+              "page": 561,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-40",
+          "number": "40",
+          "title": "A Formal Proof of Correctness",
+          "page": 567,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-41",
+          "number": "41",
+          "title": "Additional Exercises: Part IV",
+          "page": 569,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-41-1",
+              "number": "41.1",
+              "title": "Existential and Universal Quantifiers",
+              "page": 569,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-41-2",
+              "number": "41.2",
+              "title": "Time Complexity",
+              "page": 571,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-41-3",
+              "number": "41.3",
+              "title": "Asymptotic Growth",
+              "page": 572,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-41-4",
+              "number": "41.4",
+              "title": "Adding Made-Easy Approximations",
+              "page": 572,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-42",
+          "number": "42",
+          "title": "Partial Solutions to Additional Exercises: Part IV",
+          "page": 574,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-42-1",
+              "number": "42.1",
+              "title": "Existential and Universal Quantifiers",
+              "page": 574,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-42-2",
+              "number": "42.2",
+              "title": "Time Complexity",
+              "page": 578,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercise-solutions",
+      "number": null,
+      "title": "Exercise Solutions",
+      "page": 579,
+      "depth": 1,
+      "children": []
+    },
+    {
+      "id": "conclusion",
+      "number": null,
+      "title": "Conclusion",
+      "page": 606,
+      "depth": 1,
+      "children": []
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 8,
+    "coveredTopLevel": 0
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "id": "superfluidity-landau",
+  "bookId": "landau-stat-phys-2",
+  "title": "Elementary Excitations and Landau's Theory of Superfluidity",
+  "subtitle": "Phonons, rotons, the critical velocity, and how a gas of quasiparticles explains frictionless helium",
+  "chapterLabel": "Chapter III · Superfluidity (§§22, 23)",
+  "pageRefs": "Chapter III, §§22 and 23 (2nd English ed.)",
+  "estimatedMinutes": 48,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "III"
+    ],
+    "sections": [
+      "22",
+      "23"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Bose–Einstein statistics and the Planck distribution"
+    },
+    {
+      "label": "The Gibbs distribution and thermodynamic potentials"
+    },
+    {
+      "label": "Wave mechanics: momentum, wave vector, and the de Broglie relation"
+    },
+    {
+      "label": "Basic hydrodynamics: mass current and irrotational flow"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "elementary-excitation",
+      "label": "Elementary excitation",
+      "description": "A low-lying collective mode of a quantum liquid, labelled by momentum p and energy ε(p). Weakly excited states of a Bose liquid are described as a dilute gas of these independent quasiparticles."
+    },
+    {
+      "id": "phonon-roton-spectrum",
+      "label": "Landau phonon–roton spectrum",
+      "description": "The excitation curve of superfluid helium-4: linear phonon dispersion ε = cp at small momentum and a roton minimum near p0 with gap Δ and effective mass μ."
+    },
+    {
+      "id": "landau-criterion",
+      "label": "Landau criterion for superfluidity",
+      "description": "A body moving through the liquid at zero temperature cannot create a single excitation unless its speed exceeds v_c = min_p ε(p)/p. For helium-II the roton minimum sets v_c ≈ 58 m/s."
+    },
+    {
+      "id": "two-fluid-model",
+      "label": "Two-fluid model",
+      "description": "At nonzero temperature a superfluid is a mixture of an inviscid irrotational superfluid component and a normal component made of thermally excited quasiparticles that carries entropy and has finite viscosity."
+    },
+    {
+      "id": "normal-density",
+      "label": "Normal fluid density",
+      "description": "The mass density ρ_n associated with the drift of the quasiparticle gas. Phonons contribute proportionally to T⁴; rotons contribute exponentially as T^(−1/2) exp(−Δ/kT) and dominate near 1 K."
+    }
+  ],
+  "objectives": [
+    "Explain why the low-lying states of a Bose liquid are described by a gas of independent elementary excitations labelled by momentum.",
+    "State the Landau phonon–roton dispersion relation and interpret its parameters for helium-4.",
+    "Derive the Landau critical velocity from energy and momentum conservation and evaluate it from the roton parameters.",
+    "Compute the roton and phonon contributions to the normal fluid density as functions of temperature.",
+    "Use the two-fluid model to distinguish superfluid and normal mass currents, entropy transport, and quantized circulation."
+  ],
+  "definitions": [
+    {
+      "term": "Elementary excitation",
+      "symbol": "ε(p)",
+      "meaning": "A quantum of a collective mode of the liquid with momentum p and energy ε(p). Excitations are bosonic and are not conserved in number; a gas of them in thermal equilibrium has occupation n(ε) = 1/(e^{ε/kT} − 1)."
+    },
+    {
+      "term": "Phonon",
+      "symbol": "ε = cp",
+      "meaning": "A long-wavelength longitudinal density wave with linear dispersion and sound speed c. In helium-II c ≈ 238 m/s at low temperature."
+    },
+    {
+      "term": "Roton",
+      "symbol": "ε(p) ≈ Δ + (p − p₀)²/(2μ)",
+      "meaning": "The excitation near the local minimum of the helium-II dispersion at momentum p0/ħ ≈ 1.92 Å⁻¹, with gap Δ/k ≈ 8.65 K and effective mass μ ≈ 0.16 m_He. Rotons are collective short-wavelength modes, not bound pairs of atoms."
+    },
+    {
+      "term": "Landau critical velocity",
+      "symbol": "v_c = min_p ε(p)/p",
+      "meaning": "The largest speed at which a body can move through the liquid at zero temperature without creating a single elementary excitation. For helium-II the roton branch gives about 58 m/s."
+    },
+    {
+      "term": "Superfluid velocity",
+      "symbol": "v_s",
+      "meaning": "The velocity field of the condensate and coherent superfluid component. It is irrotational, curl v_s = 0, and its circulation around a loop is quantized in units of h/m_He."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Landau excitation spectrum",
+      "latex": "\\varepsilon(p) = \\begin{cases} cp, & p \\ll p_0, \\\\ \\Delta + \\dfrac{(p-p_0)^2}{2\\mu}, & p \\approx p_0 \\end{cases}",
+      "note": "Acoustic phonons at long wavelength and a roton minimum at finite momentum; the two branches meet smoothly in the full neutron-scattering curve."
+    },
+    {
+      "label": "Bosonic quasiparticle occupation",
+      "latex": "n(\\varepsilon) = \\frac{1}{e^{\\varepsilon/kT}-1}",
+      "note": "Excitations have zero chemical potential because their number is not conserved."
+    },
+    {
+      "label": "Landau criterion",
+      "latex": "v_c = \\min_p \\frac{\\varepsilon(p)}{p}, \\qquad v \\lt v_c \\;\\Longrightarrow\\; \\text{no single-excitation creation}",
+      "note": "In evaluating the criterion, p* satisfies p*² = p0² + 2μΔ on the roton branch."
+    },
+    {
+      "label": "Normal density integral",
+      "latex": "\\rho_n = \\frac{1}{3}\\int p^2\\left(-\\frac{\\partial n}{\\partial \\varepsilon}\\right)\\frac{d^3p}{(2\\pi\\hbar)^3}",
+      "note": "Mass density carried by a slow drift of the quasiparticle gas at temperature T."
+    },
+    {
+      "label": "Phonon and roton normal densities",
+      "latex": "\\rho_n^{\\text{ph}} = \\frac{2\\pi^2(kT)^4}{45\\hbar^3 c^5}, \\qquad \\rho_n^{\\text{rot}} = \\frac{p_0^2}{3kT}n_r",
+      "note": "Roton density n_r = [4πp0²/(2πħ)³] sqrt(2πμkT) exp(−Δ/kT) in the Boltzmann regime kT much less than Δ."
+    },
+    {
+      "label": "Two-fluid mass current and circulation",
+      "latex": "\\mathbf j = \\rho_s\\mathbf v_s + \\rho_n\\mathbf v_n, \\qquad \\oint \\mathbf v_s\\cdot d\\mathbf l = n\\frac{h}{m}",
+      "note": "Total density ρ = ρ_s + ρ_n; entropy is carried by the normal component; superflow is irrotational with quantized circulation."
+    }
+  ],
+  "researchConnections": [
+    "Engineered roton minima have been observed in dipolar Bose–Einstein condensates and in cavity-coupled gases, where tuning interactions makes the Landau criterion and roton softening experimentally accessible.",
+    "Superfluid neutrons and protons in neutron stars form a quantum liquid whose quantized vortices pin to the crust and produce pulsar glitches; Landau's quasiparticle picture underlies superfluid hydrodynamics there.",
+    "Quantum turbulence, second sound, and analogue gravity in flowing Bose fluids all build on the two-fluid description and the phonon–roton spectrum introduced in these sections."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "superfluidity-landau",
+  "status": "implemented"
+}

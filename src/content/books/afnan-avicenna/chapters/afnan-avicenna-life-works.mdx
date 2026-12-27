@@ -1,0 +1,333 @@
+export const calendarSteps = [
+  {
+    op: 'Fix the length of a mean Hijri year',
+    from: String.raw`12 \text{ lunar months}`,
+    to: String.raw`12 \times 29.53059 = 354.367\ \text{days}`,
+    why: 'The Islamic calendar is lunar. Twelve mean synodic months of 29.53059 days give a mean year of 354.367 days. Actual months alternate between 29 and 30 days with leap days intercalated in a thirty-year cycle, but the mean value is what a continuous conversion uses.',
+  },
+  {
+    op: 'Fix the length of a solar year',
+    from: String.raw`\text{Gregorian mean year}`,
+    to: String.raw`365.2425\ \text{days}`,
+    why: 'The Gregorian calendar averages 365.2425 days per year. Its epoch convention places the Hijra in 622 CE. The error of the approximation stays below about half a year once months within a year are ignored.',
+  },
+  {
+    op: 'Convert one Hijri year into solar years',
+    from: String.raw`r = \frac{354.367}{365.2425}`,
+    to: String.raw`r = 0.97022`,
+    why: 'Dividing the mean Hijri year by the mean solar year gives the number of solar years in one Hijri year. Because a Hijri year is about eleven days shorter, r is slightly less than one, so a given number of Hijri years spans fewer solar years.',
+    identity: String.raw`\frac{354.367}{365.2425} = 0.97022\ldots`,
+  },
+  {
+    op: 'Convert a Hijri year number to the Common Era',
+    from: String.raw`Y_{\mathrm{CE}} = 622 + r\,Y_{\mathrm{AH}}`,
+    to: String.raw`Y_{\mathrm{CE}} \approx 622 + 0.97022\,Y_{\mathrm{AH}}`,
+    why: 'Year 1 AH begins in 622 CE. Each elapsed Hijri year contributes r solar years. Substituting a Hijri year number approximates the Common Era date at the start of that Hijri year, up to the neglected position within the year.',
+  },
+  {
+    op: 'Test the formula on the endpoints of the biography',
+    from: String.raw`Y_{\mathrm{AH}} = 370 \quad\text{and}\quad Y_{\mathrm{AH}} = 428`,
+    to: String.raw`Y_{\mathrm{CE}} \approx 980.98 \quad\text{and}\quad 1037.26`,
+    why: 'Avicenna was born in 370 AH and died in 428 AH. The formula places the endpoints at about 981 and 1037 CE, matching the conventional dates 980 and 1037. The difference gives about 56.3 solar years by year number, or roughly 56.8 years once the months within each year are counted.',
+    geometry: 'Plot CE against AH: a straight line of slope r and intercept 622. The life span covers sixty-two hundredths of a solar year less than the same number of Hijri years.',
+  },
+];
+
+<PrereqNote>
+The chapter assumes only a broad sense of the political map of the medieval Islamic world: the Samanids in Transoxiana and Khurasan, the Buyids in western Iran, the Ghaznavids to the east, and the Kakuyids in Isfahan. No Arabic or Persian is required; titles are transliterated and translated when introduced. Dates are given in both calendars, and the conversion used in the interactive equation is derived below.
+</PrereqNote>
+
+Soheil M. Afnan's *Avicenna: His Life and Works* (1958) devotes its second chapter to the life and writings of Ibn Sina, known in Latin Europe as Avicenna. The chapter is the hinge of the book. Chapter I paints tenth-century Persia as a patchwork of competing dynasties and a brilliant culture of libraries, courts, and correspondence. The later chapters examine Avicenna's logic, metaphysics, psychology, religion, medicine, and reception. Chapter II has to connect the two: a wandering scholar in a violent century on one side, and one of the largest philosophical and medical corpora of the pre-modern world on the other.
+
+We follow Afnan's narrative as a historian would: asking where the information comes from, what the sources want us to see, where dates are approximate, and how the structure of the works reflects the circumstances of their composition. Two quantitative tools help. One converts between the Hijri and Common Era calendars; the other maps the architecture of the *Book of Healing* (*al-Shifa'*).
+
+<SourceRef>Afnan, Avicenna: His Life and Works (1958), ch. II, "Life and Works of Avicenna", pp. 57–82</SourceRef>
+
+## 1. The chapter and its sources: an autobiography continued by a student
+
+Afnan's chapter rests on a narrow but remarkable documentary base. Almost every later account of Avicenna's life goes back to two short Arabic texts from the circle of his closest pupil. The first is an autobiographical fragment that Avicenna dictated to Abu 'Ubayd al-Juzjani: it follows his birth, education in Bukhara, early mastery of logic, geometry, philosophy, and medicine, his access to the Samanid palace library, and his first works, stopping when he met al-Juzjani in Jurjan around 403 AH (1012–1013 CE). The second is al-Juzjani's continuation, covering Rayy, Hamadan, and Isfahan, the service under various princes, the composition and loss of manuscripts, the imprisonment at Fardajan, the death in 1037, and a list of works. Later biographers such as Bayhaqi, Ibn al-Qifti, and Ibn Abi Usaybi'a retell this core, and no independent rival biography from his century survives.
+
+<Definition term="Autobiography–biography complex">
+The two-part source for Avicenna's life. **Part one:** the autobiographical fragment dictated by Avicenna to al-Juzjani, covering roughly 980–1013. **Part two:** al-Juzjani's continuation, covering 1013–1037, plus a catalogue of works. All later medieval biographies derive from these texts, so their perspective, omissions, and emphases shape the entire tradition.
+</Definition>
+
+Three consequences follow. Chronology is uneven: for the early years we have a first-person account and little else; for the later years a devoted disciple who was often an eyewitness, sometimes a participant, and always an advocate. The sources are selective in a purposeful way: Avicenna's fragment presents the making of a philosopher, a gifted boy who exhausts his teachers and masters medicine by sixteen, which is a recognizable genre, the philosophical *vita*. And the works list is not a modern bibliography with dates: it records titles as the school remembered them, leaving later scholarship to sort out genuine works, student redactions, and dates.
+
+<Rigor>
+Three tests help when using the chapter as evidence. **(1) Attestation:** is a claim present in the autobiographical fragment, in al-Juzjani's continuation, or only in a much later writer? **(2) Cross-checking:** does it fit independent material such as the correspondence with al-Biruni, the prologues and cross-references inside the works, and datable manuscripts? **(3) Interest:** what work is a detail doing for the source? The palace-library story magnifies both Avicenna's genius and Samanid prestige; the story of rapid composition shows the master's energy. Such anecdotes are evidence for the self-image of the Avicennan school as well as for events.
+</Rigor>
+
+Afnan is a narrative historian rather than a source critic. He follows the autobiography and al-Juzjani closely, weaves the works into the life, and uses Chapter I's Persia as the stage. That makes Chapter II an excellent introduction and chronology; it does not relieve the reader of asking where each claim comes from.
+
+## 2. Afshana and Bukhara: the making of a scholar
+
+Avicenna was born in 370 AH, conventionally 980 CE, in Afshana, a village near Bukhara in Transoxiana under the Samanids. His father came from Balkh and belonged to the provincial administration; his mother, Sitara, bore a Persian name. The autobiography describes an education that moved quickly from the Qur'an and Arabic letters to jurisprudence, logic, geometry, natural philosophy, and medicine. Logic and geometry were taught by a tutor, probably Abu 'Abdallah al-Natili; Avicenna read Aristotle's logical corpus and Ptolemy's *Almagest*.
+
+The famous episode of the *Metaphysics* belongs here. Avicenna read Aristotle's *Metaphysics* many times without grasping its point until he found a short work by al-Farabi on the intentions of the *Metaphysics*. With that key the book became intelligible, and he is said to have given alms in gratitude. The story captures a real feature of the landscape: Aristotle's logical and physical works were studied in the Islamic world, while the *Metaphysics* had no clear place in the curriculum until al-Farabi supplied a framework. Avicenna's own metaphysics would later put the book on a new footing.
+
+Medicine became the public face of his learning. According to the autobiography he was practising as a young man, and his reputation brought him to the Samanid amir Nuh ibn Mansur in the late 990s. The amir is said to have given him access to the royal library of Bukhara, stocked with Greek science in Arabic translation, Persian chronicles, and Arabic poetry. The episode fits the genre of the philosopher's life: the precocious youth is rewarded, and the ruler's treasures are opened to him.
+
+The political world that supported this brilliance did not last. The Samanid state weakened through the 990s, and in 389 AH (999 CE) Bukhara fell to the Qarakhanids. Avicenna's father died around the same time. With neither court nor family base, he left for Gurganj in Khwarazm. Two early works are commonly associated with the Bukhara period: a short treatise on the soul dedicated to the Samanid ruler, and *Philosophy for the Prosodist* (*al-Hikma al-'Arudiya*), an early survey of the philosophical sciences.
+
+## 3. A career in motion: Gurganj, Jurjan, Rayy, Hamadan, Isfahan
+
+Afnan organizes the rest of the life around the courts that employed Avicenna. The exact year of each move is debated, and the borders between periods are conventions; the broad sequence follows the autobiography and al-Juzjani.
+
+**Gurganj (Khwarazm), c. 394–402 AH (c. 1004–1012).** Avicenna settled at the court of the Ma'munid rulers, in the scholarly orbit of al-Biruni, with whom he later exchanged questions and answers on Aristotle and natural philosophy. Around 402 AH he left "through necessity", probably as the Ghaznavid ruler Mahmud of Ghazna extended his power westward.
+
+**Jurjan (Gurgan), 403–404 AH (1012–1013).** A short stay in a small Ziyarid court, where he met the young al-Juzjani. The meeting is the hinge between the two parts of the autobiography complex: al-Juzjani became companion, secretary, and eventual biographer, and from this point the narrative has an eyewitness.
+
+**Rayy, c. 404–405 AH (1014–1015).** A Buyid centre near modern Tehran, ruled in practice by Sayyida Shirin for her son Majd al-Dawla. Avicenna worked as a physician. Later sources and much modern scholarship place the completion of the *Canon of Medicine* and the beginning of the *Book of Healing* in this stretch or the next.
+
+**Hamadan, 405–413 AH (1015–1023).** The Buyid ruler Shams al-Dawla appointed Avicenna as physician and twice as vizier. These were the most politically exposed years of his life: he lectured, treated patients, administered a province, and kept writing. Al-Juzjani reports that the students asked for a comprehensive philosophical work, and that the *Shifa'* was composed under this pressure. When Shams al-Dawla died in 412 AH (1021), his successor tried to keep Avicenna in office. Avicenna hid with a merchant patron, Abu Ghalib al-Attar, while negotiating with the Kakuyid ruler of Isfahan. The Hamadan court suspected him of correspondence with its rival; al-Attar's house was searched, and Avicenna was imprisoned in the fortress of Fardajan for several months. He escaped, according to al-Juzjani, disguised as a Sufi with his brother, al-Juzjani, and two servants, and made for Isfahan.
+
+<Definition term="Fardajan">
+The fortress near Hamadan where Avicenna was held around 1021–1022 after the fall of his patron Shams al-Dawla. Al-Juzjani's account of the arrest, imprisonment, and escape is one of the most vivid episodes of the biography and one of the hardest to check against independent evidence.
+</Definition>
+
+<Intuition>
+Picture the map as a sequence of library desks, each attached to a prince's court. The patron gets prestige, medical service, and counsel; the scholar gets a salary, a roof, and students. When the patron dies or the political wind shifts, the desk is pulled away. The itinerary is a sequence of patronage contracts, and the works listed in the sources cluster where a contract held long enough for a large project.
+</Intuition>
+
+**Isfahan, 414–428 AH (1024–1037).** The Kakuyid ruler 'Ala' al-Dawla Muhammad received Avicenna with honour and made him a close adviser and physician. This was the longest stable period of his later life, though not a quiet one: Avicenna accompanied the ruler on campaigns, and around 1030 CE Isfahan was briefly occupied by the Ghaznavids, forcing patron and philosopher to withdraw to Khuzistan. The *Shifa'* was completed in this period, the concise *Remarks and Admonitions* (*al-Isharat wa-l-Tanbihat*) was begun or reshaped, and two works were dedicated to 'Ala' al-Dawla: the Persian summa *Danishnama-i 'Ala'i* and a treatise on the pulse. Avicenna died in 428 AH (1037) at Hamadan while accompanying his patron on a campaign, after a severe colic from which he had long suffered. He was buried at Hamadan.
+
+### Placing events on the calendar
+
+The narrative mixes Hijri dates from the Arabic sources with Common Era dates in modern accounts. Because the Hijri year follows the moon and is about eleven days shorter than the solar year, a simple conversion links the two systems.
+
+<Derivation title="Converting Hijri years to the Common Era" steps={calendarSteps} />
+
+<InteractiveEquation
+  title="Avicenna's lifespan on the Hijri and Common Era calendars"
+  formula={String.raw`Y_{\mathrm{CE}} \approx 622 + \frac{354.367}{365.2425}\,Y_{\mathrm{AH}}`}
+  symbols={[
+    { symbol: "Y_{\\mathrm{AH}}", label: "Hijri year", meaning: "Year number in the Islamic lunar calendar, running from 1 AH (622 CE)." },
+    { symbol: "Y_{\\mathrm{CE}}", label: "Common Era year", meaning: "Approximate solar year number at the start of the Hijri year, according to the Gregorian mean year." },
+    { symbol: "354.367", label: "Mean Hijri year (days)", meaning: "Twelve mean lunar months of 29.53059 days each." },
+    { symbol: "365.2425", label: "Mean solar year (days)", meaning: "The Gregorian calendar mean year length." },
+  ]}
+  controls={[{ key: "ah", label: "Hijri year", min: 370, max: 428, step: 1, defaultValue: 414 }]}
+  readout={(v) => {
+    const ah = Math.round(v.ah);
+    const r = 354.367 / 365.2425;
+    const ce = 622 + r * ah;
+    const age = (ah - 370) * r;
+    const share = ((ah - 370) / (428 - 370)) * 100;
+    let period;
+    if (ah <= 388) period = "Afshana and Bukhara: education and the Samanid library";
+    else if (ah <= 402) period = "Gurganj (Khwarazm): Ma'munid court and early works";
+    else if (ah <= 404) period = "Jurjan: meets al-Juzjani";
+    else if (ah <= 413) period = "Rayy and Hamadan: physician and vizier; Canon and Shifa'";
+    else period = "Isfahan: court of 'Ala' al-Dawla; late works";
+    return [
+      { label: "Hijri year", value: String(ah) + " AH" },
+      { label: "Common Era (approx.)", value: ce.toFixed(1) + " CE", tone: "accent" },
+      { label: "Age since birth (solar)", value: age.toFixed(1) + " years" },
+      { label: "Share of the 58-year span", value: share.toFixed(1) + "%" },
+      { label: "Period (approximate)", value: period },
+    ];
+  }}
+  note="At the default 414 AH the readout is 1023.7 CE, an age of about 42.7 solar years, and 75.9% of the span from 370 to 428 AH. At 428 AH the formula gives 1037.3 CE and 56.3 solar years by year number; counting the months from Safar 370 to Ramadan 428 gives about 56.8 years. Period labels are approximate and follow the usual narrative; the dates of particular moves are debated."
+/>
+
+Move the slider from 370 to 428 and watch the period label change. The boundaries are approximate, and some dates that matter most, such as the year the *Shifa'* was finished or the length of the Fardajan imprisonment, are reported differently by different sources.
+
+## 4. The encyclopaedic corpus: al-Shifa' and its architecture
+
+Afnan presents the *Book of Healing* (*Kitab al-Shifa'*) as the summit of Avicenna's philosophical work. The name means "the healing" or "the cure" of ignorance, and the book is an encyclopaedia of the philosophical sciences. According to al-Juzjani it grew out of requests from Avicenna's students in Hamadan for a comprehensive exposition of the whole curriculum. It was begun in the Hamadan period, parts were lost during a military campaign, and the surviving text was completed in Isfahan in the mid-1020s; modern scholarship debates the relative dates of its logical and physical sections, but the general shape is not in doubt.
+
+The work has four parts. **Logic** comes first, in nine treatises following the Aristotelian logical corpus from Porphyry's *Isagoge* through the *Categories*, *On Interpretation*, the *Prior* and *Posterior Analytics*, the *Topics*, the *Sophistical Refutations*, the *Rhetoric*, and the *Poetics*. **Natural philosophy** follows in eight treatises, covering physics, the heavens, generation and corruption, meteorology, the soul, plants, and animals among other topics. **Mathematics** has four treatises following the quadrivium: arithmetic, geometry, astronomy, and music. **Metaphysics** is one treatise, the *Ilahiyyat*, which moves from being as being and the causes to the existence and nature of God, the procession of the cosmos from the One, providence, prophecy, worship, and the afterlife.
+
+<Definition term="Al-Shifa' (The Book of Healing)" symbol="Kitab al-Shifa'">
+Avicenna's four-part philosophical encyclopaedia: **logic** in nine treatises, **natural philosophy** in eight, **mathematics** in four, and **metaphysics** in one, twenty-two treatises in total. Its order follows the curriculum of the philosophical sciences, with logic as the instrument, the natural and mathematical sciences as the study of the sensible world, and metaphysics as the culminating science of being and of God.
+</Definition>
+
+<InteractiveEquation
+  title="The architecture of al-Shifa': shares of the four sciences"
+  formula={String.raw`T = L + N + M + 1,\qquad s_X = \frac{X}{T}`}
+  symbols={[
+    { symbol: "L", label: "Logic treatises", meaning: "Number of treatises on logic; the standard structure has 9." },
+    { symbol: "N", label: "Natural philosophy treatises", meaning: "Number of treatises on physics, the heavens, living things; the standard structure has 8." },
+    { symbol: "M", label: "Mathematics treatises", meaning: "Number of treatises on arithmetic, geometry, astronomy, music; the standard structure has 4." },
+    { symbol: "1", label: "Metaphysics treatise", meaning: "The single Ilahiyyat, the culminating treatise of the encyclopaedia." },
+    { symbol: "T", label: "Total treatises", meaning: "L + N + M + 1; 22 for the standard structure." },
+  ]}
+  controls={[
+    { key: "L", label: "Logic treatises L", min: 1, max: 12, step: 1, defaultValue: 9 },
+    { key: "N", label: "Natural philosophy treatises N", min: 1, max: 12, step: 1, defaultValue: 8 },
+    { key: "M", label: "Mathematics treatises M", min: 1, max: 8, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const L = Math.round(v.L);
+    const N = Math.round(v.N);
+    const M = Math.round(v.M);
+    const T = L + N + M + 1;
+    const pct = (x) => ((x / T) * 100).toFixed(1) + "%";
+    const branches = [
+      { name: "Logic", n: L },
+      { name: "Natural philosophy", n: N },
+      { name: "Mathematics", n: M },
+      { name: "Metaphysics", n: 1 },
+    ];
+    const largest = branches.reduce((a, b) => (b.n > a.n ? b : a));
+    return [
+      { label: "Total treatises T", value: String(T), tone: "accent" },
+      { label: "Logic", value: L + " treatises, " + pct(L) },
+      { label: "Natural philosophy", value: N + " treatises, " + pct(N) },
+      { label: "Mathematics", value: M + " treatises, " + pct(M) },
+      { label: "Metaphysics", value: "1 treatise, " + pct(1) },
+      { label: "Largest branch", value: largest.name + " (" + pct(largest.n) + ")" },
+    ];
+  }}
+  note="At the standard values 9, 8, 4, the total is 22 treatises: logic 40.9%, natural philosophy 36.4%, mathematics 18.2%, metaphysics 4.5%. Shares by treatise count differ from shares by text bulk: in the surviving text logic occupies roughly 43%, natural philosophy 32%, mathematics 16%, and metaphysics 9%. The single metaphysical treatise is architecturally the culmination even though it is the shortest branch by count."
+/>
+
+The two measures teach different lessons. By number of treatises logic dominates with 40.9%, followed by natural philosophy at 36.4%, mathematics at 18.2%, and metaphysics at 4.5%. By bulk of surviving text the proportions are roughly 43%, 32%, 16%, and 9%. The order of the curriculum is not proportional to either. Logic comes first as the instrument of all the sciences; natural philosophy and mathematics study the sensible world under different aspects; metaphysics comes last because it studies being as being and the first cause and supplies principles the other sciences presuppose. A one-treatise branch can be the keystone of the arch.
+
+<Definition term="Al-Najat (The Salvation)">
+A compact summary of the philosophical sciences: logic, natural philosophy, and metaphysics, with a mathematical section added by al-Juzjani. Where the *Shifa'* is expansive and argumentative, the *Najat* compresses the same curriculum into a handbook.
+</Definition>
+
+## 5. Medicine, the sciences, and the late works
+
+The medical encyclopaedia, *al-Qanun fi al-Tibb* (*Canon of Medicine*), is the work through which Avicenna's name remained familiar longest in Europe. It was begun in Gurganj, continued in Rayy, and completed at Hamadan around 1025. Its five books organize a vast field: general principles (elements, temperaments, humours, members, faculties, health and disease); a materia medica of simple drugs; diseases of particular organs from head to foot; fevers, crises, and conditions affecting the body as a whole, including wounds and poisons; and a dispensatory of compound remedies. The arrangement is pedagogical: theory, then simples, then local pathology, then general pathology, then prescriptions. Latin translations in the twelfth century, above all the version associated with Gerard of Cremona in Toledo, made the *Canon* a standard textbook in European universities until the seventeenth century.
+
+Medicine was not a sideline, nor was it the whole of his science. Within the *Shifa'*, natural philosophy includes physics, cosmology, meteorology, psychology, botany, and zoology; mathematics includes arithmetic, geometry, astronomy, and music. The psychology of the *Shifa'*, known to the Latin West as the *De Anima*, contains the thought experiment of the "flying man": a person suspended in the air, with senses cut off and limbs unfelt, would still affirm his own existence, so self-awareness does not depend on the body at the level of the intellect. In astronomy, Avicenna discussed physical objections to Ptolemaic planetary models while accepting the mathematical predictions of the *Almagest*.
+
+The later works, associated with Isfahan and 'Ala' al-Dawla, show another side of the corpus. The *Remarks and Admonitions* (*al-Isharat wa-l-Tanbihat*) is brief, allusive, and deliberately demanding; it covers logic, physics, and metaphysics and ends with chapters on spiritual exercises and the return of the soul. The *Danishnama-i 'Ala'i*, written in Persian for the same ruler, is a seven-part summa covering logic, metaphysics, physics, geometry, astronomy, arithmetic, and music, and it helped make Persian prose a vehicle for philosophy. Alongside these are allegorical recitals: *Hayy ibn Yaqzan* (Living, Son of Awake), *The Epistle of the Bird*, and *The Treatise on Love*. They dramatize the soul, knowledge, and return to the source rather than arguing them, and they are sometimes connected with a project Avicenna calls "Oriental philosophy" (*al-hikma al-mashriqiyya*), a wisdom for an inner circle whose exact character remains one of the liveliest questions in Avicenna studies.
+
+The corpus was also a collective product. Al-Juzjani served as secretary and editor; students requested the *Shifa'* and copied it; sections lost on campaign were reconstructed; shorter works were dictated or written on the move. Modern catalogues attribute around four hundred and fifty titles to Avicenna, of which roughly half survive; not all attributions are genuine, and some works are summaries or redactions by students.
+
+<Counterexample title="The solitary genius in the library">
+A popular picture has Avicenna sitting alone in a palace library and producing encyclopaedias by sheer individual effort. The *Shifa'* was the work of a single governing intellect, but its production was social. Students requested it; al-Juzjani served as secretary; parts were lost on a campaign and reconstructed from other copies; chapters were composed amid court business and warfare. The solitary-genius image gets the intellectual achievement right and the causal story wrong.
+</Counterexample>
+
+## 6. Reading Afnan's chapter critically
+
+Afnan's strengths are real. He writes with clarity and momentum, knows the primary sources at first hand, connects the geography of Iran and Transoxiana to the itinerary, and keeps the works in view. For a reader who wants orientation to Avicenna's life and a guided tour of the corpus, the chapter still works.
+
+Its limits follow from its date and genre. The source base is almost entirely the autobiography–biography complex; Afnan retells it with occasional critical remarks but does not systematically separate the documented from the traditional. The chronology of the works has been revised substantially since 1958: Dimitri Gutas, David Reisman, Jules Janssens, and Yahya Michot have shown that the order and dating of the *Shifa'*, the *Najat*, and the *Isharat* are more complicated than a simple sequence from Hamadan to Isfahan allows. The life-and-works format treats each text as a product of a period and a patron, which illuminates occasions less than the internal logic of the philosophy; Afnan's later chapters supply what Chapter II leaves out. And the book belongs to a mid-twentieth-century current that presented Avicenna as a great Persian thinker to a Western readership, which explains its enthusiasm and some of its emphases, including the weight given to the "Oriental" theme.
+
+<Why question="Why does a life-and-works chapter organize the corpus by place and patron, and what does that organization reveal or hide?">
+  <WhyLevel title="Intuition" depth={1}>
+    A scholar needs a stipend, and a prince needs a physician and an adviser. Large books need years of relative stability, paper, scribes, and students. When the patron dies or the city is occupied, the author moves. The sequence of courts gives a first explanation for the sequence of books: the *Canon* belongs to the medical years, the *Shifa'* to the teaching years, the late concise works to the court of 'Ala' al-Dawla.
+  </WhyLevel>
+  <WhyLevel title="Structure of the evidence" depth={2}>
+    A chronology of occasions cannot explain why the *Najat* covers the same ground as the *Shifa'* in compressed form, or why the *Isharat* returns to logic and metaphysics in a new key. Those relations are internal: one work is an abridgement, another a reworking, another addresses a different audience. The life-and-works format can record them, but it tends to place them side by side as products of successive periods instead of asking how the texts depend on one another.
+  </WhyLevel>
+  <WhyLevel title="Three kinds of order" depth={3}>
+    **Chronological order** asks when a text was written. **Systematic order** asks how its parts depend on one another, as logic precedes metaphysics in the *Shifa'*. **Pedagogical order** asks what a particular audience needed, as the Persian *Danishnama* serves a ruler who did not read Arabic comfortably. A biography conflates the three when it equates "written later" with "more advanced". Modern scholarship keeps them apart by dating manuscripts, comparing parallel passages, and reconstructing teaching circles.
+  </WhyLevel>
+  <WhyLevel title="Research directions" depth={4}>
+    David Reisman's work on the making of the Avicennan tradition treats the works as the product of an ongoing school with its own practices of dictation, revision, student questions, and circulating notebooks. Dimitri Gutas has argued that the *Shifa'* presents the public Peripatetic teaching while a separate "Oriental" philosophy was reserved for qualified readers, and he has challenged romantic readings of that project. Manuscript studies and digital catalogues now trace recensions and variants across centuries. Afnan's chapter supplies orientation and hypotheses; the history of texts tests them.
+  </WhyLevel>
+</Why>
+
+<Research>
+<ResearchConnection title="From the biography of a hero to the history of a tradition">
+Modern Avicenna research has moved from the biography of a single genius to the history of a tradition. Manuscript collections in Istanbul, Tehran, and European libraries preserve hundreds of treatises and student notes; critical editions of the *Shifa'*'s metaphysical and physical books have replaced older printed versions; studies of the correspondence with al-Biruni illuminate how natural philosophy was debated across courts. The Latin reception adds another field: translations of the *Canon* and the *Shifa'* shaped university medicine and scholastic metaphysics, and historians trace how Avicenna became a contested authority in both the Islamic East and Latin Europe. The questions raised by a readable biography such as Afnan's remain useful: who taught whom, who paid for the books, which texts are genuine, and who was the intended reader. The difference is that the answers now rest on manuscripts, codicology, and a critical reading of the school's own narratives.
+</ResearchConnection>
+</Research>
+
+<Misconception belief="Avicenna's autobiography is a modern-style confession that gives direct access to his private feelings and inner life.">
+The autobiographical fragment is short and highly selective. It recounts an education and a career: which texts were studied, which teachers were disappointing, how medicine led to court service and the palace library, how al-Farabi unlocked Aristotle's *Metaphysics*. It is closer to a philosophical *vita* than to a diary. It ends when he meets al-Juzjani, and the vivid episodes of later life come from his disciple's continuation. Both texts were composed to present a model of the philosopher and his school, so they are evidence about self-presentation as well as about events.
+</Misconception>
+
+<WorkedExample title="Placing 414 AH on the map" difficulty="Intermediate">
+
+The sources mention 414 AH as the period of Avicenna's arrival at Isfahan. Convert it, compute his age, and locate it in the narrative.
+
+<Step n={1} title="Convert 414 AH to the Common Era">
+Using $Y_{\mathrm{CE}} \approx 622 + 0.97022\,Y_{\mathrm{AH}}$, compute $622 + 0.97022 \times 414 = 622 + 401.67 = 1023.67$. So 414 AH corresponds to roughly 1023.7 CE, commonly rounded to 1024.
+</Step>
+
+<Step n={2} title="Compute his age in solar years">
+From 370 AH to 414 AH is $414 - 370 = 44$ Hijri years. Multiplying by the ratio of year lengths, $44 \times 0.97022 = 42.69$, gives about 42.7 solar years. He was in his early forties.
+</Step>
+
+<Step n={3} title="Compute the share of the lifespan elapsed">
+The span from birth (370 AH) to death (428 AH) is 58 Hijri years. The fraction elapsed at 414 AH is $44/58 = 0.7586$, or 75.9%. About three quarters of his life lay behind him, and the Isfahan period occupies the last quarter.
+</Step>
+
+<Step n={4} title="Locate the year in the narrative and check the caveat">
+In Afnan's narrative, 414 AH falls at the move from Hamadan to Isfahan, after the death of Shams al-Dawla, the stay in hiding, and the imprisonment at Fardajan. The completion of the *Shifa'* is usually placed in the following years, and the late works belong to the Isfahan period. The calendar conversion is accurate to a few months; the narrative dates are less precise, and sources differ on the length of the imprisonment and on the dates of particular works.
+</Step>
+
+</WorkedExample>
+
+## 7. Exercises
+
+<Exercise
+  id="afnan-life-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={1023.7}
+  tolerance={0.25}
+  unit="CE"
+  hints={[
+    "Use $Y_{\\mathrm{CE}} \\approx 622 + 0.97022\\,Y_{\\mathrm{AH}}$ with $Y_{\\mathrm{AH}} = 414$.",
+    "Multiply 414 by 354.367 and divide by 365.2425 before adding 622.",
+  ]}
+  solution={"The ratio of the mean Hijri year to the mean solar year is $354.367/365.2425 = 0.97022$. Multiplying by 414 gives $401.67$, and adding the epoch 622 gives $1023.67$, which rounds to $1023.7$ CE. The answer is approximate because the formula ignores the month within the Hijri year; it is accurate to a few months."}
+  wrongAnswers={[
+    { value: 1036, explanation: "You added 414 to 622 directly. That treats Hijri and solar years as equal in length; a Hijri year is about eleven days shorter, so 414 AH is earlier than 1036 CE." },
+    { value: 1048.7, explanation: "You inverted the year-length ratio, multiplying by 365.2425/354.367 instead of 354.367/365.2425. That makes Hijri years longer than solar years, which is backwards." },
+  ]}
+>
+Using the approximation $Y_{\mathrm{CE}} \approx 622 + \frac{354.367}{365.2425}\,Y_{\mathrm{AH}}$, what Common Era year corresponds to 414 AH? Give your answer to one decimal place.
+</Exercise>
+
+<Exercise
+  id="afnan-life-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    "A single treatise on metaphysics, to which students later appended logic and the natural sciences.",
+    "Four parts with twenty-two treatises in all: nine on logic, eight on natural philosophy, four on mathematics, and one on metaphysics.",
+    "Three parts on logic, natural philosophy, and metaphysics, with the mathematics added by al-Juzjani.",
+    "Five books covering general principles, simple drugs, organ diseases, fevers, and compound remedies.",
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: "Al-Shifa' is an encyclopaedia in four parts, not a single metaphysical treatise. Its metaphysics is one treatise within the larger curriculum.",
+    2: "That is the structure of al-Najat, the compact summary, not of al-Shifa'. Confusing the two is easy because both cover the same philosophical curriculum at different scales.",
+    3: "That is al-Qanun fi al-Tibb, the five-book medical encyclopaedia, not the philosophical Shifa'.",
+  }}
+  hints={[
+    "Remember the four branches: logic, natural philosophy, mathematics, and metaphysics.",
+    "Count the treatises in each branch: 9, 8, 4, and 1.",
+  ]}
+  solution={"Al-Shifa' is a four-part philosophical encyclopaedia: logic in nine treatises, natural philosophy in eight, mathematics in four (arithmetic, geometry, astronomy, music), and metaphysics in one, for twenty-two treatises altogether. The three-part structure with mathematics added later belongs to al-Najat, and the five-book structure belongs to the Canon of Medicine."}
+>
+Which description correctly states the structure of Avicenna's al-Shifa' (The Book of Healing)?
+</Exercise>
+
+<Exercise
+  id="afnan-life-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    "Distinguish what Avicenna dictated from what al-Juzjani wrote in continuation.",
+    "Explain where the autobiography ends and why that matters for the later narrative.",
+    "Use at least one test of source criticism: attestation, cross-checking, or interest.",
+  ]}
+  solution={"The core of the answer is the distinction between two texts. The autobiographical fragment was dictated by Avicenna to his pupil Abu 'Ubayd al-Juzjani and covers his birth, family, education in Bukhara, early works, and wanderings up to the meeting with al-Juzjani in Jurjan around 403 AH (1012–1013 CE). It is a selective philosophical vita, presenting an ideal of self-directed mastery; it is not a diary and says little about private life. Al-Juzjani's continuation narrates the later career in Rayy, Hamadan, and Isfahan, the imprisonment at Fardajan, the escape, the patronage of 'Ala' al-Dawla, the death in 1037, and the list of works. It is the report of a disciple and participant with a strong interest in defending and commemorating his master. Later biographers such as Bayhaqi and Ibn Abi Usaybi'a depend on this complex, so there is little independent narrative evidence. Historians should therefore test details against independent material such as the correspondence with al-Biruni, internal cross-references in the works, and manuscript evidence, and should treat anecdotes as evidence for the school's self-presentation as well as for events. A strong answer notes specific consequences: approximate dates for particular moves and works, uncertainty about the length of the Fardajan imprisonment, the collective production of the Shifa', and the difference between Afnan's readable synthesis and a source-critical reconstruction."}
+  modelAnswerLabel="Model assessment"
+>
+A common summary says that Avicenna's autobiography is our only source for his early life and that it was written by his disciple al-Juzjani. What is correct in this statement, what needs correction, and how should a historian use the two parts of the source complex differently?
+</Exercise>
+
+## 8. Synthesis
+
+Afnan's Chapter II tells a double story. On the surface it is the itinerary of a scholar through the courts of the eastern Islamic world: Afshana and Bukhara, Gurganj, Jurjan, Rayy, Hamadan, and Isfahan. Beneath that itinerary is the making of a corpus. The *Book of Healing* turns the philosophical curriculum into a four-part encyclopaedia of twenty-two treatises; the *Canon of Medicine* orders medical knowledge into five books; the *Najat* compresses the curriculum for students; the *Danishnama* presents it in Persian to a patron; the *Remarks and Admonitions* and the allegorical recitals address a narrower, more advanced readership. Patronage made the works possible and shaped their occasions; the works outlived the patrons and the dynasties.
+
+<Synthesis title="Afnan's Chapter II at a glance">
+- **Sources:** the autobiography Avicenna dictated to al-Juzjani (to c. 403 AH) plus al-Juzjani's continuation (403–428 AH) and works list; later biographies derive from this complex.
+- **Timeline:** 370 AH / 980 CE birth near Bukhara; Gurganj c. 394–402 AH; Jurjan 403–404 AH (meets al-Juzjani); Rayy c. 404–405 AH; Hamadan 405–413 AH (vizier, Fardajan); Isfahan 414–428 AH under 'Ala' al-Dawla; death at Hamadan 428 AH / 1037 CE.
+- **Calendar:** $Y_{\mathrm{CE}} \approx 622 + 0.97022\,Y_{\mathrm{AH}}$; 414 AH gives about 1023.7 CE, age 42.7, and 75.9% of the Hijri lifespan elapsed.
+- **Al-Shifa':** logic 9 + natural philosophy 8 + mathematics 4 + metaphysics 1 = 22 treatises; count shares 40.9%, 36.4%, 18.2%, 4.5%, while text bulk is roughly 43%, 32%, 16%, 9%.
+- **Other works:** al-Qanun fi al-Tibb (five books, completed c. 1025), al-Najat (abridgement), al-Isharat wa-l-Tanbihat (late, concise), Danishnama-i 'Ala'i (Persian, seven parts), allegorical recitals.
+- **Critical use:** treat the chapter as a map and a narrative, test dates and attributions against modern scholarship and manuscripts, and remember that the corpus was produced by a school as well as by an individual.
+
+Use the <Link to="/graph">concept graph</Link> to connect Avicenna's life and works with the chapters on his logic, metaphysics, and theology.
+</Synthesis>

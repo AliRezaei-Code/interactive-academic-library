@@ -1,0 +1,137 @@
+{
+  "id": "ideal-fluid-equations",
+  "bookId": "landau-fluid-mechanics",
+  "title": "Ideal Fluid Equations: Continuity, Euler, and Bernoulli",
+  "subtitle": "Mass conservation, momentum balance, and the streamline energy theorem for inviscid, non-conducting flow",
+  "chapterLabel": "Chapter I · Ideal Fluids",
+  "pageRefs": "Chapter I, §§1, 2, 5, pp. 1–4 and 8–9 (2nd English ed.)",
+  "estimatedMinutes": 42,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "I"
+    ],
+    "sections": [
+      "1",
+      "2",
+      "5"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Vector calculus: gradient, divergence, and the divergence theorem"
+    },
+    {
+      "label": "Newtonian mechanics: momentum, force, and acceleration of a material particle"
+    },
+    {
+      "label": "Elementary thermodynamics: specific enthalpy and the relation between pressure, density, and entropy"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "ideal-fluid",
+      "label": "Ideal fluid",
+      "description": "A continuous medium that cannot sustain shear stress or conduct heat: its stress on any surface is pure normal pressure and its motion is adiabatic and inviscid."
+    },
+    {
+      "id": "continuity-equation",
+      "label": "Continuity equation",
+      "description": "The local statement of mass conservation, ∂ρ/∂t + ∇·(ρv) = 0, which expresses that the rate of change of density in a region equals the net mass flux into it."
+    },
+    {
+      "id": "material-derivative",
+      "label": "Material derivative",
+      "description": "D/Dt = ∂/∂t + v·∇, the time derivative following a moving fluid particle: the sum of the local rate of change and the change due to motion through a spatial gradient."
+    },
+    {
+      "id": "euler-equation",
+      "label": "Euler's equation",
+      "description": "The momentum equation of an ideal fluid, ρ(∂v/∂t + (v·∇)v) = -∇p + ρg, obtained by applying Newton's second law to a fluid parcel whose only surface force is pressure."
+    },
+    {
+      "id": "bernoulli-equation",
+      "label": "Bernoulli's equation",
+      "description": "For steady, inviscid, adiabatic flow, v²/2 + h + Φ is constant along a streamline; for irrotational flow the same constant holds throughout the fluid."
+    }
+  ],
+  "objectives": [
+    "State the continuum assumptions behind the ideal-fluid model and explain which physical effects it omits.",
+    "Derive the continuity equation from mass balance on a fixed or material volume and apply it to streamtubes of variable cross-section.",
+    "Derive Euler's equation from momentum balance on a material volume and interpret the convective acceleration term.",
+    "Derive Bernoulli's equation from the steady Euler equation, tracking where the streamline assumption, enthalpy, and irrotationality enter.",
+    "Use continuity and Bernoulli's equation together to compute velocities and pressure differences in Venturi tubes, pipes, and reservoirs.",
+    "Recognize when Bernoulli's theorem does not apply: unsteady flow, viscous losses, shock waves, and comparisons across streamlines in rotational flow."
+  ],
+  "definitions": [
+    {
+      "term": "Ideal fluid",
+      "symbol": "σᵢₖ = -p δᵢₖ",
+      "meaning": "An inviscid, non-heat-conducting fluid in local thermodynamic equilibrium. The stress tensor has no viscous part, so pressure is the only surface force."
+    },
+    {
+      "term": "Mass flux density",
+      "symbol": "j = ρv",
+      "meaning": "Mass crossing a unit area per unit time; its direction is the direction of fluid motion, and its magnitude is ρ times the speed."
+    },
+    {
+      "term": "Material derivative",
+      "symbol": "D/Dt = ∂/∂t + v·∇",
+      "meaning": "The rate of change of a quantity along the trajectory of a fluid particle. It is the Eulerian expression of the Lagrangian time derivative."
+    },
+    {
+      "term": "Specific enthalpy",
+      "symbol": "h = ε + p/ρ",
+      "meaning": "Enthalpy per unit mass, where ε is specific internal energy. For an adiabatic change, dh = dp/ρ, which is why enthalpy appears in Bernoulli's equation for compressible flow."
+    },
+    {
+      "term": "Bernoulli function",
+      "symbol": "H = ½v² + h + Φ",
+      "meaning": "Specific mechanical energy available along a streamline. In steady ideal adiabatic flow H is constant along each streamline; with zero vorticity it is constant everywhere."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Continuity equation",
+      "latex": "\\frac{\\partial \\rho}{\\partial t} + \\nabla\\cdot(\\rho\\mathbf v) = 0",
+      "note": "Mass conservation in local form. For incompressible flow it reduces to ∇·v = 0."
+    },
+    {
+      "label": "Material derivative",
+      "latex": "\\frac{D}{Dt} = \\frac{\\partial}{\\partial t} + \\mathbf v\\cdot\\nabla",
+      "note": "Rate of change following a fluid particle; the convective term makes Euler's equation nonlinear."
+    },
+    {
+      "label": "Euler's equation",
+      "latex": "\\rho\\left(\\frac{\\partial \\mathbf v}{\\partial t} + (\\mathbf v\\cdot\\nabla)\\mathbf v\\right) = -\\nabla p + \\rho\\mathbf g",
+      "note": "Momentum balance for an ideal fluid with body force per unit mass g = -∇Φ."
+    },
+    {
+      "label": "Bernoulli's theorem along a streamline",
+      "latex": "\\tfrac12 v^2 + h + \\Phi = \\text{constant along a streamline}",
+      "note": "Requires steady, inviscid, adiabatic flow, with dh = dp/ρ along the streamline."
+    },
+    {
+      "label": "Incompressible Bernoulli",
+      "latex": "p + \\tfrac12\\rho v^2 + \\rho g z = \\text{constant}",
+      "note": "Constant-density form; constant along a streamline, or everywhere if the flow is irrotational."
+    },
+    {
+      "label": "Torricelli's law",
+      "latex": "v = \\sqrt{2g\\,h}",
+      "note": "Efflux speed from a large reservoir through a small hole a depth h below the free surface."
+    }
+  ],
+  "researchConnections": [
+    "The compressible Euler equations are the backbone of shock-capturing CFD, astrophysical blast-wave simulations, and high-resolution weather models, where entropy conditions select physical weak solutions.",
+    "Whether smooth solutions of the three-dimensional incompressible Euler equations can develop finite-time singularities remains one of the major open problems in mathematical fluid dynamics.",
+    "Bernoulli's theorem underlies Pitot-static airspeed measurement, Venturi flow metering, and the design of diffusers and wind tunnels; it also appears in lattice-Boltzmann and physics-informed neural-network solvers as a benchmark conservation law.",
+    "Superfluids such as helium-4 below the lambda point are the closest laboratory realisation of an ideal fluid, with quantised vortices replacing classical eddies."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "ideal-fluid-equations",
+  "status": "implemented"
+}

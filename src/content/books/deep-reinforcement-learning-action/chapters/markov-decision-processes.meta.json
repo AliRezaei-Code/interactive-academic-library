@@ -1,0 +1,176 @@
+{
+  "id": "markov-decision-processes",
+  "bookId": "deep-reinforcement-learning-action",
+  "title": "Modeling Reinforcement-Learning Problems with Markov Decision Processes",
+  "subtitle": "States, actions, rewards, returns, and Bellman backups — from multi-armed bandits to optimal policies",
+  "chapterLabel": "Chapter 2 · Modeling RL problems: Markov decision processes",
+  "pageRefs": "Ch. 2, pp. 45–75",
+  "estimatedMinutes": 42,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Modeling reinforcement learning problems: Markov decision processes"
+    ],
+    "sections": [
+      "2.2",
+      "2.2.1",
+      "2.2.2",
+      "2.2.3",
+      "2.3",
+      "2.3.1",
+      "2.3.2",
+      "2.6",
+      "2.7",
+      "2.7.1",
+      "2.7.2",
+      "2.7.3"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Probability: random variables, expectation, and conditional probability (refresher included)"
+    },
+    {
+      "label": "Basic algebra, finite sums, and reasoning about inequalities"
+    },
+    {
+      "label": "Familiarity with functions and vectors; neural-network details are optional"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "agent-environment-loop",
+      "label": "Agent–environment loop",
+      "description": "The repeated exchange in which an agent observes a state, chooses an action, and receives a reward and a next state from the environment."
+    },
+    {
+      "id": "markov-property",
+      "label": "Markov property",
+      "description": "Conditioned on the current state and action, the next state and reward are independent of the earlier history. A state that satisfies this is a sufficient statistic for the future."
+    },
+    {
+      "id": "policy",
+      "label": "Policy",
+      "description": "A rule that assigns an action or a probability distribution over actions to each state; the object a reinforcement-learning algorithm improves."
+    },
+    {
+      "id": "return-and-discount",
+      "label": "Discounted return",
+      "description": "The sum of future rewards weighted by powers of a discount factor gamma. It makes the objective well defined for continuing tasks and tunes how far ahead the agent plans."
+    },
+    {
+      "id": "value-functions",
+      "label": "State and action values",
+      "description": "V-pi(s) is the expected return starting from state s under policy pi; Q-pi(s,a) is the expected return after taking action a in s and then following pi."
+    },
+    {
+      "id": "bellman-equations",
+      "label": "Bellman equations",
+      "description": "Recursive decompositions of value into immediate reward plus discounted value of the next state. The expectation form evaluates a policy; the optimality form characterizes the best policy."
+    },
+    {
+      "id": "bandit-exploration",
+      "label": "Exploration in bandits",
+      "description": "Epsilon-greedy and softmax policies trade off trying actions that look best now against gathering information about alternatives, especially in contextual bandits."
+    }
+  ],
+  "objectives": [
+    "Formulate a sequential decision task as a Markov decision process with states, actions, transition probabilities, rewards, and a discount factor.",
+    "Explain precisely what the Markov property assumes and test whether a proposed state representation is sufficient.",
+    "Derive the discounted return and the Bellman expectation equation from the definition of expected return.",
+    "Distinguish state values, action values, and advantages, and derive the Bellman optimality equation.",
+    "Compute returns and Bellman backups for small MDPs, including a stopping problem where the optimal action changes with the discount factor.",
+    "Describe how multi-armed and contextual bandits fit into the MDP framework and why epsilon-greedy and softmax exploration are used."
+  ],
+  "definitions": [
+    {
+      "term": "Markov decision process",
+      "symbol": "(S, A, T, R, γ)",
+      "meaning": "A sequential decision model consisting of a state set, an action set, a transition kernel T(s' | s, a), an expected reward R(s, a, s'), and a discount factor γ."
+    },
+    {
+      "term": "Markov property",
+      "symbol": "P(S_{t+1}, R_{t+1} | S_t, A_t, H_t) = P(S_{t+1}, R_{t+1} | S_t, A_t)",
+      "meaning": "Given the current state and action, future states and rewards do not depend on the earlier history H_t. The state is a sufficient statistic for predicting the future."
+    },
+    {
+      "term": "Policy",
+      "symbol": "π(a | s)",
+      "meaning": "A probability distribution over actions conditioned on the current state (or a deterministic map from states to actions). A stationary policy does not depend on absolute time."
+    },
+    {
+      "term": "Discounted return",
+      "symbol": "G_t = Σ_{k≥0} γ^k R_{t+k+1}",
+      "meaning": "The total reward from time t onward, with rewards k steps in the future weighted by γ^k. For bounded rewards and γ less than 1, the series converges."
+    },
+    {
+      "term": "State-value function",
+      "symbol": "V^π(s)",
+      "meaning": "The expected discounted return starting in state s and following policy π thereafter: V^π(s) = E_π[G_t | S_t = s]."
+    },
+    {
+      "term": "Action-value function",
+      "symbol": "Q^π(s, a)",
+      "meaning": "The expected discounted return after taking action a in state s and following π afterward. It satisfies V^π(s) = Σ_a π(a | s) Q^π(s, a)."
+    },
+    {
+      "term": "Advantage",
+      "symbol": "A^π(s, a) = Q^π(s, a) − V^π(s)",
+      "meaning": "How much better or worse action a is than the policy's average behavior in state s. The optimal advantage is non-positive and vanishes on optimal actions."
+    },
+    {
+      "term": "Epsilon-greedy policy",
+      "symbol": "ε ∈ [0, 1]",
+      "meaning": "With probability 1 − ε choose an action with maximal estimated value; with probability ε choose an action uniformly at random."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Discounted return",
+      "latex": "G_t = \\sum_{k=0}^{\\infty} \\gamma^k R_{t+k+1}",
+      "note": "For rewards bounded by R_max and 0 ≤ γ < 1, |G_t| ≤ R_max/(1 − γ)."
+    },
+    {
+      "label": "State-value and action-value definitions",
+      "latex": "V^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid S_t = s], \\qquad Q^\\pi(s,a) = \\mathbb{E}_\\pi[G_t \\mid S_t = s, A_t = a]",
+      "note": "V^π averages over actions drawn from the policy; Q^π fixes the first action."
+    },
+    {
+      "label": "Bellman expectation equation",
+      "latex": "V^\\pi(s) = \\sum_a \\pi(a \\mid s) \\sum_{s'} T(s' \\mid s, a)\\left[R(s,a,s') + \\gamma V^\\pi(s')\\right]",
+      "note": "One-step lookahead: expected immediate reward plus discounted expected value of the next state."
+    },
+    {
+      "label": "Bellman optimality equation",
+      "latex": "V^*(s) = \\max_a \\sum_{s'} T(s' \\mid s, a)\\left[R(s,a,s') + \\gamma V^*(s')\\right]",
+      "note": "The optimal policy attains the maximum at every state. With bounded rewards and γ < 1, the Bellman operator has a unique fixed point."
+    },
+    {
+      "label": "Optimal action-value and greedy policy",
+      "latex": "Q^*(s,a) = \\sum_{s'} T(s' \\mid s, a)\\left[R(s,a,s') + \\gamma V^*(s')\\right], \\qquad \\pi^*(s) \\in \\arg\\max_a Q^*(s,a)",
+      "note": "Any policy greedy with respect to Q* is optimal; ties may be broken arbitrarily."
+    },
+    {
+      "label": "Epsilon-greedy action probabilities",
+      "latex": "\\pi(a \\mid s) = \\begin{cases} 1 - \\varepsilon + \\varepsilon / |\\mathcal{A}|, & a \\in \\arg\\max_{a'} Q(s,a') \\\\ \\varepsilon / |\\mathcal{A}|, & \\text{otherwise} \\end{cases}",
+      "note": "Every action keeps a small probability of being tried, so value estimates for suboptimal actions can improve."
+    },
+    {
+      "label": "Softmax (Boltzmann) policy",
+      "latex": "\\pi(a \\mid s) = \\frac{\\exp\\!\\left(Q(s,a)/\\tau\\right)}{\\sum_b \\exp\\!\\left(Q(s,b)/\\tau\\right)}",
+      "note": "Temperature τ controls exploration: small τ approaches greedy selection, large τ approaches a uniform policy."
+    }
+  ],
+  "researchConnections": [
+    "Contextual bandits, introduced in Chapter 2 for ad placement, are one-step MDPs and remain a standard model for recommendation systems and adaptive experiments.",
+    "Deep Q-networks replace the tabular Q-function with a neural network and stabilize the Bellman target with experience replay and target networks; policy-gradient methods parameterize the policy directly.",
+    "Partially observable MDPs (POMDPs) generalize MDPs when the state is only partially observed; belief states or recurrent memory are needed to restore the Markov property.",
+    "Modern alignment methods such as reinforcement learning from human feedback formulate policy optimization against a learned reward model, inheriting the MDP formalism and its exploration and reward-design challenges."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "markov-decision-processes",
+  "status": "implemented"
+}

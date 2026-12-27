@@ -1,0 +1,322 @@
+export const overlapSteps = [
+  {
+    op: 'Model a planning window as a unit interval',
+    from: String.raw`W=[0,1],\qquad A\subseteq W,\ F\subseteq W,\qquad |A|=a,\quad |F|=f`,
+    to: String.raw`x=|A\cap F| \text{ is the fraction of the window in which EA and friendly receivers collide on the band}`,
+    why: 'Normalizing a window of length T to the unit interval keeps the algebra free of units; multiply any fraction by T at the end to recover minutes. The set A collects the instants when electronic attack is active on the band, and F collects the instants when friendly receivers need that band. Both fractions lie between 0 and 1.',
+  },
+  {
+    op: 'Apply inclusion–exclusion to the union',
+    from: String.raw`|A\cup F|=|A|+|F|-|A\cap F|`,
+    to: String.raw`|A\cup F|=a+f-x`,
+    why: 'Every instant that belongs to at least one of the two sets is counted once by adding the sizes and subtracting the overlap, which was counted twice. This is the same counting rule used for overlapping intervals in a schedule.',
+  },
+  {
+    op: 'Use the fact that the union cannot exceed the whole window',
+    from: String.raw`A\cup F\subseteq W \quad\Longrightarrow\quad |A\cup F|\le 1`,
+    to: String.raw`a+f-x\le 1 \quad\Longrightarrow\quad x\ge a+f-1`,
+    why: 'Two subsets of a window of length one occupy at most the whole window. Rearranging gives the lower bound on overlap. Since an overlap is also a nonnegative length, the sharper lower bound is x greater than or equal to the maximum of 0 and a plus f minus 1.',
+  },
+  {
+    op: 'Show the lower bound is attainable',
+    from: String.raw`a+f\le 1:\ A=[0,a],\ F=[a,a+f]`
+      ,
+    to: String.raw`a+f\gt 1:\ A=[0,a],\ F=[1-f,1]`,
+    why: 'When a plus f does not exceed one, place the two active intervals end to end and the overlap is zero. When the sum exceeds one, placing A at the left edge and F at the right edge forces the overlap interval from 1 minus f to a, whose length is a plus f minus 1. Hence the minimum possible overlap is exactly max(0, a+f-1).',
+  },
+  {
+    op: 'Add the upper bound and the random-schedule benchmark',
+    from: String.raw`A\cap F\subseteq A,\quad A\cap F\subseteq F \quad\Longrightarrow\quad x\le \min(a,f)`,
+    to: String.raw`\max(0,a+f-1)\ \le\ af\ \le\ \min(a,f)`,
+    why: 'The overlap can be no larger than the shorter of the two active sets, and putting the shorter interval wholly inside the longer attains that maximum. If the two schedules are placed independently and uniformly at random, each instant lies in both with probability a times f, so the expected overlap fraction is af. The sandwich shows where uncoordinated random scheduling sits relative to perfect deconfliction and worst-case collision.',
+  },
+];
+
+<PrereqNote>
+No military background is assumed. The chapter uses the terms of MCWP 3-40.5 but explains each one in plain language. You need only a working picture of radio and radar as devices that radiate and receive electromagnetic energy, and enough algebra to follow fractions of a time window and a simple probability of repeated independent looks. The widget calculations are explicit conceptual models, not predictions about any real radio or jammer.
+</PrereqNote>
+
+A modern force moves inside a dense cloud of electromagnetic energy. Radios, radars, navigation receivers, data links, jammers, and precision-guided weapons all depend on transmitting, receiving, or sensing energy in the same physical medium. MCWP 3-40.5, the Marine Corps publication on electronic warfare, opens by mapping that medium and the military activities that act on it. The overview chapter has a clean structure: it introduces electronic warfare support, electronic attack, electronic protection, and spectrum management, and shows how each serves the commander's ability to see, decide, act, and keep friendly forces operating.
+
+The central idea is that electronic warfare is neither a single weapon nor a one-time event. It is a set of ongoing functions acting on a shared, finite, contested resource. Electronic attack may deny an enemy radar while blinding friendly receivers; protection may keep friendly links alive at the cost of emission discipline; spectrum management assigns frequencies but cannot make two users share the same band at the same instant without overlap. This module holds the four functions in one picture and reasons about their trade-offs.
+
+<SourceRef>MCWP 3-40.5, Electronic Warfare, Chapter 1, Overview</SourceRef>
+
+## 1. The electromagnetic environment as an operational space
+
+Commanders already think of land, sea, air, space, and cyberspace as operational domains or environments. The electromagnetic environment is the physical overlay where much of the action in those domains is sensed, communicated, and controlled. It contains intentional emissions from friendly and hostile emitters, unintentional emissions from motors, power lines, and electronic equipment, and the background noise of the spectrum itself. Because so many systems depend on the same frequencies, the environment can be crowded even before an adversary begins to jam.
+
+<Definition term="Electronic warfare" symbol="EW">
+Electronic warfare is military action that uses electromagnetic energy to determine, exploit, reduce, or prevent an adversary's use of the electromagnetic spectrum while retaining friendly use of the spectrum.
+</Definition>
+
+Two features of the definition matter for everything that follows. First, electronic warfare is about **use** of the spectrum, not merely about radios. A radar, a satellite navigation receiver, an infrared seeker, and a data link all count because they radiate, receive, or depend on electromagnetic energy. Second, the definition has two sides joined in a single sentence: reducing or preventing hostile use, and retaining friendly use. An action that shuts down an enemy radio by shutting down every radio in the area has not achieved electronic warfare in the doctrinal sense; it has created a self-inflicted interference problem. That is why the overview chapter treats support, attack, protection, and spectrum management as parts of one subject rather than four unrelated specialties.
+
+<Intuition>
+Think of the spectrum as a crowded harbor at night. Electronic warfare support is the set of lookouts searching the water with binoculars, identifying each vessel, and reporting its position. Electronic attack is the patrol boat laying smoke or blocking a channel so hostile ships cannot steer. Electronic protection is the navigation rules, running lights, and armor that keep your own vessels moving through the smoke. Spectrum management is the harbor master's schedule assigning berths and channels so two friendly ships do not collide in the dark. All four act on the same harbor, and a decision for one changes the conditions for the others.
+</Intuition>
+
+The framework places these activities inside the broader command-and-control and intelligence system. Support feeds targeting; attack is planned alongside fires and maneuver; protection preserves the systems mission command relies on; spectrum management turns allocations into workable assignments. Later chapters elaborate the staff structures, planning process, and joint or multinational interfaces.
+
+## 2. Four functions in the overview
+
+MCWP 3-40.5 organizes its overview around three electronic warfare divisions, support, attack, and protection, and gives spectrum management its own section because none of the three divisions can be executed without it. The table below is a study aid rather than a substitute for the definitions that follow.
+
+| Function | Core question | Typical output |
+|---|---|---|
+| Electronic warfare support (ES) | What is emitting, where, and what is it doing? | Time-sensitive identification, location, and threat warning |
+| Electronic attack (EA) | How do we deny, disrupt, deceive, or damage hostile use of the spectrum? | Jamming, deception, decoys, directed-energy or anti-radiation effects |
+| Electronic protection (EP) | How do we keep friendly systems working despite friendly or enemy EW? | Emission control, frequency agility, hardening, procedures and training |
+| Spectrum management (SM) | Who may use which frequency, where, and when? | Frequency assignments, deconfliction, interference resolution |
+
+<Definition term="Electronic warfare support" symbol="ES">
+Electronic warfare support consists of actions to search for, intercept, identify, and locate sources of intentional and unintentional radiated electromagnetic energy for the purpose of immediate threat recognition, targeting, planning, and the conduct of future operations.
+</Definition>
+
+Support is fundamentally an information function. A direction-finding system detects a radar pulse, measures its bearing and frequency, compares the signal with known emitter characteristics, and reports a probable identity and location. The source may be hostile, neutral, or friendly; unintentional emissions from a leaking microwave oven or a poorly shielded generator also matter because they shape the electromagnetic environment. Support differs from general intelligence collection by its operational tempo and tasking: it answers questions bearing on immediate decisions, such as whether a threat radar is tracking friendly aircraft. Those answers feed attack targeting, protection warning, and situational awareness.
+
+<Definition term="Electronic attack" symbol="EA">
+Electronic attack consists of actions taken to prevent or reduce an enemy's effective use of the electromagnetic spectrum, such as jamming and electromagnetic deception, together with the employment of weapons that use electromagnetic or directed energy as their primary destructive mechanism.
+</Definition>
+
+Attack is wider than jamming. Noise jamming floods a receiver so that a target echo or communication signal is buried. Deception imitates a real signal, generates false targets, or repeats a transmission at a misleading time. Chaff, flares, and active decoys present false returns or heat sources. Directed-energy lasers and high-power radio-frequency systems damage or disable equipment, and anti-radiation weapons home on enemy emissions. An attack may merely slow an operator or destroy a command post; the unifying thread is using electromagnetic or directed energy to degrade, neutralize, or destroy hostile capability.
+
+<Definition term="Electronic protection" symbol="EP">
+Electronic protection consists of actions taken to protect personnel, facilities, and equipment from any effects of friendly or enemy employment of electronic warfare that degrade, neutralize, or destroy friendly combat capability.
+</Definition>
+
+Protection is broader than passive defense. It includes technical measures such as frequency-hopping radios, agile radar waveforms, encryption, antenna nulling, and shielding; procedural measures such as emission control and communication discipline; and training so crews keep operating when displays fill with false returns. Crucially, protection covers **friendly** as well as enemy electronic warfare: if a friendly jammer sweeps across a band carrying a friendly data link, the outage is an electronic protection problem even though no adversary caused it.
+
+<Definition term="Spectrum management" symbol="SM">
+Spectrum management is the planning, coordinating, and managing of spectrum use through operational, engineering, and administrative procedures so that friendly electronic systems can perform their functions without causing or suffering unacceptable interference.
+</Definition>
+
+Spectrum management makes the other three workable. It assigns frequencies, manages guard bands, sets emission limits, resolves interference incidents, and coordinates with joint, allied, and civilian authorities. In the Marine Corps structure it sits with the communications-electronics staff and interacts closely with the electronic warfare coordination cell. Its measures are partly administrative, such as frequency requests, and partly operational, such as time-sharing a band between a jammer and a friendly receiver. Without it, support cannot trust that a signal belongs to the enemy, attack cannot be sure whom it is jamming, and protection cannot guarantee a clean channel.
+
+<Rigor>
+The four functions are analytical categories defined by purpose and effect, not exclusive hardware labels. A radar warning receiver can serve support when it collects emitter parameters, protection when it triggers a crew warning or countermeasure, and attack targeting when its bearings are passed to a firing or jamming system. An attack emission can also create a protection problem for friendly forces in the same band. Doctrine separates the functions so commanders can assign responsibility, resources, and rules of engagement; it does not imply that each platform performs only one. Spectrum management differs in kind: it is an enabling allocation function rather than an operation against an adversary, which is why the overview treats it separately even though the definition of electronic warfare names three divisions.
+</Rigor>
+
+## 3. Coordination arithmetic: overlap, time-sharing, and deconfliction
+
+Because all four functions operate in one spectrum, the most basic coordination question is a scheduling question. Suppose a unit plans a 60-minute window of operations. During some fraction of that window, an electronic attack asset intends to radiate on a particular band. During some fraction, a friendly receiver needs that same band for radar, navigation, or communications. How much collision is unavoidable, how much occurs if nobody coordinates, and what does coordination buy? A simple set calculation gives sharp bounds.
+
+<Derivation title="Bounds on the overlap of two scheduled uses of one band" steps={overlapSteps} />
+
+The bounds are exact for two sets of time instants within a fixed window, and they expose something spectrum management cannot do. Coordination can push the overlap down toward the lower bound by scheduling the two users end to end, or shift it in space, frequency, or time so that they are not competing for the same resource. It cannot make the lower bound negative. If the attack needs 70 percent of the window and friendly receivers need 60 percent of the same band in the same place, then at least 30 percent of the window is contested no matter how clever the schedule is. Resolving that residual requires reducing attack time, finding another band for one user, accepting reduced performance, or adding electronic protection such as frequency agility or a directional antenna.
+
+<InteractiveEquation
+  title="Band-sharing overlap between electronic attack and friendly receivers (conceptual)"
+  formula={String.raw`O_{\min}=\max(0,\,a+f-1)\;\le\;O_{\mathrm{ind}}=af\;\le\;O_{\max}=\min(a,f)`}
+  symbols={[
+    { symbol: 'a', label: 'attack active fraction', meaning: 'Fraction of the planning window during which the EA system radiates on the chosen band.' },
+    { symbol: 'f', label: 'friendly need fraction', meaning: 'Fraction of the window during which friendly receivers require that same band.' },
+    { symbol: 'O', label: 'overlap fraction', meaning: 'Fraction of the window in which the band is both attacked and needed by friendly receivers.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'EA active fraction a', min: 0, max: 1, step: 0.05, defaultValue: 0.4 },
+    { key: 'f', label: 'Friendly need fraction f', min: 0, max: 1, step: 0.05, defaultValue: 0.7 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const f = v.f;
+    const lo = Math.max(0, a + f - 1);
+    const ind = a * f;
+    const hi = Math.min(a, f);
+    const spare = Math.max(0, 1 - a - f);
+    return [
+      { label: 'Best deconflicted overlap', value: `${(lo * 100).toFixed(1)}% (${(lo * 60).toFixed(1)} min of 60)`, tone: 'green' },
+      { label: 'Independent-schedule expectation', value: `${(ind * 100).toFixed(1)}% (${(ind * 60).toFixed(1)} min)` },
+      { label: 'Worst-case uncoordinated overlap', value: `${(hi * 100).toFixed(1)}% (${(hi * 60).toFixed(1)} min)`, tone: 'red' },
+      { label: 'Spare capacity if disjoint', value: `${(spare * 100).toFixed(1)}% of the window` },
+    ];
+  }}
+  note="A transparent scheduling model on a fixed 60-minute window. It ignores propagation, power, geography, and antenna patterns, so it illustrates the arithmetic of time-sharing rather than predicting interference for a real system. The middle quantity af is the expected overlap when both schedules are placed randomly and independently."
+/>
+
+<Counterexample title="A new frequency assignment cannot repeal the pigeonhole bound">
+Suppose a commander orders the spectrum manager to assign the jammer and the friendly receiver different frequencies on the same band at the same time, while a radar warning receiver on the friendly aircraft must listen to that band to detect the threat the jammer is attacking. Assigning two labels to one band does not create a third copy of the spectrum. If the attack fraction and friendly need fraction sum to more than one, the inclusion-exclusion bound still forces overlap. The real options are to change the schedule, geography, antenna pointing, or band, reduce one demand, or add protection and accept degraded performance. Deconfliction is resource allocation, not paperwork.
+</Counterexample>
+
+## 4. Emission control and the exposure trade-off
+
+Electronic protection often comes down to a deceptively simple dial: how often does a friendly emitter transmit? Emission control reduces the fraction of time a radio or radar radiates. Lower duty cycle makes the emitter harder to find and identify, because an adversary's support sensors have fewer opportunities to intercept it. The same reduction lowers the rate at which useful data or radar pulses are sent. This trade-off can be modeled cleanly with a repeated-look calculation.
+
+Assume an adversary's search process inspects the band on k separate occasions or intervals during a mission, and that on each look the friendly emitter happens to be active with probability d, the duty cycle. If the looks are independent, the probability that no look catches an active emission is $(1-d)^k$, so the probability of at least one exposure is $1-(1-d)^k$. The expected number of exposed looks is simply kd, which follows from linearity of expectation and does not even need independence. The active time in a window of length T is dT. Increasing d improves throughput and responsiveness; decreasing d shrinks the exposure probability, but notice the steepness: with six looks and a duty cycle of one quarter, the chance of escaping all looks is only about 18 percent, so a single lucky silent moment does not hide an emitter that transmits regularly.
+
+<InteractiveEquation
+  title="Emission-control duty cycle and intercept exposure (conceptual)"
+  formula={String.raw`P_{\mathrm{exposed}}=1-(1-d)^k,\qquad T_{\mathrm{active}}=dT,\qquad \mathbb{E}[\text{looks exposed}]=kd`}
+  symbols={[
+    { symbol: 'd', label: 'duty cycle', meaning: 'Fraction of the mission window during which the friendly emitter is actually transmitting.' },
+    { symbol: 'k', label: 'search looks', meaning: 'Number of independent intervals in which a hostile support sensor searches for emissions.' },
+    { symbol: 'T', label: 'mission window', meaning: 'Duration of the planning window in minutes.' },
+    { symbol: 'P_{\\mathrm{exposed}}', label: 'exposure probability', meaning: 'Chance that at least one of the k looks catches the emitter active.' },
+  ]}
+  controls={[
+    { key: 'd', label: 'Duty cycle d', min: 0.05, max: 1, step: 0.05, defaultValue: 0.25 },
+    { key: 'k', label: 'Search looks k', min: 1, max: 12, step: 1, defaultValue: 6 },
+    { key: 'T', label: 'Mission window T (min)', min: 10, max: 120, step: 5, defaultValue: 60 },
+  ]}
+  readout={(v) => {
+    const d = v.d;
+    const k = Math.round(v.k);
+    const T = Math.round(v.T);
+    const none = Math.pow(1 - d, k);
+    const atLeast = 1 - none;
+    return [
+      { label: 'Active transmit time dT', value: `${(d * T).toFixed(1)} min` },
+      { label: 'Expected exposed looks kd', value: `${(k * d).toFixed(2)}` },
+      { label: 'No exposure (1 - d)^k', value: `${(none * 100).toFixed(1)}%` },
+      { label: 'At least one exposure', value: `${(atLeast * 100).toFixed(1)}%`, tone: 'accent' },
+    ];
+  }}
+  note="Conceptual model: k independent looks, each catching an active emitter with probability d. It shows why 1-(1-d)^k is not kd once d grows, and why duty-cycle discipline pays most when an adversary can look many times. At the defaults, six looks at d = 0.25 give P(no exposure) = 0.75^6 = 0.178 and P(at least one exposure) = 0.822."
+/>
+
+The exposure formula is a planning intuition, not a law of electronic warfare. Hostile support sensors do not sample at random: they tune to expected frequencies, dwell on interesting signals, and correlate intercepts over time. What the formula captures is the direction and nonlinearity of the trade-off: doubling the looks does not double exposure probability, and cutting duty cycle helps far more when k is large than when k is 1. It also shows why emission control is a shared responsibility. A jammer that radiates continuously accomplishes its mission while handing the enemy a bright beacon. Support must predict which friendly emissions are exposed, and protection must weigh the operational cost of silence.
+
+<WorkedExample title="A 60-minute band-sharing decision" difficulty="Basic">
+
+A planning window lasts 60 minutes. Electronic attack expects to be active on a tactical band for 24 minutes. A friendly fire-control radar needs that band for 42 minutes. Compare the best and worst overlap and decide what a coordinator should do.
+
+<Step n={1} title="Convert minutes to fractions of the window">
+The attack fraction is $a=24/60=0.4$ and the friendly need fraction is $f=42/60=0.7$. Their sum is 1.1, which exceeds 1 by 0.1. In minutes, the two requirements add to 66 minutes inside a 60-minute window, so the pigeonhole argument already signals at least 6 minutes of collision.
+</Step>
+
+<Step n={2} title="Compute the bounds">
+The lower bound is $\max(0, 0.4+0.7-1)=0.1$, or 6 minutes. The upper bound is $\min(0.4,0.7)=0.4$, or 24 minutes: the jammer could, in the worst case, radiate during every one of the radar's active minutes. If both schedules were placed independently at random, the expected overlap would be $afT=0.4\cdot 0.7\cdot 60=16.8$ minutes.
+</Step>
+
+<Step n={3} title="Interpret the unavoidable residual">
+Scheduling can cut the overlap from 24 minutes to 6 minutes, saving 18 minutes of radar time. Yet 6 minutes remains unavoidable on that band in that window unless something else changes, because $a+f$ exceeds 1.
+</Step>
+
+<Step n={4} title="Choose a coordinated action">
+The coordinator can trim attack activity by 6 minutes, move 6 minutes of radar operation outside the window, shift one user to another band, or protect the radar during the residual overlap with frequency agility or a jammer sector blank. The arithmetic did not choose among these; it told the staff how much conflict must be managed and where spectrum management stops and engineering or operational trade-offs begin.
+</Step>
+
+</WorkedExample>
+
+## 5. Why the four functions form one system
+
+<Why question="Why do ES, EA, EP, and spectrum management require one coordinated plan rather than four independent staff programs?">
+  <WhyLevel title="Intuition" depth={1}>
+    All four functions act on the same strip of frequencies at the same time. A jammer burning through an enemy radar is also a beacon for enemy support sensors and a source of interference for friendly radios. A support sensor listening for enemy emitters is constrained by the need to keep friendly emitters quiet. When four teams optimize their own tasks without a shared schedule, attacks blind the protectors, protectors silence the listeners, and listeners fill spectrum managers with conflicts they did not create.
+  </WhyLevel>
+  <WhyLevel title="Doctrinal structure" depth={2}>
+    MCWP 3-40.5 separates the functions by output. Support produces time-sensitive information about emitters; attack produces effects that reduce hostile use; protection preserves friendly capability against EW effects, including friendly interference; spectrum management allocates frequency and time so those outputs coexist. They form a loop: support identifies a threat and cues attack or protection; attack changes what hostile systems can do; hostile adaptation produces new emissions that support must detect; protection and spectrum assignments constrain what attack and support may radiate. The coordination cell, operations staff, intelligence staff, and communications-electronics staff exist to close that loop.
+  </WhyLevel>
+  <WhyLevel title="Analytic structure" depth={3}>
+    The scheduling model makes the coupling quantitative. Two functions needing the same band for fractions a and f cannot avoid at least max(0, a+f-1) overlap, and uncoordinated random schedules average af. Protection such as frequency agility expands the bandwidth a jammer must cover, diluting its power; attack must then choose between covering more spectrum at lower density and concentrating on a narrow band the receiver may leave. Support tasking competes for the quiet periods emission control creates. A coordinated plan chooses a point in this coupled trade-off space rather than letting each function pick its own optimum.
+  </WhyLevel>
+  <WhyLevel title="Modern extensions" depth={4}>
+    Electromagnetic spectrum operations and joint electromagnetic battle management generalize this picture to networked sensors, adaptive jammers, and software-defined radios. Machine learning classifies emitters and selects waveforms, while dynamic spectrum access turns frequency management into real-time optimization. These systems speed up the loop but do not remove its constraints: every transmitter is both a capability and a signature, and every allocation still faces overlap bounds and interference.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Electronic warfare support is just another name for routine intelligence collection, and electronic attack means jamming; everything else is electronic protection.">
+The doctrinal definitions are wider than the colloquial labels. Support is commander-tasked collection focused on immediate threat recognition, targeting, and planning rather than the slower intelligence cycle, although it contributes to that cycle. Attack includes noise jamming, deception, expendable decoys, directed-energy weapons, anti-radiation weapons, and actions that damage or destroy hostile electromagnetic capabilities. Protection addresses friendly as well as enemy EW effects, and spectrum management is an operational scheduling and deconfliction function, not clerical paperwork. Loose labels cause staffs to overlook capabilities and forget that a friendly attack emission creates protection and deconfliction obligations.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From four functions to adaptive electromagnetic operations">
+The 2003 framework describes functions a staff can plan and coordinate; contemporary research extends each one. In support, machine-learning classifiers and wideband digital receivers identify emitters from brief samples in crowded spectrum. In attack, adaptive and cognitive jamming senses the victim's waveform and frequency and adjusts power, timing, and modulation for precise deception rather than brute-force noise. In protection, frequency-agile waveforms, warning receivers, and emission-control scheduling keep friendly links alive while reducing detectability. In spectrum management, dynamic spectrum access and joint electromagnetic battle management formulate frequency assignment as optimization, sometimes sharing bands with civilian networks. Modeling and simulation let staffs rehearse the closed loop among sensing, jamming, adaptation, and protection, which is far harder to predict than a single jammer's power.
+</ResearchConnection>
+</Research>
+
+## 6. Exercises
+
+<Exercise
+  id="mcwp-ew-1"
+  kind="numeric"
+  difficulty={1}
+  answer={27}
+  tolerance={0.1}
+  unit="min"
+  wrongAnswers={[
+    { value: 36, explanation: 'You computed the independent-schedule expectation afT = 0.5 times 0.8 times 90 = 36 minutes. That is the average for random placement, not the minimum achievable by deliberate deconfliction.' },
+    { value: 45, explanation: 'That is the shorter of the two active durations, min(a,f) times T = 0.5 times 90 = 45 minutes. It is the worst-case overlap, not the unavoidable minimum.' },
+    { value: 18, explanation: 'That is the unused fraction of the window, (1 - f) times 90 = 18 minutes. The unavoidable overlap is (a + f - 1) times T.' },
+  ]}
+  hints={[
+    'Convert both durations to fractions of the 90-minute window, then add the fractions.',
+    'Inclusion-exclusion says the union of the two active sets cannot exceed the whole window: minimum overlap equals max(0, a + f - 1) times T.',
+  ]}
+  solution={'The attack fraction is a = 45/90 = 0.5 and the friendly need fraction is f = 72/90 = 0.8. Their sum is 1.3, so the minimum overlap fraction is 0.5 + 0.8 - 1 = 0.3. Multiplying by the 90-minute window gives 0.3 times 90 = 27 minutes (equivalently, 45 + 72 - 90 = 27). The worst-case overlap would be min(45,72) = 45 minutes, and random independent scheduling would average 0.5 times 0.8 times 90 = 36 minutes.'}
+>
+A 90-minute operation window is shared by an electronic attack system active on a band for 45 minutes and a friendly receiver that needs the same band for 72 minutes. What is the smallest possible overlap, in minutes, that deliberate scheduling can achieve?
+</Exercise>
+
+<Exercise
+  id="mcwp-ew-2"
+  kind="numeric"
+  difficulty={2}
+  answer={0.6723}
+  tolerance={0.001}
+  wrongAnswers={[
+    { value: 0.2, explanation: 'That is the single-look probability d; it ignores that the emitter is exposed if it is caught on any one of the five looks.' },
+    { value: 0.3277, explanation: 'That is (1 - d)^k = 0.8^5, the probability of no exposure across all five looks. Subtract it from 1 to get the probability of at least one exposure.' },
+    { value: 1, explanation: 'That is the expected number of exposed looks kd = 5 times 0.2 = 1, which can exceed a probability interpretation when kd is greater than 1. The probability of at least one exposure is 1 - (1 - d)^k.' },
+  ]}
+  hints={[
+    'First compute the probability that a single look misses the emitter while it is silent or the look is not active: 1 - d = 0.8.',
+    'If the k looks are independent, the probability of missing on every look is (1 - d)^k. Subtract that from 1.',
+  ]}
+  solution={'The emitter has duty cycle d = 0.2, so each independent look misses the active emission with probability 1 - 0.2 = 0.8. Across k = 5 independent looks, the probability of no exposure is 0.8^5 = 0.32768. Therefore the probability of at least one exposure is 1 - 0.32768 = 0.67232, which rounds to 0.6723. The expected number of exposed looks is kd = 5 times 0.2 = 1.0, a different quantity.'}
+>
+In the emission-control model, a friendly emitter transmits with duty cycle 0.2 during a mission and a hostile search process gets 5 independent looks. Assume each look catches the emitter with probability equal to the duty cycle. What is the probability of at least one exposure? Give a decimal to four places.
+</Exercise>
+
+<Exercise
+  id="mcwp-ew-3"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Electronic warfare support, because it searches for, intercepts, identifies, and locates emitters to support immediate decisions.',
+    'Electronic attack, because locating an emitter is the first step in jamming it.',
+    'Electronic protection, because identifying a threat warns friendly receivers to take protective action.',
+    'Spectrum management, because emitter locations determine frequency assignments.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Locating an emitter may feed attack targeting, but the action of searching, intercepting, identifying, and locating the source for immediate threat recognition is electronic warfare support by definition.',
+    2: 'The warning to friendly receivers that follows from the collected information is a use of the support product; the collection itself belongs to support.',
+    3: 'Spectrum management assigns and deconflicts frequencies; it does not perform the search and identification of hostile emitters.',
+  }}
+  hints={[
+    'Match the verbs in the question with the definition whose main verbs are search, intercept, identify, and locate.',
+    'Which division is described as an information function feeding immediate threat recognition and targeting?',
+  ]}
+  solution={'Electronic warfare support is the division whose definition explicitly covers searching for, intercepting, identifying, and locating sources of radiated electromagnetic energy to support immediate threat recognition, targeting, planning, and future operations. Its products feed attack targeting and protection warning, but the collecting activity is support.'}
+>
+Which electronic warfare function is primarily responsible for searching for, intercepting, identifying, and locating a hostile radar emitter in time to support an immediate targeting decision?
+</Exercise>
+
+<Exercise
+  id="mcwp-ew-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Trace one emitter through each function: what ES learns about it, what EA does with it, what EP protects against, and what SM must assign.',
+    'Explain both a friendly jammer acting on an enemy radar and the same jammer affecting friendly receivers on the same band.',
+  ]}
+  solution={'A single jammer illustrates all four functions. First, ES has to locate and identify the enemy radar, including its frequency, pulse pattern, and operating mode, so that attack can be aimed at the right band and waveform. Second, EA radiates jamming or deception energy to prevent the radar from detecting or tracking friendly forces. Third, because that jamming emission also radiates into the surrounding environment, the enemy can use its own ES to locate the jammer, and friendly radios sharing the band can be degraded; EP must therefore include emission control, frequency agility, shielding, and protection of friendly receivers against both enemy and friendly EW effects. Fourth, spectrum management must assign the jammer and friendly receivers compatible frequencies or time windows and coordinate with higher, joint, or multinational authorities so that the jamming does not cause unacceptable interference. Moreover, the jammer must lower its transmission when support assets need a quiet spectrum or when friendly receivers need the band, showing that the four functions are planned together in a closed loop rather than as independent programs.'}
+>
+Explain how the employment of a single friendly radar jammer can involve electronic warfare support, electronic attack, electronic protection, and spectrum management at the same time.
+</Exercise>
+
+## 7. Synthesis
+
+MCWP 3-40.5's overview treats electronic warfare as a coordinated set of functions acting on one contested medium. **Support** turns emissions into timely information about who is radiating, where, and what they are doing. **Attack** reduces or prevents hostile use through jamming, deception, and directed-energy effects. **Protection** preserves friendly capability against friendly or enemy electronic warfare. **Spectrum management** allocates frequency, time, and geography so the functions coexist without unacceptable interference. Each has its own output, yet all four share the same spectrum, which is why later chapters build the coordination cell, planning process, and joint interfaces around this resource.
+
+The two models make the coupling concrete. Overlap bounds $\max(0,a+f-1)\le |A\cap F|\le \min(a,f)$ show how much collision between attack and a friendly receiver is unavoidable and how much coordination can remove. Exposure arithmetic $1-(1-d)^k$ shows why emission control trades throughput for detectability nonlinearly. Neither formula replaces operational judgment, but both discipline intuition: spectrum management is allocation under hard constraints, protection changes the constraints, attack changes the adversary's ability to use them, and support supplies the observations. The next chapters turn this overview into command-and-control responsibilities, planning factors, and joint procedures.
+
+<Synthesis title="The MCWP overview at a glance">
+- **Electronic warfare:** military action using electromagnetic energy to reduce or prevent hostile spectrum use while retaining friendly use.
+- **ES (support):** search, intercept, identify, locate intentional and unintentional emitters for immediate threat recognition, targeting, and planning.
+- **EA (attack):** prevent or reduce enemy spectrum use through jamming, deception, and directed-energy or anti-radiation effects.
+- **EP (protection):** protect friendly personnel, facilities, and equipment from friendly or enemy EW effects via agility, EMCON, hardening, and procedures.
+- **Spectrum management:** assign, coordinate, and deconflict spectrum use; cannot beat the overlap bound max(0, a+f-1).
+- **Coordinated planning:** support feeds attack and protection, attack creates protection and spectrum problems, protection shapes what support and attack may radiate, and spectrum management schedules the shared resource.
+</Synthesis>

@@ -1,0 +1,136 @@
+{
+  "id": "secure-coding-strings",
+  "bookId": "secure-coding-c-cpp",
+  "title": "Character Strings, Overflow Errors, and String Mitigations in C and C++",
+  "subtitle": "How null-terminated buffers fail, how string overflows become control-flow exploits, and how to write bounded string code",
+  "chapterLabel": "Chapter 2 · Sections 2.1–2.4",
+  "pageRefs": "pp. 30–84 (Chapter 2, §§2.1–2.4)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "C arrays, pointers, and null-terminated character data"
+    },
+    {
+      "label": "Stack frames, function calls, and return addresses (refresher included)"
+    },
+    {
+      "label": "Binary and hexadecimal representation of integers"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "null-terminated-strings",
+      "label": "Null-terminated character strings",
+      "description": "C strings store characters in a contiguous array ended by a zero byte; the length and the capacity are separate facts, and the terminator occupies storage."
+    },
+    {
+      "id": "unbounded-string-copy",
+      "label": "Unbounded string copies",
+      "description": "Routines such as strcpy, strcat, sprintf and gets write until the source ends without receiving the destination capacity, so a long source overflows the buffer."
+    },
+    {
+      "id": "termination-and-off-by-one",
+      "label": "Off-by-one and termination errors",
+      "description": "Boundary mistakes including allocating strlen bytes instead of strlen+1, inclusive loop bounds, and bounded copies that write no null byte when the source fills the limit."
+    },
+    {
+      "id": "stack-smashing",
+      "label": "Stack smashing and control-flow hijack",
+      "description": "Overwriting adjacent stack data such as a saved frame pointer or return address with out-of-bounds string data to redirect execution via code injection, arc injection or ROP."
+    },
+    {
+      "id": "bounds-checking-mitigations",
+      "label": "Bounds-checked string handling",
+      "description": "Explicit capacity tracking, C11 Annex K interfaces, snprintf return-value checks, overflow-checked allocation, C++ std::string and lifetime discipline, plus runtime hardening."
+    }
+  ],
+  "objectives": [
+    "Explain how C stores a string of length L in L+1 bytes and why strlen cannot know a buffer's capacity.",
+    "Derive the exact overflow byte count for an unbounded copy and the fit-and-termination condition for strncpy.",
+    "Diagnose off-by-one, null-termination, truncation and hand-written loop errors in C string code.",
+    "Describe how a stack buffer overflow can corrupt saved control data and distinguish code injection, arc injection and return-oriented programming.",
+    "Choose and justify bounded string APIs, dynamic allocation patterns and C++ string practices, and explain the limits of runtime mitigations."
+  ],
+  "definitions": [
+    {
+      "term": "Null-terminated byte string",
+      "symbol": "s[0..L]",
+      "meaning": "An array of L non-zero characters followed by one zero byte. strlen returns L, while L+1 bytes of storage are required."
+    },
+    {
+      "term": "Buffer overflow",
+      "symbol": "L + 1 > N",
+      "meaning": "A write past the end of an N-byte object. For strcpy the write length includes the terminating null byte, so overflow is max(0, L+1-N) bytes."
+    },
+    {
+      "term": "Tainted data",
+      "symbol": "untrusted to sink",
+      "meaning": "Data whose value or length originates outside the program's trust boundary (network, files, environment, user input) and must not size or bound memory operations without validation."
+    },
+    {
+      "term": "Stack smashing",
+      "symbol": "saved RBP / return address",
+      "meaning": "Corrupting adjacent stack data, especially a saved frame pointer or saved return address, through an out-of-bounds write so that returning from the function diverts control flow."
+    },
+    {
+      "term": "Bounds-checking interface",
+      "symbol": "strcpy_s(dst, n, src)",
+      "meaning": "A size-aware string function such as those in C11 Annex K that receives the destination capacity in elements and invokes a runtime-constraint handler when the operation would exceed it."
+    },
+    {
+      "term": "Return-oriented programming",
+      "symbol": "ROP",
+      "meaning": "A control-flow hijack technique that chains short instruction sequences ending in return instructions (gadgets) already present in executable memory, avoiding injected code."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Storage size of a C string",
+      "latex": "\\text{bytes} = L + 1 = \\operatorname{strlen}(s) + 1",
+      "note": "The null terminator is stored but not counted by strlen or included in the visible length."
+    },
+    {
+      "label": "Unbounded copy overflow",
+      "latex": "\\text{overflow} = \\max(0,\\, L + 1 - N)",
+      "note": "N is the destination capacity in bytes; strcpy writes L characters and one null terminator."
+    },
+    {
+      "label": "Fit condition for strcpy",
+      "latex": "L + 1 \\le N \\iff L \\le N - 1",
+      "note": "A buffer of N bytes holds at most N-1 characters as a C string."
+    },
+    {
+      "label": "strncpy termination and fit",
+      "latex": "\\text{terminated} \\iff L \\lt n, \\qquad \\text{fits} \\iff n \\le N",
+      "note": "strncpy writes exactly n bytes; a terminated fit requires both conditions, hence L < n <= N."
+    },
+    {
+      "label": "snprintf truncation test",
+      "latex": "\\text{stored} = \\min(L, N-1) + 1 \\text{ bytes with NUL}, \\qquad \\text{return} = L",
+      "note": "The return value is the untruncated character count; a value at least N signals that output was truncated."
+    }
+  ],
+  "researchConnections": [
+    "Memory-safe languages, length-carrying slices, and capability hardware such as CHERI aim to make spatial and temporal memory errors impossible by construction rather than by convention.",
+    "Fuzzing, static taint analysis, and sanitizers such as AddressSanitizer automate detection of unbounded copies, missing terminators, and out-of-bounds accesses.",
+    "Runtime defences including stack canaries, FORTIFY_SOURCE, non-executable memory, address-space randomization, control-flow integrity, and hardware shadow stacks raise the cost of exploiting remaining string bugs."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "secure-coding-strings",
+  "status": "implemented"
+}

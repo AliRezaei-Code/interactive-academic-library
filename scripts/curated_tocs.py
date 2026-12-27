@@ -14,6 +14,10 @@ Provenance:
 - Heidegger Collection: folder list of the Loyola UA1999.03 finding aid (.doc).
 
 Only structural titles and page references are recorded; no source prose is copied.
+- Computer architecture, RF stealth, Stewart calculus, CLRS, Iran volumes,
+  Arctic operations, TCP/IP Illustrated, milling-machine manual, ML/RL texts and
+  other catalogue additions: outlines from the supplied PDFs, with curated TOCs
+  where the printed contents or outline required correction.
 """
 
 FEYNMAN_COMPUTATION = [
@@ -675,4 +679,316 @@ AVICENNA_CANON = [
         N(None, "Translation of “De Viribus Cordis”", None),
         N(None, "Index", None),
     ]),
+]
+
+
+# ---------------------------------------------------------------------------
+# Computer science, engineering, history and life-sciences catalogue additions
+# ---------------------------------------------------------------------------
+
+COMPARCH = [
+    N("1", "Fundamentals of Quantitative Design and Analysis", 1),
+    N("2", "Memory Hierarchy Design", 69),
+    N("3", "Instruction-Level Parallelism and Its Exploitation", 145),
+    N("4", "Data-Level Parallelism in Vector, SIMD, and GPU Architectures", 257),
+    N("5", "Thread-Level Parallelism", 345),
+    N("6", "Warehouse-Scale Computers to Exploit Request-Level and Data-Level Parallelism", 427),
+    N("A", "Appendix A: Instruction Set Principles", None),
+    N("B", "Appendix B: Review of Memory Hierarchy", None),
+    N("C", "Appendix C: Pipelining: Basic and Intermediate Concepts", None),
+    N("D", "Appendix D: Storage Systems (online)", None),
+    N("E", "Appendix E: Embedded Systems (online)", None),
+    N("F", "Appendix F: Interconnection Networks (online)", None),
+    N("G", "Appendix G: Vector Processors in More Depth (online)", None),
+    N("H", "Appendix H: Hardware and Software for VLIW and EPIC (online)", None),
+    N("I", "Appendix I: Large-Scale Multiprocessors and Scientific Applications (online)", None),
+    N("J", "Appendix J: Computer Arithmetic (online)", None),
+    N("K", "Appendix K: Survey of Instruction Set Architectures (online)", None),
+    N("L", "Appendix L: Historical Perspectives and References (online)", None),
+]
+
+ARCTIC_OPS = [
+    N(None, "Introduction: Lessons Learned, Lost, and Relearned", 20),
+    N("1", "“A Particularly Spectacular Piece of Demolition”: The Canadian-Led Raid on Spitzbergen, 1941", 48),
+    N("2", "Lessons in Arctic Warfare: The Army Experience, 1945–55", 94),
+    N("3", "Paper Tiger: The Mobile Striking Force and the Chimera of Arctic Defence", 152),
+    N("4", "Operation CANON", 179),
+    N("5", "On Frozen Wings and Waves: RCN Operations and RCAF Maritime Air in the Arctic, 1946–1950", 199),
+    N("6", "The Labrador and the DEW Line", 231),
+    N("7", "Canada’s Northern Deployments, 1970–89: Symbolism and Substance", 243),
+    N("8", "Patrouille Nocturne", 264),
+    N("9", "SAR HARTWELL", 275),
+    N("10", "Operation Morning Light", 292),
+    N("11", "“This is no ‘Milk Run’”: Operation Boxtop, 1956–2015", 317),
+    N("12", "The CAF Returns to the Arctic, 2000–2006", 354),
+    N("13", "The Arctic Response Company Groups: Presence and Mass", 378),
+    N("14", "Survivability, Sustainability, and Maneuverability: Implementing DoD Arctic Strategy at the Tactical Level", 400),
+    N("15", "Finding Ihuma: Inuit Leadership Norms and Canadian Ranger Operations", 417),
+    N("16", "Search and Rescue in the Arctic", 434),
+    N("17", "Planning Operation Nanook 2014: Lessons Learned from a Joint Task Force (North) Perspective", 473),
+    N(None, "Conclusion: There Is No Glide Path in the Arctic — Operational Lessons Learned", 490),
+]
+
+TCPIP = [
+    N("1", "Introduction", 16),
+    N("2", "Link Layer", 36),
+    N("3", "IP: Internet Protocol", 47),
+    N("4", "ARP: Address Resolution Protocol", 66),
+    N("5", "RARP: Reverse Address Resolution Protocol", 78),
+    N("6", "ICMP: Internet Control Message Protocol", 83),
+    N("7", "Ping Program", 99),
+    N("8", "Traceroute Program", 112),
+    N("9", "IP Routing", 129),
+    N("10", "Dynamic Routing Protocols", 146),
+    N("11", "UDP: User Datagram Protocol", 163),
+    N("12", "Broadcasting and Multicasting", 192),
+    N("13", "IGMP: Internet Group Management Protocol", 204),
+    N("14", "DNS: The Domain Name System", 211),
+    N("15", "TFTP: Trivial File Transfer Protocol", 229),
+    N("16", "BOOTP: Bootstrap Protocol", 233),
+    N("17", "TCP: Transmission Control Protocol", 242),
+    N("18", "TCP Connection Establishment and Termination", 248),
+    N("19", "TCP Interactive Data Flow", 285),
+    N("20", "TCP Bulk Data Flow", 299),
+    N("21", "TCP Timeout and Retransmission", 323),
+    N("22", "TCP Persist Timer", 352),
+    N("23", "TCP Keepalive Timer", 363),
+    N("24", "TCP Futures and Performance", 372),
+    N("25", "SNMP: Simple Network Management Protocol", 392),
+    N("26", "Telnet and Rlogin: Remote Login", 425),
+    N("27", "FTP: File Transfer Protocol", 451),
+    N("28", "SMTP: Simple Mail Transfer Protocol", 475),
+    N("29", "NFS: Network File System", 498),
+    N("30", "Other TCP/IP Applications", 521),
+    N("A", "Appendix A: The tcpdump Program", 532),
+    N("B", "Appendix B: Computer Clocks", 539),
+    N("C", "Appendix C: The sock Program", 542),
+    N("D", "Appendix D: Solutions to Selected Exercises", 546),
+    N("E", "Appendix E: Configurable Options", 566),
+    N("F", "Appendix F: Source Code Availability", 582),
+]
+
+IRAN2 = [
+    N("1", "Elam", 15),
+    N("2", "Anshan in the Elamite and Achaemenian Periods", 39),
+    N("3", "Media", 50),
+    N("4", "The Scyths", 162),
+    N("5", "The Rise of the Achaemenids and Establishment of Their Empire", 213),
+    N("6", "Persia and the Greeks", 304),
+    N("7", "Cyrus the Great (558–529 B.C.)", 403),
+    N("8", "Alexander in Iran", 430),
+    N("9", "The Persian Occupation of Egypt", 512),
+    N("10", "The Babylonian Evidence of Achaemenian Rule in Mesopotamia", 539),
+    N("11", "The Evidence of the Persepolis Tablets", 598),
+    N("12", "Achaemenid Coins, Weights and Measures", 620),
+    N("13", "The Old Eastern Iranian World View According to the Avesta", 650),
+    N("14", "The Religion of Achaemenian Iran", 674),
+    N("15", "Aramaic in the Achaemenian Empire", 708),
+    N("16", "Old Iranian Calendar", 724),
+    N("17", "Classic Achaemenian Architecture and Sculpture", 803),
+    N("18", "The Behistun Relief", 838),
+    N("19", "Tepe Nush-i Jan: The Median Settlement", 842),
+    N("20", "Pasargadae", 848),
+    N("21", "Metalwork and Glyptic", 866),
+    N("Appendix I", "Plant Names", 880),
+    N("Appendix II", "The Achaemenid Dynasty", 884),
+]
+
+IRAN4 = [
+    N("1", "The Arab Conquest of Iran and Its Aftermath", 1),
+    N("2", "The ‘Abbasid Caliphate in Iran", 57),
+    N("3", "The Tahirids and Saffarids", 90),
+    N("4", "The Samanids", 136),
+    N("5", "The Early Ghaznavids", 162),
+    N("6", "The Minor Dynasties of Northern Iran", 198),
+    N("7", "Iran under the Buyids", 250),
+    N("8", "Tribes, Cities and Social Organization", 305),
+    N("9", "The Visual Arts", 329),
+    N("10", "Numismatics", 364),
+    N("11", "The Exact Sciences", 378),
+    N("12", "Life Sciences, Alchemy and Medicine", 396),
+    N("13", "Philosophy and Cosmology; Sufism", 419),
+    N("14", "The Religious Sciences", 464),
+    N("15", "Sects and Heresies", 481),
+    N("16", "Nasir-i Khusrau and Iranian Isma‘ilism", 520),
+    N("17", "Zoroastrian Literature after the Muslim Conquest", 543),
+    N("18", "Arabic Literature in Iran", 566),
+    N("19", "The Rise of the New Persian Language", 595),
+    N("20", "The Ruba‘i in Early Persian Literature; ‘Umar Khayyam", 633),
+]
+
+IRAN7 = [
+    N("1", "Nadir Shah and the Afsharid Legacy", 3),
+    N("2", "The Zand Dynasty", 63),
+    N("3", "Agha Muhammad Khan and the Establishment of the Qajar Dynasty", 104),
+    N("4", "Iran during the Reigns of Fath ‘Ali Shah and Muhammad Shah", 144),
+    N("5", "Iran under the Later Qajars, 1848–1922", 174),
+    N("6", "The Pahlavi Autocracy: Riza Shah, 1921–1941", 213),
+    N("7", "The Pahlavi Autocracy: Muhammad Riza Shah, 1941–1979", 244),
+    N("8", "Iranian Relations with the Ottoman Empire in the Eighteenth and Nineteenth Centuries", 297),
+    N("9", "Iranian Relations with Russia and the Soviet Union, to 1921", 314),
+    N("10", "Iranian Relations with the European Trading Companies, to 1798", 350),
+    N("11", "Iranian Relations with Great Britain and British India, 1798–1921", 374),
+    N("12", "Iranian Foreign Policy, 1921–1979", 426),
+    N("13", "Land Tenure and Revenue Administration in the Nineteenth Century", 459),
+    N("14", "The Tribes in Eighteenth- and Nineteenth-Century Iran", 506),
+    N("15", "The Traditional Iranian City in the Qajar Period", 542),
+    N("16", "European Economic Penetration, 1872–1921", 590),
+    N("17", "Economic Development, 1921–1979", 608),
+    N("18", "The Iranian Oil Industry", 639),
+    N("19", "Religious Forces in Eighteenth- and Nineteenth-Century Iran", 705),
+    N("20", "Religious Forces in Twentieth-Century Iran", 732),
+    N("21", "Popular Entertainment, Media and Social Change in Twentieth-Century Iran", 765),
+    N("22", "Printing, the Press and Literature in Modern Iran", 815),
+    N("23", "Persian Painting under the Zand and Qajar Dynasties", 870),
+    N("24", "The Arts of the Eighteenth to Twentieth Centuries: Architecture, Ceramics, Metalwork, Textiles", 890),
+]
+
+FM336 = [
+    N(None, "Preface", None),
+    N("1", "Electronic Warfare Overview", None),
+    N("2", "Electronic Warfare in Full Spectrum Operations", None),
+    N("3", "Electronic Warfare Organization", None),
+    N("4", "Electronic Warfare and the Operations Process", None),
+    N("5", "Coordination, Deconfliction, and Synchronization", None),
+    N("6", "Integration with Joint and Multinational Operations", None),
+    N("7", "Electronic Warfare Capabilities", None),
+    N("A", "Appendix A: The Electromagnetic Environment", None),
+    N("B", "Appendix B: Electronic Warfare Input to Operation Plans and Orders", None),
+    N("C", "Appendix C: Electronic Warfare Running Estimate", None),
+    N("D", "Appendix D: Electronic Warfare-Related Reports and Messages", None),
+    N("E", "Appendix E: Army and Joint Electronic Warfare Capabilities", None),
+    N("F", "Appendix F: Tools and Resources Related to Electronic Warfare", None),
+]
+
+JACKSON = [
+    N("1", "Introduction", 17),
+    N("2", "Representing and Measuring Networks", 39),
+    N("3", "Empirical Background on Social and Economic Networks", 83),
+    N("4", "Random Graph-Based Models of Networks", 107),
+    N("5", "Growing Random Networks", 167),
+    N("6", "Strategic Network Formation", 201),
+    N("7", "Diffusion through Networks", 239),
+    N("8", "Learning and Networks", 287),
+    N("9", "Decisions, Behavior, and Games on Networks", 333),
+    N("10", "Networked Markets", 423),
+    N("11", "Game-Theoretic Models of Network Formation", 477),
+    N("12", "Allocation Rules, Networks, and Cooperative Games", 531),
+    N("13", "Observing and Measuring Social Interaction", 561),
+    N("14", "Afterword", 593),
+]
+
+SOCIAL_ENGINEERING = [
+    N("1", "A Look into the World of Social Engineering", None),
+    N("2", "Information Gathering", None),
+    N("3", "Elicitation", None),
+    N("4", "Pretexting: How to Become Anyone", None),
+    N("5", "Mind Tricks: Psychological Principles Used in Social Engineering", None),
+    N("6", "Influence: The Power of Persuasion", None),
+    N("7", "The Tools of the Social Engineer", None),
+    N("8", "Case Studies: Dissecting the Social Engineer", None),
+    N("9", "Prevention and Mitigation", None),
+]
+
+GPML = [
+    N("1", "Introduction", 1),
+    N("2", "Regression", 7),
+    N("3", "Classification", 33),
+    N("4", "Covariance Functions", 79),
+    N("5", "Model Selection and Adaptation of Hyperparameters", 105),
+    N("6", "Relationships between GPs and Other Models", 129),
+    N("7", "Theoretical Perspectives", 151),
+    N("8", "Approximation Methods for Large Datasets", 171),
+    N("9", "Further Issues and Conclusions", 189),
+    N("A", "Appendix A: Mathematical Background", 199),
+    N("B", "Appendix B: Gaussian Markov Processes", 207),
+]
+
+MRBEAST = [
+    N(None, "Prelude: What This Book Is", 3),
+    N("1", "What Makes a YouTube Video Viral?", 5),
+    N("2", "Creating Content", 10),
+    N("3", "Creative", 24),
+    N("4", "Your Career", 35),
+]
+
+FPV_TECHNIQUES = [
+    N("1", "«Классика»", 6),
+    N("2", "«Свободная охота»", 7),
+    N("3", "«FPV-рой»", 8),
+    N("4", "«Сопровождение атаки штурмовой группы FPV-дронами»", 9),
+    N("5", "«FPV-дрон в засаде»", 10),
+    N("6", "«Комбинированный удар»", 11),
+    N("7", "«Двойной удар»", 12),
+    N("8", "«FPV-ловушка»", 13),
+    N("9", "«FPV-минер»", 14),
+    N("10", "«FPV-сапер»", 15),
+    N("11", "«FPV-сброс»", 16),
+    N("12", "«FPV-дракон»", 17),
+    N("13", "«FPV-ПВО»", 18),
+    N("14", "«FPV-диверсант»", 19),
+    N("15", "«FPV-на матке»", 20),
+    N("16", "«FPV-на проводах»", 21),
+    N("17", "«Досмотр зданий»", 22),
+    N("18", "«FPV-матюгальник»", 23),
+    N("19", "«Залистывание»", 24),
+]
+
+FPV = [
+    N("I", "Введение", 3),
+    N("II", "Общие сведения об FPV-дронах", 4),
+    N("III", "Тактические приёмы использования FPV-дронов", 6, FPV_TECHNIQUES),
+    N("IV", "Способы противодействия FPV-дронам", 25),
+    N("V", "Заключение", 31),
+]
+
+MEMETICISM = [
+    N("1", "Memetic Philosopher’s Stone — Philosopher’s Meme", 1),
+    N("2", "Memæsis", 2),
+    N("3", "Soul Fragments", 3),
+    N("4", "Communicated Forms as Memes; Soul Fragment Resonance", 3),
+    N("5", "Soul Nexuses", 4),
+    N("6", "Interpretation of an Integration State", 4),
+    N("7", "Knowledge Polarity Continuum; State-Based and Transcendent Identities", 5),
+    N("8", "Digital Methodology: Templating; The Crown Memeplex", 7),
+]
+
+AFRL = [
+    N("1", "Fundamental Objective", 1),
+    N("2", "Approach of the Design Process", 2),
+    N("3", "Products", 7),
+    N("4", "Assessment", 11),
+    N("5", "Appendix 1: Road Runner 1X Vehicle Concept", 32),
+    N("6", "Appendix 2: Road Runner 2X Vehicle Concept", 47),
+    N("7", "Appendix 3: Road Runner 3X Vehicle Concept", 62),
+    N("8", "Appendix 4: Road Runner 4X Vehicle Concept", 77),
+    N("9", "Appendix 5: Road Runner 5X Vehicle Concept", 92),
+    N("10", "Appendix 6: Trajectory Data", 107),
+]
+
+VERNADSKY_BIOSPHERE = [
+    N("I", "Part One: The Biosphere in the Cosmos", 43, [
+        N("1", "The Biosphere in the Cosmic Medium", 43),
+        N("2", "The Biosphere as a Region of Transformation of Cosmic Energy", 47),
+        N("3", "The Empirical Generalization and the Hypothesis", 51),
+        N("4", "Living Matter in the Biosphere", 56),
+        N("5", "The Multiplication of Organisms and Geochemical Energy in Living Matter", 60),
+        N("6", "Photosynthetic Living Matter", 72),
+        N("7", "Some Remarks on Living Matter in the Mechanism of the Biosphere", 85),
+    ]),
+    N("II", "Part Two: The Domain of Life", 91, [
+        N("1", "The Biosphere: An Envelope of the Earth", 91),
+        N("2", "Living Matter of the First and Second Orders in the Biosphere", 103),
+        N("3", "The Limits of Life", 113),
+        N("4", "The Limits of Life in the Biosphere", 117),
+        N("5", "Life in the Hydrosphere", 126),
+        N("6", "Geochemical Cycles of the Living Concentrations and Films of the Hydrosphere", 134),
+        N("7", "Living Matter on Land", 142),
+        N("8", "The Relationship between the Living Films and Concentrations of the Hydrosphere and Those of Land", 148),
+    ]),
+]
+
+VERNADSKY_NOOSPHERE = [
+    N("1", "The Biosphere", 1),
+    N("2", "The Noösphere", 5),
 ]

@@ -1,0 +1,143 @@
+{
+  "id": "boolean-logic-beginnings",
+  "bookId": "mathematical-logic-tourlakis",
+  "title": "Boolean Logic from the Ground Up: Formulae, Structural Induction, and the First Proofs",
+  "subtitle": "How strict syntax, induction on complexity, inductive definitions, and an equational Hilbert calculus turn strings into theorems",
+  "chapterLabel": "Chapter I · Boolean Logic — Section 1: The Beginning",
+  "pageRefs": "Tourlakis, Mathematical Logic (Wiley, 2008), Ch. I §1, pp. 3–50",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "I"
+    ],
+    "sections": [
+      "1"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Elementary propositional truth tables and the connectives and, or, not, implies, if and only if"
+    },
+    {
+      "label": "Familiarity with the principle of mathematical induction"
+    },
+    {
+      "label": "Basic set notation and the idea of a formal string over a finite alphabet"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "boolean-wff",
+      "label": "Well-formed formula (WFF)",
+      "description": "A finite string over the Boolean alphabet that can be generated from atomic formulae by the negation and binary connective formation rules."
+    },
+    {
+      "id": "formula-complexity",
+      "label": "Complexity of a formula",
+      "description": "The number of connective occurrences in a WFF; atoms have complexity zero and each connective adds one."
+    },
+    {
+      "id": "structural-induction",
+      "label": "Induction on complexity",
+      "description": "A proof method that establishes a property for all WFFs by checking atoms and the negation and binary construction cases."
+    },
+    {
+      "id": "inductive-definition-on-formulae",
+      "label": "Inductive definition on formulae",
+      "description": "A definition of a function on WFFs that specifies its value on atoms and computes each compound case from the values on its immediate subformulae."
+    },
+    {
+      "id": "hilbert-calculus",
+      "label": "Tourlakis's Hilbert-style calculus",
+      "description": "A syntactic proof system whose lines are WFFs obtained from axiom schemata, hypotheses, Leibniz replacement, and Equanimity."
+    },
+    {
+      "id": "theorem-vs-metatheorem",
+      "label": "Theorem versus metatheorem",
+      "description": "A theorem is a WFF appearing in a proof, whereas a metatheorem such as Gamma proves A is a statement in the metalanguage about the existence of such a proof."
+    }
+  ],
+  "objectives": [
+    "Recognize whether a string over the Boolean alphabet is a well-formed formula under the strict parenthesization rules.",
+    "Define complexity and prove elementary properties of all WFFs by induction on complexity.",
+    "Explain why unique readability justifies recursive definitions on formulae such as substitution and truth evaluation.",
+    "Distinguish proofs, theorems, and metatheorems in Tourlakis's calculus and annotate a short Hilbert-style proof.",
+    "State the rules Leibniz and Equanimity and explain how soundness and completeness later connect provability with truth tables."
+  ],
+  "definitions": [
+    {
+      "term": "Boolean alphabet",
+      "symbol": "V",
+      "meaning": "Propositional variables p, q, r with primes or subscripts; constants top and bot; parentheses; and the connectives negation, and, or, implies, equivalence."
+    },
+    {
+      "term": "Well-formed formula (WFF)",
+      "symbol": "A, B, C",
+      "meaning": "An atomic formula (a variable, top, or bot), or (not A), or (A and B), (A or B), (A implies B), (A equivalent B) with A and B already WFFs. No other string is a WFF."
+    },
+    {
+      "term": "Complexity",
+      "symbol": "c(A)",
+      "meaning": "The number of connectives in A: zero for atoms, c(B)+1 for (not B), and c(B)+c(C)+1 for a binary compound (B connective C)."
+    },
+    {
+      "term": "Gamma-proof",
+      "symbol": "B_1, ..., B_n",
+      "meaning": "A finite sequence of WFFs in which every line is an axiom instance, a member of the hypothesis set Gamma, or obtained from earlier lines by Leibniz or Equanimity."
+    },
+    {
+      "term": "Theorem from assumptions",
+      "symbol": "Gamma ⊢ A",
+      "meaning": "A WFF A that appears somewhere in a Gamma-proof. The statement Gamma ⊢ A itself is a metatheorem about syntax, not a formula of the Boolean language."
+    },
+    {
+      "term": "Metatheorem",
+      "symbol": "⊢",
+      "meaning": "A result stated in the metalanguage about the proof system, typically proved by induction on proof length or formula complexity, such as soundness, completeness, or the deduction theorem."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Inductive clauses for WFFs",
+      "latex": "A ::= p \\mid \\bot \\mid \\top \\mid (\\neg B) \\mid (B \\circ C), \\quad \\circ \\in \\{\\land, \\lor, \\to, \\equiv\\}",
+      "note": "The generation rules for Boolean formulae under the strict parenthesization convention."
+    },
+    {
+      "label": "Complexity recurrence",
+      "latex": "c(p)=c(\\bot)=c(\\top)=0,\\quad c((\\neg B))=c(B)+1,\\quad c((B\\circ C))=c(B)+c(C)+1",
+      "note": "The recursion that drives structural induction and recursive definitions on formulae."
+    },
+    {
+      "label": "Symbol count of a WFF",
+      "latex": "L(A)=4b+3n+1,\\qquad c(A)=b+n,\\qquad a=b+1",
+      "note": "With b binary connectives, n negations, and a atomic subformulae, counting every atom, connective, and parenthesis."
+    },
+    {
+      "label": "Leibniz rule",
+      "latex": "\\dfrac{A\\equiv B}{C[p:=A]\\equiv C[p:=B]}",
+      "note": "From a proved equivalence, any variable p in any context C may be replaced on both sides by equivalent formulae."
+    },
+    {
+      "label": "Equanimity rule",
+      "latex": "\\dfrac{A \\qquad A\\equiv B}{B}",
+      "note": "The detachment rule of the calculus: a formula and an equivalence whose left side is that formula yield the right side."
+    },
+    {
+      "label": "Truth-functional implication",
+      "latex": "\\hat v((A\\to B))=1-\\hat v(A)+\\hat v(A)\\hat v(B)",
+      "note": "An inductive semantic clause over the values 0 and 1; one of several clauses that together define a state's evaluation of every WFF."
+    }
+  ],
+  "researchConnections": [
+    "Proof assistants such as Coq, Isabelle, and Lean implement the same architecture studied here: inductive syntax, structural recursion, and metatheorems proved by induction on derivations.",
+    "Parsers for programming languages and logical notations must guarantee unique readability; ambiguous grammars create exactly the parsing problems that strict parenthesization eliminates.",
+    "SAT solvers and resolution theorem provers operate on syntactic clause forms derived from Boolean formulae; soundness and completeness justify reading a refutation as a semantic conclusion."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "boolean-logic-beginnings",
+  "status": "implemented"
+}

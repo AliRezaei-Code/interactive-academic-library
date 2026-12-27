@@ -1,0 +1,352 @@
+export const densitySteps = [
+  {
+    op: 'Count the endpoints of every edge',
+    from: String.raw`\sum_{i \in V} d_i = \#\{(i,j) \in V \times V : i \sim j\}`,
+    to: String.raw`\sum_{i \in V} d_i = 2m`,
+    why: String.raw`In an undirected graph, each edge $\{i,j\}$ contributes one to the degree $d_i$ of node $i$ and one to the degree $d_j$ of node $j$. Adding all degrees therefore counts every edge exactly twice, once from each endpoint.`,
+    geometry: 'Each link has two ends; walk around the graph and drop one token at each end of every link, then count the tokens by node to obtain the degree sequence.',
+  },
+  {
+    op: 'Count the maximum possible number of edges',
+    from: String.raw`m_{\max} = \#\{\text{unordered pairs of distinct nodes}\}`,
+    to: String.raw`m_{\max} = \binom{n}{2} = \frac{n(n-1)}{2}`,
+    why: String.raw`A simple undirected graph has no loops and at most one edge between a pair of nodes, so every edge is determined by choosing two of the $n$ nodes. There are $n$ choices for the first node and $n-1$ for the second, and dividing by two removes the order of the pair.`,
+    identity: String.raw`\binom{n}{2} = \frac{n!}{2!(n-2)!} = \frac{n(n-1)}{2}`,
+  },
+  {
+    op: 'Normalise the edge count by its maximum',
+    from: String.raw`\rho = \frac{m}{m_{\max}}`,
+    to: String.raw`\rho = \frac{2m}{n(n-1)}`,
+    why: String.raw`Density is the proportion of potential edges that are actually present. Substituting the maximum from the previous step gives $m / \bigl(n(n-1)/2\bigr) = 2m/(n(n-1))$. For example, five nodes with five edges give $\rho = 10/(5\cdot4)=0.5$.`,
+  },
+  {
+    op: 'Express the mean degree in terms of edges',
+    from: String.raw`\bar{d} = \frac{1}{n}\sum_{i \in V} d_i`,
+    to: String.raw`\bar{d} = \frac{2m}{n}`,
+    why: String.raw`Divide the handshake identity $\sum_i d_i = 2m$ by the number of nodes $n$. The mean degree is therefore fixed by the edge count, and it cannot exceed $n-1$ in a simple graph.`,
+  },
+  {
+    op: 'Eliminate the edge count between the two formulas',
+    from: String.raw`\rho = \frac{2m}{n(n-1)}, \qquad \bar{d} = \frac{2m}{n}`,
+    to: String.raw`\rho = \frac{\bar{d}}{n-1}`,
+    why: String.raw`Replace $2m$ in the density formula by $n\bar{d}$. Density is therefore the mean degree rescaled by the largest possible degree $n-1$: an empty graph has $\rho=0$, a complete graph has $\bar{d}=n-1$ and $\rho=1$, and a $d$-regular graph has $\rho=d/(n-1)$.`,
+    geometry: 'Density measures how much of the complete graph on the same nodes has been filled in.',
+  },
+];
+
+<PrereqNote>
+You need sets and ordered pairs, basic matrix and vector operations, elementary expectation and variance, and comfort with finite sums over indices. No graph-theory course is assumed: every graph notion used in the chapter is defined where it first appears, and the worked example uses a five-node network small enough to check by hand.
+</PrereqNote>
+
+A network is a map of who is connected to whom. The same set of people can look like a tight community, a chain of brokers, or a scattering of isolated clusters depending on which relationships are drawn as links and how the map is measured. Before any theory of contagion, learning, or strategic linking can be tested, the network has to be represented in a form that computers and mathematics can handle, and its basic properties have to be measured in a way that matches the question being asked.
+
+<SourceRef>Jackson, Social and Economic Networks, Chapter 2, pp. 39–82</SourceRef>
+
+This chapter introduces the tools of network measurement. We begin with graphs and adjacency matrices, then move to degree and density, paths and shortest-path distance, and the four standard families of centrality: degree, closeness, betweenness, and eigenvector centrality. Each measure answers a different question about importance, and the chapter's central lesson is that they can rank the same node in different positions. We close with practical issues in measuring real networks, including sampling, the friendship paradox, and the difference between what a statistic says about a node and what it says about a data-collection process.
+
+## 1. Representing a network as a graph and a matrix
+
+A network consists of a set of nodes (also called vertices) and a set of links (also called edges or ties) connecting pairs of nodes. Nodes can be people, firms, countries, computers, or neurons; a link can represent friendship, trade, advice, information flow, or physical contact. The representation is a deliberate modelling choice: the network is only as meaningful as the relation used to draw its edges.
+
+<Definition term="Graph and adjacency matrix" symbol="G = (V, E), A">
+A **graph** $G=(V,E)$ consists of a vertex set $V=\{1,\ldots,n\}$ and an edge set $E$. In an **undirected** graph an edge is an unordered pair $\{i,j\}$; in a **directed** graph it is an ordered pair $(i,j)$, written as an arc from $i$ to $j$. The **adjacency matrix** $A$ has entry $a_{ij}=1$ if $i$ links to $j$ and $0$ otherwise, or $a_{ij}$ equal to the link weight in a weighted network. An undirected graph has symmetric $A$ with zero diagonal when loops are excluded.
+</Definition>
+
+Most of this chapter works with simple undirected graphs: no loops from a node to itself, at most one edge between any pair, and binary adjacency entries. The matrix language extends immediately to richer cases. For a directed graph, $a_{ij}=1$ means an arc from $i$ to $j$; the row sum $\sum_j a_{ij}$ is the out-degree and the column sum $\sum_j a_{ji}$ is the in-degree. For a weighted graph, entries are nonnegative numbers such as trade volumes or contact frequencies, and degree becomes weighted degree or strength. For a simple undirected graph, the degree of node $i$ is the row sum $d_i=\sum_j a_{ij}$.
+
+<Intuition>
+A graph is a subway map for relationships. Nodes are stations and edges are tracks; a directed edge is a one-way track and a weighted edge is a track with a travel time or capacity. The adjacency matrix is the timetable written as a table of zeros and ones: one row per origin station, one column per destination. Reading a row tells you where you can go in one step; multiplying matrices tells you where you can go in two steps or more.
+</Intuition>
+
+Matrix powers count walks. The entry $(A^2)_{ij}=\sum_k a_{ik}a_{kj}$ counts the number of two-step walks from $i$ to $j$; in particular $(A^2)_{ii}=d_i$ counts the ways to leave node $i$ and return in two steps, and for distinct nodes $(A^2)_{ij}$ counts common neighbours. More generally $(A^r)_{ij}$ counts walks of length $r$. The trace $\mathrm{tr}(A^3)$ counts closed three-step walks, so in a simple undirected graph the number of triangles is $\mathrm{tr}(A^3)/6$, because each triangle is traversed from three starting vertices in two directions.
+
+## 2. Degree, density, and what they summarise
+
+The simplest local statistic is the degree $d_i$: the number of neighbours of node $i$. Listing all degrees gives the degree sequence, and counting how many nodes have each degree gives the degree distribution. At the level of the whole graph, the most basic summary is density, the number of edges as a fraction of the maximum possible.
+
+<Definition term="Degree and degree distribution" symbol="d_i">
+The **degree** $d_i$ of a node in an undirected graph is the number of edges incident to it. The **degree sequence** lists $d_1,\ldots,d_n$; the **degree distribution** $P(d)$ gives the fraction of nodes with degree $d$. The **mean degree** $\bar{d}=(1/n)\sum_i d_i$ is the average number of neighbours of a random node.
+</Definition>
+
+<Definition term="Density" symbol="ρ">
+The **density** of a simple undirected graph with $n$ nodes and $m$ edges is $\rho = m/\binom{n}{2} = 2m/(n(n-1))$, the fraction of all possible undirected edges that are present. It lies between $0$ (no edges) and $1$ (complete graph). For a directed graph without loops the denominator becomes $n(n-1)$.
+</Definition>
+
+<Derivation title="From counting edges to density and mean degree" steps={densitySteps} />
+
+<InteractiveEquation
+  title="Density and mean degree of an undirected graph"
+  formula={String.raw`\rho = \frac{2m}{n(n-1)}, \qquad \bar{d} = \frac{2m}{n}, \qquad m_{\max} = \frac{n(n-1)}{2}`}
+  symbols={[
+    { symbol: 'n', label: 'nodes', meaning: 'Number of vertices in the graph.' },
+    { symbol: 'm', label: 'edges', meaning: 'Number of undirected links; values above the simple-graph maximum for n are capped in the calculation.' },
+    { symbol: String.raw`\rho`, label: 'density', meaning: 'Fraction of all possible undirected edges that are present.' },
+    { symbol: String.raw`\bar{d}`, label: 'mean degree', meaning: 'Average number of neighbours per node, equal to 2m/n.' },
+    { symbol: String.raw`m_{\max}`, label: 'maximum edges', meaning: 'The number of unordered pairs of distinct nodes, n(n − 1)/2.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Nodes n', min: 4, max: 30, step: 1, defaultValue: 10 },
+    { key: 'm', label: 'Edges m', min: 0, max: 200, step: 1, defaultValue: 15 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const maxEdges = (n * (n - 1)) / 2;
+    const m = Math.min(Math.round(v.m), maxEdges);
+    const density = (2 * m) / (n * (n - 1));
+    const meanDegree = (2 * m) / n;
+    const clipped = Math.round(v.m) > maxEdges;
+    return [
+      { label: 'Maximum edges for n', value: `${maxEdges}` },
+      { label: 'Density ρ', value: density.toFixed(3), tone: 'accent' },
+      { label: 'Mean degree d̄', value: meanDegree.toFixed(2) },
+      { label: 'Input status', value: clipped ? `m capped at ${maxEdges}` : 'valid simple graph', tone: clipped ? 'red' : 'green' },
+    ];
+  }}
+  note="With the defaults n = 10 and m = 15, the graph has 45 possible edges, density 30/90 = 0.333, and mean degree 3. If you drag m above the maximum for the chosen n, the calculation caps the edge count and flags the input rather than reporting an impossible simple graph."
+/>
+
+Degree and density compress a graph into a few numbers, and they leave out most of its structure. Two graphs can have the same number of nodes, the same number of edges, and even the same degree sequence while differing in connectivity, distances, and who brokers between whom.
+
+<Counterexample title="Same degree sequence, different network">
+Compare a six-node cycle $C_6$ with two disjoint triangles. Both graphs have $n=6$, $m=6$, degree sequence $(2,2,2,2,2,2)$, mean degree $2$, and density $2\cdot6/(6\cdot5)=12/30=0.4$. Every node has the same degree in both networks. Yet the cycle is connected, has diameter $3$, average pairwise distance $1.8$, closeness $5/9\approx0.556$ at every node, and normalised betweenness $2/10=0.2$ at every node. The two triangles form two components: nodes cannot reach the other triangle at all, no shortest path between reachable distinct nodes needs an intermediate node, and betweenness is zero at every node. Degree sequence and density cannot distinguish these networks because they record how many neighbours each node has, not how those neighbours are arranged.
+</Counterexample>
+
+<Rigor>
+Not every sequence of nonnegative integers is the degree sequence of a simple graph. A necessary condition is that the sum is even, by the handshake lemma, and that every degree is at most $n-1$. These conditions are not sufficient. On four nodes the sequence $(3,3,1,1)$ has even sum $8$ and maximum degree $3$, yet it is not graphical: each degree-three node must connect to both of the other nodes, so the two degree-one nodes would each already have at least two neighbours. The Erdős–Gallai inequalities give a complete characterisation of graphical sequences, and the configuration model constructs random graphs with a prescribed degree sequence by pairing stubs, allowing multiple edges and loops that are then removed or merged. For directed graphs, degree sequences must satisfy $\sum_i d_i^{\mathrm{out}}=\sum_i d_i^{\mathrm{in}}=m$ in addition to graphicality conditions.
+</Rigor>
+
+## 3. Paths, distance, and connectivity
+
+Relationships matter not only through direct links but through chains of indirect links. A walk moves along edges one at a time; a path does not repeat nodes; a geodesic is a shortest path between its endpoints.
+
+<Definition term="Walk, path, and geodesic" symbol="ℓ(i, j)">
+A **walk** of length $r$ from $v_0$ to $v_r$ is a sequence of nodes $v_0,v_1,\ldots,v_r$ with an edge between each consecutive pair. A **path** is a walk with all nodes distinct. A **geodesic** between $i$ and $j$ is a path of minimum length, and the **distance** $\ell(i,j)$ is that minimum number of edges. Between adjacent nodes $\ell(i,j)=1$, and $\ell(i,i)=0$.
+</Definition>
+
+In an undirected graph, distance is symmetric and satisfies the triangle inequality $\ell(i,k)\le \ell(i,j)+\ell(j,k)$. A graph is **connected** if every pair of nodes is joined by a path; otherwise it splits into **connected components**, and distances between components are infinite. The **diameter** is the largest finite distance between any pair of nodes, and the **average path length** is the mean of $\ell(i,j)$ over all unordered pairs in the same component (or over all pairs when the graph is connected). For a directed graph, distances follow the direction of arcs; a graph may be strongly connected (every node reaches every other), weakly connected (connected only when directions are ignored), or neither. For a weighted graph, distance is the minimum sum of edge weights along a path, computed by Dijkstra's algorithm when weights are nonnegative.
+
+<Intuition>
+When a rumour spreads, it travels along a walk in the graph, one edge per telling. The shortest path from one node to another is the fastest possible route for the rumour, or for a letter passed hand to hand, or for a disease. Small diameter means the network is well connected through short chains; large diameter and disconnected pieces mean information gets stuck or has to take long detours.
+</Intuition>
+
+Breadth-first search from a node explores the graph layer by layer: first its neighbours at distance one, then their unvisited neighbours at distance two, and so on. It finds all distances and components in time proportional to $n+m$. Computing all-pairs shortest paths by running breadth-first search from every node takes $O(n(n+m))$ time on an unweighted graph, which is manageable for many networks but motivates approximation and sampling on very large ones.
+
+## 4. Centrality: four answers to the question “who matters?”
+
+Degree, closeness, betweenness, and eigenvector centrality all aim to identify important nodes, but they formalise importance differently. Think of importance as popularity (many direct contacts), proximity (short travel to everyone), brokerage (lying on routes between others), and prestige (being connected to others who are themselves well connected).
+
+<Definition term="Degree centrality" symbol="C_D(i)">
+**Degree centrality** counts a node's direct links, normalised for comparability: $C_D(i) = d_i/(n-1)$ in a simple undirected graph. It lies in $[0,1]$ and equals $1$ only for a node adjacent to every other node. It is purely local: it depends only on the $i$-th row of the adjacency matrix.
+</Definition>
+
+<Definition term="Closeness centrality" symbol="C_C(i)">
+**Closeness centrality** is the reciprocal of the average distance from node $i$ to all other nodes, normalised so that a node adjacent to everyone has value $1$: $C_C(i) = (n-1)\big/\sum_{j\neq i}\ell(i,j)$. It captures how quickly node $i$ can reach the rest of the network. In a disconnected graph the sum contains infinite distances, so conventions either set closeness to $0$ or restrict the calculation to $i$'s component and divide by the component size minus one.
+</Definition>
+
+<Definition term="Betweenness centrality" symbol="C_B(i)">
+**Betweenness centrality** measures how often node $i$ lies on geodesics between other nodes. Let $\sigma_{jk}$ be the number of geodesics between $j$ and $k$, and $\sigma_{jk}(i)$ the number of those that pass through $i$. Then the raw score sums $\sigma_{jk}(i)/\sigma_{jk}$ over unordered pairs $j,k$ distinct from $i$, and the normalised score is
+$C_B(i) = \frac{2}{(n-1)(n-2)}\sum_{\{j,k\}\subseteq V\setminus\{i\}}\frac{\sigma_{jk}(i)}{\sigma_{jk}}$,
+which lies in $[0,1]$. Splitting ties fractionally avoids arbitrarily favouring one of several equally short routes.
+</Definition>
+
+<Definition term="Eigenvector centrality" symbol="A x = λ x">
+**Eigenvector centrality** assigns scores $x_i$ satisfying $\lambda x_i = \sum_j a_{ij}x_j$, so a node is central in proportion to the total centrality of its neighbours. For a connected undirected graph the adjacency matrix is nonnegative and irreducible, and the Perron–Frobenius theorem guarantees a positive eigenvector associated with the largest eigenvalue; normalising its entries gives the centrality vector. A high-degree node linked to peripheral nodes can score lower than a moderate-degree node linked to hubs.
+</Definition>
+
+The measures have different computational and conceptual profiles. Degree centrality is a row sum. Closeness requires one breadth-first search per node to accumulate distances. Betweenness on a connected graph is computed by Brandes' algorithm in $O(nm)$ time, refining the all-pairs BFS by accumulating dependency scores along shortest-path trees. Eigenvector centrality solves a matrix eigenvalue problem; variants such as Katz centrality and PageRank add a damping or teleportation term so that the score stays well defined for disconnected or directed graphs. Norms and conventions differ across software packages, so a reported centrality value is meaningful only together with its definition, its normalisation, and its handling of unreachable pairs.
+
+<InteractiveEquation
+  title="Degree, closeness, and betweenness on a path graph"
+  formula={String.raw`\sum_{i=1}^{n}|k-i| = \frac{(k-1)k}{2} + \frac{(n-k)(n-k+1)}{2}, \qquad C_C(k) = \frac{n-1}{\sum_{i=1}^{n}|k-i|}, \qquad C_B(k) = \frac{2(k-1)(n-k)}{(n-1)(n-2)}`}
+  symbols={[
+    { symbol: 'n', label: 'path length', meaning: 'Number of nodes in the path graph; nodes are labelled 1 through n in order.' },
+    { symbol: 'k', label: 'node position', meaning: 'Which node is queried; values are clamped to the range 1 through n.' },
+    { symbol: String.raw`C_C(k)`, label: 'closeness', meaning: 'Normalised closeness centrality: n − 1 divided by the sum of distances from k to all other nodes.' },
+    { symbol: String.raw`C_B(k)`, label: 'betweenness', meaning: 'Normalised betweenness: unordered pairs whose unique shortest path passes through k, divided by the total number of pairs not involving k.' },
+    { symbol: String.raw`\ell(i,k)`, label: 'distance', meaning: 'Number of edges on the shortest path from i to k; on a path graph this equals the absolute difference of labels.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Nodes n', min: 3, max: 20, step: 1, defaultValue: 7 },
+    { key: 'k', label: 'Node position k', min: 1, max: 20, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const k = Math.min(Math.max(1, Math.round(v.k)), n);
+    const left = k - 1;
+    const right = n - k;
+    const sumDist = (left * (left + 1)) / 2 + (right * (right + 1)) / 2;
+    const closeness = (n - 1) / sumDist;
+    const rawBetween = left * right;
+    const pairs = ((n - 1) * (n - 2)) / 2;
+    const between = rawBetween / pairs;
+    const degree = k === 1 || k === n ? 1 : 2;
+    return [
+      { label: 'Degree of node k', value: `${degree} of ${n - 1} possible` },
+      { label: 'Distance sum', value: `${sumDist}` },
+      { label: 'Closeness C_C', value: closeness.toFixed(3), tone: 'accent' },
+      { label: 'Betweenness C_B', value: between.toFixed(3) },
+    ];
+  }}
+  note="On a path every pair has a unique shortest path, so node k lies on exactly (k − 1)(n − k) of them. With the middle node of a seven-node path (n = 7, k = 4), the distance sum is 12, closeness is 6/12 = 0.500, and normalised betweenness is 9/15 = 0.600. Moving k to an endpoint drives betweenness to zero while the degree drops from 2 to 1."
+/>
+
+## 5. Worked example: one small network, several rankings
+
+<WorkedExample title="Degree, closeness, and betweenness on a five-node graph" difficulty="Intermediate">
+Consider the undirected graph on nodes $1,2,3,4,5$ with edges $\{1,2\},\{1,3\},\{2,3\},\{3,4\},\{4,5\}$. Nodes $1,2,3$ form a triangle, node $3$ links to node $4$, and node $4$ links to leaf node $5$. Compute density, degrees, closeness, betweenness, diameter, and average distance, and compare the rankings.
+
+<Step n={1} title="List degrees and compute density">
+There are $n=5$ nodes and $m=5$ edges. Degrees are $d_1=2$, $d_2=2$, $d_3=3$, $d_4=2$, $d_5=1$, summing to $10=2m$. Mean degree is $10/5=2$, and density is $\rho=2\cdot5/(5\cdot4)=0.5$. Normalised degree centralities are $0.5, 0.5, 0.75, 0.5, 0.25$.
+</Step>
+
+<Step n={2} title="Compute distances, closeness, and path-length summaries">
+Distances from node 1 are $1$ to node 2, $1$ to node 3, $2$ to node 4, and $3$ to node 5, summing to $7$, so $C_C(1)=4/7\approx0.571$. Node 2 is symmetric to node 1, giving the same sum $7$ and closeness $4/7$. Node 3 reaches nodes 1, 2, and 4 at distance 1 and node 5 at distance 2, so the sum is $5$ and $C_C(3)=4/5=0.8$. Node 4 has distances $2,2,1,1$, sum $6$, closeness $4/6\approx0.667$. Node 5 has distances $3,3,2,1$, sum $9$, closeness $4/9\approx0.444$. The largest distance is $3$ (from node 1 or 2 to node 5), so the diameter is $3$. Summing over the ten unordered pairs gives $17$, so average distance is $17/10=1.7$.
+</Step>
+
+<Step n={3} title="Trace geodesics and compute betweenness">
+Every pair has a unique shortest path in this graph. The pairs whose geodesic passes through an intermediate node are: pair $\{1,4\}$ through $3$; pair $\{1,5\}$ through $3$ and $4$; pair $\{2,4\}$ through $3$; pair $\{2,5\}$ through $3$ and $4$; and pair $\{3,5\}$ through $4$. All other pairs are adjacent. Thus node $3$ appears on $4$ geodesics and node $4$ on $3$, while nodes $1$, $2$, and $5$ appear on none. There are $\binom{4}{2}=6$ unordered pairs not involving a given node, so normalised betweenness is $C_B(3)=4/6\approx0.667$, $C_B(4)=3/6=0.5$, and $C_B(1)=C_B(2)=C_B(5)=0$.
+</Step>
+
+<Step n={4} title="Compare the rankings and interpret">
+Node 3 is the only node that ranks highest on all three normalised measures: degree $0.75$, closeness $0.8$, betweenness $0.667$. The more interesting comparison is node 4 against nodes 1 and 2. All three have degree $2$ and degree centrality $0.5$, yet node 4 has higher closeness ($0.667$ versus $0.571$) and much higher betweenness ($0.5$ versus $0$) because it is the sole gateway to leaf node 5. Leaf node 5 ranks last on degree and closeness and has zero betweenness. Degree alone cannot see the positional advantage of node 4, which comes from the graph's global arrangement rather than its local neighbour count.
+</Step>
+
+</WorkedExample>
+
+## 6. Measuring networks in practice: sampling and distortion
+
+The formulas above assume the graph is known precisely. Real social and economic networks come from surveys, administrative records, or digital traces, and each method introduces choices and errors that affect every statistic. The first choice is the **boundary specification**: which nodes belong to the population (employees of a firm, students in a school, countries in a trade agreement) and which relations count as edges (a name generator such as “with whom did you discuss important matters” misses weaker ties and depends on recall). Data can come from complete rosters, free recall, snowball sampling that follows contacts outward, or respondent-driven sampling for hidden populations. Each method under-samples some parts of the network and over-samples others.
+
+<Definition term="Network measurement and sampling bias" symbol="E[d²]/E[d]">
+**Network measurement** is the process of deciding the boundary, eliciting links, and handling missing or erroneous reports. **Sampling bias** arises when observed nodes or edges are not representative of the full network. A classic example is the **friendship paradox**: because a node with degree $d$ is encountered as a neighbour of $d$ endpoints, a randomly chosen neighbour has a size-biased degree distribution, so the average degree of your friends tends to exceed the average degree in the population.
+</Definition>
+
+The friendship paradox is a short calculation with broad consequences. If degree $d$ occurs with probability $P(d)$ and mean $\bar{d}=\mathbb{E}[d]$, then sampling a random edge endpoint sees a node of degree $d$ with probability $dP(d)/\mathbb{E}[d]$. The expected degree of that neighbour is
+
+$$
+\frac{\mathbb{E}[d^{2}]}{\mathbb{E}[d]} = \bar{d} + \frac{\mathrm{Var}(d)}{\bar{d}} \ge \bar{d},
+$$
+
+with strict inequality whenever the degree varies. As an illustration, suppose $40\%$ of nodes have degree $1$ and $60\%$ have degree $4$. Then the mean degree is $0.4\cdot1+0.6\cdot4=2.8$, the second moment is $0.4\cdot1+0.6\cdot16=10$, and a randomly encountered neighbour has mean degree $10/2.8\approx3.57$. The gap $3.57-2.8=0.77$ equals the variance $2.16$ divided by the mean $2.8$.
+
+Three further measurement themes recur later in the book. **Clustering** measures how often a node's neighbours are connected: the local clustering coefficient of node $i$ is the number of edges among its neighbours divided by $\binom{d_i}{2}$, and global transitivity is three times the number of triangles divided by the number of connected triples. **Homophily and assortativity** measure whether links join similar nodes or nodes of similar degree. **Structural holes and bridges** record links that span separate groups, the structural source of brokerage captured by betweenness. Each statistic depends for its interpretation on the boundary, the name generator, and the missing-data mechanism behind the graph.
+
+<Intuition>
+Imagine surveying a school by asking students to name their friends. Popular students are named many times, quiet students may be missed entirely, and students who moved away disappear from the roster. If you then compute average degree or find the “most central” student, part of the answer reflects the school's social structure and part reflects who had a chance to be named.
+</Intuition>
+
+## 7. Why the centrality measures disagree
+
+<Why question="Why do degree, closeness, and betweenness disagree about who is most central, and which one should you report?">
+  <WhyLevel title="Intuition" depth={1}>
+    Importance depends on the question. If you want to reach many people directly, count neighbours. If you want to reach everyone quickly by passing a message along, look at distances. If you want to control traffic between separate groups, look at shortest paths through you. If you want prestige from association, look at who your neighbours are. A single word, central, hides four different ideas.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    Each measure uses different information. Degree centrality reads one row of the adjacency matrix. Closeness uses the distances from one node to all others. Betweenness uses shortest paths among all pairs of other nodes, so a node's score rises when its neighbours lose alternative routes. Eigenvector centrality uses the whole matrix through an eigenvector equation. Because these are not monotone transformations of one another, no theorem makes them agree: on a path graph the middle node has degree 2 but maximal closeness and betweenness; in a complete graph every node has maximum degree $n-1$ yet zero betweenness.
+  </WhyLevel>
+  <WhyLevel title="Formal comparisons and edge cases" depth={3}>
+    In a star $K_{1,n-1}$ the centre has degree $n-1$, closeness $1$, and normalised betweenness $1$, while each leaf has degree $1$, betweenness $0$, and closeness $(n-1)/(2n-3)$, which approaches $1/2$ for large $n$. In a regular graph such as a cycle every node ties on all three measures by symmetry. In disconnected graphs closeness needs a convention because distances between components are infinite, whereas betweenness still uses geodesics within components. Ties in shortest paths require fractional counting, and normalisation choices change every value, so a measure must be reported with its convention.
+  </WhyLevel>
+  <WhyLevel title="Research and application" depth={4}>
+    Network economics and computational social science choose centrality measures to match the mechanism studied. Degree and eigenvector-style scores predict exposure and information access through many or prestigious contacts; betweenness and closeness predict brokerage, gatekeeping, and diffusion across communities; PageRank and Katz centrality add damping or decay for directed and disconnected networks. Sampled or noisy data also bias centrality, since sampled degrees and betweenness are typically underestimated and missing edges can create or destroy apparent brokers. Studies therefore combine exact algorithms such as Brandes' betweenness with sampling corrections, multiple data sources, and robustness checks across measures.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="The node with the highest degree is always the most central and influential; once you know the degree ranking, you know who matters in the network.">
+Degree counts only direct neighbours. In the five-node worked example, nodes 1, 2, and 4 all have degree $2$, yet node 4 has strictly higher closeness and betweenness because it is the only route to node 5. In a complete graph $K_n$, every node has the maximum possible degree $n-1$, but betweenness is zero for every node because every pair is directly connected. Conversely, a low-degree broker joining two dense clusters can have the highest betweenness in the network. Which node matters depends on the process being modelled: step-by-step information flow may favour brokers, simple exposure may favour high degree, and adoption forecasting may favour neighbours who are themselves central. Degree is a useful, cheap summary, not a universal definition of importance.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From chapter-two measures to empirical network economics">
+These statistics are the vocabulary of empirical network research. Jackson's later chapters use degree to describe who is connected to whom, closeness and betweenness to study diffusion, learning, and brokerage, and eigenvector-style centrality to model prestige and influence. In economic applications, workers learn about jobs through contacts, firms form alliances to share technology, and consumers adopt products when neighbours do. Each mechanism maps to a different structural statistic: number of contacts, path lengths to sources, geodesics passing through a node, or centrality of neighbours. Breadth-first search, Brandes' betweenness algorithm, spectral methods, and missing-edge models make the measures computable at large scale, while careful research design determines whether a measured centrality reflects social structure or how the data were gathered.
+</ResearchConnection>
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="jackson-measure-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.6}
+  tolerance={0.005}
+  hints={[
+    'Draw two triangles, nodes 1, 2, 3 and nodes 4, 5, 6, and join node 3 to node 4 with one edge.',
+    'Count unordered pairs of nodes other than node 3 whose unique shortest path passes through node 3. There are binom(5,2) = 10 such pairs in total.',
+  ]}
+  solution={String.raw`The graph has six nodes, and node 3 is one endpoint of the only bridge between the two triangles. Consider the ten unordered pairs chosen from $\{1,2,4,5,6\}$. Pairs within one triangle are adjacent, so their geodesic uses no intermediate node: these are $\{1,2\}$, $\{4,5\}$, $\{4,6\}$, and $\{5,6\}$, four pairs. Every cross-triangle pair has a unique shortest path of the form $i-3-4-j$ and therefore passes through node 3: these are $\{1,4\},\{1,5\},\{1,6\},\{2,4\},\{2,5\},\{2,6\}$, six pairs. Thus $\sigma_{jk}(3)/\sigma_{jk}=1$ for six pairs and $0$ otherwise, so the raw betweenness is $6$. Normalising by $\binom{5}{2}=10$ gives $C_B(3)=6/10=0.6$.`}
+>
+A network consists of two triangles, on nodes $1,2,3$ and on nodes $4,5,6$, joined by the single edge $\{3,4\}$. Compute the normalised betweenness centrality of node $3$.
+</Exercise>
+
+<Exercise
+  id="jackson-measure-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.571}
+  tolerance={0.005}
+  hints={[
+    'In a star with five nodes, the centre is adjacent to all four leaves, and each leaf is adjacent only to the centre.',
+    'From a given leaf, one node is at distance 1 (the centre) and the other three leaves are at distance 2. Sum those distances and divide n − 1 by the sum.',
+  ]}
+  solution={String.raw`A star with five nodes $K_{1,4}$ has one centre and four leaves. From a chosen leaf, the centre is at distance $1$, and each of the other three leaves is at distance $2$ via the centre. The distance sum is $1 + 3\cdot2 = 7$. Normalised closeness is $(n-1)/\sum_j \ell(i,j) = 4/7 \approx 0.571$. For comparison, the centre has distance $1$ to all four leaves, sum $4$, and closeness $4/4=1$, the maximum possible value.`}
+>
+In a star graph with five nodes (one centre connected to four leaves), what is the normalised closeness centrality of a leaf?
+</Exercise>
+
+<Exercise
+  id="jackson-measure-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'd̄ / (n − 1)',
+    'd̄ / n',
+    '2d̄ / n',
+    'n d̄ / (n − 1)',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'This is m/n² or a related mis-scaling. The handshake lemma gives 2m = n d̄, and density is 2m / (n(n − 1)), so the n cancels only against the n in the numerator.',
+    2: '2d̄ / n equals 4m/n², which is neither density nor mean degree. For a complete graph it would approach 2 rather than 1.',
+    3: 'This expression exceeds 1 for most graphs; density must lie between 0 and 1, and for a complete graph d̄ = n − 1 gives 1 only when the factor is d̄/(n − 1).',
+  }}
+  hints={[
+    'Start from 2m = n d̄ and substitute into ρ = 2m/(n(n − 1)).',
+    'Check your answer on the complete graph, where d̄ = n − 1 and density should be 1.',
+  ]}
+  solution={String.raw`The handshake lemma gives $2m = n\bar{d}$, so $m = n\bar{d}/2$. Substituting into the density formula gives $\rho = 2m/(n(n-1)) = (n\bar{d})/(n(n-1)) = \bar{d}/(n-1)$. On a complete graph $\bar{d}=n-1$, giving $\rho=1$, as required.`}
+>
+For a simple undirected graph with $n$ nodes and mean degree $\bar{d}$, which expression equals the density $\rho$?
+</Exercise>
+
+<Exercise
+  id="jackson-measure-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'For the handshake lemma, count how many times each edge is counted in the sum of all degrees.',
+    'For the density identity, count possible edges as choosing two of the n nodes, then substitute 2m = n d̄.',
+    'To show 0 ≤ ρ ≤ 1, use 0 ≤ m ≤ n(n−1)/2.',
+  ]}
+  solution={String.raw`Let $G$ be a simple undirected graph with $n$ nodes and $m$ edges. Each edge $\{i,j\}$ contributes exactly $1$ to $d_i$ and exactly $1$ to $d_j$, so when all degrees are summed each edge is counted twice. Hence $\sum_{i\in V} d_i = 2m$.
+
+The maximum number of edges occurs when every pair of distinct nodes is connected. Since an edge is an unordered pair of distinct nodes, there are $\binom{n}{2} = n(n-1)/2$ possible edges, so $0 \le m \le n(n-1)/2$.
+
+Density is the ratio of actual to possible edges: $\rho = m/\binom{n}{2} = 2m/(n(n-1))$. The mean degree is $\bar{d} = (1/n)\sum_i d_i = 2m/n$, so $2m = n\bar{d}$. Substituting gives $\rho = n\bar{d}/(n(n-1)) = \bar{d}/(n-1)$. Equivalently, since $\bar{d} = 2m/n$, the bounds $0 \le m \le n(n-1)/2$ become $0 \le \bar{d} \le n-1$, and dividing by $n-1$ gives $0 \le \rho \le 1$. Equality at zero holds exactly for the empty graph; equality at one holds exactly for the complete graph.`}
+>
+Prove the handshake lemma, derive the identity $\rho = \bar{d}/(n-1)$ for a simple undirected graph, and conclude that the density satisfies $0 \le \rho \le 1$.
+</Exercise>
+
+## 9. Synthesis
+
+Representing a network as a graph and an adjacency matrix turns social and economic relationships into objects that can be counted, multiplied, and compared. The adjacency matrix encodes directed, undirected, and weighted networks in one structure, and its powers count walks: $(A^2)_{ii}$ recovers the degree of node $i$, while $\mathrm{tr}(A^3)/6$ counts triangles. The handshake lemma links the local statistic degree to the global statistic edge count, yielding the density–mean-degree identity $\rho = 2m/(n(n-1)) = \bar{d}/(n-1)$. Yet the counterexample of a six-cycle versus two triangles shows that degree sequence and density do not determine a network: arrangement matters.
+
+Paths and shortest-path distances capture that arrangement. Closeness summarises how far a node is from everyone else; betweenness counts how often a node lies on geodesics between others; eigenvector centrality rewards connections to well-connected neighbours; degree centrality counts direct contacts. On the five-node worked example, node 4 ties nodes 1 and 2 in degree but beats them on closeness and betweenness because it guards the route to the leaf. On a path graph, moving from the middle to an endpoint collapses betweenness to zero while degree changes only from two to one. Because each measure answers a different question, good practice is to choose the measure that matches the mechanism under study, state its normalisation and conventions, and check robustness across measures and data-collection methods.
+
+<Synthesis title="Measuring networks at a glance">
+- **Represent:** $G=(V,E)$ and adjacency matrix $A$; undirected graphs have symmetric $A$; degree is the row sum and $A^r$ counts walks.
+- **Count globally:** $\sum_i d_i = 2m$, $m_{\max}=\binom{n}{2}$, $\rho = 2m/(n(n-1)) = \bar{d}/(n-1)$, with $0\le\rho\le1$.
+- **Measure position:** distance $\ell(i,j)$ gives diameter and average path length; closeness is $(n-1)/\sum_j\ell(i,j)$; betweenness counts geodesic traffic and is normalised by $\binom{n-1}{2}$; eigenvector centrality solves $A\mathbf{x}=\lambda\mathbf{x}$.
+- **Beware summaries and samples:** same degree sequence can hide different structure; missing nodes and size-biased sampling produce distortions such as the friendship paradox, where a random neighbour has mean degree $\mathbb{E}[d^2]/\mathbb{E}[d] \ge \bar{d}$.
+- **Next steps:** the empirical patterns of Chapter 3 and the random-graph models of Chapter 4 build directly on these measures. Use the <Link to="/graph">concept graph</Link> to connect centrality, diffusion, and strategic network formation.
+</Synthesis>

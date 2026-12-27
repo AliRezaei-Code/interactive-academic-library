@@ -1,0 +1,2893 @@
+{
+  "id": "understanding-machine-learning",
+  "code": "TH-CS-13",
+  "title": "Understanding Machine Learning: From Theory to Algorithms",
+  "shortTitle": "Understanding Machine Learning",
+  "author": "Shai Shalev-Shwartz & Shai Ben-David",
+  "edition": "1st",
+  "year": 2014,
+  "group": "Computation",
+  "category": "Machine Learning Theory",
+  "description": "A theoretical foundation for machine learning: PAC learning, uniform convergence, VC-dimension, the bias–complexity trade-off, linear predictors, boosting, stochastic gradient descent, support vector machines, neural networks, and advanced models.",
+  "source": {
+    "file": "Understanding Machine Learning (en).pdf",
+    "dir": "telegram",
+    "pages": 416,
+    "sha256": "f0d168982c4a",
+    "actualPages": 416
+  },
+  "concepts": [
+    "pac-learning",
+    "vc-dimension",
+    "stochastic-gradient-descent",
+    "regularization"
+  ],
+  "status": "in-progress",
+  "implementedModules": [
+    "pac-learning-framework"
+  ],
+  "stats": {
+    "pages": 416,
+    "topLevelUnits": 8,
+    "totalNodes": 344,
+    "sectionNodes": 336,
+    "leafNodes": 253
+  },
+  "toc": [
+    {
+      "id": "n-1",
+      "number": "1",
+      "title": "Introduction",
+      "page": 19,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-1-1",
+          "number": "1.1",
+          "title": "What Is Learning?",
+          "page": 19,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-2",
+          "number": "1.2",
+          "title": "When Do We Need Machine Learning?",
+          "page": 21,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-3",
+          "number": "1.3",
+          "title": "Types of Learning",
+          "page": 22,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-4",
+          "number": "1.4",
+          "title": "Relations to Other Fields",
+          "page": 24,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "n-1-5",
+          "number": "1.5",
+          "title": "How to Read This Book",
+          "page": 25,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-1-5-1",
+              "number": "1.5.1",
+              "title": "Possible Course Plans Based on This Book",
+              "page": 25,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-1-6",
+          "number": "1.6",
+          "title": "Notation",
+          "page": 26,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "part-1-foundations",
+      "number": null,
+      "title": "Part 1 Foundations",
+      "page": 29,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-2",
+          "number": "2",
+          "title": "A Gentle Start",
+          "page": 31,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-2-1",
+              "number": "2.1",
+              "title": "A Formal Model - The Statistical Learning Framework",
+              "page": 31,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-2-2",
+              "number": "2.2",
+              "title": "Empirical Risk Minimization",
+              "page": 33,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-2-2-1",
+                  "number": "2.2.1",
+                  "title": "Something May Go Wrong - Overfitting",
+                  "page": 33,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-2-3",
+              "number": "2.3",
+              "title": "Empirical Risk Minimization with Inductive Bias",
+              "page": 34,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-2-3-1",
+                  "number": "2.3.1",
+                  "title": "Finite Hypothesis Classes",
+                  "page": 35,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-2-4",
+              "number": "2.4",
+              "title": "Exercises",
+              "page": 38,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-3",
+          "number": "3",
+          "title": "A Formal Learning Model",
+          "page": 40,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-3-1",
+              "number": "3.1",
+              "title": "PAC Learning",
+              "page": 40,
+              "depth": 3,
+              "children": [],
+              "moduleId": "pac-learning-framework"
+            },
+            {
+              "id": "n-3-2",
+              "number": "3.2",
+              "title": "A More General Learning Model",
+              "page": 41,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-3-2-1",
+                  "number": "3.2.1",
+                  "title": "Releasing the Realizability Assumption - Agnostic PAC Learning",
+                  "page": 42,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "pac-learning-framework"
+                },
+                {
+                  "id": "n-3-2-2",
+                  "number": "3.2.2",
+                  "title": "The Scope of Learning Problems Modeled",
+                  "page": 43,
+                  "depth": 4,
+                  "children": [],
+                  "moduleId": "pac-learning-framework"
+                }
+              ],
+              "moduleId": "pac-learning-framework"
+            },
+            {
+              "id": "n-3-3",
+              "number": "3.3",
+              "title": "Summary",
+              "page": 46,
+              "depth": 3,
+              "children": [],
+              "moduleId": "pac-learning-framework"
+            },
+            {
+              "id": "n-3-4",
+              "number": "3.4",
+              "title": "Bibliographic Remarks",
+              "page": 46,
+              "depth": 3,
+              "children": [],
+              "moduleId": "pac-learning-framework"
+            },
+            {
+              "id": "n-3-5",
+              "number": "3.5",
+              "title": "Exercises",
+              "page": 46,
+              "depth": 3,
+              "children": [],
+              "moduleId": "pac-learning-framework"
+            }
+          ],
+          "moduleId": "pac-learning-framework"
+        },
+        {
+          "id": "n-4",
+          "number": "4",
+          "title": "Learning via Uniform Convergence",
+          "page": 49,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-4-1",
+              "number": "4.1",
+              "title": "Uniform Convergence Is Sufficient for Learnability",
+              "page": 49,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-2",
+              "number": "4.2",
+              "title": "Finite Classes Are Agnostic PAC Learnable",
+              "page": 50,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-3",
+              "number": "4.3",
+              "title": "Summary",
+              "page": 52,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-4",
+              "number": "4.4",
+              "title": "Bibliographic Remarks",
+              "page": 53,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-4-5",
+              "number": "4.5",
+              "title": "Exercises",
+              "page": 53,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-5",
+          "number": "5",
+          "title": "The Bias-Complexity Tradeoff",
+          "page": 54,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-5-1",
+              "number": "5.1",
+              "title": "The No-Free-Lunch Theorem",
+              "page": 55,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-5-1-1",
+                  "number": "5.1.1",
+                  "title": "No-Free-Lunch and Prior Knowledge",
+                  "page": 57,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-5-2",
+              "number": "5.2",
+              "title": "Error Decomposition",
+              "page": 58,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-3",
+              "number": "5.3",
+              "title": "Summary",
+              "page": 59,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-4",
+              "number": "5.4",
+              "title": "Bibliographic Remarks",
+              "page": 59,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-5-5",
+              "number": "5.5",
+              "title": "Exercises",
+              "page": 59,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-6",
+          "number": "6",
+          "title": "The VC-Dimension",
+          "page": 61,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-6-1",
+              "number": "6.1",
+              "title": "Infinite-Size Classes Can Be Learnable",
+              "page": 61,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-2",
+              "number": "6.2",
+              "title": "The VC-Dimension",
+              "page": 62,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-3",
+              "number": "6.3",
+              "title": "Examples",
+              "page": 64,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-6-3-1",
+                  "number": "6.3.1",
+                  "title": "Threshold Functions",
+                  "page": 64,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-3-2",
+                  "number": "6.3.2",
+                  "title": "Intervals",
+                  "page": 64,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-3-3",
+                  "number": "6.3.3",
+                  "title": "Axis Aligned Rectangles",
+                  "page": 64,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-3-4",
+                  "number": "6.3.4",
+                  "title": "Finite Classes",
+                  "page": 65,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-3-5",
+                  "number": "6.3.5",
+                  "title": "VC-Dimension and the Number of Parameters",
+                  "page": 65,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-6-4",
+              "number": "6.4",
+              "title": "The Fundamental Theorem of PAC learning",
+              "page": 66,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-5",
+              "number": "6.5",
+              "title": "Proof of Theorem 6.7",
+              "page": 67,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-6-5-1",
+                  "number": "6.5.1",
+                  "title": "Sauer's Lemma and the Growth Function",
+                  "page": 67,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-6-5-2",
+                  "number": "6.5.2",
+                  "title": "Uniform Convergence for Classes of Small Effective Size",
+                  "page": 68,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-6-6",
+              "number": "6.6",
+              "title": "Summary",
+              "page": 71,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-7",
+              "number": "6.7",
+              "title": "Bibliographic Remarks",
+              "page": 71,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-6-8",
+              "number": "6.8",
+              "title": "Exercises",
+              "page": 72,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-7",
+          "number": "7",
+          "title": "Nonuniform Learnability",
+          "page": 76,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-7-1",
+              "number": "7.1",
+              "title": "Nonuniform Learnability",
+              "page": 76,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-7-1-1",
+                  "number": "7.1.1",
+                  "title": "Characterizing Nonuniform Learnability",
+                  "page": 77,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-7-2",
+              "number": "7.2",
+              "title": "Structural Risk Minimization",
+              "page": 78,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-3",
+              "number": "7.3",
+              "title": "Minimum Description Length and Occam's Razor",
+              "page": 81,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-7-3-1",
+                  "number": "7.3.1",
+                  "title": "Occam's Razor",
+                  "page": 83,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-7-4",
+              "number": "7.4",
+              "title": "Other Notions of Learnability - Consistency",
+              "page": 84,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-5",
+              "number": "7.5",
+              "title": "Discussing the Different Notions of Learnability",
+              "page": 85,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-7-5-1",
+                  "number": "7.5.1",
+                  "title": "The No-Free-Lunch Theorem Revisited",
+                  "page": 87,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-7-6",
+              "number": "7.6",
+              "title": "Summary",
+              "page": 88,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-7",
+              "number": "7.7",
+              "title": "Bibliographic Remarks",
+              "page": 88,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-7-8",
+              "number": "7.8",
+              "title": "Exercises",
+              "page": 89,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-8",
+          "number": "8",
+          "title": "The Runtime of Learning",
+          "page": 91,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-8-1",
+              "number": "8.1",
+              "title": "Computational Complexity of Learning",
+              "page": 92,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-8-1-1",
+                  "number": "8.1.1",
+                  "title": "Formal Definition[sup(*)]",
+                  "page": 93,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-8-2",
+              "number": "8.2",
+              "title": "Implementing the ERM Rule",
+              "page": 94,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-8-2-1",
+                  "number": "8.2.1",
+                  "title": "Finite Classes",
+                  "page": 95,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-8-2-2",
+                  "number": "8.2.2",
+                  "title": "Axis Aligned Rectangles",
+                  "page": 95,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-8-2-3",
+                  "number": "8.2.3",
+                  "title": "Boolean Conjunctions",
+                  "page": 96,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-8-2-4",
+                  "number": "8.2.4",
+                  "title": "Learning 3-Term DNF",
+                  "page": 97,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-8-3",
+              "number": "8.3",
+              "title": "Efficiently Learnable, but Not by a Proper ERM",
+              "page": 98,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-4",
+              "number": "8.4",
+              "title": "Hardness of Learning[sup(*)]",
+              "page": 99,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-5",
+              "number": "8.5",
+              "title": "Summary",
+              "page": 100,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-6",
+              "number": "8.6",
+              "title": "Bibliographic Remarks",
+              "page": 100,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-8-7",
+              "number": "8.7",
+              "title": "Exercises",
+              "page": 101,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-2-from-theory-to-algorithms",
+      "number": null,
+      "title": "Part 2 From Theory to Algorithms",
+      "page": 105,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-9",
+          "number": "9",
+          "title": "Linear Predictors",
+          "page": 107,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-9-1",
+              "number": "9.1",
+              "title": "Halfspaces",
+              "page": 108,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-9-1-1",
+                  "number": "9.1.1",
+                  "title": "Linear Programming for the Class of Halfspaces",
+                  "page": 109,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-9-1-2",
+                  "number": "9.1.2",
+                  "title": "Perceptron for Halfspaces",
+                  "page": 110,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-9-1-3",
+                  "number": "9.1.3",
+                  "title": "The VC Dimension of Halfspaces",
+                  "page": 111,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-9-2",
+              "number": "9.2",
+              "title": "Linear Regression",
+              "page": 112,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-9-2-1",
+                  "number": "9.2.1",
+                  "title": "Least Squares",
+                  "page": 113,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-9-2-2",
+                  "number": "9.2.2",
+                  "title": "Linear Regression for Polynomial Regression Tasks",
+                  "page": 115,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-9-3",
+              "number": "9.3",
+              "title": "Logistic Regression",
+              "page": 115,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-4",
+              "number": "9.4",
+              "title": "Summary",
+              "page": 117,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-5",
+              "number": "9.5",
+              "title": "Bibliographic Remarks",
+              "page": 117,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-9-6",
+              "number": "9.6",
+              "title": "Exercises",
+              "page": 117,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-10",
+          "number": "10",
+          "title": "Boosting",
+          "page": 119,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-10-1",
+              "number": "10.1",
+              "title": "Weak Learnability",
+              "page": 120,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-10-1-1",
+                  "number": "10.1.1",
+                  "title": "Efficient Implementation of ERM for Decision Stumps",
+                  "page": 122,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-10-2",
+              "number": "10.2",
+              "title": "AdaBoost",
+              "page": 123,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-10-3",
+              "number": "10.3",
+              "title": "Linear Combinations of Base Hypotheses",
+              "page": 126,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-10-3-1",
+                  "number": "10.3.1",
+                  "title": "The VC-Dimension of L(B,T)",
+                  "page": 127,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-10-4",
+              "number": "10.4",
+              "title": "AdaBoost for Face Recognition",
+              "page": 128,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-10-5",
+              "number": "10.5",
+              "title": "Summary",
+              "page": 129,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-10-6",
+              "number": "10.6",
+              "title": "Bibliographic Remarks",
+              "page": 129,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-10-7",
+              "number": "10.7",
+              "title": "Exercises",
+              "page": 130,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-11",
+          "number": "11",
+          "title": "Model Selection and Validation",
+          "page": 132,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-11-1",
+              "number": "11.1",
+              "title": "Model Selection Using SRM",
+              "page": 133,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-2",
+              "number": "11.2",
+              "title": "Validation",
+              "page": 134,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-11-2-1",
+                  "number": "11.2.1",
+                  "title": "Hold Out Set",
+                  "page": 134,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-2",
+                  "number": "11.2.2",
+                  "title": "Validation for Model Selection",
+                  "page": 135,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-3",
+                  "number": "11.2.3",
+                  "title": "The Model-Selection Curve",
+                  "page": 136,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "11-2-4-k-fold-cross-validation",
+                  "number": null,
+                  "title": "11.2.4 k-Fold Cross Validation",
+                  "page": 137,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-11-2-5",
+                  "number": "11.2.5",
+                  "title": "Train-Validation-Test Split",
+                  "page": 138,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-11-3",
+              "number": "11.3",
+              "title": "What to Do If Learning Fails",
+              "page": 138,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-4",
+              "number": "11.4",
+              "title": "Summary",
+              "page": 141,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-11-5",
+              "number": "11.5",
+              "title": "Exercises",
+              "page": 141,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-12",
+          "number": "12",
+          "title": "Convex Learning Problems",
+          "page": 142,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-12-1",
+              "number": "12.1",
+              "title": "Convexity, Lipschitzness, and Smoothness",
+              "page": 142,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-12-1-1",
+                  "number": "12.1.1",
+                  "title": "Convexity",
+                  "page": 142,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-12-1-2",
+                  "number": "12.1.2",
+                  "title": "Lipschitzness",
+                  "page": 146,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-12-1-3",
+                  "number": "12.1.3",
+                  "title": "Smoothness",
+                  "page": 147,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-12-2",
+              "number": "12.2",
+              "title": "Convex Learning Problems",
+              "page": 148,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-12-2-1",
+                  "number": "12.2.1",
+                  "title": "Learnability of Convex Learning Problems",
+                  "page": 149,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-12-2-2",
+                  "number": "12.2.2",
+                  "title": "Convex-Lipschitz/Smooth-Bounded Learning Problems",
+                  "page": 151,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-12-3",
+              "number": "12.3",
+              "title": "Surrogate Loss Functions",
+              "page": 152,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-4",
+              "number": "12.4",
+              "title": "Summary",
+              "page": 153,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-5",
+              "number": "12.5",
+              "title": "Bibliographic Remarks",
+              "page": 154,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-12-6",
+              "number": "12.6",
+              "title": "Exercises",
+              "page": 154,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-13",
+          "number": "13",
+          "title": "Regularization and Stability",
+          "page": 155,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-13-1",
+              "number": "13.1",
+              "title": "Regularized Loss Minimization",
+              "page": 155,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-13-1-1",
+                  "number": "13.1.1",
+                  "title": "Ridge Regression",
+                  "page": 156,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-13-2",
+              "number": "13.2",
+              "title": "Stable Rules Do Not Overfit",
+              "page": 157,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-3",
+              "number": "13.3",
+              "title": "Tikhonov Regularization as a Stabilizer",
+              "page": 158,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-13-3-1",
+                  "number": "13.3.1",
+                  "title": "Lipschitz Loss",
+                  "page": 160,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-13-3-2",
+                  "number": "13.3.2",
+                  "title": "Smooth and Nonnegative Loss",
+                  "page": 161,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-13-4",
+              "number": "13.4",
+              "title": "Controlling the Fitting-Stability Tradeoff",
+              "page": 162,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-5",
+              "number": "13.5",
+              "title": "Summary",
+              "page": 164,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-6",
+              "number": "13.6",
+              "title": "Bibliographic Remarks",
+              "page": 164,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-13-7",
+              "number": "13.7",
+              "title": "Exercises",
+              "page": 165,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-14",
+          "number": "14",
+          "title": "Stochastic Gradient Descent",
+          "page": 168,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-14-1",
+              "number": "14.1",
+              "title": "Gradient Descent",
+              "page": 169,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-14-1-1",
+                  "number": "14.1.1",
+                  "title": "Analysis of GD for Convex-Lipschitz Functions",
+                  "page": 170,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-14-2",
+              "number": "14.2",
+              "title": "Subgradients",
+              "page": 172,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-14-2-1",
+                  "number": "14.2.1",
+                  "title": "Calculating Subgradients",
+                  "page": 172,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-2-2",
+                  "number": "14.2.2",
+                  "title": "Subgradients of Lipschitz Functions",
+                  "page": 174,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-2-3",
+                  "number": "14.2.3",
+                  "title": "Subgradient Descent",
+                  "page": 174,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-14-3",
+              "number": "14.3",
+              "title": "Stochastic Gradient Descent (SGD)",
+              "page": 174,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-14-3-1",
+                  "number": "14.3.1",
+                  "title": "Analysis of SGD for Convex-Lipschitz-Bounded Functions",
+                  "page": 175,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-14-4",
+              "number": "14.4",
+              "title": "Variants",
+              "page": 177,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-14-4-1",
+                  "number": "14.4.1",
+                  "title": "Adding a Projection Step",
+                  "page": 177,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-4-2",
+                  "number": "14.4.2",
+                  "title": "Variable Step Size",
+                  "page": 178,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-4-3",
+                  "number": "14.4.3",
+                  "title": "Other Averaging Techniques",
+                  "page": 178,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-4-4",
+                  "number": "14.4.4",
+                  "title": "Strongly Convex Functions[sup(*)]",
+                  "page": 178,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-14-5",
+              "number": "14.5",
+              "title": "Learning with SGD",
+              "page": 180,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-14-5-1",
+                  "number": "14.5.1",
+                  "title": "SGD for Risk Minimization",
+                  "page": 180,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-5-2",
+                  "number": "14.5.2",
+                  "title": "Analyzing SGD for Convex-Smooth Learning Problems",
+                  "page": 181,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-14-5-3",
+                  "number": "14.5.3",
+                  "title": "SGD for Regularized Loss Minimization",
+                  "page": 182,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-14-6",
+              "number": "14.6",
+              "title": "Summary",
+              "page": 183,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-14-7",
+              "number": "14.7",
+              "title": "Bibliographic Remarks",
+              "page": 184,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-14-8",
+              "number": "14.8",
+              "title": "Exercises",
+              "page": 184,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-15",
+          "number": "15",
+          "title": "Support Vector Machines",
+          "page": 185,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-15-1",
+              "number": "15.1",
+              "title": "Margin and Hard-SVM",
+              "page": 185,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-15-1-1",
+                  "number": "15.1.1",
+                  "title": "The Homogenous Case",
+                  "page": 188,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-15-1-2",
+                  "number": "15.1.2",
+                  "title": "The Sample Complexity of Hard-SVM",
+                  "page": 188,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-15-2",
+              "number": "15.2",
+              "title": "Soft-SVM and Norm Regularization",
+              "page": 189,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-15-2-1",
+                  "number": "15.2.1",
+                  "title": "The Sample Complexity of Soft-SVM",
+                  "page": 190,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-15-2-2",
+                  "number": "15.2.2",
+                  "title": "Margin and Norm-Based Bounds versus Dimension",
+                  "page": 191,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-15-2-3",
+                  "number": "15.2.3",
+                  "title": "The Ramp Loss[sup(*)]",
+                  "page": 192,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-15-3",
+              "number": "15.3",
+              "title": "Optimality Conditions and ''Support Vectors''[sup(*)]",
+              "page": 193,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-15-4",
+              "number": "15.4",
+              "title": "Duality[sup(*)]",
+              "page": 193,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-15-5",
+              "number": "15.5",
+              "title": "Implementing Soft-SVM Using SGD",
+              "page": 194,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-15-6",
+              "number": "15.6",
+              "title": "Summary",
+              "page": 195,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-15-7",
+              "number": "15.7",
+              "title": "Bibliographic Remarks",
+              "page": 195,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-15-8",
+              "number": "15.8",
+              "title": "Exercises",
+              "page": 196,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-16",
+          "number": "16",
+          "title": "Kernel Methods",
+          "page": 197,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-16-1",
+              "number": "16.1",
+              "title": "Embeddings into Feature Spaces",
+              "page": 197,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-16-2",
+              "number": "16.2",
+              "title": "The Kernel Trick",
+              "page": 199,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-16-2-1",
+                  "number": "16.2.1",
+                  "title": "Kernels as a Way to Express Prior Knowledge",
+                  "page": 203,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-16-2-2",
+                  "number": "16.2.2",
+                  "title": "Characterizing Kernel Functions[sup(*)]",
+                  "page": 203,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-16-3",
+              "number": "16.3",
+              "title": "Implementing Soft-SVM with Kernels",
+              "page": 204,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-16-4",
+              "number": "16.4",
+              "title": "Summary",
+              "page": 205,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-16-5",
+              "number": "16.5",
+              "title": "Bibliographic Remarks",
+              "page": 206,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-16-6",
+              "number": "16.6",
+              "title": "Exercises",
+              "page": 206,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-17",
+          "number": "17",
+          "title": "Multiclass, Ranking, and Complex Prediction Problems",
+          "page": 208,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-17-1",
+              "number": "17.1",
+              "title": "One-versus-All and All-Pairs",
+              "page": 208,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-17-2",
+              "number": "17.2",
+              "title": "Linear Multiclass Predictors",
+              "page": 211,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-17-2-1",
+                  "number": "17.2.1",
+                  "title": "How to Construct Ψ",
+                  "page": 211,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-17-2-2",
+                  "number": "17.2.2",
+                  "title": "Cost-Sensitive Classification",
+                  "page": 212,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-17-2-3",
+                  "number": "17.2.3",
+                  "title": "ERM",
+                  "page": 213,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-17-2-4",
+                  "number": "17.2.4",
+                  "title": "Generalized Hinge Loss",
+                  "page": 213,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-17-2-5",
+                  "number": "17.2.5",
+                  "title": "Multiclass SVM and SGD",
+                  "page": 214,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-17-3",
+              "number": "17.3",
+              "title": "Structured Output Prediction",
+              "page": 216,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-17-4",
+              "number": "17.4",
+              "title": "Ranking",
+              "page": 219,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-17-4-1",
+                  "number": "17.4.1",
+                  "title": "Linear Predictors for Ranking",
+                  "page": 220,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-17-5",
+              "number": "17.5",
+              "title": "Bipartite Ranking and Multivariate Performance Measures",
+              "page": 224,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-17-5-1",
+                  "number": "17.5.1",
+                  "title": "Linear Predictors for Bipartite Ranking",
+                  "page": 225,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-17-6",
+              "number": "17.6",
+              "title": "Summary",
+              "page": 227,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-17-7",
+              "number": "17.7",
+              "title": "Bibliographic Remarks",
+              "page": 228,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-17-8",
+              "number": "17.8",
+              "title": "Exercises",
+              "page": 228,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-18",
+          "number": "18",
+          "title": "Decision Trees",
+          "page": 230,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-18-1",
+              "number": "18.1",
+              "title": "Sample Complexity",
+              "page": 231,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-18-2",
+              "number": "18.2",
+              "title": "Decision Tree Algorithms",
+              "page": 232,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-18-2-1",
+                  "number": "18.2.1",
+                  "title": "Implementations of the Gain Measure",
+                  "page": 233,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-18-2-2",
+                  "number": "18.2.2",
+                  "title": "Pruning",
+                  "page": 234,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-18-2-3",
+                  "number": "18.2.3",
+                  "title": "Threshold-Based Splitting Rules for Real-Valued Features",
+                  "page": 234,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-18-3",
+              "number": "18.3",
+              "title": "Random Forests",
+              "page": 235,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-18-4",
+              "number": "18.4",
+              "title": "Summary",
+              "page": 235,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-18-5",
+              "number": "18.5",
+              "title": "Bibliographic Remarks",
+              "page": 236,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-18-6",
+              "number": "18.6",
+              "title": "Exercises",
+              "page": 236,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-19",
+          "number": "19",
+          "title": "Nearest Neighbor",
+          "page": 237,
+          "depth": 2,
+          "children": [
+            {
+              "id": "19-1-k-nearest-neighbors",
+              "number": null,
+              "title": "19.1 k Nearest Neighbors",
+              "page": 237,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-19-2",
+              "number": "19.2",
+              "title": "Analysis",
+              "page": 238,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-19-2-1",
+                  "number": "19.2.1",
+                  "title": "A Generalization Bound for the 1-NN Rule",
+                  "page": 239,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-19-2-2",
+                  "number": "19.2.2",
+                  "title": "The ''Curse of Dimensionality''",
+                  "page": 242,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-19-3",
+              "number": "19.3",
+              "title": "Efficient Implementation[sup(*)]",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-19-4",
+              "number": "19.4",
+              "title": "Summary",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-19-5",
+              "number": "19.5",
+              "title": "Bibliographic Remarks",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-19-6",
+              "number": "19.6",
+              "title": "Exercises",
+              "page": 243,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-20",
+          "number": "20",
+          "title": "Neural Networks",
+          "page": 246,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-20-1",
+              "number": "20.1",
+              "title": "Feedforward Neural Networks",
+              "page": 247,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-2",
+              "number": "20.2",
+              "title": "Learning Neural Networks",
+              "page": 248,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-3",
+              "number": "20.3",
+              "title": "The Expressive Power of Neural Networks",
+              "page": 249,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-20-3-1",
+                  "number": "20.3.1",
+                  "title": "Geometric Intuition",
+                  "page": 251,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-20-4",
+              "number": "20.4",
+              "title": "The Sample Complexity of Neural Networks",
+              "page": 252,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-5",
+              "number": "20.5",
+              "title": "The Runtime of Learning Neural Networks",
+              "page": 253,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-6",
+              "number": "20.6",
+              "title": "SGD and Backpropagation",
+              "page": 254,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-7",
+              "number": "20.7",
+              "title": "Summary",
+              "page": 258,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-8",
+              "number": "20.8",
+              "title": "Bibliographic Remarks",
+              "page": 258,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-20-9",
+              "number": "20.9",
+              "title": "Exercises",
+              "page": 258,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-3-additional-learning-models",
+      "number": null,
+      "title": "Part 3 Additional Learning Models",
+      "page": 261,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-21",
+          "number": "21",
+          "title": "Online Learning",
+          "page": 263,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-21-1",
+              "number": "21.1",
+              "title": "Online Classification in the Realizable Case",
+              "page": 264,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-21-1-1",
+                  "number": "21.1.1",
+                  "title": "Online Learnability",
+                  "page": 266,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-21-2",
+              "number": "21.2",
+              "title": "Online Classification in the Unrealizable Case",
+              "page": 269,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-21-2-1",
+                  "number": "21.2.1",
+                  "title": "Weighted-Majority",
+                  "page": 270,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-21-3",
+              "number": "21.3",
+              "title": "Online Convex Optimization",
+              "page": 275,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-4",
+              "number": "21.4",
+              "title": "The Online Perceptron Algorithm",
+              "page": 276,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-5",
+              "number": "21.5",
+              "title": "Summary",
+              "page": 279,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-6",
+              "number": "21.6",
+              "title": "Bibliographic Remarks",
+              "page": 279,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-21-7",
+              "number": "21.7",
+              "title": "Exercises",
+              "page": 280,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-22",
+          "number": "22",
+          "title": "Clustering",
+          "page": 282,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-22-1",
+              "number": "22.1",
+              "title": "Linkage-Based Clustering Algorithms",
+              "page": 284,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "22-2-k-means-and-other-cost-minimization-cluster",
+              "number": null,
+              "title": "22.2 k-Means and Other Cost Minimization Clusterings",
+              "page": 286,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-22-2-1",
+                  "number": "22.2.1",
+                  "title": "The k-Means Algorithm",
+                  "page": 288,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-22-3",
+              "number": "22.3",
+              "title": "Spectral Clustering",
+              "page": 289,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-22-3-1",
+                  "number": "22.3.1",
+                  "title": "Graph Cut",
+                  "page": 289,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-22-3-2",
+                  "number": "22.3.2",
+                  "title": "Graph Laplacian and Relaxed Graph Cuts",
+                  "page": 290,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-22-3-3",
+                  "number": "22.3.3",
+                  "title": "Unnormalized Spectral Clustering",
+                  "page": 291,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-22-4",
+              "number": "22.4",
+              "title": "Information Bottleneck[sup(*)]",
+              "page": 291,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-22-5",
+              "number": "22.5",
+              "title": "A High Level View of Clustering",
+              "page": 292,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-22-6",
+              "number": "22.6",
+              "title": "Summary",
+              "page": 294,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-22-7",
+              "number": "22.7",
+              "title": "Bibliographic Remarks",
+              "page": 294,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-22-8",
+              "number": "22.8",
+              "title": "Exercises",
+              "page": 294,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-23",
+          "number": "23",
+          "title": "Dimensionality Reduction",
+          "page": 296,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-23-1",
+              "number": "23.1",
+              "title": "Principal Component Analysis (PCA)",
+              "page": 297,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-23-1-1",
+                  "number": "23.1.1",
+                  "title": "A More Efficient Solution for the Case d >> m",
+                  "page": 299,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-23-1-2",
+                  "number": "23.1.2",
+                  "title": "Implementation and Demonstration",
+                  "page": 299,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-23-2",
+              "number": "23.2",
+              "title": "Random Projections",
+              "page": 301,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-3",
+              "number": "23.3",
+              "title": "Compressed Sensing",
+              "page": 303,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-23-3-1",
+                  "number": "23.3.1",
+                  "title": "Proofs[sup(*)]",
+                  "page": 305,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-23-4",
+              "number": "23.4",
+              "title": "PCA or Compressed Sensing?",
+              "page": 310,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-5",
+              "number": "23.5",
+              "title": "Summary",
+              "page": 310,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-6",
+              "number": "23.6",
+              "title": "Bibliographic Remarks",
+              "page": 310,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-23-7",
+              "number": "23.7",
+              "title": "Exercises",
+              "page": 311,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-24",
+          "number": "24",
+          "title": "Generative Models",
+          "page": 313,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-24-1",
+              "number": "24.1",
+              "title": "Maximum Likelihood Estimator",
+              "page": 313,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-24-1-1",
+                  "number": "24.1.1",
+                  "title": "Maximum Likelihood Estimation for Continuous Random Variables",
+                  "page": 314,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-24-1-2",
+                  "number": "24.1.2",
+                  "title": "Maximum Likelihood and Empirical Risk Minimization",
+                  "page": 315,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-24-1-3",
+                  "number": "24.1.3",
+                  "title": "Generalization Analysis",
+                  "page": 316,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-24-2",
+              "number": "24.2",
+              "title": "Naive Bayes",
+              "page": 317,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-3",
+              "number": "24.3",
+              "title": "Linear Discriminant Analysis",
+              "page": 318,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-4",
+              "number": "24.4",
+              "title": "Latent Variables and the EM Algorithm",
+              "page": 319,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-24-4-1",
+                  "number": "24.4.1",
+                  "title": "EM as an Alternate Maximization Algorithm",
+                  "page": 321,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-24-4-2",
+                  "number": "24.4.2",
+                  "title": "EM for Mixture of Gaussians (Soft k-Means)",
+                  "page": 322,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-24-5",
+              "number": "24.5",
+              "title": "Bayesian Reasoning",
+              "page": 323,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-6",
+              "number": "24.6",
+              "title": "Summary",
+              "page": 325,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-7",
+              "number": "24.7",
+              "title": "Bibliographic Remarks",
+              "page": 325,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-24-8",
+              "number": "24.8",
+              "title": "Exercises",
+              "page": 326,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-25",
+          "number": "25",
+          "title": "Feature Selection and Generation",
+          "page": 327,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-25-1",
+              "number": "25.1",
+              "title": "Feature Selection",
+              "page": 328,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-25-1-1",
+                  "number": "25.1.1",
+                  "title": "Filters",
+                  "page": 328,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-25-1-2",
+                  "number": "25.1.2",
+                  "title": "Greedy Selection Approaches",
+                  "page": 330,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-25-1-3",
+                  "number": "25.1.3",
+                  "title": "Sparsity-Inducing Norms",
+                  "page": 333,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-25-2",
+              "number": "25.2",
+              "title": "Feature Manipulation and Normalization",
+              "page": 334,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-25-2-1",
+                  "number": "25.2.1",
+                  "title": "Examples of Feature Transformations",
+                  "page": 336,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-25-3",
+              "number": "25.3",
+              "title": "Feature Learning",
+              "page": 337,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-25-3-1",
+                  "number": "25.3.1",
+                  "title": "Dictionary Learning Using Auto-Encoders",
+                  "page": 337,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-25-4",
+              "number": "25.4",
+              "title": "Summary",
+              "page": 339,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-25-5",
+              "number": "25.5",
+              "title": "Bibliographic Remarks",
+              "page": 339,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-25-6",
+              "number": "25.6",
+              "title": "Exercises",
+              "page": 340,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-4-advanced-theory",
+      "number": null,
+      "title": "Part 4 Advanced Theory",
+      "page": 341,
+      "depth": 1,
+      "children": [
+        {
+          "id": "n-26",
+          "number": "26",
+          "title": "Rademacher Complexities",
+          "page": 343,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-26-1",
+              "number": "26.1",
+              "title": "The Rademacher Complexity",
+              "page": 343,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-26-1-1",
+                  "number": "26.1.1",
+                  "title": "Rademacher Calculus",
+                  "page": 347,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-26-2",
+              "number": "26.2",
+              "title": "Rademacher Complexity of Linear Classes",
+              "page": 350,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-26-3",
+              "number": "26.3",
+              "title": "Generalization Bounds for SVM",
+              "page": 351,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-26-4",
+              "number": "26.4",
+              "title": "Generalization Bounds for Predictors with Low <ell>[sup(1)] Norm",
+              "page": 353,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-26-5",
+              "number": "26.5",
+              "title": "Bibliographic Remarks",
+              "page": 354,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-27",
+          "number": "27",
+          "title": "Covering Numbers",
+          "page": 355,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-27-1",
+              "number": "27.1",
+              "title": "Covering",
+              "page": 355,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-27-1-1",
+                  "number": "27.1.1",
+                  "title": "Properties",
+                  "page": 356,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-27-2",
+              "number": "27.2",
+              "title": "From Covering to Rademacher Complexity via Chaining",
+              "page": 356,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-27-3",
+              "number": "27.3",
+              "title": "Bibliographic Remarks",
+              "page": 358,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-28",
+          "number": "28",
+          "title": "Proof of the Fundamental Theorem of Learning Theory",
+          "page": 359,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-28-1",
+              "number": "28.1",
+              "title": "The Upper Bound for the Agnostic Case",
+              "page": 359,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-28-2",
+              "number": "28.2",
+              "title": "The Lower Bound for the Agnostic Case",
+              "page": 360,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-28-2-1",
+                  "number": "28.2.1",
+                  "title": "Showing That m(ε,δ) ≥ 0.5log(1/(4δ))/ε[sup(2)]",
+                  "page": 360,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-28-2-2",
+                  "number": "28.2.2",
+                  "title": "Showing That m(ε,1/8) ≥ 8d/ε[sup(2)]",
+                  "page": 362,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-28-3",
+              "number": "28.3",
+              "title": "The Upper Bound for the Realizable Case",
+              "page": 365,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-28-3-1",
+                  "number": "28.3.1",
+                  "title": "From ε-Nets to PAC Learnability",
+                  "page": 367,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "n-29",
+          "number": "29",
+          "title": "Multiclass Learnability",
+          "page": 369,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-29-1",
+              "number": "29.1",
+              "title": "The Natarajan Dimension",
+              "page": 369,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-29-2",
+              "number": "29.2",
+              "title": "The Multiclass Fundamental Theorem",
+              "page": 370,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-29-2-1",
+                  "number": "29.2.1",
+                  "title": "On the Proof of Theorem 29.3",
+                  "page": 370,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-29-3",
+              "number": "29.3",
+              "title": "Calculating the Natarajan Dimension",
+              "page": 371,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-29-3-1",
+                  "number": "29.3.1",
+                  "title": "One-vs.-All Based Classes",
+                  "page": 371,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-29-3-2",
+                  "number": "29.3.2",
+                  "title": "General Multiclass-to-Binary Reductions",
+                  "page": 372,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-29-3-3",
+                  "number": "29.3.3",
+                  "title": "Linear Multiclass Predictors",
+                  "page": 372,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-29-4",
+              "number": "29.4",
+              "title": "On Good and Bad ERMs",
+              "page": 373,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-29-5",
+              "number": "29.5",
+              "title": "Bibliographic Remarks",
+              "page": 375,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-29-6",
+              "number": "29.6",
+              "title": "Exercises",
+              "page": 375,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-30",
+          "number": "30",
+          "title": "Compression Bounds",
+          "page": 377,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-30-1",
+              "number": "30.1",
+              "title": "Compression Bounds",
+              "page": 377,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-30-2",
+              "number": "30.2",
+              "title": "Examples",
+              "page": 379,
+              "depth": 3,
+              "children": [
+                {
+                  "id": "n-30-2-1",
+                  "number": "30.2.1",
+                  "title": "Axis Aligned Rectangles",
+                  "page": 379,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-30-2-2",
+                  "number": "30.2.2",
+                  "title": "Halfspaces",
+                  "page": 379,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-30-2-3",
+                  "number": "30.2.3",
+                  "title": "Separating Polynomials",
+                  "page": 380,
+                  "depth": 4,
+                  "children": []
+                },
+                {
+                  "id": "n-30-2-4",
+                  "number": "30.2.4",
+                  "title": "Separation with Margin",
+                  "page": 381,
+                  "depth": 4,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "n-30-3",
+              "number": "30.3",
+              "title": "Bibliographic Remarks",
+              "page": 381,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "n-31",
+          "number": "31",
+          "title": "PAC-Bayes",
+          "page": 382,
+          "depth": 2,
+          "children": [
+            {
+              "id": "n-31-1",
+              "number": "31.1",
+              "title": "PAC-Bayes Bounds",
+              "page": 382,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-31-2",
+              "number": "31.2",
+              "title": "Bibliographic Remarks",
+              "page": 384,
+              "depth": 3,
+              "children": []
+            },
+            {
+              "id": "n-31-3",
+              "number": "31.3",
+              "title": "Exercises",
+              "page": 384,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-technical-lemmas",
+      "number": null,
+      "title": "A Technical Lemmas",
+      "page": 387,
+      "depth": 1,
+      "children": []
+    },
+    {
+      "id": "b-measure-concentration",
+      "number": null,
+      "title": "B Measure Concentration",
+      "page": 390,
+      "depth": 1,
+      "children": [
+        {
+          "id": "b-1-markov-s-inequality",
+          "number": null,
+          "title": "B.1 Markov's Inequality",
+          "page": 390,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "b-2-chebyshev-s-inequality",
+          "number": null,
+          "title": "B.2 Chebyshev's Inequality",
+          "page": 391,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "b-3-chernoff-s-bounds",
+          "number": null,
+          "title": "B.3 Chernoff's Bounds",
+          "page": 391,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "b-4-hoeffding-s-inequality",
+          "number": null,
+          "title": "B.4 Hoeffding's Inequality",
+          "page": 393,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "b-5-bennet-s-and-bernstein-s-inequalities",
+          "number": null,
+          "title": "B.5 Bennet's and Bernstein's Inequalities",
+          "page": 394,
+          "depth": 2,
+          "children": [
+            {
+              "id": "b-5-1-application",
+              "number": null,
+              "title": "B.5.1 Application",
+              "page": 395,
+              "depth": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "b-6-slud-s-inequality",
+          "number": null,
+          "title": "B.6 Slud's Inequality",
+          "page": 396,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "b-7-concentration-of-sup-2-variables",
+          "number": null,
+          "title": "B.7 Concentration of χ[sup(2)] Variables",
+          "page": 396,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "c-linear-algebra",
+      "number": null,
+      "title": "C Linear Algebra",
+      "page": 398,
+      "depth": 1,
+      "children": [
+        {
+          "id": "c-1-basic-definitions",
+          "number": null,
+          "title": "C.1 Basic Definitions",
+          "page": 398,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "c-2-eigenvalues-and-eigenvectors",
+          "number": null,
+          "title": "C.2 Eigenvalues and Eigenvectors",
+          "page": 399,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "c-3-positive-definite-matrices",
+          "number": null,
+          "title": "C.3 Positive definite matrices",
+          "page": 399,
+          "depth": 2,
+          "children": []
+        },
+        {
+          "id": "c-4-singular-value-decomposition-svd",
+          "number": null,
+          "title": "C.4 Singular Value Decomposition (SVD)",
+          "page": 399,
+          "depth": 2,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "coverageStats": {
+    "coveredNodes": 8,
+    "coveredTopLevel": 0
+  }
+}

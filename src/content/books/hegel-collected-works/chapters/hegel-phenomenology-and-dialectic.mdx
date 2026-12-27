@@ -1,0 +1,352 @@
+export const sublationSteps = [
+  {
+    op: 'Represent a determinacy and its negation as complementary shares of a unit scale',
+    from: String.raw`0 \le x \le 1`,
+    to: String.raw`(x,\; 1-x)`,
+    why: 'Treat x as the weight of a one-sided determination and 1 - x as the weight of what negates it. The scale is a deliberately thin model of a standard that is partly retained and partly overturned.',
+    geometry: 'Mark x on the unit interval; 1 - x is the length of the complementary segment.',
+  },
+  {
+    op: 'Test pure negation',
+    from: String.raw`N(x) = 1-x`,
+    to: String.raw`N(N(x)) = x,\qquad N(x) \neq x \text{ unless } x = \tfrac12`,
+    why: 'If the new standard were simply the opposite of the old one, the figure would flip forever between x and 1 - x: movement without a positive result.',
+  },
+  {
+    op: 'Test pure retention',
+    from: String.raw`R(x) = x`,
+    to: String.raw`R(x) = x \quad \text{for every } x`,
+    why: 'If the figure simply keeps its old standard, nothing changes. Retention without negation is the rigidity of the abstract understanding, not stability.',
+  },
+  {
+    op: 'Combine cancellation and preservation in one update',
+    from: String.raw`T_{\alpha}(x) = \alpha x + (1-\alpha)(1-x),\qquad 0 \lt \alpha \lt 1`,
+    to: String.raw`T_{\alpha}(x) = (1-\alpha) + (2\alpha - 1)x`,
+    why: 'The weight alpha retains the old determination; the weight 1 - alpha cancels it by taking up its negation. This is sublation in miniature: cancel, preserve, and raise to a new position.',
+    identity: String.raw`\alpha x + (1-\alpha)(1-x) = (1-\alpha) + \alpha x - (1-\alpha)x = (1-\alpha) + (2\alpha - 1)x`,
+  },
+  {
+    op: 'Solve for the position at which the opposing moments coincide',
+    from: String.raw`T_{\alpha}(x^{*}) = x^{*}`,
+    to: String.raw`x^{*} = \frac{1-\alpha}{2(1-\alpha)} = \frac12 \quad (\alpha \neq 1)`,
+    why: 'Setting the next standard equal to the present one yields (1 - alpha) + (2 alpha - 1) x* = x*, hence (1 - alpha) = 2(1 - alpha) x*. For alpha different from 1 this gives x* = 1/2: neither moment is suppressed, and their difference is held together in one figure.',
+  },
+  {
+    op: 'Check whether the movement settles or oscillates',
+    from: String.raw`T'_{\alpha}(x) = 2\alpha - 1`,
+    to: String.raw`|T'_{\alpha}(x^{*})| = |2\alpha - 1| \lt 1 \iff 0 \lt \alpha \lt 1`,
+    why: 'For alpha = 0 the derivative is -1 and the sequence oscillates; for alpha = 1 it is +1 and every point is fixed; for every blend strictly between 0 and 1 the derivative has magnitude less than 1, so the sequence converges to 1/2. Convergence to the unity of the moments requires both preservation and negation.',
+    geometry: 'On the unit interval the graph of T is a straight line of slope 2 alpha - 1 crossing the diagonal y = x at x = 1/2.',
+  },
+];
+
+<PrereqNote>
+No prior study of Hegel is required. You need ordinary logical negation, the idea of a necessary and sufficient condition, and a rough sense of Kant's contrast between appearances and things in themselves. That contrast is the launching point of the Phenomenology, not a doctrine you must accept.
+</PrereqNote>
+
+Two short texts open Hegel's *Phenomenology of Spirit* (1807): a Preface written once the main body was finished, and an Introduction composed earlier as the original prospectus. Neither summarizes the book. The Preface announces the standpoint of "scientific knowledge" and attacks rival claims to grasp the absolute. The Introduction begins with an epistemological question and transforms what knowledge, object, and standard mean: how can consciousness test its own knowledge when every test needs a criterion, and every criterion seems to lie beyond what is tested?
+
+This chapter gives an analytic reading of both texts while keeping the whole *Phenomenology* in view. It reconstructs the criterion problem, explains dialectic, determinate negation, and sublation (*Aufhebung*), and shows why the textbook formula "thesis–antithesis–synthesis" misses the structure Hegel describes. It then turns to the Preface's claims that the true is the whole and that substance must also be grasped as subject, and to his critique of immediacy and of mathematical method as a model for philosophy.
+
+<SourceRef>Hegel, The Phenomenology of Spirit, Preface: On Scientific Knowledge and Introduction (Collected Works of Hegel, Delphi edition)</SourceRef>
+
+## 1. Two texts, one project
+
+The *Phenomenology of Spirit* appeared in 1807, while Hegel was lecturing at Jena. Its full title presented it as the first part of a "system of science", with the *Science of Logic* to follow. The book is a journey through the shapes consciousness takes when it tries to know what is real: sense-certainty, perception, and the understanding (A. Consciousness); self-consciousness (B); reason, headed "C. Free Concrete Mind" in the older translation used by this edition; then spirit, religion, and absolute knowing.
+
+The Preface was written after the main text was complete and speaks from the standpoint the book is meant to reach. The Introduction was written earlier, when Hegel still described the projected work as the "science of the experience of consciousness". The difference matters. The Introduction argues from within ordinary consciousness about how its own standards can be tested; the Preface surveys the finished route and describes the destination. Readers who collapse the two texts into one doctrine miss the tension between the immanent method of the Introduction and the confident standpoint of the Preface.
+
+<Definition term="Phenomenology of Spirit">
+The **science of the experience of consciousness**: the ordered exhibition of the shapes through which consciousness, self-consciousness, reason, spirit, and religion pass until spirit knows itself as spirit. Each shape is a self-contained way of taking the object, the self, and the standard of truth; each is generated from the failure of its predecessor, not imposed from outside.
+</Definition>
+
+<InteractiveEquation
+  title="The ladder of the Phenomenology: eight chapters"
+  formula={String.raw`W(k) = \frac{k(k-1)}{2},\qquad 1 \le k \le 8`}
+  symbols={[
+    { symbol: "k", label: "Chapter reached", meaning: "Position along the eight chapters, from sense-certainty (1) to absolute knowing (8)." },
+    { symbol: "W(k)", label: "Predecessor mediations", meaning: "The number of ordered links from earlier shapes to later ones when every later shape sublates the entire preceding sequence." },
+  ]}
+  controls={[{ key: "k", label: "Chapter reached (k)", min: 1, max: 8, step: 1, defaultValue: 5 }]}
+  readout={(v) => {
+    const k = Math.round(v.k);
+    const chapters = ["I. Sense-certainty", "II. Perception", "III. Force and the Understanding", "IV. Self-consciousness", "V. Reason (Free Concrete Mind)", "VI. Spirit", "VII. Religion", "VIII. Absolute knowing"];
+    const divisions = ["A. Consciousness", "A. Consciousness", "A. Consciousness", "B. Self-consciousness", "C. Reason", "Spirit", "Religion", "Absolute knowing"];
+    const W = (k * (k - 1)) / 2;
+    return [
+      { label: "Chapter", value: chapters[k - 1], tone: "accent" },
+      { label: "Division", value: divisions[k - 1] },
+      { label: "W(k): predecessor mediations", value: String(W) },
+      { label: "Bare result vs. whole", value: "1 result vs. " + String(1 + W) + " mediated moments" },
+      { label: "Share of the eight-chapter route", value: ((k / 8) * 100).toFixed(1) + "%" },
+    ];
+  }}
+  note="At k = 5 (Reason), W = 10 predecessor links, so the whole carries 11 mediated moments against 1 for a bare result. The count is bookkeeping for the Preface's claim that the true is the whole together with its becoming; the eight chapters are fixed by the book's table of contents."
+/>
+
+The slider records a structural claim from the Preface: a later shape is what it is by cancelling, preserving, and reworking everything that led to it. The count also exposes the cost of the thesis: the whole must include the differences it overcomes, so every added shape adds new relations to be held together.
+
+## 2. The criterion problem in the Introduction
+
+The Introduction opens with the ordinary structure of consciousness. Consciousness distinguishes itself from something else and relates itself to that something. It is always consciousness *of* an object, and it is aware of itself as the one that knows. Knowledge is this relation considered as a claim: the object is thus-and-so. Hegel then asks how knowledge can be examined.
+
+An examination needs a standard. If the standard is imported from outside consciousness, the examination is dogmatic: it measures one relation by rules the relation does not recognize. If the standard is simply whatever consciousness asserts, the examination is empty, since every claim would pass by its own decree. Hegel's proposal is that consciousness supplies its own criterion. In relating to an object, it already distinguishes what the object is *in itself* from what it is *for consciousness*: the first is what it takes to be true independently of its knowing, the second is its actual knowledge. The in-itself functions as the standard; the for-consciousness is what is tested.
+
+If the two agree, the figure is provisionally at rest. If they disagree, more happens than a correction of a mistake. Consciousness changes its knowledge, and because the object is available to it only within that knowledge, the object as it appears changes too. The criterion that was supposed to stand outside the relation turns out to have been posited inside it. Hegel describes this as the discovery that the in-itself is really only for consciousness, and he calls the movement **experience** (*Erfahrung*). The new object is not the old object plus a correction; it is the shape that results from the failure of the previous standard.
+
+$$
+\underbrace{o_t^{\text{in itself}}}_{\text{criterion } c_t}
+\;\longleftrightarrow\;
+\underbrace{o_t^{\text{for consciousness}}}_{\text{knowledge } k_t}
+\;\longrightarrow\;
+\text{mismatch}
+\;\longrightarrow\;
+o_{t+1}^{\text{in itself}}, \qquad c_{t+1}=\operatorname{revise}(c_t, k_t, o_t).
+$$
+
+The formula is a schema of the movement: the standard at the next stage is an output of the examination, not an input supplied in advance. This is why the Introduction calls the path a "way of despair", since each figure loses the truth it claimed by its own standard. Yet the result is not merely negative. The negation of a specific knowledge is itself specific: it tells us what the object was not, and by doing so yields a positive content for the next figure.
+
+<Definition term="Experience of consciousness">
+The movement in which consciousness compares its knowledge with its own posited standard, finds a mismatch, and thereby transforms both its knowledge and the object it takes as its standard. Experience, in this technical sense, is not a stream of sensations but the dialectical self-correction of a whole relation to the world.
+</Definition>
+
+<Intuition>
+Imagine a student who writes an answer key before taking an exam, then grades the exam against that key. If the grade is poor, either the answers were wrong or the key was wrong. In Hegel's picture, consciousness is always doing both at once. Its key is its claim about what the object is in itself; its answers are what it actually knows. When grades and key clash, the student does not keep a neutral key outside the process. Revising the answers changes which features of the object count as relevant, and that changes the key as well. The series of exams is the record of the key repairing itself.
+</Intuition>
+
+<Rigor>
+Reconstruct the argument as five claims. (1) Consciousness distinguishes an object from itself and relates itself to it. (2) In doing so it posits an in-itself over against its knowledge, and that posited in-itself is the only standard available. (3) The examination compares knowledge with that standard. (4) If knowledge is revised, the object as given to consciousness is revised as well, so the standard is not fixed across stages. (5) Therefore the sequence of shapes is generated immanently. The contested step is the move from (1) to (2): a critic may object that a standard supplied by consciousness cannot fail in a way that indicts the standard itself. Hegel's reply is structural: a failure that forces the standard to change is evidence about what the standard was, namely something posited by the very consciousness under examination. Whether this reply succeeds depends on the theory of the concept developed later in the Logic.
+</Rigor>
+
+## 3. Dialectic: determinate negation and sublation
+
+**Dialectic** descends from the Greek art of conversation and refutation. For Kant, transcendental dialectic names the logic of illusion: reason's attempt to apply the categories beyond experience generates antinomies. Hegel keeps the negative force of the term but turns it into something positive. Dialectic, for him, is the self-movement of the matter itself. A finite determination, treated as complete and self-sufficient, passes over into its opposite because it is one-sided.
+
+In the *Encyclopaedia Logic* (§§79–82) Hegel distinguishes three moments of anything logical. The **understanding** fixes determinations and holds them apart. The **dialectical** moment is the negative-rational moment in which a fixed determination shows its limits and cancels itself. The **speculative** moment is the positive-rational moment in which the result is grasped as the unity of the earlier determinations in a richer form. They are aspects of one movement, not three steps to apply to any topic.
+
+<Definition term="Determinate negation" symbol="¬D">
+The negation of a specific determination $D$. Because it negates *this* content rather than content in general, it yields a positive result: the negation of "the object is an immediate particular" is not silence but "the object is a universal that persists through its appearances." In the *Phenomenology*, determinate negation is the mechanism by which one shape passes into the next.
+</Definition>
+
+<Definition term="Sublation" symbol="Aufhebung">
+The single movement that at once **cancels** a one-sided determination, **preserves** the content that the determination had won, and **raises** the result to a more adequate shape. To sublate is not to refute and discard, nor to average two opinions. It is to keep what was true in the earlier shape by relocating it as a moment of a larger whole.
+</Definition>
+
+The neat scheme "thesis, antithesis, synthesis" is often presented as Hegel's method. It is not the structure of his own systematic exposition. The triad was popularized in the 1830s by the textbook writer Heinrich Moritz Chalybäus, drawing on Fichtean vocabulary, and criticized by Kierkegaard and many later readers as a mechanical formula. Hegel's own statement is more careful: understanding, dialectical reason, speculative reason. The triad can serve as a first mnemonic, but as a machine for generating three-step "syntheses" it turns dialectic into exactly the external procedure he criticized.
+
+<Misconception belief="Hegel's dialectic is a universal three-step recipe: take any thesis, add its antithesis, and produce a synthesis that combines them.">
+This is the textbook caricature, not Hegel's account. A dialectical transition is driven by the internal one-sidedness of a specific determination, not by an operator applied from outside. The "synthesis" is not a compromise between two propositions but the positive result of a determinate negation that preserves the content it cancels. Hegel's own analyses often run through several moments within a single transition.
+</Misconception>
+
+To isolate the structure from any particular text, model sublation as a one-dimensional update on a standard. The model does not claim to be Hegel's logic; it isolates one feature the *Phenomenology* repeats: a new standard both carries part of the old determination and takes up its negation.
+
+<Derivation title="A minimal formal model of sublation" steps={sublationSteps} />
+
+<InteractiveEquation
+  title="Sublation as a dialectical update"
+  formula={String.raw`T_{\alpha}(x) = \alpha x + (1-\alpha)(1-x)`}
+  symbols={[
+    { symbol: "x", label: "Posited standard x", meaning: "A one-dimensional stand-in for the determination of a figure, placed on the unit interval." },
+    { symbol: "\\alpha", label: "Retention weight", meaning: "How much of the old determination is preserved in the new standard; 1 - alpha is the weight of its negation." },
+    { symbol: "T_{\\alpha}", label: "Sublation update", meaning: "The new standard produced by combining preservation of x with cancellation through 1 - x." },
+    { symbol: "x^{*}", label: "Fixed point", meaning: "A standard that reproduces itself under the update; at 1/2 the opposing moments coincide." },
+  ]}
+  controls={[
+    { key: "alpha", label: "Retention weight α", min: 0, max: 1, step: 0.05, defaultValue: 0.75 },
+    { key: "x0", label: "Starting standard x₀", min: 0, max: 1, step: 0.05, defaultValue: 0.1 },
+    { key: "n", label: "Updates n", min: 0, max: 12, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const alpha = v.alpha;
+    const n = Math.round(v.n);
+    let x = v.x0;
+    for (let i = 0; i < n; i += 1) {
+      x = alpha * x + (1 - alpha) * (1 - x);
+    }
+    const slope = 2 * alpha - 1;
+    const absSlope = Math.abs(slope);
+    let fixed;
+    if (alpha > 0.999) fixed = "Any x (identity map)";
+    else fixed = "0.500";
+    let regime;
+    if (alpha > 0.999) regime = "Rigid retention: no negation, no movement";
+    else if (alpha < 0.001) regime = "Pure negation: permanent 2-cycle between x and 1 - x";
+    else if (absSlope < 0.001) regime = "Immediate collapse to 1/2 in one step";
+    else if (absSlope < 1) regime = alpha < 0.5 ? "Oscillating contraction toward 1/2" : "Monotone contraction toward 1/2";
+    else regime = "Not contracting";
+    return [
+      { label: "Standard after n steps", value: x.toFixed(3), tone: "accent" },
+      { label: "Next value T(x)", value: (alpha * x + (1 - alpha) * (1 - x)).toFixed(3) },
+      { label: "Fixed point x*", value: fixed },
+      { label: "Contraction rate |T′|", value: absSlope.toFixed(2) },
+      { label: "Regime", value: regime },
+    ];
+  }}
+  note="At alpha = 0.75, x0 = 0.1 and n = 4 the readout is 0.475, approaching the fixed point 0.5 with contraction rate 0.5. At alpha = 0 the update oscillates forever between x and 1 - x; at alpha = 1 nothing moves. Only weights strictly between 0 and 1 mix preservation and negation enough to settle."
+/>
+
+Drag the retention weight from 0 to 1 and watch the regime change. At 0, pure negation oscillates with no positive result. At 1, pure retention never moves. For intermediate values the sequence contracts toward 1/2, where the old determination and its negation are no longer external to one another. The model's limits are instructive: Hegel's sublation raises the level of a concept rather than averaging positions on a scale. What the model clarifies is why cancel-without-preserve and preserve-without-cancel both fail to produce a stable new shape.
+
+<WorkedExample title="Tracing the dialectic of sense-certainty" difficulty="Intermediate">
+
+The first chapter of the *Phenomenology* tests the simplest claim to knowledge: sense-certainty holds that the true is the immediate particular, the "this" given here and now.
+
+<Step n={1} title="State the criterion and the knowledge claim">
+The criterion is immediacy: the object should be given as a unique particular ("this now", "this here"). The claim is that saying "now" or "here" captures that particular immediately.
+</Step>
+
+<Step n={2} title="Test the claim against its own standard">
+Write down "now is night". Later the same "now" is day, yet the "now" meant to be a unique particular has persisted through the change. Likewise "here is a tree" gives way to "here is a house" at the same place. Pointing delivers a "now" and a "here" that are repeatable universals.
+</Step>
+
+<Step n={3} title="Identify the determinate negation">
+The failure is not the bare negation "sense-certainty is wrong". It negates a specific content: the immediate particular turns out to be constituted by a universal. That universal is the positive result of the negation.
+</Step>
+
+<Step n={4} title="See the new object and the new figure">
+Consciousness now has a new object: a thing that persists through changing properties. Perception, the next shape, takes up the task of knowing the thing and its properties. The transition is immanent: sense-certainty's own demand for the particular produces the universal it denied.
+</Step>
+
+</WorkedExample>
+
+## 4. The way of despair and the True as the whole
+
+The Introduction calls the path of the *Phenomenology* the **way of despair**. At each stage consciousness discovers that its truth is not stable, and it cannot keep the earlier certainty as a private consolation. Ordinary scepticism doubts a proposition here and there while leaving the general framework of doubting untouched. The *Phenomenology*'s scepticism turns against the whole sequence of standards and so completes itself. Its negativity is not nihilism, because each collapse has a determinate content: what falls is a specific claim to finality, and what survives is the content that the claim had organized.
+
+The Preface states the positive counterpart: **the True is the whole**. The whole is the essential nature reaching completeness through the process of its own development; of the absolute it must be said that it is essentially a result, and only at the end is it what it is in truth. A bare result, detached from the process that produced it, is an abstraction, like a formula whose purpose has been forgotten. The whole is the result together with the process of its becoming.
+
+The Preface's image is organic. The bud disappears when the blossom breaks out, and the blossom gives way to the fruit. Each stage is necessary, and none is the truth of the plant by itself. Against those who cling to an earlier stage as immediate truth, Hegel insists that the bud is preserved in the blossom; against those who see only the final stage as real, he insists that the fruit without the bud and blossom would have no history and no necessity.
+
+The same thought appears in the formula **substance is also subject**. Substance, in the tradition from Aristotle to Spinoza, is what underlies change and remains identical through its predicates. Hegel denies that substance is enough. If the real is only a substance with properties, its unity is an abstract identity in which difference is merely external. To say that substance is also subject is to say that the whole is self-determining activity: it differentiates itself into shapes and returns to itself through that differentiation. The "I that is We and the We that is I" names the social form of this self-relation: spirit is a shared way of life that knows itself in its institutions, practices, and reasons. Hence the Preface's remark that what is familiar is not therefore known: philosophy must exhibit the mediations that habit hides.
+
+<Why question="Why must the truth be the whole, and why is a bare result untruthful?">
+  <WhyLevel title="Intuition" depth={1}>
+    Suppose someone announces "the function is symmetric" and hands you the statement with no derivation, domain, or hypothesis. You would not call that truth yet, because you could not tell what would make it false or what it depends on. A result cut off from its path is like a grade with no exam: a verdict without a case. Hegel's claim is that knowing is like this on a grand scale: what makes a claim true is the whole network of mediations that supports it.
+  </WhyLevel>
+  <WhyLevel title="Structure of the Phenomenology" depth={2}>
+    Each shape treats its own standard as immediate and complete, fails because the standard depends on what it excluded, and hands that dependence to the next shape. The truth of any stage is therefore the whole sequence up to it: earlier shapes are preserved as moments of the later one. A bare result would be a shape that has forgotten its predecessors and so mistakes itself for immediate, which is exactly the pretension the Phenomenology diagnoses in sense-certainty and repeats at every level.
+  </WhyLevel>
+  <WhyLevel title="Formal reading" depth={3}>
+    Write the truth of stage k as the pair (result, path), in the model's notation 1 + W(k) rather than 1. The distinction is between a one-place verdict "stage k holds" and the self-articulating relation of stages 1 through k. Hegel's speculative proposition tries to say both at once: in "substance is subject", the predicate does not attach an external property to a fixed subject; it expresses the subject's own activity of becoming what it is.
+  </WhyLevel>
+  <WhyLevel title="Research and critique" depth={4}>
+    Adorno gave the objection its sharpest formula in Minima Moralia, "the whole is the untrue": a reconciled totality makes the non-identity of particulars disappear into completed meaning. Contemporary coherentists and holists in the philosophy of science share Hegel's suspicion of isolated "bare results" while rejecting the claim that the whole closes into absolute knowing. The open question is whether the whole is a finished totality or an ongoing articulation that new experience can always interrupt. Hegel's text leans toward closure; its method supplies resources for keeping the question alive.
+  </WhyLevel>
+</Why>
+
+<Counterexample title="A triad without dialectic">
+Take the triad "this cup is hot", "this cup is not hot", "this cup is warm". It has three steps and even a middle term, and a mechanical reader might call it dialectical. Nothing dialectical has happened. The negation is an external contrast attached to the same cup; it does not arise from any one-sidedness in the claim that the cup is hot. The third statement averages two predicates rather than generating a new shape that preserves what each moment won. Compare "now is night" becoming "now is day": there the negation is forced by the inner structure of the original claim, because the "now" meant to be a unique particular shows itself to be a universal. Three terms do not make a dialectic; immanent generation by determinate negation does.
+</Counterexample>
+
+## 5. Immediacy, mathematical method, and the labour of the concept
+
+The Preface targets two things philosophy should not be. The first is **immediacy**: the claim of intuition, enthusiasm, or edifying feeling to possess the absolute without mediation. Hegel's image for its emptiness is the "night in which all cows are black": an intuition of pure identity in which every distinction disappears leaves nothing determinate to know. His alternative is the "labour of the concept" and tarrying with the negative. Spirit does not remain untouched by what negates it; it endures the negative and maintains itself in it.
+
+<Definition term="Mediation">
+The network of conditions, relations, and prior steps through which something becomes what it is and is known as such. To show that a supposedly immediate datum is mediated is not to show that it is unreal; it is to show that its being and its knowability depend on relations that immediate intuition overlooks.
+</Definition>
+
+The second target is **mathematical method** taken as the model for philosophy. Hegel's argument runs roughly as follows. Mathematics begins from definitions and axioms it does not derive; its demonstrations proceed by constructions and chains of inference that are external to the content, in that the necessity displayed belongs to the inferential steps rather than to the inner development of the subject matter. Its results can be rigorous and correct, but its movement is not the self-movement of a concept generating its own determinations. Philosophy, on Hegel's view, must let the concept's own development supply the method.
+
+<Rigor>
+Reconstruct the contrast as an argument about method. P1: Philosophical knowledge must justify itself by the necessity of its content, not merely by the formal validity of its deductions. P2: A method is external when its rules apply to a content whose own structure does not determine the steps; mathematical proof, as Hegel portrays it, fixes its starting points and constructions before the proof. C: Mathematical method cannot serve as the paradigm for philosophical cognition. Two qualifications are needed. Hegel's portrait of mathematics is contested, since proofs differ widely in how much they depend on construction, computation, or conceptual structure. And Hegel's own procedure uses distinctions and inferences; the claim is not that philosophy abandons rigor but that rigor must be immanent to the content. The argument isolates a real demand, do not smuggle in an external standard, while resting on a strong and debatable contrast between mathematical and conceptual necessity.
+</Rigor>
+
+The criterion problem and the critique of mathematics belong together: an external method would supply a standard that philosophy has not generated from its subject matter, which is what the Introduction's examination was designed to avoid. Yet the Preface also reveals a tension: if philosophy already knows the whole from the Preface's standpoint, how can the Introduction's examination be genuinely open? Hegel's answer is that the whole is not a fixed premise but the shape the examination is meant to reach, whose necessity the reader sees only after traversing the series.
+
+## 6. Objections, limits, and the legacy
+
+Three objections recur in the reception of the *Phenomenology*.
+
+**The problem of the "we".** The Introduction says that "we" who observe the movement know the goal while consciousness does not. This narrator's standpoint seems to occupy the destination in advance, so the immanence of the path may be staged by a voice that has already arrived. Defenders reply that the "we" is the reader's retrospective position, itself produced by following the series; critics reply that the destination does real work in selecting which transitions count as necessary.
+
+**The closure problem.** The book ends in absolute knowing, as if the series were complete. Adorno's inversion articulates the suspicion that a completed meaning leaves out the particular, the suffering, and the future. A more internal objection asks why the series should close at Chapter VIII rather than generate further shapes of spirit. Hegel's later philosophy of history and religion keeps the route open, which suggests that the closure is the closure of a standpoint rather than of all future experience, though the letter of the text invites the harsher reading.
+
+**The status of dialectical logic.** Hegel's Logic claims to be the self-exposition of the concept, not a formal system. Later logicians ask whether dialectical negation can be formalized without collapsing into classical negation or into an unregulated paraconsistent logic. Some paraconsistent logicians have found in Hegel a precursor of the idea that some contradictions can be tolerated; other interpreters reply that Hegel's contradictions are moments to be sublated at a higher determination, not final truths. The comparison is best treated as a research program, not a settled identity.
+
+<Misconception belief="Hegel is the philosopher of contradiction: any claim and its opposite can both be asserted, and dialectic means that everything goes.">
+Hegel is not an advocate of arbitrary contradiction. A finite determination taken as complete collapses into its opposite; the contradiction is a symptom of one-sidedness, and dialectical thinking shows why the position cannot stand. The speculative moment seeks a positive determination that preserves the content of the opposition within a richer whole. Whether Hegel's own formulations avoid contradiction at the level of the Logic is a serious interpretive question, but he never treats "anything goes" as a method. Dialectical negation is disciplined by determinate content, which is what distinguishes it from paradox-mongering.
+</Misconception>
+
+<Research>
+<ResearchConnection title="The criterion problem in epistemology, computation, and critical theory">
+The Introduction's question is still current: how can a system evaluate its own knowledge without a standard outside the evaluating relation? In contemporary epistemology it appears in debates about internalism, coherentism, and the normativity of reason-giving; Brandom and Pippin read the Phenomenology as a theory of recognitive, social norms of reason. In machine learning the analogue is calibration and self-evaluation: a model that scores its own outputs by an internal criterion can be systematically wrong in ways no internal check reveals, which is why held-out data and external tests remain indispensable. The analogy is heuristic, but it sharpens why "the standard is internal" is both necessary and dangerous. In critical theory, Adorno's inversion of the whole into the untrue keeps the problem alive at the level of society: a totality that reconciles every difference by force has not exhibited its own necessity.
+</ResearchConnection>
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="hegel-phen-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.4}
+  tolerance={0.001}
+  hints={[
+    "First compute x₁ = T(x₀) = 0.75 × 0.1 + 0.25 × 0.9.",
+    "Then apply the same map to x₁: x₂ = 0.75 x₁ + 0.25 (1 - x₁).",
+  ]}
+  solution={"With $\\alpha = 0.75$ the update is $T(x) = 0.75x + 0.25(1-x)$. Starting at $x_0 = 0.1$: $x_1 = 0.75(0.1) + 0.25(0.9) = 0.075 + 0.225 = 0.3$. Then $x_2 = 0.75(0.3) + 0.25(0.7) = 0.225 + 0.175 = 0.4$. The fixed point is 0.5 and the contraction rate is $|2\\alpha - 1| = 0.5$, so the sequence approaches 0.5 from below; after two steps it has reached 0.4."}
+  wrongAnswers={[
+    { value: 0.3, explanation: "That is x₁ after only one update. The question asks for x₂ after two applications of T." },
+    { value: 0.5, explanation: "That is the fixed point x* of the map, not the value after two steps starting from x₀ = 0.1." },
+    { value: 0.475, explanation: "That is x₄ after four updates, not x₂ after two." },
+  ]}
+>
+In the sublation model $T_{\alpha}(x) = \alpha x + (1-\alpha)(1-x)$, take $\alpha = 0.75$ and start at $x_0 = 0.1$. What is $x_2$, the value of the standard after two updates?
+</Exercise>
+
+<Exercise
+  id="hegel-phen-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    "Consciousness imports an external standard from common sense and then tests its knowledge against it.",
+    "Consciousness posits an in-itself as its standard; when knowledge fails to match it, the object as given and the standard are revised together, producing a new shape.",
+    "Consciousness abandons the goal of truth and settles for internal coherence, so any consistent shape counts as absolute knowing.",
+    "The examination shows that knowledge can never be tested at all, and the Phenomenology is therefore a work of scepticism.",
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: "Hegel explicitly rejects an external standard: an examination measured by rules consciousness does not recognize would be dogmatic and would beg the question.",
+    2: "Coherence is not enough on its own. The standard is internal to consciousness, but it is answerable to the object as given; the movement aims at absolute knowing, not at any consistent shape.",
+    3: "The examination does have a standard, supplied by consciousness itself, and the path is called a self-completing scepticism precisely because it moves beyond an inconclusive universal doubt.",
+  }}
+  hints={[
+    "What are the two descriptions of the object that consciousness compares in the Introduction?",
+    "Ask what happens to the criterion when consciousness discovers a mismatch.",
+  ]}
+  solution={"The Introduction argues that consciousness itself supplies the criterion by distinguishing the object as it is in itself from its own knowledge of it. When knowledge fails to match this posited in-itself, consciousness revises its knowledge; but since the object is given only within that relation, the object and the standard are revised together. The result is a new shape of consciousness, generated immanently, which is what Hegel calls the experience of consciousness."}
+>
+According to Hegel's Introduction, how does consciousness test its knowledge, and what happens when the test fails?
+</Exercise>
+
+<Exercise
+  id="hegel-phen-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    "Begin with the structure of the Introduction's examination: criterion, knowledge, and the object as given for consciousness.",
+    "Explain why the failure of a figure transforms the standard rather than merely correcting a belief, and why Hegel insists that the negation is determinate rather than bare.",
+    "Connect the result to the Preface's claim that the true is the whole together with its becoming.",
+  ]}
+  solution={"A complete answer should do four things. First, set out the structure of the examination: consciousness distinguishes an object from itself, posits what the object is in itself as its criterion, and compares that criterion with its actual knowledge, the object as it is for consciousness. Second, explain the reversal: when knowledge fails to match the criterion, consciousness does not keep the criterion fixed. Since the object is given only within consciousness's relation to it, revising the knowledge revises the object-for-consciousness and therefore the standard as well; the in-itself is discovered to have been posited within the relation. Third, explain why the result is not a bare negation. The failure negates a specific determination (as in sense-certainty, where the immediate particular reveals itself as a universal), so the negation yields a positive content that the next shape inherits. Fourth, connect this to the Preface: each shape is necessary, but its truth lies in the whole sequence that cancels, preserves, and raises it; a result detached from its becoming is an abstraction. A strong answer will note at least one limit or objection: that the 'we' who narrate the path seem to know the endpoint in advance, or that the closure at absolute knowing is contested by later critics."}
+  modelAnswerLabel="Model reconstruction"
+>
+Reconstruct the dialectical reversal at the heart of the Introduction: how does the failure of a figure's knowledge transform both its object and its criterion, and why is the result not a merely negative one? In your answer, connect the reversal to the Preface's claim that the true is the whole together with its becoming.
+</Exercise>
+
+## 8. Synthesis
+
+The Preface and Introduction describe two sides of one project. The Introduction supplies the engine: consciousness posits its own standard, tests its knowledge against it, and discovers in failure that the standard was part of the relation it was meant to judge. The result is experience, a sequence of shapes generated by determinate negation. The Preface supplies the standpoint: truth is the whole articulated through its own becoming, substance must be grasped as subject, and neither immediate intuition nor mathematical method can substitute for the labour of the concept.
+
+<Synthesis title="The Phenomenology's opening at a glance">
+- **Criterion problem:** consciousness supplies the in-itself against which its knowledge is measured; failure transforms object and standard together.
+- **Dialectic:** the negative-rational moment in which a one-sided determination cancels itself; it is not the mechanical thesis–antithesis–synthesis triad.
+- **Determinate negation and sublation:** negate a specific content, preserve what it won, and raise it to a richer shape.
+- **The model:** sublation behaves like $T_{\alpha}(x) = \alpha x + (1-\alpha)(1-x)$; pure negation oscillates, pure retention freezes, and only a blend contracts toward the unity of the moments at $x^{*} = 1/2$.
+- **The whole:** the truth of a shape includes the route that produced it; for $k$ chapters the model counts $W(k) = k(k-1)/2$ predecessor mediations.
+- **Open questions:** the standpoint of the "we", the closure of the series at absolute knowing, and whether dialectical negation can be formalized without loss.
+
+Use the <Link to="/graph">concept graph</Link> to connect the criterion problem, determinate negation, and the whole to related chapters on method, knowledge, and dialectical critique.
+</Synthesis>

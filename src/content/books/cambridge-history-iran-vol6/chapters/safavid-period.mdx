@@ -1,0 +1,283 @@
+export const safavidClockSteps = [
+  {
+    op: 'Measure the whole dynastic span',
+    from: String.raw`Y_0 = 1501, \qquad Y_1 = 1722`,
+    to: String.raw`D = Y_1 - Y_0 = 1722 - 1501 = 221\ \text{years}`,
+    why: 'Isma\'il I was proclaimed shah in Tabriz in 1501, and Shah Sultan Husayn abdicated in Isfahan in 1722. Subtracting the founding year from the fall year gives the elapsed span of the dynasty in whole calendar-year steps. The nominal Safavid line continued under Tahmasp II and Abbas III until 1736, but 1501 to 1722 is the conventional period of Safavid imperial rule.',
+  },
+  {
+    op: 'Place an event on the same axis',
+    from: String.raw`Y = 1598 \quad\text{(transfer of the capital to Isfahan)}`,
+    to: String.raw`t = Y - Y_0 = 1598 - 1501 = 97\ \text{years}`,
+    why: 'Subtracting the founding year from the event year gives the years elapsed since 1501. Earlier events give smaller positive numbers; the move to Isfahan came 97 years into the dynasty. This is an elapsed count, not a count of inclusive year labels.',
+  },
+  {
+    op: 'Express the event as a fraction of the whole span',
+    from: String.raw`f = \frac{t}{D} = \frac{97}{221}`,
+    to: String.raw`f \approx 0.4389 = 43.9\%`,
+    why: 'Dividing the elapsed years by the total span gives the fraction of dynastic time before the event. The remaining share is 1 - f, so about 56.1 percent of the 221-year span remained after 1598. The calculation is a position on a timeline, not a claim that historical change proceeded at a uniform rate.',
+  },
+  {
+    op: 'Cross-check with a later reign',
+    from: String.raw`\text{Abbas I: accession 1588, death 1629}`,
+    to: String.raw`L = 1629 - 1588 = 41\ \text{years}, \qquad \frac{31}{41} \approx 75.6\%`,
+    why: 'Abbas I reigned for 41 elapsed years, from 1588 to 1629. He moved the capital in 1598, ten years into his reign, and spent the remaining 31 years at Isfahan. The ratio 31 divided by 41 shows that roughly three quarters of his reign followed the move. Checking simple identities like 10 + 31 = 41 catches errors in timeline arithmetic.',
+  },
+];
+
+<PrereqNote>
+You need only a broad sense of Iranian history after the Mongol and Timurid periods and of the rise of the Ottoman empire to the west. The quantitative work uses year differences, fractions and averages; all of it is shown step by step. Watch for the difference between an elapsed interval and a count of calendar-year labels, and remember that dates before a reform calendar are given in the sources according to the Hijri calendar, which we will treat through conventional common-era equivalents.
+</PrereqNote>
+
+Between 1501 and 1722 the Safavid dynasty transformed Iran from a patchwork of Timurid successor states and Turkmen confederations into a recognised empire with a distinct religious identity, a new capital, a standing military household and a network of international trade. The Safavids began as the leaders of a Sufi order at Ardabil; they became a militant Shi'i movement with Turkmen cavalry, then an imperial dynasty that fought the Ottomans, the Uzbeks and the Mughals and negotiated with European powers. This module follows their political history from Isma'il I to Shah Sultan Husayn, paying particular attention to three problems: how the early Safavid shahs balanced the qizilbash warriors who made their victories possible; how Shah Abbas I built new military and fiscal instruments to reduce his dependence on those warriors; and how the official establishment of Twelver Shi'ism reshaped Iranian religion, law and urban life.
+
+The story is also a lesson in how dynasties rise and fall without single-cause explanations. Safavid power rested on charisma, tribal cavalry, land revenue, religious institutions and the personal skill of individual rulers. The same mixture produced dazzling achievements under Abbas I and structural weaknesses under his successors. When Isfahan fell to Afghan forces in 1722, the dynasty did not vanish overnight: Safavid princes were restored as figureheads before Nader Shah took the throne in 1736, and the Safavid religious settlement long outlived the state that created it.
+
+## 1. From Ardabil to Tabriz: The Making of the Safavid State
+
+The Safavid movement began with Safi al-Din (1252–1334), a Sufi teacher at Ardabil in Azerbaijan whose tomb and hospice became a centre of pilgrimage. His descendants, the Safawiyya order, combined mystical devotion, landholding and political influence. In the fifteenth century the order changed character. Under Shaykh Junayd and Shaykh Haydar, it became a militant movement with a strong Shi'i colouring, recruiting Turkmen tribes from eastern Anatolia, Azerbaijan and Syria. Haydar gave his followers a crimson cap with twelve folds in honour of the Twelve Imams; the wearers became known as qizilbash, Red-heads. When Haydar and his successor were killed in battle, the order's leadership passed to Isma'il, a boy of about seven who spent years in hiding in Gilan.
+
+<Definition term="Qizilbash" symbol="qızılbaş">
+The Qizilbash were Turkmen tribal followers of the Safavid order, named for their red twelve-folded headgear. They supplied the cavalry armies that won Isma'il's conquests and regarded the shah with intense loyalty that blended tribal allegiance with religious devotion. In return they expected governorships, land assignments, revenue and influence at court, making them both the dynasty's foundation and a recurring source of factional conflict.
+</Definition>
+
+In 1500 Isma'il emerged from Gilan with a small following, defeated the Shirvanshah and then the Aq Qoyunlu ruler near Sharur, and entered Tabriz in 1501. There he was proclaimed shah and announced that Twelver Shi'ism would be the religion of the state. The declaration was radical in a region where Sunni Islam predominated and where the Ottoman sultan claimed leadership of the Muslim world. It also gave the new dynasty a distinctive identity. Isma'il's poetry, composed under the pen name Khata'i, expressed mystical devotion to Ali and the Imams, and his followers treated him as a divinely favoured figure. Over the next decade he built an empire across the Iranian plateau: Hamadan and Iraq-i Ajam were secured in 1503, Fars and the southern provinces in the following years, Baghdad in 1507 or 1508, and Khurasan after he killed the Uzbek ruler Muhammad Shaybani at Marv in 1510. His attempt to extend power into Transoxiana failed at Ghazdewan in 1512, but by then the Safavids controlled most of Iran.
+
+<Intuition>
+Why did a Sufi order produce an empire so quickly? Think of the qizilbash as a ready-made military network bound by religious devotion and tribal loyalty to one charismatic family. Timurid and Aq Qoyunlu rulers relied on similar Turkmen confederations but competed with one another for their support. Isma'il offered a compelling cause, a sacred lineage and the prospect of plunder and office. Once the main rivals were defeated, local towns and notables often transferred their allegiance to the new power. The weakness of this system was that the same tribes expected to govern and to share power. A shah who wanted to rule without them had to create new soldiers and new revenues, which is exactly what later reformers attempted.
+</Intuition>
+
+<Definition term="Twelver Shi'ism">
+Twelver Shi'ism is the branch of Islam that recognises Ali and eleven of his descendants as Imams, ending with Muhammad al-Mahdi, who went into occultation rather than dying. Safavid rulers presented themselves as defenders of the Imams and their community. Under Isma'il I the official religion of the state became Twelver Shi'ism, although most Iranians were not yet Shi'i and conversion proceeded over generations.
+</Definition>
+
+## 2. Isma'il I, Tahmasp, and the Ottoman–Safavid Rivalry
+
+The Safavid declaration of Shi'ism turned a regional conflict into a civilisational struggle with the Ottomans. In 1514 Sultan Selim I invaded Azerbaijan and met Isma'il's army at Chaldiran. Ottoman artillery and janissary musketry broke the qizilbash cavalry charges. Isma'il was wounded or narrowly escaped, and the Ottomans briefly occupied Tabriz. The defeat did not destroy his state, but it halted westward expansion and cost the Safavids control of eastern Anatolia and Diyarbakir. The psychological blow was severe: Isma'il withdrew from active campaigning and died in 1524 at the age of thirty-six.
+
+His son Tahmasp I ruled for more than half a century, from 1524 to 1576. At his accession he was a child, so the qizilbash amirs governed in his name and fought one another for precedence. Tahmasp gradually asserted himself, often by playing rival tribal factions against each other. His reign saw repeated Ottoman invasions: Süleyman the Magnificent captured Tabriz and Baghdad in 1534–1535, invaded again in 1548–1549, and campaigned in the east in 1554. The Peace of Amasya in 1555 settled the border for a generation: the Ottomans kept Baghdad and Iraq, while the Safavids retained Tabriz and Azerbaijan. In the late 1540s and 1550s Tahmasp moved the capital from exposed Tabriz to Qazvin, further inland. The Mughal emperor Humayun, driven from India, took refuge at Tahmasp's court in 1543–1544, and the shah gained a reputation as a patron of painting, manuscripts and architecture. He also faced a serious internal challenge in the 1530s and 1540s from the qizilbash factions, whose rivalries continued to shape court politics.
+
+<Derivation title="Placing a Safavid event on the dynastic clock" steps={safavidClockSteps} />
+
+<InteractiveEquation
+  title="Safavid dynastic clock"
+  formula={String.raw`t = Y - Y_0, \qquad f = \frac{Y - Y_0}{Y_1 - Y_0}`}
+  symbols={[
+    { symbol: 'Y_0', label: 'Founding year', meaning: 'The year Isma\'il I was proclaimed shah in Tabriz; conventionally 1501.' },
+    { symbol: 'Y_1', label: 'End of rule', meaning: 'The year Shah Sultan Husayn abdicated in Isfahan; conventionally 1722.' },
+    { symbol: 'Y', label: 'Event year', meaning: 'Any year on the same timeline whose position you want to locate.' },
+    { symbol: 'f', label: 'Fraction elapsed', meaning: 'The share of the whole Safavid span that had passed by year Y.' },
+  ]}
+  controls={[
+    { key: 'start', label: 'Founding year Y0', min: 1495, max: 1510, step: 1, defaultValue: 1501 },
+    { key: 'end', label: 'End year Y1', min: 1715, max: 1735, step: 1, defaultValue: 1722 },
+    { key: 'event', label: 'Event year Y', min: 1495, max: 1740, step: 1, defaultValue: 1598 },
+  ]}
+  readout={(v) => {
+    const y0 = Math.round(v.start);
+    const y1 = Math.round(v.end);
+    const y = Math.round(v.event);
+    const D = y1 - y0;
+    const t = y - y0;
+    const inside = t >= 0 && t <= D;
+    const f = D === 0 ? 0 : t / D;
+    return [
+      { label: 'Dynastic span', value: `${D} years (${y0} to ${y1})`, tone: 'accent' },
+      { label: 'Years since founding', value: `${t} years` },
+      { label: 'Share elapsed', value: inside ? `${(f * 100).toFixed(1)} percent` : 'Outside the span' },
+      { label: 'Years remaining', value: `${D - t} years` },
+      { label: 'Landmark check', value: y === 1598 && y0 === 1501 && y1 === 1722 ? 'Isfahan becomes capital 97 years after 1501' : 'Move the event year to 1598 to check' },
+    ];
+  }}
+  note="The default event year 1598 is the conventional date for Abbas I's transfer of the capital to Isfahan. Move Y to 1588 for his accession or 1629 for his death. The readout reports a position on a timeline; it does not imply that Safavid history moved evenly."
+/>
+
+Tahmasp's death in 1576 opened another succession crisis. His son Isma'il II ruled for barely a year before being killed, and his brother Muhammad Khudabanda, who reigned from 1578 to 1587, was weak and dominated by rival qizilbash factions. The Ottomans took advantage of the chaos. A long war from 1578 to 1590 ended with the Treaty of Istanbul, by which the Safavids ceded Tabriz, much of Azerbaijan, Shirvan, Georgia and other territories in the Caucasus and western Iran. The humiliation set the stage for a ruler who would rebuild the state.
+
+## 3. Shah Abbas I: Reform, War and the New Capital
+
+Abbas I came to the throne in 1588 at the age of seventeen, after a period of factional manipulation in which he had been a pawn of qizilbash amirs. He soon killed or outmanoeuvred his tutors and set about constructing a monarchy less dependent on Turkmen tribal magnates. His reforms were practical and cumulative. He created a corps of ghulam soldiers and administrators, recruited largely from the Caucasus: Georgian, Circassian and Armenian captives and levies who were converted, trained in the shah's household and owed their status directly to him. He expanded the crown lands, the khalisa, so that the central treasury could pay standing troops and officials rather than relying on revenue assignments controlled by provincial magnates. He built up artillery and infantry units along Ottoman lines, relocated populations and controlled the silk export trade through the new Armenian merchant community of New Julfa in Isfahan. The qizilbash were not removed; they remained provincial governors, cavalrymen and courtiers, but they now had to share power with the ghulam household.
+
+<Definition term="Ghulam">
+In the Safavid context a ghulam was a soldier or administrator recruited into the shah's service, often from Georgian, Circassian or Armenian communities in the Caucasus, converted to Islam and raised as a loyal servant of the royal household. Unlike qizilbash amirs, whose standing rested on tribe and lineage, ghulams depended directly on the shah. Abbas I used them as soldiers, governors and palace officials, creating a counterweight to the Turkmen confederations.
+</Definition>
+
+<Definition term="Khalisa">
+Khalisa means crown land: territories whose revenues went directly to the shah's treasury rather than to a provincial governor or assignee. Abbas I and his successors enlarged these domains through confiscation, purchase and the absorption of assigned lands. A larger khalisa gave the court independent income for a standing army and household, while reducing the landholding power of qizilbash notables.
+</Definition>
+
+<Why question="Why did Shah Abbas I build a ghulam corps and expand crown lands instead of simply executing his qizilbash rivals?">
+  <WhyLevel title="Intuition" depth={1}>
+    Removing individual rivals does not solve a structural problem. The qizilbash amirs were powerful because their tribes supplied the army and their revenues supported it. If Abbas had killed only his leading opponents, their sons and tribal followers would have remained essential. He needed soldiers and money that depended on him alone, so he created a parallel military household and a revenue base under direct royal control.
+  </WhyLevel>
+  <WhyLevel title="Military and fiscal structure" depth={2}>
+    Ghulams were recruited as young men or boys from the Caucasus, converted and brought up in the royal establishment. Their careers depended on the shah, not on hereditary tribal position. By expanding khalisa lands, the shah could pay these troops and new artillery units from his own treasury. The reforms were gradual and did not abolish the qizilbash: qizilbash amirs still governed provinces and supplied cavalry, but they could no longer monopolise armed force or advise the crown as a single closed caste.
+  </WhyLevel>
+  <WhyLevel title="Consequences for politics and war" depth={3}>
+    The new forces enabled Abbas to recover territory lost to the Ottomans and Uzbeks. Moving the capital to Isfahan in 1598 placed the court at a distance from the Turkmen heartlands of Azerbaijan and created a planned ceremonial centre. Campaigns in Khurasan recovered Mashhad and Herat from the Uzbeks around 1598–1599. War with the Ottomans from 1603 to 1612 restored Tabriz, Yerevan and Shirvan, and in 1624 the Safavids briefly recovered Baghdad, though the Treaty of Zuhab in 1639 under his successor gave Iraq definitively to the Ottomans. In 1622, with English East India Company support, Abbas expelled the Portuguese from Hormuz and promoted Persian Gulf trade. The reforms gave the monarchy a powerful decade or two, but they also created new factions as the ghulam elite itself became a political interest.
+  </WhyLevel>
+  <WhyLevel title="Historians' debates" depth={4}>
+    Older accounts portrayed Abbas as a modernising moderniser who destroyed feudal tribalism; recent historians stress continuity and caution. The qizilbash remained central to provincial government and warfare, and the ghulam system was an older Islamic and Timurid practice rather than a sudden invention. Scholars debate how complete the shift from tribal to household military organisation was, how much the khalisa grew, and whether the reforms contributed to later instability by setting qizilbash and ghulam factions against each other. The evidence comes from Safavid chancellery documents, European travel accounts, Ottoman frontier records and coin hoards, and it supports a picture of pragmatic adaptation rather than a clean break with the past.
+  </WhyLevel>
+</Why>
+
+<InteractiveEquation
+  title="Illustrative silk export ledger"
+  formula={String.raw`G = B\,p, \qquad R = s\,G`}
+  symbols={[
+    { symbol: 'B', label: 'Bales exported', meaning: 'Number of bales of silk sent out of the country, in this hypothetical ledger.' },
+    { symbol: 'p', label: 'Price per bale', meaning: 'Average price in tomans per bale, held fixed for the calculation.' },
+    { symbol: 's', label: 'Crown share', meaning: 'Fraction of the gross value captured by the shah, whether through monopoly sales, duties or price controls.' },
+    { symbol: 'G', label: 'Gross value', meaning: 'Total market value of the exported bales before dividing the proceeds.' },
+    { symbol: 'R', label: 'Crown revenue', meaning: 'The portion of gross value received by the royal treasury.' },
+  ]}
+  controls={[
+    { key: 'B', label: 'Bales exported B', min: 100, max: 2000, step: 50, defaultValue: 600 },
+    { key: 'p', label: 'Price per bale p (tomans)', min: 50, max: 300, step: 10, defaultValue: 120 },
+    { key: 's', label: 'Crown share s (fraction)', min: 0.2, max: 1, step: 0.05, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const B = Math.round(v.B);
+    const p = Math.round(v.p);
+    const s = v.s;
+    const G = B * p;
+    const R = s * G;
+    return [
+      { label: 'Gross export value', value: `${G.toString()} tomans`, tone: 'accent' },
+      { label: 'Crown revenue', value: `${Math.round(R).toString()} tomans` },
+      { label: 'Merchant share', value: `${Math.round(G - R).toString()} tomans` },
+      { label: 'Crown share of gross', value: `${(s * 100).toFixed(0)} percent` },
+    ];
+  }}
+  note="This is an explicitly hypothetical ledger, not a reconstruction of recorded Safavid accounts. Silk was a major export and a royal monopoly under Abbas I, with Armenian merchants of New Julfa handling much of the international trade. Try setting s to 1 to see a full royal monopoly and to 0.2 to see a light duty."
+/>
+
+<Counterexample title="The ghulam reforms did not end qizilbash power">
+It is tempting to describe Abbas I's reforms as the replacement of qizilbash feudalism by a modern standing army. The evidence is messier. Qizilbash amirs continued to hold provincial governorships, command cavalry and appear at court throughout the seventeenth century, and under Abbas I's successors qizilbash factions again played a major role in palace politics. What changed was that they no longer faced a monarch who was solely dependent on them: the ghulam household, the khalisa treasury and the new capital gave the shah another power base. The reform was an addition of counterweights, not the abolition of an old elite.
+</Counterexample>
+
+<Misconception belief="The Safavid state was a theocracy in which Shi'i clerics ruled Iran and the population converted en masse in 1501.">
+Twelver Shi'ism was the official religion, and Safavid shahs invested heavily in mosques, shrines, waqf endowments and clerics. But political power remained with the shah, his household, the ghulam and qizilbash elites and the bureaucracy. Senior clerics such as the sadr administered religious endowments and advised the crown, yet they did not rule the state, and their authority was often checked by royal appointments. Nor did the population become uniformly Shi'i in 1501: much of the population was Sunni, Shi'ism spread gradually across the sixteenth and seventeenth centuries, and Sunni communities persisted in frontier and mountain regions. The Safavid religious settlement was a long process of institution-building and persuasion backed by state power, not a single instant conversion.
+</Misconception>
+
+<Definition term="Waqf">
+A waqf is an endowed property, often agricultural land, a shop, a bathhouse or a caravanserai, whose revenues are permanently dedicated to a religious or charitable purpose such as a mosque, a madrasa, a shrine or a hospital. In the Safavid period waqf endowments supported much of the urban religious establishment and could be supervised by royal officials, linking piety, property and political patronage.
+</Definition>
+
+<Definition term="Sadr" symbol="صدر">
+The sadr was a high Safavid religious office concerned with endowments, shrines and clerical appointments. The holder was often a sayyid, a descendant of the Prophet, and the office gave the shah a means to supervise and reward the religious establishment. The sadr's authority overlapped with that of other officials, and its importance varied with the ruler's style of government.
+</Definition>
+
+## 4. Successors, Stability and the Road to 1722
+
+After Abbas I died in 1629, the throne passed to his grandson Safi I, who reigned until 1642 and spent much of his time reversing or narrowing his grandfather's legacy. He had potential rivals killed and relied on a reforming chief minister, Saru Taqi. The Treaty of Zuhab with the Ottomans in 1639 ended the long series of western wars and fixed a frontier that lasted until the nineteenth century, with Baghdad and Iraq remaining Ottoman and eastern Armenia and Azerbaijan under Safavid control. Safi also lost Kandahar to the Mughals in 1638, a setback reversed by his son Abbas II (1642–1666), who recaptured the city in 1649. Abbas II proved an assertive ruler who balanced ghulam and qizilbash factions, patronised building and tried to regulate religious minorities, including ordering the conversion of the Jewish community in 1656. His death in 1666 opened a period of longer reigns and weaker central direction. Shah Sulayman ruled from 1666 to 1694, and Shah Sultan Husayn from 1694 to 1722. Contemporary European travellers, notably Jean Chardin, left vivid descriptions of Isfahan's splendour, court ceremony and royal justice, but also of an elaborate court where access to the shah depended on harem connections, eunuchs and competing officials.
+
+<WorkedExample title="Shah Abbas I on the dynastic clock" difficulty="Beginner">
+
+Using the conventional Safavid span from 1501 to 1722, place Abbas I's accession (1588), the move to Isfahan (1598) and his death (1629) on the timeline.
+
+<Step n={1} title="Locate the accession in 1588">
+The total span is $D = 1722 - 1501 = 221$ years. By 1588, $t = 1588 - 1501 = 87$ years had elapsed, so $f = 87/221 \approx 0.3937$, or about 39.4 percent of the dynastic span. The dynasty had 134 years left after his accession.
+</Step>
+
+<Step n={2} title="Locate the move to Isfahan in 1598">
+In 1598, $t = 1598 - 1501 = 97$ years, so $f = 97/221 \approx 0.4389$, or 43.9 percent of the span. The move came $1598 - 1588 = 10$ years after Abbas's accession and $1722 - 1598 = 124$ years before the fall of Isfahan. Check: $97 + 124 = 221$.
+</Step>
+
+<Step n={3} title="Measure his reign and the Isfahan years">
+Abbas died in 1629, so his reign lasted $1629 - 1588 = 41$ years. He spent $1598 - 1588 = 10$ years on the throne before moving the capital and $1629 - 1598 = 31$ years after the move. Check: $10 + 31 = 41$. The share of his reign associated with Isfahan is $31/41 \approx 0.756$, or about 75.6 percent. These figures are calendar-year differences and ignore month and day, which is the usual convention in narrative history.
+</Step>
+
+</WorkedExample>
+
+<Rigor>
+Dates in Safavid history come from several overlapping systems. Persian and Arabic chronicles and chancellery documents often use Hijri years and sometimes the Turkish animal calendar; Ottoman documents use Hijri dates with administrative formulas; European travellers and Company records use Christian dating, but early modern European calendars could be Julian or Gregorian depending on the country. Modern historians convert all of these to a common era, often without showing the conversion. When a source says that an event happened in year X, that may be a regnal year, a Hijri year or a European year with different year boundaries. For political narrative the differences of a few months rarely matter, but for succession disputes, siege timelines and treaty dates they can decide who was in the capital when. Inscriptions on Safavid buildings often carry Hijri dates, and art historians combine them with architectural evidence, coin finds and manuscript colophons to date monuments and objects.
+</Rigor>
+
+By the late seventeenth century, the Safavid state faced mounting problems. The last two shahs inherited a system in which power was divided among court factions, provincial governors and tribal confederations. Revenue from agriculture and trade faltered in some regions, coinage was debased at times, and long-distance trade routes shifted as European maritime powers expanded in the Indian Ocean and Persian Gulf. Raids from Baluchis and Uzbeks troubled the eastern frontier. In 1709 Mir Wais, a Ghilzai Afghan leader in Kandahar, rebelled against Safavid rule and killed the governor Gurgin Khan, establishing an autonomous Afghan power. His son Mahmud invaded Iran in 1721, defeated a Safavid army at Gulnabad in March 1722, and besieged Isfahan. Famine and disease weakened the city, and in October 1722 Shah Sultan Husayn went out to Mahmud's camp and abdicated. Isfahan was occupied, and Mahmud had himself proclaimed shah.
+
+<Misconception belief="The fall of the Safavids in 1722 happened because the last shah was pious and the empire had been decaying peacefully for a century.">
+The last Safavid monarch's personal piety and the influence of religious officials are part of the story, but explaining 1722 as simple decadence hides the mechanics of collapse. The dynasty faced succession practices that did not secure a trained heir, competition between court factions and provincial elites, fiscal strain and currency problems, and external pressure from Afghan, Ottoman and Russian powers. Older historians often dated decline from the death of Abbas I in 1629, yet Abbas II's reign was comparatively strong and the state survived for decades after Sulayman's accession. Modern accounts treat decline as a combination of structural fragility and contingent shocks, including drought, famine and the decisions of individual rulers. The Safavid collapse is better understood as a political crisis in a still-functioning society than as the exhaustion of an entire civilisation.
+</Misconception>
+
+<Counterexample title="The Safavid idea survived the Safavid state">
+If the fall of Isfahan in 1722 ended the Safavid order, we should expect the dynasty's religious and political programme to disappear with it. Instead, after Mahmud and Ashraf Hotak were driven out, Tahmasp II, a grandson of Shah Sultan Husayn, was restored in 1729 by the Afshar commander Nader Quli Khan. Nader deposed Tahmasp in 1732 and took the throne himself in 1736, but he still presented himself as a protector of Twelver Shi'ism and of the Safavid legacy. Twelver Shi'ism remained the religion of the Iranian state and society, and later rulers continued to draw on Safavid models of kingship. The dynasty ended; the institutional and religious settlement it had built endured.
+</Counterexample>
+
+<Research>
+<ResearchConnection title="Archives, merchants and monuments">
+Research on Safavid Iran crosses several kinds of evidence. Ottoman archives preserve the correspondence of governors and commanders on the Iranian frontier, while Safavid chancellery documents, farmans and endowment deeds record grants, land cases and appointments. The records of the English, Dutch and French East India companies, together with Armenian family archives from New Julfa, allow economic historians to reconstruct silk shipments, credit networks and merchant careers across the Indian Ocean and Mediterranean. Art historians date buildings, carpets, textiles and paintings by combining inscriptions, style and provenance, and digital image databases increasingly allow systematic comparison of motifs, workshop practices and manuscript circulation. For the thirteenth-century Sufi background and the sixteenth-century transformation, scholars also read hagiographies, chronicles and polemics with attention to literary genre. The field has moved from dynastic narratives centred on individual shahs toward social, religious and economic histories that show how local communities, merchants, women of the court and provincial elites shaped Safavid rule.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="iran6-safavid-1"
+  kind="numeric"
+  difficulty={1}
+  answer={221}
+  tolerance={0.5}
+  unit="years"
+  hints={[
+    "The conventional Safavid period runs from 1501 to 1722.",
+    "Subtract the founding year from the year of Shah Sultan Husayn's abdication."
+  ]}
+  solution={String.raw`The conventional Safavid period begins with Isma'il I's proclamation in Tabriz in 1501 and ends with Shah Sultan Husayn's abdication in Isfahan in 1722. The elapsed span is $1722 - 1501 = 221$ years. If one extends the count through the nominal Safavid rulers Tahmasp II and Abbas III to 1736, the figure becomes 235 years, so it is important to state which endpoint you use.`}
+>
+By how many years does the conventional Safavid dynastic span run from the proclamation of Isma'il I to the abdication of Shah Sultan Husayn?
+</Exercise>
+
+<Exercise
+  id="iran6-safavid-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    "By abolishing all qizilbash governorships and replacing every provincial official with a salaried Persian bureaucrat.",
+    "By recruiting ghulam soldiers and administrators from the Caucasus and expanding crown lands to pay them, creating a counterweight to qizilbash magnates.",
+    "By moving the capital to Tabriz and granting the qizilbash full control of all artillery and foreign policy.",
+    "By inviting the Ottoman sultan to appoint the Safavid chief minister and supervise the army."
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: "Abbas I did not abolish the qizilbash. They continued to hold governorships and command cavalry; the ghulam system added a new royal military and administrative household alongside them.",
+    2: "Abbas moved the capital away from Tabriz to Isfahan in 1598, partly to distance the court from the Turkmen heartlands. He also built up artillery and infantry rather than handing them to the qizilbash.",
+    3: "The Safavids and Ottomans were rivals, not allies in internal administration. Abbas's reforms strengthened royal independence from the qizilbash rather than subjecting the state to Ottoman supervision."
+  }}
+  hints={[
+    "Think about who the ghulams were and where they came from.",
+    "What revenue source allowed the shah to pay these new soldiers without relying on qizilbash land assignments?"
+  ]}
+  solution={String.raw`Shah Abbas I reduced qizilbash dominance by creating a parallel military household of ghulams, recruited largely from Georgian, Circassian and Armenian communities of the Caucasus, converted and trained in royal service. Since their careers depended on the shah, they owed loyalty directly to him. He also expanded the crown lands, the khalisa, so that the central treasury could support standing troops and officials. Qizilbash amirs remained important as provincial governors and cavalry commanders, but they no longer monopolised force or court influence. The reforms helped Abbas recover territory from the Ottomans and Uzbeks and underpinned the new capital at Isfahan.`}
+>
+How did Shah Abbas I reduce the political dominance of the qizilbash amirs?
+</Exercise>
+
+<Exercise
+  id="iran6-safavid-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    "Explain why Isma'il I adopted Twelver Shi'ism and how it distinguished the Safavids from the Ottomans and Uzbeks.",
+    "Discuss the roles of clerics, endowments, shrines and pilgrimage, and the limits of clerical political power.",
+    "Explain how the religious settlement persisted after 1722 despite the fall of the dynasty."
+  ]}
+  solution={String.raw`The Safavids adopted Twelver Shi'ism as a legitimating identity rooted in the order's devotion to Ali and the Imams. Isma'il I's proclamation in 1501 turned a Sufi order's charismatic authority into a state religion and drew a sharp boundary with the Sunni Ottomans and Uzbeks, who were major political rivals. Consolidation was gradual rather than instant: much of the population was initially Sunni, and Shi'ism spread through state patronage, the immigration of Arab Shi'i scholars from Jabal Amil, Bahrain and Iraq, the endowment of mosques, madrasas and shrines, the promotion of pilgrimage to sites such as Mashhad and the Iraqi shrine cities, and the operation of religious courts and endowments under officials such as the sadr. The shah remained the ultimate political authority and appointed or controlled senior religious figures, so the state was not a theocracy. Nevertheless, the religious establishment acquired land, income and social influence through waqf, and the Safavid shahs gained the prestige of defending the Imams' community. After the fall of Isfahan in 1722 and Nader Shah's accession in 1736, Twelver Shi'ism remained embedded in Iranian society and official life, showing that the religious settlement outlived the dynasty.`}
+>
+Why did the Safavids make Twelver Shi'ism the official religion, and how did that religious settlement survive the fall of the dynasty in 1722?
+</Exercise>
+
+## 6. Synthesis
+
+The Safavid period began with the transformation of a Sufi order into a militant Shi'i dynasty. Isma'il I's qizilbash cavalry won an empire and made Twelver Shi'ism the official religion in 1501, but the shah's dependence on Turkmen tribes and the Ottoman military challenge shaped the next century. Tahmasp I held the state together through factional politics and long wars, moving the capital away from Tabriz; Ottoman pressure at the end of the sixteenth century stripped away Tabriz and the Caucasus. Shah Abbas I answered the crisis by building a ghulam household, expanding crown lands, recovering lost territories and creating the new capital at Isfahan, where architecture, trade and religious patronage announced Safavid power to the world.
+
+After Abbas I, the dynasty survived for nearly a century, with successes such as Abbas II's recovery of Kandahar and the 1639 Treaty of Zuhab, alongside recurring court factionalism, fiscal strain and regional unrest. The Afghan rebellion from Kandahar and Mahmud's invasion ended Safavid rule in Isfahan in 1722, but the religious and institutional legacy lasted far longer. The chronological arithmetic used in this chapter is simple, yet it disciplines historical claims: a 221-year span divided among nine conventional reigns gives an average of 24.6 years, while actual reigns ranged from barely a year to over fifty, and coercion, reform and contingency, not fate, explain how the Safavid state rose and fell.
+
+<Synthesis title="The Safavid period at a glance">
+- **Origins:** Safawiyya Sufi order at Ardabil becomes a militant Shi'i movement; qizilbash Turkmen cavalry put Isma'il I on the throne in 1501.
+- **Expansion and limits:** Isma'il takes Mesopotamia and Khurasan but loses at Chaldiran to the Ottomans in 1514; Tahmasp I holds on and moves the capital to Qazvin; Amasya 1555.
+- **Crisis:** Isma'il II and Muhammad Khudabanda preside over factional chaos; Ottoman war 1578–1590 costs Tabriz and the Caucasus.
+- **Abbas I (1588–1629):** ghulam corps, khalisa lands, Isfahan capital 1598, recovery of Khurasan and Azerbaijan, Baghdad 1624, Hormuz 1622, silk and New Julfa.
+- **Seventeenth century:** Safi I and Abbas II stabilise the state; Zuhab 1639 fixes the Ottoman frontier; Kandahar recovered 1649; long reigns of Sulayman and Sultan Husayn see growing factionalism and fiscal stress.
+- **Collapse and afterlife:** Afghan revolt 1709, Gulnabad and siege of Isfahan 1722, abdication of Sultan Husayn; Tahmasp II restored 1729, Nader Shah 1736; Twelver Shi'ism endures.
+</Synthesis>

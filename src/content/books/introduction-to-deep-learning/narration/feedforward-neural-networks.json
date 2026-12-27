@@ -1,0 +1,218 @@
+{
+  "lectureId": "feedforward-neural-networks",
+  "bookId": "introduction-to-deep-learning",
+  "chapterId": "feedforward-neural-networks",
+  "title": "Feedforward Neural Networks: Perceptron, Delta Rule, and Backpropagation",
+  "description": "A lecture on Chapter 4 of Skansi's Introduction to Deep Learning: the perceptron rule and its margin bound, the delta rule for linear neurons, the logistic neuron with cross-entropy, and backpropagation through multilayer feedforward networks.",
+  "voice": "en_US-ryan-medium",
+  "voiceSettings": {
+    "lengthScale": 1.42,
+    "noiseScale": 0.55,
+    "noiseW": 0.7
+  },
+  "segments": [
+    {
+      "id": "s01-opening",
+      "title": "How networks learn from error",
+      "track": "opening",
+      "concepts": [
+        "artificial-neuron",
+        "backpropagation"
+      ],
+      "widget": "InteractiveEquation",
+      "text": "How does a layered network of simple computing units adjust its internal weights to match observed targets? The first trainable neuron, Rosenblatt's perceptron, changed its weights only when it made a mistake, and it came with a remarkable proof that it converges on linearly separable data. But a single threshold unit cannot even represent exclusive-or. The delta rule replaced all-or-nothing updates with gradient descent on squared error, and the logistic neuron paired with cross-entropy produced an error signal of striking simplicity. The decisive step was backpropagation, which applies the chain rule backward through a layered network so that every weight receives a gradient in time proportional to the number of parameters. This lecture follows Chapter 4 of Sandro Skansi's Introduction to Deep Learning. We will define feedforward networks in matrix notation, analyze the perceptron rule and its margin bound, derive the delta rule and the logistic delta rule, and derive backpropagation for arbitrary depth. We finish with a complete numeric forward and backward pass, the exclusive-or counterexample, and the gradient problems that motivate later chapters."
+    },
+    {
+      "id": "s02-intuition",
+      "title": "Neurons, layers, and compositions",
+      "track": "intuition",
+      "concepts": [
+        "artificial-neuron"
+      ],
+      "equation": "\\mathbf{a}^{(l)} = \\sigma\\big(W^{(l)}\\mathbf{a}^{(l-1)} + \\mathbf{b}^{(l)}\\big)",
+      "controls": {
+        "notation": "A neuron takes an input vector x, forms the weighted sum w dot x plus a bias b, and applies an activation function sigma. Stacking neurons in layers gives the vector equation a at layer l equals sigma of W at layer l times a at layer l minus one plus b at layer l.",
+        "example": "A fully connected network with layer sizes two, three, and one has six weights and three biases in the first layer and three weights and one bias in the second, for thirteen trainable parameters in total."
+      },
+      "text": "Let us start with the basic building block. An artificial neuron has a weight vector w and a bias b. It forms the pre-activation z equal to w dot x plus b, and then applies a scalar activation function sigma to produce its output. A step activation makes a sharp yes-or-no threshold unit. A logistic sigmoid produces a smooth value between zero and one. A stack of neurons forms a layer, and a layer is written compactly with a weight matrix W and a bias vector b: pre-activation z at layer l equals W times the previous activation plus b, and activation a at layer l equals sigma applied elementwise to z. Each row of W is the weight vector of one neuron in that layer, so matrix multiplication computes all the weighted sums at once. Information flows only from earlier layers to later layers, which is why the network is called feedforward. A tiny network with two inputs, three hidden units, and one output has thirteen trainable parameters. One important condition is that the activation function must be nonlinear. If every layer were purely affine, composing two layers would just multiply the matrices and add a combined bias, giving another affine map. Nonlinear activations let depth build new features that a single linear layer cannot express."
+    },
+    {
+      "id": "s03-perceptron",
+      "title": "The perceptron learning rule",
+      "track": "rigor",
+      "concepts": [
+        "perceptron"
+      ],
+      "equation": "\\mathbf{w} \\leftarrow \\mathbf{w} + \\eta\\,y_i\\,\\mathbf{x}_i \\quad\\text{if}\\quad y_i\\,\\mathbf{w}^\\top\\mathbf{x}_i \\le 0",
+      "controls": {
+        "notation": "For labels y in minus one and plus one, the perceptron predicts the sign of w dot x. If the margin y times w dot x is positive, the example is correct and nothing changes. If it is zero or negative, the weight vector moves by eta times y times x.",
+        "example": "If an example with label plus one is misclassified, its weight update adds eta times its input vector. If an example with label minus one is misclassified, the update subtracts eta times its input vector."
+      },
+      "text": "The perceptron is a threshold unit trained by mistakes. Take labels y in minus one and plus one, and ignore the bias for a moment by absorbing it into an extra input coordinate fixed at one. The prediction is the sign of w dot x. The learning rule is simple: if the example is already classified correctly with a positive margin, meaning y times w dot x is positive, leave the weights alone. If the margin is zero or negative, update w by adding eta times y times x. In words, a misclassified example pulls the weight vector toward the side it should have been on. With zero-one labels and prediction y hat equal to one when w dot x is nonnegative, the same rule reads w plus eta times the difference y minus y hat times x, which is nonzero only on a mistake. The rule is not gradient descent on a smooth loss. It is best seen as stochastic subgradient descent on the perceptron loss, which is the maximum of zero and minus y times w dot x, with a fixed step taken whenever the margin is negative. Because the loss is zero for every correctly classified example, the rule is completely indifferent to how confident a correct prediction is."
+    },
+    {
+      "id": "s04-perceptron-convergence",
+      "title": "Why the perceptron converges: the margin bound",
+      "track": "rigor",
+      "concepts": [
+        "perceptron"
+      ],
+      "equation": "k \\le \\frac{R^2}{\\gamma^2}",
+      "controls": {
+        "proof": "Assume every input has norm at most R and there is a unit vector w star with y times w star dot x at least gamma for every example. After k updates, w dot w star is at least k eta gamma, while the squared norm of w is at most k eta squared R squared. Cauchy-Schwarz then gives k eta gamma is at most the square root of k times eta R, so k is at most R squared over gamma squared.",
+        "notation": "Here R bounds the Euclidean norm of the augmented input vectors including the bias coordinate, and gamma is the geometric margin of a unit-norm separating direction."
+      },
+      "text": "Why would a rule this simple ever settle down? The key hypothesis is linear separability with a margin. Assume every input vector has Euclidean norm at most R, and there exists a unit vector w star such that for every training example, y times w star dot x is at least gamma, where gamma is positive. The proof tracks two quantities across updates. First, the inner product of the current weight vector with w star. Each update adds eta times y times x, and its inner product with w star increases by eta times y times w star dot x, which is at least eta gamma. Starting from zero, after k updates the inner product is at least k eta gamma. Second, the squared norm of the current weight vector. Expanding the square of w plus eta y x gives the old squared norm plus two eta y times w dot x plus eta squared times the squared norm of x. Because an update happens only on a mistake, y times w dot x is nonpositive, so the cross term is at most zero. Since every input has norm at most R, each update adds at most eta squared R squared to the squared norm. After k updates the squared norm is at most k eta squared R squared. Now Cauchy-Schwarz says the inner product with w star is at most the norm of w times the norm of w star. Since w star has unit norm and the norm of w is at most the square root of k times eta R, we get k eta gamma is at most the square root of k times eta R. Dividing by eta times the square root of k gives the square root of k times gamma at most R, so k is at most R squared over gamma squared. The learning rate cancels, and the dimension of the input space never appears. The guarantee is conditional on separability: if no positive margin exists, the updates can continue forever."
+    },
+    {
+      "id": "s05-delta-rule",
+      "title": "The delta rule: gradient descent on squared error",
+      "track": "rigor",
+      "concepts": [
+        "delta-rule"
+      ],
+      "equation": "\\mathbf{w} \\leftarrow \\mathbf{w} + \\eta\\,\\big(y_i - \\mathbf{w}^\\top\\mathbf{x}_i\\big)\\,\\mathbf{x}_i",
+      "controls": {
+        "why": "The perceptron only knows right or wrong. Squared error on a linear neuron supplies a graded signal, the residual delta, so the learner can improve even when the classification decision is already on the correct side of the boundary.",
+        "example": "If the target is five and the linear output is three point five, the delta is one point five. The update adds eta times one point five times the input vector, moving the prediction upward for similar inputs."
+      },
+      "text": "Now replace the threshold unit with a linear neuron whose output is w dot x, trained to match real-valued targets by least squares. The per-example loss is one half times the square of y minus w dot x. Differentiate with respect to a weight. The derivative of y minus w dot x with respect to that weight is minus the corresponding input coordinate, so the gradient of the loss is minus the residual times the input vector. Gradient descent therefore adds eta times the residual times the input vector to the weights. Writing delta for the residual y minus w dot x, the update is w plus eta times delta times x, and the bias moves by eta times delta. This is the delta rule, also called the Widrow-Hoff rule or least mean squares. For the batch loss, summing over all examples, the Hessian is the Gram matrix X X transpose, which is positive semidefinite. Batch gradient descent converges to a global least-squares solution whenever the learning rate is positive and smaller than two divided by the largest eigenvalue of that Gram matrix. If the Gram matrix is invertible, the limit solves the normal equations; if it is singular, the limit is still a minimizer. Unlike the perceptron, the delta rule still converges when the data are not linearly separable, because it is solving a regression problem rather than searching for a perfect separator. The price is sensitivity to outliers and the fact that squared error is not the zero-one classification loss."
+    },
+    {
+      "id": "s06-logistic-cross-entropy",
+      "title": "Logistic neurons and the cross-entropy delta",
+      "track": "rigor",
+      "concepts": [
+        "logistic-neuron",
+        "delta-rule"
+      ],
+      "equation": "\\frac{\\partial L}{\\partial z} = \\hat y - y, \\qquad \\hat y = \\sigma(z)",
+      "widget": "InteractiveEquation",
+      "controls": {
+        "proof": "Write the binary cross-entropy as minus y log y hat minus one minus y log one minus y hat. Differentiating with respect to y hat gives y hat minus y divided by y hat times one minus y hat. The sigmoid derivative is exactly y hat times one minus y hat, so the factors cancel and the derivative with respect to z is y hat minus y.",
+        "example": "At pre-activation z equal to zero point eight and target one, the output is about zero point six nine zero zero and the gradient is about minus zero point three one zero zero. With learning rate one, one step moves z to one point one one and the output to about zero point seven five two one."
+      },
+      "text": "For probabilistic binary classification we want an output between zero and one, so we use the logistic sigmoid, sigma of z equals one over one plus e to the minus z. Its derivative is sigma of z times one minus sigma of z, which is y hat times one minus y hat. Suppose we trained this unit with squared error. The gradient with respect to the output would be y hat minus y, and the chain rule would multiply by y hat times one minus y hat. When the target is one and the unit confidently outputs zero point nine nine nine, that factor is about zero point zero zero one, so the unit is wrong but barely moves. Cross-entropy fixes this saturation. The binary cross-entropy loss is minus y log y hat minus one minus y log one minus y hat. Differentiating with respect to y hat gives y hat minus y divided by y hat times one minus y hat. Multiplying by the sigmoid derivative cancels the denominator exactly, leaving the gradient with respect to the pre-activation equal to y hat minus y. The weight update is therefore w minus eta times y hat minus y times x, which has the same shape as the linear delta rule with the sigmoid output in place of the linear output. The gradient magnitude is at most one, so even a confidently wrong prediction gets a strong signal. Interactive sliders show this: at z equal to zero point eight and target one, the output is about zero point six nine zero zero, the loss is about zero point three seven one one, and the gradient is minus zero point three one zero zero. With learning rate one, z moves to one point one one zero zero and the output rises to zero point seven five two one."
+    },
+    {
+      "id": "s07-backpropagation",
+      "title": "Backpropagation: the chain rule in reverse",
+      "track": "rigor",
+      "concepts": [
+        "backpropagation",
+        "vanishing-gradients"
+      ],
+      "equation": "\\boldsymbol{\\delta}^{(l)} = \\big(W^{(l+1)\\top}\\boldsymbol{\\delta}^{(l+1)}\\big)\\odot\\sigma'\\big(\\mathbf{z}^{(l)}\\big), \\qquad \\frac{\\partial C}{\\partial W^{(l)}} = \\boldsymbol{\\delta}^{(l)}\\mathbf{a}^{(l-1)\\top}",
+      "controls": {
+        "notation": "The error signal delta at layer l is the derivative of the scalar loss C with respect to the pre-activations z at that layer. The Hadamard product multiplies vectors element by element.",
+        "proof": "For the output layer, the chain rule through the activation gives delta at the output equals sigma prime of z at the output times the derivative of the loss with respect to the output activation. For a hidden layer, first sum downstream error signals weighted by the next layer's weights, then multiply by the local activation derivative. Weight gradients are outer products of the layer's error signal with the previous layer's activations."
+      },
+      "text": "A single logistic unit is still a linear classifier in disguise, because its decision boundary is a hyperplane. The power of neural networks comes from stacking layers, and the difficulty of stacking layers is credit assignment. A hidden unit has no observed target, yet its weight must change to reduce a loss measured only at the output. Backpropagation solves this by propagating derivatives backward. For layer l, define the error signal delta at layer l as the derivative of the scalar loss C with respect to the pre-activations z at that layer. At the output layer, the chain rule through the activation gives delta at the output equal to sigma prime of z at the output multiplied elementwise by the derivative of the loss with respect to the output activation. For a sigmoid output with binary cross-entropy, that simplifies to output minus target. For a hidden layer, consider how a pre-activation affects the next layer's pre-activations: it enters through the activation, multiplied by the outgoing weights. So the derivative of the loss with respect to the hidden activation is the next layer's error signal passed through the transposed weight matrix. Multiplying elementwise by the local activation derivative gives the hidden error signal: delta at layer l equals W at layer l plus one transposed times delta at layer l plus one, elementwise multiplied by sigma prime of z at layer l. Once the error signals are known, the gradient with respect to a weight matrix is an outer product: delta at layer l times the transpose of the activations from layer l minus one. The bias gradient is simply the error signal. One forward and one backward pass cost time proportional to the number of parameters, which is why backpropagation is reverse-mode automatic differentiation. For sigmoid networks, each activation derivative is at most one quarter, so gradients can shrink exponentially with depth, which is the vanishing gradient problem."
+    },
+    {
+      "id": "s08-worked-example",
+      "title": "A full forward and backward pass",
+      "track": "example",
+      "concepts": [
+        "backpropagation",
+        "logistic-neuron"
+      ],
+      "equation": "\\mathbf{z}^{(1)}=(0.5,0.6),\\quad a^{(2)}=0.5299,\\quad L=0.6350,\\quad \\boldsymbol{\\delta}^{(2)}=-0.4701,\\quad \\boldsymbol{\\delta}^{(1)}=(-0.04419,0.02151)",
+      "controls": {
+        "example": "The network has two inputs, two sigmoid hidden units, and one sigmoid output. With weights chosen in the chapter and input one comma two, the hidden pre-activations are zero point five and zero point six. The output is about zero point five two nine nine and the cross-entropy loss is about zero point six three five zero."
+      },
+      "text": "Let us run a complete numeric pass. Consider a network with two inputs, two sigmoid hidden units, and one sigmoid output, trained with binary cross-entropy. The input is one comma two and the target is one. The hidden weight matrix has rows zero point one, zero point two and minus zero point one, zero point three. The hidden bias is zero, zero point one. The output weight vector is zero point four, minus zero point two, and the output bias is zero. Forward pass: the hidden pre-activations are zero point one times one plus zero point two times two, which is zero point five, and minus zero point one times one plus zero point three times two plus zero point one, which is zero point six. Applying the sigmoid gives hidden activations zero point six two two five and zero point six four five seven. The output pre-activation is zero point four times zero point six two two five minus zero point two times zero point six four five seven, which is about zero point one one nine nine. The output is the sigmoid of that, about zero point five two nine nine. Since the target is one, the loss is minus the natural log of zero point five two nine nine, about zero point six three five zero. Backward pass: the output delta is output minus target, zero point five two nine nine minus one, which is minus zero point four seven zero one. The sigmoid derivatives at the hidden layer are zero point six two two five times zero point three seven seven five, about zero point two three five zero, and zero point six four five seven times zero point three five four three, about zero point two two eight eight. The first hidden delta is minus zero point four seven zero one times zero point four times zero point two three five zero, about minus zero point zero four four one nine. The second hidden delta is minus zero point four seven zero one times minus zero point two times zero point two two eight eight, about plus zero point zero two one five one. The output weight gradient is the output delta times the hidden activations, giving minus zero point two nine two six and minus zero point three zero three five. The hidden weight gradients are outer products of the hidden delta with the input: minus zero point zero four four one nine and minus zero point zero eight eight three eight in the first row, and zero point zero two one five one and zero point zero four three zero two in the second row. With learning rate zero point five, subtracting half the gradients moves the weights to rows zero point one two two one, zero point two four four two and minus zero point one one zero eight, zero point two seven eight five, and the output weights to zero point five four six three and minus zero point zero four eight two. Recomputing the forward pass gives loss about zero point four five one three, down from zero point six three five zero. A finite-difference check on the first hidden weight matches the analytic gradient minus zero point zero four four one nine."
+    },
+    {
+      "id": "s09-xor-misconception",
+      "title": "Why hidden layers matter, and what backprop is not",
+      "track": "misconception",
+      "concepts": [
+        "perceptron",
+        "backpropagation"
+      ],
+      "controls": {
+        "proof": "Suppose a threshold unit outputs zero at zero comma zero and one comma one, and one at zero comma one and one comma zero. The bias must be negative, and the other two weights must each exceed minus the bias, which forces the sum of the weights plus the bias to be positive at one comma one, a contradiction. A hidden layer with two threshold units solves exclusive-or by computing at least one input is one and not both inputs are one.",
+        "why": "Backpropagation computes gradients of a scalar loss. It is not itself an optimizer and it does not guarantee a global minimum, because a multilayer network's loss is non-convex."
+      },
+      "text": "Two important points are often misunderstood. The first is why hidden layers are necessary. A single perceptron cannot represent exclusive-or, the function that outputs one when exactly one of two binary inputs is one. Suppose a threshold unit with bias classifies zero comma zero and one comma one as zero and the other two points as one. Being negative at zero comma zero forces the bias to be negative. Being positive at zero comma one and one comma zero forces each weight to exceed minus the bias. Adding those two inequalities makes the score at one comma one exceed minus the bias, which is positive, contradicting the requirement that one comma one be classified as zero. Adding one hidden layer with two threshold units resolves the contradiction: one unit detects at least one input is one, the other detects not both inputs are one, and the output combines them to give exactly the exclusive-or of the inputs. The second point is that backpropagation is not a learning algorithm that guarantees finding globally optimal weights. Backpropagation is reverse-mode automatic differentiation: it computes the gradient of a scalar loss with respect to every parameter in time similar to one forward pass. The learning step is a separate optimizer, such as gradient descent, stochastic gradient descent, momentum, or Adam. For a multilayer network the loss is non-convex, with local minima, saddle points, and flat regions. Universal approximation says a network can represent a function; it does not say gradient descent will find the weights or that the learned function will generalize. Modern training succeeds through good initialization, adaptive optimizers, regularization, and overparameterization, not through a global convergence guarantee."
+    },
+    {
+      "id": "s10-research",
+      "title": "From backpropagation to modern deep learning",
+      "track": "research",
+      "concepts": [
+        "backpropagation",
+        "vanishing-gradients"
+      ],
+      "controls": {
+        "ai": "Automatic differentiation frameworks build computation graphs and run reverse-mode differentiation over convolutions, recurrences, and attention. ReLU activations, careful initialization, normalization, residual connections, and adaptive optimizers make gradients flow through very deep networks, while neural tangent kernel theory analyzes infinite-width training dynamics."
+      },
+      "text": "The layered sigmoid network of this chapter is the direct ancestor of modern deep learning. Convolutional networks reuse the same affine-plus-nonlinearity template with shared weights, recurrent networks unroll it over time, and transformers stack attention and feedforward layers trained by automatic differentiation on very large datasets. Backpropagation was anticipated by Linnainmaa in 1970 and by Werbos in 1974, and it became widely known through Rumelhart, Hinton, and Williams in 1986. The practical breakthroughs did not come from abandoning backpropagation but from making it work well at depth. ReLU activations avoid the one-quarter derivative ceiling of the sigmoid. Xavier and He initialization keep activation and gradient variance stable across layers. Batch and layer normalization reshape gradients during training, residual connections provide additive shortcuts through depth, and adaptive optimizers adjust step sizes per parameter. Theoretically, universal approximation theorems guarantee that feedforward networks can represent continuous functions, while depth-separation results show that some functions require exponentially more units in shallow networks. The neural tangent kernel describes training in an infinite-width lazy regime where the network behaves like kernel regression, and feature-learning theory studies how hidden representations change. Generalization in overparameterized networks is studied through norm-based bounds, margin bounds, and compression arguments, because classical capacity measures such as VC dimension are vacuous for modern large models."
+    },
+    {
+      "id": "s11-recall-q1",
+      "title": "Active recall: perceptron versus delta rule",
+      "track": "recall",
+      "concepts": [
+        "perceptron",
+        "delta-rule"
+      ],
+      "recall": {
+        "question": "Active recall: compare the perceptron learning rule and the delta rule for a linear neuron. When does each update happen, what loss does each optimize, and what convergence guarantee exists?",
+        "answer": "The perceptron updates w by adding eta y x only when the example is misclassified, meaning y times w dot x is at most zero. It acts like stochastic subgradient descent on the perceptron loss max(0, minus y w dot x) and, if the data are linearly separable with input radius R and unit-norm margin gamma, it makes at most R squared over gamma squared updates. The delta rule for a linear neuron with target y updates w by adding eta times y minus w dot x times x on every example, which is gradient descent on one half the squared residual. Batch gradient descent converges to a least-squares solution for learning rates below two over the largest eigenvalue of X X transpose, even when the data are not separable."
+      },
+      "text": "Active recall: compare the perceptron learning rule and the delta rule for a linear neuron. When does each update happen, what loss does each optimize, and what convergence guarantee exists?"
+    },
+    {
+      "id": "s12-recall-a1",
+      "title": "Answer: mistake-driven threshold versus graded residual",
+      "track": "recall",
+      "concepts": [
+        "perceptron",
+        "delta-rule"
+      ],
+      "text": "The perceptron is a threshold unit with labels minus one and plus one. It updates the weight vector only when the example is misclassified or on the boundary, adding eta times y times x. The update has no notion of confidence and no gradient interpretation on a smooth loss, though it can be viewed as stochastic subgradient descent on the perceptron loss, which is the positive part of minus y times w dot x. If the data are linearly separable, with every input norm at most R and a unit vector w star achieving margin gamma, the perceptron makes at most R squared over gamma squared updates. If the data are not separable, it need not converge. The delta rule is gradient descent on squared error for a linear neuron. Every example contributes an update proportional to the residual y minus w dot x times x, so the learner receives a graded signal. For the batch loss, the objective is a convex quadratic whose Hessian is the Gram matrix X X transpose, so gradient descent converges to a global least-squares solution for a sufficiently small learning rate, whether or not the data are linearly separable. The trade-off is that squared error is sensitive to outliers and is not the zero-one classification loss."
+    },
+    {
+      "id": "s13-recall-q2",
+      "title": "Active recall: backpropagation recursions",
+      "track": "recall",
+      "concepts": [
+        "backpropagation"
+      ],
+      "recall": {
+        "question": "Active recall: write the backpropagation formulas for the output error signal, the hidden error signal, and the weight gradient in a feedforward sigmoid network.",
+        "answer": "With error signal delta at layer l defined as the derivative of the loss with respect to the pre-activations z at layer l, the output signal is sigma prime of z at the output times the derivative of the loss with respect to the output activation, which equals output minus target for a sigmoid output with binary cross-entropy. The hidden signal is the transposed next-layer weight matrix times the next-layer delta, elementwise multiplied by sigma prime of the hidden pre-activations. The weight gradient is the outer product of the layer's delta with the previous layer's activations, and the bias gradient is the delta itself."
+      },
+      "text": "Active recall: write the backpropagation formulas for the output error signal, the hidden error signal, and the weight gradient in a feedforward sigmoid network."
+    },
+    {
+      "id": "s14-recall-a2",
+      "title": "Answer: delta backward through transposed weights and local slopes",
+      "track": "recall",
+      "concepts": [
+        "backpropagation"
+      ],
+      "text": "Let delta at layer l be the derivative of the scalar loss C with respect to the pre-activations z at layer l. At the output layer, the chain rule through the elementwise activation gives delta at the output equal to sigma prime of z at the output, elementwise multiplied by the derivative of the loss with respect to the output activation. For a sigmoid output trained with binary cross-entropy, the sigmoid derivative cancels the denominator of the log-likelihood derivative, leaving delta at the output equal to output minus target. For a hidden layer, the sensitivity of the loss to a hidden activation is the next layer's error signal passed back through the transposed weight matrix. Multiplying that by the local activation derivative gives delta at layer l equals W at layer l plus one transposed times delta at layer l plus one, elementwise multiplied by sigma prime of z at layer l. Once the deltas are known, the gradient with respect to the weight matrix at layer l is the outer product of delta at layer l with the transpose of the activations from layer l minus one, and the bias gradient is delta at layer l. Training then updates each parameter by subtracting the learning rate times its gradient."
+    },
+    {
+      "id": "s15-synthesis",
+      "title": "Synthesis: one error signal, many layers",
+      "track": "synthesis",
+      "concepts": [
+        "artificial-neuron",
+        "perceptron",
+        "delta-rule",
+        "logistic-neuron",
+        "backpropagation",
+        "vanishing-gradients"
+      ],
+      "equation": "\\frac{\\partial C}{\\partial W^{(l)}} = \\boldsymbol{\\delta}^{(l)}\\mathbf{a}^{(l-1)\\top}, \\qquad \\boldsymbol{\\delta}^{(l)} = \\big(W^{(l+1)\\top}\\boldsymbol{\\delta}^{(l+1)}\\big)\\odot\\sigma'(\\mathbf{z}^{(l)})",
+      "controls": {
+        "prerequisites": "Before moving on, make sure you can derive the logistic delta from cross-entropy, prove the perceptron mistake bound using Cauchy-Schwarz, and compute one forward and backward pass for a small network by hand."
+      },
+      "text": "Let us bring the lecture together. Feedforward networks are compositions of affine maps and elementwise nonlinearities, and every learning rule in this chapter assigns credit through that composition. The perceptron applies a fixed step only when a threshold unit misclassifies an example, and its convergence theorem bounds mistakes by R squared over gamma squared, tying learnability to the geometric margin rather than the dimension. The delta rule replaces the threshold with a linear output and the mistake signal with the residual y minus w dot x, performing gradient descent on squared error and converging to a least-squares solution under a step-size condition. The logistic neuron with cross-entropy changes the loss so that the error signal at the pre-activation becomes output minus target, free of the saturating sigmoid derivative. Backpropagation generalizes this signal to every layer through the recursion delta at layer l equals W at layer l plus one transposed times delta at layer l plus one, elementwise multiplied by sigma prime of z at layer l, with weight gradients given by outer products of the error signal and the previous activations. Without nonlinear activations the whole composition collapses to a linear map, and the exclusive-or example shows the smallest function that needs a hidden layer. The next challenges are vanishing and exploding gradients across depth, better activations and initializations, regularization, and the convolutional and recurrent architectures that build on these foundations."
+    }
+  ]
+}

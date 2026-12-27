@@ -1,0 +1,140 @@
+{
+  "id": "systems-overview-memory",
+  "bookId": "art-of-memory-forensics",
+  "title": "Systems Overview: How Memory Forensics Reads a Running Machine",
+  "subtitle": "PC architecture, operating-system structures, virtual memory, and the volatility of digital evidence",
+  "chapterLabel": "Part I · Chapter 1 · Systems Overview",
+  "pageRefs": "Part I, Ch. 1, pp. 29–52",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Part I: An Introduction to Memory Forensics"
+    ],
+    "sections": [
+      "1"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Binary and hexadecimal notation for memory addresses (refresher included)"
+    },
+    {
+      "label": "Basic operating-system vocabulary: processes, files, kernel and user mode"
+    },
+    {
+      "label": "No previous experience with Volatility or forensic tooling required"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "volatile-memory",
+      "label": "Volatile memory as evidence",
+      "description": "RAM holds the running state of a machine: processes, open files, network connections, credentials, caches, and recently executed code. Power loss or shutdown destroys it, which creates both its evidentiary value and its fragility."
+    },
+    {
+      "id": "address-translation",
+      "label": "Virtual address translation",
+      "description": "Processes use virtual addresses that are translated through per-process page tables into physical frame numbers plus an offset. Translation is the bridge between what a process sees and what a physical memory dump contains."
+    },
+    {
+      "id": "process-and-kernel-structures",
+      "label": "Processes and kernel objects",
+      "description": "The operating system represents each process, thread, handle, token, and file with typed kernel data structures. Memory forensics walks these structures rather than scanning raw bytes for strings."
+    },
+    {
+      "id": "memory-management",
+      "label": "Paging and memory pools",
+      "description": "Pages, frames, page tables, the TLB, page faults, and kernel pool allocations determine where data lives and how long stale copies can remain in memory."
+    },
+    {
+      "id": "persistence-layers",
+      "label": "File systems, caches, and I/O buffers",
+      "description": "File contents, metadata, network buffers, and device requests pass through memory. Cached and memory-mapped data can leave artifacts that a disk image alone would not show."
+    },
+    {
+      "id": "evidence-volatility",
+      "label": "Order of volatility and integrity",
+      "description": "Evidence must be acquired in order of increasing persistence, hashed, and interpreted with attention to acquisition-time perturbation, stale data, and per-process mappings."
+    }
+  ],
+  "objectives": [
+    "Explain why volatile memory is a distinct and urgent source of forensic evidence, and how it complements a disk image.",
+    "Outline the PC architecture components that shape a memory dump: CPU, caches, RAM, firmware, buses, and DMA.",
+    "Explain how an operating system represents processes, threads, handles, and credentials in kernel memory.",
+    "Derive and apply virtual-to-physical address translation using page tables, page size, and frame numbers.",
+    "Describe how file systems, caches, and the I/O subsystem leave traces in memory.",
+    "Distinguish live objects from stale, freed, or cached bytes, and apply order-of-volatility and integrity principles to acquisition."
+  ],
+  "definitions": [
+    {
+      "term": "Memory forensics",
+      "symbol": "",
+      "meaning": "The acquisition and analysis of volatile memory (RAM, and related state such as page files or hibernation files) to reconstruct processes, network connections, files, credentials, and malicious activity at a point in time."
+    },
+    {
+      "term": "Virtual and physical addresses",
+      "symbol": "VA, PA",
+      "meaning": "A virtual address is what a process or the kernel uses when it references memory; a physical address identifies a byte in the actual RAM chips. Hardware and the operating system translate the first into the second."
+    },
+    {
+      "term": "Page table entry",
+      "symbol": "PTE",
+      "meaning": "An entry in a per-process page table that maps a virtual page number to a physical frame number together with flags such as present, writable, and user-accessible."
+    },
+    {
+      "term": "Process control block",
+      "symbol": "PCB (EPROCESS, task_struct)",
+      "meaning": "The kernel object that represents a process, holding its identifier, parent, creation and exit times, page-table root, handle table, token, and links into scheduling and process lists."
+    },
+    {
+      "term": "Order of volatility",
+      "symbol": "",
+      "meaning": "The principle that evidence should be collected from the most rapidly changing storage first: CPU state and RAM before swap and temporary files, and those before disk contents."
+    },
+    {
+      "term": "Stale or residual data",
+      "symbol": "",
+      "meaning": "Bytes that remain in memory after the object that owned them has exited, been freed, or been paged out. Residual strings and structures can look like live evidence but belong to the past."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Virtual address decomposition",
+      "latex": "\\mathrm{VA} = \\mathrm{VPN}\\cdot 2^{p} + \\mathrm{offset}, \\qquad 0 \\le \\mathrm{offset} \\lt 2^{p}",
+      "note": "With p-bit page offsets, the low p bits of the address are the byte offset and the remaining high bits are the virtual page number."
+    },
+    {
+      "label": "Physical address translation",
+      "latex": "\\mathrm{PA} = \\mathrm{PFN}\\cdot 2^{p} + (\\mathrm{VA} \\bmod 2^{p})",
+      "note": "Pages and frames have the same size, so the offset passes through unchanged while the page number is replaced by the frame number."
+    },
+    {
+      "label": "Pages in a virtual address space",
+      "latex": "N_{\\text{pages}} = 2^{w-p}",
+      "note": "For a 32-bit address space (w = 32) and 4 KB pages (p = 12), one process can address 2^20 = 1,048,576 pages."
+    },
+    {
+      "label": "Expected memory accesses with a TLB",
+      "latex": "\\mathbb{E}[N] = 1 + (1-h)\\,d",
+      "note": "With TLB hit rate h and d page-table levels, a hit needs one data access and a miss needs d table reads plus the data access; paging-structure caches are ignored."
+    },
+    {
+      "label": "Exponential survival model for volatile artifacts",
+      "latex": "S(t) = e^{-t/\\tau}, \\qquad t_{1/2} = \\tau\\ln 2",
+      "note": "A stylised model of how a decaying memory artifact's survival probability falls with time. It motivates early acquisition; it is not a universal physical law."
+    }
+  ],
+  "researchConnections": [
+    "The Volatility framework, introduced in Chapter 3, builds on the operating-system structures surveyed here: profile-driven symbol resolution lets plugins walk process lists, page tables, and kernel objects from a raw memory image.",
+    "Virtualization-based introspection and cloud snapshot forensics move memory acquisition outside the guest, reducing perturbation while introducing new trust and integrity questions.",
+    "Fileless and memory-resident malware motivates structural cross-checking of processes, threads, and executable pages instead of relying on file-system artifacts.",
+    "Modern challenges include 64-bit address spaces, kernel address-space layout randomization, encrypted or confidential memory, DMA, and anti-forensic manipulation of kernel structures."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "systems-overview-memory",
+  "status": "implemented"
+}
