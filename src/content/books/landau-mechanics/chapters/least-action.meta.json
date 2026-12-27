@@ -1,0 +1,135 @@
+{
+  "id": "least-action",
+  "bookId": "landau-mechanics",
+  "title": "The Principle of Least Action",
+  "subtitle": "Why nature extremizes an integral, and how one sentence replaces Newton's laws",
+  "chapterLabel": "Chapter I · The Equations of Motion",
+  "pageRefs": "§§1–5, pp. 1–11 (3rd English ed.)",
+  "estimatedMinutes": 32,
+  "difficulty": "Foundational",
+  "prerequisites": [
+    {
+      "label": "Newton's second law and potential energy",
+      "bookId": "landau-mechanics",
+      "chapterId": null
+    },
+    {
+      "label": "Integral calculus and integration by parts"
+    },
+    {
+      "label": "Partial derivatives and the chain rule"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "generalized-coordinates",
+      "label": "Generalized coordinates",
+      "description": "Any minimal set of numbers that fixes the configuration of a mechanical system."
+    },
+    {
+      "id": "least-action",
+      "label": "Principle of least action",
+      "description": "The actual trajectory makes the action S = ∫L dt stationary against small variations with fixed endpoints."
+    },
+    {
+      "id": "lagrangian",
+      "label": "Lagrangian",
+      "description": "For a free particle L ∝ v²; for a particle in a potential L = T − V."
+    },
+    {
+      "id": "galilean-relativity",
+      "label": "Galilean relativity",
+      "description": "The equations of motion are unchanged by a constant boost of the reference frame."
+    },
+    {
+      "id": "homogeneity-isotropy",
+      "label": "Symmetry of space and time",
+      "description": "Homogeneity of time and space, and isotropy of space, constrain the form of L."
+    }
+  ],
+  "objectives": [
+    "Explain why a variational principle is a more general starting point than F = ma.",
+    "Derive the Euler–Lagrange equations from stationarity of the action.",
+    "Use Galilean invariance, homogeneity, and isotropy to deduce the free-particle Lagrangian.",
+    "Derive conservation of energy for a system with no explicit time dependence.",
+    "Distinguish a stationary action from a minimum: the true path is stationary, not necessarily minimizing."
+  ],
+  "definitions": [
+    {
+      "term": "Generalized coordinates",
+      "symbol": "q_i",
+      "meaning": "Independent coordinates q₁, …, q_s that determine every particle position r_a = r_a(q, t). The number s is the number of degrees of freedom."
+    },
+    {
+      "term": "Action",
+      "symbol": "S",
+      "meaning": "S = ∫_{t₁}^{t₂} L(q, q̇, t) dt. Its dimension is energy × time, the same as angular momentum."
+    },
+    {
+      "term": "Lagrangian",
+      "symbol": "L",
+      "meaning": "A function of coordinates, velocities, and time whose Euler–Lagrange equations reproduce the dynamics."
+    },
+    {
+      "term": "Stationary action",
+      "symbol": "δS = 0",
+      "meaning": "First-order change of S vanishes for every variation δq(t) that vanishes at the endpoints."
+    },
+    {
+      "term": "Cyclic coordinate",
+      "symbol": "q_c",
+      "meaning": "A coordinate absent from L; its conjugate momentum p_c = ∂L/∂q̇_c is conserved."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Action functional",
+      "latex": "S[q] = \\int_{t_1}^{t_2} L(q,\\dot q,t)\\,dt",
+      "note": "A functional: input is a whole path, output is a number."
+    },
+    {
+      "label": "Euler–Lagrange equation",
+      "latex": "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot q_i} - \\frac{\\partial L}{\\partial q_i} = 0",
+      "note": "One equation per degree of freedom."
+    },
+    {
+      "label": "Free-particle Lagrangian",
+      "latex": "L_{\\text{free}} = \\tfrac12 m v^2",
+      "note": "Fixed up to a total time derivative by Galilean invariance."
+    },
+    {
+      "label": "Energy",
+      "latex": "E = \\dot q_i \\frac{\\partial L}{\\partial \\dot q_i} - L",
+      "note": "Conserved when ∂L/∂t = 0."
+    },
+    {
+      "label": "Momentum",
+      "latex": "p_i = \\frac{\\partial L}{\\partial \\dot q_i}",
+      "note": "Conjugate momentum; conserved when q_i is cyclic."
+    }
+  ],
+  "researchConnections": [
+    "Every fundamental interaction in the Standard Model and General Relativity is formulated as an action principle.",
+    "In machine learning, training objectives are functionals of a parameterized function; the calculus of variations behind Euler–Lagrange is the same tool used in variational autoencoders and optimal control.",
+    "Path-integral formulations of quantum mechanics and diffusion models both replace a single optimal path by a weighted sum or stochastic process over trajectories."
+  ],
+  "widgets": [
+    "ActionExplorer",
+    "InteractiveEquation",
+    "Derivation"
+  ],
+  "narrationId": "least-action",
+  "status": "complete",
+  "coverage": {
+    "chapters": [
+      "I"
+    ],
+    "sections": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  }
+}

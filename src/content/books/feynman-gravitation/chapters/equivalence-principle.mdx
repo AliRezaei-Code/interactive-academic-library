@@ -1,0 +1,234 @@
+export const redshiftSteps = [
+  {
+    op: 'Let a light pulse climb height h in an accelerating rocket',
+    from: String.raw`\text{emitter at floor: frequency } f`,
+    to: String.raw`\Delta t \approx \frac{h}{c}`,
+    why: 'In the instantaneous inertial frame at emission, light travels at speed $c$. For $h$ small compared with $c^2/a$, the travel time is approximately the height divided by $c$. Corrections are of order $ah/c^2$ times themselves and are negligible in the first-order weak-field limit.',
+  },
+  {
+    op: 'Compute how much the receiver recedes during the flight',
+    from: String.raw`a = \text{constant upward acceleration}`,
+    to: String.raw`\Delta v \approx a\,\Delta t \approx \frac{a h}{c}`,
+    why: 'The ceiling accelerates upward at $a$ during the light’s flight. Starting from rest relative to the emitter at emission, its upward velocity when the light arrives is $a\\Delta t$. Higher-order relativistic corrections to the Doppler formula are again of order $(ah/c^2)^2$.',
+  },
+  {
+    op: 'Apply the first-order Doppler shift',
+    from: String.raw`\frac{\Delta f}{f} \approx -\frac{\Delta v}{c}`,
+    to: String.raw`\frac{\Delta f}{f} \approx -\frac{a h}{c^2}`,
+    why: 'A receiver moving away from a source sees the wave stretched and its frequency lowered. The non-relativistic Doppler formula is accurate to first order in $v/c$; here $\\Delta v/c = ah/c^2$. The minus sign means redshift: the ceiling receives a lower frequency than the floor emits.',
+    identity: String.raw`f_{\text{received}} \approx f_{\text{emitted}}\left(1-\frac{ah}{c^2}\right)`,
+  },
+  {
+    op: 'Invoke the equivalence principle',
+    from: String.raw`\text{rocket accelerating at } a \;\equiv\; \text{resting in uniform gravity } g=a`,
+    to: String.raw`\frac{\Delta f}{f} \approx -\frac{g h}{c^2}`,
+    why: 'No local experiment can distinguish a uniform acceleration $a$ from a uniform gravitational field $g=a$ pointing downward. Therefore the same redshift must occur in gravity. Equivalently, a clock higher in the potential runs faster than a lower clock by the fractional amount $gh/c^2$; this is gravitational time dilation.',
+    geometry: 'In spacetime terms, the two clocks follow worldlines of different proper time between two common coordinate-time slices. In a static gravitational field, proper time runs faster where the metric component $g_{00}$ is larger (closer to 1), i.e. at higher gravitational potential.',
+  },
+];
+
+<PrereqNote>
+You need special relativity’s time dilation and Doppler shift, Newtonian gravity, and the idea of a metric. We will not assume differential geometry: curvature will be explained through tidal forces and the behaviour of nearby freely falling particles.
+</PrereqNote>
+
+Feynman’s *Lectures on Gravitation* approach general relativity from an unusual direction. Feynman starts by asking how a massless spin-two field would mediate gravity, quantises it perturbatively, and only later arrives at the geometric interpretation of Einstein. In Lecture 7 he pauses the field-theory construction to examine the **principle of equivalence**, the conceptual bridge between the flat spacetime of special relativity and the curved spacetime of gravity. The equivalence principle tells us why gravity is geometry, and it makes a sharp, testable prediction: clocks at different heights run at different rates.
+
+<SourceRef>Feynman, Lectures on Gravitation, Lecture 7, §§7.1–7.7, pp. 89–105</SourceRef>
+
+## 1. Two masses that always coincide
+
+Newtonian gravity contains a mysterious coincidence. The force on a body is proportional to its **gravitational mass** $m_g$, while its resistance to acceleration is its **inertial mass** $m_i$:
+$$m_i\mathbf a = m_g\mathbf g \quad\Longrightarrow\quad \mathbf a=\frac{m_g}{m_i}\mathbf g.$$
+Galileo is said to have dropped objects of different composition from the Leaning Tower of Pisa; modern torsion-balance and satellite experiments (Eötvös, Pound–Rebka, MICROSCOPE) verify $m_g/m_i=1$ to better than one part in $10^{15}$. If the two masses were different, different materials would fall at different rates, and gravity could be distinguished locally from acceleration.
+
+Because they are equal, a freely falling elevator is a magic box: inside it, release an apple and it floats beside you. You feel weightless, exactly as you would in a spaceship far from all masses moving at constant velocity. You cannot tell locally whether you are falling in a gravitational field or floating in deep space. This is the **weak equivalence principle**. Einstein elevated it to a postulate about all of physics, including electromagnetism and quantum mechanics.
+
+<Definition term="Einstein equivalence principle">
+In any sufficiently small freely falling laboratory, the laws of physics reduce to those of special relativity in an inertial frame. Equivalently, a uniform acceleration is locally indistinguishable from a uniform gravitational field. “Sufficiently small” means small enough that tidal variations of the gravitational field are negligible during the experiment.
+</Definition>
+
+<Intuition>
+Think of gravity as the force that disappears when you fall alongside the objects around you. A freely falling frame removes the uniform part of gravity everywhere inside a small elevator. What cannot be removed is the **tidal** part: two apples released side by side in a real gravitational field are both pulled toward the centre of the Earth, so they drift slightly toward each other; two apples released one above the other are pulled with slightly different strengths, so they drift apart vertically. That relative acceleration is curvature, and it is the true, frame-independent signature of gravity.
+</Intuition>
+
+## 2. The accelerating rocket and gravitational redshift
+
+The equivalence principle makes an immediate prediction for time. Imagine a rocket in deep space accelerating upward with constant acceleration $a=g$. A lamp at the floor emits light of frequency $f$ upward to a detector at the ceiling, a height $h$ above.
+
+<Derivation title="Gravitational redshift from the equivalence principle" steps={redshiftSteps} />
+
+The same argument applies to a pendulum clock or an atomic transition: the upper clock is farther from the gravitating source, so it runs faster than the lower clock. For two stationary clocks in a weak gravitational potential $\Phi$ (with $\Phi=0$ at infinity, so $V$ near Earth is $\Phi\approx gh$), the fractional frequency shift is
+$$\frac{\Delta f}{f}\approx\frac{\Delta\Phi}{c^2}.$$
+Light climbing out of a potential well loses energy and is redshifted; light falling in is blueshifted. The effect is minuscule on Earth but was measured by Pound and Rebka in 1960 using the Mössbauer effect in iron-57.
+
+<InteractiveEquation
+  title="Gravitational redshift calculator"
+  formula={String.raw`\frac{\Delta f}{f} \approx \frac{g h}{c^2}`}
+  symbols={[
+    { symbol: 'g', label: 'gravity', meaning: 'Surface gravitational acceleration, or the acceleration of the equivalent rocket.' },
+    { symbol: 'h', label: 'height', meaning: 'Vertical separation between the two clocks or between emitter and receiver.' },
+    { symbol: 'c', label: 'speed of light', meaning: '$c=2.998\\times10^8$ m/s; $c^2\\approx8.99\\times10^{16}$ m²/s².' },
+    { symbol: '\\Delta f/f', label: 'fractional shift', meaning: 'Change in frequency divided by the emitted frequency; positive means blueshift.' },
+  ]}
+  controls={[
+    { key: 'g', label: 'Gravity g', min: 1.5, max: 30, step: 0.01, defaultValue: 9.81, unit: 'm/s²' },
+    { key: 'h', label: 'Height h', min: 1, max: 1000, step: 0.5, defaultValue: 22.5, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const c = 299792458;
+    const z = (v.g * v.h) / (c * c);
+    const nsPerDay = z * 86400 * 1e9;
+    return [
+      { label: 'Fractional redshift Δf/f = gh/c²', value: z.toExponential(3), tone: 'accent' },
+      { label: 'Shift per 1 GHz', value: `${(z * 1e9).toExponential(3)} Hz` },
+      { label: 'Clock drift per day', value: `${nsPerDay.toExponential(3)} ns`, tone: nsPerDay > 1 ? 'accent' : undefined },
+      { label: 'Weak-field validity (gh/c² < 10⁻⁴)', value: z < 1e-4 ? 'valid to excellent accuracy' : 'first-order formula only rough' },
+    ];
+  }}
+  note="The upper clock runs faster by this fraction; light climbing from bottom to top is redshifted by the same fraction. For the Pound–Rebka tower (22.5 m) the shift is about 2.46 × 10⁻¹⁵."
+/>
+
+<EquivalencePrincipleLab />
+
+Toggle between the rocket and planet scenes. They produce the same first-order redshift, as the equivalence principle requires. The preset for the 22.5 m tower reproduces the scale of the Pound–Rebka experiment. Raise the height to a kilometre and notice that the fractional shift is about $10^{-13}$; a difference of one part in $10^{13}$ is now routinely measurable with optical lattice clocks, which are sensitive enough to detect a height change of a few centimetres on Earth.
+
+<Rigor>
+The derivation above is first-order in $gh/c^2$. For a static spherically symmetric body of mass $M$, general relativity gives the exact Schwarzschild metric
+$$ds^2=\left(1-\frac{r_s}{r}\right)c^2dt^2-\left(1-\frac{r_s}{r}\right)^{-1}dr^2-r^2d\Omega^2,\qquad r_s=\frac{2GM}{c^2}.$$
+A clock at rest at radius $r$ has proper time $d\tau=dt\sqrt{1-r_s/r}$. Light emitted at $r_1$ with local frequency $f_1$ and received at $r_2>r_1$ has
+$$\frac{f_2}{f_1}=\sqrt{\frac{1-r_s/r_2}{1-r_s/r_1}}\approx 1-\frac{GM}{c^2}\left(\frac{1}{r_1}-\frac{1}{r_2}\right),$$
+which reduces to $1-gh/c^2$ for $h=r_2-r_1\ll r$. The equivalence principle fixes the first-order redshift but not the full nonlinear formula; the field equations are needed for that.
+</Rigor>
+
+## 3. Local flatness, the metric, and curvature
+
+The equivalence principle says that at any event we can choose a freely falling frame in which gravity vanishes **to first order**. In that frame, special relativity holds locally and the spacetime interval is
+$$ds^2\approx \eta_{\mu\nu}\,dx^\mu dx^\nu = c^2dt^2-dx^2-dy^2-dz^2.$$
+In arbitrary coordinates $x^\mu$ (or in a frame not freely falling), the same invariant interval is written using the **metric tensor** $g_{\mu\nu}(x)$:
+$$ds^2=g_{\mu\nu}(x)\,dx^\mu dx^\nu,\qquad d\tau=\frac{ds}{c}.$$
+The metric encodes both gravitational redshift (through $g_{00}$) and spatial geometry (through $g_{ij}$). At each event one can choose coordinates making $g_{\mu\nu}=\eta_{\mu\nu}$ and $\partial_\lambda g_{\mu\nu}=0$ — a local inertial frame. But in a curved spacetime one cannot do this simultaneously at all points: the failure of these local frames to patch together globally is curvature, measured by the Riemann tensor $R^\rho{}_{\sigma\mu\nu}$.
+
+A freely falling particle follows a worldline of extremal proper time, a **geodesic**. In a freely falling frame it moves in a straight line; in curved coordinates its path appears accelerated, not because a force pushes it, but because the coordinates themselves are curved. The Moon is not being pulled by a Newtonian force through empty space; in general relativity it follows a geodesic in the spacetime geometry shaped by the Earth’s mass-energy.
+
+<Why question="Why can gravity be transformed away only locally, not globally?">
+  <WhyLevel title="Intuition" depth={1}>
+    A uniform field is an idealisation. Real gravity varies from place to place and points toward the source. Drop two apples side by side: both fall toward the Earth’s centre, so their separation shrinks. Drop two apples one above the other: the lower is pulled slightly harder, so their vertical separation grows. No single freely falling frame can remove both relative accelerations at once. Those relative accelerations are tidal forces.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The equivalence principle lets us choose coordinates at one event with $g_{\mu\nu}=\eta_{\mu\nu}$ and first derivatives $\partial_\lambda g_{\mu\nu}=0$. The Christoffel symbols, built from first derivatives, vanish there, so freely falling particles have zero coordinate acceleration at that point. But the second derivatives of the metric cannot all be set to zero unless the Riemann tensor $R^\rho{}_{\sigma\mu\nu}$ vanishes; it is formed from second derivatives and squares of first derivatives. A tensor that vanishes in one coordinate system vanishes in all, so $R^\rho{}_{\sigma\mu\nu}\ne0$ signals genuine curvature that no choice of frame can remove.
+  </WhyLevel>
+  <WhyLevel title="Formal statement" depth={3}>
+    Take a family of nearby freely falling particles with separation vector $\xi^\mu$. In Fermi normal coordinates along one reference geodesic, the spacelike separation obeys the geodesic deviation equation
+    $$\frac{D^2\xi^i}{d\tau^2}=-R^i{}_{0j0}\,\xi^j.$$
+    The Riemann tensor directly gives the relative acceleration of neighbouring geodesics. In the weak-field Newtonian limit, $R^i{}_{0j0}\approx \partial_i\partial_j\Phi$, so the traceless part is the tidal tensor of the Newtonian potential; the trace is proportional to the local mass-energy density via the Einstein equation. Uniform acceleration produces no tidal tensor; a real gravitational field does.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Gravitational-wave detectors such as LIGO are tidal-force instruments: they measure the differential strain $h\sim\Delta L/L$ induced by a passing spacetime ripple between freely falling test masses. The equivalence principle is tested with lunar laser ranging, torsion balances, atom interferometry and the MICROSCOPE satellite. Feynman’s own approach in these lectures builds gravity from a massless spin-2 quantum field; consistency of the field theory forces the nonlinear self-interactions that reproduce the geometric Einstein equations, showing how the quantum field viewpoint and the geometric equivalence principle meet.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="The Pound–Rebka experiment at 22.5 metres" difficulty="Intermediate">
+
+In 1960, Robert Pound and Glen Rebka sent 14.4 keV gamma rays from iron-57 up a 22.5 m tower at Harvard and compared the frequency with the same transition at the bottom. Take $g=9.81\ \mathrm{m/s^2}$.
+
+<Step n={1} title="Compute the fractional redshift">
+$$z=\frac{\Delta f}{f}\approx\frac{gh}{c^2}=\frac{(9.81)(22.5)}{(2.998\times10^8)^2}\approx\frac{220.7}{8.987\times10^{16}}\approx2.46\times10^{-15}.$$
+</Step>
+
+<Step n={2} title="Convert to an equivalent Doppler velocity">
+The shift corresponds to a relative velocity
+$$v_{\text{eq}}=c z=(2.998\times10^8)(2.46\times10^{-15})\approx7.37\times10^{-7}\ \mathrm{m/s}\approx0.74\ \mu\mathrm{m/s}.$$
+This is slower than a crawling ant by orders of magnitude, yet the Mössbauer effect in iron-57 gives an extraordinarily narrow gamma-ray line (fractional width about $10^{-12}$ or better in the relevant setup), enough to resolve the shift.
+</Step>
+
+<Step n={3} title="Energy shift of the 14.4 keV photon">
+$$\Delta E=z\,E_\gamma=(2.46\times10^{-15})(14.4\times10^{3}\ \mathrm{eV})\approx3.54\times10^{-11}\ \mathrm{eV}.$$
+Pound and Rebka compensated the gravitational redshift by moving the source downward at the equivalent Doppler velocity, confirming the prediction to about ten percent, later improved to one percent. Modern optical-clock experiments have verified gravitational redshift to far higher precision.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Gravity is just a fictitious force like centrifugal force, so it can be transformed away completely by choosing the right frame.">
+The **uniform** part of gravity is indeed coordinate-like: in a freely falling frame it vanishes locally. But gravity also has a **tidal** part that cannot be transformed away. Two nearby freely falling particles in a real gravitational field accelerate relative to each other because the field is inhomogeneous; the Riemann curvature tensor encodes this and is the same in every coordinate system. Centrifugal force in a rotating frame can be removed by going to an inertial frame, and a uniform acceleration can be removed by a freely falling frame, but a non-zero Riemann tensor cannot be removed anywhere. That invariant tidal field is what makes gravity a genuine physical field in general relativity.
+</Misconception>
+
+<Counterexample title="Two apples in a freely falling elevator do not stay equidistant in a real field">
+Inside a freely falling elevator near Earth, the equivalence principle says local physics is approximately that of special relativity. If Earth’s field were perfectly uniform, two apples released side by side would remain exactly at rest relative to the elevator and to each other. In reality, Earth’s field points radially inward. Two apples released side by side, separated horizontally, both fall toward the Earth’s centre, so their separation slowly shrinks; two apples released one above the other have a vertical separation that grows because the lower apple is closer to Earth and accelerates slightly more. The elevator is only “inertial” on scales small enough that these tidal accelerations are negligible. For a sufficiently large elevator they become measurable, proving that global inertial frames do not exist in a real gravitational field.
+</Counterexample>
+
+<Research>
+The equivalence principle remains one of the most precisely tested principles in physics because many extensions of general relativity predict violations. Tests include torsion balances and lunar laser ranging (weak equivalence principle), atomic-clock redshift measurements (local position invariance), and gravitational-wave polarisation measurements. In gravitational-wave astronomy, the strain measured by LIGO and Virgo is a tidal effect predicted by general relativity; the observation of GW170817 matching electromagnetic counterparts confirmed that gravitational waves travel at the speed of light to extraordinary precision. Feynman’s spin-two approach in these lectures also foreshadows modern amplitude methods and effective field theory of gravity, where the consistency of a massless spin-two field forces universal coupling to energy-momentum, i.e. the equivalence principle itself.
+</Research>
+
+## 4. Exercises
+
+<Exercise
+  id="feyngrav-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={2.46e-15}
+  tolerance={0.03}
+  relative
+  hints={[
+    'Use $\\Delta f/f\\approx gh/c^2$ with $g=9.81$, $h=22.5$ m and $c=2.998\\times10^8$ m/s.',
+    'The numerator $gh$ is about 220.7 m²/s²; divide by $c^2\\approx8.99\\times10^{16}$ m²/s².',
+  ]}
+  solution={'$gh/c^2=(9.81\\times22.5)/(2.998\\times10^8)^2=220.7/8.987\\times10^{16}\\approx2.46\\times10^{-15}$. This is the fractional frequency shift of light climbing 22.5 m in Earth’s field, the scale measured in the Pound–Rebka experiment.'}
+  wrongAnswers={[
+    { value: 2.46e-10, explanation: 'Check the exponent: c² is about 9×10^16, not 9×10^11.' },
+    { value: 7.37e-7, explanation: 'That is the equivalent Doppler velocity c·z in m/s, not the dimensionless fractional shift.' },
+  ]}
+>
+Compute the fractional gravitational redshift $\Delta f/f\approx gh/c^2$ for light climbing $h=22.5\ \mathrm m$ in Earth’s gravity using $g=9.81\ \mathrm{m/s^2}$ and $c=2.998\times10^8\ \mathrm{m/s}$.
+</Exercise>
+
+<Exercise
+  id="feyngrav-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Two apples released side by side in the elevator slowly move toward each other because Earth’s field is radial, a tidal effect.',
+    'The elevator is a true global inertial frame, so special relativity holds exactly everywhere inside it without any approximation.',
+    'Gravity can be entirely transformed away by a suitable coordinate choice, even for large regions.',
+    'Gravitational redshift is a special-relativistic Doppler effect caused by the elevator’s motion relative to Earth, not by gravity.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The equivalence principle is local; tidal curvature means no global inertial frame exists in a real gravitational field.',
+    2: 'Only the uniform first-derivative part of the field can be removed by freedom of frame; the Riemann curvature cannot.',
+    3: 'By the equivalence principle, the rocket redshift is indistinguishable from the gravitational redshift in a resting lab; both are gravitational time dilation effects.',
+  }}
+  hints={[
+    'Remember: “local” is doing real work in the equivalence principle.',
+  ]}
+  solution={'The equivalence principle applies only locally, in a region small enough that tidal variations of gravity are negligible. Earth’s gravitational field is radial: two apples side by side both fall toward the centre, so their separation shrinks; that relative acceleration is curvature and cannot be removed by any frame choice. A free-falling elevator is an inertial frame only to the extent that tidal effects are negligible.'}
+>
+Which statement about a freely falling elevator near Earth is correct?
+</Exercise>
+
+<Exercise
+  id="feyngrav-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'In the rocket frame, the light takes time $h/c$ to travel from floor to ceiling.',
+    'During that time the ceiling gains speed $a h/c$ away from the emitter; apply the first-order Doppler shift.',
+  ]}
+  solution={'Light emitted upward from the floor at frequency $f$ takes time $\\Delta t\\approx h/c$ to reach the ceiling. During this interval the ceiling, accelerating upward at $a$, acquires a receding speed $\\Delta v\\approx a\\Delta t\\approx ah/c$ relative to the inertial frame in which the light was emitted. A receiver receding at speed $v\\ll c$ observes a Doppler-redshifted frequency $f\'\\approx f(1-v/c)$, so $\\Delta f/f\\approx -ah/c^2$. By the equivalence principle, a room at rest in a uniform gravitational field of strength $g$ is locally indistinguishable from the accelerating room, so the same shift must occur: light climbing height $h$ is redshifted by $\\Delta f/f\\approx -gh/c^2$, equivalently $\\Delta\\Phi/c^2$. The derivation is first order in $gh/c^2$ and uses a uniform field; tidal corrections vanish in the local limit.'}
+>
+Derive the gravitational redshift $\Delta f/f\approx -gh/c^2$ from the accelerating-rocket thought experiment and the equivalence principle.
+</Exercise>
+
+## 5. Synthesis
+
+The equivalence principle is the conceptual pivot of general relativity. Locally, a freely falling frame is inertial: gravity’s uniform part is removed, and special relativity applies. Globally, tidal accelerations cannot be removed; they are curvature. The principle predicts gravitational redshift: light climbing a height $h$ loses a fraction $gh/c^2$ of its frequency, and clocks higher in a potential run faster by that fraction. The metric tensor packages the local geometry; freely falling particles follow geodesics; and the Einstein field equations relate curvature to energy-momentum. Feynman’s field-theoretic lectures show that these geometric conclusions can also be reached by demanding a consistent quantum theory of a massless spin-two graviton.
+
+<Synthesis title="From equivalence principle to geometry">
+- **Weak equivalence principle:** inertial mass equals gravitational mass; all bodies fall alike.
+- **Einstein equivalence principle:** in a small freely falling frame, physics reduces to special relativity.
+- **Redshift:** a clock higher by $h$ runs faster by $gh/c^2$; light climbing out is redshifted by $\Delta f/f\approx-gh/c^2$.
+- **Tidal gravity:** relative acceleration of nearby free particles is curvature; it cannot be removed by frame choice.
+- **Geometry:** $ds^2=g_{\mu\nu}dx^\mu dx^\nu$; free particles follow geodesics; $G_{\mu\nu}=\frac{8\pi G}{c^4}T_{\mu\nu}$.
+
+Explore the <Link to="/graph?concept=equivalence-principle">concept graph</Link> to connect this lecture to the spacetime interval, Mach’s principle and modern gravitational-wave detection.
+</Synthesis>

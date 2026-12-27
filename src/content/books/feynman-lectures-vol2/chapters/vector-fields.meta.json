@@ -1,0 +1,127 @@
+{
+  "id": "vector-fields",
+  "bookId": "feynman-lectures-vol2",
+  "title": "Differential Calculus of Vector Fields",
+  "subtitle": "Gradient, divergence, and curl as the three ways a field can change",
+  "chapterLabel": "Chapter 2 · Differential Calculus of Vector Fields",
+  "pageRefs": "Chapter 2, pp. 2-1–2-22 (New Millennium ed.)",
+  "estimatedMinutes": 34,
+  "difficulty": "Intermediate",
+  "prerequisites": [
+    {
+      "label": "Partial derivatives and the chain rule"
+    },
+    {
+      "label": "Vectors, dot products, and cross products"
+    },
+    {
+      "label": "Line and surface integrals (refresher included)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "vector-field",
+      "label": "Vector field",
+      "description": "A vector assigned to every point of space, such as velocity or electric field."
+    },
+    {
+      "id": "gradient",
+      "label": "Gradient",
+      "description": "∇φ points in the direction of steepest increase of a scalar field; its magnitude is that rate of increase."
+    },
+    {
+      "id": "divergence",
+      "label": "Divergence",
+      "description": "∇·F measures the flux density flowing out of a point: the source strength."
+    },
+    {
+      "id": "curl",
+      "label": "Curl",
+      "description": "∇×F measures the circulation per unit area around a point: local rotation."
+    },
+    {
+      "id": "del-operator",
+      "label": "Del operator",
+      "description": "∇ = (∂/∂x, ∂/∂y, ∂/∂z), a differential operator that produces gradient, divergence, or curl."
+    }
+  ],
+  "objectives": [
+    "Compute the gradient of a scalar field and interpret it geometrically.",
+    "Compute divergence and curl of a vector field from both formulas and pictures.",
+    "Explain why div(curl F) = 0 and curl(grad φ) = 0.",
+    "Use the del operator comfortably in product rules.",
+    "Identify sources, sinks, and rotation in a field from its arrow plot."
+  ],
+  "definitions": [
+    {
+      "term": "Scalar field",
+      "symbol": "φ(x, y, z, t)",
+      "meaning": "A single number attached to each point in space and time."
+    },
+    {
+      "term": "Vector field",
+      "symbol": "F(x, y, z, t)",
+      "meaning": "A vector attached to each point in space and time."
+    },
+    {
+      "term": "Gradient",
+      "symbol": "∇φ",
+      "meaning": "The vector of partial derivatives (∂φ/∂x, ∂φ/∂y, ∂φ/∂z)."
+    },
+    {
+      "term": "Divergence",
+      "symbol": "∇·F",
+      "meaning": "∂F_x/∂x + ∂F_y/∂y + ∂F_z/∂z, a scalar measuring local net outflow per volume."
+    },
+    {
+      "term": "Curl",
+      "symbol": "∇×F",
+      "meaning": "A vector measuring the local circulation of F; its components are differences of partial derivatives."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Gradient",
+      "latex": "\\nabla\\phi = \\left(\\frac{\\partial\\phi}{\\partial x},\\frac{\\partial\\phi}{\\partial y},\\frac{\\partial\\phi}{\\partial z}\\right)",
+      "note": "Points toward steepest ascent; perpendicular to level surfaces."
+    },
+    {
+      "label": "Directional derivative",
+      "latex": "D_{\\hat u}\\phi = \\nabla\\phi\\cdot\\hat u",
+      "note": "Rate of change of φ along unit direction û."
+    },
+    {
+      "label": "Divergence",
+      "latex": "\\nabla\\cdot\\mathbf F = \\partial_x F_x + \\partial_y F_y + \\partial_z F_z",
+      "note": "Source density: positive for outflow, negative for inflow."
+    },
+    {
+      "label": "Curl",
+      "latex": "\\nabla\\times\\mathbf F = \\begin{vmatrix}\\hat x&\\hat y&\\hat z\\\\ \\partial_x&\\partial_y&\\partial_z\\\\ F_x&F_y&F_z\\end{vmatrix}",
+      "note": "A vector along the axis of maximal local circulation."
+    },
+    {
+      "label": "Second-derivative identities",
+      "latex": "\\nabla\\cdot(\\nabla\\times\\mathbf F)=0, \\qquad \\nabla\\times(\\nabla\\phi)=\\mathbf 0",
+      "note": "True for sufficiently smooth fields on simply connected domains."
+    }
+  ],
+  "researchConnections": [
+    "Neural fields and implicit representations parameterize 3D scenes as φ(x) or F(x); differential operators describe their normals, flows, and local geometry.",
+    "Divergence and curl are the finite-dimensional shadows of the exterior derivative d and codifferential δ on differential forms.",
+    "Physics-informed neural networks add PDE residuals involving ∇·F and ∇×F as differentiable loss terms."
+  ],
+  "widgets": [
+    "VectorFieldExplorer",
+    "Derivation",
+    "InteractiveEquation"
+  ],
+  "narrationId": "vector-fields",
+  "status": "complete",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  }
+}

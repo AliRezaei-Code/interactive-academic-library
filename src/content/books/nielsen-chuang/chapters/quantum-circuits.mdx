@@ -1,0 +1,284 @@
+export const bellSteps = [
+  {
+    op: 'Start with both qubits in |0⟩',
+    from: String.raw`|00\rangle = |0\rangle\otimes|0\rangle`,
+    to: String.raw`(H\otimes I)|00\rangle = \left(\frac{|0\rangle+|1\rangle}{\sqrt2}\right)\otimes|0\rangle = \frac{|00\rangle+|10\rangle}{\sqrt2}`,
+    why: 'The Hadamard gate acts only on the first qubit and leaves the second unchanged. $H|0\\rangle=(|0\\rangle+|1\\rangle)/\\sqrt2$. The tensor product distributes over addition, so each term of the first qubit is paired with $|0\\rangle$ of the second.',
+    identity: String.raw`H|0\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)`,
+  },
+  {
+    op: 'Apply CNOT with the first qubit as control',
+    from: String.raw`\frac{|00\rangle+|10\rangle}{\sqrt2}`,
+    to: String.raw`\frac{|00\rangle+|11\rangle}{\sqrt2}`,
+    why: 'CNOT flips the target (second) qubit iff the control (first) qubit is 1. The term $|00\\rangle$ is unchanged. The term $|10\\rangle$ becomes $|11\\rangle$. Linearity of quantum mechanics means the gate acts term by term on the superposition.',
+    identity: String.raw`\mathrm{CNOT}|a,b\rangle=|a,\,a\oplus b\rangle`,
+  },
+  {
+    op: 'Read off measurement probabilities and entanglement',
+    from: String.raw`|\Phi^+\rangle=\frac{|00\rangle+|11\rangle}{\sqrt2}`,
+    to: String.raw`P(00)=\tfrac12,\quad P(11)=\tfrac12,\quad P(01)=P(10)=0`,
+    why: 'The Born rule gives the probability of each computational-basis outcome as the squared modulus of its amplitude. Both surviving amplitudes have magnitude $1/\\sqrt2$, so each outcome occurs with probability $1/2$. Measuring only the first qubit yields 0 or 1 with probability $1/2$ each and leaves the second qubit perfectly correlated with it. The state cannot be factored into a product of single-qubit states, so it is entangled.',
+  },
+];
+
+<PrereqNote>
+You need complex vector spaces, inner products, matrix multiplication and tensor products. If the tensor product is new, think of two-qubit state vectors as four-dimensional vectors indexed by $|00\rangle,|01\rangle,|10\rangle,|11\rangle$. We use the convention that qubit 0 is the leftmost (most significant) tensor factor.
+</PrereqNote>
+
+The circuit model is to quantum computing what the Turing machine or Boolean circuit is to classical computing: a precise, universal model of information processing. A quantum circuit is a sequence of discrete unitary gates acting on a register of qubits, followed by measurements. This chapter introduces the actors — qubits, gates, entanglement — and shows how a handful of gates generates all of quantum computation.
+
+<SourceRef>Nielsen &amp; Chuang, Quantum Computation and Quantum Information, 10th Anniversary ed., Chapter 4, §§4.1–4.3, 4.5–4.6, pp. 171–224</SourceRef>
+
+## 1. Qubits and the Bloch sphere
+
+<Definition term="Qubit" symbol="|\psi\rangle=\alpha|0\rangle+\beta|1\rangle">
+A pure qubit state is a unit vector in $\mathbb C^2$: complex numbers $\alpha,\beta$ with $|\alpha|^2+|\beta|^2=1$. The computational basis states $|0\rangle$ and $|1\rangle$ are the quantum analogues of classical bits, but a qubit can also be in superposition. Measurement in the computational basis yields 0 with probability $|\alpha|^2$ and 1 with probability $|\beta|^2$, collapsing the state to the observed basis state.
+</Definition>
+
+A global phase is unobservable: $e^{i\gamma}|\psi\rangle$ has the same measurement statistics as $|\psi\rangle$. Removing it leaves two real parameters, conveniently written as polar and azimuthal angles:
+$$|\psi\rangle=\cos\frac{\theta}{2}|0\rangle+e^{i\phi}\sin\frac{\theta}{2}|1\rangle,\qquad \theta\in[0,\pi],\ \phi\in[0,2\pi[.$$
+These angles are spherical coordinates of a unit vector on the **Bloch sphere**:
+$$\vec r=(\langle X\rangle,\langle Y\rangle,\langle Z\rangle)=(2\operatorname{Re}(\alpha^*\beta),\ 2\operatorname{Im}(\alpha^*\beta),\ |\alpha|^2-|\beta|^2).$$
+The north pole is $|0\rangle$, the south pole is $|1\rangle$; $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ lies on the $+x$ axis and $|+i\rangle=(|0\rangle+i|1\rangle)/\sqrt2$ on the $+y$ axis.
+
+<BlochSphere3D />
+
+Drag the sphere to orbit it, move the sliders to change $\theta,\phi$, and click gate buttons to rotate the state vector. Notice that applying $H$ to $|0\rangle$ takes the north pole to $+x$, applying $S$ rotates around $z$ from $+x$ to $+y$, and repeating $H$ reveals that relative phase has become measurable.
+
+<Intuition>
+Picture a classical bit as a switch pointing up or down. A qubit is more like a compass needle on a sphere: it can point anywhere, and a gate rotates the needle without breaking it. Measuring in the computational basis asks only whether the needle points more toward the north pole or the south pole, collapsing the arrow to one of those poles. The azimuthal angle around the sphere is the relative phase — invisible if you only measure up/down, but measurable after a suitable rotation such as a Hadamard gate. Two qubits can be correlated so strongly that neither needle has a definite tilt, yet the two always agree when measured along a chosen axis; that is entanglement.
+</Intuition>
+
+## 2. Single-qubit gates
+
+Quantum gates are **unitary** matrices: $U^\dagger U=I$. They preserve inner products and therefore total probability. For one qubit, the Pauli and Clifford gates are
+
+<Definition term="Standard single-qubit gates">
+$$I=\begin{pmatrix}1&0\\0&1\end{pmatrix},\quad X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\quad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},$$
+$$H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad S=\begin{pmatrix}1&0\\0&i\end{pmatrix},\quad T=\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}.$$
+$X,Y,Z$ are Hermitian, unitary and traceless, with $X^2=Y^2=Z^2=I$; they flip or add phases to the computational basis. $H^2=I$ and $H$ creates or removes equal superposition. $S^2=Z$ and $T^2=S$, adding quarter- and eighth-turn phases.
+</Definition>
+
+Geometrically, any single-qubit unitary is a rotation of the Bloch sphere about some axis, up to an unobservable global phase. $X,Y,Z$ are $180^\circ$ rotations about the $x,y,z$ axes; $H$ is a $180^\circ$ rotation about the axis $(x+z)/\sqrt2$; $S$ and $T$ are rotations about $z$ by $90^\circ$ and $45^\circ$. This makes single-qubit control concrete: to prepare any pure state, rotate the north pole to the desired point on the sphere.
+
+<InteractiveEquation
+  title="Relative phase becomes observable"
+  formula={String.raw`H\,T\,H\,|0\rangle = \tfrac12\left[(1+e^{i\pi/4})|0\rangle + (1-e^{i\pi/4})|1\rangle\right]`}
+  symbols={[
+    { symbol: 'H', label: 'Hadamard gate', meaning: 'Maps |0⟩ to |+⟩ and |1⟩ to |−⟩; converts phase differences into population differences.' },
+    { symbol: 'T', label: 'T gate', meaning: 'Adds a 45° phase to |1⟩ only; a non-Clifford gate needed for universal quantum computation.' },
+    { symbol: '|0\\rangle', label: 'initial state', meaning: 'Computational basis state at the north pole of the Bloch sphere.' },
+  ]}
+  controls={[{ key: 'theta', label: 'Phase angle in T (degrees)', min: 0, max: 360, step: 1, defaultValue: 45, unit: '°' }]}
+  readout={(v) => {
+    const th = (v.theta * Math.PI) / 180;
+    const p0 = (1 + Math.cos(th)) / 2;
+    const p1 = (1 - Math.cos(th)) / 2;
+    return [
+      { label: 'P(0) after H · phase(θ) · H', value: `${(p0 * 100).toFixed(1)}%`, tone: 'accent' },
+      { label: 'P(1) after H · phase(θ) · H', value: `${(p1 * 100).toFixed(1)}%` },
+      { label: 'Bloch x coordinate of H·phase(θ)|0⟩', value: Math.cos(th).toFixed(3) },
+      { label: 'At θ = 90° (S gate)', value: 'P(0)=P(1)=50% — a relative phase, invisible in the Z basis, becomes a bit-flip probability after H.' },
+    ];
+  }}
+  note="The first H creates superposition; the phase gate rotates around z; the second H converts phase into measurable population difference. Interference is the computational resource."
+/>
+
+## 3. Controlled gates and entanglement
+
+Two-qubit gates allow one qubit to condition the evolution of another. The **controlled-NOT (CNOT)** gate acts as
+$$\mathrm{CNOT}|a,b\rangle=|a,\ a\oplus b\rangle,$$
+flipping the target qubit $b$ if and only if the control $a$ is 1. Its matrix in the ordered basis $|00\rangle,|01\rangle,|10\rangle,|11\rangle$ is
+$$\mathrm{CNOT}=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}.$$
+It is unitary, Hermitian and self-inverse.
+
+<QuantumCircuitLab />
+
+The circuit composer above implements the statevector simulator $|\psi\rangle=U_k\cdots U_2U_1|00\cdots0\rangle$ exactly. Press “Bell state” to load $H$ on $q_0$ followed by CNOT from $q_0$ to $q_1$, or build your own circuit. The state table updates amplitudes and probabilities; the purity diagnostic tells you when qubits are entangled.
+
+<Definition term="Entanglement" symbol="|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2">
+A two-qubit state is **entangled** if it cannot be written as a product $|\psi_1\rangle\otimes|\psi_2\rangle$ of single-qubit states. The Bell state $|\Phi^+\rangle$ is maximally entangled: measuring either qubit alone gives 0 or 1 with equal probability, and the measurement outcomes of the two qubits are perfectly correlated in the computational basis.
+</Definition>
+
+<Rigor>
+The state space of $n$ qubits is the tensor product $(\mathbb C^2)^{\otimes n}\cong\mathbb C^{2^n}$. A gate on qubit $k$ acts as $I\otimes\cdots\otimes U\otimes\cdots\otimes I$; a unitary on all $n$ qubits preserves the Hermitian inner product and total probability $\langle\psi|\psi\rangle=1$. Bipartite entanglement is defined by Schmidt rank: a two-qubit state $|\psi\rangle=\sum_{ij}T_{ij}|ij\rangle$ is a product state iff the coefficient matrix $T$ has rank 1; the Bell state has $T=\tfrac1{\sqrt2}I$, rank 2. The reduced density matrix of one qubit is $\rho_1=\operatorname{Tr}_2|\psi\rangle\langle\psi|$; it is pure iff $\operatorname{Tr}(\rho_1^2)=1$, and for maximal entanglement $\rho_1=\tfrac12 I$. Unitary evolution and local measurements cannot signal faster than light (no-signalling), and the no-cloning theorem forbids copying an unknown qubit. Universality theorems assume arbitrary accuracy and allow ancilla qubits initialised in a known state plus measurements; the Solovay–Kitaev theorem gives efficient gate synthesis and explains why a discrete set such as $\{H,T,\mathrm{CNOT}\}$ suffices for fault-tolerant compilation.
+</Rigor>
+
+The four Bell states, $(|00\rangle\pm|11\rangle)/\sqrt2$ and $(|01\rangle\pm|10\rangle)/\sqrt2$, form an orthonormal basis of the two-qubit space. They are the canonical resource of quantum communication protocols: superdense coding, quantum teleportation and entanglement-based key distribution all begin by sharing a Bell pair.
+
+<Derivation title="How H and CNOT create a Bell state" steps={bellSteps} />
+
+<WorkedExample title="Measuring an entangled pair" difficulty="Intermediate">
+
+For the Bell state $|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2$, compute: (a) the probability of outcome 00 when both qubits are measured in the computational basis; (b) the reduced density matrix of qubit 0; (c) the probability of measuring $+$ for qubit 0 in the $X$ basis and then $+$ for qubit 1 in the $X$ basis.
+
+<Step n={1} title="Computational-basis probabilities">
+The amplitudes of $|00\rangle$ and $|11\rangle$ are both $1/\sqrt2$, and the others are zero. Hence $P(00)=P(11)=|1/\sqrt2|^2=1/2$, and $P(01)=P(10)=0$. The outcomes are perfectly correlated: the bits always agree.
+</Step>
+
+<Step n={2} title="Reduced state of qubit 0">
+Tracing out qubit 1, the reduced density matrix is
+$$\rho_0=\operatorname{Tr}_1|\Phi^+\rangle\langle\Phi^+|=\tfrac12|0\rangle\langle0|+\tfrac12|1\rangle\langle1|=\tfrac12 I.$$
+This is the maximally mixed state: qubit 0 alone has no definite pure state, and measuring it in any basis gives 50/50 outcomes. The purity $\operatorname{Tr}(\rho_0^2)=\tfrac12<1$ certifies entanglement with qubit 1.
+</Step>
+
+<Step n={3} title="Measuring both qubits in the X basis">
+Let $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$, $|-\rangle=(|0\rangle-|1\rangle)/\sqrt2$. Then
+$$|00\rangle=\tfrac12\bigl(|+\rangle+|-\rangle\bigr)\otimes\bigl(|+\rangle+|-\rangle\bigr),\qquad |11\rangle=\tfrac12\bigl(|+\rangle-|-\rangle\bigr)\otimes\bigl(|+\rangle-|-\rangle\bigr).$$
+Adding and dividing by $\sqrt2$ gives
+$$|\Phi^+\rangle=\tfrac12\bigl(|++\rangle+|--\rangle\bigr),$$
+since the $|+-\rangle$ and $|-+\rangle$ terms cancel. Hence $P(++)=P(--)=1/4$, and all four outcomes are not independent: outcomes in the $X$ basis are also perfectly correlated.
+</Step>
+
+</WorkedExample>
+
+## 4. Universal gate sets and the circuit model
+
+A set of gates is **universal** if any unitary operation on any number of qubits can be approximated to arbitrary accuracy using circuits from the set (with ancilla qubits and measurements allowed). Several remarkable facts make the circuit model practical:
+
+- **Two-level unitaries are universal:** any unitary on $n$ qubits can be decomposed into two-level unitaries (acting nontrivially on at most two basis states).
+- **Single-qubit gates plus CNOT are universal:** any two-level unitary can be built from CNOTs and single-qubit unitaries.
+- **$\{H, T, \mathrm{CNOT}\}$ is approximately universal:** any single-qubit unitary can be approximated to error $\epsilon$ using $O(\log(1/\epsilon))$ gates from $\{H,T\}$ (Solovay–Kitaev and related results). $T$ is non-Clifford; the Clifford group $\{H,S,CNOT\}$ alone is not universal and can be simulated efficiently classically (Gottesman–Knill).
+- **Discrete finite gate sets suffice:** real hardware needs only a small calibrated gate library, plus arbitrary single-qubit rotations in many architectures.
+
+A quantum circuit is therefore a finite sequence of gates from a universal set acting on a tensor product of qubits, followed by measurements. The **depth** is the number of sequential layers, and the **size** is the number of gates. Universality is an existence statement; efficient compilation with low overhead (especially fault-tolerantly) is a major research area.
+
+<Why question="Why is a qubit not just a classical bit that is '0 and 1 at once'?">
+  <WhyLevel title="Intuition" depth={1}>
+    A classical probabilistic bit can also be 0 or 1 with 50/50 probabilities, but it has no phase. A qubit has an amplitude and a relative phase between $|0\rangle$ and $|1\rangle$; that phase can be rotated by gates and converted into measurable probabilities through interference. Two qubits can be entangled so that neither has a definite state of its own, yet their joint measurement outcomes are correlated more strongly than any classical shared randomness allows.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    A classical bit is a point in a 2-element set; a probabilistic mixture is a probability vector $(p,1-p)$. A pure qubit is a unit vector in $\mathbb C^2$, with a continuum of states (the Bloch sphere surface). Gates are unitary, not stochastic matrices: they act linearly on amplitudes, creating interference. The state space of two qubits is $\mathbb C^2\otimes\mathbb C^2\cong\mathbb C^4$, which contains entangled vectors not reachable by product states. The Born rule gives probabilities as squared moduli, and the no-signalling theorem ensures correlations cannot transmit information faster than light.
+  </WhyLevel>
+  <WhyLevel title="Formal distinction" depth={3}>
+    Mixed states of a qubit form the Bloch ball (density matrices $\rho=\tfrac12(I+\vec r\cdot\vec\sigma)$ with $|\vec r|\le1$). A classical bit with uncertainty is a mixed state with $\vec r_z\ne0$ and no coherence; a pure superposition has $|\vec r|=1$ and nonzero off-diagonal density matrix entries. Entanglement is a property of composite density matrices that cannot be written as convex combinations of product states (separability). Bell inequalities show that no local hidden-variable model can reproduce all quantum correlations: the CHSH quantity can reach $2\sqrt2\approx2.828$, violating the classical bound 2.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Entanglement is the resource behind quantum teleportation, superdense coding, device-independent cryptography and quantum error correction, where logical qubits are encoded in highly entangled states of many physical qubits. Entanglement also plays a central role in the physics of quantum matter (area laws, tensor networks, topological order) and in quantum machine learning, where entanglement structure determines whether a variational circuit can be simulated efficiently classically. Exactly where quantum advantage lies for learning tasks remains an active research question.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="A quantum computer tries every possible answer in parallel and then simply picks out the right one.">
+That picture is wrong in two ways. First, measurement yields only one outcome; you cannot read all parallel branches. Second, the amplitudes of wrong answers do not disappear automatically: they must **interfere destructively** while the correct answer interferes constructively. Designing a quantum algorithm means choreographing gates so that wrong paths cancel and correct paths reinforce, then extracting the result with a small number of measurements. For unstructured search, Grover's algorithm gives only a quadratic speedup, not an exponential one, precisely because interference cannot mark the answer with certainty in one step.
+</Misconception>
+
+<Counterexample title="A superposition is not a hidden classical bit">
+Take $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$. Measuring in the $Z$ basis gives 0 or 1 with probability $1/2$ each, exactly like a classical coin. But rotate the measurement basis: measuring $|+\rangle$ in the $X$ basis gives $+$ with certainty, whereas a classical 50/50 mixture of $|0\rangle$ and $|1\rangle$ would give $+$ or $-$ with probability $1/2$ each. The density matrix of $|+\rangle$ has off-diagonal coherence, while the classical mixture has none. This distinction is amplified by interference in multi-qubit circuits and rules out describing quantum algorithms as merely classical parallelism with hidden randomness.
+</Counterexample>
+
+<Research>
+Quantum circuits are implemented in superconducting qubits (Google, IBM), trapped ions (Quantinuum, IonQ), neutral atoms (QuEra, Pasqal) and photonics (PsiQuantum, Xanadu). The statevector simulator in this chapter is the same abstraction used by Qiskit, Cirq and PennyLane for classically simulating small circuits; JAX-based simulators differentiate through circuits for variational algorithms such as the quantum approximate optimisation algorithm (QAOA) and variational quantum eigensolver (VQE). Fault-tolerant quantum computing relies on error-correcting codes that encode logical qubits in entangled many-qubit states and on universal gate sets with transversal Clifford gates plus magic-state distillation for $T$ gates. Quantum machine learning investigates parameterized quantum circuits and quantum kernels, but claims of advantage must be weighed against classical simulability and data-loading costs.
+</Research>
+
+<CodePlayground
+  title="Lab: simulate a Bell state in Python (runs locally via Pyodide)"
+  language="python"
+  initialCode={`# Exact statevector simulation with pure Python. Basis order: |00>, |01>, |10>, |11>.
+import cmath, math
+
+def apply_single(state, U, target, n=2):
+    """Apply 2x2 unitary U to qubit 'target' (0 = leftmost bit)."""
+    mask = 1 << (n - 1 - target)
+    out = list(state)
+    for i in range(len(state)):
+        if i & mask:
+            continue
+        j = i | mask
+        a, b = state[i], state[j]
+        out[i] = U[0][0]*a + U[0][1]*b
+        out[j] = U[1][0]*a + U[1][1]*b
+    return out
+
+def cnot(state, control, target):
+    n = int(math.log2(len(state)))
+    cm = 1 << (n - 1 - control); tm = 1 << (n - 1 - target)
+    out = list(state)
+    for i in range(len(state)):
+        if (i & cm) and not (i & tm):
+            j = i | tm
+            out[i], out[j] = state[j], state[i]
+    return out
+
+inv = 1 / math.sqrt(2)
+H = [[inv, inv], [inv, -inv]]
+state = [1, 0, 0, 0]            # |00>
+state = apply_single(state, H, 0)  # H on q0
+state = cnot(state, 0, 1)          # CNOT q0 -> q1
+labels = ["|00>", "|01>", "|10>", "|11>"]
+for label, amp in zip(labels, state):
+    print(f"{label}: amplitude = {amp:+.4f}, probability = {abs(amp)**2:.4f}")
+print("Entangled? state is (|00> + |11>)/sqrt(2); reduced q0 is maximally mixed.")`}
+  description="Pyodide (WebAssembly Python) is loaded lazily only when you click Run Python; the first run needs a network connection, after which it is cached by the browser. The simulation is exact linear algebra, not sampling."
+/>
+
+## 5. Exercises
+
+<Exercise
+  id="nc-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.75}
+  tolerance={0.01}
+  hints={[
+    'On the Bloch sphere, the computational-basis probabilities are $P(0)=\\cos^2(\\theta/2)$ and $P(1)=\\sin^2(\\theta/2)$.',
+    'With $\\theta=120^\\circ$, $\\theta/2=60^\\circ$ and $\\sin60^\\circ=\\sqrt3/2$. Square it.',
+  ]}
+  solution={'For $|\\psi\\rangle=\\cos(\\theta/2)|0\\rangle+e^{i\\phi}\\sin(\\theta/2)|1\\rangle$, the probability of measuring 1 is $|e^{i\\phi}\\sin(\\theta/2)|^2=\\sin^2(\\theta/2)$. With $\\theta=120^\\circ$, $\\theta/2=60^\\circ$, so $P(1)=\\sin^2 60^\\circ=(\\sqrt3/2)^2=3/4=0.75$. The azimuthal angle $\\phi$ does not affect the $Z$-basis probability; it only affects the relative phase.'}
+  wrongAnswers={[
+    { value: 0.25, explanation: 'That is $\\cos^2 60^\\circ$, the probability of outcome 0, not 1.' },
+    { value: 0.866, explanation: 'That is $\\sin 60^\\circ$ (an amplitude magnitude), not its square. Probabilities are squared amplitudes.' },
+  ]}
+>
+A qubit is in the state $|\psi\rangle=\cos\frac{\theta}{2}|0\rangle+e^{i\phi}\sin\frac{\theta}{2}|1\rangle$ with $\theta=120^\circ$ and arbitrary $\phi$. What is the probability of measuring outcome 1 in the computational basis?
+</Exercise>
+
+<Exercise
+  id="nc-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Apply X to the first qubit, then CNOT from the first to the second — the result is still a product state.',
+    'The Clifford gates alone (H, S, CNOT) are universal for quantum computation.',
+    'H on the first qubit then CNOT from first to second creates a maximally entangled Bell state from |00⟩.',
+    'A single-qubit unitary can entangle two qubits; CNOT is only needed for classical control.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'X on the first qubit turns |00⟩ into |10⟩, a computational basis product state. CNOT then maps it to |11⟩, still a product state — no superposition, no entanglement.',
+    1: 'The Clifford group is efficiently simulable classically by the Gottesman–Knill theorem. A non-Clifford gate such as T is needed for universality.',
+    3: 'Single-qubit gates act on one tensor factor and never create correlations; a two-qubit entangling gate such as CNOT is required.',
+  }}
+  hints={[
+    'Start from |00⟩ and apply H to the first qubit, then CNOT with the first as control.',
+  ]}
+  solution={'$H$ on qubit 0 maps $|00\\rangle$ to $(|00\\rangle+|10\\rangle)/\\sqrt2$. CNOT with control 0 flips the target when the first bit is 1, so $|10\\rangle\\mapsto|11\\rangle$ and $|00\\rangle$ stays $|00\\rangle$. The result is $(|00\\rangle+|11\\rangle)/\\sqrt2$, the Bell state $|\\Phi^+\\rangle$, which is maximally entangled.'}
+>
+Which statement is correct?
+</Exercise>
+
+<Exercise
+  id="nc-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Assume $|\\Phi^+\\rangle=(a|0\\rangle+b|1\\rangle)\\otimes(c|0\\rangle+d|1\\rangle)$ and equate coefficients of $|00\\rangle, |01\\rangle, |10\\rangle, |11\\rangle$.',
+    'The $|01\\rangle$ and $|10\\rangle$ coefficients are zero, so $ad=0$ and $bc=0$; then try to get $ac=bd=1/\\sqrt2$.',
+  ]}
+  solution={'Suppose $(|00\\rangle+|11\\rangle)/\\sqrt2=(a|0\\rangle+b|1\\rangle)\\otimes(c|0\\rangle+d|1\\rangle)=ac|00\\rangle+ad|01\\rangle+bc|10\\rangle+bd|11\\rangle$. Matching coefficients gives $ad=0$, $bc=0$, and $ac=bd=1/\\sqrt2$. From $ac\\ne0$ we have $a\\ne0$ and $c\\ne0$. Then $ad=0$ forces $d=0$, while $bc=0$ forces $b=0$; but $bd=1/\\sqrt2$ contradicts $d=0$ or $b=0$. Hence no product form exists: the state is entangled. Equivalently, its coefficient matrix $\\begin{pmatrix}1/\\sqrt2&0\\\\0&1/\\sqrt2\\end{pmatrix}$ has rank 2, not 1.'}
+>
+Prove that the Bell state $|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2$ cannot be written as a product state $|\psi_1\rangle\otimes|\psi_2\rangle$.
+</Exercise>
+
+## 6. Synthesis
+
+The quantum circuit model describes computation as unitary evolution of qubits followed by measurement. A pure qubit is a unit vector in $\mathbb C^2$, represented up to global phase by a point on the Bloch sphere; single-qubit gates are unitary rotations of that sphere. Multi-qubit gates such as CNOT create entanglement, unlocking correlations impossible in classical systems. Two-level unitaries are universal; single-qubit gates plus CNOT are universal; and the discrete set $\{H,T,\mathrm{CNOT}\}$ is approximately universal, which makes fault-tolerant compilation possible. Interference, not mere parallelism, is the computational resource; measurement converts amplitudes into classical outcomes according to the Born rule.
+
+<Synthesis title="The circuit model">
+- **Qubit:** $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$, $|\alpha|^2+|\beta|^2=1$; Bloch sphere coordinates $(\theta,\phi)$; global phase unobservable.
+- **Gates:** unitary matrices; $X,Y,Z,H,S,T$ for one qubit; CNOT for two; gates are reversible.
+- **Entanglement:** non-product two-qubit states; Bell states; reduced states maximally mixed.
+- **Universality:** two-level unitaries; single-qubit + CNOT; $\{H,T,\mathrm{CNOT}\}$ approximately universal.
+- **Computation:** build circuits, interfere amplitudes, measure in a chosen basis; repeated runs estimate probabilities.
+
+Explore the <Link to="/graph?concept=qubit">concept graph</Link> for the route from superposition to quantum gates, entanglement, and quantum algorithms.
+</Synthesis>

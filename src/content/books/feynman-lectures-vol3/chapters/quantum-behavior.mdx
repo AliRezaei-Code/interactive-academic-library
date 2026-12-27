@@ -1,0 +1,260 @@
+export const interferenceSteps = [
+  {
+    op: 'Add the two path amplitudes',
+    from: String.raw`\psi = \psi_1 + \psi_2`,
+    to: String.raw`\psi = A e^{i\phi_1} + A e^{i\phi_2} = A e^{i\phi_1}\left(1 + e^{i\Delta\phi}\right)`,
+    why: 'Each slit contributes a complex amplitude of equal magnitude $A$ (for a symmetric setup). The phases $\\phi_1$ and $\\phi_2$ record how many wavelengths fit along each path. Only the phase difference $\\Delta\\phi=\\phi_2-\\phi_1$ affects the magnitude, because an overall phase cancels when we take absolute values.',
+    identity: String.raw`e^{i\phi_1}+e^{i\phi_2}=e^{i(\phi_1+\phi_2)/2}\,2\cos\!\left(\tfrac{\phi_1-\phi_2}{2}\right)`,
+  },
+  {
+    op: 'Square the modulus to get detection probability',
+    from: String.raw`|\psi|^2 = |A|^2\left|1+e^{i\Delta\phi}\right|^2`,
+    to: String.raw`|\psi|^2 = |A|^2\left(2 + 2\cos\Delta\phi\right) = 4|A|^2\cos^2\!\left(\frac{\Delta\phi}{2}\right)`,
+    why: 'Use $|1+e^{i\\Delta\\phi}|^2=(1+e^{i\\Delta\\phi})(1+e^{-i\\Delta\\phi})=2+e^{i\\Delta\\phi}+e^{-i\\Delta\\phi}=2+2\\cos\\Delta\\phi$, then the half-angle identity $1+\\cos\\Delta\\phi=2\\cos^2(\\Delta\\phi/2)$. This is the Born rule: amplitudes add first, probabilities come from the squared modulus.',
+  },
+  {
+    op: 'Express the phase difference geometrically',
+    from: String.raw`\Delta\phi = \frac{2\pi}{\lambda}\,\Delta s`,
+    to: String.raw`\Delta\phi \approx \frac{2\pi d\sin\theta}{\lambda} \approx \frac{2\pi d\,x}{\lambda L}`,
+    why: 'For two slits separated by $d$ seen at angle $\\theta$, the extra path length from the far slit is $d\\sin\\theta$. One wavelength of path difference corresponds to phase $2\\pi$. In the small-angle far-field approximation $\\sin\\theta\\approx x/L$, giving fringes as a function of screen position $x$.',
+    geometry: 'Maxima occur where the path difference is an integer number of wavelengths ($d\\sin\\theta=m\\lambda$), so the waves arrive in phase. Minima occur at half-integer multiples, where they arrive out of phase and cancel.',
+  },
+];
+
+<PrereqNote>
+You should know what waves are — wavelength, frequency, superposition — and the idea of a complex number. No prior quantum mechanics is assumed; this chapter is where Feynman builds it from an experiment.
+</PrereqNote>
+
+Feynman begins Volume III with an experiment, not an equation. He asks us to compare three ways of firing things through two slits: bullets, water waves, and electrons. Bullets and waves behave as classical intuition predicts; electrons do something impossible for either. The chapter’s lesson is not a slogan about “wave–particle duality” but a precise new rule for combining possibilities: when an event can happen in indistinguishable ways, we add complex **probability amplitudes** first, and square at the end.
+
+<SourceRef>Feynman, Leighton &amp; Sands, The Feynman Lectures on Physics, Vol. III, Chapter 1, pp. 1-1–1-14</SourceRef>
+
+## 1. Three experiments with two slits
+
+Set up a wall with two narrow openings, a detector screen behind it, and a source that fires one thing at a time toward the slits.
+
+- **Bullets.** Each bullet passes through one slit. Let $P_1(x)$ be the arrival distribution with only slit 1 open and $P_2(x)$ with only slit 2 open. With both open, the detection rate is
+$$P_{12}(x)=P_1(x)+P_2(x).$$
+There is no interference: probabilities simply add. Making the slits narrower or closer never produces fringes.
+- **Waves.** A wave arriving at the screen has amplitude $h_1$ from slit 1 and $h_2$ from slit 2. The measurable intensity is the squared amplitude,
+$$I_{12}=|h_1+h_2|^2 = |h_1|^2+|h_2|^2+2|h_1||h_2|\cos\delta,$$
+where $\delta$ is the phase difference. The cross term is interference: bright and dark fringes.
+- **Electrons.** Fire electrons one at a time. Each electron arrives at one localized spot — a single click or dot. Yet after many electrons, when both slits are open, the dots build up a fringe pattern like waves. If one slit is closed, the fringes disappear. If one tries to detect which slit each electron passed through, the fringes disappear again.
+
+<Intuition>
+How can each electron arrive as a particle but build up a wave pattern? Imagine that each electron’s arrival probability is governed by a wave passing through both slits. The wave determines where the electron is likely to land, but each landing event is localized. The wave is not a smear of charge; it is an amplitude for an event. When both slits are open and no one knows which was used, the wave from slit 1 and the wave from slit 2 interfere. When a detector reveals which slit was used, only one wave contributes to each distinguishable alternative, and there is nothing left to interfere.
+</Intuition>
+
+## 2. The rules of probability amplitudes
+
+Feynman distils the experiment into rules that become the axioms of quantum mechanics:
+
+<Definition term="Probability amplitude" symbol="\phi">
+To each indistinguishable alternative for an event, quantum mechanics assigns a complex number $\phi$. When several alternatives are indistinguishable, their amplitudes add:
+$$
+\phi = \phi_1+\phi_2+\cdots,
+$$
+and the probability of the event is
+$$
+P = |\phi|^2 = |\phi_1+\phi_2+\cdots|^2.
+$$
+If an experiment can in principle distinguish which alternative occurred, the alternatives are not added; their probabilities are added instead.
+</Definition>
+
+Notice that the complex numbers are essential: they carry a phase, and the phase difference between two paths creates the interference term. A real amplitude with a sign could produce some interference, but not the full range of phase shifts produced by changing slit separation, wavelength or screen angle.
+
+<Rigor>
+Formally, a pure state is a unit vector in a complex Hilbert space, and the Born rule assigns probability $|\langle x|\psi\rangle|^2$ to a measurement outcome $x$ in an orthonormal basis. For a two-path system the state is $|\psi\rangle=\alpha|1\rangle+\beta|2\rangle$ with $|\alpha|^2+|\beta|^2=1$; the amplitude for a screen point is the inner product with the corresponding superposition of path states. When the paths are distinguishable by a detector with states $|d_1\rangle,|d_2\rangle$, the joint state is $\alpha|1\rangle|d_1\rangle+\beta|2\rangle|d_2\rangle$. Tracing out the detector multiplies the interference cross term by $\langle d_1|d_2\rangle$; visibility is $V=|\langle d_1|d_2\rangle|$. A perfect which-path record makes the detector states orthogonal, $V=0$. No-signalling guarantees that tracing out the other party gives no dependence on local operations, so these correlations cannot transmit information faster than light.
+</Rigor>
+
+<DoubleSlitExplorer />
+
+Play with the widget. In bullets mode the screen fills with dots in two broad overlapping beams. In waves mode a continuous intensity band shows fringes. In electrons mode, dots arrive one by one and build the fringe pattern; as you raise the which-path distinguishability $D$ from 0 to 1, the interference visibility $V=1-D$ drops and the pattern fades into the bullets-like envelope.
+
+<Derivation title="Why the double-slit pattern is cos²(Δφ/2)" steps={interferenceSteps} />
+
+With partial which-path information, the pattern is multiplied by visibility $V$:
+$$I(x)\propto \operatorname{sinc}^2\!\left(\frac{\pi a x}{\lambda L}\right)\left[1+V\cos\!\left(\frac{2\pi d x}{\lambda L}\right)\right],$$
+where $a$ is the slit width (single-slit envelope), $d$ the slit separation, $L$ the slit-screen distance, and $\lambda$ the de Broglie wavelength. For electrons, $\lambda=h/p$.
+
+<InteractiveEquation
+  title="Two-path interference and visibility"
+  formula={String.raw`I(\delta) \propto 1 + V\cos\delta, \qquad V = 1 - D`}
+  symbols={[
+    { symbol: '\\delta', label: 'phase difference', meaning: 'Phase accumulated between the two paths; one wavelength of path difference gives 2π.' },
+    { symbol: 'V', label: 'visibility', meaning: 'Contrast of the fringes, from 0 (no interference) to 1 (perfect interference).' },
+    { symbol: 'D', label: 'distinguishability', meaning: 'How much information an experiment could in principle reveal about which path was taken.' },
+  ]}
+  controls={[
+    { key: 'delta', label: 'Phase difference δ', min: 0, max: 720, step: 1, defaultValue: 0, unit: '°' },
+    { key: 'D', label: 'Which-path distinguishability D', min: 0, max: 1, step: 0.01, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const d = (v.delta * Math.PI) / 180;
+    const V = 1 - v.D;
+    const I = 1 + V * Math.cos(d);
+    return [
+      { label: 'Intensity (normalized)', value: I.toFixed(3), tone: I > 1.5 ? 'accent' : undefined },
+      { label: 'Visibility V = 1 − D', value: V.toFixed(2) },
+      { label: 'Maximum / minimum', value: `max ${(1 + V).toFixed(2)}, min ${(1 - V).toFixed(2)}` },
+      { label: 'Fringe pattern', value: V === 0 ? 'none — probabilities add' : V === 1 ? 'perfect contrast' : 'reduced contrast' },
+    ];
+  }}
+  note="This relation between visibility and which-path distinguishability is a form of Bohr's complementarity principle: more path information means less interference."
+/>
+
+## 3. Why does the interference vanish when we watch?
+
+Suppose we place a detector near the slits that can tell whether an electron went through slit 1 or slit 2. Now there are two distinguishable alternatives: (slit 1, detector click 1) and (slit 2, detector click 2). The rules say that for distinguishable alternatives we add probabilities, not amplitudes. If the detector is perfectly reliable, the pattern at the screen is
+$$P = P_1 + P_2,$$
+with no cross term. The electron’s amplitude is still split, but the detector’s state is now entangled with the electron’s path; tracing over the detector’s unobserved state destroys the interference term.
+
+This is subtle and important: “observation” does not require a conscious observer. A detector that records the path, even if the record is never read, is enough in principle to make the paths distinguishable, and the interference disappears. What counts is not the act of looking but whether the alternatives remain indistinguishable.
+
+<Why question="Why do amplitudes add instead of probabilities?">
+  <WhyLevel title="Intuition" depth={1}>
+    A bullet goes through one slit or the other, and those are distinguishable histories; probabilities add. An electron in the double-slit experiment is not a little bullet with a definite hidden trajectory when no path detector is present. Its possible histories act like waves that can cancel. The amplitude is the mathematical object whose square gives probability; adding it is what allows cancellation.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Quantum states form a complex vector space (a Hilbert space). The superposition principle says a system can be in a linear combination $\alpha|1\rangle+\beta|2\rangle$ of alternatives. The Born rule assigns probability $|\alpha|^2$ to outcome 1 and $|\beta|^2$ to outcome 2 in the basis of outcomes. For the double slit, the amplitude at a screen point is $\psi(x)=\psi_1(x)+\psi_2(x)$; squaring gives $|\psi_1|^2+|\psi_2|^2+2\operatorname{Re}(\psi_1^*\psi_2)$. The cross term depends on the relative phase and is the interference.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation" depth={3}>
+    More formally, the state of a system that can take paths 1 and 2 is a vector in $\mathcal H_{\text{path}}\otimes\mathcal H_{\text{detector}}$. Without path information the detector states overlap, $\langle d_1|d_2\rangle=1$, and the reduced density matrix of the particle retains the off-diagonal coherence $\psi_1\psi_2^*$. With a perfect detector, $\langle d_1|d_2\rangle=0$: the off-diagonal term is multiplied by this overlap and vanishes. The general visibility is $V=|\langle d_1|d_2\rangle|$, linking complementarity to the overlap of environmental states. In the path-integral formulation, the amplitude is a sum over all paths $e^{iS/\hbar}$, and alternatives that could in principle be distinguished do not add coherently.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Decoherence theory explains the classical limit through the leakage of which-path information into an environment. Quantum error correction and quantum algorithms are engineered interference: in Shor’s and Grover’s algorithms, oracle queries act as paths that interfere to amplify correct outputs. Matter-wave interferometry with molecules, neutrons and superconducting circuits tests the superposition principle at increasing scales; proposals to test gravitationally induced entanglement probe whether spacetime itself can act as a which-path witness. In quantum machine learning, kernel methods and quantum circuit Born machines exploit interference in amplitude space, though whether coherence yields practical advantage remains an active research question.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="Electron wavelength and fringe spacing" difficulty="Intermediate">
+
+An electron is accelerated from rest through a potential difference of $100\ \mathrm V$. Find its de Broglie wavelength and the spacing between adjacent fringe maxima on a screen $L=1.0\ \mathrm m$ away from two slits separated by $d=1.0\ \mu\mathrm m$.
+
+<Step n={1} title="Find the kinetic energy">
+An electron of charge $e$ accelerated through $V=100\ \mathrm V$ gains kinetic energy $K=eV=100\ \mathrm{eV}=1.602\times10^{-17}\ \mathrm J$.
+</Step>
+
+<Step n={2} title="Compute momentum and wavelength">
+Since $K\ll mc^2=511\ \mathrm{keV}$, non-relativistic mechanics is an excellent approximation: $K=p^2/(2m)$, so
+$$p=\sqrt{2mK}=\sqrt{2(9.109\times10^{-31})(1.602\times10^{-17})}\approx5.40\times10^{-24}\ \mathrm{kg\,m/s}.$$
+$$\lambda=\frac{h}{p}=\frac{6.626\times10^{-34}}{5.40\times10^{-24}}\approx1.227\times10^{-10}\ \mathrm m = 0.1227\ \mathrm{nm}.$$
+</Step>
+
+<Step n={3} title="Fringe spacing">
+For small angles, adjacent maxima are separated by $\Delta x=\lambda L/d$:
+$$\Delta x=\frac{(0.1227\times10^{-9}\ \mathrm m)(1.0\ \mathrm m)}{1.0\times10^{-6}\ \mathrm m}=1.23\times10^{-4}\ \mathrm m\approx0.123\ \mathrm{mm}.$$
+This is easily resolvable on a laboratory screen, which is why electron interference is experimentally routine even though each electron arrives as a single dot.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Electrons build an interference pattern because they collide with one another in the beam.">
+Interference persists when electrons pass through the apparatus one at a time, with an average separation far larger than the apparatus. Each electron interferes with itself: the amplitude for its own two paths combines. The pattern emerges as a statistical accumulation of many single-electron landing events, not from electron–electron collisions. At low flux, dots appear one at a time at seemingly random points, yet their distribution follows the wave interference law.
+</Misconception>
+
+<Counterexample title="Interference is not caused by electron–electron collisions">
+If electrons collided with one another to create fringes, the fringe visibility would depend on beam current and would vanish at arbitrarily low intensity. Experiment shows that the same distribution builds up dot by dot over long exposures at single-particle flux. Interference fringes are also observed with neutrons, atoms and large molecules prepared individually. The interference term is therefore a one-particle effect arising from the superposition of amplitudes, not a many-body collision effect.
+</Counterexample>
+
+<Research>
+Feynman’s probability-amplitude rules grew into quantum information science. A qubit is a two-state amplitude vector; quantum gates are unitary transformations of amplitudes; entanglement is non-factorable superposition. Electron double-slit interference is exploited in electron holography and cryo-electron microscopy, where phase contrast reveals structures at atomic resolution. The concept of which-path information is central to decoherence, quantum measurement theory and the design of quantum error-correcting codes. The double-slit thought experiment remains the cleanest testbed for asking whether new physics — from dark matter to quantum gravity — modifies the superposition principle.
+</Research>
+
+<CodePlayground
+  title="Lab: build the fringe pattern one electron at a time"
+  language="javascript"
+  initialCode={`// Sample electrons from the double-slit distribution I(x) ∝ 1 + V cos(2π d x / (λ L)).
+// Use arbitrary units: fringe spacing = 1 (set d/(λL) = 1), screen x in [-4, 4].
+const rng = (() => { let s = 12345; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; })();
+const N = 4000;
+for (const D of [0, 0.5, 1]) {
+  const V = 1 - D;
+  const bins = new Array(32).fill(0);
+  let accepted = 0;
+  while (accepted < N) {
+    const x = -4 + rng() * 8;
+    const I = 1 + V * Math.cos(2 * Math.PI * x);
+    if (rng() * 2 <= I) { // I max = 1 + V <= 2
+      bins[Math.floor(((x + 4) / 8) * bins.length)]++;
+      accepted++;
+    }
+  }
+  const max = Math.max(...bins);
+  console.log("D =", D, " (V =", V + ")");
+  console.log(bins.map(b => " ▁▂▃▄▅▆▇█"[Math.min(8, Math.round((b / max) * 8))]).join(""));
+}`}
+  description="Each run samples individual detections and bins them. With D = 0 the histogram shows clear fringes; with D = 1 it is flat (no interference). This is the statistical buildup you see in the Electron mode of the explorer."
+/>
+
+## 4. Exercises
+
+<Exercise
+  id="vol3-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  unit="nm"
+  answer={0.1227}
+  tolerance={0.003}
+  hints={[
+    'Use $K=p^2/(2m)$ with $K=100$ eV, or directly $\\lambda=h/\\sqrt{2mK}$.',
+    'Convert 100 eV to joules: $100\\times1.602\\times10^{-19}=1.602\\times10^{-17}$ J. Then use $m=9.109\\times10^{-31}$ kg and $h=6.626\\times10^{-34}$ J·s.',
+  ]}
+  solution={'For $K=100\\ \\mathrm{eV}$, $p=\\sqrt{2mK}=\\sqrt{2(9.109\\times10^{-31})(1.602\\times10^{-17})}\\approx5.40\\times10^{-24}\\ \\mathrm{kg\\,m/s}$. Then $\\lambda=h/p=6.626\\times10^{-34}/5.40\\times10^{-24}\\approx1.227\\times10^{-10}\\ \\mathrm m=0.1227\\ \\mathrm{nm}$. This is comparable to atomic spacings, which is why 100 eV electrons diffract from crystals and are used in electron microscopy.'}
+  wrongAnswers={[
+    { value: 0.0123, explanation: 'Off by a factor of 10 — check the conversion of 100 eV to joules or the square root in the momentum.' },
+    { value: 1.227, explanation: 'That is the wavelength in angstroms (0.1227 nm = 1.227 Å), not nanometres.' },
+  ]}
+>
+An electron is accelerated from rest through $100\ \mathrm V$. Using the non-relativistic de Broglie relation, find its wavelength in nanometres.
+</Exercise>
+
+<Exercise
+  id="vol3-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The fringe spacing becomes smaller because the detector changes the wavelength.',
+    'The interference fringes disappear because the alternatives become distinguishable, so probabilities rather than amplitudes add.',
+    'The pattern becomes sharper because observing the electron focuses it.',
+    'Only every second fringe remains, shifted by a phase of π.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'A detector does not change the electron’s de Broglie wavelength; it records information and correlates with the path.',
+    2: 'Recording which path destroys the cross term between the two amplitudes; it cannot sharpen the interference.',
+    3: 'Fringe disappearance is continuous with partial distinguishability: visibility V = 1 − D, not a shift by π.',
+  }}
+  hints={[
+    'Use the amplitude rule: amplitudes add only for indistinguishable alternatives.',
+  ]}
+  solution={'When a detector reliably reveals which slit the electron passed through, the two alternatives “slit 1 with detector record 1” and “slit 2 with detector record 2” are distinguishable. The amplitude rule then says we add probabilities, not amplitudes: $P=P_1+P_2$, with no interference term. Equivalently, the detector’s state becomes entangled with the electron path, and tracing over the detector eliminates the off-diagonal coherence. Partial distinguishability $D$ reduces the visibility to $V=1-D$.'}
+>
+In an electron double-slit experiment, a reliable which-path detector is placed at the slits. What happens to the interference pattern?
+</Exercise>
+
+<Exercise
+  id="vol3-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Use $|e^{i\\phi_1}+e^{i\\phi_2}|^2 = 2 + 2\\cos(\\phi_1-\\phi_2)$.',
+    'Maxima occur where $\\Delta\\phi = 2\\pi m$. Express $\\Delta\\phi$ in terms of $d\\sin\\theta$ and $\\lambda$, then solve for the small-angle spacing in $x$.',
+  ]}
+  solution={'Let the two slit amplitudes at a screen point be equal in magnitude $A$ with phases $\\phi_1,\\phi_2$. Then $\\psi=A(e^{i\\phi_1}+e^{i\\phi_2})$, and\n$$|\\psi|^2=A^2\\left[2+2\\cos(\\phi_2-\\phi_1)\\right]=4A^2\\cos^2\\!\\left(\\frac{\\Delta\\phi}{2}\\right),$$\nusing $e^{i\\phi_1}+e^{i\\phi_2}=2e^{i(\\phi_1+\\phi_2)/2}\\cos(\\Delta\\phi/2)$. The path difference from two slits separated by $d$ at angle $\\theta$ is $d\\sin\\theta$, so $\\Delta\\phi=2\\pi d\\sin\\theta/\\lambda$. Maxima require $\\Delta\\phi=2\\pi m$, i.e. $d\\sin\\theta=m\\lambda$. In the small-angle far-field limit with screen distance $L$, $\\sin\\theta\\approx x/L$, giving maxima at $x_m=m\\lambda L/d$ and adjacent spacing $\\Delta x=\\lambda L/d$.'}
+>
+Starting from two equal-magnitude path amplitudes, derive the double-slit intensity $I\propto\cos^2(\Delta\phi/2)$ and the small-angle spacing between adjacent maxima.
+</Exercise>
+
+## 5. Synthesis
+
+The double-slit experiment with electrons replaces the classical dichotomy of particle and wave with a new rule. There is a complex amplitude for each indistinguishable alternative; amplitudes add; probabilities are squared moduli. Interference is the cross term between amplitudes. Which-path information makes alternatives distinguishable and removes the cross term, regardless of whether a human reads the record. The de Broglie relation $\lambda=h/p$ connects the wave aspect to momentum and leads to the uncertainty relation. This amplitude framework is the foundation for everything that follows: wave functions, the Schrödinger equation, quantum circuits and quantum algorithms.
+
+<Synthesis title="The amplitude rule">
+- **Bullets:** distinguishable paths → add probabilities, $P=P_1+P_2$.
+- **Waves:** amplitudes add → $I=|h_1+h_2|^2$ with interference.
+- **Electrons:** one electron at a time; amplitudes add while paths are indistinguishable; $P=|\psi|^2$.
+- **Which-path information:** if an experiment can reveal the path, the alternatives are distinguishable; the interference term vanishes according to visibility $V=1-D$.
+- **Scale:** $\lambda=h/p$; electron wavelengths are sub-nanometre for laboratory energies, making interference observable.
+
+Next, see how amplitudes evolve in time in <Link to="/read/griffiths-qm/wave-function">The Wave Function</Link>, and how interference is engineered in <Link to="/read/nielsen-chuang/quantum-circuits">Quantum Circuits</Link>.
+</Synthesis>

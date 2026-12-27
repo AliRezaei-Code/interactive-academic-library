@@ -1,0 +1,223 @@
+export const landauerSteps = [
+  {
+    op: 'Count the states of an unknown bit',
+    from: String.raw`\text{one bit, value unknown: } b \in \{0,1\}`,
+    to: String.raw`\Omega_{\text{before}} = 2,\qquad S_{\text{bit}}^{\text{before}} = k_B\ln 2`,
+    why: 'If the bit is equally likely to be 0 or 1, the observer has one bit of missing information. Boltzmann’s entropy for a set of $\\Omega$ equally likely microstates is $S=k_B\\ln\\Omega$. With two possibilities, $\\Omega=2$.',
+  },
+  {
+    op: 'Compare with the final state after erasure',
+    from: String.raw`\text{reset: } 0\mapsto 0,\quad 1\mapsto 0`,
+    to: String.raw`\Omega_{\text{after}} = 1,\qquad \Delta S_{\text{bit}} = 0 - k_B\ln 2 = -k_B\ln 2`,
+    why: 'After a reset the bit has a single definite value, so there is no missing information about it. The logical map is many-to-one: two distinct inputs become one output. The entropy of the logical state decreases by $k_B\\ln 2$.',
+  },
+  {
+    op: 'Apply the second law to bit plus environment',
+    from: String.raw`\Delta S_{\text{universe}} = \Delta S_{\text{bit}} + \Delta S_{\text{env}} \ge 0`,
+    to: String.raw`\Delta S_{\text{env}} \ge +k_B\ln 2`,
+    why: 'If the bit and its memory are to return to a standard state, the missing entropy must go somewhere. For a closed combined system the total entropy cannot decrease. Therefore the environment — heat bath, reset circuitry, radiation — must gain at least $k_B\\ln 2$ of entropy per erased bit.',
+  },
+  {
+    op: 'Convert entropy gain to heat at temperature T',
+    from: String.raw`\Delta S_{\text{env}} = \frac{Q}{T}\ \text{(reversible transfer to a bath at T)}`,
+    to: String.raw`Q_{\min} = T\,\Delta S_{\text{env}} \ge k_B T \ln 2`,
+    why: 'For a heat bath at temperature $T$, transferring heat $Q$ reversibly into it changes its entropy by $Q/T$. Hence the minimum heat dump compatible with the entropy increase is $k_BT\\ln2$. Real erasure dissipates more because it is irreversible and occurs at finite speed.',
+    identity: String.raw`k_B T\ln 2 \approx 2.87\times 10^{-21}\ \mathrm J \quad (T=300\ \mathrm K)`,
+  },
+];
+
+<PrereqNote>
+You need the idea of bits and logic gates plus a qualitative understanding of entropy and temperature. We will derive the Landauer bound from state counting and the second law; no advanced thermodynamics is assumed. Recall that $k_B = 1.381\times10^{-23}\ \mathrm{J/K}$.
+</PrereqNote>
+
+Why would a course on computation spend a chapter on thermodynamics? Because computation is performed by physical devices, and physics places limits on what those devices can do. In the 1980s Feynman and others — especially Rolf Landauer and Charles Bennett — asked a deceptively simple question: does computing have an unavoidable energy cost? The answer reshaped both computer engineering and our understanding of the second law. Erasing information has a minimum thermodynamic price, and that price can be avoided only by computing reversibly.
+
+<SourceRef>Feynman, Lectures on Computation, Chapter 5, §§5.1–5.5, pp. 137–184</SourceRef>
+
+## 1. Computation as a physical process
+
+A digital computer manipulates bits. Each bit is a physical system with two stable states — a capacitor charged or discharged, a transistor conducting or not, a magnetic domain pointing up or down. Logical operations are physical transformations of these states. Some operations are reversible, some are not.
+
+<Definition term="Logical irreversibility" symbol="f:\{0,1\}^n\to\{0,1\}^m">
+A logical operation is **reversible** if its input can be reconstructed from its output — mathematically, if the map is one-to-one (injective). It is **irreversible** if several distinct inputs share the same output, so information about the input is destroyed.
+</Definition>
+
+Consider a classical AND gate: inputs $(a,b)$ map to a single output $a\wedge b$. Inputs 00, 01 and 10 all give 0; input 11 gives 1. If all you see is the output 0, there are three possibilities for the input. The gate has thrown away information. Now compare XOR: inputs 00 and 11 both give 0, so XOR also destroys one bit. INVERT (NOT) maps 0 to 1 and 1 to 0, a bijection — nothing is lost. A reset operation that forces a bit to 0 regardless of its previous value maps 0 and 1 to 0, erasing one bit.
+
+<Intuition>
+Imagine a room with two doors, marked 0 and 1, and a clerk who merges both corridors into a single corridor marked 0. After the merge, a traveller in corridor 0 no longer knows which door they came through. To make the merge physically happen — to close doors, damp out excitations, settle the system into one state — the clerk must let energy spread into the surroundings. Information that disappears from the logical description does not vanish from the universe; it shows up as entropy in the environment.
+</Intuition>
+
+## 2. The price of forgetting: Landauer’s principle
+
+<LandauerExplorer />
+
+The widget lets you erase up to a billion bits at a chosen temperature. The physics behind the number is a four-line argument.
+
+<Derivation title="Landauer's bound from the second law" steps={landauerSteps} />
+
+The conclusion is striking: at room temperature, erasing one bit must release at least $k_BT\ln2\approx 2.87\times10^{-21}\ \mathrm J$. That is minuscule on human scales, yet it is a hard floor per bit for any device operating in equilibrium with an environment at temperature $T$. Lower temperatures lower the bound; at liquid-helium temperature (4.2 K) it is about $4\times10^{-23}\ \mathrm J$. Notice that the bound applies to **logically irreversible** operations. Writing a fresh bit from a known state, or copying a bit (CNOT) without erasing the source, need not pay it.
+
+<Rigor>
+Why must the environment’s entropy increase at least as much as the bit’s decreases? The second law is a statement about the total phase-space volume of the combined system. The bit’s two input states occupy two regions of phase space; resetting maps both into one. To keep the physical dynamics reversible at the microscopic level (Liouville’s theorem), the images must end up in distinct regions of the environment’s state space, increasing the environment’s entropy by at least $k_B\ln2$. A reversible implementation can approach equality (quasistatic erasure). At finite speed, extra entropy is produced. Fluctuation theorems make this precise at the level of single trajectories: the probability of negative entropy production is exponentially suppressed, not strictly zero.
+</Rigor>
+
+<Why question="Why is copying a bit free (thermodynamically) while erasing a bit costs energy — aren’t they opposites?">
+  <WhyLevel title="Intuition" depth={1}>
+    Copying turns one definite bit into two definite bits; if the original is known, no uncertainty is created or destroyed. Erasing an unknown bit forces two possibilities into one. The asymmetry is like the difference between duplicating a letter and burning both possible drafts without telling anyone which was real. Copying information can create correlations without destroying entropy; erasing destroys distinctions that must be recorded somewhere else.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Logical maps are functions. The copy map $(a,b)\mapsto(a,b\oplus a)$ with $b=0$ initialised is the CNOT gate: it is a bijection on two bits, so its logical entropy change is zero. Reset $(a)\mapsto(0)$ is two-to-one: it halves the number of accessible logical states, changing entropy by $-k_B\ln2$. The second law then forces the environment to absorb at least that entropy. Information cannot be destroyed in a closed reversible universe; when it disappears from our subsystem, it becomes correlations with the environment.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation" depth={3}>
+    For a system $S$ and environment $E$ evolving unitarily under a physical Hamiltonian, the fine-grained entropy of $SE$ is constant. Erasing means the final marginal state of the bit is pure ($S_S'=0$) whereas the initial marginal has $S_S=k_B\ln2$. Subadditivity and the Araki–Lieb inequality give $S_E' \ge S_S^{\text{initial}}-S_{SE}^{\text{final}\\ ?}$; more carefully, for a product initial state and a global entropy-preserving unitary, the entropy produced in the environment plus correlations is at least $\Delta S_S$. In the standard idealisation, the memory ends unentangled with the environment and the environment entropy rises by exactly $k_B\ln2$. Landauer’s principle is thus a consequence of unitarity plus the definition of entropy, not of friction in any particular mechanism.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Stochastic thermodynamics studies mesoscopic systems where $k_BT$ energies are measurable. Experimental erasure of a single colloidal particle in a double-well potential has confirmed the Landauer bound, with measured work approaching $k_BT\ln2$ as the protocol becomes quasistatic and exceeding it at finite speed. Modern fluctuation theorems relate the distribution of work and entropy production to free-energy differences. Quantum versions replace classical bits by qubits and raise questions about erasing entanglement and the thermodynamics of computation with coherence.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="Erasing a gigabyte at room temperature" difficulty="Intermediate">
+
+A solid-state drive clears $1.0\ \mathrm{GB}=8.0\times10^9$ bits by resetting them at $T=300\ \mathrm K$. What is the minimum heat released?
+
+<Step n={1} title="Energy per bit">
+$$Q_1=k_BT\ln2=(1.381\times10^{-23})(300)(0.6931)\approx2.871\times10^{-21}\ \mathrm J.$$
+</Step>
+
+<Step n={2} title="Multiply by the number of bits">
+$$Q_{\min}=NQ_1=(8.0\times10^9)(2.871\times10^{-21})\approx2.30\times10^{-11}\ \mathrm J.$$
+</Step>
+
+<Step n={3} title="Interpretation">
+This is roughly the kinetic energy of a single dust grain at thermal speeds, and utterly negligible for a drive. Practical flash memory uses far more energy per bit (many $10^3$–$10^5\,k_BT$) because charging and discharging capacitors and transistors at finite speed is irreversible. The bound is a fundamental floor, not an engineering target that today’s devices approach.
+</Step>
+
+</WorkedExample>
+
+## 3. Reversible computation: computing without erasing
+
+If every logical operation were irreversible, each lost bit would eventually cost heat. Landauer’s insight, extended by Bennett and Feynman, is that computation itself does not require irreversible gates. There are universal reversible gates.
+
+<ReversibleGateLab />
+
+The **CNOT** gate maps $(a,b)\mapsto(a, b\oplus a)$. It is its own inverse: applying it twice returns the input. The **Toffoli** gate maps $(a,b,c)\mapsto(a,b,c\oplus ab)$; it is also its own inverse and is **universal** for classical reversible computation: any boolean function can be built from Toffoli gates provided we keep enough ancilla bits and uncompute temporary values at the end. The **Fredkin** gate swaps two bits conditioned on a third and is likewise universal.
+
+<Definition term="Toffoli gate (CCNOT)" symbol="(a,b,c)\mapsto(a,b,c\oplus ab)">
+A three-bit reversible gate. The first two bits act as controls and the third is flipped only when both controls are 1. Because the map is a bijection and self-inverse, no logical information is discarded.
+</Definition>
+
+A classical computation can be made reversible by keeping a history of every intermediate result. This creates “garbage bits” containing the computation history. To finish with clean bits, we run a second copy of the computation backwards to uncompute the garbage, leaving the desired output. Feynman’s billiard-ball computer showed that reversible logic could in principle be implemented with conservative elastic collisions of hard spheres — a mechanical analogue of reversible gates where no energy needs to be dissipated if the motion is frictionless.
+
+<Counterexample title="Maxwell's demon and the second law">
+Maxwell imagined a tiny demon that sorts fast and slow molecules through a door, apparently creating a temperature difference and decreasing entropy for free. The resolution is informational. The demon must measure each molecule and store the result in memory. When its finite memory fills, it must erase bits to continue sorting. Landauer’s principle charges at least $k_BT\ln2$ of heat into the environment per erased bit. For a one-bit demon the entropy cost of resetting the memory cancels the entropy reduction achieved by sorting. Without erasure, the demon’s memory alone would eventually become a source of entropy; no cycle can extract work from a single heat bath. Information is physical.
+</Counterexample>
+
+<Misconception belief="Reversible computing means computation with zero energy use, or that we cannot discard outputs.">
+Logical reversibility removes only the **Landauer** cost of erasing information. Real reversible circuits still require energy to switch devices, move signals and overcome imperfections; adiabatic techniques can reduce dissipation by running slowly, not to zero at finite speed. Also, reversible computation does not forbid measurement or output: you can still read an answer, but reading/resetting the output register is where irreversibility and heat may re-enter. Quantum computation must be reversible before measurement because unitary evolution preserves information; measurement is an irreversible step whose thermodynamic cost is accounted for by Landauer’s principle.
+</Misconception>
+
+<Research>
+Reversible computing is an active field. Adiabatic CMOS and superconducting logic reduce dissipation by recycling charge or using lossless elements, though practical overheads are large. In quantum computing, all gates except measurement are unitary and reversible; uncomputation of ancillas is mandated by the no-deletion theorem. In machine learning, reversible residual networks and normalizing flows design invertible layers so that activations can be reconstructed, saving memory during backpropagation; invertibility here is a computational resource, not a thermodynamic claim. Stochastic thermodynamics continues to test information–energy relations, including engines powered by information and the thermodynamics of feedback control.
+</Research>
+
+<CodePlayground
+  title="Lab: Landauer bound calculator and reversible gates"
+  language="javascript"
+  initialCode={`const kB = 1.380649e-23, ln2 = Math.LN2;
+function landauer(T, bits) {
+  return bits * kB * T * ln2;
+}
+for (const T of [4.2, 77, 300, 400]) {
+  console.log("T =", T, "K -> cost per bit =", landauer(T, 1).toExponential(3), "J; 1 GB =", landauer(T, 8e9).toExponential(3), "J");
+}
+// Reversible gates as permutations on bit strings
+const CNOT = (a, b) => [a, a ^ b];                      // (control, target)
+const Toffoli = (a, b, c) => [a, b, c ^ (a & b)];       // two controls + target
+const applyTwice = (gate, input) => gate(...gate(...input));
+console.log("CNOT(1,0) =", CNOT(1, 0), " twice:", applyTwice(CNOT, [1, 0]));
+console.log("Toffoli(1,1,0) =", Toffoli(1, 1, 0), " twice:", applyTwice(Toffoli, [1, 1, 0]));
+// Show bijectivity of Toffoli by listing all 8 inputs and outputs
+const seen = new Set();
+for (let i = 0; i < 8; i++) {
+  const bits = [(i >> 2) & 1, (i >> 1) & 1, i & 1];
+  const out = Toffoli(...bits).join("");
+  seen.add(out);
+}
+console.log("Toffoli distinct outputs:", seen.size, "(8 means bijective)");`}
+  description="Vary temperature and compare the per-bit bound to a gigabyte total, then verify that CNOT and Toffoli are self-inverse and bijective by enumerating all inputs."
+/>
+
+## 4. Exercises
+
+<Exercise
+  id="feyncomp-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  unit="J"
+  answer={2.871e-21}
+  tolerance={0.03}
+  relative
+  hints={[
+    'Use $Q_{\\min}=k_BT\\ln2$ with $k_B=1.380649\\times10^{-23}$ J/K and $T=300$ K.',
+    'First multiply $k_B T = 1.380649\\times10^{-23}\\times300 = 4.142\\times10^{-21}$ J, then multiply by $\\ln2\\approx0.6931$.',
+  ]}
+  solution={'$Q_{\\min}=k_BT\\ln2=(1.380649\\times10^{-23})(300)(0.693147)\\approx2.871\\times10^{-21}\\ \\mathrm J$. This is the minimum energy that must be dissipated into a 300 K environment when one bit is erased.'}
+  wrongAnswers={[
+    { value: 4.142e-21, explanation: 'That is k_B T, not k_B T ln 2. Erasure reduces the bit entropy by ln 2 (in units of k_B), so the factor ln 2 ≈ 0.693 is required.' },
+    { value: 1.99e-21, explanation: 'Check the log: natural log of 2 is 0.693, not 0.481.' },
+  ]}
+>
+Using $k_B=1.380649\times10^{-23}\ \mathrm{J/K}$, compute the Landauer minimum heat to erase one bit at $T=300\ \mathrm K$, in joules.
+</Exercise>
+
+<Exercise
+  id="feyncomp-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Toffoli and CNOT — both are bijections and each is its own inverse.',
+    'AND and OR — they preserve the number of bits.',
+    'Reset and XOR — they are one-to-one on their inputs.',
+    'Only NOT — any gate with more than one input is irreversible.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'AND maps three inputs to one output and OR maps three inputs to one; both collapse distinct states and are logically irreversible.',
+    2: 'Reset maps both 0 and 1 to 0, which is two-to-one. XOR maps two inputs to one bit (00→0, 11→0), also irreversible.',
+    3: 'Multi-input reversible gates exist: CNOT preserves the control and flips the target, and Toffoli preserves all three bits bijectively.',
+  }}
+  hints={[
+    'Check which operations can be undone uniquely from their outputs.',
+  ]}
+  solution={'CNOT $(a,b)\\mapsto(a,b\\oplus a)$ is a bijection on two bits and equals its own inverse. Toffoli $(a,b,c)\\mapsto(a,b,c\\oplus ab)$ is a bijection on three bits and is also self-inverse. AND, OR, XOR and reset are many-to-one and therefore logically irreversible: at least one bit of input information cannot be recovered from the output.'}
+>
+Which pair of gates is logically reversible?
+</Exercise>
+
+<Exercise
+  id="feyncomp-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Count the logical states before and after reset and use $S=k_B\\ln\\Omega$.',
+    'Apply the second law to bit plus environment and relate heat to entropy at temperature $T$.',
+  ]}
+  solution={'Before erasure the bit is in one of two equally likely states, so $\\Omega_i=2$ and $S_i=k_B\\ln2$. After resetting to 0 there is one accessible logical state, so $S_f=0$ and $\\Delta S_{\\text{bit}}=-k_B\\ln2$. For the combined system (bit plus environment), the second law requires $\\Delta S_{\\text{total}}=\\Delta S_{\\text{bit}}+\\Delta S_{\\text{env}}\\ge0$, so $\\Delta S_{\\text{env}}\\ge k_B\\ln2$. Heat $Q$ transferred reversibly to an environment at temperature $T$ changes its entropy by $Q/T$, hence $Q\\ge T\\Delta S_{\\text{env}}\\ge k_BT\\ln2$. Equality is approached in the quasistatic idealisation; finite-speed erasure produces extra entropy.'}
+>
+Derive Landauer’s bound $Q_{\min}=k_BT\ln2$ for erasing one unknown bit, stating clearly where the second law enters.
+</Exercise>
+
+## 5. Synthesis
+
+Computation is physical. Every logical operation either preserves the distinctions between inputs (reversible) or merges them (irreversible). When a bit is reset, the number of logical states halves; the missing entropy must flow into the environment, costing at least $k_BT\ln2$ of heat per bit. Reversible gates such as CNOT and Toffoli avoid logical erasure and are universal when supplemented with clean ancilla bits that are uncomputed. The bound is tiny for present-day devices yet conceptually profound: it resolves Maxwell’s demon, underpins the thermodynamics of information, and explains why quantum computation uses reversible unitary evolution until measurement.
+
+<Synthesis title="Information is physical">
+- **Reversibility:** a logical map is reversible iff injective. AND, XOR, reset are many-to-one; NOT, CNOT, Toffoli, Fredkin are bijections.
+- **Landauer:** erasing $N$ bits costs $Q_{\min}=Nk_BT\ln2$ into an environment at $T$.
+- **Second law:** the bit’s entropy drop $-Nk_B\ln2$ is paid by an environment entropy rise of at least the same amount.
+- **Reversible computation:** keep history or use ancillas + Toffoli gates; uncompute garbage to clean up.
+- **Contexts:** Maxwell’s demon, adiabatic electronics, quantum circuits and invertible neural networks.
+
+Explore the <Link to="/read/nielsen-chuang/quantum-circuits">Quantum Circuits</Link> chapter to see how reversible logic becomes unitary quantum gates, and the <Link to="/graph?concept=landauer-principle">concept graph</Link> to trace information entropy into other fields.
+</Synthesis>

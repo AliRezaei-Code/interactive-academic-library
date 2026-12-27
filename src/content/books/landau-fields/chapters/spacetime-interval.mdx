@@ -1,0 +1,283 @@
+export const boostSteps = [
+  {
+    op: 'Assume linearity and put the origins together',
+    from: String.raw`x = ct \ \text{(light moving right)}`,
+    to: String.raw`x' = a\,x + b\,ct, \qquad ct' = d\,x + e\,ct`,
+    why: 'Homogeneity of space and time says that differences of coordinates transform into differences, not into nonlinear functions of position. With the origins of the two frames coinciding at $t=t\'=0$, the transformation is linear with no constant term. We use $ct$ so both coordinates have units of length.',
+  },
+  {
+    op: 'Preserve the speed of light in both directions',
+    from: String.raw`x = ct \Rightarrow x' = ct', \qquad x = -ct \Rightarrow x' = -ct'`,
+    to: String.raw`a + b = d + e \quad\text{and}\quad -a + b = -d + e \;\Longrightarrow\; a = e,\ \ b = d`,
+    why: 'A light pulse emitted from the common origin must move at speed $c$ in both frames. Substituting $x=ct$ into the linear form and demanding $x\'=ct\'$ gives $a+b=d+e$; repeating with $x=-ct$ gives $-a+b=-d+e$. Adding and subtracting yields $a=e$ and $b=d$.',
+  },
+  {
+    op: 'Use the motion of the primed origin',
+    from: String.raw`x' = 0 \quad\text{when}\quad x = vt`,
+    to: String.raw`0 = a(vt) + b(ct) \;\Longrightarrow\; b = -a\,\frac{v}{c}, \qquad d = b = -a\,\frac{v}{c}`,
+    why: 'The origin of the primed frame, $x\'=0$, moves at velocity $+v$ along the x-axis of the unprimed frame, so its worldline is $x=vt$. Substituting gives the relation between $a$ and $b$, and $e=a$, $d=b$ turn the transformation into $x\'=a(x-vt)$ and $ct\'=a(ct-\\beta x)$ with $\\beta=v/c$.',
+  },
+  {
+    op: 'Fix the overall factor by invariance of the interval',
+    from: String.raw`c^2t'^2 - x'^2 = a^2\bigl[(ct-\beta x)^2 - (x-\beta ct)^2\bigr]`,
+    to: String.raw`a^2(1-\beta^2)(c^2t^2 - x^2) = c^2t^2 - x^2 \;\Longrightarrow\; a=\gamma=\frac{1}{\sqrt{1-\beta^2}}`,
+    why: 'The speed of light is the same in every direction, so the quadratic form $c^2t^2-x^2$ must be preserved. Expand the bracket: the cross terms cancel and the remaining terms factor as $(1-\\beta^2)(c^2t^2-x^2)$. Requiring the result to equal the original interval for all events forces $a^2=1/(1-\\beta^2)$. The positive root keeps the future time direction forward.',
+    identity: String.raw`(ct-\beta x)^2-(x-\beta ct)^2=(1-\beta^2)(c^2t^2-x^2)`,
+    geometry: 'A Lorentz boost is a hyperbolic rotation of the $(ct,x)$ plane. It preserves the hyperbolas $c^2t^2-x^2=\\text{const}$ exactly as an ordinary rotation preserves circles.',
+  },
+];
+
+<PrereqNote>
+You should know Cartesian coordinates, the Pythagorean distance formula and basic calculus. We will meet the Lorentz transformation as something derived from two postulates, not as a formula to memorise.
+</PrereqNote>
+
+What happens to Newtonian mechanics if no signal can travel faster than a finite speed $c$? The answer is not a small correction to mechanics; it is a reconstruction of space and time. In this chapter, following Landau and Lifshitz’s *Classical Theory of Fields*, we derive the Lorentz transformation from the invariance of the speed of interaction, discover the quantity that plays the role of distance in spacetime, and learn why proper time — the time read by a carried clock — is the only time all observers agree on.
+
+<SourceRef>Landau &amp; Lifshitz, The Classical Theory of Fields, Chapter 1, §§1–4, pp. 1–12</SourceRef>
+
+## 1. The problem with absolute simultaneity
+
+In Newtonian physics, two events are either simultaneous or not, and every observer agrees. Light is treated as an ordinary wave in a universal medium. But Maxwell’s equations give a fixed speed $c$ for electromagnetic waves with no reference to a medium, and experiment refuses to detect any ether drift. Einstein’s resolution was to elevate this fact to a principle: **the speed of light in vacuum is the same in every inertial reference frame**, independent of the motion of source and observer.
+
+The immediate casualty is absolute simultaneity. Imagine a train moving at speed $v$ past a platform. A flash of light is emitted at the centre of the carriage. In the train frame, the light reaches the front and rear walls simultaneously. In the platform frame, the rear wall moves toward the light while the front wall runs away from it; since the speed of light is the same in both directions in the platform frame, the light reaches the rear first. “At the same time” is frame-dependent. Space and time cannot be separate arenas; they mix.
+
+<Intuition>
+Think of two observers slicing a four-dimensional loaf of spacetime into “moments of now”. Each observer’s slices are parallel, but observers in relative motion tilt their slices relative to one another. Events that lie on one observer’s horizontal slice need not lie on another’s. The interval is the invariant object inside the loaf; coordinates $t$ and $x$ are just two different ways of cutting it.
+</Intuition>
+
+<Rigor>
+The derivation below uses two assumptions usually made explicit as the postulates of special relativity: (i) the principle of relativity — all inertial frames are equivalent; (ii) the invariance of the speed of light. Mathematically, the transformation between inertial frames must send straight timelike lines (inertial worldlines) to straight lines and preserve the light cones $x^2+y^2+z^2=c^2t^2$. A theorem of Alexandrov and Zeeman shows that any bijection of $\mathbb R^{1,3}$ preserving lightlike separation is a composition of a Lorentz transformation, a translation and a dilation, so the Poincaré group is essentially forced.
+</Rigor>
+
+## 2. Spacetime intervals
+
+An **event** is a point in spacetime, labelled by coordinates $(ct,x,y,z)$. For two events separated by $\Delta \mathbf r$ and time $\Delta t$, define
+
+<Definition term="Spacetime interval" symbol="s^2">
+$$
+s^2 = c^2\Delta t^2 - \Delta x^2 - \Delta y^2 - \Delta z^2 .
+$$
+The interval is not positive definite. Its sign classifies the separation:
+- $s^2>0$: **timelike** — the events can be causally connected by a slower-than-light signal;
+- $s^2<0$: **spacelike** — no signal can connect them; they are causally independent;
+- $s^2=0$: **lightlike** (null) — only a light signal can connect them.
+</Definition>
+
+Why this strange minus sign? Because the quantity that survives a change of inertial frame is the one built from the invariant speed $c$: doubling time must compensate changing space in a way that keeps light rays ($s^2=0$) null in every frame. For light moving along $x$, $x=ct$ gives $s^2=0$; for a material particle, $v<c$ ensures $s^2=c^2\Delta t^2(1-v^2/c^2)>0$.
+
+<InteractiveEquation
+  title="Lorentz factor and time dilation"
+  formula={String.raw`\Delta t = \gamma\,\Delta \tau, \qquad \gamma = \frac{1}{\sqrt{1-\beta^2}}`}
+  symbols={[
+    { symbol: '\\beta', label: 'β', meaning: 'Speed of the moving frame as a fraction of the speed of light, β = v/c.' },
+    { symbol: '\\gamma', label: 'γ', meaning: 'Lorentz factor: how strongly time dilation and length contraction act.' },
+    { symbol: '\\Delta \\tau', label: 'Δτ', meaning: 'Proper time measured by a clock travelling with the moving system.' },
+    { symbol: '\\Delta t', label: 'Δt', meaning: 'Time between the same two events as measured in the lab frame.' },
+  ]}
+  controls={[
+    { key: 'beta', label: 'Speed β = v/c', min: 0, max: 0.995, step: 0.005, defaultValue: 0.6 },
+    { key: 'tau', label: 'Proper time Δτ', min: 0.5, max: 10, step: 0.1, defaultValue: 1, unit: 's' },
+  ]}
+  readout={(v) => {
+    const g = 1 / Math.sqrt(1 - v.beta * v.beta);
+    return [
+      { label: 'Lorentz factor γ', value: g.toFixed(4) },
+      { label: 'Lab time Δt = γ Δτ', value: `${(g * v.tau).toFixed(4)} s`, tone: 'accent' },
+      { label: 'Length contraction 1/γ', value: (1 / g).toFixed(4) },
+      { label: 'Rapidity θ = artanh β', value: Math.atanh(v.beta).toFixed(3) },
+    ];
+  }}
+  note="As β → 1 the Lorentz factor diverges and the lab time between ticks of the moving clock grows without bound. For everyday speeds, γ − 1 is fantastically small."
+/>
+
+## 3. Deriving the Lorentz transformation
+
+We now derive the transformation for a boost along the x-axis, with the primed frame moving at speed $v$ in the $+x$ direction relative to the unprimed frame.
+
+<Derivation title="The Lorentz boost from linearity and light invariance" intro="Only three ideas are used: linearity, the invariance of c, and the fact that the primed origin moves at speed v." steps={boostSteps} />
+
+The result is
+$$
+ct' = \gamma(ct-\beta x), \qquad x' = \gamma(x-\beta ct), \qquad y'=y, \qquad z'=z,
+$$
+with inverse obtained by replacing $\beta$ with $-\beta$ (the unprimed frame moves at $-v$ from the primed frame).
+
+## 4. Reading Minkowski diagrams
+
+In a spacetime diagram with $ct$ vertical and $x$ horizontal, the lab frame has a rectangular grid. The boosted frame’s axes are not perpendicular: the $ct'$ axis satisfies $x'=0$, so $x=\beta ct$, and the $x'$ axis satisfies $ct'=0$, so $ct=\beta x$. Both tilt toward the 45° line $ct=x$, the light cone. As $v\to c$, the axes collapse onto the light cone.
+
+<LorentzExplorer />
+
+The interactive diagram encodes the three core relativistic effects:
+- **Relativity of simultaneity:** the primed $x'$ axis is tilted, so events simultaneous in the primed frame have different lab times.
+- **Time dilation:** a clock at rest in the primed frame traverses a tilted worldline; its proper time is shorter than the lab interval.
+- **Invariant interval:** $s^2$ depends on the event but not on the frame. The widget shows the same $s^2$ computed from primed and unprimed coordinates.
+
+## 5. Proper time
+
+A clock carried along a worldline reads its **proper time**. For a moving clock, in an infinitesimal lab time $dt$ it moves $d\mathbf r$ so
+$$
+d\tau = dt\sqrt{1-\frac{v(t)^2}{c^2}} = \frac{ds}{c}.
+$$
+Every observer agrees on the reading of a clock after a journey; that number is a geometric property of the worldline, like arc length of a curve. Proper time is maximal along straight timelike worldlines — the spacetime analogue of “the straight line is the longest path between two timelike events” (having no acceleration is what maximizes aging).
+
+<Why question="Why must the coordinate transformation between inertial frames be linear?">
+  <WhyLevel title="Intuition" depth={1}>
+    An inertial frame is one in which a free particle stays at rest or moves in a straight line at constant velocity. If the transformation mixed coordinates nonlinearly, a straight-line trajectory in one frame could become a curvy accelerating path in another, creating phantom forces. Linear transformations map uniform motion to uniform motion.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Homogeneity of space and time means the laws of physics and the transformation rules cannot depend on where or when you are. Hence an interval between two events can depend only on the difference of coordinates, not their absolute values: $\Delta x' = f(\Delta x, \Delta t)$ with no constant term, and the derivative $\partial x'/\partial x$ independent of position. Combined with preservation of straight worldlines, this forces $x'$ and $t'$ to be affine-linear functions of $(x,t)$.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation" depth={3}>
+    A bijection $F:\mathbb R^2\to\mathbb R^2$ that sends every straight line to a straight line is a collineation; by the fundamental theorem of affine geometry it is affine-linear. In four dimensions the same holds for bijections preserving collinearity: $x'^\mu=\Lambda^\mu{}_\nu x^\nu+a^\mu$. Preserving the light cone $x^2+y^2+z^2=c^2t^2$ then forces $\Lambda^T\eta\Lambda=\eta$, the defining equation of the Lorentz group.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    In general relativity no global inertial frame exists; linearity holds only in the tangent space at each event, with local Lorentz frames related by Lorentz transformations (the vierbein or tetrad formalism). The failure of a single global linear frame is nothing but spacetime curvature. Relativistic numerical simulations and particle-physics event generators rely on this local linearity.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="A muon outlives its rest-frame lifetime" difficulty="Intermediate">
+
+A muon is created high in the atmosphere with speed $v=0.995c$. Its rest-frame lifetime is $\Delta\tau = 2.20\ \mu\mathrm s$. How long does it live in the Earth frame, and how far does it travel?
+
+<Step n={1} title="Compute the Lorentz factor">
+$$
+\beta=0.995,\qquad \gamma=\frac{1}{\sqrt{1-0.995^2}}\approx 10.0125.
+$$
+The square root is small: $1-0.995^2 = 1-0.990025 = 0.009975$.
+</Step>
+
+<Step n={2} title="Apply time dilation">
+The two ticks (creation and decay) occur at the same location in the muon’s rest frame, so $\Delta\tau$ is the proper time between them. In the Earth frame,
+$$
+\Delta t = \gamma\,\Delta\tau \approx 10.0125 \times 2.20\ \mu\mathrm s \approx 22.03\ \mu\mathrm s.
+$$
+</Step>
+
+<Step n={3} title="Compute the lab distance">
+$$
+d = v\,\Delta t = 0.995 \times (3.00\times 10^8\ \mathrm{m/s}) \times 22.03\times 10^{-6}\ \mathrm s \approx 6.58\ \mathrm{km}.
+$$
+Without time dilation the distance would be $v\Delta\tau \approx 657\ \mathrm m$ — far too short to reach the ground from where cosmic-ray muons are produced. The muon’s long lab lifetime is direct experimental evidence for special relativity.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Time dilation means the moving clock is broken or running incorrectly.">
+Time dilation is not a mechanical defect of clocks; every clock — mechanical, atomic, biological — ticks at the same rate in its own rest frame. The disagreement is about which pair of events is compared. The moving clock’s consecutive ticks happen at different places in the lab, so the lab needs two separated, synchronised clocks to time them; those lab clocks measure a longer interval. The effect has been confirmed with atomic clocks on aircraft and satellites and with muons in storage rings.
+</Misconception>
+
+<Counterexample title="Two events simultaneous in one frame are not simultaneous in another">
+Take $c=1$, events $A=(ct=0,x=0)$ and $B=(ct=0,x=1)$ in the lab. They are simultaneous in the lab, with $s^2=-1$ (spacelike). Boost to $\beta=0.6$, so $\gamma=1.25$:
+$$
+ct'_B = \gamma(0-\beta\cdot 1)=-0.75,\qquad ct'_A=0.
+$$
+In the primed frame $B$ happens **before** $A$. This is not a contradiction: $A$ and $B$ are spacelike separated, so no signal can travel between them and their time order has no causal meaning. For timelike separated events, every Lorentz frame preserves the time order of cause and effect.
+</Counterexample>
+
+<Research>
+Special relativity is not a niche correction. Relativistic kinematics is the language of the Large Hadron Collider; the invariant interval and four-momentum are the objects experiments reconstruct. In general relativity the interval becomes the metric $ds^2=g_{\mu\nu}(x)\,dx^\mu dx^\nu$, local Lorentz invariance survives at every point, and gravity is encoded in the curvature of this metric. In machine learning, Lorentz-equivariant and Lorentz-invariant networks build the group action into their layers so that representations of physical data transform consistently — an application of the same symmetry logic that produced the boost.
+</Research>
+
+<CodePlayground
+  title="Lab: verify the invariance of s² numerically"
+  language="javascript"
+  initialCode={`// Check s^2 = (ct)^2 - x^2 is unchanged by a Lorentz boost.
+function boost(ct, x, beta) {
+  const g = 1 / Math.sqrt(1 - beta * beta);
+  return [g * (ct - beta * x), g * (x - beta * ct)];
+}
+const events = [[2.4, 1.2], [1.0, 0.0], [0.5, 1.5], [3.0, 2.5]];
+for (const beta of [0, 0.3, 0.6, 0.9]) {
+  console.log("beta =", beta);
+  for (const [ct, x] of events) {
+    const [ctp, xp] = boost(ct, x, beta);
+    const s2 = ct * ct - x * x;
+    const s2p = ctp * ctp - xp * xp;
+    console.log(
+      "  event ct=" + ct + " x=" + x +
+      " -> ct'=" + ctp.toFixed(4) + " x'=" + xp.toFixed(4) +
+      " | s^2=" + s2.toFixed(4) + " s'^2=" + s2p.toFixed(4) +
+      (Math.abs(s2 - s2p) < 1e-9 ? " OK" : " MISMATCH")
+    );
+  }
+}`}
+  description="Run the code: for every boost speed, the primed interval matches the unprimed one to machine precision, even though the individual time and space coordinates change dramatically. Try adding your own events; negative s² means spacelike separation."
+/>
+
+## 6. Exercises
+
+<Exercise
+  id="fields-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  unit="μs"
+  answer={2.5}
+  tolerance={0.02}
+  hints={[
+    'Compute γ for β = 0.6. Since 1 − 0.36 = 0.64, its square root is 0.8.',
+    'The rest frame sees the two decays at the same place, so 2.0 μs is proper time. Lab time = γ × proper time.',
+  ]}
+  solution={'For $\\beta=0.6$, $\\gamma=1/\\sqrt{1-0.36}=1/0.8=1.25$. The two ticks occur at the same position in the particle\'s rest frame, so the rest-frame lifetime $2.0\\ \\mu\\mathrm s$ is the proper time. In the lab frame $\\Delta t=\\gamma\\Delta\\tau=1.25\\times 2.0=2.5\\ \\mu\\mathrm s$. A lab observer measures the moving particle\'s clock to run slow.'}
+  wrongAnswers={[
+    { value: 2.0, explanation: 'That is the proper time itself. Time dilation multiplies by γ > 1 in the lab frame.' },
+    { value: 1.6, explanation: 'You divided by γ instead of multiplying. The moving particle lives longer in the lab; the factor is γ = 1.25.' },
+  ]}
+>
+An unstable particle has proper lifetime $2.0\ \mu\mathrm s$ and moves at $v=0.6c$ relative to the lab. What is its mean lifetime measured in the lab, in microseconds?
+</Exercise>
+
+<Exercise
+  id="fields-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Timelike: the events can be connected by a material particle moving slower than light.',
+    'Spacelike: no signal can travel between the events, so their time order is frame-dependent.',
+    'Lightlike: only a light signal can connect them.',
+    'It is impossible to classify the separation without knowing the boost velocity.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Compute s² first: c²Δt² − Δx² = 4 − 9 = −5 < 0. Negative means spacelike, not timelike.',
+    2: 'Lightlike requires s² = 0 (equal magnitudes for cΔt and Δx). Here they are unequal.',
+    3: 'The sign of s² is Lorentz invariant — that is the whole point of using the interval rather than coordinate differences.',
+  }}
+  hints={[
+    'Use units where c = 1: compare (cΔt)² with (Δx)².',
+    's² = 4 − 9 = −5. What does a negative interval mean?',
+  ]}
+  solution={'Compute the invariant interval: $s^2=(2)^2-(3)^2=4-9=-5<0$. Negative means spacelike separation. The events lie outside each other\'s light cones: no signal travelling at or below $c$ can connect them. Consequently their temporal order is not Lorentz invariant — a moving observer can see them as simultaneous or in the opposite order — but this violates no causality because they cannot influence one another.'}
+  commonMistakes={[
+    { mistake: 'Using Δx − cΔt in Euclidean style and treating negative distance as impossible', why: 'The interval is not a Euclidean distance; its sign classifies causal type.' },
+  ]}
+>
+Two events are separated in the lab frame by $c\Delta t = 2$ and $\Delta x = 3$ (units of length). How is the separation classified?
+</Exercise>
+
+<Exercise
+  id="fields-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write Δt′ and Δx′ from the boost with γ = (1 − β²)^(−1/2).',
+    'Expand the squares; the cross terms should cancel, leaving a factor (1 − β²).',
+  ]}
+  solution={'Let $\\Delta t$ and $\\Delta x$ be differences of coordinates of two events. From $c\\Delta t\'=\\gamma(c\\Delta t-\\beta\\Delta x)$ and $\\Delta x\'=\\gamma(\\Delta x-\\beta c\\Delta t)$,\n\\[ (c\\Delta t\')^2-(\\Delta x\')^2=\\gamma^2\\bigl[(c\\Delta t)^2-2\\beta c\\Delta t\\Delta x+\\beta^2(\\Delta x)^2-(\\Delta x)^2+2\\beta c\\Delta t\\Delta x-\\beta^2(c\\Delta t)^2\\bigr].\\]\nThe cross terms cancel. Factoring,\n\\[ =\\gamma^2(1-\\beta^2)\\bigl[(c\\Delta t)^2-(\\Delta x)^2\\bigr]=\\bigl[(c\\Delta t)^2-(\\Delta x)^2\\bigr],\\]\nsince $\\gamma^2(1-\\beta^2)=1$. The $y$ and $z$ components are unchanged, so the full interval $c^2\\Delta t^2-\\Delta x^2-\\Delta y^2-\\Delta z^2$ is invariant.'}
+>
+Show directly from the Lorentz transformation that $s^2=c^2\Delta t^2-\Delta x^2-\Delta y^2-\Delta z^2$ is the same in both frames for a boost along the x-axis.
+</Exercise>
+
+## 7. Synthesis
+
+The finite speed of interaction forces space and time to be treated as one four-dimensional geometry. The invariant interval replaces separate notions of spatial distance and elapsed time; the Lorentz transformation is the linear map preserving it; and proper time is the invariant length along a timelike worldline. Everything else in relativistic physics — four-vectors, relativistic mechanics, the electromagnetic field tensor, and Einstein’s equations — is built on this foundation.
+
+<Synthesis title="Geometry replaces coordinate intuition">
+- **Postulates:** relativity plus the invariant speed $c$ force mixing of space and time.
+- **Invariant:** $s^2=c^2\Delta t^2-|\Delta\mathbf r|^2$ classifies separations as timelike, spacelike or lightlike.
+- **Transformation:** the Lorentz boost is a hyperbolic rotation; $\gamma=1/\sqrt{1-\beta^2}$, and axes tilt toward the light cone.
+- **Proper time:** $d\tau=ds/c$ is the clock time along a worldline; straight timelike worldlines maximise it.
+- **Causality:** only timelike or lightlike separated events can influence each other; the light cone is the causal boundary.
+
+The same interval returns as the metric of general relativity: <Link to="/graph?concept=spacetime-interval">follow the concept graph</Link> to see how it feeds into the equivalence principle and curved spacetime.
+</Synthesis>

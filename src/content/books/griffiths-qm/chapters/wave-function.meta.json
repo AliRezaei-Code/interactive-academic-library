@@ -1,0 +1,144 @@
+{
+  "id": "wave-function",
+  "bookId": "griffiths-qm",
+  "title": "The Wave Function",
+  "subtitle": "What ψ is, what it is not, and why probability and momentum live inside it",
+  "chapterLabel": "Chapter 1 · The Wave Function",
+  "pageRefs": "Chapter 1, §§1.1–1.6, pp. 1–21 (3rd ed.)",
+  "estimatedMinutes": 34,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Probability density and normalization of a continuous distribution"
+    },
+    {
+      "label": "Complex numbers and Euler's formula"
+    },
+    {
+      "label": "Fourier intuition for wave number (refresher included)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "wavefunction",
+      "label": "Wave function",
+      "description": "A complex-valued function ψ(x,t) whose modulus squared gives the probability density for position."
+    },
+    {
+      "id": "born-rule",
+      "label": "Born rule",
+      "description": "P(a ≤ x ≤ b) = ∫_a^b |ψ(x,t)|² dx; probabilities come from amplitudes, not amplitudes themselves."
+    },
+    {
+      "id": "normalization",
+      "label": "Normalization",
+      "description": "∫ |ψ|² dx = 1; wave functions differing by a global phase describe the same physical state."
+    },
+    {
+      "id": "momentum-operator",
+      "label": "Momentum operator",
+      "description": "p̂ = −iħ ∂/∂x; expectation values are ⟨p⟩ = ∫ ψ* p̂ ψ dx."
+    },
+    {
+      "id": "uncertainty-principle",
+      "label": "Uncertainty principle",
+      "description": "σ_x σ_p ≥ ħ/2 for any state; a narrow position packet must have broad momentum spread."
+    },
+    {
+      "id": "schrodinger-equation",
+      "label": "Schrödinger equation",
+      "description": "iħ ∂ψ/∂t = −(ħ²/2m)∂²ψ/∂x² + Vψ; the equation of motion for ψ."
+    }
+  ],
+  "objectives": [
+    "State the Born rule and compute probabilities from ψ.",
+    "Normalize a wave function and explain why global phase is unobservable.",
+    "Compute expectation values and uncertainties for a given wave function.",
+    "Derive the momentum operator from the de Broglie plane wave.",
+    "Explain why the uncertainty principle is a property of wave packets, not an imperfection of instruments."
+  ],
+  "definitions": [
+    {
+      "term": "Wave function",
+      "symbol": "Ψ(x,t)",
+      "meaning": "Complex amplitude for the position of a particle; |Ψ|² is the position probability density."
+    },
+    {
+      "term": "Probability density",
+      "symbol": "ρ(x,t) = |Ψ(x,t)|²",
+      "meaning": "Probability per unit length; must integrate to 1."
+    },
+    {
+      "term": "Normalizable state",
+      "symbol": "∫|Ψ|² dx < ∞",
+      "meaning": "A state that can be rescaled to unit total probability; not every solution of the Schrödinger equation is normalizable."
+    },
+    {
+      "term": "Expectation value",
+      "symbol": "⟨Q⟩ = ∫ Ψ* Q̂ Ψ dx",
+      "meaning": "The average of Q over many identical preparations, weighted by |Ψ|² (for Hermitian Q̂)."
+    },
+    {
+      "term": "Uncertainty",
+      "symbol": "σ_A = √(⟨A²⟩ − ⟨A⟩²)",
+      "meaning": "Standard deviation of the measurement outcomes of observable A."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Born rule",
+      "latex": "P(a \\le x \\le b) = \\int_a^b |\\Psi(x,t)|^2\\,dx",
+      "note": "Probability as an integral of a density."
+    },
+    {
+      "label": "Normalization",
+      "latex": "\\int_{-\\infty}^{\\infty} |\\Psi(x,t)|^2\\,dx = 1",
+      "note": "Required for a physically realizable single particle."
+    },
+    {
+      "label": "Momentum operator",
+      "latex": "\\hat p = -i\\hbar\\frac{\\partial}{\\partial x}",
+      "note": "From the plane wave exp(i(kx − ωt)) with p = ħk."
+    },
+    {
+      "label": "Expectation value",
+      "latex": "\\langle p\\rangle = \\int_{-\\infty}^{\\infty} \\Psi^*\\left(-i\\hbar\\frac{\\partial\\Psi}{\\partial x}\\right)dx",
+      "note": "Must yield a real number for normalizable Ψ."
+    },
+    {
+      "label": "Schrödinger equation",
+      "latex": "i\\hbar\\frac{\\partial\\Psi}{\\partial t} = -\\frac{\\hbar^2}{2m}\\frac{\\partial^2\\Psi}{\\partial x^2} + V\\Psi",
+      "note": "Linear in Ψ, so superpositions evolve independently."
+    },
+    {
+      "label": "Uncertainty relation",
+      "latex": "\\sigma_x\\sigma_p \\ge \\frac{\\hbar}{2}",
+      "note": "Equality for a Gaussian wave packet."
+    }
+  ],
+  "researchConnections": [
+    "Wave-function neural networks (FermiNet, PauliNet) learn antisymmetric amplitudes for many-electron systems directly, using the Born rule for energies and forces.",
+    "Normalizing flows are the classical-machine-learning analogue of normalization: invertible maps turning a simple density into a complex one.",
+    "Quantum-enhanced machine learning and variational quantum algorithms use parameterized wave functions optimized by expectation values, exactly the formalism of this chapter."
+  ],
+  "widgets": [
+    "WavefunctionExplorer",
+    "InteractiveEquation",
+    "Derivation"
+  ],
+  "narrationId": "wave-function",
+  "status": "complete"
+}

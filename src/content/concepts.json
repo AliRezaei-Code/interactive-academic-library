@@ -1,0 +1,643 @@
+[
+  {
+    "id": "probability",
+    "label": "Probability",
+    "domain": "mathematics",
+    "description": "A measure on outcomes normalised to 1. Conditional probability, expectation, and independence are its basic grammar.",
+    "prerequisites": [],
+    "link": "/lab?w=distribution",
+    "linkLabel": "Distribution Explorer · Lab"
+  },
+  {
+    "id": "vector-space",
+    "label": "Vector space",
+    "domain": "mathematics",
+    "description": "A set closed under addition and scalar multiplication. Vectors are the objects; linear combinations are the operations that matter.",
+    "prerequisites": [],
+    "link": "/read/griffiths-electrodynamics/vector-analysis",
+    "linkLabel": "Vector Analysis · Griffiths"
+  },
+  {
+    "id": "linear-combination",
+    "label": "Linear combination",
+    "domain": "mathematics",
+    "description": "A sum a·u + b·v + … of scaled vectors. The set of all such sums is the span.",
+    "prerequisites": [
+      "vector-space"
+    ],
+    "link": "/read/griffiths-electrodynamics/vector-analysis",
+    "linkLabel": "Vector Analysis · Griffiths"
+  },
+  {
+    "id": "linear-independence",
+    "label": "Linear independence",
+    "domain": "mathematics",
+    "description": "Vectors are linearly independent when the only way to combine them to zero is with all coefficients zero.",
+    "prerequisites": [
+      "linear-combination"
+    ],
+    "link": "/read/griffiths-electrodynamics/vector-analysis",
+    "linkLabel": "Vector Analysis · Griffiths"
+  },
+  {
+    "id": "matrix-transformation",
+    "label": "Matrix transformation",
+    "domain": "mathematics",
+    "description": "A matrix acts on vectors as a linear map: columns are the images of the basis vectors.",
+    "prerequisites": [
+      "linear-combination"
+    ],
+    "link": "/lab?w=matrix",
+    "linkLabel": "Matrix Transformer · Lab"
+  },
+  {
+    "id": "determinant",
+    "label": "Determinant",
+    "domain": "mathematics",
+    "description": "The signed area/volume scale factor of a linear map. Zero exactly when the map collapses a dimension and is not invertible.",
+    "prerequisites": [
+      "matrix-transformation"
+    ],
+    "link": "/lab?w=matrix",
+    "linkLabel": "Matrix Transformer · Lab"
+  },
+  {
+    "id": "eigenvector",
+    "label": "Eigenvector & eigenvalue",
+    "domain": "mathematics",
+    "description": "A direction Av = λv that the matrix stretches by λ without rotating. Eigenvalues are the roots of det(A − λI) = 0.",
+    "prerequisites": [
+      "matrix-transformation",
+      "determinant"
+    ],
+    "link": "/lab?w=matrix",
+    "linkLabel": "Matrix Transformer · Lab"
+  },
+  {
+    "id": "singular-value",
+    "label": "Singular values & SVD",
+    "domain": "mathematics",
+    "description": "Non-negative stretch factors along orthogonal principal directions; singular values are √eigenvalues of AᵀA. The basis of low-rank approximation and PCA.",
+    "prerequisites": [
+      "eigenvector",
+      "matrix-transformation"
+    ],
+    "link": "/lab?w=calculator",
+    "linkLabel": "Linear Algebra Workbench · Lab"
+  },
+  {
+    "id": "partial-derivative",
+    "label": "Partial derivative",
+    "domain": "mathematics",
+    "description": "Rate of change with respect to one variable while the others are held fixed.",
+    "prerequisites": [],
+    "link": "/read/feynman-lectures-vol2/vector-fields",
+    "linkLabel": "Differential Calculus of Vector Fields · Feynman"
+  },
+  {
+    "id": "gradient",
+    "label": "Gradient ∇φ",
+    "domain": "mathematics",
+    "description": "The vector of partial derivatives: points toward steepest increase of a scalar field and is perpendicular to its level sets.",
+    "prerequisites": [
+      "partial-derivative",
+      "vector-space"
+    ],
+    "link": "/read/feynman-lectures-vol2/vector-fields",
+    "linkLabel": "Differential Calculus of Vector Fields · Feynman"
+  },
+  {
+    "id": "vector-field",
+    "label": "Vector field",
+    "domain": "mathematics",
+    "description": "A vector attached to every point of space, such as fluid velocity or electric field.",
+    "prerequisites": [
+      "vector-space"
+    ],
+    "link": "/read/feynman-lectures-vol2/vector-fields",
+    "linkLabel": "Differential Calculus of Vector Fields · Feynman"
+  },
+  {
+    "id": "divergence",
+    "label": "Divergence ∇·F",
+    "domain": "mathematics",
+    "description": "Local outward flux per unit volume: measures sources and sinks of a vector field.",
+    "prerequisites": [
+      "vector-field",
+      "partial-derivative"
+    ],
+    "link": "/read/feynman-lectures-vol2/vector-fields",
+    "linkLabel": "Differential Calculus of Vector Fields · Feynman"
+  },
+  {
+    "id": "curl",
+    "label": "Curl ∇×F",
+    "domain": "mathematics",
+    "description": "Local circulation per unit area: a vector along the axis of maximal rotation of the field.",
+    "prerequisites": [
+      "vector-field",
+      "partial-derivative"
+    ],
+    "link": "/read/griffiths-electrodynamics/vector-analysis",
+    "linkLabel": "Vector Analysis · Griffiths"
+  },
+  {
+    "id": "divergence-theorem",
+    "label": "Divergence theorem",
+    "domain": "mathematics",
+    "description": "∫_V (∇·F) dV = ∮_S F·da. Total source strength equals the net flux through the closed boundary.",
+    "prerequisites": [
+      "divergence"
+    ],
+    "link": "/read/griffiths-electrodynamics/vector-analysis",
+    "linkLabel": "Vector Analysis · Griffiths"
+  },
+  {
+    "id": "stokes-theorem",
+    "label": "Stokes' theorem",
+    "domain": "mathematics",
+    "description": "∫_S (∇×F)·da = ∮_C F·dl. Total circulation through a surface equals the line integral around its edge.",
+    "prerequisites": [
+      "curl"
+    ],
+    "link": "/read/griffiths-electrodynamics/vector-analysis",
+    "linkLabel": "Vector Analysis · Griffiths"
+  },
+  {
+    "id": "complex-numbers",
+    "label": "Complex numbers",
+    "domain": "mathematics",
+    "description": "Numbers a + bi with i² = −1. Amplitudes in quantum mechanics are complex because relative phase is physically observable.",
+    "prerequisites": [],
+    "link": "/read/griffiths-qm/wave-function",
+    "linkLabel": "The Wave Function · Griffiths & Schroeter"
+  },
+  {
+    "id": "calculus-of-variations",
+    "label": "Calculus of variations",
+    "domain": "mathematics",
+    "description": "Optimizing functionals over curves. The analogue of setting a derivative to zero when the unknown is a whole function.",
+    "prerequisites": [
+      "partial-derivative"
+    ],
+    "link": "/read/hamill-lagrangians/calculus-of-variations",
+    "linkLabel": "The Calculus of Variations · Hamill"
+  },
+  {
+    "id": "euler-lagrange",
+    "label": "Euler–Lagrange equation",
+    "domain": "mathematics",
+    "description": "∂F/∂y − d/dx(∂F/∂y′) = 0: the differential equation a curve must satisfy to make ∫F(x,y,y′)dx stationary.",
+    "prerequisites": [
+      "calculus-of-variations"
+    ],
+    "link": "/read/hamill-lagrangians/calculus-of-variations",
+    "linkLabel": "The Calculus of Variations · Hamill"
+  },
+  {
+    "id": "symmetry",
+    "label": "Symmetry",
+    "domain": "physics",
+    "description": "A transformation that leaves the action (or equations of motion) unchanged. Symmetries generate conservation laws.",
+    "prerequisites": [],
+    "link": "/read/landau-mechanics/least-action",
+    "linkLabel": "The Principle of Least Action · Landau & Lifshitz"
+  },
+  {
+    "id": "lagrangian",
+    "label": "Lagrangian L = T − V",
+    "domain": "physics",
+    "description": "A scalar function of coordinates and velocities that encodes the dynamics through the Euler–Lagrange equations.",
+    "prerequisites": [
+      "euler-lagrange",
+      "symmetry"
+    ],
+    "link": "/read/landau-mechanics/least-action",
+    "linkLabel": "The Principle of Least Action · Landau & Lifshitz"
+  },
+  {
+    "id": "least-action",
+    "label": "Principle of least action",
+    "domain": "physics",
+    "description": "The path actually taken by a mechanical system makes S = ∫L dt stationary against small variations with fixed endpoints.",
+    "prerequisites": [
+      "lagrangian"
+    ],
+    "link": "/read/landau-mechanics/least-action",
+    "linkLabel": "The Principle of Least Action · Landau & Lifshitz"
+  },
+  {
+    "id": "noether-theorem",
+    "label": "Noether's theorem",
+    "domain": "physics",
+    "description": "Every continuous symmetry of the action yields a conserved quantity: time translation gives energy, space translation momentum, rotation angular momentum.",
+    "prerequisites": [
+      "least-action",
+      "symmetry"
+    ],
+    "link": "/read/landau-mechanics/least-action",
+    "linkLabel": "The Principle of Least Action · Landau & Lifshitz"
+  },
+  {
+    "id": "hamiltonian",
+    "label": "Hamiltonian",
+    "domain": "physics",
+    "description": "The Legendre transform of L: H = p·q̇ − L. It generates time evolution and, in quantum mechanics, becomes the energy operator.",
+    "prerequisites": [
+      "lagrangian"
+    ],
+    "link": "/read/landau-mechanics/least-action",
+    "linkLabel": "The Principle of Least Action · Landau & Lifshitz"
+  },
+  {
+    "id": "brachistochrone",
+    "label": "Brachistochrone",
+    "domain": "mathematics",
+    "description": "The curve of fastest descent under gravity. The Euler–Lagrange equation gives a cycloid — the historical spark for variational calculus.",
+    "prerequisites": [
+      "euler-lagrange"
+    ],
+    "link": "/read/hamill-lagrangians/calculus-of-variations",
+    "linkLabel": "The Calculus of Variations · Hamill"
+  },
+  {
+    "id": "conservation-of-energy",
+    "label": "Conservation of energy",
+    "domain": "physics",
+    "description": "Energy changes form but the total of an isolated system is constant. It follows from time-translation symmetry of the action.",
+    "prerequisites": [
+      "symmetry",
+      "least-action"
+    ],
+    "link": "/read/feynman-lectures-vol1/conservation-of-energy",
+    "linkLabel": "Conservation of Energy · Feynman"
+  },
+  {
+    "id": "special-relativity",
+    "label": "Special relativity",
+    "domain": "physics",
+    "description": "The laws of physics are the same in every inertial frame, and the speed of light c is the same in every inertial frame.",
+    "prerequisites": [
+      "symmetry"
+    ],
+    "link": "/read/landau-fields/spacetime-interval",
+    "linkLabel": "Spacetime Interval · Landau & Lifshitz"
+  },
+  {
+    "id": "spacetime-interval",
+    "label": "Spacetime interval",
+    "domain": "physics",
+    "description": "s² = c²Δt² − |Δr|², invariant under Lorentz boosts. It replaces Euclidean distance and time separately.",
+    "prerequisites": [
+      "special-relativity",
+      "vector-space"
+    ],
+    "link": "/read/landau-fields/spacetime-interval",
+    "linkLabel": "Spacetime Interval · Landau & Lifshitz"
+  },
+  {
+    "id": "lorentz-transformation",
+    "label": "Lorentz transformation",
+    "domain": "physics",
+    "description": "Hyperbolic rotation mixing space and time that leaves the interval invariant and preserves c.",
+    "prerequisites": [
+      "spacetime-interval"
+    ],
+    "link": "/read/landau-fields/spacetime-interval",
+    "linkLabel": "Spacetime Interval · Landau & Lifshitz"
+  },
+  {
+    "id": "proper-time",
+    "label": "Proper time",
+    "domain": "physics",
+    "description": "Time measured by a clock carried along a worldline: dτ = ds/c. All observers agree on it.",
+    "prerequisites": [
+      "spacetime-interval"
+    ],
+    "link": "/read/landau-fields/spacetime-interval",
+    "linkLabel": "Spacetime Interval · Landau & Lifshitz"
+  },
+  {
+    "id": "maxwell-equations",
+    "label": "Maxwell's equations",
+    "domain": "physics",
+    "description": "Divergence and curl equations for E and B that unify electricity, magnetism, and light.",
+    "prerequisites": [
+      "divergence",
+      "curl",
+      "stokes-theorem"
+    ],
+    "link": "/read/feynman-lectures-vol2/vector-fields",
+    "linkLabel": "Vector Fields · Feynman Vol. II"
+  },
+  {
+    "id": "equivalence-principle",
+    "label": "Equivalence principle",
+    "domain": "physics",
+    "description": "A freely falling frame is locally indistinguishable from an inertial frame in empty space; gravity and acceleration are locally the same.",
+    "prerequisites": [
+      "special-relativity",
+      "symmetry"
+    ],
+    "link": "/read/feynman-gravitation/equivalence-principle",
+    "linkLabel": "The Principle of Equivalence · Feynman"
+  },
+  {
+    "id": "gravitational-redshift",
+    "label": "Gravitational redshift",
+    "domain": "physics",
+    "description": "Clocks deeper in a gravitational potential run slower; light climbing out is redshifted by Δf/f ≈ gh/c².",
+    "prerequisites": [
+      "equivalence-principle"
+    ],
+    "link": "/read/feynman-gravitation/equivalence-principle",
+    "linkLabel": "The Principle of Equivalence · Feynman"
+  },
+  {
+    "id": "curved-spacetime",
+    "label": "Curved spacetime",
+    "domain": "physics",
+    "description": "Gravity is the curvature of a pseudo-Riemannian metric g_μν(x). Free particles follow geodesics.",
+    "prerequisites": [
+      "equivalence-principle",
+      "spacetime-interval"
+    ],
+    "link": "/read/feynman-gravitation/equivalence-principle",
+    "linkLabel": "The Principle of Equivalence · Feynman"
+  },
+  {
+    "id": "probability-amplitude",
+    "label": "Probability amplitude",
+    "domain": "physics",
+    "description": "A complex number whose squared modulus is a probability. Indistinguishable alternatives add as amplitudes before squaring.",
+    "prerequisites": [
+      "complex-numbers",
+      "vector-space"
+    ],
+    "link": "/read/feynman-lectures-vol3/quantum-behavior",
+    "linkLabel": "Quantum Behavior · Feynman Vol. III"
+  },
+  {
+    "id": "superposition",
+    "label": "Superposition",
+    "domain": "physics",
+    "description": "If a system can be in state A or state B, it can be in a linear combination αA + βB; amplitudes interfere.",
+    "prerequisites": [
+      "probability-amplitude"
+    ],
+    "link": "/read/feynman-lectures-vol3/quantum-behavior",
+    "linkLabel": "Quantum Behavior · Feynman Vol. III"
+  },
+  {
+    "id": "double-slit",
+    "label": "Double-slit interference",
+    "domain": "physics",
+    "description": "Electrons build a fringe pattern one dot at a time when the path is unobserved, and lose it when which-path information exists.",
+    "prerequisites": [
+      "probability-amplitude",
+      "superposition"
+    ],
+    "link": "/read/feynman-lectures-vol3/quantum-behavior",
+    "linkLabel": "Quantum Behavior · Feynman Vol. III"
+  },
+  {
+    "id": "wavefunction",
+    "label": "Wave function ψ",
+    "domain": "physics",
+    "description": "A normalizable complex amplitude whose modulus squared gives the probability density for position.",
+    "prerequisites": [
+      "probability-amplitude",
+      "superposition"
+    ],
+    "link": "/read/griffiths-qm/wave-function",
+    "linkLabel": "The Wave Function · Griffiths & Schroeter"
+  },
+  {
+    "id": "schrodinger-equation",
+    "label": "Schrödinger equation",
+    "domain": "physics",
+    "description": "iħ ∂ψ/∂t = Ĥψ. Linear, first order in time, and the engine of non-relativistic quantum dynamics.",
+    "prerequisites": [
+      "wavefunction",
+      "partial-derivative"
+    ],
+    "link": "/read/griffiths-qm/wave-function",
+    "linkLabel": "The Wave Function · Griffiths & Schroeter"
+  },
+  {
+    "id": "uncertainty-principle",
+    "label": "Uncertainty principle",
+    "domain": "physics",
+    "description": "Δx Δp ≥ ħ/2 for any state. A narrow position packet has a broad momentum distribution because ψ and its Fourier transform are conjugate.",
+    "prerequisites": [
+      "wavefunction",
+      "complex-numbers"
+    ],
+    "link": "/read/griffiths-qm/wave-function",
+    "linkLabel": "The Wave Function · Griffiths & Schroeter"
+  },
+  {
+    "id": "information-entropy",
+    "label": "Information entropy",
+    "domain": "computation",
+    "description": "Average missing information in bits or nats: H = −∑ p log p. In physics, S = k_B ln Ω.",
+    "prerequisites": [
+      "probability"
+    ],
+    "link": "/read/feynman-computation/reversible-computation",
+    "linkLabel": "Thermodynamics of Computing · Feynman"
+  },
+  {
+    "id": "reversible-computation",
+    "label": "Reversible computation",
+    "domain": "computation",
+    "description": "Computation using one-to-one gates (CNOT, Toffoli) so that no logical information is discarded.",
+    "prerequisites": [
+      "information-entropy",
+      "matrix-transformation"
+    ],
+    "link": "/read/feynman-computation/reversible-computation",
+    "linkLabel": "Thermodynamics of Computing · Feynman"
+  },
+  {
+    "id": "landauer-principle",
+    "label": "Landauer's principle",
+    "domain": "computation",
+    "description": "Erasing one bit of information must dissipate at least k_B T ln 2 into the environment.",
+    "prerequisites": [
+      "reversible-computation",
+      "information-entropy"
+    ],
+    "link": "/read/feynman-computation/reversible-computation",
+    "linkLabel": "Thermodynamics of Computing · Feynman"
+  },
+  {
+    "id": "turing-machine",
+    "label": "Turing machine",
+    "domain": "computation",
+    "description": "An abstract tape-and-head model of effective computation; universal Turing machines can simulate any other.",
+    "prerequisites": [],
+    "link": "/book/feynman-computation",
+    "linkLabel": "Feynman Lectures on Computation (catalogued)"
+  },
+  {
+    "id": "qubit",
+    "label": "Qubit",
+    "domain": "computation",
+    "description": "A unit vector α|0⟩ + β|1⟩ in ℂ². Unlike a classical bit, it can be in superposition and carry relative phase.",
+    "prerequisites": [
+      "superposition",
+      "complex-numbers"
+    ],
+    "link": "/read/nielsen-chuang/quantum-circuits",
+    "linkLabel": "Quantum Circuits · Nielsen & Chuang"
+  },
+  {
+    "id": "bloch-sphere",
+    "label": "Bloch sphere",
+    "domain": "computation",
+    "description": "Every pure single-qubit state corresponds to a point on the unit sphere up to global phase; gates are rotations of this sphere.",
+    "prerequisites": [
+      "qubit"
+    ],
+    "link": "/read/nielsen-chuang/quantum-circuits",
+    "linkLabel": "Quantum Circuits · Nielsen & Chuang"
+  },
+  {
+    "id": "quantum-gates",
+    "label": "Quantum gates",
+    "domain": "computation",
+    "description": "Unitary 2×2 (or 2ⁿ×2ⁿ) matrices acting on qubits. H, X, Y, Z, S, T and CNOT are the elementary building blocks.",
+    "prerequisites": [
+      "qubit",
+      "matrix-transformation"
+    ],
+    "link": "/read/nielsen-chuang/quantum-circuits",
+    "linkLabel": "Quantum Circuits · Nielsen & Chuang"
+  },
+  {
+    "id": "entanglement",
+    "label": "Entanglement",
+    "domain": "computation",
+    "description": "A joint state that cannot be written as a product of single-qubit states, such as (|00⟩ + |11⟩)/√2.",
+    "prerequisites": [
+      "quantum-gates",
+      "superposition"
+    ],
+    "link": "/read/nielsen-chuang/quantum-circuits",
+    "linkLabel": "Quantum Circuits · Nielsen & Chuang"
+  },
+  {
+    "id": "quantum-computation",
+    "label": "Quantum computation",
+    "domain": "computation",
+    "description": "Information processing with qubits, unitary circuits, and measurement. Interference and entanglement enable new algorithms.",
+    "prerequisites": [
+      "qubit",
+      "quantum-gates",
+      "reversible-computation"
+    ],
+    "link": "/read/nielsen-chuang/quantum-circuits",
+    "linkLabel": "Quantum Circuits · Nielsen & Chuang"
+  },
+  {
+    "id": "actual-infinity",
+    "label": "Actual infinity",
+    "domain": "philosophy",
+    "description": "A completed infinite totality treated as a finished whole. Avicenna argues mathematical magnitudes, ordered numbers, and numbered things cannot be actually infinite.",
+    "prerequisites": [
+      "bijection",
+      "whole-part-inequality"
+    ],
+    "link": "/read/avicenna-infinity/mapping-argument",
+    "linkLabel": "Avicenna's Mapping Argument"
+  },
+  {
+    "id": "potential-infinity",
+    "label": "Potential infinity",
+    "domain": "philosophy",
+    "description": "A magnitude or series that can always be extended or divided further, without ever being completed as an infinite whole.",
+    "prerequisites": [],
+    "link": "/read/avicenna-infinity/mapping-argument",
+    "linkLabel": "Avicenna's Mapping Argument"
+  },
+  {
+    "id": "bijection",
+    "label": "Bijection",
+    "domain": "philosophy",
+    "description": "A one-to-one and onto correspondence. Avicenna used correspondence as a criterion for equal size and built his Mapping Argument on it.",
+    "prerequisites": [],
+    "link": "/read/avicenna-infinity/mapping-argument",
+    "linkLabel": "Avicenna's Mapping Argument"
+  },
+  {
+    "id": "whole-part-inequality",
+    "label": "Whole–part inequality",
+    "domain": "philosophy",
+    "description": "A whole is greater than any proper part. Combined with bijections, it generates Avicenna's contradiction for actual infinity.",
+    "prerequisites": [
+      "bijection"
+    ],
+    "link": "/read/avicenna-infinity/mapping-argument",
+    "linkLabel": "Avicenna's Mapping Argument"
+  },
+  {
+    "id": "mathematical-finitism",
+    "label": "Mathematical finitism",
+    "domain": "philosophy",
+    "description": "Avicenna's position that mathematical collections cannot be actually infinite, though they may be potentially infinite.",
+    "prerequisites": [
+      "actual-infinity",
+      "potential-infinity",
+      "whole-part-inequality"
+    ],
+    "link": "/read/avicenna-infinity/mapping-argument",
+    "linkLabel": "Avicenna's Mapping Argument"
+  },
+  {
+    "id": "normal-distribution",
+    "label": "Normal distribution",
+    "domain": "mathematics",
+    "description": "The bell-shaped Gaussian density with mean μ and variance σ². The Central Limit Theorem explains its ubiquity.",
+    "prerequisites": [
+      "probability"
+    ],
+    "link": "/lab?w=distribution",
+    "linkLabel": "Distribution Explorer · Lab"
+  },
+  {
+    "id": "bayes-theorem",
+    "label": "Bayes' theorem",
+    "domain": "mathematics",
+    "description": "P(A|B) = P(B|A)P(A)/P(B). It turns a prior and a likelihood into a posterior and exposes base-rate neglect.",
+    "prerequisites": [
+      "probability"
+    ],
+    "link": "/lab?w=bayes",
+    "linkLabel": "Bayes Explorer · Lab"
+  },
+  {
+    "id": "gradient-descent",
+    "label": "Gradient descent",
+    "domain": "computation",
+    "description": "Iteratively stepping opposite the gradient: x ← x − η∇f(x). The workhorse of modern optimization.",
+    "prerequisites": [
+      "gradient",
+      "partial-derivative"
+    ],
+    "link": "/lab?w=gradient",
+    "linkLabel": "Gradient Descent Lab · Lab"
+  },
+  {
+    "id": "neural-network",
+    "label": "Neural network",
+    "domain": "computation",
+    "description": "Compositions of affine maps and nonlinear activations whose parameters are fit by gradient-based optimization.",
+    "prerequisites": [
+      "gradient-descent",
+      "matrix-transformation"
+    ],
+    "link": null,
+    "linkLabel": "Not yet written — catalogued concept"
+  }
+]

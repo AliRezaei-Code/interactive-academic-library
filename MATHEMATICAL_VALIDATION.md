@@ -1,0 +1,148 @@
+# Mathematical Validation
+
+This document records **how the mathematics in Theoria is checked**, what was verified on 2026-12-27, and what is explicitly *not* claimed. Every number shown in a widget, interactive equation, worked example or exercise is computed at runtime by the pure TypeScript engine in `src/engine/`; nothing is pre-baked into the UI.
+
+Validation has four independent layers:
+
+1. **Engine unit tests (Vitest, 39 tests)** — exact values, edge cases, invalid inputs and convergence behaviour for linear algebra, calculus, probability, complex numbers, quantum states/gates and answer validation.
+2. **Content-integrity tests (Vitest, 5 tests)** — every implemented module has real TOC coverage, required conceptual layers, exercises, definitions, equations, a complete narration script and a valid concept-graph footprint.
+3. **Browser verification (Playwright, 29 tests, real headless Chrome)** — every widget is driven through real inputs and its live readouts are compared to independently known values (listed below). Each test also fails on any console or page error.
+4. **Narration cross-check** — lecture scripts must state the same formulas and numbers as the written chapters and may not contain raw LaTeX in spoken text (`scripts/generate_narration.py` validates all 12 scripts, 0 errors).
+
+Run everything locally:
+
+```bash
+npm test                              # 44 Vitest tests
+npm run build && npm run preview &    # production build on :4173
+npm run test:e2e                      # 29 Playwright tests
+npm run narration:validate            # narration schema + spoken-language checks
+npm run audio:validate -- --require-all-audio
+```
+
+**Result (last run, 2026-12-27):** 44/44 unit & content tests pass · 29/29 browser tests pass · 12/12 narration scripts valid · 12/12 generated MP3s decode cleanly with 0 errors and 0 warnings. Module statuses were advanced to `complete` only after these checks passed.
+
+---
+
+## 1. Engine inventory and unit-test coverage
+
+| Engine module | What it computes | Representative checks (all in `tests/engine/`) |
+|---|---|---|
+| `mathematics/linalg.ts` | Vectors, dot/cross products, norms, matrix multiply, determinant, RREF, rank, null space, linear (in)dependence, inverse & linear solve, Gram–Schmidt, symmetric eigen-decomposition (2×2 analytic, Jacobi for larger), singular values, 2×2 / symmetric-3×3 eigenvalues | Cross product & norm identities; rejection of mismatched dimensions and zero-vector normalization; singular matrix has det 0 and is rejected by `solve`; RREF/rank/null-space consistency; 90° rotation has eigenvalues ±i; Jacobi diagonalisation reconstructs A; zero matrix handled; unsupported non-symmetric 3×3 eigenvalues rejected explicitly rather than faked (`linalg.test.ts`, 14 tests) |
+| `mathematics/calculus.ts` | Numerical differentiation, Simpson integration, gradient/Hessian, Newton step, gradient descent with divergence detection | Derivative vs analytic; Simpson quadrature exact for cubics/quadratics; Hessian of quadratic; gradient descent converges on a convex bowl and flags divergence when the step is too large (`calculus-quantum.test.ts`) |
+| `mathematics/probability.ts` | Error function, normal pdf/cdf/inverse quantiles, binomial, Poisson, exponential, Bayes posterior, expectation/variance, sample statistics, seeded normal sampler | erf accuracy; pdf integrates/normalises; canonical normal probabilities (68–95–99.7); binomial & Poisson normalise; exponential cdf edge cases; classic rare-disease posterior; rejection of p(D)=0 and invalid parameters; deterministic seeded samples (`probability.test.ts`, 13 tests) |
+| `mathematics/complex.ts` | Complex arithmetic, modulus, argument, polar form | Multiplication and modulus (`calculus-quantum.test.ts`) |
+| `mathematics/quantum.ts` | Single-qubit states, Bloch vector, Pauli/H/phase/T gates, multi-qubit tensor products, CNOT with arbitrary control/target, measurement probabilities, entanglement check | Bloch parametrisation round-trip; gate action on |0⟩/|1⟩; H+CNOT → Bell state with 50/50 marginals; CNOT on all basis inputs; unnormalised/invalid input rejection (`calculus-quantum.test.ts`, 5 tests) |
+| `assessment/validate.ts` | Numeric answers with tolerance and units, multiple choice, matrix parsing (several bracket formats) & comparison, proof self-assessment | Tolerance boundaries; matrix parsing formats; wrong-dimension rejection (`calculus-quantum.test.ts`) |
+
+Additional content-integrity tests (`tests/engine/content.test.ts`) verify: 24 works catalogued with non-empty TOCs; 12 implemented modules map to real TOC nodes with honest book status (only a fully covered work may be `complete`); every chapter has the required metadata, narration and deep sections; every narration script is complete, spoken-language, with active recall and contextual controls; the 57-concept prerequisite graph is connected and every edge points to a real concept.
+
+---
+
+## 2. Per-module review
+
+Each row lists the central mathematical claims of the module, the computation that backs it, and the browser test that exercised it in real Chrome.
+
+### 1. Landau & Lifshitz, *Mechanics* — The Principle of Least Action (`landau-mechanics/least-action`)
+- **Claims:** action functional $S=\int L\,dt$; Euler–Lagrange equation derived from stationarity for fixed endpoints; free-particle $L=\tfrac12 m v^2$; energy $E=v\partial L/\partial v-L$; cyclic coordinate ⇒ conserved momentum; pendulum small-angle period $2\pi\sqrt{\ell/g}$.
+- **Computation & verification:** `ActionExplorer` integrates the action numerically for $x(t)=t+\varepsilon\sin(\pi t)$ on $[0,1]$, $m=1$. At $\varepsilon=0$ the straight-line excess is exactly $0$; at $\varepsilon=1.2$ the test asserts excess $\approx 3.55 = \tfrac14\pi^2\varepsilon^2$ from the analytic evaluation of the functional. Pendulum energy bars are driven by a symplectic integrator; setting damping $b$ produces positive dissipated energy while total energy decreases.
+- **E2E:** `widgets.spec.ts` › ActionExplorer; reading specs render and solve its numeric exercise ($4.9348\ \mathrm{J\,s}$).
+
+### 2. Landau & Lifshitz, *Classical Theory of Fields* — Spacetime Interval (`landau-fields/spacetime-interval`)
+- **Claims:** $ds^2=c^2dt^2-dx^2$ invariant under boosts; $\gamma=1/\sqrt{1-\beta^2}$; time dilation; proper time; interval sign classifies timelike/spacelike/lightlike separation.
+- **Computation & verification:** `LorentzExplorer` boosts event A and B by $\beta$ and recomputes primed coordinates. Browser test sets $\beta=0.8$ and asserts $\gamma=1.6667$ (exact $5/3$), that $s^2$ is unchanged, and that the independent `s′² check` agrees. Moving event B to $x=3.5$, $ct=0.5$ yields spacelike separation, as asserted.
+- **E2E:** `widgets.spec.ts` › LorentzExplorer.
+
+### 3. Feynman Lectures Vol. I — Conservation of Energy (`feynman-lectures-vol1/conservation-of-energy`)
+- **Claims:** $T=\tfrac12 mv^2$; work–energy theorem; mechanical energy conserved without damping, dissipated with friction; relativistic energy $E=\gamma mc^2$ reduces to $mc^2+\tfrac12mv^2$.
+- **Computation & verification:** `EnergyLab` integrates the pendulum equations of motion; the browser test toggles play/pause, asserts the total-energy readout is positive (in joules), and after raising damping to $0.4$ and letting it run, the dissipated-energy bar becomes strictly positive.
+- **E2E:** `widgets.spec.ts` › EnergyLab.
+
+### 4. Feynman Lectures Vol. II — Differential Calculus of Vector Fields (`feynman-lectures-vol2/vector-fields`)
+- **Claims:** gradient and directional derivative $D_{\hat n}\phi=\nabla\phi\cdot\hat n$; divergence as flux per unit area; curl as circulation per unit area; $\nabla\times(\nabla\phi)=0$, $\nabla\cdot(\nabla\times\mathbf F)=0$.
+- **Computation & verification:** `VectorFieldExplorer` computes flux and circulation by numerical quadrature around a square test box and compares them to the analytic field's exact divergence/curl. Test: radial field $\mathbf F=(x,y)$ at a $0.15$ box gives exact $\nabla\cdot\mathbf F=2.00$ and flux/area $\approx 2$; vortex field $(-y,x)$ gives $\nabla\cdot\mathbf F=0.00$ and $\nabla\times\mathbf F=2.00$. `InteractiveEquation` directional derivative at $\theta=90°$ to the gradient is $0.000$. The JavaScript `CodePlayground` runs a live numerical divergence computation and reports agreement with the exact value.
+- **E2E:** `widgets.spec.ts` › VectorFieldExplorer; CodePlayground & interactive-equation test.
+
+### 5. Feynman Lectures Vol. III — Quantum Behavior (`feynman-lectures-vol3/quantum-behavior`)
+- **Claims:** two-path amplitude $A=A_1+A_2$, intensity $P=|A_1+A_2|^2$; which-path distinguishability $D$ gives visibility $V=\sqrt{1-D^2}$; de Broglie $p=h/\lambda$.
+- **Computation & verification:** `DoubleSlitExplorer` accumulates individual electron detections (real sampled arrivals, not just a drawn curve), switches to classical bullets/wave modes. Test asserts detections increase by ≥ 200 after firing 220 electrons, $V=0.00$ at distinguishability 1, $V=1.00$ at 0, and that the bullets/wave descriptions swap correctly.
+- **E2E:** `widgets.spec.ts` › DoubleSlitExplorer.
+
+### 6. Feynman Lectures on Computation — Reversible Computation (`feynman-computation/reversible-computation`)
+- **Claims:** Landauer cost $k_BT\ln 2$ per erased bit; $N$-bit erasure cost $Nk_BT\ln 2$; reversible gates (CNOT, Toffoli) are bijections on bit strings; RESET is not.
+- **Computation & verification:** `LandauerExplorer` computes $k_BT\ln2$: the test at 300 K asserts the one-bit cost display begins `2.87` (exact $2.870\times10^{-21}$ J), and the total for $10^3$ bits also begins `2.87` with the appropriate power of ten. Threshold semantics are exercised via the toggle between erasing a known vs. unknown bit. `ReversibleGateLab` enumerates the truth table to decide bijectivity and duplicate outputs. The test asserts Toffoli on `010` → `010`, on `110` → `111`, bijective = Yes; switching the table to RESET shows both inputs mapping to 0 and bijective = No.
+- **E2E:** `widgets.spec.ts` › LandauerExplorer & ReversibleGateLab.
+
+### 7. Feynman Lectures on Gravitation — The Principle of Equivalence (`feynman-gravitation/equivalence-principle`)
+- **Claims:** local inertial frames; weak-field redshift $z\approx gh/c^2$; equivalence between uniform acceleration and uniform gravity; tidal curvature; Einstein field equation as the research frontier (stated, not derived as a widget result).
+- **Computation & verification:** `EquivalencePrincipleLab` computes $z$ for clock separation $h$ in gravity $g$. Test at $h=22.5$ m, $g=9.81$ m/s² asserts $z=2.456\times10^{-15}$, matching $gh/c^2=9.81\times22.5/8.98755\times10^{16}=2.4558\times10^{-15}$. Raising $h$ to 1000 m increases $z$ beyond $10^{-13}$. Rocket/planet scenes swap the explanatory model. The embedded `InteractiveEquation` recomputes a live redshift readout (asserted present).
+- **E2E:** `widgets.spec.ts` › EquivalencePrincipleLab.
+
+### 8. Griffiths, *Introduction to Electrodynamics* — Vector Analysis (`griffiths-electrodynamics/vector-analysis`)
+- **Claims:** dot/cross/triple products; gradient, divergence, curl, Laplacian; gradient/divergence/Stokes' theorems; product rules; $\nabla\times\nabla\phi=0$.
+- **Computation & verification:** Shared `VectorFieldExplorer` (see module 4) plus `CalculatorWorkbench` / `InteractiveEquation` and the worked sketch of the divergence theorem. The assessment engine validates vector/matrix answers used in the chapter's exercises.
+- **E2E:** covered by VectorFieldExplorer and Lab tests; chapter renders and its 3 exercises validate.
+
+### 9. Griffiths, *Introduction to Quantum Mechanics* — The Wave Function (`griffiths-qm/wave-function`)
+- **Claims:** Born rule; normalisation; momentum operator; expectation values; Schrödinger equation; $\Delta x\,\Delta p\ge\hbar/2$; infinite square well $E_n=n^2\pi^2\hbar^2/(2ma^2)$ with $n-1$ interior nodes.
+- **Computation & verification:** `WavefunctionExplorer` samples wavefunctions on a grid and integrates positions, momenta and probabilities numerically. Test: Gaussian saturates the bound with $\Delta x\,\Delta p=0.500$ (units $\hbar$), shaded probability is shown as a percentage; infinite well at $n=1$ has 0 interior nodes, at $n=2$ has 1 node and $E_2=4E_1$ (asserted to 2 decimals); $\Delta x\,\Delta p$ for the well is strictly greater than $0.5$.
+- **E2E:** `widgets.spec.ts` › WavefunctionExplorer.
+
+### 10. Nielsen & Chuang — Quantum Circuits (`nielsen-chuang/quantum-circuits`)
+- **Claims:** Bloch parametrisation $|\psi\rangle=\cos\tfrac\theta2|0\rangle+e^{i\varphi}\sin\tfrac\theta2|1\rangle$; Pauli/H/phase gates; CNOT; Bell state $(|00\rangle+|11\rangle)/\sqrt2$ from H then CNOT; Born-rule measurement probabilities; entanglement (non-product state).
+- **Computation & verification:** `BlochSphere3D` (raw Three.js) updates the state vector and $P(0)$ when H is applied; the readouts remain correct even if WebGL degrades to the fallback message. `QuantumCircuitLab` runs the circuit through the engine: test asserts Bell state gives 50.00% on `00` and `11`, 0.00% on `01`, status "Entangled"; GHZ gives 8 amplitudes with 50.00% on `000` and `111`; clearing the circuit returns 100.00% on `000`. Engine unit tests independently cover H+CNOT → Bell and CNOT on arbitrary control/target pairs.
+- **E2E:** `widgets.spec.ts` › BlochSphere3D & QuantumCircuitLab.
+
+### 11. Avicenna, *On Mathematical Infinity* — The Mapping Argument (`avicenna-infinity/mapping-argument`)
+- **Claims:** one-to-one correspondence (bijection) as the criterion of equal cardinality; a proper part can be put in bijection with the whole for infinite collections (e.g. $n\mapsto 2n$ for evens); whole–part principle; potential vs actual infinity; Avicenna's distinction is reconstructed as an original commentary, not quoted.
+- **Computation & verification:** `CorrespondenceExplorer` draws a finite window of a pairing and counts unmatched right-hand elements. Test: $n\mapsto 2n$ leaves 0 unmatched in the window (bijective on the displayed pairing); $n\mapsto n+1$ leaves 1 unmatched and is reported as an injection, not onto; $n\mapsto n^2$ leaves unmatched gaps and is reported accordingly. The finite display is explicitly labelled as a window onto an infinite pattern; the widget does not claim to prove infinity by enumeration.
+- **E2E:** `widgets.spec.ts` › CorrespondenceExplorer. This is the only work whose every catalogued TOC node is covered (10/10), hence the only `complete` book status.
+
+### 12. Hamill, *Student's Guide to Lagrangians and Hamiltonians* — Calculus of Variations (`hamill-lagrangians/calculus-of-variations`)
+- **Claims:** first variation; Euler–Lagrange equation; shortest path is a straight line; brachistochrone functional $T=\int\sqrt{(1+y'^2)/(2gy)}\,dx$ minimised by a cycloid; Beltrami identity for no explicit $x$-dependence; several dependent variables.
+- **Computation & verification:** `VariationalExplorer` integrates the descent time for the straight ramp and the cycloid by quadrature, and for a trial family. Test: for descent from $(0,0)$ to $(1,1)$ m under $g=9.8$ m/s², the cycloid beats the straight ramp and equals $0.583$ s (straight ramp: $2/\sqrt{g}=0.639$ s), matching $\sqrt{a/g}\,\theta$ with $a=1/(\theta-\sin\theta)$ and $y_1/x_1=1$ giving $\theta\approx2.412$; deforming the trial shape parameter changes the trial time. Unit tests cover the Simpson quadrature the functional uses.
+- **E2E:** `widgets.spec.ts` › VariationalExplorer.
+
+---
+
+## 3. Cross-cutting widgets verified in the Lab and chapters
+
+| Widget | Checks exercised in `widgets.spec.ts` |
+|---|---|
+| `VectorExplorer` | coefficient slider moves the resultant to $2.5u$; "Dependent" preset reports rank 1; "Standard basis" spans the plane |
+| `MatrixTransformer` | rank-collapse preset: rank 1, det 0.00; 30° rotation: det 1.00; reflection: orientation reversed |
+| `CalculatorWorkbench` | tabs for det, rank & RREF, eigenvalues, singular values, 2×2 matrix product, dot product each render the computed formula with substituted numbers (e.g. `x⋅y = 2·1 + (-1)·4 = -2`) |
+| `DistributionExplorer` | normal CDF > 95% at $x=2$; binomial, Poisson (mean 4.000) and exponential (mean 0.250) switch correctly |
+| `BayesExplorer` | posterior changes when prevalence changes; 500-cell icon array renders |
+| `GradientDescentLab` | saddle point does not falsely report convergence; anisotropic bowl converges within 200 steps |
+| `InteractiveEquation` | symbol chips reveal definitions; directional derivative at 90° is 0.000; equivalence-principle equation shows a live readout |
+| `CodePlayground` | JavaScript notebook executes a real divergence calculation (`div ≈ … exact`), shows no error, resets output cleanly |
+| `ConceptGraph` | 57 concepts, selection, prerequisite list, domain filter, and related-chapter navigation (`navigation.spec.ts`) |
+
+---
+
+## 4. Explicit limits and honest caveats
+
+- **Numerical, not symbolic.** The engine evaluates formulas numerically at the user's inputs. It is not a computer-algebra system and does not prove identities symbolically. Analytic identities are stated in prose/derivations and spot-checked numerically.
+- **Finite-difference error is visible and bounded.** Flux/divergence and curl/circulation use a finite square box; the UI shows approximate flux/area alongside the exact analytic value so the convergence is observable. Displayed precision is fixed; tests use tolerances appropriate to it.
+- **Idealised models.** EnergyLab is a damped pendulum (small-angle visual, full nonlinear equations), the equivalence-principle redshift is the weak-field limit $gh/c^2$, and Landauer's bound is the ideal quasi-static limit. Each widget states its assumptions next to the controls.
+- **CorrespondenceExplorer shows a finite window.** It displays the first several naturals for each pairing and reports unmatched elements inside that window. Whether a pattern extends to a true bijection is argued in the chapter text, not concluded by the widget.
+- **Infinite-well energies** are shown in natural units ($\hbar=m=a=1$), with the scaling to SI stated in the chapter.
+- **Unsupported cases are rejected explicitly.** E.g. non-symmetric 3×3 eigenvalue requests throw a descriptive error shown to the user; invalid normal σ, zero-probability conditioning events, singular matrix solves and unnormalised states all produce explanations rather than silent NaN/garbage.
+- **Exercise "proof" items** are self-assessed against a revealed model solution; they are not machine-graded proofs. Numeric and multiple-choice items are graded by `assessment/validate.ts`; matrix grading is covered by engine tests and the workbench, though no current chapter uses a matrix-kind exercise.
+- **Coverage ≠ completeness.** 12 modules cover 85 of 3,232 catalogued TOC nodes across 24 works. Only Avicenna's short article is fully covered. All other TOC entries surface an explicit "catalogued, not yet written" panel.
+- **No medical/engineering/financial advice claims** are made from the models; the probability examples are pedagogical.
+- **Accessibility & responsiveness** were checked by Playwright (mobile drawer navigation, no horizontal overflow at 390 px, keyboard reachable controls, light/dark themes) rather than a formal WCAG audit.
+
+---
+
+## 5. Review log
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-27 | Engine unit tests (`npx vitest run`) | 39/39 passed |
+| 2026-12-27 | Content integrity tests (`tests/engine/content.test.ts`) | 5/5 passed |
+| 2026-12-27 | Production build (`npm run build`) | TypeScript clean, Vite build OK |
+| 2026-12-27 | Browser suite in Chrome (`npx playwright test`) | 29/29 passed; all 12 chapters render with 0 KaTeX errors and 0 console/page errors |
+| 2026-12-27 | Narration scripts (`npm run narration:validate`) | 12/12 valid, 158 segments, 19,411 words, 0 errors |
+| 2026-12-27 | Generated audio (`npm run audio:validate -- --require-all-audio`) | 12/12 MP3s, 141.06 min, timestamps and loudness OK, 0 errors, 0 warnings |
+| 2026-12-27 | Visual inspection of real screenshots (`docs/screenshots/`) | Light/dark reader, widgets, lecture page, concept graph, mobile verified; sidebar overlay bug found and fixed (`.overlay` class collision renamed to `.modal-overlay`), glass opacity/overflow adjusted |

@@ -1,0 +1,254 @@
+export const workEnergySteps = [
+  {
+    op: 'Write the net work as an integral over position',
+    from: String.raw`T = \tfrac12 m v^2`,
+    to: String.raw`W_{\text{net}} = \int_{x_1}^{x_2} F_{\text{net}}\,dx`,
+    why: 'Work is force times displacement, summed over infinitesimal steps along the actual trajectory. Only the component of force along the motion changes the speed.',
+  },
+  {
+    op: 'Use Newton’s second law and the chain rule in reverse',
+    from: String.raw`W_{\text{net}} = \int_{x_1}^{x_2} m\frac{dv}{dt}\,dx`,
+    to: String.raw`W_{\text{net}} = \int_{t_1}^{t_2} m\frac{dv}{dt}\,v\,dt = \int_{v_1}^{v_2} m v\,dv`,
+    why: 'Substitute $F=m\\,dv/dt$ and $dx=v\\,dt$. Then $v\\,dv/dt\\,dt=v\\,dv$, so the integral becomes one over speed alone. This is valid for any varying force, not just constant forces.',
+    identity: String.raw`\frac{d}{dt}\left(\tfrac12 m v^2\right) = m v\frac{dv}{dt}`,
+    geometry: 'On a speed-versus-time graph, the work is the area under $m\\,dv/dt$ times $v$; it depends only on the initial and final speeds, not on the route in between.',
+  },
+  {
+    op: 'Integrate and identify the kinetic energy',
+    from: String.raw`W_{\text{net}} = \int_{v_1}^{v_2} m v\,dv`,
+    to: String.raw`W_{\text{net}} = \tfrac12 m v_2^2 - \tfrac12 m v_1^2 = \Delta T`,
+    why: 'An antiderivative of $mv$ is $\\tfrac12 mv^2$. Therefore the net work done on a particle equals the change in the quantity $T=\\tfrac12 mv^2$. This theorem is exact in Newtonian mechanics for a particle of constant mass.',
+  },
+];
+
+<PrereqNote>
+You need the definition of work as force times distance, Newton’s second law, and basic energy of motion $T=\tfrac12 mv^2$. No advanced mathematics is needed for this chapter; the subtle part is conceptual bookkeeping.
+</PrereqNote>
+
+Energy is the most powerful bookkeeping device in physics, and also the most frequently misunderstood. Feynman opens his discussion not with a formula but with an analogy: a child has a pile of blocks that cannot be seen directly, and learns to count them by watching what goes in and out. Energy is like that. We never see “energy itself”; we see a number that appears in different forms, disappears from one column, and reappears in another in exact proportion. The principle of conservation of energy is the claim that there is a bookkeeping quantity that never changes in an isolated system, no matter how complicated the interactions.
+
+<SourceRef>Feynman, Leighton &amp; Sands, The Feynman Lectures on Physics, Vol. I, Chapter 4, pp. 4-1–4-8</SourceRef>
+
+## 1. What energy is — and what it is not
+
+Energy is a scalar number assigned to a system’s state. It is not a substance, not a fluid, and not a single “thing”. It has many forms: kinetic energy of visible motion; gravitational and elastic potential energy; thermal energy of microscopic jiggling; chemical energy stored in molecular bonds; electromagnetic energy in fields; nuclear energy associated with mass itself.
+
+<Definition term="Mechanical energy" symbol="E_{\text{mech}} = T + V">
+For a particle or simple system acted on only by conservative forces, the sum of kinetic energy $T$ and potential energy $V$ is constant. When non-conservative forces such as friction act inside the system, mechanical energy is not conserved by itself — but the total energy, including internal thermal energy, is.
+</Definition>
+
+<Intuition>
+Think of energy as a currency with many bank accounts. Mechanical motion is a checking account. When friction stops a sliding block, the money is not destroyed; it is transferred into the thermal account — the block and floor become slightly warmer, their atoms jiggle faster. If you include that account, the total balance never changes. The conservation law does not tell you what the exchange rate between forms is in advance; physics discovers the exchange rules experimentally and encodes them in equations.
+</Intuition>
+
+## 2. Kinetic energy and the work–energy theorem
+
+Why does kinetic energy have a factor of one half and a squared velocity? It follows from integrating Newton’s second law along a path.
+
+<Derivation title="Why ΔT = W_net" steps={workEnergySteps} />
+
+The work–energy theorem is the bridge between forces and energy. If the net work is positive, the particle speeds up; if negative, it slows down. Because the right-hand side depends only on the initial and final speeds, any force that can be written as the gradient of a position-only function will give a path-independent work.
+
+<Rigor>
+The theorem assumes constant mass and a single particle (or a rigid body whose internal forces do no net work). It is exact in Newtonian mechanics, not a low-speed approximation to something else. For a system of particles, sum over all particles: internal action–reaction pairs do equal and opposite work when the separation changes, so they cancel in the total if we include the internal potential energy; otherwise their net work changes the internal energy. The work integral $\int \mathbf F\cdot d\mathbf r$ is path-independent exactly when $\mathbf F=-\nabla V$ on a simply connected domain (equivalently, $\nabla\times\mathbf F=\mathbf 0$ there). On a domain with a hole, a curl-free field may still have nonzero circulation and no single-valued potential — the same caveat as in the vector-calculus chapter. When friction acts, mechanical energy is not a conserved quantity, but the work–energy theorem still holds for the total work, including the microscopic work that heats the bodies.
+</Rigor>
+
+## 3. Potential energy is stored work
+
+For a **conservative** force — one whose work around every closed loop is zero — the work done moving from a reference point $\mathbf r_0$ to $\mathbf r$ depends only on the endpoints. We define the potential energy
+$$
+V(\mathbf r) = -\int_{\mathbf r_0}^{\mathbf r} \mathbf F(\mathbf r')\cdot d\mathbf r',\qquad \mathbf F=-\nabla V.
+$$
+Near Earth’s surface, lifting a mass $m$ by height $h$ costs work $mgh$, so $V=mgh$ plus an arbitrary constant. For a spring obeying Hooke’s law $F=-kx$, $V=\tfrac12 kx^2$. The choice of zero level is arbitrary; only differences of potential energy enter the equations.
+
+<InteractiveEquation
+  title="Bookkeeping for a falling body (non-relativistic)"
+  formula={String.raw`E = T + V = \tfrac12 m v^2 + m g h`}
+  symbols={[
+    { symbol: 'T', label: 'kinetic energy', meaning: 'Energy of motion, ½mv², measured in joules.' },
+    { symbol: 'V', label: 'potential energy', meaning: 'Gravitational energy mgh relative to the chosen zero level (here h = 0).' },
+    { symbol: 'm', label: 'mass', meaning: 'Mass of the object in kilograms.' },
+    { symbol: 'v', label: 'speed', meaning: 'Instantaneous speed in m/s.' },
+    { symbol: 'h', label: 'height', meaning: 'Height above the reference level in metres.' },
+  ]}
+  controls={[
+    { key: 'm', label: 'Mass m', min: 0.5, max: 5, step: 0.1, defaultValue: 1, unit: 'kg' },
+    { key: 'v', label: 'Speed v', min: 0, max: 10, step: 0.1, defaultValue: 0, unit: 'm/s' },
+    { key: 'h', label: 'Height h', min: 0, max: 10, step: 0.1, defaultValue: 5, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const T = 0.5 * v.m * v.v * v.v;
+    const V = v.m * 9.81 * v.h;
+    return [
+      { label: 'Kinetic T', value: `${T.toFixed(2)} J` },
+      { label: 'Potential V', value: `${V.toFixed(2)} J`, tone: 'accent' },
+      { label: 'Total E', value: `${(T + V).toFixed(2)} J`, tone: 'green' },
+      { label: 'Speed if released from rest at h', value: `${Math.sqrt(2 * 9.81 * v.h).toFixed(2)} m/s` },
+    ];
+  }}
+  note="Lowering h by 1 m converts mgh into kinetic energy. With v = 0 at height h, the total energy is purely potential; at h = 0 all of it would be kinetic."
+/>
+
+## 4. Explore: energy in a pendulum
+
+<EnergyLab angle={35} damping={0} />
+
+Set damping to zero and release the pendulum. Kinetic energy rises and falls as potential energy falls and rises, but the black total line stays flat. The small drift you may see is the error of a finite-step numerical integrator, not physics. Now raise the damping slider. The mechanical energy T + V falls, while the amber “lost to heat” line rises by exactly the same amount. That heat is not destroyed energy; it is energy of microscopic motion and deformation in the pivot, rod and surrounding air. If we could count all of it, the total would remain constant.
+
+<Intuition>
+Notice that potential energy is a function of configuration, while kinetic energy is a function of motion. The pendulum trades one for the other twice per period. At the turning points all energy is potential; at the bottom all energy is kinetic. This alternation is the simplest example of energy conversion, and the same accounting works for planetary orbits, chemical reactions and neural-network loss landscapes.
+</Intuition>
+
+<Research>
+<ResearchConnection title="Energy in statistical physics and machine learning">
+In statistical mechanics, energy is the quantity whose exchange between a system and a heat bath defines temperature through the Boltzmann factor $e^{-E/k_BT}$. In machine learning, **energy-based models** assign a scalar energy $E(x)$ to configurations and learn a probability distribution proportional to $e^{-E(x)}$. **Hamiltonian Monte Carlo** invents a fictitious kinetic energy and integrates a conservative Hamiltonian system so that total energy is nearly conserved; that near-conservation is what lets proposals move far across a posterior while being accepted with high probability. Differentiable physics simulators similarly train models whose dynamics respect energy budgets.
+</ResearchConnection>
+</Research>
+
+## 5. Why conservation of energy is a real law
+
+It is tempting to think energy is defined as “whatever stays constant”, making the law vacuous. Feynman warns against this. We do not get to invent a new form of energy for every failed experiment and call it a law. A physical principle must make falsifiable predictions: when mechanical energy disappears in a specific process, we must identify a definite other form, with a quantitative relation to measurable quantities such as temperature, field strength or mass. The discovery of the mechanical equivalent of heat — that a given amount of work produces a fixed amount of warming — was an empirical triumph of the nineteenth century, not a definition.
+
+In modern physics, conservation of energy is a consequence of a symmetry: **time-translation invariance**. In the Lagrangian formulation of mechanics, if $L$ does not depend explicitly on time, the energy function $E=\dot q_i\,\partial L/\partial\dot q_i-L$ is conserved. Because the laws of physics do not change from one Tuesday to the next, energy is conserved. When Einstein unified space and time, mass itself became a form of energy through $E=mc^2$, with the conversion factor $c^2$.
+
+<Why question="Why is potential energy allowed to be negative, and why is its zero point arbitrary?">
+  <WhyLevel title="Intuition" depth={1}>
+    Only changes in potential energy matter for motion. If you shift the zero of your measuring tape for height, all heights change by a constant, but the difference between two heights does not. Similarly, adding a constant to all potential energies changes no force and no energy balance.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Since $\mathbf F=-\nabla V$, adding a constant $C$ gives $\nabla(V+C)=\nabla V$. In the energy conservation statement $T_1+V_1=T_2+V_2$, the constant $C$ appears on both sides and cancels. In the Lagrangian $L=T-V$, a constant in $V$ shifts $L$ by a constant, which does not change the Euler–Lagrange equations.
+  </WhyLevel>
+  <WhyLevel title="Formal statement" depth={3}>
+    The zero of energy is a gauge choice analogous to the zero of electric potential. Only energy differences between states are operationally meaningful in non-gravitational physics. In general relativity the situation is subtler: global energy is not generally covariant for arbitrary spacetimes, and notions such as ADM mass or Bondi mass require asymptotic flatness or a cosmological background. The cosmological constant makes the absolute zero of energy a live issue in quantum field theory and cosmology.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    In quantum field theory, vacuum energy is unobservably large unless coupled to gravity; its renormalization and fine-tuning is the cosmological constant problem. In machine learning, energy-based models fix the arbitrary additive constant by normalising the Boltzmann distribution, and contrastive losses depend only on energy differences between positive and negative pairs.
+  </WhyLevel>
+</Why>
+
+<WorkedExample title="Releasing a pendulum from 60°" difficulty="Basic">
+
+A pendulum of length $L=1.5\ \mathrm m$ and mass $m=2.0\ \mathrm{kg}$ is released from rest at angle $\theta_0=60^\circ$ from the vertical. Find its speed at the lowest point, using $g=9.81\ \mathrm{m/s^2}$.
+
+<Step n={1} title="Choose the zero of potential energy">
+Take $V=0$ at the lowest point of the swing. The bob’s height above the bottom at angle $\theta$ is $h=L(1-\cos\theta)$. At release, $h_0=L(1-\cos60^\circ)=L(1-\tfrac12)=\tfrac{L}{2}=0.75\ \mathrm m$.
+</Step>
+
+<Step n={2} title="Write conservation of mechanical energy">
+At release $v_0=0$, so $E_0=mgh_0$. At the bottom $h=0$, so $E_1=\tfrac12 mv_1^2$. With no friction or air resistance, energy is conserved:
+$$
+\tfrac12 m v_1^2 = m g h_0 \quad\Longrightarrow\quad v_1=\sqrt{2g h_0}.
+$$
+Notice the mass cancels; heavier and lighter bobs arrive with the same speed.
+</Step>
+
+<Step n={3} title="Plug in numbers">
+$$
+v_1=\sqrt{2(9.81)(0.75)}=\sqrt{14.715}\approx 3.84\ \mathrm{m/s}.
+$$
+The kinetic energy at the bottom is $\tfrac12(2.0)(3.84)^2\approx 14.7\ \mathrm J$, equal to the gravitational potential energy $mgh_0=2.0\cdot9.81\cdot0.75\approx 14.7\ \mathrm J$ at release.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Energy conservation means the amount of mechanical energy is always constant.">
+**Mechanical** energy $T+V$ is conserved only when non-conservative forces do no net work. Throw a ball in the air ignoring air resistance and it is nearly conserved; let it fall through thick oil and it decreases steadily. The law of conservation of **total** energy says mechanical energy lost to friction reappears as internal thermal energy (and possibly sound or deformation). Total energy of an isolated system stays constant; mechanical energy is one account among several.
+</Misconception>
+
+<Counterexample title="A damped pendulum appears to lose energy">
+Attach a small fan or friction pad to the pivot of the pendulum in the widget and set damping to a nonzero value. The black total mechanical energy curve falls. Has energy been destroyed? No: the pivot and surrounding air warm up by an amount equal to the missing mechanical energy, and sound carries away a little more. If the pendulum is in a sealed, thermally insulated box and we measure temperature rise, the sum of mechanical and thermal energy is unchanged.
+</Counterexample>
+
+<CodePlayground
+  title="Lab: verify energy conservation of a numerical pendulum"
+  language="javascript"
+  initialCode={`// Symplectic (Euler–Cromer) integration of a pendulum: theta'' = -(g/L) sin(theta)
+const g = 9.81, L = 1.2, m = 1.0, dt = 0.001;
+let theta = (40 * Math.PI) / 180, omega = 0;
+const E0 = m * g * L * (1 - Math.cos(theta));
+let maxDrift = 0;
+for (let step = 0; step < 40000; step++) {
+  omega += -(g / L) * Math.sin(theta) * dt;
+  theta += omega * dt;
+  const T = 0.5 * m * L * L * omega * omega;
+  const V = m * g * L * (1 - Math.cos(theta));
+  maxDrift = Math.max(maxDrift, Math.abs(T + V - E0));
+}
+console.log("Initial energy E0 =", E0.toFixed(6), "J");
+console.log("Max |E - E0| over 40 simulated s =", maxDrift.toExponential(3), "J");
+console.log("Relative drift =", (maxDrift / E0).toExponential(3));
+// Try dt = 0.05 and watch the drift grow: finite-step integrators do not conserve energy exactly.`}
+  description="A symplectic integrator keeps the energy error small and bounded. Increase dt to 0.05 to see the numerical error grow — a reminder that simulated energy conservation is a property of the scheme, not automatic."
+/>
+
+## 6. Exercises
+
+<Exercise
+  id="vol1-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  unit="m/s"
+  answer={3.84}
+  tolerance={0.05}
+  hints={[
+    'Use the height drop $h=L(1-\\cos\\theta_0)$ with $L=1.5$ m and $\\theta_0=60^\\circ$.',
+    'Energy conservation gives $\\tfrac12 m v^2=mgh$; the mass cancels. Solve for $v$ in terms of $g$ and $h$.',
+  ]}
+  solution={'At $60^\\circ$, $\\cos60^\\circ=0.5$, so the height drop is $h=L(1-0.5)=1.5\\times0.5=0.75\\ \\mathrm m$. Energy conservation $\\tfrac12 mv^2=mgh$ gives $v=\\sqrt{2gh}=\\sqrt{2\\times9.81\\times0.75}=\\sqrt{14.715}\\approx3.84\\ \\mathrm{m/s}$. The mass cancels, so a 2 kg or 200 kg bob would arrive at the same speed.'}
+  wrongAnswers={[
+    { value: 5.42, explanation: 'That is √(2gL) using the full length instead of the height drop L(1 − cos 60°) = L/2. The bob does not fall the full rod length.' },
+    { value: 2.71, explanation: 'You likely used h = L sin 60° or divided by an extra factor of 2. The vertical drop from angle θ is L(1 − cos θ).' },
+  ]}
+>
+A pendulum of length $1.5\ \mathrm m$ is released from rest at $60^\circ$ from the vertical. Using energy conservation and $g=9.81\ \mathrm{m/s^2}$, find the speed at the lowest point in m/s.
+</Exercise>
+
+<Exercise
+  id="vol1-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'It is a definition: energy is whatever quantity happens to remain constant in an experiment.',
+    'It follows from time-translation symmetry of the action when the Lagrangian has no explicit time dependence.',
+    'It implies that friction cannot change the mechanical energy of a system.',
+    'It only holds for isolated systems that contain no thermal energy.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Feynman explicitly rejects this. The law is empirical and constrains how much energy can appear in other forms; it is not a tautology.',
+    2: 'Friction converts mechanical energy to internal thermal energy; total energy is conserved, mechanical energy is not.',
+    3: 'Thermal energy is part of the total budget. Isolated systems can have thermal energy and still conserve total energy.',
+  }}
+  hints={[
+    'Which statement treats conservation as a symmetry consequence rather than a verbal trick?',
+  ]}
+  solution={'Energy conservation is a symmetry law: when the Lagrangian has no explicit time dependence, $dE/dt=-\\partial L/\\partial t=0$. It is not a definition (we must identify and quantify the other forms, such as heat), it does not preserve mechanical energy under friction, and thermal energy is part of the total.'}
+>
+Which statement best describes the status of energy conservation in modern physics?
+</Exercise>
+
+<Exercise
+  id="vol1-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from $\\tfrac12 m v^2=mgh$ and express $h$ in terms of $L$ and $\\theta$.',
+  ]}
+  solution={'With potential energy zero at the lowest point, the initial height is $h=L(1-\\cos\\theta_0)$ and the initial speed is zero. At the lowest point, $h=0$ and the speed is $v$. Conservation of mechanical energy gives $\\tfrac12 mv^2=mgL(1-\\cos\\theta_0)$. Cancel $m$ and multiply by 2: $v^2=2gL(1-\\cos\\theta_0)$, so $v=\\sqrt{2gL(1-\\cos\\theta_0)}$. The result is independent of mass, as expected for gravitational acceleration.'}
+>
+Derive the speed at the bottom of a simple pendulum released from rest at angle $\theta_0$ in terms of $g$, $L$ and $\theta_0$. State the assumption needed for this to hold.
+</Exercise>
+
+## 7. Synthesis
+
+Conservation of energy is a single law that organises an enormous range of phenomena. Kinetic energy is the energy of motion; the work–energy theorem explains its form $T=\tfrac12 mv^2$; conservative forces allow us to package path-independent work into potential energy; and friction transfers mechanical energy into internal energy rather than destroying it. The law is empirical, quantitative and constrained: predicted conversions must match measured heat, radiation and mass changes. In the Lagrangian framework it follows from time-translation symmetry, and in general relativity mass and energy are unified.
+
+<Synthesis title="The energy ledger">
+- **Work–energy theorem:** $W_{\text{net}}=\Delta T$ relates forces to motion.
+- **Potential energy:** $\mathbf F=-\nabla V$; only differences are physical, zero level is a choice.
+- **Mechanical energy:** $E_{\text{mech}}=T+V$ is conserved for conservative forces.
+- **Total energy:** accounting for thermal, electromagnetic, chemical, nuclear and rest energy $mc^2$ restores balance in every process.
+- **Deep origin:** time-translation symmetry (Noether); in the dynamic variables of a system, $dE/dt=-\partial L/\partial t$.
+
+Explore the <Link to="/lab?w=gradient">optimization lab</Link> later to see an “energy landscape” where gradient descent trades potential for dissipation; the vocabulary is borrowed directly from this physics.
+</Synthesis>

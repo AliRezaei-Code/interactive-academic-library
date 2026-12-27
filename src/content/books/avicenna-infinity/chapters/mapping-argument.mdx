@@ -1,0 +1,242 @@
+export const mappingSteps = [
+  {
+    op: 'Assume an actually infinite ordered magnitude or collection',
+    from: String.raw`AB = \text{actually infinite interval (or infinite ordered set)}`,
+    to: String.raw`AC = \text{finite initial part removed},\qquad CB = AB \setminus AC`,
+    why: 'Avicenna considers a line (or an ordered list of numbered objects) $AB$ extending without end from $A$, and cuts off a finite initial piece $AC$. The remainder $CB$ is a proper part of the whole $AB$. In the discrete case, place the first elements of the infinite ordered set on the points from $A$ to $C$; the rest lie beyond $C$.',
+    geometry: 'Picture the half-line $AB$ with a finite segment $AC$ marked near the origin. Removing the finite piece should leave “less” than the whole.',
+  },
+  {
+    op: 'Map a copy of the part onto the whole, starting at A',
+    from: String.raw`CB \;\longrightarrow\; C^*B^*\ \text{placed so that } C^* \text{ coincides with } A`,
+    to: String.raw`\text{Compare } C^*B^* \text{ with } AB\ \text{by correspondence (projection / one-to-one pairing)}`,
+    why: 'We cannot count an infinite collection or measure an infinite length directly. Avicenna borrows Euclid’s method of **correspondence**: make a copy of the remainder $CB$ and lay it over $AB$ with its initial point at $A$. In the discrete case this pairs the first remaining element of the ordered list with the first element of the whole list, the second with the second, and so on. The comparison is one-to-one and respects order.',
+    identity: String.raw`CB \text{ is equinumerous with its image } C^*B^*`,
+  },
+  {
+    op: 'Horn 1: the copy runs on forever like the whole',
+    from: String.raw`C^*B^* \text{ extends infinitely, covering } AB \text{ without end}`,
+    to: String.raw`\text{Whole } AB \text{ corresponds one-to-one with a proper part } CB \;\Longrightarrow\; \text{contradiction}`,
+    why: 'If the copy of the proper part stretches as far as the whole and pairs every point (or element) of $CB$ with one of $AB$, then a whole is equal to its proper part. Avicenna takes the whole–part axiom — the whole is greater than each of its proper parts — as self-evident for actually existing magnitudes and ordered collections. So this horn is impossible.',
+    geometry: 'The shorter segment, laid from $A$, somehow covers the infinite ray completely. Avicenna’s intuition rejects this as a part being equal to the whole.',
+  },
+  {
+    op: 'Horn 2: the copy stops short of the end',
+    from: String.raw`C^*B^* \text{ falls short of } B \text{ by a finite remainder (equal to } AC\text{)}`,
+    to: String.raw`AB = AC + CB = \text{finite} + \text{finite} = \text{finite} \;\Longrightarrow\; \text{contradiction}`,
+    why: 'If the copy does not reach the whole, then the copy itself is finite because it is bounded by its starting point and its stopping point. The original $AB$ is then a finite piece $AC$ plus a finite piece $CB$, hence finite. That contradicts the assumption that $AB$ is actually infinite. (In the discrete case: if the pairing stops after finitely many elements, only finitely many elements are left over.)',
+  },
+  {
+    op: 'Conclusion: no actually infinite ordered collection',
+    from: String.raw`\text{Horn 1 impossible} \quad\text{and}\quad \text{Horn 2 impossible}`,
+    to: String.raw`\text{No actually infinite magnitude, number, or ordered numbered collection exists}`,
+    why: 'The exhaustive dichotomy — the copy either extends infinitely or stops after finitely many elements — leaves no option. Avicenna concludes that mathematical infinity can exist only potentially: a magnitude can always be extended further, and a number can always be increased, but no completed actual infinite whole exists. The argument applies to continuous magnitudes by continuity/coverage and to discrete ordered sets by ordered one-to-one pairing.',
+  },
+];
+
+<PrereqNote>
+No advanced mathematics is required. You need the idea of a one-to-one pairing (bijection) and the distinction between a collection that can always be extended (potential infinity) and a completed infinite totality (actual infinity). We will exercise both with the interactive pairing explorer.
+</PrereqNote>
+
+Can a mathematical infinity exist as a completed totality? In the eleventh century, Avicenna (Ibn Sīnā, 980–1037) argued that it cannot. His most original argument, the **Mapping Argument**, is not a vague appeal to mystery or to physical impossibility. It uses a precise method for comparing sizes — one-to-one correspondence — that we now recognise as the ancestor of Cantor’s and Dedekind’s definition of equinumerosity. In this chapter we follow Mohammad Saleh Zarepour’s analysis of Avicenna’s mathematical finitism and try to see why a medieval argument still raises sharp questions about infinity, part and whole, and the ontology of mathematics.
+
+<SourceRef>Zarepour, “Avicenna on Mathematical Infinity”, Archiv für Geschichte der Philosophie 102(3), 2020, pp. 379–425</SourceRef>
+
+## 1. What is mathematical infinity?
+
+Avicenna inherits from Aristotle a distinction between two ways a quantity can be infinite. **Infinity by addition** is the kind possessed by numbers or lengths that can always be increased: after any number there is a larger one, beyond any length you can add more. **Infinity by division** is the kind possessed by a continuous magnitude that can always be divided further, with no smallest part. Aristotle and Avicenna both hold that infinity exists only *potentially* (*bil-quwwa*): a magnitude can be extended or divided without limit, but there is no finished infinite whole.
+
+<Definition term="Potential versus actual infinity">
+A collection or magnitude is **potentially infinite** if it can always be increased or divided further, without ever being completed as an infinite totality. It is **actually infinite** if all its parts or elements exist together as a completed infinite whole. Avicenna accepts potential infinity (for magnitudes and for numbers as a never-ending process) and denies actual infinity for magnitudes, numbers, and ordered numbered things.
+</Definition>
+
+Three phenomena are in play in the Aristotelian tradition: the infinity of numbers (arithmetic), the infinity of magnitudes (geometry), and the infinite divisibility of magnitudes (the continuum). Zarepour notes that Avicenna’s target in the Mapping Argument is explicitly broader than physics. Avicenna says it is impossible that there exist as wholly actualised an unlimited magnitude, number, or ordered set of numbered things. The argument is meant to target **mathematical** infinity directly, not merely physical infinities.
+
+<Intuition>
+Consider the natural numbers: 1, 2, 3, and so on. You can always name a bigger one, so the process is potentially infinite. Now ask: is there a completed set containing *all* natural numbers, existing all at once? For Avicenna, that is the actual infinity he rejects. His reason is not simply that we cannot finish counting. It is that a completed infinite ordered collection would have a structural property — being pairable one-to-one with a proper part of itself — that contradicts the axiom that a whole is greater than its part.
+</Intuition>
+
+<Rigor>
+Two conditions matter for the Mapping Argument (following McGinnis and Zarepour). The **wholeness condition**: the elements of the collection must exist all together at the same time, because it makes no sense to compare the sizes of things that do not exist. The **ordering condition**: for discrete collections, the elements must have an order (by nature or convention), because Avicenna compares them by lining up one ordered list against another. Magnitudes, by contrast, are compared by continuity and coverage — mapping one figure onto another — rather than by an ordering of points. Avicenna’s ontology of mathematics is “literalist”: mathematical objects are not free-floating Platonic entities but properties abstracted from physical magnitudes (or imagined magnitudes). That ontology will matter when we ask why he accepts the whole–part axiom for mathematical collections.
+</Rigor>
+
+## 2. Two preliminary arguments against actual infinity
+
+Avicenna offers two other arguments before the Mapping Argument. Both are instructive, and Zarepour argues that both face serious difficulties. Seeing why helps us appreciate what is different about the Mapping Argument.
+
+**The Collimation Argument** is a physical argument about circular motion in an infinite void. Take a finite circle centred at $O$ and a line $L$ starting at $O$, passing through the circle, and extending infinitely in one direction. Take another infinite line $L'$ parallel to $L$ but distinct from it and fixed in place. Now rotate the circle together with $L$ around $O$. At the start $L$ and $L'$ are parallel; later they intersect. So, Avicenna argues, there must be a first moment at which they intersect and a first point of intersection on $L'$. But there is no such point: before any proposed intersection point there are infinitely many points on $L'$ that would have been crossed earlier. Since circular motion is possible, infinite straight lines cannot exist.
+
+<Counterexample title="Why the Collimation Argument fails">
+Zarepour points out that the inference from “there is a time when they are parallel and a time when they intersect” to “there is a first time of intersection” is invalid. It assumes that every nonempty set of times has a least element, i.e. that time is well-ordered. The real numbers are not well-ordered: the open interval $(0,1)$ has no least element. In modern terms, the set of intersection times can have no first member. Avicenna could have repaired the argument using the Aristotelian premise that an infinite length cannot be traversed in finite time: a finite circle rotates once in finite time, so $L$ would sweep across the whole infinite line $L'$ in finite time. But that repaired argument relies on physical premises (finite-time traversal) and no longer looks like pure mathematics. Zarepour notes that Avicenna did not present this repair himself.
+</Counterexample>
+
+**The Ladder Argument** is geometric and does not appeal to motion. Two distinct rays $L$ and $L'$ start at $A$ and extend infinitely, forming an angle. Draw a segment $D_1E_1$ joining them, and then further parallel segments $D_2E_2, D_3E_3,\ldots$ such that each is longer than the previous by a fixed amount $d$. The lengths increase indefinitely because the rays are infinite. Every increase belongs to some interval, and if the $n$-th increase belongs to an interval then all earlier increases belong to it too. Since all increases actually exist, Avicenna argues there must be an interval $BC$ containing all infinitely many increases — an interval that is infinite in length yet bounded between the two rays, hence finite. Contradiction; so the infinite rays cannot exist.
+
+<Why question="What is the difference between Avicenna's Mapping Argument and merely saying 'an infinite collection has no last element'?">
+  <WhyLevel title="Intuition" depth={1}>
+    Everyone agrees an infinite counting process never ends. The Mapping Argument makes a stronger claim: if an infinite ordered collection existed as a completed whole, then you could pair each of its elements with an element of a proper part of it, leaving nothing unmatched. That seems to say a part is just as big as the whole. Avicenna treats that as impossible. The argument is about size comparison through pairing, not about whether counting terminates.
+  </WhyLevel>
+  <WhyLevel title="Mathematical structure" depth={2}>
+    For an ordered infinite set, removing an initial finite segment and shifting or pairing the remainder with the whole gives a bijection between the whole and a proper subset — what Zarepour calls the AD-property (being equinumerous with a proper subset). Modern set theory, following Dedekind, defines an infinite set precisely by having this property, and Cantor developed a theory of different infinite cardinalities. Avicenna knows the pairing produces a correspondence between whole and part, but instead of turning it into a definition of infinity, he treats it as a *reductio*: since the whole–part axiom forbids such a correspondence for actually existing mathematical objects, actual mathematical infinity is impossible.
+  </WhyLevel>
+  <WhyLevel title="Formal reconstruction" depth={3}>
+    Let $X$ be an actually infinite ordered collection, and let $F$ be a finite initial segment with complement $Y=X\setminus F$ (a proper part). The order isomorphism between $X$ and $Y$ (in the discrete case, $x_n\mapsto x_{n+k}$ for $k=|F|$) is a bijection onto a proper part. Avicenna’s argument then splits: if a copy of $Y$ mapped onto $X$ covers all of $X$, we have a bijection $X\leftrightarrow Y\subsetneq X$, contradicting the principle that a whole is strictly larger than any proper part. If the copy fails to cover $X$ beyond finitely many elements, then $X$ is a finite union of finite sets, hence finite, contradicting infinitude. The argument is valid given (i) the existence of the correspondence and (ii) the whole–part axiom for the objects in question. Avicenna takes (ii) as axiomatic for material/mathematical magnitudes; it is exactly the axiom modern set theory abandons for infinite sets.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Contemporary philosophy of mathematics and mereology continue to discuss whether “the whole is greater than its part” should constrain infinite collections. Cantorian set theory treats proper subsets as possibly equinumerous with the whole; mereologists and finitists explore alternative foundations. In computer science and probability, bijections and injections are everyday tools: pairing functions show that pairs of natural numbers are equinumerous with natural numbers, Gödel numbering encodes programs as integers, and Cantor’s diagonal argument shows the reals are uncountable. Understanding the exact step Avicenna rejects clarifies what is at stake in choosing axioms for infinity.
+  </WhyLevel>
+</Why>
+
+## 3. The Mapping Argument
+
+Here is the core argument, reconstructed in Avicenna’s geometric setting and in its discrete analogue for ordered numbers.
+
+<Definition term="The Mapping Argument" symbol="burhān al-taṭābuq / al-taṭbīq">
+Take an interval $AB$ that is actually infinite in the direction of $B$, and cut off a finite part $AC$. The remainder $CB$ is a proper part. Make a copy $C^*B^*$ of $CB$ and map it onto $AB$, starting at $A$. Either the copy extends infinitely (so the proper part corresponds one-to-one with the whole, contradicting the whole–part axiom), or it falls short of $B$ by the finite segment $AC$'s worth (so $AB$ is finite, contradicting its infinitude). Therefore no actually infinite magnitude or ordered collection exists.
+</Definition>
+
+<Derivation title="The Mapping Argument in five steps" steps={mappingSteps} />
+
+The same structure applies to ordered numbers and numbered things. Arrange the elements of an infinite ordered collection along the ray $AB$, with the first elements lying from $A$ to $C$ and the rest beyond $C$. Remove the finite initial block. Now pair the remaining elements one-to-one with the whole collection in order: the first remaining element with the first element, the second with the second, and so on. If the whole collection is genuinely infinite, this pairing never runs out; every element of the whole receives exactly one partner from the proper part, and every element of the part is used. That is a bijection between the whole and a proper part — the property Avicenna rejects.
+
+<InteractiveEquation
+  title="Hilbert's hotel: shifting every guest one room"
+  formula={String.raw`g(n) = n + 1, \qquad n = 1,2,\dots,N`}
+  symbols={[
+    { symbol: 'n', label: 'room number', meaning: 'The guest in room n moves to room n+1.' },
+    { symbol: 'N', label: 'number of occupied rooms', meaning: 'A finite snapshot of the infinite hotel; the pattern continues for every positive integer.' },
+    { symbol: 'g', label: 'shift map', meaning: 'A one-to-one map from rooms 1…N onto rooms 2…N+1. Room 1 is left empty.' },
+  ]}
+  controls={[{ key: 'N', label: 'Occupied rooms N', min: 3, max: 16, step: 1, defaultValue: 8 }]}
+  readout={(v) => {
+    const N = Math.round(v.N);
+    return [
+      { label: 'Guests before the shift', value: `${N} guests in rooms 1…${N}` },
+      { label: 'After g(n) = n + 1', value: `${N} guests in rooms 2…${N + 1}` },
+      { label: 'Room left free', value: 'Room 1 — a new guest can be accommodated', tone: 'accent' },
+      { label: 'Correspondence', value: 'Rooms 1…N ↔ rooms 2…N+1: a bijection with a proper part' },
+    ];
+  }}
+  note="Take N to infinity and this is the bijection between all natural numbers and all natural numbers except 1. Avicenna treats a whole corresponding to a proper part as a contradiction; modern set theory calls this the defining property of an infinite set."
+/>
+
+<CorrespondenceExplorer />
+
+The explorer lets you build such pairings explicitly. For $n\mapsto 2n$, every natural number is paired with a different even number; the right column is a proper part (in the infinite case) yet every element is matched. For $n\mapsto n+1$, one element (1) is left over while the rest are paired; the whole has been placed in one-to-one correspondence with a proper part. For $n\mapsto n^2$, only perfect squares are hit, showing the difference between an injection and a bijection. As you drag $N$, imagine extending the lists indefinitely: the pattern is precisely the correspondence Avicenna uses to derive his contradiction.
+
+## 4. Insightful ideas behind the argument
+
+Zarepour argues that the Mapping Argument is not merely a relic. Several genuinely modern ideas are embedded in it:
+
+1. **A criterion for equal size.** How do you compare the sizes of two collections if you cannot count them or measure them? Avicenna revives Euclid’s notion of **correspondence**: two collections have the same size if they can be put in one-to-one correspondence. For finite sets this agrees with counting. For infinite sets, it becomes the foundational idea of Cantorian set theory — cardinality is defined by bijection.
+2. **Awareness of the Dedekind property.** Zarepour concludes that Avicenna was aware, like Dedekind, that every infinite ordered collection possesses the AD-property — it corresponds one-to-one with some proper subset. Unlike Dedekind, he did not use this property to *define* infinity, and he did not know about infinite cardinalities of different sizes. Instead, he used the property as a *reductio ad absurdum*.
+3. **The whole–part principle as an axiom.** Avicenna simply accepts that an actually existent whole cannot correspond to a proper part. Zarepour argues this acceptance is not arbitrary: it flows from Avicenna’s literalist ontology of mathematics, according to which mathematical objects are properties of material or imagined magnitudes. For such wholes, a part being “equal to the whole” is unintelligible. Modern set theory takes the opposite choice: it keeps the bijection criterion and abandons the universal whole–part axiom for infinite sets.
+4. **Scope conditions: wholeness and ordering.** The argument applies where elements exist all together and, for discrete collections, are ordered. Avicenna explicitly allows that a non-ordered collection of immaterial objects might be actually infinite, because the mapping technique cannot be applied to it and the whole–part axiom may not apply to purely immaterial multiplicities. Zarepour stresses that such an infinity would be outside mathematics and belong to metaphysics.
+
+<Rigor>
+Zarepour distinguishes the two ways the Mapping Argument works. For **magnitudes**, correspondence is geometric coverage: map one figure onto another and check whether every part is covered. This uses continuity, not an ordering of points; two-dimensional figures have no natural order. For **ordered numbers or numbered things**, correspondence is an order-preserving one-to-one pairing. That is why Avicenna speaks of things being “parallel” either in connectedness or in orderedness. The Mapping Argument thus anticipates a structural notion of size (bijection) while combining it with an ontological principle that forbids applying it to actually infinite mathematical collections.
+</Rigor>
+
+<Misconception belief="Avicenna's rejection of actual infinity shows he simply failed to understand infinite sets, as later mathematicians like Cantor and Dedekind did.">
+The Mapping Argument shows the opposite. Avicenna explicitly constructs the correspondence between an infinite ordered collection and a proper part of itself. He understands that the pairing never exhausts the collection and that every element can be matched. What he denies is not the combinatorial fact but its compatibility with the whole–part principle for actually existing mathematical objects. The disagreement with Cantor and Dedekind is a disagreement over axioms and ontology — whether to revise the whole–part intuition for infinite collections — not a failure to notice the bijections. Historically, Cantor’s acceptance of a completed infinite set as a legitimate mathematical object was a radical conceptual step, not a straightforward correction of a silly mistake.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From Avicenna's correspondence to Cantor, Dedekind and Hilbert's hotel">
+Cantor defined the cardinality of a set via bijections and proved that infinite sets can differ in size: the natural numbers are countably infinite, while the real numbers are uncountable (diagonal argument). Dedekind defined an infinite set as one equinumerous with a proper subset. Hilbert’s hotel dramatises the consequence: a hotel with infinitely many rooms, all occupied, can accommodate a new guest by moving each guest from room $n$ to room $n+1$; it can even accommodate infinitely many new guests. What Avicenna regards as the absurd conclusion of his argument is, for the modern set theorist, simply the defining property of an infinite set. Zarepour’s article shows that the medieval debate already isolated the crucial notion: one-to-one correspondence as the tool for comparing infinite multiplicities, and the whole–part axiom as the point where pre-modern and modern conceptions of infinity part ways.
+</ResearchConnection>
+</Research>
+
+## 5. Assessment and objections
+
+The Mapping Argument is historically important and conceptually subtle, but its soundness depends on premises modern readers may reject.
+
+- **The whole–part axiom.** For finite sets, if $B\subsetneq A$ then $|B|<|A|$. For infinite sets, this fails under the bijection definition of size. Avicenna treats the axiom as self-evident for actual material/mathematical wholes; modern mathematics restricts it to finite collections or replaces it with measure-theoretic notions. Once the axiom is rejected for infinite collections, the Mapping Argument loses its contradiction.
+- **The status of mathematical objects.** Avicenna’s literalist ontology grounds the whole–part principle in the nature of material magnitudes. If mathematical objects are abstract objects not tied to matter, the justification for the axiom weakens. Zarepour argues that Avicenna himself allows the possibility of an actually infinite immaterial non-ordered multiplicity, showing that his finitism is not a blanket rejection of any actual infinity; it is specifically a finitism about mathematical magnitudes, numbers and ordered collections.
+- **Al-Ghazālī’s objection.** Al-Ghazālī argued that Avicenna’s doctrine of the eternity of the world implies an actually infinite ordered collection of past human souls, which Avicenna’s Mapping Argument would forbid. Zarepour offers a defence: having an order allows the mapping step, but the contradiction step depends on the ontology of the items. Immaterial souls might admit a whole–part correspondence without contradiction, or the order is merely conventional; in any case such an infinity would be a metaphysical, not mathematical, multiplicity.
+- **The Collimation and Ladder arguments** are more vulnerable: the Collimation Argument assumes a first intersection time, which fails for dense orderings like the reals; the Ladder Argument relies on strong assumptions about intervals containing all increases. Zarepour treats the Mapping Argument as Avicenna’s main and most mathematically significant argument.
+
+<WorkedExample title="Reconstructing the two horns on the positive integers" difficulty="Intermediate">
+
+Imagine the ordered set of positive integers represented along a ray, and remove the first element, 1. The proper part is $Y=\{2,3,4,\dots\}$. Pair each element of $Y$ with an element of $X=\{1,2,3,\dots\}$ by $n\mapsto n-1$ (equivalently pair the whole with the part by $n\mapsto n+1$).
+
+<Step n={1} title="Check the pairing is one-to-one and onto">
+Each $n\in Y$ maps to $n-1\in X$. If $n-1=m-1$ then $n=m$, so the pairing is injective. Every $m\in X$ is the image of $m+1\in Y$, so it is surjective. Thus $Y$ and $X$ are in one-to-one correspondence, even though $Y$ is a proper subset of $X$.
+</Step>
+
+<Step n={2} title="State the two horns for Avicenna">
+Horn 1: the whole $X$ corresponds one-to-one with the proper part $Y$. According to the whole–part axiom, this is impossible. Horn 2: if one insists the pairing must stop somewhere, then beyond some point elements remain unpaired; but there is no largest integer, so the pairing never stops. Either way, Avicenna claims a contradiction with the assumption that $X$ is an actual infinite ordered collection.
+</Step>
+
+<Step n={3} title="See what modern mathematics says">
+Modern set theory accepts the bijection $n\mapsto n-1$ as proof that $X$ is equinumerous with its proper subset $Y$; it calls such a set Dedekind-infinite and does not regard this as a contradiction. The step Avicenna rejects is Horn 1’s appeal to the whole–part axiom for infinite sets. The combinatorial observation itself is correct and is the foundation of infinite cardinal arithmetic.
+</Step>
+
+</WorkedExample>
+
+## 6. Exercises
+
+<Exercise
+  id="avicenna-1-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'He counts the elements of each collection and compares the totals, which is impossible for infinite collections.',
+    'He uses one-to-one correspondence (mapping) to show that a proper part would correspond to the whole, contradicting the whole–part axiom.',
+    'He argues that infinite collections cannot be ordered, so the Mapping Argument shows they cannot exist.',
+    'He measures the physical mass of mathematical objects to show they are finite.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Avicenna explicitly notes that counting and measuring fail for infinite collections; that is why he borrows Euclid’s notion of correspondence.',
+    2: 'The Mapping Argument for discrete collections relies on their having an order (natural or conventional); orderedness is what allows the pairing.',
+    3: 'The argument is mathematical, not a physical measurement; it applies to magnitudes and ordered numbers by correspondence.',
+  }}
+  hints={[
+    'What does the word “mapping” or “correspondence” mean in the argument?',
+  ]}
+  solution={'The central move of the Mapping Argument is to compare sizes by one-to-one correspondence: a copy of a proper part of an actually infinite ordered collection is mapped onto the whole. It either extends infinitely, giving a correspondence between a whole and a proper part (which Avicenna rejects as a violation of the whole–part axiom), or it falls short by a finite amount, making the whole finite (contradiction).'}
+>
+What is the central method used in Avicenna’s Mapping Argument?
+</Exercise>
+
+<Exercise
+  id="avicenna-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={16}
+  tolerance={0.01}
+  hints={[
+    'Substitute $n=5$ into $f(n)=3n+1$.',
+  ]}
+  solution={'$f(5)=3\\times5+1=16$. The map $f(n)=3n+1$ sends positive integers injectively to the numbers congruent to 1 modulo 3, a proper subset. It is not surjective onto all integers, illustrating an injection that is not a bijection onto the displayed range — a distinction the pairing explorer makes visible.'}
+>
+In the pairing explorer, the map $n\mapsto 3n+1$ pairs each natural number with a number in a proper subset. What is the image of $n=5$ under this map?
+</Exercise>
+
+<Exercise
+  id="avicenna-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Begin with an actually infinite interval or ordered collection $AB$, remove a finite initial piece $AC$, and consider a copy of the remainder mapped from $A$.',
+    'State both exhaustive possibilities for how far the copy reaches, and say which premise each contradicts.',
+  ]}
+  solution={'Assume for contradiction that an actually infinite ordered magnitude or collection $AB$ exists. Remove a finite initial part $AC$; the remainder $CB$ is a proper part. Make a copy $C^*B^*$ of $CB$ and map it onto $AB$ starting at $A$. There are two exhaustive cases. (1) The copy extends infinitely, covering all of $AB$. Then $CB$ corresponds one-to-one with the whole $AB$. Since $CB$ is a proper part of $AB$, this says a whole is equal to its proper part, contradicting the whole–part axiom (a whole is greater than each proper part). (2) The copy stops after a finite distance or finitely many elements. Then $CB$ is finite; since $AC$ is finite by construction, $AB=AC+CB$ is a finite union of finite pieces, hence finite. This contradicts the assumption that $AB$ is actually infinite. Both cases lead to contradiction, so no actually infinite mathematical magnitude or ordered collection exists. The argument is valid given (i) the correspondence is a genuine bijection between the part and the whole in case (1), and (ii) the whole–part axiom applies to the objects in question; modern set theory rejects (ii) for infinite sets.'}
+>
+Reconstruct the two horns of Avicenna’s Mapping Argument and explain which premise each horn contradicts.
+</Exercise>
+
+## 7. Synthesis
+
+Avicenna’s Mapping Argument is a compact piece of philosophical mathematics with a surprisingly modern core. It separates potential infinity, which it accepts, from actual infinity, which it rejects for magnitudes, numbers and ordered collections. Its engine is **one-to-one correspondence** — not counting or measurement — making Avicenna a forerunner of the idea that equinumerosity is defined by bijection. Its conclusion depends on the **whole–part axiom**, grounded in a literalist ontology of mathematical objects: for actually existing material or mathematical wholes, a whole cannot be paired one-to-one with a proper part. Zarepour shows that Avicenna is aware of the crucial correspondence property (the AD-property) and that his finitism is nuanced: non-ordered immaterial multiplicities might be actually infinite, but they lie outside mathematics. Modern set theory keeps the correspondence criterion and revises the whole–part axiom, turning Avicenna’s reductio into the definition of infinite sets.
+
+<Synthesis title="Avicenna’s argument at a glance">
+- **Target:** actual infinity of magnitudes, numbers, and ordered numbered things; potential infinity is accepted.
+- **Method:** map a copy of a proper part onto the whole (correspondence / bijection).
+- **Two horns:** copy extends infinitely → part equals whole (violates whole–part axiom); copy stops → whole finite (contradiction).
+- **Axiom under pressure:** the whole–part inequality. Modern mathematics rejects it for infinite sets, defining infinite sets as those equinumerous with a proper subset.
+- **Ontology and scope:** wholeness condition (all elements exist together) and ordering condition (for discrete collections); literalist ontology grounds the whole–part principle; immaterial non-ordered multiplicities may escape the argument.
+
+Use the <Link to="/graph?concept=bijection">concept graph</Link> to connect bijection and actual infinity to modern set theory, probability, and computation.
+</Synthesis>

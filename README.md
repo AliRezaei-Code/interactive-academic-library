@@ -1,0 +1,195 @@
+# Theoria — Interactive Academic Library
+
+**A reusable, offline-first platform for reading, manipulating and listening to university-level mathematics and physics.**
+
+Theoria turns a curated shelf of 24 classic and applied works into one research environment: original interactive chapters mapped to real tables of contents, live mathematical widgets that compute every number they show, three reading modes, a concept graph, graded exercises, and a full audiobook studio with synchronized transcripts and visuals.
+
+> **Honest scope:** the engine, audiobook system and 12 deep reference modules (one per book across 12 works) are complete and tested. 12 of 24 works have a written module; 85 of 3,232 catalogued TOC sections (2.6%) are covered. Every other section stays visible and opens an explicit "catalogued, not yet written" panel. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+
+![Theoria home](docs/screenshots/01-home.png)
+
+## Highlights
+
+- **Read three ways** — *Complete* for the full treatment, *Intuition first* for physical pictures and analogies, *Rigor first* for definitions, derivations and proofs. Layer blocks (`Intuition`, `Rigor`, `Research`) collapse or expand without losing your scroll position.
+- **Manipulate real mathematics** — 18 dedicated interactive visualizations (plus the concept graph) built on a pure TypeScript math engine: least-action path deformer, Lorentz boost explorer, vector-field divergence/curl quadrature, double-slit electron detector, Landauer erasure cost + reversible gate lab, wave-function and uncertainty explorer, Three.js Bloch sphere, quantum circuit simulator (Bell/GHZ), Avicennan correspondence explorer, brachistochrone variational lab and more.
+- **Learn actively** — 36 exercises with hints, worked solutions, wrong-answer diagnostics and local mastery tracking; interactive equations with symbol glossaries; derivation players with revealed steps; "why" ladders; misconception/counterexample boxes; a JavaScript notebook (and optional lazy Python/Pyodide lab).
+- **Listen like a course** — 12 dedicated lecture scripts (not text read aloud), 2 h 21 min of generated audio, a persistent global player, six listening modes, active-recall pauses, synchronized transcript-to-visual pinning, sleep timer, queue, bookmarks and Media Session support.
+- **Works offline, no keys** — static HashRouter build, no backend required. An optional server-side AI tutor proxy supports DeepSeek or any OpenAI-compatible API without ever exposing keys to the browser.
+- **Honest progress** — generated coverage manifests, evidence-gated module statuses, 44 unit/content tests and 29 real-browser integration tests.
+
+| Reader with live widget | Lecture page with player + synchronized visual |
+|---|---|
+| ![Reader](docs/screenshots/04-reader-widget.png) | ![Lecture](docs/screenshots/09-lecture-page.png) |
+| **Dark theme & quantum circuit lab** | **Concept graph** |
+| ![Dark](docs/screenshots/07-reader-dark-quantum-lab.png) | ![Graph](docs/screenshots/10-concept-graph.png) |
+
+More real captures (13 in total) are in [`docs/screenshots/`](docs/screenshots/).
+
+## Quick start
+
+Requirements: Node.js 20+ (22 recommended) and npm. Python 3.9+ is needed only for narration validation / audio generation.
+
+```bash
+npm install
+npm run dev            # http://127.0.0.1:5173
+```
+
+Production build and local preview:
+
+```bash
+npm run build          # sync progress + TypeScript check + Vite build -> dist/
+npm run preview        # http://127.0.0.1:4173
+```
+
+Everything except the optional AI tutor runs locally with no environment variables. Copy `.env.example` to `.env` only if you want the tutor or alternative TTS providers.
+
+## What is inside
+
+| Route | Purpose |
+|---|---|
+| `/#/` | Library home: featured reference chapters, shelves for all 24 works, progress and stats |
+| `/#/book/:bookId` | Book overview: coverage, implemented modules, searchable full TOC with honest status per entry |
+| `/#/read/:bookId/:chapterId` | MDX chapter reader with modes, objectives, outline, definitions, notes, bookmarks, exercises |
+| `/#/audiobook` | Lecture library with filters, queueing, download and per-lecture listening modes |
+| `/#/lecture/:bookId/:lectureId` | Dedicated lecture room: player, transcript, contextual controls, synchronized visual, audio-only view |
+| `/#/graph` | Interactive prerequisite graph of 57 concepts with domain filters and chapter links |
+| `/#/lab` | Six general labs: Vector explorer, Matrix transformer, Calculator workbench, Distributions, Bayes, Gradient descent |
+| `/#/bookmarks` | Saved timestamps, chapter bookmarks, notes and reading progress |
+
+Global shortcuts: `⌘/Ctrl+K` opens the search palette (`Esc` closes overlays); once a lecture is loaded, `Space` toggles play/pause (skipping an active recall pause) and `←`/`→` seek back/forward 15 s, except while typing in an input.
+
+## The shelf and coverage
+
+24 catalogued works: Feynman *Lectures on Physics* Vols I–III, *Lectures on Computation*, *Lectures on Gravitation*; Griffiths *Introduction to Electrodynamics* 4e and *Introduction to Quantum Mechanics* (+ solutions manual); Landau & Lifshitz *Course of Theoretical Physics* Vols 1–10; Nielsen & Chuang *Quantum Computation and Quantum Information*; Hamill *Student's Guide to Lagrangians and Hamiltonians*; Calkin *Lagrangian and Hamiltonian Mechanics* solutions; Avicenna *On Mathematical Infinity* (translation); CanadaCOIN and Canada LandOps technical books.
+
+| Work | Module written | TOC nodes covered | Featured widget(s) | Lecture |
+|---|---|---:|---|---|
+| Landau & Lifshitz, *Mechanics* | The Principle of Least Action | 6 | ActionExplorer | 16.8 min |
+| Landau & Lifshitz, *Classical Theory of Fields* | Spacetime Interval | 5 | LorentzExplorer | 12.2 min |
+| Feynman Lectures Vol. I | Conservation of Energy | 5 | EnergyLab | 8.5 min |
+| Feynman Lectures Vol. II | Differential Calculus of Vector Fields | 9 | VectorFieldExplorer, CodePlayground | 11.0 min |
+| Feynman Lectures Vol. III | Quantum Behavior | 9 | DoubleSlitExplorer | 11.2 min |
+| Feynman Lectures on Computation | Reversible Computation | 6 | LandauerExplorer, ReversibleGateLab | 10.9 min |
+| Feynman Lectures on Gravitation | The Principle of Equivalence | 8 | EquivalencePrincipleLab | 10.3 min |
+| Griffiths, *Electrodynamics* | Vector Analysis | 4 | VectorFieldExplorer, CalculatorWorkbench | 10.5 min |
+| Griffiths, *Quantum Mechanics* | The Wave Function | 7 | WavefunctionExplorer | 11.8 min |
+| Nielsen & Chuang | Quantum Circuits | 6 | BlochSphere3D, QuantumCircuitLab | 14.3 min |
+| Avicenna, *On Mathematical Infinity* | The Mapping Argument | 10 | CorrespondenceExplorer | 12.4 min |
+| Hamill, *Lagrangians and Hamiltonians* | The Calculus of Variations | 10 | VariationalExplorer | 11.3 min |
+
+The 12 remaining works (Landau QM, Statistical Physics 1–2, Fluid Mechanics, Elasticity, Electrodynamics of Continua, Physical Kinetics, QED, Calkin solutions, Griffiths QM solutions, CanadaCOIN, LandOps) have ingested TOCs, page counts and browsable catalogues, with status `not-started`.
+
+Chapter content is **100% original** — explanations, examples, exercises and narration scripts were written for Theoria and aligned to each book's structure and page numbers. No copyrighted textbook prose is reproduced.
+
+## The audiobook system
+
+- **Dedicated listening scripts** in `src/content/books/<book>/narration/<lecture>.json`: 158 segments, 19,411 words, structured as opening → intuition → rigor → worked example → misconception → research → active recall (question, pause, answer) → revision → synthesis. Spoken math uses words ("d omega equals …"), never raw LaTeX.
+- **Resumable, cached synthesis**: each segment is hashed from its text, voice, speed and provider; changing one paragraph regenerates only that segment. `.audio-cache/` stores intermediate WAVs; `public/audio/<book>/<lecture>.{mp3,json}` are the committed outputs.
+- **Providers**: Piper (default, local, free), optional Kokoro, optional OpenAI-compatible TTS, and browser SpeechSynthesis as a zero-asset fallback. See [`TTS_PROVIDER_GUIDE.md`](TTS_PROVIDER_GUIDE.md).
+- **Quality gates**: `scripts/validate_audiobooks.py` decodes every MP3, verifies timestamps against the narration segments and the audio duration, checks gaps and loudness, and writes `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json` and `AUDIO_QUALITY_REPORT.md`.
+- **Current inventory**: 12 lectures · 158 segments · 19,411 words · 141.06 min (2.35 h) · 48.4 MB at 48 kbps mono · −18.2 to −18.5 LUFS mean · 0 errors, 0 warnings (per-lecture stats in the report).
+
+Read more in [`AUDIOBOOK_ARCHITECTURE.md`](AUDIOBOOK_ARCHITECTURE.md) and [`NARRATION_GUIDELINES.md`](NARRATION_GUIDELINES.md); human-readable script exports live in [`docs/narration-scripts/`](docs/narration-scripts/).
+
+## Optional AI tutor
+
+The core never calls a paid API. To enable the optional Socratic tutor panel:
+
+```bash
+DEEPSEEK_API_KEY=sk-... npm run tutor            # http://127.0.0.1:8787
+# or
+OPENAI_API_KEY=sk-... TUTOR_API_BASE=https://api.openai.com/v1 TUTOR_MODEL=gpt-4o-mini npm run tutor
+```
+
+Then run `npm run dev` — Vite proxies `/api` to the local tutor server. The browser only talks to `/api/tutor/status` and `/api/tutor`; keys stay on the server. The proxy binds to `127.0.0.1` by default and is not hardened for public exposure (add auth and rate limiting first). Without a key, the panel explains how to enable it.
+
+## Adding a book or chapter
+
+The reusable contract is: **content is data + MDX; the engine is shared.** A new chapter requires no app-code changes unless the mathematics needs a new widget.
+
+1. Add extraction rules to `scripts/ingest_pdfs.py` (if new) and run `npm run ingest` → `manifest.json` under `src/content/books/<bookId>/`.
+2. Create `chapters/<moduleId>.meta.json` with `coverage: { chapters, sections }` matching the book's TOC numbering, objectives, definitions, key equations and widget list.
+3. Write `chapters/<moduleId>.mdx` using the MDX component registry (see [`COMPONENT_REGISTRY.md`](COMPONENT_REGISTRY.md) and [`CONTENT_GUIDELINES.md`](CONTENT_GUIDELINES.md)).
+4. Write `narration/<lectureId>.json` and validate with `npm run narration:validate`.
+5. Run `npm run sync`, `npm test`, `npm run build`, `npm run test:e2e`.
+6. Generate and validate audio: `npm run audio:generate -- --lecture <bookId>/<lectureId>` and `npm run audio:validate`.
+7. Only then advance status in the `.meta.json` (full workflow in [`AGENTS.md`](AGENTS.md)).
+
+## Architecture at a glance
+
+```
+src/
+  content/books/<bookId>/   manifest.json · chapters/*.mdx + *.meta.json · narration/*.json
+  content/concepts.json     57-concept prerequisite graph
+  content/generated/        library.json · search-index.json (generated)
+  engine/mathematics/       pure-TS linear algebra, calculus, probability, complex, quantum
+  engine/assessment/        answer validators (numeric, choice, matrix)
+  engine/audio/ modes.ts    listening-mode segmentation + queue building
+  components/               education blocks · visualizations · exercises · navigation · audiobook
+  pages/                    Home · Book · Reader · Audiobook · Lecture · Graph · Lab · Bookmarks
+  stores/                   Zustand persisted stores (library progress, audio player, UI)
+  styles/                   hand-written design tokens + CSS (no UI framework)
+scripts/                    ingest_pdfs · curated_tocs · sync_progress · tts_providers · generate_audio · generate_narration · validate_audiobooks · capture_screenshots
+server/tutor-server.mjs     optional OpenAI-compatible proxy
+tests/engine/               Vitest: 44 tests
+tests/e2e/                  Playwright: 29 tests in real Chrome
+public/audio/               generated MP3s + timestamp JSON
+```
+
+Stack: Vite 8, React 19, TypeScript 5.9, MDX 3 + KaTeX, Zustand 5, raw Three.js (Bloch sphere), d3-force (concept graph), mathjs (matrix workbench), Vitest, Playwright. Design decisions and rationale: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server on `127.0.0.1:5173` |
+| `npm run build` | Sync generated data → `tsc --noEmit` → production bundle in `dist/` |
+| `npm run preview` | Serve `dist/` on `127.0.0.1:4173` |
+| `npm test` | 44 Vitest engine + content integrity tests |
+| `npm run test:e2e` | 29 Playwright browser tests (uses system Chrome if found, otherwise bundled Chromium) |
+| `npm run ingest` | Re-extract TOC manifests from the source PDFs |
+| `npm run sync` | Rebuild `library.json`, `search-index.json`, `CONTENT_PROGRESS.json` |
+| `npm run narration:validate` | Validate all narration scripts (`-- --export` also writes `docs/narration-scripts/`) |
+| `npm run audio:generate -- --all` | Generate cached MP3s + timestamps with Piper (resumable) |
+| `npm run audio:validate -- --require-all-audio` | Verify audio, write manifests + quality report |
+| `npm run screenshots` | Capture `docs/screenshots/` from a running preview server |
+| `npm run tutor` | Start optional AI tutor proxy (needs `.env` or exported key) |
+
+### Continuous integration & deployment
+
+- `.github/workflows/ci.yml` runs narration validation, unit/content tests, production build and Playwright tests on every push and pull request.
+- `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and deploys `dist/` to GitHub Pages on pushes to `main` (enable **Settings → Pages → Source: GitHub Actions**). Hash routing means no SPA rewrite rules are needed.
+
+## Testing & validation
+
+- **44 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 24 manifests, 12 modules mapped to real TOC nodes, required chapter blocks, narration schema, connected concept graph).
+- **29 Playwright tests** in real Chrome drive every embedded widget and lab with assertions against independently known values, all 12 chapters for zero KaTeX/console/page errors, reading modes, exercises, notes/bookmarks persistence, command palette, concept graph, mobile layout, and the complete audiobook lifecycle (playback, seeking, speed, volume, queue, sleep timer, bookmarks, transcript sync, listening modes, contextual controls, visual pinning, recall pause, MP3 download).
+- Full details, per-module math review and explicit caveats: [`MATHEMATICAL_VALIDATION.md`](MATHEMATICAL_VALIDATION.md).
+- Audio: [`AUDIO_QUALITY_REPORT.md`](AUDIO_QUALITY_REPORT.md).
+
+## Limitations
+
+- **Not a finished 24-book textbook.** 12 modules, 85/3,232 TOC nodes (2.6%). Only Avicenna's short article is 100% covered.
+- **Audio is synthetic and machine-validated**, not human-reviewed end to end. Piper `en_US-ryan-medium` is clear but noticeably TTS; spoken equation phrasing is worth spot-checking.
+- **Numerical engine, not a proof assistant.** Widgets evaluate numerically at the given inputs and state their idealisations; unsupported inputs raise explanatory errors.
+- **Python lab needs network on first use** (lazy Pyodide CDN). JavaScript notebooks run fully offline.
+- **Accessibility** was verified by automated browser checks (roles, labels, keyboard, mobile overflow, both themes) rather than a formal WCAG audit.
+- **Tutor proxy is for local/optional use** and has no built-in authentication.
+
+## Documentation map
+
+| Document | Contents |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Operating rules, commands, repo map, section-by-section authoring workflow, MDX pitfalls |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | System design, data flow, routing, state, engine boundaries, build pipeline |
+| [`CONTENT_GUIDELINES.md`](CONTENT_GUIDELINES.md) | Originality rules, chapter structure, mode layers, exercise and source-alignment standards |
+| [`COMPONENT_REGISTRY.md`](COMPONENT_REGISTRY.md) | Every MDX component, prop contract and recommended use |
+| [`MATHEMATICAL_VALIDATION.md`](MATHEMATICAL_VALIDATION.md) | What is checked, exact verified values per module, caveats, review log |
+| [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) | Honest feature/module status, evidence, roadmap |
+| [`AUDIOBOOK_ARCHITECTURE.md`](AUDIOBOOK_ARCHITECTURE.md) · [`NARRATION_GUIDELINES.md`](NARRATION_GUIDELINES.md) · [`TTS_PROVIDER_GUIDE.md`](TTS_PROVIDER_GUIDE.md) | Lecture scripting, playback architecture, provider setup |
+| [`CURRICULUM_MANIFEST.json`](CURRICULUM_MANIFEST.json) · [`CONTENT_PROGRESS.json`](CONTENT_PROGRESS.json) · [`AUDIOBOOK_MANIFEST.json`](AUDIOBOOK_MANIFEST.json) · [`AUDIO_QUALITY_REPORT.md`](AUDIO_QUALITY_REPORT.md) | Machine-readable manifests and reports |
+| [`docs/narration-scripts/`](docs/narration-scripts/) · [`docs/screenshots/`](docs/screenshots/) | Readable lecture scripts and real browser screenshots |
+
+## License and source material
+
+No license has been chosen yet. Source PDFs were used only to extract structure (titles, section numbering, page counts) for alignment; they and any text within them remain the property of their respective rights holders. All Theoria explanations, widget code, exercise sets and narration scripts are original work.

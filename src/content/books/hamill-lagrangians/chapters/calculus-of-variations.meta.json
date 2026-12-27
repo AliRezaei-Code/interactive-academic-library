@@ -1,0 +1,142 @@
+{
+  "id": "calculus-of-variations",
+  "bookId": "hamill-lagrangians",
+  "title": "The Calculus of Variations",
+  "subtitle": "How to optimize over whole curves — and why the Euler–Lagrange equation appears",
+  "chapterLabel": "Chapter 2 · The Calculus of Variations",
+  "pageRefs": "Chapter 2, §§2.1–2.5, pp. 29–55 (1st ed.)",
+  "estimatedMinutes": 32,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": [
+      "2.1",
+      "2.2",
+      "2.2.1",
+      "2.2.2",
+      "2.3",
+      "2.4",
+      "2.4.1",
+      "2.4.2",
+      "2.5"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Integration by parts"
+    },
+    {
+      "label": "Partial derivatives and the chain rule"
+    },
+    {
+      "label": "Taylor expansion of a function of one variable"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "functional",
+      "label": "Functional",
+      "description": "A map from functions (curves) to real numbers, such as arc length or action."
+    },
+    {
+      "id": "variation",
+      "label": "Variation",
+      "description": "An infinitesimal change δy(x) of a curve that vanishes at fixed endpoints; the analogue of a differential for functionals."
+    },
+    {
+      "id": "euler-lagrange",
+      "label": "Euler–Lagrange equation",
+      "description": "The differential equation a curve must satisfy to make ∫F(x,y,y′)dx stationary."
+    },
+    {
+      "id": "brachistochrone",
+      "label": "Brachistochrone problem",
+      "description": "Find the curve of fastest descent under gravity; its solution is a cycloid."
+    },
+    {
+      "id": "constraint",
+      "label": "Holonomic constraint",
+      "description": "A constraint expressible as a relation between coordinates (and possibly time), which can be used to eliminate degrees of freedom."
+    }
+  ],
+  "objectives": [
+    "Define a functional and compute its first variation.",
+    "Derive the Euler–Lagrange equation with a complete integration-by-parts argument.",
+    "Solve the brachistochrone and shortest-path problems.",
+    "Extend the Euler–Lagrange equation to several dependent variables.",
+    "Distinguish holonomic from non-holonomic constraints and explain Lagrange multipliers."
+  ],
+  "definitions": [
+    {
+      "term": "Functional",
+      "symbol": "J[y] = ∫_a^b F(x, y, y′) dx",
+      "meaning": "A rule producing a number from a function y(x)."
+    },
+    {
+      "term": "First variation",
+      "symbol": "δJ",
+      "meaning": "The linear term in J[y + εη] as ε → 0; stationarity means δJ = 0 for all admissible η."
+    },
+    {
+      "term": "Euler–Lagrange operator",
+      "symbol": "F_y − d/dx F_{y′}",
+      "meaning": "The expression that must vanish for a stationary curve."
+    },
+    {
+      "term": "Beltrami identity",
+      "symbol": "F − y′ F_{y′} = const",
+      "meaning": "First integral when F has no explicit x dependence."
+    },
+    {
+      "term": "Lagrange multiplier",
+      "symbol": "λ(x)",
+      "meaning": "An auxiliary function enforcing a constraint g(x, y, y′) = 0 inside a variational problem."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "First variation",
+      "latex": "\\delta J = \\int_a^b \\left(F_y - \\frac{d}{dx}F_{y'}\\right)\\eta\\,dx + \\left[F_{y'}\\eta\\right]_a^b",
+      "note": "The boundary term vanishes for fixed endpoints."
+    },
+    {
+      "label": "Euler–Lagrange equation",
+      "latex": "\\frac{\\partial F}{\\partial y} - \\frac{d}{dx}\\frac{\\partial F}{\\partial y'} = 0",
+      "note": "Necessary condition for a stationary functional."
+    },
+    {
+      "label": "Shortest path",
+      "latex": "F = \\sqrt{1 + y'^2} \\;\\Rightarrow\\; y'' = 0",
+      "note": "Stationary curves are straight lines."
+    },
+    {
+      "label": "Brachistochrone functional",
+      "latex": "T[y] = \\frac{1}{\\sqrt{2g}}\\int_0^{x_1} \\sqrt{\\frac{1+y'^2}{y}}\\,dx",
+      "note": "Time of descent from rest; solution is a cycloid."
+    },
+    {
+      "label": "Beltrami identity",
+      "latex": "F - y'\\frac{\\partial F}{\\partial y'} = C",
+      "note": "Simplifies problems where F does not depend explicitly on x."
+    },
+    {
+      "label": "Several dependent variables",
+      "latex": "\\frac{\\partial F}{\\partial y_i} - \\frac{d}{dx}\\frac{\\partial F}{\\partial y_i'} = 0",
+      "note": "One Euler–Lagrange equation per function y_i(x)."
+    }
+  ],
+  "researchConnections": [
+    "Variational autoencoders optimize an evidence lower bound, a functional of a probability distribution; the ELBO's stationarity conditions mirror variational calculus.",
+    "Optimal control and reinforcement learning (continuous-time) are variational problems; Pontryagin's maximum principle is the constrained Euler–Lagrange equation.",
+    "Physics-informed neural networks train networks to minimize PDE residuals derived from variational principles."
+  ],
+  "widgets": [
+    "VariationalExplorer",
+    "Derivation",
+    "InteractiveEquation"
+  ],
+  "narrationId": "calculus-of-variations",
+  "status": "complete"
+}

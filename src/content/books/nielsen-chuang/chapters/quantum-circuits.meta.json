@@ -1,0 +1,148 @@
+{
+  "id": "quantum-circuits",
+  "bookId": "nielsen-chuang",
+  "title": "Quantum Circuits: Qubits, Gates, and Entanglement",
+  "subtitle": "A visual and computational tour of the circuit model of quantum computation",
+  "chapterLabel": "Chapter 4 · Quantum Circuits",
+  "pageRefs": "§§4.1–4.3, 4.5–4.6, pp. 171–224 (10th Anniversary ed.)",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "4"
+    ],
+    "sections": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.5",
+      "4.6"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Complex vector spaces and inner products"
+    },
+    {
+      "label": "Tensor products / Kronecker products"
+    },
+    {
+      "label": "Basic probability and matrix multiplication"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "qubit",
+      "label": "Qubit",
+      "description": "A two-level quantum system with pure state |ψ⟩ = α|0⟩ + β|1⟩, |α|² + |β|² = 1."
+    },
+    {
+      "id": "bloch-sphere",
+      "label": "Bloch sphere",
+      "description": "A geometric representation of a single-qubit pure state up to global phase, with the state as a unit vector."
+    },
+    {
+      "id": "quantum-gates",
+      "label": "Quantum gates",
+      "description": "Unitary 2×2 matrices acting on qubits; they preserve inner products and total probability."
+    },
+    {
+      "id": "hadamard",
+      "label": "Hadamard gate",
+      "description": "H = (X + Z)/√2 maps |0⟩ to |+⟩, creating equal superposition and phase interference."
+    },
+    {
+      "id": "entanglement",
+      "label": "Entanglement",
+      "description": "A joint state not factorable into a product of individual qubit states (e.g. (|00⟩ + |11⟩)/√2)."
+    },
+    {
+      "id": "controlled-gates",
+      "label": "Controlled operations",
+      "description": "Gates such as CNOT that apply a target operation only when a control qubit is 1; they generate entanglement."
+    },
+    {
+      "id": "universality",
+      "label": "Universal gate sets",
+      "description": "Small sets of gates (e.g. H, T, CNOT) that can approximate any unitary to arbitrary accuracy using ancillas."
+    }
+  ],
+  "objectives": [
+    "Write single-qubit states in ket notation and locate them on the Bloch sphere.",
+    "Apply common gates (X, Y, Z, H, S, T) to state vectors and predict measurement probabilities.",
+    "Explain how H and CNOT create Bell states and why they are entangled.",
+    "Simulate a small quantum circuit by hand and with the statevector simulator.",
+    "State the Solovay–Kitaev universality idea and why {H, T, CNOT} is universal."
+  ],
+  "definitions": [
+    {
+      "term": "Qubit state",
+      "symbol": "|ψ⟩ = α|0⟩ + β|1⟩",
+      "meaning": "A unit vector in C²; α, β are complex amplitudes with |α|² + |β|² = 1."
+    },
+    {
+      "term": "Bloch vector",
+      "symbol": "r⃗ = (⟨X⟩, ⟨Y⟩, ⟨Z⟩)",
+      "meaning": "Unit vector on the Bloch sphere; |ψ⟩ = cos(θ/2)|0⟩ + e^{iφ} sin(θ/2)|1⟩."
+    },
+    {
+      "term": "Unitary matrix",
+      "symbol": "U†U = I",
+      "meaning": "A reversible linear operator preserving inner products; the quantum analogue of a logic gate."
+    },
+    {
+      "term": "CNOT",
+      "symbol": "|a,b⟩ ↦ |a, a⊕b⟩",
+      "meaning": "Controlled-NOT: flips the target qubit conditioned on the control being 1."
+    },
+    {
+      "term": "Bell state",
+      "symbol": "|Φ⁺⟩ = (|00⟩ + |11⟩)/√2",
+      "meaning": "A maximally entangled two-qubit state; neither qubit has a definite individual state."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Bloch parametrization",
+      "latex": "|\\psi\\rangle = \\cos\\tfrac{\\theta}{2}|0\\rangle + e^{i\\phi}\\sin\\tfrac{\\theta}{2}|1\\rangle",
+      "note": "θ ∈ [0, π], φ ∈ [0, 2π); global phase is removed."
+    },
+    {
+      "label": "Hadamard gate",
+      "latex": "H = \\frac{1}{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}",
+      "note": "H|0⟩ = |+⟩, H|1⟩ = |−⟩, H² = I."
+    },
+    {
+      "label": "Pauli matrices",
+      "latex": "X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix},\\ Y=\\begin{pmatrix}0&-i\\\\i&0\\end{pmatrix},\\ Z=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}",
+      "note": "Hermitian, unitary, traceless; generate single-qubit rotations."
+    },
+    {
+      "label": "CNOT action",
+      "latex": "\\mathrm{CNOT}\\,|a,b\\rangle = |a,\\,a\\oplus b\\rangle",
+      "note": "Control is the first qubit; target is the second."
+    },
+    {
+      "label": "Bell state",
+      "latex": "\\mathrm{CNOT}\\,(H\\otimes I)|00\\rangle = \\frac{|00\\rangle + |11\\rangle}{\\sqrt2}",
+      "note": "Superposition plus a controlled flip creates entanglement."
+    },
+    {
+      "label": "Born rule for measurement",
+      "latex": "p(x) = |\\langle x|\\psi\\rangle|^2",
+      "note": "Measurement in the computational basis collapses the state."
+    }
+  ],
+  "researchConnections": [
+    "The statevector simulator in the widget is the same abstraction used by Qiskit, Cirq, and PennyLane for small circuits; JAX-based simulators autodifferentiate through it for variational quantum algorithms.",
+    "Bloch-sphere geometry underpins single-qubit control in superconducting and trapped-ion hardware, where gates are calibrated rotations.",
+    "Universal gate sets and fault-tolerant compilation with Clifford+T gates are central to quantum error correction research."
+  ],
+  "widgets": [
+    "BlochSphere3D",
+    "QuantumCircuitLab",
+    "Derivation"
+  ],
+  "narrationId": "quantum-circuits",
+  "status": "complete"
+}

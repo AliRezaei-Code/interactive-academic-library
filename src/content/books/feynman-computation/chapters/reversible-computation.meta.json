@@ -1,0 +1,133 @@
+{
+  "id": "reversible-computation",
+  "bookId": "feynman-computation",
+  "title": "Reversible Computation and the Thermodynamics of Computing",
+  "subtitle": "Why erasing one bit has an unavoidable energy price — and why computers need not erase",
+  "chapterLabel": "Chapter 5 · Reversible Computation and the Thermodynamics of Computing",
+  "pageRefs": "§§5.1–5.5, pp. 137–184 (1st ed.)",
+  "estimatedMinutes": 36,
+  "difficulty": "Intermediate",
+  "coverageRefs": [
+    "5"
+  ],
+  "coverage": {
+    "chapters": [
+      "5"
+    ],
+    "sections": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Entropy and the second law of thermodynamics (qualitative)"
+    },
+    {
+      "label": "Binary bits and reversible logic gates (refresher included)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "information-entropy",
+      "label": "Information entropy",
+      "description": "The number of binary questions needed to specify a microstate; S = k_B ln Ω."
+    },
+    {
+      "id": "landauer-principle",
+      "label": "Landauer's principle",
+      "description": "Erasing one bit of information dissipates at least k_B T ln 2 of energy into an environment at temperature T."
+    },
+    {
+      "id": "reversible-computation",
+      "label": "Reversible computation",
+      "description": "Computation built from logically reversible gates such as CNOT and Toffoli, retaining enough information to run backwards."
+    },
+    {
+      "id": "maxwell-demon",
+      "label": "Maxwell's demon",
+      "description": "A thought experiment in which information-gathering seems to evade the second law; erasing the demon's memory restores entropy accounting."
+    },
+    {
+      "id": "billiard-ball-computer",
+      "label": "Billiard-ball computer",
+      "description": "Feynman's conservative mechanical model of computation using elastic collisions of balls."
+    }
+  ],
+  "objectives": [
+    "Explain why many-to-one logical operations lose information and therefore must dissipate heat.",
+    "Derive k_B T ln 2 as the Landauer bound from the entropy change of a bit plus its environment.",
+    "Distinguish logically reversible gates from physically reversible dynamics.",
+    "Give examples of reversible universal gates (CNOT, Toffoli, Fredkin) and explain how they avoid erasure.",
+    "Explain how reversible computation connects to quantum computation."
+  ],
+  "definitions": [
+    {
+      "term": "Logical irreversibility",
+      "symbol": "f: {0,1}^n → {0,1}^m",
+      "meaning": "A map is logically irreversible when several inputs share the same output, so the input cannot be reconstructed from the output."
+    },
+    {
+      "term": "Landauer cost",
+      "symbol": "k_B T ln 2",
+      "meaning": "Minimum heat released to an environment at temperature T when one bit of information is erased."
+    },
+    {
+      "term": "Bit entropy",
+      "symbol": "S_bit",
+      "meaning": "For a uniformly random unknown bit, S = k_B ln 2. Knowing the bit reduces entropy by this amount."
+    },
+    {
+      "term": "Reversible gate",
+      "symbol": "Toffoli(a,b; c)",
+      "meaning": "A three-bit gate c ↦ c ⊕ (a ∧ b); it is its own inverse and maps n bits bijectively."
+    },
+    {
+      "term": "Ancilla bits",
+      "symbol": "0^n",
+      "meaning": "Extra bits initialized to a known state, used to make a computation reversible; they must ultimately be uncomputed."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Boltzmann entropy",
+      "latex": "S = k_B \\ln \\Omega",
+      "note": "Ω is the number of accessible microstates."
+    },
+    {
+      "label": "Landauer bound",
+      "latex": "Q_{\\min} = k_B T \\ln 2",
+      "note": "Heat lower bound per erased bit at temperature T."
+    },
+    {
+      "label": "Entropy change for erasure",
+      "latex": "\\Delta S_{\\text{bit}} = -k_B \\ln 2, \\qquad \\Delta S_{\\text{env}} \\ge +k_B \\ln 2",
+      "note": "The second law requires the environment's entropy to rise at least as much."
+    },
+    {
+      "label": "Toffoli gate",
+      "latex": "(a,b,c) \\mapsto (a,b, c \\oplus (a\\cdot b))",
+      "note": "Universal for reversible classical computation."
+    },
+    {
+      "label": "CNOT gate",
+      "latex": "(a,b) \\mapsto (a, b \\oplus a)",
+      "note": "Reversible XOR; preserves one bit of information on each wire."
+    }
+  ],
+  "researchConnections": [
+    "Reversible computing resurfaces in adiabatic CMOS, superconducting logic, and quantum circuit compilation, where garbage bits must be uncomputed.",
+    "Reversible residual networks and invertible neural networks (normalizing flows) are designed so activations can be reconstructed, cutting memory during backpropagation.",
+    "Thermodynamics of computation links to fluctuation theorems and stochastic thermodynamics of information processing."
+  ],
+  "widgets": [
+    "LandauerExplorer",
+    "ReversibleGateLab",
+    "Derivation"
+  ],
+  "narrationId": "reversible-computation",
+  "status": "complete"
+}

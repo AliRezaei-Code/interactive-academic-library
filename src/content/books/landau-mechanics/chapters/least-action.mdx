@@ -1,0 +1,381 @@
+export const elSteps = [
+  {
+    op: 'Vary the path, holding endpoints fixed',
+    from: String.raw`S[q] = \int_{t_1}^{t_2} L(q,\dot q,t)\,dt`,
+    to: String.raw`\delta S = \int_{t_1}^{t_2}\left(\frac{\partial L}{\partial q_i}\,\delta q_i + \frac{\partial L}{\partial \dot q_i}\,\delta\dot q_i\right)dt`,
+    why: 'Expand $L(q+\\delta q,\\dot q+\\delta\\dot q)$ to first order in the small variations. The endpoints are fixed, so $\\delta q_i(t_1)=\\delta q_i(t_2)=0$; no boundary variation is allowed. Summation over repeated indices is understood.',
+    identity: String.raw`\delta \dot q_i = \frac{d}{dt}\,\delta q_i`,
+    geometry: 'Neighbouring curves share the same endpoints. The variation is a small vertical arrow between two curves at each time.',
+  },
+  {
+    op: 'Integrate the velocity term by parts',
+    from: String.raw`\delta S = \int_{t_1}^{t_2}\left(\frac{\partial L}{\partial q_i}\delta q_i + \frac{\partial L}{\partial \dot q_i}\frac{d}{dt}\delta q_i\right)dt`,
+    to: String.raw`\delta S = \left[\frac{\partial L}{\partial \dot q_i}\delta q_i\right]_{t_1}^{t_2} + \int_{t_1}^{t_2}\left(\frac{\partial L}{\partial q_i} - \frac{d}{dt}\frac{\partial L}{\partial \dot q_i}\right)\delta q_i\,dt`,
+    why: 'Use $\\int u\\,dv = uv - \\int v\\,du$ with $u=\\partial L/\\partial \\dot q_i$ and $dv=d(\\delta q_i)$. Differentiating $u$ gives $d(\\partial L/\\partial \\dot q_i)/dt$ by the chain rule along the path.',
+    identity: String.raw`\int_a^b u\,\dot v\,dt = [uv]_a^b - \int_a^b \dot u\,v\,dt`,
+    geometry: 'The boundary term compares the two curves at the endpoints. Because both curves meet there, it is zero.',
+  },
+  {
+    op: 'Impose fixed endpoints and stationarity',
+    from: String.raw`\delta S = \int_{t_1}^{t_2}\left(\frac{\partial L}{\partial q_i} - \frac{d}{dt}\frac{\partial L}{\partial \dot q_i}\right)\delta q_i\,dt`,
+    to: String.raw`\frac{d}{dt}\frac{\partial L}{\partial \dot q_i} - \frac{\partial L}{\partial q_i} = 0`,
+    why: 'The variation $\\delta q_i(t)$ is otherwise arbitrary. If the integral vanished for all such functions, the bracket would have to vanish identically (fundamental lemma of the calculus of variations). Otherwise choose $\\delta q_i$ supported where the bracket has a fixed sign and the integral could not be zero.',
+    identity: String.raw`\delta S = 0 \ \ \forall\,\delta q_i(t)\ \text{with}\ \delta q_i(t_1)=\delta q_i(t_2)=0`,
+    geometry: 'Each degree of freedom is balanced independently: the rate of change of its momentum equals the generalized force.',
+  },
+];
+
+export const energySteps = [
+  {
+    op: 'Define the energy function',
+    from: String.raw`L(q,\dot q,t)`,
+    to: String.raw`E = \dot q_i\frac{\partial L}{\partial \dot q_i} - L`,
+    why: 'This combination is the Legendre transform of $L$ with respect to the velocities. In ordinary mechanics it equals kinetic plus potential energy.',
+    geometry: 'The dot product of the velocity vector with the momentum covector measures how much $L$ responds to scaling all velocities.',
+  },
+  {
+    op: 'Differentiate along a solution of the Euler–Lagrange equations',
+    from: String.raw`\frac{dE}{dt} = \frac{d}{dt}\left(\dot q_i\frac{\partial L}{\partial \dot q_i} - L\right)`,
+    to: String.raw`\frac{dE}{dt} = \ddot q_i\frac{\partial L}{\partial \dot q_i} + \dot q_i\frac{d}{dt}\frac{\partial L}{\partial \dot q_i} - \frac{\partial L}{\partial q_i}\dot q_i - \frac{\partial L}{\partial \dot q_i}\ddot q_i - \frac{\partial L}{\partial t}`,
+    why: 'Apply the product rule to the first term and the chain rule to $dL/dt$, remembering that $L$ depends on $q$, $\\dot q$ and explicitly on $t$. The $\\ddot q_i$ terms cancel between the first and fourth pieces.',
+    identity: String.raw`\frac{d}{dt}L(q,\dot q,t) = \frac{\partial L}{\partial q_i}\dot q_i + \frac{\partial L}{\partial \dot q_i}\ddot q_i + \frac{\partial L}{\partial t}`,
+  },
+  {
+    op: 'Use Euler–Lagrange and collect terms',
+    from: String.raw`\frac{dE}{dt} = \dot q_i\left(\frac{d}{dt}\frac{\partial L}{\partial \dot q_i} - \frac{\partial L}{\partial q_i}\right) - \frac{\partial L}{\partial t}`,
+    to: String.raw`\frac{dE}{dt} = -\frac{\partial L}{\partial t}`,
+    why: 'For a path that satisfies the equations of motion, the bracket multiplying $\\dot q_i$ is zero. Hence the energy is conserved whenever $L$ has no explicit time dependence — the Lagrangian analogue of homogeneity of time.',
+    geometry: 'Time-translation symmetry means shifting the whole trajectory in time does not change its action; Noether’s theorem turns that symmetry into the conserved charge $E$.',
+  },
+];
+
+<PrereqNote>
+You need Newton’s second law, partial derivatives, the chain rule and integration by parts. We will not assume the Euler–Lagrange equation: we derive it. If you need a physics refresher, think of a particle on a line with kinetic energy $\tfrac12 m\dot x^2$ and potential energy $V(x)$.
+</PrereqNote>
+
+Imagine trying to predict the motion of a double pendulum, a bead sliding on a rotating hoop, or three bodies pulling on one another. Writing down every constraint force and every tension by Newton’s second law is possible, but bookkeeping quickly becomes oppressive. The deepest lesson of analytical mechanics is that we do not have to track forces at all. We can specify the configuration of the system by a small set of numbers, write down one scalar function — the **Lagrangian** — and demand that one integral be stationary.
+
+That single variational statement is the principle of least action. It was born from optics and optimization (Fermat’s principle, Maupertuis, Euler, Lagrange) and became the backbone of modern theoretical physics. It is more than a calculational trick: rewritten in the language of fields and quantum amplitudes, the same action principle describes the Standard Model, general relativity, and Feynman’s path integral.
+
+<SourceRef>Landau &amp; Lifshitz, Mechanics, Chapter I, §§1–5, pp. 1–11</SourceRef>
+
+## 1. Why forces are not the right starting point
+
+A mechanical system is described by its **generalized coordinates** $q_1,\dots,q_s$: any numbers that completely and minimally specify where all particles are. If a pendulum swings in a plane, its angle $\theta$ is one coordinate. If a bead slides on a wire and the wire itself rotates, two coordinates suffice. The number $s$ is the number of **degrees of freedom**.
+
+<Definition term="Generalized coordinates" symbol="q_i">
+For particles with position vectors $\mathbf r_a(q_1,\dots,q_s,t)$, the generalized coordinates are a set of independent variables that fixes the configuration at each instant. The equations of motion are second-order differential equations for the $s$ functions $q_i(t)$.
+</Definition>
+
+Why keep constraints in the coordinates instead of as forces? Because a constraint such as “the bead stays on the wire” does no work under virtual displacements along the wire; in generalized coordinates it has disappeared from the start. Forces perpendicular to the constraint are eliminated by construction. What remains is the intrinsic geometry of the allowed configuration space.
+
+<Intuition>
+Think of the configuration space as a landscape whose points are all possible arrangements of the system. A pendulum is a point on a circle; two pendulums are a point on a torus; a rigid body is a point in a six-dimensional space of position and orientation. Motion is a curve in this landscape. The action assigns a single number to each entire curve — a score for the whole journey — and the actual journey is the one whose score is stationary.
+</Intuition>
+
+<Rigor>
+The passage from $\mathbf r_a$ to $q_i$ assumes the constraints are **holonomic**: they can be written as relations $\mathbf r_a=\mathbf r_a(q,t)$ that eliminate variables algebraically, or equivalently as equations $f_\alpha(q,t)=0$ with no dependence on velocities. Non-holonomic constraints (rolling without slipping) require a more careful treatment, often through Lagrange multipliers; the Euler–Lagrange equations remain valid after adding generalized constraint forces. We also assume the system is ideal: the constraints do no net virtual work.
+</Rigor>
+
+## 2. The principle of least action
+
+Among all smooth paths $q(t)$ connecting a fixed configuration at time $t_1$ to a fixed configuration at time $t_2$, the actual path is the one for which the following functional has zero first variation.
+
+<Definition term="Action functional" symbol="S[q]">
+For a Lagrangian $L(q,\dot q,t)$, define
+$$
+S[q] = \int_{t_1}^{t_2} L(q(t),\dot q(t),t)\,dt .
+$$
+The **principle of least action** (more accurately, stationarity of the action) says that the actual trajectory satisfies $\delta S=0$ for every small variation $\delta q(t)$ that vanishes at $t_1$ and $t_2$.
+</Definition>
+
+The word “least” is historical. Depending on the system and the time interval, a stationary path may be a local minimum, a saddle, or even a maximum. What every physical path shares is **stationarity**: the first-order change of $S$ under small path deformations is zero.
+
+<Why question="Why should the action depend on velocity q̇ and not directly on acceleration q̈?">
+  <WhyLevel title="Intuition" depth={1}>
+    If you know where a system is and how fast it is moving at one instant, classical mechanics predicts its entire future. A rule built from positions and velocities matches exactly this amount of initial information. A rule that needed accelerations in the score would demand data the initial state does not provide.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    For a Lagrangian $L(q,\dot q,t)$ with no explicit $\ddot q$ dependence, the Euler–Lagrange equation is second order in time. The solution space therefore has $2s$ integration constants, supplied by $s$ initial positions and $s$ initial velocities. This is precisely the predictive structure of Newtonian mechanics.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    If $L$ contained accelerations, variation would yield fourth-order equations and the initial position, velocity, acceleration and jerk would all be needed. Ostrogradsky’s theorem formalizes this: for non-degenerate Lagrangians depending on accelerations and higher derivatives, the Hamiltonian is unbounded below, producing “ghost” instabilities. Healthy fundamental theories therefore build the action from fields and their first derivatives, with higher derivatives appearing only as effective corrections.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Effective field theories and higher-derivative gravity (for example $R^2$ corrections) are treated as expansions valid below a cutoff, not as fundamental skeletons. Meanwhile, path-integral formulations in quantum mechanics replace a single stationary path by a sum over all paths weighted by $e^{iS/\hbar}$; in the classical limit $\hbar\to 0$, the stationary paths of $S$ dominate by destructive interference away from $\delta S=0$.
+  </WhyLevel>
+</Why>
+
+## 3. From stationarity to the equations of motion
+
+Let us actually perform the variation. Suppose $L$ depends on $s$ coordinates $q_i$, their velocities $\dot q_i$, and possibly time. Replace $q_i(t)$ by $q_i(t)+\delta q_i(t)$ with $\delta q_i(t_1)=\delta q_i(t_2)=0$, and keep only terms linear in $\delta q_i$.
+
+<Derivation title="Euler–Lagrange from δS = 0" intro="Every step below is reversible and uses only the product rule, the chain rule and integration by parts." steps={elSteps} />
+
+The result holds for each degree of freedom:
+$$
+\boxed{\;\frac{d}{dt}\frac{\partial L}{\partial \dot q_i} - \frac{\partial L}{\partial q_i} = 0\;}
+$$
+The quantity $p_i=\partial L/\partial\dot q_i$ is the **conjugate momentum** (or canonical momentum). The equation says that the momentum changes at the rate of the generalized force $\partial L/\partial q_i$.
+
+<Intuition>
+The two terms compete. The $\partial L/\partial q_i$ term pulls the path toward configurations with a favourable value of $L$; the $d(\partial L/\partial\dot q_i)/dt$ term penalizes abrupt changes in the momentum that $L$ assigns to velocity. A uniform straight path has zero curvature in both terms, which is why it solves the free-particle problem.
+</Intuition>
+
+## 4. A live check: why the straight path is special
+
+The simplest nontrivial test is a free particle moving from $x(0)=0$ to $x(1)=1$ in time $T=1$. Try the one-parameter family of paths
+$$
+x_\varepsilon(t) = t + \varepsilon\sin(\pi t).
+$$
+Every member starts at $0$ and ends at $1$, so the endpoints are fixed. Its velocity is $\dot x_\varepsilon=1+\varepsilon\pi\cos(\pi t)$.
+
+<ActionExplorer mass={1} epsilon={0.3} />
+
+Because $\int_0^1 \cos(\pi t)\,dt=0$ and $\int_0^1 \cos^2(\pi t)\,dt=\tfrac12$, the action is exactly
+$$
+S(\varepsilon)=\frac{m}{2}\int_0^1\bigl(1+\varepsilon\pi\cos\pi t\bigr)^2dt
+=\frac{m}{2}\left(1+\frac{\pi^2}{2}\varepsilon^2\right).
+$$
+At $\varepsilon=0$ the derivative $S'(0)=0$; the second derivative $S''(0)=\tfrac12 m\pi^2>0$, so here the straight path is a genuine minimum. The factor $\tfrac{\pi^2}{2}\varepsilon^2$ is the first hint of the **second variation** that controls stability of trajectories.
+
+<Misconception belief="The principle of least action says nature always minimizes the action.">
+It says the action is **stationary**: the first variation vanishes. For a free particle the action is convex in the path so the stationary path is a minimum, but in systems with conjugate points — for instance a harmonic oscillator observed over a full period — the second variation has negative directions and the classical path is a saddle. The term “least action” is a historical survivor from optics and Maupertuis’s speculative metaphysics.
+</Misconception>
+
+## 5. Where the Lagrangian comes from: symmetry fixes the free particle
+
+Landau and Lifshitz do not postulate $L=\tfrac12 mv^2$ from Newtonian mechanics and then check that it works. They derive its form from symmetry.
+
+- **Homogeneity of space and time:** an isolated free particle has no preferred origin or instant, so its Lagrangian cannot depend explicitly on $\mathbf r$ or $t$.
+- **Isotropy of space:** no preferred direction, so $L$ can depend only on the speed $|\mathbf v|$, or equivalently on $v^2$.
+- **Galilean relativity:** shifting to a frame moving with constant velocity $\mathbf V$ must leave the equations of motion unchanged. Under $\mathbf v\mapsto \mathbf v+\mathbf V$, a function of $v^2$ changes in a way that can only be a total time derivative if the dependence is linear in $v^2$: $L=C v^2$.
+
+The constant is fixed by the definition of mass (or by matching Newtonian mechanics): $C=\tfrac12 m$.
+
+<Rigor>
+Why a total time derivative does not matter: adding $dF(q,t)/dt$ to $L$ changes $S$ by $F(q(t_2),t_2)-F(q(t_1),t_1)$, a constant for fixed endpoints, so $\delta S$ is unchanged and Euler–Lagrange equations are identical. Under a Galilean boost, $\tfrac12 m|\mathbf v+\mathbf V|^2 = \tfrac12 mv^2 + m\mathbf V\cdot\mathbf v + \tfrac12 mV^2$. The middle term is $d(m\mathbf V\cdot\mathbf r)/dt$; the last is constant. Hence the equation of motion remains $\dot{\mathbf v}=0$, exactly as Galileo requires. If $L$ contained $v^4$, the boost would produce a term proportional to $\mathbf v\cdot\mathbf V$ that is not a total derivative, and the equations would change: that would select a preferred rest frame.
+</Rigor>
+
+For a single particle in an external potential, we add a function of position: $L=\tfrac12 m\dot{\mathbf r}^{\,2}-V(\mathbf r,t)$. The Euler–Lagrange equation reads $m\ddot{\mathbf r}=-\nabla V$: Newton’s second law.
+
+<InteractiveEquation
+  title="Free-particle action scales with mass, velocity and duration"
+  formula={String.raw`S = \int_0^T \tfrac12 m v^2\,dt = \tfrac12 m v^2 T`}
+  symbols={[
+    { symbol: 'S', label: 'action', meaning: 'The number assigned to the whole trajectory; dimension energy × time.' },
+    { symbol: 'm', label: 'mass', meaning: 'Inertial mass of the freely moving particle.' },
+    { symbol: 'v', label: 'speed', meaning: 'Constant speed of the free particle.' },
+    { symbol: 'T', label: 'duration', meaning: 'Time between the fixed initial and final configurations.' },
+  ]}
+  controls={[
+    { key: 'm', label: 'Mass m', min: 0.5, max: 4, step: 0.1, defaultValue: 1, unit: 'kg' },
+    { key: 'v', label: 'Speed v', min: -3, max: 3, step: 0.1, defaultValue: 2, unit: 'm/s' },
+    { key: 'T', label: 'Duration T', min: 0.5, max: 5, step: 0.1, defaultValue: 1, unit: 's' },
+  ]}
+  readout={(v) => [
+    { label: 'Action S', value: `${(0.5 * v.m * v.v * v.v * v.T).toFixed(3)} J·s` },
+    { label: 'Kinetic energy', value: `${(0.5 * v.m * v.v * v.v).toFixed(3)} J` },
+    { label: 'Momentum p = ∂L/∂v', value: `${(v.m * v.v).toFixed(3)} kg·m/s` },
+    { label: 'dS/dv = pT', value: `${(v.m * v.v * v.T).toFixed(3)} kg·m` },
+  ]}
+  note="Changing the sign of v leaves S unchanged because L depends on v². The alert reader can see the conjugate momentum appear as the derivative of S with respect to v."
+/>
+
+## 6. From one particle to a system: L = T − V
+
+For several non-interacting particles, the free Lagrangians add: $\sum_a \tfrac12 m_a v_a^2$. Interactions depend on the relative positions $\mathbf r_a-\mathbf r_b$ (homogeneity of space forbids dependence on the absolute centre). Expanding the potential around a configuration and recalling that the generalized force is minus the gradient of $V$, the general form for a conservative, holonomic system with time-independent constraints is
+$$
+L(q,\dot q) = T(q,\dot q) - V(q), \qquad T=\frac12\sum_{i,j}a_{ij}(q)\,\dot q_i\dot q_j .
+$$
+This is the Lagrangian for a mechanical system; it is *not* a general definition for all fields. Also note that $L$ is not the total energy: energy is $T+V$.
+
+<WorkedExample title="A pendulum, without tension forces" difficulty="Foundational">
+
+A bob of mass $m$ hangs from a massless rod of length $\ell$. Let $\theta$ be the angle from the downward vertical. Find the equation of motion.
+
+<Step n={1} title="Choose the generalized coordinate and write T">
+The constraint (fixed rod length) has removed the radial degree of freedom, so $s=1$ with coordinate $\theta$. The speed is $v=\ell\dot\theta$, hence
+$$
+T=\frac12 m\ell^2\dot\theta^2.
+$$
+The tension does no work and never appears.
+</Step>
+
+<Step n={2} title="Write the potential energy">
+Taking $V=0$ at the pivot (or at the lowest point; the difference is a constant that does not affect the equations),
+$$
+V = -mg\ell\cos\theta + \text{const}.
+$$
+</Step>
+
+<Step n={3} title="Form L and apply Euler–Lagrange">
+$$
+L = \frac12 m\ell^2\dot\theta^2 + mg\ell\cos\theta.
+$$
+Compute
+$$
+\frac{\partial L}{\partial\dot\theta}=m\ell^2\dot\theta,\qquad
+\frac{d}{dt}\frac{\partial L}{\partial\dot\theta}=m\ell^2\ddot\theta,\qquad
+\frac{\partial L}{\partial\theta}=-mg\ell\sin\theta.
+$$
+Euler–Lagrange gives
+$$
+m\ell^2\ddot\theta + mg\ell\sin\theta=0
+\quad\Longrightarrow\quad
+\ddot\theta = -\frac{g}{\ell}\sin\theta .
+$$
+</Step>
+
+<Step n={4} title="Check limiting cases">
+For small angles $\sin\theta\approx\theta$, so $\ddot\theta\approx -(g/\ell)\theta$: simple harmonic motion with period $2\pi\sqrt{\ell/g}$, independent of mass. For large angles the period grows with amplitude; the linear approximation fails. Dimensional analysis confirms $\sqrt{\ell/g}$ has units of time.
+</Step>
+
+</WorkedExample>
+
+<Intuition>
+Why is there a minus sign in $L=T-V$? In the Euler–Lagrange equation, $V$ enters with $-\partial V/\partial q$, which is the force. Kinetic energy enters with velocity dependence, generating the inertia term. So $T$ carries the “inertia” part of the dynamics and $-V$ carries the “force” part. The sum $T+V$ is the energy, not the Lagrangian — a distinction worth tattooing somewhere visible.
+</Intuition>
+
+## 7. Symmetry, momentum, and energy
+
+Two consequences of the Euler–Lagrange equation organise all of mechanics.
+
+**Cyclic coordinates.** If $L$ does not depend on some coordinate $q_c$, then $\partial L/\partial q_c=0$, so Euler–Lagrange says
+$$
+p_c=\frac{\partial L}{\partial\dot q_c}=\text{constant}.
+$$
+Every ignorable coordinate gives a conserved momentum. This is the simplest instance of Noether’s theorem: a continuous symmetry of $L$ yields a conserved charge.
+
+**Energy.** Define $E=\dot q_i\,\partial L/\partial\dot q_i - L$. If $L$ has no explicit time dependence, $E$ is conserved along solutions.
+
+<Derivation title="Why energy is conserved when ∂L/∂t = 0" steps={energySteps} />
+
+For a standard mechanical system $L=T-V$ with $T$ homogeneous quadratic in velocities, Euler’s theorem for homogeneous functions gives $\dot q_i\partial L/\partial\dot q_i=2T$, so $E=2T-(T-V)=T+V$.
+
+<Rigor>
+For a natural system with $T=\tfrac12 a_{ij}(q)\dot q_i\dot q_j$ and $V=V(q)$, the energy function equals $T+V$ and is conserved whenever constraints and potentials do not depend explicitly on time. If constraints are rheonomic (time-dependent, e.g. a bead on a rotating wire driven by a motor), $L$ depends explicitly on $t$ and $E$ is not conserved: the motor exchanges energy with the system. For velocity-dependent potentials such as a charged particle in an electromagnetic field, $L=T-q\mathbf v\cdot\mathbf A - q\phi$, and the conjugate momentum $m\mathbf v+q\mathbf A$ differs from the kinetic momentum; the conserved energy remains $T+q\phi$.
+</Rigor>
+
+<Research>
+The variational formulation is the language of modern theoretical physics. The Standard Model is specified by a gauge-invariant Lagrangian; the Einstein–Hilbert action $\int R\sqrt{-g}\,d^4x$ yields general relativity. The same mathematics reappears in machine learning and control: training a model minimizes a functional of a whole function, optimal control seeks a trajectory extremizing an integral, and variational inference makes an approximate probability density stationary for the evidence lower bound.
+</Research>
+
+<ResearchConnection title="From stationary action to path integrals and learned dynamics">
+Feynman’s path integral writes the quantum propagator as $\int \mathcal D q\,e^{iS[q]/\hbar}$, a weighted sum over every path. In the classical limit, stationary paths of $S$ dominate by constructive interference. In modern AI, learned neural ODEs and differentiable simulators are trained by backpropagating through numerical integrators of equations of motion; formulating the model through an action or Hamiltonian gives structural inductive biases such as conservation laws. Hamiltonian Monte Carlo in probabilistic machine learning is powered by exactly the $(q,p)$ phase-space picture that follows from the Legendre transform of $L$.
+</ResearchConnection>
+
+<Counterexample title="When L is defined only up to a total derivative">
+Take $L(q,\dot q)=q$. Its Euler–Lagrange equation is $\partial L/\partial q=1=0$ — no solution! But $q = d(q^2/2)/dt$? No, $q$ itself is not a total time derivative of a function of $q$ alone; add $\dot q$: $L=\dot q$ gives $\partial L/\partial q - d(\partial L/\partial \dot q)/dt = 0-0=0$ for every path. Indeed $\dot q=dq/dt$ integrates to $q(t_2)-q(t_1)$, a fixed constant. Every path is “stationary” because $L$ is a total derivative. This shows that $L$ itself is not uniquely determined: only its equivalence class modulo total derivatives matters.
+</Counterexample>
+
+<CodePlayground
+  title="Lab: check the second variation of a free particle numerically"
+  language="javascript"
+  initialCode={`// Trial path x(t) = t + eps * sin(pi t) on [0, 1], m = 1.
+// Exact action: S(eps) = 0.5 * (1 + (pi^2 / 2) * eps^2).
+const m = 1;
+function action(eps) {
+  const N = 4000; const h = 1 / N;
+  let sum = 0;
+  for (let i = 0; i <= N; i++) {
+    const t = i * h;
+    const v = 1 + eps * Math.PI * Math.cos(Math.PI * t);
+    const w = (i === 0 || i === N) ? 1 : (i % 2 === 1 ? 4 : 2);
+    sum += w * 0.5 * m * v * v;
+  }
+  return (h / 3) * sum; // Simpson's rule
+}
+for (const eps of [-0.5, -0.1, 0, 0.1, 0.5]) {
+  const numeric = action(eps);
+  const exact = 0.5 * (1 + (Math.PI ** 2 / 2) * eps * eps);
+  console.log("eps =", eps.toFixed(2), " S_num =", numeric.toFixed(8), " S_exact =", exact.toFixed(8));
+}
+// Numerical derivative around eps = 0
+const h = 1e-5;
+console.log("S'(0) ≈", ((action(h) - action(-h)) / (2 * h)).toFixed(3), " (should be 0)");
+console.log("S''(0) ≈", ((action(h) - 2 * action(0) + action(-h)) / (h * h)).toFixed(3), " (exact pi^2/2 =", (Math.PI ** 2 / 2).toFixed(3) + ")");`}
+  description="Run it: the numerical action matches the exact quadratic, its first derivative at ε = 0 vanishes, and the second derivative equals π²/2. Change eps to see how the action grows away from the true path."
+/>
+
+## 8. Exercises
+
+<Exercise
+  id="landau-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  unit="J·s"
+  answer={4.9348022}
+  tolerance={0.002}
+  hints={[
+    'For the trial path, $\\dot x = \\omega\\cos(\\omega t)$. You can integrate $\\cos^2$ using $\\cos^2 u=(1+\\cos 2u)/2$.',
+    'The action is $S=\\tfrac12 m\\int_0^{\\pi/\\omega} \\omega^2\\cos^2(\\omega t)\\,dt$. The average of $\\cos^2$ over a half-period is $1/2$.',
+    'Since the duration is $T=\\pi/\\omega$, $S=\\tfrac12 m\\omega^2\\cdot\\tfrac12\\cdot(\\pi/\\omega)=\\tfrac{\\pi m\\omega}{4}$. Plug in $m=1$, $\\omega=\\pi$.',
+  ]}
+  solution={'With $m=1$, $\\omega=\\pi$ and $x(t)=\\sin(\\pi t)$,\n\\[S=\\frac12\\int_0^1 \\bigl(\\pi\\cos(\\pi t)\\bigr)^2dt=\\frac{\\pi^2}{2}\\int_0^1\\cos^2(\\pi t)\\,dt=\\frac{\\pi^2}{2}\\cdot\\frac12.\\]\nThe integral of $\\cos^2(\\pi t)$ over $[0,1]$ is $1/2$ because $\\cos^2(\\pi t)=\\tfrac12(1+\\cos 2\\pi t)$ and the cosine averages to zero. Hence $S=\\pi^2/4\\approx 4.9348\\ \\mathrm{J\\cdot s}$. Note the true classical path between $(0,0)$ and $(1,0)$ for a free particle would have zero velocity and action 0; this harmonic-oscillator-like path is a different admissible curve.'}
+  wrongAnswers={[
+    { value: 9.8696, explanation: 'That is π² = 2 × 4.9348 — you likely forgot the factor ½ in the kinetic energy or the ½ from the average of cos².' },
+    { value: 2.4674, explanation: 'That is half the correct answer: you may have integrated cos² over a quarter period or used T = 1/2.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Integrating for time T = 1 instead of T = π/ω', why: 'The path sin(ωt) only returns to zero at T = π/ω; the interval must cover exactly that time.' },
+    { mistake: 'Forgetting the chain rule in dx/dt', why: 'd/dt sin(ωt) = ω cos(ωt); missing the factor ω gives an answer off by ω² = π².' },
+  ]}
+>
+A particle of mass $m=1$ follows the path $x(t)=\sin(\pi t)$ from $t=0$ to $t=1$ (so $\omega=\pi$). Using the free-particle Lagrangian $L=\tfrac12 m\dot x^2$, compute its action $S=\int_0^1 L\,dt$ in J·s.
+</Exercise>
+
+<Exercise
+  id="landau-1-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'The action must always be a local minimum, so every term in the second variation is positive.',
+    'Adding a total time derivative $dF(q,t)/dt$ to $L$ leaves the equations of motion unchanged.',
+    'If $L$ is independent of a coordinate $q_c$, the conjugate momentum $p_c=\\partial L/\\partial \\dot q_c$ is conserved.',
+    'For a natural system $L=T-V$, the energy function $E=\\dot q_i\\partial L/\\partial\\dot q_i-L$ equals $T+V$ when $T$ is quadratic in the velocities.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'That statement is true: a total time derivative changes S only by an endpoint constant. Look for the false statement.',
+    2: 'That is true and is the simplest case of Noether’s theorem. The question asks for the false statement.',
+    3: 'That is true by Euler’s theorem on homogeneous functions applied to T. Keep looking for the false one.',
+  }}
+  hints={[
+    'Evaluate the other three statements first: are they consequences of the derivation?',
+    'A harmonic oscillator observed over a full period has conjugate points where the second variation can vanish and then turn negative.',
+  ]}
+  solution={'Statement A is false. Stationarity ($\\delta S=0$) does not imply minimality. For a harmonic oscillator with period $T$, the second variation of the action has zero modes when $T$ is a multiple of the half-period; beyond the first conjugate point it acquires negative directions, so the classical path is a saddle. Total derivatives (B), cyclic-coordinate momentum conservation (C), and $E=T+V$ for natural systems (D) are all correct.'}
+  commonMistakes={[
+    { mistake: 'Confusing stationarity with minimality', why: 'Historical naming and optics examples make “least” sound like a global minimum, but the variation only sets the first derivative to zero.' },
+  ]}
+>
+Which of the following statements about the principle of least action is **false** for a system with Lagrangian $L(q,\dot q,t)$?
+</Exercise>
+
+<Exercise
+  id="landau-1-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start by writing out $dE/dt$ with the product rule and the chain rule for $dL/dt$.',
+    'Group the remaining terms to expose the Euler–Lagrange combination $d(\\partial L/\\partial\\dot q_i)/dt - \\partial L/\\partial q_i$.',
+  ]}
+  solution={'Let $E=\\dot q_i\\partial L/\\partial\\dot q_i-L$ (sum over $i$). Differentiate:\n\\[\\frac{dE}{dt}=\\ddot q_i\\frac{\\partial L}{\\partial\\dot q_i}+\\dot q_i\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot q_i}-\\frac{\\partial L}{\\partial q_i}\\dot q_i-\\frac{\\partial L}{\\partial\\dot q_i}\\ddot q_i-\\frac{\\partial L}{\\partial t}.\\]\nThe $\\ddot q_i$ terms cancel. Factor $\\dot q_i$:\n\\[\\frac{dE}{dt}=\\dot q_i\\left(\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot q_i}-\\frac{\\partial L}{\\partial q_i}\\right)-\\frac{\\partial L}{\\partial t}.\\]\nFor a solution of Euler–Lagrange the bracket is zero, so $dE/dt=-\\partial L/\\partial t$. If $L$ has no explicit time dependence, $E$ is constant. For $L=T-V$ with $T$ homogeneous of degree 2 in velocities, Euler’s theorem gives $\\dot q_i\\partial L/\\partial\\dot q_i=2T$, so $E=T+V$.'}
+>
+Prove carefully that if $L(q,\dot q)$ has no explicit time dependence, then $E=\dot q_i\frac{\partial L}{\partial\dot q_i}-L$ is conserved along every solution of the Euler–Lagrange equations.
+</Exercise>
+
+## 9. Synthesis
+
+The chapter condenses a large idea into one chain of reasoning: constraints are absorbed by generalized coordinates; a scalar Lagrangian replaces forces; demanding stationarity of a single integral produces the Euler–Lagrange equations; and the symmetries of $L$ — homogeneity, isotropy, Galilean invariance — explain why the free particle Lagrangian has the form $\tfrac12 mv^2$. From the same equation fall cyclic-coordinate momentum conservation and, for time-independent systems, energy. Everything that follows in the book — Hamilton’s equations, oscillations, central fields, canonical transformations — is a change of viewpoint on this one object.
+
+<Synthesis title="The least-action chain">
+1. **Configuration space:** choose $q_1,\dots,q_s$ to eliminate holonomic constraints.  
+2. **Action:** assign to each path the number $S=\int L\,dt$.  
+3. **Stationarity:** $\delta S=0$ for all variations vanishing at the endpoints gives $d(\partial L/\partial\dot q_i)/dt=\partial L/\partial q_i$.  
+4. **Symmetry:** Galilean invariance and homogeneity force $L_{\text{free}}=\tfrac12 mv^2$; pair potentials give $L=T-V$.  
+5. **Conservation:** cyclic coordinates conserve $p_i=\partial L/\partial\dot q_i$; time translation conserves $E=\dot q_i p_i-L$.
+
+The interactive <Link to="/graph?concept=least-action">concept graph</Link> shows how this chain connects to the Euler–Lagrange equation, Noether’s theorem, the Hamiltonian, and the quantum path integral.
+</Synthesis>

@@ -1,0 +1,268 @@
+export function cycloidTime(g) {
+  const ratio = (th) => (1 - Math.cos(th)) / (th - Math.sin(th));
+  let lo = 1e-6, hi = 2 * Math.PI - 1e-6;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (ratio(mid) > 1) lo = mid; else hi = mid;
+  }
+  const th = (lo + hi) / 2;
+  const a = 1 / (th - Math.sin(th));
+  return Math.sqrt(a / g) * th;
+}
+
+export const elVariationSteps = [
+  {
+    op: 'Deform the curve and expand to first order',
+    from: String.raw`J[y]=\int_{x_1}^{x_2} F(x,y,y')\,dx`,
+    to: String.raw`\delta J = \int_{x_1}^{x_2}\left(\frac{\partial F}{\partial y}\,\eta + \frac{\partial F}{\partial y'}\,\eta'\right)dx`,
+    why: 'Replace $y(x)$ by $y(x)+\\varepsilon\\eta(x)$ with $\\eta(x_1)=\\eta(x_2)=0$, differentiate $J$ with respect to $\\varepsilon$ at $\\varepsilon=0$, and write $\\eta\'=d\\eta/dx$. The derivative of $F$ is the chain rule: $F_y\\eta+F_{y\'}\\eta\'$.',
+    identity: String.raw`\left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0}F(x,y+\varepsilon\eta,y'+\varepsilon\eta')=F_y\eta+F_{y'}\eta'`,
+  },
+  {
+    op: 'Integrate the η′ term by parts',
+    from: String.raw`\int_{x_1}^{x_2} F_{y'}\,\eta'\,dx`,
+    to: String.raw`\left[F_{y'}\eta\right]_{x_1}^{x_2} - \int_{x_1}^{x_2}\eta\,\frac{d}{dx}F_{y'}\,dx = -\int_{x_1}^{x_2}\eta\,\frac{d}{dx}F_{y'}\,dx`,
+    why: 'Use $\\int u\\,dv=uv-\\int v\\,du$ with $u=F_{y\'}$ and $dv=\\eta\'dx$. The boundary term vanishes because $\\eta$ is zero at both fixed endpoints. We assume $F$ is smooth enough that $d(F_{y\'})/dx$ exists.',
+    identity: String.raw`\int_{x_1}^{x_2} u\,\eta'\,dx=[u\eta]_{x_1}^{x_2}-\int_{x_1}^{x_2}u'\,\eta\,dx`,
+  },
+  {
+    op: 'Apply the fundamental lemma of the calculus of variations',
+    from: String.raw`\delta J = \int_{x_1}^{x_2}\eta(x)\left(\frac{\partial F}{\partial y}-\frac{d}{dx}\frac{\partial F}{\partial y'}\right)dx = 0`,
+    to: String.raw`\frac{\partial F}{\partial y}-\frac{d}{dx}\frac{\partial F}{\partial y'}=0`,
+    why: 'The integral must vanish for every smooth $\\eta$ vanishing at the endpoints. If the bracket were positive (or negative) on some subinterval, choosing $\\eta$ supported there and of the same sign would make the integral nonzero. Hence the bracket must vanish everywhere along a stationary curve.',
+    geometry: 'At every $x$, the direct pull of $F$ from changing $y$ is balanced by the rate at which the momentum-like quantity $F_{y\'}$ changes along the curve.',
+  },
+];
+
+<PrereqNote>
+You need partial derivatives, the chain rule and integration by parts. Familiarity with the idea of a functional from mechanics helps, but the chapter is self-contained: everything is derived for a general integrand $F(x,y,y')$.
+</PrereqNote>
+
+Ordinary calculus finds the points $x$ where a function $f(x)$ is stationary by solving $f'(x)=0$. The calculus of variations asks the same question when the unknown is not a number but an entire curve $y(x)$ or trajectory $q(t)$. The score to be made stationary is a **functional** — a rule that eats a whole curve and returns a single number. This chapter derives the Euler–Lagrange equation from first principles and applies it to two classic problems: the shortest path and the brachistochrone.
+
+<SourceRef>Hamill, A Student’s Guide to Lagrangians and Hamiltonians, Chapter 2, §§2.1–2.5, pp. 29–55</SourceRef>
+
+## 1. Functionals and their variations
+
+<Definition term="Functional" symbol="J[y]=\int_{x_1}^{x_2}F(x,y,y')\,dx">
+A functional is a map from a space of curves to the real numbers. Here $F$ is a given smooth function of position $x$, the curve value $y(x)$, and its slope $y'(x)$. Examples:
+- **Arc length** of a curve $y(x)$: $J=\int\sqrt{1+y'^2}\,dx$, with $F=\sqrt{1+y'^2}$.
+- **Brachistochrone:** descent time of a frictionless bead from rest under gravity: $T=\int \sqrt{(1+y'^2)/(2gy)}\,dx$, with $y$ measured downward.
+- **Action** in mechanics: $S=\int L(q,\dot q,t)\,dt$.
+</Definition>
+
+Just as a small change of a function is written $dy$, a small change of a curve is a **variation** $\delta y(x)=\varepsilon\eta(x)$. For the endpoints to stay fixed — we are comparing paths with the same boundary conditions — we require $\eta(x_1)=\eta(x_2)=0$. The derivative of the curve changes by $\delta y'=\varepsilon\eta'$. A curve is **stationary** for $J$ if the first-order change $\delta J$ vanishes for every admissible variation $\eta$.
+
+<Intuition>
+Imagine pressing a flexible string stretched between two pins and asking which shape gives the least length or the least potential energy. If you displace the string by a tiny wiggly variation that vanishes at the pins, the change in length is linear in the displacement. A stationary shape is the one for which that first-order change is zero no matter how you wiggle it. The second-order change decides whether it is a true minimum, a maximum, or a saddle.
+</Intuition>
+
+## 2. Deriving the Euler–Lagrange equation
+
+<Derivation title="Euler–Lagrange from δJ = 0" steps={elVariationSteps} />
+
+The result is the Euler–Lagrange equation for the functional $J[y]=\int F(x,y,y')dx$:
+$$\boxed{\;\frac{\partial F}{\partial y}-\frac{d}{dx}\frac{\partial F}{\partial y'}=0\;}$$
+It is a second-order ordinary differential equation for $y(x)$ because $\frac{d}{dx}F_{y'}$ contains $F_{y'y'}y''$ (when $F_{y'y'}\ne0$). Its general solution contains two arbitrary constants, fixed by the two boundary conditions $y(x_1)=y_1$, $y(x_2)=y_2$.
+
+<Rigor>
+The derivation assumes: (i) $F$ is at least twice continuously differentiable; (ii) the admissible curves are $C^2$ with fixed endpoints; (iii) the coefficient $F_{y'y'}$ does not vanish identically, so the differential equation is genuinely second order (non-degenerate). If $F$ is linear in $y'$, say $F=A(x,y)+B(x,y)y'$, then $F_{y'y'}=0$ and the equation degenerates; $J$ depends only on the endpoints plus a line integral of $B$, and may be a total differential. Classical mechanics avoids this degeneracy for standard Lagrangians because $T$ is quadratic in velocities. When $F$ does not depend explicitly on $x$, there is a first integral: the **Beltrami identity**
+$$F-y'F_{y'}=C,$$
+obtained by differentiating $F-y'F_{y'}$ and using Euler–Lagrange. This is the variational analogue of energy conservation.
+</Rigor>
+
+## 3. Two classic problems: shortest path and brachistochrone
+
+**Shortest path.** For $F=\sqrt{1+y'^2}$, $F$ depends only on $y'$, so $\partial F/\partial y=0$ and Euler–Lagrange gives $\frac{d}{dx}(y'/\sqrt{1+y'^2})=0$. Hence $y'/\sqrt{1+y'^2}$ is constant, which forces $y'=\text{const}$: the stationary curves are straight lines. For fixed endpoints the unique stationary path is the straight segment, and it is a minimum.
+
+**Brachistochrone.** In 1696 Johann Bernoulli posed a challenge: find the curve of fastest descent between two points not on the same vertical line, for a bead sliding without friction from rest under gravity. Energy conservation gives the speed at height drop $y$: $\tfrac12mv^2=mgy$, so $v=\sqrt{2gy}$. The time is the functional
+$$T[y]=\int_0^{x_1}\frac{\sqrt{1+y'^2}}{\sqrt{2gy}}\,dx,\qquad y(0)=0,\ y(x_1)=y_1.$$
+Here $F$ has no explicit $x$ dependence, so the Beltrami identity gives a first integral. Solving it yields the cycloid:
+$$x=a(\theta-\sin\theta),\qquad y=a(1-\cos\theta),$$
+the path traced by a point on a rolling circle. The cycloid starts with a vertical tangent (infinite slope at the origin), then curves over; it is not a parabola or a straight ramp.
+
+<VariationalExplorer />
+
+Move the shape parameter $c$ in the widget. When $c=0$ the trial curve $y=x+c\,x(1-x)$ is the straight ramp. Making $c$ positive makes the start steeper and shortens the descent time. The exact cycloid (green) beats the best curve in this simple polynomial family. Notice that the straight path minimizes arc length, while the cycloid minimizes time: different functionals have different stationary curves.
+
+<InteractiveEquation
+  title="Where the brachistochrone integrand comes from"
+  formula={String.raw`v(y)=\sqrt{2gy},\qquad T=\int \frac{\sqrt{1+y'^2}}{v(y)}\,dx`}
+  symbols={[
+    { symbol: 'y', label: 'vertical drop', meaning: 'Distance fallen from rest, measured downward; potential energy lost is $mgy$.' },
+    { symbol: 'v(y)', label: 'speed', meaning: 'By energy conservation from rest, $v=\\sqrt{2gy}$, independent of mass.' },
+    { symbol: 'ds=\\sqrt{1+y\'^2}\\,dx', label: 'arc element', meaning: 'Differential length along the curve; $dt=ds/v$.' },
+    { symbol: 'g', label: 'gravitational acceleration', meaning: 'Strength of gravity, about $9.81$ m/s² on Earth.' },
+  ]}
+  controls={[
+    { key: 'g', label: 'Gravity g', min: 1, max: 25, step: 0.01, defaultValue: 9.81, unit: 'm/s²' },
+    { key: 'y', label: 'Drop y', min: 0.1, max: 10, step: 0.1, defaultValue: 1, unit: 'm' },
+  ]}
+  readout={(v) => [
+    { label: 'Speed at drop y', value: `${Math.sqrt(2 * v.g * v.y).toFixed(3)} m/s`, tone: 'accent' },
+    { label: 'Time to fall freely distance y', value: `${Math.sqrt(2 * v.y / v.g).toFixed(4)} s` },
+    { label: 'Straight ramp (x₁ = y₁ = 1 m)', value: `${(2 / Math.sqrt(v.g)).toFixed(4)} s` },
+    { label: 'Cycloid optimum (x₁ = y₁ = 1 m)', value: `${cycloidTime(v.g).toFixed(4)} s`, tone: 'green' },
+  ]}
+  note="The integrand is arc length divided by speed. Because velocity grows with depth, the fastest path dives steeply at first to gain speed early, then flattens."
+/>
+
+<WorkedExample title="The shortest path is a straight line" difficulty="Foundational">
+
+Find the curve $y(x)$ between fixed points $(x_1,y_1)$ and $(x_2,y_2)$ that extremises the arc length $J[y]=\int_{x_1}^{x_2}\sqrt{1+y'^2}\,dx$.
+
+<Step n={1} title="Identify F and its partial derivatives">
+$$F(x,y,y')=\sqrt{1+y'^2},\qquad \frac{\partial F}{\partial y}=0,\qquad \frac{\partial F}{\partial y'}=\frac{y'}{\sqrt{1+y'^2}}.$$
+</Step>
+
+<Step n={2} title="Write Euler–Lagrange">
+$$0-\frac{d}{dx}\left(\frac{y'}{\sqrt{1+y'^2}}\right)=0 \quad\Longrightarrow\quad \frac{y'}{\sqrt{1+y'^2}}=C.$$
+</Step>
+
+<Step n={3} title="Solve for y′">
+Squaring gives $y'^2=C^2(1+y'^2)$, so $y'^2(1-C^2)=C^2$ and $y'=c$ is constant. (The sign choice is absorbed into the constant; $|C|<1$ for a real finite solution.) Integrating, $y=cx+d$: a straight line. The two constants are fixed by the endpoint conditions.
+</Step>
+
+<Step n={4} title="Check that it is a minimum, not merely stationary">
+The integrand $\sqrt{1+p^2}$ is strictly convex in $p=y'$ (its second derivative $(1+p^2)^{-3/2}>0$), and independent of $y$. For any variation $\eta$ vanishing at the endpoints, the second variation is $\delta^2J=\int(1+y'^2)^{-3/2}(\eta')^2dx\ge0$, vanishing only if $\eta'=0$ identically, impossible for a nonzero variation with zero endpoints. Hence the straight line is a strict local minimum of arc length.
+</Step>
+
+</WorkedExample>
+
+## 4. Several variables, constraints, and Lagrange multipliers
+
+The derivation extends immediately to functionals of several dependent variables $y_1(x),\dots,y_n(x)$:
+$$\frac{\partial F}{\partial y_i}-\frac{d}{dx}\frac{\partial F}{\partial y_i'}=0,\qquad i=1,\dots,n.$$
+In mechanics, the independent variable is time and the $y_i$ are generalized coordinates, giving one Euler–Lagrange equation per degree of freedom.
+
+Many interesting problems include constraints.
+
+<Definition term="Holonomic and non-holonomic constraints">
+A constraint is **holonomic** if it can be written as an algebraic relation $g(q,t)=0$ between coordinates (and possibly time), so it can be used to eliminate degrees of freedom. A constraint such as rolling without slipping, involving velocities in a non-integrable way, is **non-holonomic**. Constraints on functionals, such as fixed arc length or fixed area (isoperimetric problems), are handled by adding a Lagrange multiplier function $\lambda(x)$ and extremising $\int [F+\lambda(x) g(x,y,y')]dx$; the multiplier is determined simultaneously.
+</Definition>
+
+<Why question="Why do the Euler–Lagrange equations give us necessary conditions rather than automatic guarantees of a minimum?">
+  <WhyLevel title="Intuition" depth={1}>
+    Setting the first variation to zero is the analogue of finding a place where the slope of a landscape is zero. That could be a valley bottom, a hilltop, or a mountain pass. Only the second variation tells you which one you have. And in infinite-dimensional spaces, even more exotic behaviour is possible.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    For a functional $J[y]$, stationarity means $\delta J=0$ for all admissible variations. This is necessary for a local extremum under smoothness assumptions, but not sufficient: the second variation $\delta^2J$ must be positive semidefinite for a minimum. Conjugate points can cause the second variation to acquire negative directions, turning the stationary path into a saddle. The Legendre condition $F_{y'y'}\ge0$ is a necessary local condition for a minimum, and Weierstrass’s excess function gives further global necessary conditions.
+  </WhyLevel>
+  <WhyLevel title="Formal setting" depth={3}>
+    In modern language, a functional on a Banach manifold of curves; its first variation is a linear functional on the tangent space, represented by the Euler–Lagrange operator. Stationarity means this functional vanishes; the second variation is a quadratic form defined by the Jacobi operator. The Morse index counts its negative eigenvalues and changes only when the curve passes through a conjugate point. In finite dimensions this reduces to the Hessian and the usual second-derivative test. The direct method of the calculus of variations (Tonelli, Sobolev spaces) establishes existence of minimisers under convexity and coercivity assumptions.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Variational principles underpin optimal control (Pontryagin’s maximum principle is a constrained Euler–Lagrange system), physics-informed machine learning (losses penalise PDE residuals derived from variational principles), and variational inference. In a variational autoencoder, the evidence lower bound is a functional over a probability distribution; optimising it is a variational problem over functions, and stationarity conditions yield the familiar KL-plus-reconstruction objective. Geometric mechanics and optimal transport use infinite-dimensional variational calculus on manifolds, where singularities and convexity play a central role.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="The shortest path between two points is always a straight line, so calculus of variations just confirms Euclidean geometry.">
+A straight line is shortest only in a flat Euclidean space with no constraints. On the surface of a sphere, the shortest path between two points is an arc of a great circle; it looks curved in an embedding but is straight in the intrinsic geometry. With a constraint such as a fixed perimeter, the isoperimetric problem produces circles, not straight lines. The Euler–Lagrange equation extremises a functional within the allowed class of curves; changing the functional or the constraints changes the stationary curve. The brachistochrone is another clear case: the shortest path is straight, but the fastest path is a cycloid.
+</Misconception>
+
+<Counterexample title="A straight line is not the brachistochrone even though it is the shortest path">
+Between $(0,0)$ and $(1,1)$ with gravity acting downward, the straight line has the least arc length among all curves, but its descent time from rest is $T_{\text{straight}}=2/\sqrt g\approx0.639$ s (for $g=9.8$ m/s²). The cycloid solution takes about $0.583$ s — roughly nine percent less — because it drops steeply at the start, builds speed quickly, and then covers distance quickly. The functional matters: minimizing length and minimizing time are different problems with different Euler–Lagrange equations.
+</Counterexample>
+
+<Research>
+Variational methods are alive in both physics and machine learning. In classical field theory, the requirement that an action be stationary yields the field equations; Noether’s theorem turns symmetries into conservation laws. In computer vision and graphics, active contours, geodesic distance computation and optimal transport are variational problems on curves, surfaces and probability measures. In deep learning, training can be viewed as minimising a functional of a parameterised function; the calculus of variations suggests architectures and regularisers (smoothness penalties, total variation, Sobolev norms) that encode prior knowledge. Variational Monte Carlo optimises parameterised wave functions, and normalizing flows perform variational inference over complex distributions. The Euler–Lagrange equation and its modern extensions remain the grammar of optimisation over infinite-dimensional objects.
+</Research>
+
+<CodePlayground
+  title="Lab: straight ramp versus cycloid for the brachistochrone"
+  language="javascript"
+  initialCode={`// Compare descent times from (0,0) to (1,1), y downward, g = 9.8.
+const g = 9.8;
+// Straight line: length sqrt(2), acceleration along slope = g/sqrt(2) => T = sqrt(2L/a)
+const T_straight = Math.sqrt((2 * Math.SQRT2) / (g / Math.SQRT2)); // = 2/sqrt(g)
+// Cycloid: x = a(theta - sin theta), y = a(1 - cos theta). Solve y1/x1 = 1 for theta1.
+function ratio(theta) { return (1 - Math.cos(theta)) / (theta - Math.sin(theta)); }
+let lo = 1e-6, hi = 2 * Math.PI - 1e-6;
+for (let i = 0; i < 100; i++) {
+  const mid = (lo + hi) / 2;
+  if (ratio(mid) > 1) lo = mid; else hi = mid;
+}
+const theta1 = (lo + hi) / 2;
+const a = 1 / (theta1 - Math.sin(theta1));
+const T_cycloid = Math.sqrt(a / g) * theta1;
+console.log("theta1 =", theta1.toFixed(6), "rad");
+console.log("cycloid parameter a =", a.toFixed(6));
+console.log("T straight =", T_straight.toFixed(5), "s");
+console.log("T cycloid  =", T_cycloid.toFixed(5), "s");
+console.log("improvement =", ((1 - T_cycloid / T_straight) * 100).toFixed(2) + "%");`}
+  description="The cycloid descent time comes from the exact formula T = √(a/g)·θ₁, with a and θ₁ fixed by the endpoint. Run it to see the roughly 9% speedup over a straight ramp. Change the endpoint by modifying the ratio and see how the optimal curve changes."
+/>
+
+## 5. Exercises
+
+<Exercise
+  id="hamill-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  unit="s"
+  answer={0.639}
+  tolerance={0.005}
+  hints={[
+    'Along a straight ramp from (0,0) to (1,1), the vertical drop equals the horizontal distance; the slope angle is 45°.',
+    'For a bead released from rest on an incline of angle α, the acceleration along the ramp is $g\\sin\\alpha$. The distance is $L=\\sqrt2$ m and $\\sin45^\\circ=1/\\sqrt2$.',
+    'Use $T=\\sqrt{2L/a}$ with $L=\\sqrt2$ m, $a=g/\\sqrt2$, $g=9.8$ m/s². This simplifies to $T=2/\\sqrt{g}$.',
+  ]}
+  solution={'For a straight ramp from $(0,0)$ to $(1\\,\\mathrm m,1\\,\\mathrm m)$ (x and y both 1 m), the path length is $L=\\sqrt{1^2+1^2}=\\sqrt2$ m and the inclination is $45^\\circ$. The component of gravitational acceleration along the ramp is $a=g\\sin45^\\circ=g/\\sqrt2$. Starting from rest, $L=\\tfrac12at^2$ gives $T=\\sqrt{2L/a}=\\sqrt{2\\sqrt2/(g/\\sqrt2)}=\\sqrt{4/g}=2/\\sqrt g$. With $g=9.8\\ \\mathrm{m/s^2}$, $T=2/\\sqrt{9.8}\\approx0.6389$ s.'}
+  wrongAnswers={[
+    { value: 0.452, explanation: 'That is the cycloid optimum, not the straight ramp. Check which curve the question asks about.' },
+    { value: 0.903, explanation: 'You may have forgotten the factor $\\sin45^\\circ$ in the acceleration along the ramp; gravity accelerates the bead only by $g/\\sqrt2$ along a 45° slope.' },
+  ]}
+>
+A frictionless bead starts from rest at $(0,0)$ and slides down a straight ramp to $(1,1)$ metres with y measured downward. Taking $g=9.8\ \mathrm{m/s^2}$, find the travel time in seconds.
+</Exercise>
+
+<Exercise
+  id="hamill-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'When F depends explicitly on x but not on y, because then ∂F/∂y = 0.',
+    'When F has no explicit x dependence, so ∂F/∂x = 0; then F − y′F_{y′} = constant along a stationary curve.',
+    'Only when F is linear in y′, because then the Euler–Lagrange equation is first order.',
+    'Beltrami’s identity is just another name for the Euler–Lagrange equation and never reduces the order.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'If $F$ is independent of $y$, Euler–Lagrange gives $d(F_{y\'})/dx=0$, so $F_{y\'}$ is itself constant. The Beltrami identity is about independence of $x$.',
+    2: 'When $F$ is linear in $y\'$, $F_{y\'y\'}=0$ and the equation degenerates — the opposite of a useful reduction.',
+    3: 'Beltrami’s identity is a first integral of Euler–Lagrange: it lowers the second-order equation to first order when $\\partial F/\\partial x=0$.',
+  }}
+  hints={[
+    'Think of the analogue of energy conservation in mechanics: it arises when the integrand has no explicit time dependence.',
+  ]}
+  solution={'Beltrami’s identity states that if $\\partial F/\\partial x=0$ then $F-y\'F_{y\'}=C$ is constant along a stationary curve. Differentiating this combination and using Euler–Lagrange gives zero identically. It reduces the second-order Euler–Lagrange equation to a first-order separable equation, exactly as energy conservation does for a time-independent Lagrangian.'}
+>
+When does the Beltrami identity provide a useful first integral of the Euler–Lagrange equation?
+</Exercise>
+
+<Exercise
+  id="hamill-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Set $y\\to y+\\varepsilon\\eta$ with $\\eta(x_1)=\\eta(x_2)=0$ and differentiate $J$ at $\\varepsilon=0$.',
+    'Integrate $F_{y\'}\\eta\'$ by parts. The boundary term is zero; apply the fundamental lemma.',
+  ]}
+  solution={'Let $y(x)$ be stationary for $J[y]=\\int_{x_1}^{x_2}F(x,y,y\')dx$. For any smooth $\\eta$ with $\\eta(x_1)=\\eta(x_2)=0$, define $\\Phi(\\varepsilon)=J[y+\\varepsilon\\eta]$. Then\n$$\\Phi\'(0)=\\int_{x_1}^{x_2}\\left(F_y\\eta+F_{y\'}\\eta\'\\right)dx=0.$$\nIntegrating the second term by parts,\n$$\\int_{x_1}^{x_2}F_{y\'}\\eta\'\\,dx=\\left[F_{y\'}\\eta\\right]_{x_1}^{x_2}-\\int_{x_1}^{x_2}\\eta\\frac{d}{dx}F_{y\'}\\,dx=-\\int_{x_1}^{x_2}\\eta\\frac{d}{dx}F_{y\'}\\,dx,$$\nsince $\\eta$ vanishes at the endpoints. Hence\n$$\\int_{x_1}^{x_2}\\eta\\left(F_y-\\frac{d}{dx}F_{y\'}\\right)dx=0$$\nfor every such $\\eta$. By the fundamental lemma of the calculus of variations, the bracket must vanish identically: $F_y-\\frac{d}{dx}F_{y\'}=0$.'}
+>
+Derive the Euler–Lagrange equation for $J[y]=\int_{x_1}^{x_2}F(x,y,y')\,dx$ from the condition $\delta J=0$ with fixed endpoints.
+</Exercise>
+
+## 6. Synthesis
+
+The calculus of variations turns optimisation into differential equations. A functional assigns a number to a curve; a variation deforms the curve while keeping endpoints fixed; stationarity of the first variation gives the Euler–Lagrange equation. For $J=\int F(x,y,y')dx$, that equation is $F_y-dF_{y'}/dx=0$. It extends to several dependent variables, to constraints via Lagrange multipliers, and reduces to a first integral (Beltrami) when $F$ has no explicit $x$ dependence. The two canonical examples — the straight line for shortest arc length and the cycloid for fastest descent under gravity — show that the stationary curve depends on the functional, not just the endpoints.
+
+<Synthesis title="From functional to differential equation">
+- **Functional:** $J[y]=\int_{x_1}^{x_2}F(x,y,y')dx$.
+- **Variation:** $y\mapsto y+\varepsilon\eta$ with $\eta$ vanishing at the endpoints.
+- **Euler–Lagrange:** $F_y-\frac{d}{dx}F_{y'}=0$; second order, two constants fixed by endpoints.
+- **First integral:** if $\partial F/\partial x=0$, then $F-y'F_{y'}=C$ (Beltrami).
+- **Examples:** arc length gives straight lines; brachistochrone with $F=\sqrt{1+y'^2}/\sqrt{2gy}$ gives a cycloid; several variables give one equation per coordinate; constraints use Lagrange multipliers.
+
+Continue to <Link to="/read/landau-mechanics/least-action">The Principle of Least Action</Link> to see this mathematics become the foundation of mechanics, and explore the <Link to="/graph?concept=euler-lagrange">concept graph</Link> for dependencies.
+</Synthesis>

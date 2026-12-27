@@ -1,0 +1,275 @@
+export const uncertaintySteps = [
+  {
+    op: 'Define centred operators and apply Cauchy–Schwarz',
+    from: String.raw`\sigma_x^2 = \langle (x-\langle x\rangle)^2\rangle,\qquad \sigma_p^2 = \langle(p-\langle p\rangle)^2\rangle`,
+    to: String.raw`\sigma_x^2\sigma_p^2 \ge \left|\int f^*g\,dx\right|^2,\qquad f=(x-\langle x\rangle)\Psi,\ \ g=(p-\langle p\rangle)\Psi`,
+    why: 'For any two vectors in a complex inner-product space, the Cauchy–Schwarz inequality says $\\langle f|f\\rangle\\langle g|g\\rangle\\ge|\\langle f|g\\rangle|^2$. Choosing $f=(x-\\langle x\\rangle)\\Psi$ and $g=(\\hat p-\\langle p\\rangle)\\Psi$ gives $\\langle f|f\\rangle=\\sigma_x^2$ and $\\langle g|g\\rangle=\\sigma_p^2$ for normalized $\\Psi$.',
+    identity: String.raw`\langle f|f\rangle\langle g|g\rangle \ge |\langle f|g\rangle|^2`,
+  },
+  {
+    op: 'Split the inner product into real and imaginary parts',
+    from: String.raw`\langle f|g\rangle = \left\langle (x-\langle x\rangle)(\hat p-\langle p\rangle)\right\rangle`,
+    to: String.raw`\operatorname{Im}\langle f|g\rangle = \frac{1}{2i}\left\langle [x,\hat p]\right\rangle = \frac{\hbar}{2}`,
+    why: 'Write $\\langle f|g\\rangle=\\operatorname{Re}\\langle f|g\\rangle+i\\operatorname{Im}\\langle f|g\\rangle$. The imaginary part equals $\\frac{1}{2i}\\langle f|g\\rangle-\\langle g|f\\rangle)$; because $x$ and $\\hat p$ are Hermitian, this is $\\frac{1}{2i}\\langle[x,\\hat p]\\rangle$. With $\\hat p=-i\\hbar\\,d/dx$, the commutator is $[x,\\hat p]=i\\hbar$. Hence $|\\langle f|g\\rangle|^2\\ge(\\hbar/2)^2$.',
+    identity: String.raw`[x,\hat p] = x\left(-i\hbar\frac{d}{dx}\right) - \left(-i\hbar\frac{d}{dx}\right)x = i\hbar`,
+  },
+  {
+    op: 'Conclude the uncertainty relation',
+    from: String.raw`\sigma_x^2\sigma_p^2 \ge \left|\langle f|g\rangle\right|^2 \ge \frac{\hbar^2}{4}`,
+    to: String.raw`\sigma_x\,\sigma_p \ge \frac{\hbar}{2}`,
+    why: 'Take the positive square root. Equality holds when $g=c f$ for a constant $c$ and the real part of $\\langle f|g\\rangle$ vanishes; solving that first-order differential equation gives a Gaussian wave packet, the minimum-uncertainty state.',
+    geometry: 'Position and momentum are Fourier-conjugate: a narrow bump in $x$ is built from many wave numbers $k$, hence a broad spread in $p=\\hbar k$. The relation is a theorem about wave shapes, not about noisy measuring devices.',
+  },
+];
+
+<PrereqNote>
+You need complex numbers, probability density and integration. Everything else — operators, wave functions, normalization — is introduced here. If Gaussian integrals are unfamiliar, the worked example will walk through the one we use.
+</PrereqNote>
+
+Quantum mechanics begins where classical mechanics fails: there is no trajectory $x(t)$ that can be assigned to a particle while preserving both position and momentum. Instead, the state of a particle is described by a complex-valued **wave function** $\Psi(x,t)$. This chapter explains what $\Psi$ is, how to extract probabilities from it, how momentum is encoded in its shape, and why the spreads in position and momentum obey the Heisenberg uncertainty relation.
+
+<SourceRef>Griffiths &amp; Schroeter, Introduction to Quantum Mechanics, 3rd ed., Chapter 1, §§1.1–1.6, pp. 1–21</SourceRef>
+
+## 1. The Schrödinger equation
+
+The wave function of a non-relativistic particle of mass $m$ in a potential $V(x,t)$ obeys
+
+<Definition term="Schrödinger equation" symbol="i\hbar\,\partial_t\Psi=\hat H\Psi">
+$$i\hbar\frac{\partial\Psi}{\partial t}=-\frac{\hbar^2}{2m}\frac{\partial^2\Psi}{\partial x^2}+V(x,t)\Psi .$$
+Here $\hbar=h/(2\pi)\approx1.055\times10^{-34}\ \mathrm{J\,s}$. The equation is **linear**: if $\Psi_1$ and $\Psi_2$ are solutions, so is $\alpha\Psi_1+\beta\Psi_2$. This superposition principle is the origin of quantum interference. The equation is first order in time and second order in space, so specifying $\Psi(x,0)$ determines the future. It cannot be derived from classical mechanics; it is a postulate whose predictions agree with experiment to extraordinary precision.
+</Definition>
+
+<Intuition>
+The Schrödinger equation plays the role Newton’s second law played in classical mechanics: it is the equation of motion. But instead of telling us how a position changes, it tells us how a complex amplitude distributed over all positions evolves. For a free particle with $V=0$, plane waves $e^{i(kx-\omega t)}$ solve it with $\hbar\omega=\hbar^2k^2/2m$ — the quantum version of $E=p^2/2m$ with $E=\hbar\omega$ and $p=\hbar k$.
+</Intuition>
+
+## 2. The statistical interpretation: the Born rule
+
+What is $\Psi$? It is not a smeared-out particle or a material wave. The Born rule gives its physical meaning:
+
+<Definition term="Born rule" symbol="|\Psi(x,t)|^2">
+The quantity
+$$\rho(x,t)=|\Psi(x,t)|^2=\Psi^*(x,t)\Psi(x,t)$$
+is the **probability density** for finding the particle at position $x$ at time $t$. The probability of finding it between $a$ and $b$ is
+$$P(a\le x\le b)=\int_a^b|\Psi(x,t)|^2\,dx .$$
+A single measurement yields one definite position; the wave function predicts only the statistics of an ensemble of identically prepared measurements.
+</Definition>
+
+Because probabilities must sum to one, a physical state must be **normalizable**:
+$$\int_{-\infty}^{\infty}|\Psi(x,t)|^2dx=1.$$
+If a solution has finite norm, we multiply it by a constant to normalize it. The normalization is preserved in time by the Schrödinger equation (the continuity equation for probability). Two wave functions differing only by a global phase $e^{i\theta}$ represent the same physical state, because $|\Psi|^2$ is unchanged; relative phase between components, however, is physically observable through interference.
+
+<WavefunctionExplorer />
+
+The widget compares a Gaussian wave packet, $\psi(x)=(2\pi\sigma^2)^{-1/4}e^{-(x-\mu)^2/(4\sigma^2)}$, with the energy eigenstates of an infinite square well. For the Gaussian, the probability in the shaded region is $\int_{-\infty}^{x_b}|\psi|^2dx$; notice that the height of the curve is not probability — its area is. The well eigenstates have fixed energy $E_n=n^2\pi^2\hbar^2/(2mL^2)$ and show nodes where the particle is never found.
+
+<WorkedExample title="Normalizing a Gaussian wave packet" difficulty="Basic">
+
+At $t=0$ a particle has wave function $\Psi(x,0)=A e^{-x^2/(2a^2)}$. Find $A$ so that $\Psi$ is normalized, and find the probability of finding the particle in $|x|<a$.
+
+<Step n={1} title="Set up the normalization integral">
+$$|\Psi|^2=|A|^2e^{-x^2/a^2},\qquad \int_{-\infty}^{\infty}|\Psi|^2dx=|A|^2\int_{-\infty}^{\infty}e^{-x^2/a^2}dx=1.$$
+Use the standard Gaussian integral $\int_{-\infty}^{\infty}e^{-\alpha x^2}dx=\sqrt{\pi/\alpha}$ with $\alpha=1/a^2$:
+$$|A|^2\sqrt{\pi a^2}=|A|^2a\sqrt{\pi}=1.$$
+</Step>
+
+<Step n={2} title="Choose the normalization constant">
+$$A=\frac{1}{(\pi a^2)^{1/4}}.$$
+The choice of phase is arbitrary, so $A$ may be taken real and positive. The probability density is $|\Psi|^2=\frac{1}{a\sqrt{\pi}}e^{-x^2/a^2}$, a Gaussian of standard deviation $\sigma=a/\sqrt2$.
+</Step>
+
+<Step n={3} title="Compute P(|x| < a)">
+$$P(-a<x<a)=\frac{1}{a\sqrt{\pi}}\int_{-a}^{a}e^{-x^2/a^2}dx=\operatorname{erf}(1)\approx0.8427.$$
+So about $84.27\%$ of the probability lies within one $a$ of the origin. Equivalently, substituting $z=x/(a/\sqrt2)$ gives $P(|z|<\sqrt2)=\Phi(\sqrt2)-\Phi(-\sqrt2)\approx0.8427$.
+</Step>
+
+</WorkedExample>
+
+## 3. Momentum and expectation values
+
+A definite momentum particle is a plane wave $\Psi=A e^{i(kx-\omega t)}$, but this is not normalizable. More generally, momentum is encoded in the spatial variation of $\Psi$: differentiating the plane wave brings down $ik$, so define the **momentum operator**
+$$\hat p=-i\hbar\frac{\partial}{\partial x}.$$
+It is Hermitian: $\langle\Psi|\hat p\Psi\rangle$ is real for normalizable $\Psi$ (exercise). The expectation value of momentum is
+$$\langle p\rangle=\int_{-\infty}^{\infty}\Psi^*\left(-i\hbar\frac{\partial\Psi}{\partial x}\right)dx,$$
+and the spread is $\sigma_p=\sqrt{\langle p^2\rangle-\langle p\rangle^2}$ with $\langle p^2\rangle=\int\Psi^*(-\hbar^2\partial_x^2\Psi)\,dx$. Position has the operator $\hat x=x$; any observable is represented by a Hermitian operator $\hat Q$, with
+$$\langle Q\rangle=\int\Psi^*\hat Q\Psi\,dx.$$
+For a momentum-space wave function, $\phi(p)=\frac{1}{\sqrt{2\pi\hbar}}\int e^{-ipx/\hbar}\Psi(x)dx$ is the Fourier transform; $|\phi(p)|^2$ gives the momentum probability density.
+
+<Rigor>
+Observables correspond to Hermitian (self-adjoint) operators on a suitable domain of wave functions. Expectation values $\langle Q\rangle=\int\Psi^*\hat Q\Psi\,dx$ are real precisely because $\hat Q^\dagger=\hat Q$; for $\hat p=-i\hbar\partial_x$ the proof uses integration by parts and the vanishing of normalizable wave functions at infinity. The canonical commutator $[\hat x,\hat p]=i\hbar$ is the algebraic source of the uncertainty relation. Position and momentum representations are related by a unitary Fourier transform, so $\int|\Psi(x)|^2dx=\int|\phi(p)|^2dp=1$. Not every solution of the Schrödinger equation is an acceptable state: it must be normalizable (or a delta-normalized generalised state used as an idealisation in scattering theory). Operators may have continuous spectra (free particle momentum), discrete spectra (bound states), or both; completeness of their eigenfunctions underlies the expansion of any state. The Hamiltonian $\hat H=\hat p^2/2m+V(\hat x)$ is the generator of time evolution, and the Schrödinger equation states that energy is the generator of time translations.
+</Rigor>
+
+<InteractiveEquation
+  title="Momentum operator on a plane wave"
+  formula={String.raw`\hat p\,\psi = -i\hbar\frac{\partial}{\partial x}\left(Ae^{ikx}\right) = \hbar k\,\psi`}
+  symbols={[
+    { symbol: 'k', label: 'wave number', meaning: 'Spatial frequency in radians per metre; wavelength $\\lambda=2\\pi/k$.' },
+    { symbol: 'p=\\hbar k', label: 'momentum', meaning: 'De Broglie momentum; $h=2\\pi\\hbar=6.626\\times10^{-34}$ J·s.' },
+    { symbol: '\\hat p', label: 'momentum operator', meaning: 'The Hermitian operator $-i\\hbar\\partial_x$ acting on wave functions.' },
+    { symbol: 'A', label: 'amplitude', meaning: 'For a plane wave $A$ is a constant; the state is not normalizable on an infinite line.' },
+  ]}
+  controls={[
+    { key: 'k', label: 'Wave number k', min: 0, max: 10, step: 0.1, defaultValue: 2, unit: 'rad/m' },
+    { key: 'm', label: 'Mass m (for energy comparison)', min: 1, max: 10, step: 0.1, defaultValue: 1, unit: 'kg (toy)' },
+  ]}
+  readout={(v) => {
+    const hbar = 1.054571817e-34;
+    const p = hbar * v.k;
+    const lambda = (2 * Math.PI) / v.k;
+    const E = (hbar * hbar * v.k * v.k) / (2 * v.m);
+    return [
+      { label: 'Momentum p = ħk', value: `${p.toExponential(3)} kg·m/s` },
+      { label: 'Wavelength λ = 2π/k', value: `${lambda.toFixed(3)} m` },
+      { label: 'Kinetic energy p²/2m', value: `${(E / 1.602e-19).toExponential(3)} eV (toy mass)` },
+      { label: 'Eigenvalue relation', value: 'p̂ψ = ħk ψ — differentiating multiplies by ik', small: true },
+    ];
+  }}
+  note="The plane wave is a simultaneous eigenstate of momentum and free-particle energy, but its modulus squared is constant, so it cannot be normalized over all space. Physical particles are wave packets — superpositions of nearby k values."
+/>
+
+## 4. The Heisenberg uncertainty principle
+
+The uncertainties $\sigma_x$ and $\sigma_p$ are standard deviations of measurement outcome distributions for a given state. They satisfy
+
+<Theorem name="Heisenberg uncertainty relation">
+For any normalizable state $\Psi$,
+$$\sigma_x\,\sigma_p\ge\frac{\hbar}{2}.$$
+Equality holds if and only if $\Psi$ is a Gaussian wave packet (up to displacement, momentum boost and phase).
+</Theorem>
+
+<Derivation title="Why σx σp ≥ ħ/2" steps={uncertaintySteps} />
+
+The uncertainty principle is not a statement about clumsy instruments or about the disturbance caused by measurement. It is a theorem about Fourier-conjugate probability distributions: any wave function narrow in position must contain a wide range of wave numbers, hence a wide range of momenta. Even a perfect detector cannot evade it, because the particle does not possess simultaneously sharp values of both observables. The Gaussian wave packet in the widget saturates the bound, giving $\Delta x\,\Delta p=\hbar/2$; the infinite-well states have a larger product.
+
+<Why question="Why must the wave function be complex, and why can we multiply it by an arbitrary global phase?">
+  <WhyLevel title="Intuition" depth={1}>
+    The wave function needs two real numbers at each point because interference depends on relative phase. A complex number stores both magnitude and phase. Multiplying the whole wave function by the same phase factor rotates all amplitudes equally; every probability $|\Psi|^2$ and every relative phase between paths stays the same, so nothing physical changes.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The Schrödinger equation contains $i\hbar\,\partial_t\Psi$. With a real wave function the equation would force $\partial_t\Psi=0$ for real Hamiltonians, giving no dynamics. Complex amplitudes allow time evolution as phase rotation and allow two paths to add with an arbitrary phase difference, producing interference. The Born rule uses $|\Psi|^2=\Psi^*\Psi$ and the normalization $\int|\Psi|^2dx=1$; a global phase $e^{i\theta}$ cancels in both.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Quantum states are rays in a complex Hilbert space $\mathcal H$: two vectors represent the same state iff they differ by a nonzero complex scalar. Observables are Hermitian operators; probabilities are $|\langle a_n|\Psi\rangle|^2$ for a complete orthonormal eigenbasis. The complex structure is not optional: the commutator $[x,p]=i\hbar$ and the symplectic structure of phase space require it. In the density-matrix formalism, a global phase is unobservable even for mixed states; only relative phases between components in a superposition are physical.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Whether the wave function is ontic (a real physical field) or epistemic (a representation of knowledge) is debated in quantum foundations, but every viable formulation uses complex amplitudes or objects (density matrices, Wigner functions) equivalent to them for predictions. Real-valued reformulations exist by doubling degrees of freedom, but the dynamics effectively uses complex structure. In quantum computing, global phase is unobservable while relative phase is the key resource for interference and algorithms. In quantum chemistry and machine learning, neural network wave functions such as FermiNet output complex amplitudes whose phase must be learned alongside magnitude to capture interference and fermionic sign structure.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="The wave function is a cloud of matter: an electron is literally smeared out over space before we look.">
+The wave function is a complex amplitude, not a smeared material density. Its modulus squared gives the probability density for a localized detection; each measurement finds the electron at one place. What is genuinely non-classical is that the amplitudes for different positions or paths can interfere before detection, and that observables like momentum are encoded in the phase and spatial variation of the amplitude. Calling it a “cloud” misleads you into thinking the electron has a definite position with our ignorance smeared over it; Bell-type experiments show no such pre-existing values can reproduce all quantum correlations.
+</Misconception>
+
+<Counterexample title="A plane wave is a momentum eigenstate but not a physical one-particle state">
+Take $\Psi(x)=Ae^{ikx}$. Then $\hat p\Psi=\hbar k\Psi$: it has a perfectly sharp momentum. But $|\Psi|^2=|A|^2$ is constant over all space, so $\int_{-\infty}^{\infty}|\Psi|^2dx=\infty$ for any $A\ne0$. The state is not normalizable and cannot represent a single particle with unit total probability. A physical particle must be described by a normalizable wave packet, a superposition of plane waves with a spread of $k$ values. The narrower the packet is made in $k$ (momentum), the broader it must be in $x$ — the uncertainty relation reappears as a theorem about Fourier transforms. Plane waves are useful idealisations, normalised in the Dirac delta sense, for scattering theory, not literal isolated particles.
+</Counterexample>
+
+<Research>
+The wave function is the central computational object of quantum chemistry and condensed-matter physics. The Born rule tells us how to extract energies and forces from it, and the variational principle says the true ground-state energy is the minimum of $\langle\Psi|\hat H|\Psi\rangle$ over normalized antisymmetric wave functions. Neural-network quantum states such as FermiNet, PauliNet and Psiformer represent $\Psi$ directly with deep networks obeying fermionic antisymmetry, reaching chemical accuracy for small molecules with far fewer parameters than traditional expansions. In machine learning, normalizing flows mirror the normalizability condition $\int|\Psi|^2=1$ by constructing invertible maps from a simple density. Quantum computing platforms manipulate amplitudes and relative phases directly, and the uncertainty relation constrains how sharply qubits can be localized in conjugate bases. The wave function remains both a foundational puzzle and a practical engineering object.
+</Research>
+
+<CodePlayground
+  title="Lab: verify normalization and the Gaussian uncertainty bound"
+  language="javascript"
+  initialCode={`// Normalized Gaussian psi(x) = (2*pi*sigma^2)^(-1/4) exp(-(x-mu)^2/(4*sigma^2)), hbar = 1.
+// |psi|^2 is N(mu, sigma^2). Check: integral |psi|^2 = 1, and dx * dp = 1/2.
+function simpson(f, a, b, n = 4000) {
+  const h = (b - a) / n; let s = f(a) + f(b);
+  for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
+  return (h / 3) * s;
+}
+const mu = 0;
+for (const sigma of [0.3, 0.7, 1.0, 1.5]) {
+  const A = Math.pow(2 * Math.PI * sigma * sigma, -0.25);
+  const psi = (x) => A * Math.exp(-((x - mu) ** 2) / (4 * sigma * sigma));
+  const norm = simpson((x) => psi(x) ** 2, mu - 8 * sigma, mu + 8 * sigma, 4000);
+  // <x> = mu, <x^2> = mu^2 + sigma^2 -> dx = sigma
+  const dx = sigma;
+  // In momentum space, |phi(p)|^2 is Gaussian with std = hbar/(2 sigma) = 1/(2 sigma)
+  const dp = 1 / (2 * sigma);
+  console.log(
+    "sigma =", sigma.toFixed(1),
+    " norm ≈", norm.toFixed(8),
+    " dx =", dx.toFixed(3),
+    " dp =", dp.toFixed(3),
+    " dx*dp =", (dx * dp).toFixed(3)
+  );
+}
+// Also compute probability |x| < 1 for the sigma = 1 case numerically:
+const sigma = 1; const A = Math.pow(2 * Math.PI, -0.25);
+const prob = simpson((x) => (A * Math.exp(-x * x / 4)) ** 2, -1, 1, 4000);
+console.log("P(|x| < 1) for sigma = 1:", prob.toFixed(5), " (exact erf(1) =", (function erf(x){const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t)*Math.exp(-x*x);return y;})(1).toFixed(5)+")");`}
+  description="Run it: for every σ the numerical integral is 1 and Δx·Δp = 1/2 (in units ħ = 1). This is the minimum-uncertainty property of the Gaussian; other shapes give strictly larger products."
+/>
+
+## 5. Exercises
+
+<Exercise
+  id="griffqm-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.8427}
+  tolerance={0.005}
+  hints={[
+    'The probability density for the normalized Gaussian is $|\\Psi|^2=\\frac{1}{a\\sqrt\\pi}e^{-x^2/a^2}$.',
+    'Substitute $u=x/a$; the integral becomes $\\frac{1}{\\sqrt\\pi}\\int_{-1}^{1}e^{-u^2}du=\\operatorname{erf}(1)$. Use $\\operatorname{erf}(1)\\approx0.8427$.',
+  ]}
+  solution={'For $\\Psi=Ae^{-x^2/(2a^2)}$, normalization gives $A^2 a\\sqrt\\pi=1$. Then\n$$P(-a<x<a)=\\int_{-a}^{a}A^2e^{-x^2/a^2}dx=\\frac{1}{\\sqrt\\pi}\\int_{-1}^{1}e^{-u^2}du=\\operatorname{erf}(1)\\approx0.8427.$$\nSo about 84.27% of the probability lies in $|x|<a$.'}
+  wrongAnswers={[
+    { value: 0.6827, explanation: 'That is the probability within one standard deviation of a Gaussian (68.27%). Here |Ψ|² has standard deviation σ = a/√2, so |x| < a corresponds to √2 σ, not 1σ.' },
+    { value: 0.5, explanation: 'Half the probability would lie in a one-sided region or a different interval; |x| < a is symmetric and contains much more than half.' },
+  ]}
+>
+For the normalized state $\Psi(x,0)=\left(\pi a^2\right)^{-1/4}e^{-x^2/(2a^2)}$, find the probability $P(-a<x<a)$.
+</Exercise>
+
+<Exercise
+  id="griffqm-2-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'It is not normalized; multiplying by a constant changes the energy.',
+    'It has constant probability density, so it is not normalizable on an infinite line.',
+    'It has definite position, so Δx = 0 and the uncertainty principle is saturated.',
+    'It is the ground state of the free particle with zero momentum.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'Normalization is the problem, but multiplying by a constant cannot fix an infinite integral, and a constant does not change energy.',
+    2: 'A plane wave has completely undetermined position (constant density), not definite position.',
+    3: 'A plane wave has nonzero momentum $\\hbar k$ (unless $k=0$), and it is not a normalizable ground state.',
+  }}
+  hints={[
+    'Compute $|\\Psi|^2$ and try to integrate it over the whole real line.',
+  ]}
+  solution={'For $\\Psi=Ae^{ikx}$, $|\\Psi|^2=|A|^2$ is constant. The integral $\\int_{-\\infty}^{\\infty}|A|^2dx$ diverges, so no choice of $A$ yields unit total probability. The state is a momentum eigenstate with $p=\\hbar k$ and is normalised only in the Dirac delta sense; physical particles are normalizable wave packets.'}
+>
+What is the main reason the plane wave $\Psi(x)=Ae^{ikx}$ cannot represent a single localized free particle on an infinite line?
+</Exercise>
+
+<Exercise
+  id="griffqm-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write $\\langle p\\rangle=\\int\\Psi^*(-i\\hbar\\Psi\')dx$ and take its complex conjugate.',
+    'Integrate by parts and use that $\\Psi$ vanishes at $\\pm\\infty$ for a normalizable state.',
+  ]}
+  solution={'The expectation value is $\\langle p\\rangle=\\int_{-\\infty}^{\\infty}\\Psi^*\\left(-i\\hbar\\frac{d\\Psi}{dx}\\right)dx$. Its complex conjugate is\n$$\\langle p\\rangle^*=\\int\\Psi\\left(i\\hbar\\frac{d\\Psi^*}{dx}\\right)dx.$$\nIntegrate by parts: $\\int (i\\hbar\\Psi)(\\Psi^*)^{\\prime}dx=[i\\hbar\\Psi\\Psi^*]_{-\\infty}^{\\infty}-\\int i\\hbar\\Psi^{\\prime}\\Psi^*dx$. For a normalizable wave function the boundary term vanishes at both infinities. Thus\n$$\\langle p\\rangle^*=-\\int i\\hbar\\Psi^{\\prime}\\Psi^*dx=\\int\\Psi^*\\left(-i\\hbar\\Psi\'\\right)dx=\\langle p\\rangle.$$\nA number equal to its complex conjugate is real, so $\\langle p\\rangle$ is real as required for an observable expectation value. The key properties used are square-integrability (vanishing at infinity) and the Hermiticity of $-i\\hbar\\,d/dx$.'}
+>
+Show that the expectation value of momentum $\langle p\rangle=\int\Psi^*(-i\hbar\,\partial_x\Psi)\,dx$ is real for any normalizable wave function.
+</Exercise>
+
+## 6. Synthesis
+
+The wave function $\Psi(x,t)$ is the complete state description of a non-relativistic spinless particle. Its evolution is governed by the linear Schrödinger equation; its modulus squared gives the probability density for position via the Born rule; normalizability ensures total probability one; and global phase is unobservable. Momentum is not a separate hidden variable but the eigenvalue of $\hat p=-i\hbar\partial_x$, encoded in the phase and spatial frequency of $\Psi$. Because position and momentum are conjugate observables with commutator $[x,\hat p]=i\hbar$, their spreads obey the uncertainty relation $\sigma_x\sigma_p\ge\hbar/2$, saturated by Gaussian wave packets. These ideas form the vocabulary for the rest of quantum mechanics: stationary states, the formalism of operators and the approximation methods all build on this chapter.
+
+<Synthesis title="What the wave function says">
+- **State:** complex normalizable function $\Psi(x,t)$; global phase is unobservable.
+- **Evolution:** $i\hbar\partial_t\Psi=-(\hbar^2/2m)\partial_x^2\Psi+V\Psi$, linear so superpositions evolve independently.
+- **Born rule:** $P(a\le x\le b)=\int_a^b|\Psi|^2dx$; measurement outcomes are probabilistic.
+- **Operators:** $\hat x=x$, $\hat p=-i\hbar\partial_x$; $\langle Q\rangle=\int\Psi^*\hat Q\Psi\,dx$ for Hermitian $\hat Q$.
+- **Uncertainty:** $\sigma_x\sigma_p\ge\hbar/2$; Gaussian packets saturate it.
+
+Explore the <Link to="/read/feynman-lectures-vol3/quantum-behavior">double-slit chapter</Link> for the amplitude intuition, then return to the <Link to="/lab?w=distribution">Distribution Explorer</Link> to visualise Gaussian densities.
+</Synthesis>

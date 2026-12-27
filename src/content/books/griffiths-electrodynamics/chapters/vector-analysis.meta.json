@@ -1,0 +1,148 @@
+{
+  "id": "vector-analysis",
+  "bookId": "griffiths-electrodynamics",
+  "title": "Vector Analysis",
+  "subtitle": "The geometry and calculus of fields, from dot products to the fundamental theorems",
+  "chapterLabel": "Chapter 1 · Vector Analysis",
+  "pageRefs": "Chapter 1, §§1.1–1.3, pp. 1–43 (4th ed.)",
+  "estimatedMinutes": 36,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": [
+      "1.1",
+      "1.2",
+      "1.3"
+    ]
+  },
+  "prerequisites": [
+    {
+      "label": "Single-variable derivatives and integrals"
+    },
+    {
+      "label": "3D coordinates and basic trigonometry"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "vector-algebra",
+      "label": "Vector algebra",
+      "description": "Addition, scalar multiplication, dot and cross products; the geometry of lengths and angles."
+    },
+    {
+      "id": "separation-vector",
+      "label": "Separation vector",
+      "description": "The vector from a source point to a field point, written with a script r and its unit vector."
+    },
+    {
+      "id": "gradient",
+      "label": "Gradient",
+      "description": "∇T gives the direction and rate of steepest increase of a scalar field."
+    },
+    {
+      "id": "divergence",
+      "label": "Divergence",
+      "description": "∇·v measures local outflow per unit volume."
+    },
+    {
+      "id": "curl",
+      "label": "Curl",
+      "description": "∇×v measures local circulation per unit area."
+    },
+    {
+      "id": "divergence-theorem",
+      "label": "Divergence theorem",
+      "description": "∫_V (∇·v) dτ = ∮_S v·da: total source flux equals boundary flux."
+    },
+    {
+      "id": "stokes-theorem",
+      "label": "Stokes' theorem",
+      "description": "∫_S (∇×v)·da = ∮_P v·dl: total circulation equals boundary line integral."
+    }
+  ],
+  "objectives": [
+    "Compute dot and cross products and interpret them geometrically.",
+    "Compute gradients, divergences, and curls of fields in Cartesian coordinates.",
+    "Apply the fundamental theorems for gradients, divergence, and curl.",
+    "Explain why the divergence theorem turns a local conservation law into a global balance statement.",
+    "Choose the right integral form (flux vs. circulation) for a physical problem."
+  ],
+  "definitions": [
+    {
+      "term": "Dot product",
+      "symbol": "a·b = ab cos θ",
+      "meaning": "Scalar projection; zero iff the vectors are orthogonal."
+    },
+    {
+      "term": "Cross product",
+      "symbol": "a×b = ab sin θ n̂",
+      "meaning": "Vector perpendicular to both; magnitude is the parallelogram area."
+    },
+    {
+      "term": "Gradient",
+      "symbol": "∇T",
+      "meaning": "Vector of steepest increase of scalar field T; normal to surfaces of constant T."
+    },
+    {
+      "term": "Divergence",
+      "symbol": "∇·v",
+      "meaning": "Local outward flux per unit volume, a scalar."
+    },
+    {
+      "term": "Curl",
+      "symbol": "∇×v",
+      "meaning": "Local rotation vector; circulation per unit area in the normal direction."
+    },
+    {
+      "term": "Laplacian",
+      "symbol": "∇²T = ∇·(∇T)",
+      "meaning": "The divergence of the gradient; measures deviation from the average of nearby values."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Triple product",
+      "latex": "\\mathbf a\\cdot(\\mathbf b\\times\\mathbf c) = \\det[\\mathbf a\\ \\mathbf b\\ \\mathbf c]",
+      "note": "Signed volume of the parallelepiped spanned by a, b, c."
+    },
+    {
+      "label": "Gradient theorem",
+      "latex": "\\int_a^b (\\nabla T)\\cdot d\\mathbf l = T(b) - T(a)",
+      "note": "Line integral of a gradient is path-independent."
+    },
+    {
+      "label": "Divergence theorem",
+      "latex": "\\int_V (\\nabla\\cdot\\mathbf v)\\,d\\tau = \\oint_S \\mathbf v\\cdot d\\mathbf a",
+      "note": "Gauss's theorem; converts volume integral to closed-surface flux."
+    },
+    {
+      "label": "Stokes' theorem",
+      "latex": "\\int_S (\\nabla\\times\\mathbf v)\\cdot d\\mathbf a = \\oint_P \\mathbf v\\cdot d\\mathbf l",
+      "note": "Converts surface integral of curl to circulation around the boundary."
+    },
+    {
+      "label": "Product rules",
+      "latex": "\\nabla\\cdot(f\\mathbf F) = f\\,\\nabla\\cdot\\mathbf F + \\mathbf F\\cdot\\nabla f",
+      "note": "Leibniz rule for the divergence of a scaled field."
+    },
+    {
+      "label": "Curl of a gradient",
+      "latex": "\\nabla\\times(\\nabla T) = \\mathbf 0",
+      "note": "Conservative fields have zero curl."
+    }
+  ],
+  "researchConnections": [
+    "Maxwell's equations in differential form are statements about div and curl; the same operators define conservation laws in fluid dynamics and continuum mechanics.",
+    "In graphics and vision, curl and divergence of optical flow reveal rotation and expansion in a motion field.",
+    "Helmholtz decomposition — every vector field is a gradient plus a curl — anticipates implicit neural field representations that split conservative and solenoidal components."
+  ],
+  "widgets": [
+    "VectorFieldExplorer",
+    "CalculatorWorkbench",
+    "Derivation"
+  ],
+  "narrationId": "vector-analysis",
+  "status": "complete"
+}
