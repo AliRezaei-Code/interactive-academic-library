@@ -281,6 +281,157 @@ BOOKS: list[dict[str, Any]] = [
         "extraction": "landau-roman", "contentsPages": [4, 6],
         "concepts": ["boltzmann-equation", "landau-damping", "plasma-physics", "transport-theory"],
     },
+    # --- Philosophy & Avicenna studies (added 2026-12-27) -------------------
+    {
+        "id": "hegel-collected-works", "code": "TH-PHI-02",
+        "title": "Collected Works of Georg Wilhelm Friedrich Hegel", "shortTitle": "Hegel: Collected Works",
+        "author": "Georg Wilhelm Friedrich Hegel",
+        "edition": "Delphi Classics ebook edition", "year": 2019, "group": "Philosophy", "category": "German Idealism",
+        "description": "A single-volume collection of Hegel's major works in English: the Phenomenology of Spirit, the Logic, the Philosophy of Mind, the Philosophy of Right, the Philosophy of Fine Art, the Philosophy of History, the Lectures on the History of Philosophy and on the Proofs of the Existence of God, with critical essays and a biography.",
+        "source": {"file": "Collected Works of Hegel.pdf", "dir": "downloads", "pages": 6531, "sha256": "af12970caedf"},
+        "extraction": "outline",
+        "concepts": ["hegelian-dialectic", "phenomenology-of-spirit", "absolute-idealism", "philosophy-of-history"],
+    },
+    {
+        "id": "heidegger-nietzsche", "code": "TH-PHI-03",
+        "title": "Nietzsche, Volumes I & II", "shortTitle": "Heidegger: Nietzsche I & II",
+        "author": "Martin Heidegger (trans. David Farrell Krell)",
+        "edition": "One-volume English edition", "year": 1991, "group": "Philosophy", "category": "Nietzsche & Metaphysics",
+        "description": "Heidegger's lecture courses on Nietzsche: Volume I reads The Will to Power as art and as the overturning of Platonism; Volume II develops the eternal recurrence of the same and the figure of Zarathustra.",
+        "source": {"file": "Heidegger+Nietzsche+1+and+2.pdf", "dir": "downloads", "pages": 598, "sha256": "1ba0bb4a48b7"},
+        "extraction": "outline",
+        "concepts": ["will-to-power", "eternal-recurrence", "nihilism", "metaphysics"],
+    },
+    {
+        "id": "heidegger-thinking", "code": "TH-PHI-04",
+        "title": "What Is Called Thinking?", "shortTitle": "Heidegger: What Is Called Thinking?",
+        "author": "Martin Heidegger (trans. Fred D. Wieck & J. Glenn Gray)",
+        "edition": "First Harper & Row English edition", "year": 1968, "group": "Philosophy", "category": "Phenomenology & Hermeneutics",
+        "description": "Heidegger's two-part lecture course on thinking as a calling: the history of the question of being, Nietzsche's Zarathustra, technology, and the difference between calculative and meditative thinking.",
+        "source": {"file": "Heidegger_What_Is_Called_Thinking.pdf", "dir": "downloads", "pages": 274, "sha256": "59e845269c3f"},
+        "extraction": "curated:heidegger-thinking",
+        "concepts": ["meditative-thinking", "calculative-thinking", "being", "nietzsche"],
+    },
+    {
+        "id": "heidegger-technology", "code": "TH-PHI-05",
+        "title": "The Question Concerning Technology and Other Essays", "shortTitle": "Heidegger: The Question Concerning Technology",
+        "author": "Martin Heidegger (trans. William Lovitt)",
+        "edition": "First Harper & Row English edition", "year": 1977, "group": "Philosophy", "category": "Phenomenology & Hermeneutics",
+        "description": "Five essays on technology, the turning, Nietzsche's 'God is dead', the age of the world picture, and science and reflection, translated from Die Technik und die Kehre, Holzwege, and Vorträge und Aufsätze.",
+        "source": {"file": "Heidegger_Martin_The_Question_Concerning_Technology_and_Other_Essays.pdf", "dir": "downloads", "pages": 214, "sha256": "b5f2660d81cf"},
+        "extraction": "curated:heidegger-technology",
+        "concepts": ["enframing", "technology", "world-picture", "nihilism"],
+    },
+    {
+        "id": "heidegger-collection", "code": "TH-PHI-06",
+        "title": "Martin Heidegger Collection, ca. 1918–1976", "shortTitle": "Heidegger Collection (Loyola UA1999.03)",
+        "author": "Loyola University Chicago Archives & Special Collections (UA1999.03)",
+        "edition": "Archival finding aid", "year": 1999, "group": "Philosophy", "category": "Archival Finding Aid",
+        "description": "Finding aid for the Martin Heidegger Collection at Loyola University Chicago: typescripts and photocopies of Heidegger's manuscripts and notes (1918–1976), chiefly typed by Fritz Heidegger, plus a 1960 record album in the second series.",
+        "source": {"file": "SC.40-philosophy-heidegger-collection-1918-1976-UA199.03.doc", "dir": "downloads", "pages": 5, "sha256": "7d1e3946642d"},
+        "extraction": "curated:heidegger-collection",
+        "concepts": ["archival-finding-aid", "manuscripts", "heidegger", "phenomenology"],
+    },
+    {
+        "id": "deleuze-guattari-atp", "code": "TH-PHI-07",
+        "title": "A Thousand Plateaus: Capitalism and Schizophrenia", "shortTitle": "Deleuze & Guattari: A Thousand Plateaus",
+        "author": "Gilles Deleuze & Félix Guattari (trans. Brian Massumi)",
+        "edition": "English edition", "year": 1987, "group": "Philosophy", "category": "Post-Structuralism",
+        "description": "Fifteen plateaus on rhizomes, multiplicities, strata, sign regimes, faciality, becoming, the refrain, nomadology, the State apparatus, and the smooth and the striated.",
+        "source": {"file": "Deleuze_and_Guattari_A_Thousand_Plateaus.pdf", "dir": "downloads", "pages": 629, "sha256": "178a5c269e17"},
+        "extraction": "curated:atp",
+        "concepts": ["rhizome", "plateau", "schizoanalysis", "nomadology"],
+    },
+    {
+        "id": "ccru-writings", "code": "TH-PHI-08",
+        "title": "CCRU: Writings 1997–2003", "shortTitle": "CCRU: Writings 1997–2003",
+        "author": "Ccru (Cybernetic Culture Research Unit)",
+        "edition": "Time Spiral Press edition", "year": 2015, "group": "Philosophy", "category": "Cybernetics & Theory-Fiction",
+        "description": "Collected writings of the Cybernetic Culture Research Unit: communiqués, hyperstition, the Numogram, Lemurian time war, cybergothic fragments, glossary, and an appendix on TV demonism.",
+        "source": {"file": "[Ccru,_Nick_Land]_Ccru_Writings_1997-2003(BookZZ.org) (1).pdf", "dir": "downloads", "pages": 342, "sha256": "995129ac9e9a"},
+        "extraction": "outline",
+        "concepts": ["hyperstition", "numogram", "cybernetics", "theory-fiction"],
+    },
+    {
+        "id": "levi-transcendental-magic", "code": "TH-PHI-09",
+        "title": "Transcendental Magic: Its Doctrine and Ritual", "shortTitle": "Lévi: Transcendental Magic",
+        "author": "Éliphas Lévi (Alphonse Louis Constant), trans. A. E. Waite",
+        "edition": "English translation by A. E. Waite", "year": 1896, "group": "Philosophy", "category": "Occultism & Esotericism",
+        "description": "Lévi's systematic exposition of Western occultism in two parts, Doctrine and Ritual, each with twenty-two chapters, followed by the Nuctemeron of Apollonius of Tyana.",
+        "source": {"file": "transcendentalma00leviuoft.pdf", "dir": "downloads", "pages": 444, "sha256": "db8e9a7fb604"},
+        "extraction": "curated:levi",
+        "concepts": ["occultism", "kabbalah", "ritual-magic", "tarot"],
+    },
+    {
+        "id": "girard-evolution", "code": "TH-PHI-10",
+        "title": "Evolution and Conversion: Dialogues on the Origins of Culture", "shortTitle": "Girard: Evolution and Conversion",
+        "author": "René Girard with Pierpaolo Antonello & João Cezar de Castro Rocha",
+        "edition": "First English edition", "year": 2007, "group": "Philosophy", "category": "Mimetic Theory & Religion",
+        "description": "Dialogues in which Girard retraces the mimetic mechanism, the scapegoat, the symbolic species, and the relation of Christianity to modernity, with an introduction and chronology.",
+        "source": {"file": "eb0ce-rene-girard-with-pierpaolo-antonello-joao-cezar-de-castro-rocha-evolution-and-conversion-dialogues-on-the-origins-of-culture.pdf", "dir": "downloads", "pages": 297, "sha256": "72b3e33587ae"},
+        "extraction": "curated:girard-evolution",
+        "concepts": ["mimetic-desire", "scapegoat-mechanism", "sacred-violence", "christianity"],
+    },
+    {
+        "id": "jeffrey-girard-review", "code": "TH-PHI-11",
+        "title": "René Girard: I See Satan Fall Like Lightning (review essay)", "shortTitle": "Jeffrey: Review of Girard",
+        "author": "David Lyle Jeffrey",
+        "edition": "Iowa Journal of Cultural Studies 7 (Fall 2005), 121–124", "year": 2005, "group": "Philosophy", "category": "Review Essay",
+        "description": "A four-page review essay assessing Girard's I See Satan Fall Like Lightning, its mimetic account of violence, and its reading of the gospels against Nietzsche and Derrida.",
+        "source": {"file": "ijcs-29528-jeffrey.pdf", "dir": "downloads", "pages": 4, "sha256": "00ac250d9293"},
+        "extraction": "curated:jeffrey-girard",
+        "concepts": ["mimetic-desire", "victim", "gospels", "nietzsche"],
+    },
+    {
+        "id": "avicenna-theology", "code": "TH-PHI-12",
+        "title": "Avicenna on Theology", "shortTitle": "Avicenna on Theology (Arberry)",
+        "author": "Avicenna (Ibn Sīnā), trans. Arthur J. Arberry",
+        "edition": "Wisdom of the East series (reprint of 1951 ed.)", "year": 1951, "group": "Philosophy", "category": "Islamic Theology",
+        "description": "Arberry's translation of key theological texts by Avicenna, with an introduction, autobiography and biography, on the nature of God, predestination, prophecy, prayer, the after-life, and the poem of the soul.",
+        "source": {"file": "Ibn-Sina-Avicenna-on-Theology-trans.-Arberry.pdf", "dir": "downloads", "pages": 44, "sha256": "069820ac24af"},
+        "extraction": "curated:avicenna-theology",
+        "concepts": ["necessary-being", "prophecy", "predestination", "islamic-theology"],
+    },
+    {
+        "id": "afnan-avicenna", "code": "TH-PHI-13",
+        "title": "Avicenna: His Life and Works", "shortTitle": "Afnan: Avicenna, His Life and Works",
+        "author": "Soheil M. Afnan",
+        "edition": "First edition", "year": 1958, "group": "Philosophy", "category": "Biography & Islamic Philosophy",
+        "description": "Afnan's study of Avicenna in his tenth-century Persian context, tracing his life, logic, metaphysics, psychology, religion, medicine, and his reception in East and West.",
+        "source": {"file": "afnan.pdf", "dir": "downloads", "pages": 149, "sha256": "9967b5fd0ae1"},
+        "extraction": "curated:afnan",
+        "concepts": ["avicenna", "islamic-philosophy", "logic", "metaphysics"],
+    },
+    {
+        "id": "caminada-avicenna-categories", "code": "TH-PHI-14",
+        "title": "Avicenna (Ibn Sīnā), Book of the Cure, Categories (al-Maqūlāt): Introduction, Translation and Commentary", "shortTitle": "Caminada: Avicenna’s Categories",
+        "author": "Niccolò Caminada",
+        "edition": "PhD thesis, Scuola Normale Superiore / Sorbonne Université", "year": 2019, "group": "Philosophy", "category": "Ancient & Islamic Philosophy",
+        "description": "A critical introduction, annotated English translation, and commentary on Avicenna's al-Maqūlāt (Categories) from the Book of the Cure, including Greek and Arabic background and detailed doctrinal analysis.",
+        "source": {"file": "Tesi_Caminada.pdf", "dir": "downloads", "pages": 621, "sha256": "39edf846f032", "alternateFile": "Tesi_Caminada (1).pdf"},
+        "extraction": "curated:caminada",
+        "concepts": ["avicenna", "categories", "islamic-logic", "ontology"],
+    },
+    {
+        "id": "avicenna-physics-healing", "code": "TH-PHI-15",
+        "title": "The Physics of the Healing (al-Shifāʾ, al-Ṭabīʿiyyāt): Books I–IV", "shortTitle": "Avicenna: Physics of the Healing",
+        "author": "Avicenna (Ibn Sīnā), trans. Jon McGinnis",
+        "edition": "English translation (Brigham Young University Press)", "year": 2009, "group": "Philosophy", "category": "Natural Philosophy",
+        "description": "Avicenna's Physics from the Book of the Cure: four books on causes and principles, motion, place and time, the continuum and the infinite, and the accidents and unity of natural motion.",
+        "source": {"file": "fisica_de_avicena.pdf", "dir": "downloads", "pages": 1137, "sha256": "83e5d1884233"},
+        "extraction": "curated:avicenna-physics",
+        "concepts": ["natural-philosophy", "motion", "causation", "infinity"],
+    },
+    {
+        "id": "avicenna-canon-medicine", "code": "TH-PHI-16",
+        "title": "A Treatise on the Canon of Medicine of Avicenna", "shortTitle": "Avicenna: Canon of Medicine",
+        "author": "Avicenna (Ibn Sīnā), trans. O. Cameron Gruner",
+        "edition": "AMS Press reprint of the 1930 London edition", "year": 1973, "group": "Philosophy", "category": "History of Medicine",
+        "description": "Gruner's 1930 translation of the First Book of Avicenna's Canon of Medicine, accompanied by a treatise comparing the Canon with modern medicine and a translation of De Viribus Cordis.",
+        "source": {"file": "Avicenna_Canon-of-Medicine_text.pdf", "dir": "downloads", "pages": 641, "sha256": "f65f7bcae599", "alternateFile": "Canon-of-Medicine.pdf"},
+        "extraction": "curated:avicenna-canon",
+        "concepts": ["canon-of-medicine", "history-of-medicine", "humours", "pulse"],
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -448,6 +599,23 @@ def from_outline(pdf: Path, mode: str) -> list[dict[str, Any]]:
         raw = [n for n in raw if n["title"].upper().startswith("CHAPTER")]
     elif mode == "canada_land_ops":
         raw = [n for n in raw if n["title"].upper().startswith("CHAPTER")]
+    elif mode == "hegel":
+        raw = [n for n in raw if n["title"] not in ("The Books", "The Delphi Classics Catalogue")]
+    elif mode == "heidegger_nietzsche":
+        raw = [n for n in raw if n["title"].startswith(("Introduction to the Paperback Edition", "VOLUME I", "VOLUME II"))]
+
+        def drop_nested(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            kept = []
+            for it in items:
+                if it["title"] in ("Contents", "Editor's Preface"):
+                    continue
+                it["children"] = drop_nested(it.get("children", []))
+                kept.append(it)
+            return kept
+
+        raw = drop_nested(raw)
+    elif mode == "girard_evolution":
+        raw = [n for n in raw if n["title"].startswith("Introduction") or re.match(r"^\d+\s", n["title"])]
 
     def convert(items: list[dict[str, Any]], depth: int, counter: list[int]) -> list[dict[str, Any]]:
         out = []
@@ -456,6 +624,12 @@ def from_outline(pdf: Path, mode: str) -> list[dict[str, Any]]:
             number: str | None = None
             if mode in ("feynman_lectures", "griffiths_qm", "griffiths_em"):
                 m = re.match(r"^Chapter\s+(\d+)\.?\s*(.*)$", title)
+                if m:
+                    number, title = m.group(1), m.group(2)
+                else:
+                    number, title = split_number(title)
+            elif mode == "heidegger_nietzsche":
+                m = re.match(r"^VOLUME\s+([IVX]+):\s*(.*)$", title)
                 if m:
                     number, title = m.group(1), m.group(2)
                 else:
@@ -809,8 +983,40 @@ def next_num(sections: list[dict[str, Any]], after: str) -> str:
         return after + "a"
 
 
+CURATED_TREES = {
+    "atp": curated.ATP,
+    "jeffrey-girard": curated.JEFFREY_GIRARD,
+    "girard-evolution": curated.GIRARD_EVOLUTION,
+    "avicenna-theology": curated.AVICENNA_THEOLOGY,
+    "heidegger-thinking": curated.HEIDEGGER_THINKING,
+    "heidegger-technology": curated.HEIDEGGER_TECHNOLOGY,
+    "heidegger-collection": curated.HEIDEGGER_COLLECTION,
+    "levi": curated.LEVI,
+    "afnan": curated.AFNAN,
+    "caminada": curated.CAMINADA,
+    "avicenna-physics": curated.AVICENNA_PHYSICS,
+    "avicenna-canon": curated.AVICENNA_CANON,
+}
+
+
+def curated_tree_to_nodes(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    counter = [0]
+
+    def convert(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        out = []
+        for entry in entries:
+            node = make_node(entry["title"], entry.get("page"), 1, counter, entry.get("number"))
+            node["children"] = convert(entry.get("children", []))
+            out.append(node)
+        return out
+
+    return convert(items)
+
+
 def curated_to_nodes(spec: str, book_id: str) -> list[dict[str, Any]]:
     counter = [0]
+    if spec in CURATED_TREES:
+        return curated_tree_to_nodes(CURATED_TREES[spec])
     if spec == "feynman-computation":
         out = []
         for ch in curated.FEYNMAN_COMPUTATION:
@@ -896,6 +1102,9 @@ def build_manifest(book: dict[str, Any]) -> dict[str, Any]:
             "griffiths-qm": "griffiths_qm",
             "canada-coin": "canada_coin",
             "canada-land-ops": "canada_land_ops",
+            "hegel-collected-works": "hegel",
+            "heidegger-nietzsche": "heidegger_nietzsche",
+            "girard-evolution": "girard_evolution",
         }.get(book["id"], "generic")
         nodes = from_outline(pdf, mode)
     elif extraction == "feynman_lectures":

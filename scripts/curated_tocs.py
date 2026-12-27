@@ -6,6 +6,14 @@ Provenance:
 - calkin-solutions: OCR of the printed Contents pages (World Scientific, 1999).
 - avicenna-infinity: headings and page ranges of Zarepour (2020), AGPh 102(3), 379-425.
 - griffiths-qm-solutions: text layer of the Contents page (2nd ed. instructor solutions).
+- ATP, Girard, Avicenna's On Theology, Heidegger's What Is Called Thinking? and
+  The Question Concerning Technology, Lévi, Afnan: curated from the printed
+  Contents pages (OCR/text layer) of the supplied PDFs.
+- Caminada: summary pages v-viii and Part II summary of the supplied thesis PDF.
+- Avicenna's Physics of the Healing and Canon of Medicine: printed Contents pages.
+- Heidegger Collection: folder list of the Loyola UA1999.03 finding aid (.doc).
+
+Only structural titles and page references are recorded; no source prose is copied.
 """
 
 FEYNMAN_COMPUTATION = [
@@ -237,3 +245,434 @@ LANDAU_TITLE_FIXES = {
         ("3/-symbols", "3j-symbols"),
     ],
 }
+
+
+# ---------------------------------------------------------------------------
+# Additional curated tables of contents (philosophy, Avicenna studies, etc.)
+# ---------------------------------------------------------------------------
+
+def N(number, title, page, children=None):
+    return {"number": number, "title": title, "page": page, "children": children or []}
+
+
+ATP = [
+    N("1", "Introduction: Rhizome", 3),
+    N("2", "1914: One or Several Wolves?", 26),
+    N("3", "10,000 B.C.: The Geology of Morals (Who Does the Earth Think It Is?)", 39),
+    N("4", "November 20, 1923: Postulates of Linguistics", 75),
+    N("5", "587 B.C.–A.D. 70: On Several Regimes of Signs", 111),
+    N("6", "November 28, 1947: How Do You Make Yourself a Body Without Organs?", 149),
+    N("7", "Year Zero: Faciality", 167),
+    N("8", "1874: Three Novellas, or “What Happened?”", 192),
+    N("9", "1933: Micropolitics and Segmentarity", 208),
+    N("10", "1730: Becoming-Intense, Becoming-Animal, Becoming-Imperceptible…", 232),
+    N("11", "1837: Of the Refrain", 310),
+    N("12", "1227: Treatise on Nomadology—The War Machine", 351),
+    N("13", "7000 B.C.: Apparatus of Capture", 424),
+    N("14", "1440: The Smooth and the Striated", 474),
+    N("15", "Conclusion: Concrete Rules and Abstract Machines", 501),
+]
+
+JEFFREY_GIRARD = [
+    N(None, "Review Essay: René Girard, I See Satan Fall Like Lightning", 121),
+]
+
+GIRARD_EVOLUTION = [
+    N(None, "Introduction: “One long argument from the beginning to the end”", 1),
+    N("1", "The Life of the Mind", 17),
+    N("2", "“A Theory by Which to Work”: The Mimetic Mechanism", 56),
+    N("3", "The Symbolic Species", 96),
+    N("4", "Dialogues and Criticism: From Frazer to Lévi-Strauss", 136),
+    N("5", "Method, Evidence and Truth", 159),
+    N("6", "The Scandal of Christianity", 196),
+    N("7", "Modernity, Postmodernity and Beyond", 234),
+]
+
+AVICENNA_THEOLOGY = [
+    N(None, "Introduction", 1),
+    N(None, "Autobiography of Avicenna", 9),
+    N(None, "Biography of Avicenna (in Continuation of the Autobiography)", 15),
+    N(None, "On the Nature of God", 25),
+    N(None, "Predestination", 38),
+    N(None, "On Prophecy", 42),
+    N(None, "On Prayer", 50),
+    N(None, "The After-Life", 64),
+    N(None, "Poem of the Soul", 77),
+]
+
+HEIDEGGER_THINKING = [
+    N(None, "Part One", 3, [
+        N("I", "Lecture I", 3),
+        N("II", "Lecture II", 19),
+        N("III", "Lecture III", 28),
+        N("IV", "Lecture IV", 37),
+        N("V", "Lecture V", 48),
+        N("VI", "Lecture VI", 57),
+        N("VII", "Lecture VII", 74),
+        N("VIII", "Lecture VIII", 82),
+        N("IX", "Lecture IX", 88),
+        N("X", "Lecture X", 100),
+    ]),
+    N(None, "Part Two", 113, [
+        N("I", "Lecture I", 113),
+        N("II", "Lecture II", 126),
+        N("III", "Lecture III", 138),
+        N("IV", "Lecture IV", 148),
+        N("V", "Lecture V", 163),
+        N("VI", "Lecture VI", 172),
+        N("VII", "Lecture VII", 182),
+        N("VIII", "Lecture VIII", 194),
+        N("IX", "Lecture IX", 208),
+        N("X", "Lecture X", 216),
+        N("XI", "Lecture XI", 229),
+    ]),
+]
+
+HEIDEGGER_TECHNOLOGY = [
+    N(None, "Introduction", None),
+    N("1", "The Question Concerning Technology", 3),
+    N("2", "The Turning", 36),
+    N("3", "The Word of Nietzsche: “God Is Dead”", 53),
+    N("4", "The Age of the World Picture", 115),
+    N("5", "Science and Reflection", 155),
+]
+
+HEIDEGGER_COLLECTION = [
+    N(None, "Series 1: Martin Heidegger Manuscripts, ca. 1918–1976 (Boxes 1–4)", None, [
+        N(None, "Box 1, Folder 1 — Augustinus: Erkenntnis und Glaube (1918–1919)", None),
+        N(None, "Box 1, Folder 2 — Des hl. Augustinus Betrachtung über die Zeit (1930)", None),
+        N(None, "Box 1, Folder 3 — Beilagen zu Phänomenologie der Anschauung und des Ausdrucks: Zusammenfassung (1920)", None),
+        N(None, "Box 1, Folder 4 — Phänomenologie der Anschauung und des Ausdrucks (1920)", None),
+        N(None, "Box 1, Folder 5 — Phänomenologie und Theologie (1927)", None),
+        N(None, "Box 1, Folder 6 — Anmerkungen zum Theologievortrag (1927)", None),
+        N(None, "Box 1, Folder 7 — Der Anfang der abendländischen Philosophie (1932)", None),
+        N(None, "Box 1, Folder 8 — Beiträge I, pp. 1–493 (c. 1931)", None),
+        N(None, "Box 1, Folder 9 — Beiträge II, pp. 494–933 (c. 1931)", None),
+        N(None, "Box 2, Folder 1 — Besinnungen (c. 1931)", None),
+        N(None, "Box 2, Folder 2 — Überlegungen VIII, IX (c. 1930s)", None),
+        N(None, "Box 2, Folder 3 — Überlegungen X, XI (c. 1930s)", None),
+        N(None, "Box 2, Folder 4 — Das Ereignis, Part I, pp. 1–114 (undated)", None),
+        N(None, "Box 2, Folder 5 — Das Ereignis, Part II, pp. 115–259 (undated)", None),
+        N(None, "Box 2, Folder 6 — Die Sage (undated)", None),
+        N(None, "Box 2, Folder 7 — Über den Anfang (1941)", None),
+        N(None, "Box 2, Folder 8 — Die Seynsgeschichte, II. Entwurf, Abschn. II (undated)", None),
+        N(None, "Box 3, Folder 1 — Die Geschichte des Seyns, Part I, pp. 1–87 (1937)", None),
+        N(None, "Box 3, Folder 2 — Die Geschichte des Seyns, Part II, pp. 1–37 (1937)", None),
+        N(None, "Box 3, Folder 3 — Die Geschichte des Seyns, Part I [poor copy] (1937)", None),
+        N(None, "Box 3, Folder 4 — Der Anklang (1936)", None),
+        N(None, "Box 3, Folder 5 — Aus der Geschichte des Seyns (1939)", None),
+        N(None, "Box 3, Folder 6 — Die Überwindung der Metaphysik, Part I (c. 1941 or 1948)", None),
+        N(None, "Box 3, Folder 7 — Die Überwindung der Metaphysik, Part II (c. 1941 or 1961)", None),
+        N(None, "Box 3, Folder 8 — Beantwortung der Fragen (1951–1952)", None),
+        N(None, "Box 3, Folder 9 — Die Geschichte des Seyns als Metaphysik (1956)", None),
+        N(None, "Box 3, Folder 10 — Die Metaphysik des deutschen Idealismus (1941)", None),
+        N(None, "Box 3, Folder 11 — Parmenides und Heraklit: Vorlesung (c. 1942–1943)", None),
+        N(None, "Box 3, Folder 12 — Kurze Wiederholungen zu Parmenides und Heraklit (c. 1942–1943)", None),
+        N(None, "Box 3, Folder 13 — Die Wesensherkunft der Onto-Theo-Logik (1956–1957)", None),
+        N(None, "Box 3, Folder 14 — Eine Auseinandersetzung mit Hegel aus dem Ansatz in der Negativität (undated)", None),
+        N(None, "Box 4, Folder 1 — Neuzeitliche Naturwissenschaft und Moderne Technik (1976)", None),
+        N(None, "Box 4, Folder 2 — Nietzsches Metaphysik (1939–1940)", None),
+        N(None, "Box 4, Folder 3 — Über Nietzsches Wort “Gott ist tot” (1943)", None),
+        N(None, "Box 4, Folder 4 — Einleitung in die Philosophie: Denken und Dichten (c. 1944)", None),
+        N(None, "Box 4, Folder 5 — Denken und Dichten (c. 1944)", None),
+        N(None, "Box 4, Folder 5 (additional) — Zu Hegels Phänomenologie des Geistes (undated)", None),
+        N(None, "Box 4, Folder 6 — Physik des Aristoteles [Übungskurs on Physics III] (1951)", None),
+        N(None, "Box 4, Folder 7 — Stundenübergänge zur Vorlesung “Was heißt Denken?” (undated)", None),
+        N(None, "Box 4, Folder 8 — “Was heißt Denken?” (1951–1952)", None),
+        N(None, "Box 4, Folder 9 — Erbetene Vorbemerkung zu einer Dichterlesung auf Bühlerhöhe (1951)", None),
+        N(None, "Box 4, Folder 10 — Zur heutigen Dichtung (undated)", None),
+        N(None, "Box 4, Folder 11 — Joh. P. Hebel, der Hausfreund (undated)", None),
+        N(None, "Box 4, Folder 12 — Grundsätze des Denkens (1957)", None),
+        N(None, "Box 4, Folder 13 — Überlieferte Sprache und technische Sprache (1962)", None),
+        N(None, "Box 4, Folder 14 — Hinweise für ein Gespräch über nicht-objektivierendes Denken und Sprechen in der heutigen Theologie (1964)", None),
+    ]),
+    N(None, "Series 2: Martin Heidegger Recordings, 1960 (Box 5)", None, [
+        N(None, "Box 5 — “Hölderlins Erde und Himmel”: Heidelberg lecture, 18 January 1960 (record album)", None),
+    ]),
+]
+
+_LEVI_DOCTRINE = [
+    N(None, "Introduction", 3),
+    N("I", "The Candidate", 27),
+    N("II", "The Pillars of the Temple", 37),
+    N("III", "The Triangle of Solomon", 44),
+    N("IV", "The Tetragram", 51),
+    N("V", "The Pentagram", 60),
+    N("VI", "Magical Equilibrium", 67),
+    N("VII", "The Fiery Sword", 75),
+    N("VIII", "Realisation", 79),
+    N("IX", "Initiation", 86),
+    N("X", "The Kabbalah", 89),
+    N("XI", "The Magic Chain", 97),
+    N("XII", "The Great Work", 106),
+    N("XIII", "Necromancy", 111),
+    N("XIV", "Transmutations", 120),
+    N("XV", "Black Magic", 126),
+    N("XVI", "Bewitchments", 128),
+    N("XVII", "Astrology", 137),
+    N("XVIII", "Charms and Philtres", 144),
+    N("XIX", "The Stone of the Philosophers, Elagabalus", 152),
+    N("XX", "The Universal Medicine", 157),
+    N("XXI", "Divination", 160),
+    N("XXII", "Summary and General Key of the Four Secret Sciences", 165),
+]
+
+_LEVI_RITUAL = [
+    N(None, "Introduction", 175),
+    N("I", "Preparations", 191),
+    N("II", "Magical Equilibrium", 200),
+    N("III", "The Triangle of Pantacles", 206),
+    N("IV", "The Conjuration of the Four", 214),
+    N("V", "The Blazing Pentagram", 224),
+    N("VI", "The Medium and Mediator", 229),
+    N("VII", "The Septenary of Talismans", 234),
+    N("VIII", "A Warning to the Imprudent", 248),
+    N("IX", "The Ceremonial of Initiates", 251),
+    N("X", "The Key of Occultism", 256),
+    N("XI", "The Triple Chain", 260),
+    N("XII", "The Great Work", 264),
+    N("XIII", "Necromancy", 270),
+    N("XIV", "Transmutations", 281),
+    N("XV", "The Sabbath of the Sorcerers", 288),
+    N("XVI", "Witchcraft and Spells", 306),
+    N("XVII", "The Writing of the Stars", 313),
+    N("XVIII", "Philtres and Magnetism", 326),
+    N("XIX", "The Mastery of the Sun", 335),
+    N("XX", "The Thaumaturge", 339),
+    N("XXI", "The Science of the Prophets", 346),
+    N("XXII", "The Book of Hermes", 355),
+]
+
+LEVI = [
+    N(None, "The Doctrine of Transcendent Magic", 3, _LEVI_DOCTRINE),
+    N(None, "The Ritual of Transcendent Magic", 175, _LEVI_RITUAL),
+    N(None, "Supplement to the Ritual: The Nuctemeron of Apollonius of Tyana", 387),
+    N(None, "The Nuctemeron According to the Hebrews", 395),
+]
+
+AFNAN = [
+    N(None, "Introduction", 9),
+    N("I", "Persia in the Tenth Century", 39),
+    N("II", "Life and Works of Avicenna", 57),
+    N("III", "Problems of Logic", 83),
+    N("IV", "Problems of Metaphysics", 106),
+    N("V", "Problems of Psychology", 136),
+    N("VI", "Problems of Religion", 168),
+    N("VII", "Medicine and the Natural Sciences", 201),
+    N("VIII", "Avicenna and the East", 233),
+    N("IX", "Avicenna and the West", 258),
+    N(None, "Conclusion", 289),
+]
+
+_CAMINADA_TREATISES = [
+    N("First Treatise", "First Treatise", 4, [
+        N("I.1", "On the goal of the Categories", 6),
+        N("I.2", "On homonyms, synonyms, heteronyms, paronyms, and the like", 11),
+        N("I.3", "On what is said of a subject and what exists in a subject", 19),
+        N("I.4", "On the definition of the accident as “existent in a subject”", 28),
+        N("I.5", "On the combinations of “to say of” and “to exist in”", 37),
+        N("I.6", "On refuting the claim that one thing can be accident and substance in two respects", 44),
+    ]),
+    N("Second Treatise", "Second Treatise", 49, [
+        N("II.1", "On genera, differentiae, the ten highest genera, and “existent”", 50),
+        N("II.2", "On why accident is not a genus for the nine accidental categories", 57),
+        N("II.3", "On those who required fewer or more categories", 61),
+        N("II.4", "On realities that suggest the categories share a genus or fall outside them", 65),
+        N("II.5", "On the number of the categories", 76),
+    ]),
+    N("Third Treatise", "Third Treatise", 82, [
+        N("III.1", "On primary, secondary, and tertiary substance", 83),
+        N("III.2", "On primary, secondary, and tertiary substance (continued)", 88),
+        N("III.3", "On the descriptions and properties of substance", 95),
+        N("III.4", "On beginning the treatment of quantity", 105),
+    ]),
+    N("Fourth Treatise", "Fourth Treatise", 119, [
+        N("IV.1", "On the second division of quantity and quantity by accident", 120),
+        N("IV.2", "On the properties of quantity", 128),
+        N("IV.3", "On the relative: definition, indication, and types", 137),
+        N("IV.4", "On the properties of the relative", 145),
+        N("IV.5", "On the relative as a category and on relatives by accident", 151),
+    ]),
+    N("Fifth Treatise", "Fifth Treatise", 161, [
+        N("V.1", "On quality and its primary subdivisions", 162),
+        N("V.2", "On the division of quality into its four species", 169),
+        N("V.3", "On state, habit, capacity, and incapacity", 176),
+        N("V.4", "On doubts about capacity and incapacity", 181),
+        N("V.5", "On affective qualities and affections", 187),
+        N("V.6", "On solving the remaining doubts", 192),
+    ]),
+    N("Sixth Treatise", "Sixth Treatise", 196, [
+        N("VI.1", "On the species of the fourth genus of quality", 197),
+        N("VI.2", "On angle, countenance, and remaining doubts", 204),
+        N("VI.3", "On quality and qualified, and the accidents of quality", 209),
+        N("VI.4", "On a doubt concerning quality and relative", 214),
+        N("VI.5", "On where and when", 219),
+        N("VI.6", "On the rest of the ten categories", 224),
+    ]),
+    N("Seventh Treatise", "Seventh Treatise", 229, [
+        N("VII.1", "On opposites", 230),
+        N("VII.2", "On doubts attached to opposition", 238),
+        N("VII.3", "On contraries: rules and properties", 247),
+        N("VII.4", "On the prior and the posterior", 252),
+    ]),
+]
+
+CAMINADA = [
+    N(None, "Part I: Introduction and Translation", 1, [
+        N(None, "Introduction", 9),
+        N("1", "Premise: State of the Art", 12),
+        N("2", "Avicenna’s Reception of Aristotle’s Categories", 16),
+        N("3", "Avicenna’s Interpretation of Aristotle’s Categories", 40),
+        N("4", "The Translation: Introductory Remarks", 101),
+        N("Appendix", "Appendix", 105),
+        N("Bibliography", "Bibliography", 113),
+    ] + _CAMINADA_TREATISES),
+    N(None, "Part II: Commentary", 5, [
+        N(None, "Premise", 7),
+        N("I.1", "Commentary on I.1", 8),
+        N("I.2", "Commentary on I.2", 16),
+        N("I.3", "Commentary on I.3", 27),
+        N("I.4", "Commentary on I.4", 37),
+        N("I.5", "Commentary on I.5", 47),
+        N("I.6", "Commentary on I.6", 57),
+        N("II.1", "Commentary on II.1", 61),
+        N("II.2", "Commentary on II.2", 68),
+        N("II.3", "Commentary on II.3", 72),
+        N("II.4", "Commentary on II.4", 77),
+        N("II.5", "Commentary on II.5", 86),
+        N("III.1", "Commentary on III.1", 93),
+        N("III.2", "Commentary on III.2", 99),
+        N("III.3", "Commentary on III.3", 106),
+        N("III.4", "Commentary on III.4", 115),
+        N("IV.1", "Commentary on IV.1", 125),
+        N("IV.2", "Commentary on IV.2", 131),
+        N("IV.3", "Commentary on IV.3", 138),
+        N("IV.4", "Commentary on IV.4", 145),
+        N("IV.5", "Commentary on IV.5", 150),
+        N("V.1", "Commentary on V.1", 156),
+        N("V.2", "Commentary on V.2", 165),
+        N("V.3", "Commentary on V.3", 169),
+        N("V.4", "Commentary on V.4", 173),
+        N("V.5", "Commentary on V.5", 176),
+        N("V.6", "Commentary on V.6", 180),
+        N("VI.1", "Commentary on VI.1", 184),
+        N("VI.2", "Commentary on VI.2", 190),
+        N("VI.3", "Commentary on VI.3", 194),
+        N("VI.4", "Commentary on VI.4", 198),
+        N("VI.5", "Commentary on VI.5", 201),
+        N("VI.6", "Commentary on VI.6", 207),
+        N("VII.1", "Commentary on VII.1", 212),
+        N("VII.2", "Commentary on VII.2", 218),
+        N("VII.3", "Commentary on VII.3", 225),
+        N("VII.4", "Commentary on VII.4", 228),
+    ]),
+]
+
+AVICENNA_PHYSICS = [
+    N("I", "First Book: On the Causes and Principles of Natural Things", 1, [
+        N("1", "Explaining the means by which to arrive at the science of natural things from their first principles", 1),
+        N("2", "Enumerating the principles of natural things by assertion and supposition", 13),
+        N("3", "How these principles are common", 27),
+        N("4", "Examination of what Parmenides and Melissus said regarding the principles of being", 33),
+        N("5", "On defining nature", 37),
+        N("6", "On nature’s relation to matter, form, and motion", 45),
+        N("7", "Of certain terms derived from nature and an explanation of their status", 50),
+        N("8", "On how the science of physics conducts investigation and what it shares with other sciences", 54),
+        N("9", "On defining the causes of greatest interest to the natural philosopher", 61),
+        N("10", "On defining each of the four kinds of causes", 64),
+        N("11", "On the interrelations of causes", 71),
+        N("12", "On the divisions of causal states", 74),
+        N("13", "Discussion of luck and chance: their difference and true state", 81),
+        N("14", "Arguments of those in error concerning chance and luck, and their refutation", 91),
+        N("15", "How causes enter into investigating and seeking the why-question and its answer", 103),
+    ]),
+    N("II", "Second Book: On Motion and That Which Follows It", 107, [
+        N("1", "On motion", 107),
+        N("2", "The relation of motion to the categories", 128),
+        N("3", "Concerning the list of those categories alone in which motion occurs", 136),
+        N("4", "Establishing the opposition of motion and rest", 152),
+        N("5", "Beginning the account of place and reviewing those who deny and affirm it", 157),
+        N("6", "The various schools of thought about place and a review of their arguments", 163),
+        N("7", "Refuting those who say that place is matter, form, surface, or interval", 170),
+        N("8", "The inconsistency of those who defend the void", 177),
+        N("9", "The essence of place, its confirmation, and refutation of those who deny it", 201),
+        N("10", "Beginning the discussion about time and refuting those in error about it", 219),
+        N("11", "Identifying and affirming the essence of time", 229),
+        N("12", "Explaining the instant", 237),
+        N("13", "Solving skeptical puzzles about time, being in time, eternity, and the temporal expressions", 248),
+    ]),
+    N("III", "Third Book: Concerning What Belongs to Natural Things Owing to Their Quantity", 260, [
+        N("1", "The manner of investigation peculiar to this book", 260),
+        N("2", "On succession, contiguity, continuity, limit, being together, and being separate", 262),
+        N("3", "The state of bodies with respect to division and the arguments of the detractors", 273),
+        N("4", "Establishing the true opinion and refuting the false", 281),
+        N("5", "Solution to the puzzles of those who prattle on about the atom", 302),
+        N("6", "On distances, motions, and times, and that no first part belongs to them", 311),
+        N("7", "Finitude and infinitude of bodies and people’s opinions concerning that", 320),
+        N("8", "On the impossibility of an infinite body, magnitude, or number in an ordered series", 325),
+        N("9", "How the infinite does and does not enter existence, and refuting actual infinity", 337),
+        N("10", "That bodies are finite with respect to influencing and being influenced", 344),
+        N("11", "That nothing precedes motion and time save the Creator, and that neither has a first moment", 359),
+        N("12", "On the limiting point of natural forms and the least motion", 371),
+        N("13", "On the directions of bodies", 380),
+        N("14", "The natural directions of rectilinear motions", 389),
+    ]),
+    N("IV", "Fourth Book: On the Accidents of These Natural Things and Their Interrelations", 402, [
+        N("1", "Of the subjects contained in this book", 402),
+        N("2", "On the numerical unity of motion", 403),
+        N("3", "On motion that is one in genus and species", 410),
+        N("4", "Resolving the doubts raised against motion’s being one", 418),
+        N("5", "On motions that are and are not in concert", 424),
+        N("6", "On the contrariety of motions and their opposites", 432),
+        N("7", "Of the opposition of motion and rest", 446),
+        N("8", "Whether one motion can be continuous with another or requires rest", 450),
+        N("9", "On naturally prior motion and the specific differences of motions", 463),
+        N("10", "The way in which space and other things are natural to the body", 471),
+        N("11", "That every body has a single natural space, for kind and individual", 477),
+        N("12", "That every natural body has a principle of motion in place or position", 485),
+        N("13", "Accidental motion", 497),
+        N("14", "On forced motion and the mobile’s spontaneous motion", 504),
+        N("15", "The states of motive causes and the interrelations of mover and mobile", 513),
+    ]),
+]
+
+AVICENNA_CANON = [
+    N("A", "The Treatise", 1, [
+        N(None, "Preliminary Thesis: The Relation between the Canon of Medicine and Modern Thought", 1),
+        N("I", "The Intellectual Culture Contemporary with Avicenna", None),
+        N("II", "The Knowledge Presented by the Canon as Compared with That of To-Day", 5),
+        N("III", "The Basic Difference between the Canon and Modern Medicine", 8),
+        N("IV", "Special Differences between the Canon and Modern Medicine", 10),
+        N("V", "Of Interest to the Scholar", None),
+        N("VI", "Brief Survey of the Intention of This Treatise", 19),
+        N(None, "The Doctrine of Matter and Form", 39),
+        N(None, "Death and Destiny", None),
+        N(None, "The Doctrine of the Breath", None),
+        N(None, "Scholastic Psychology", 139),
+        N(None, "The Bath-House", None),
+        N(None, "Expiative Causes of Disease", None),
+        N(None, "Chinese Sphygmology", None),
+        N(None, "The Doctrine of the Pulse", 293),
+        N(None, "Urinalysis, Ancient versus Modern", 349),
+        N(None, "Concluding Survey", 553),
+        N(None, "Appendix: Progress; Facts–Knowledge–Truth; The Materia Medica of the Canon", 569),
+    ]),
+    N("B", "The Translation", 22, [
+        N(None, "Introductory Words", 22),
+        N(None, "Book I, Part I: General Principles", 25, [
+            N("Thesis I", "Definition and Scope of Medicine", 25),
+            N("Thesis II", "Cosmology", 34),
+            N("Thesis III", "The Temperaments", None),
+            N("Thesis IV", "The Humours", None),
+            N("Thesis V", "Anatomy", 93),
+            N("Thesis VI", "General Physiology", 107),
+            N(None, "Psychology", 135),
+        ]),
+        N(None, "Book I, Part II: Disorders of Health", 156),
+        N(None, "Book I, Part III: The Preservation of Health", 357),
+        N(None, "Book I, Part IV: The Treatment of Disease", 460),
+        N(None, "Books II–V: Brief List of Contents", 532),
+        N(None, "Translation of “De Viribus Cordis”", None),
+        N(None, "Index", None),
+    ]),
+]

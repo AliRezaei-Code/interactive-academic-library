@@ -12,9 +12,9 @@ const REQUIRED_TAGS = ['Definition', 'Why', 'Derivation', 'WorkedExample', 'Coun
 const TRACKS = new Set(['opening', 'intuition', 'rigor', 'example', 'misconception', 'research', 'recall', 'synthesis', 'revision']);
 
 describe('curriculum manifests', () => {
-  it('catalogues all 24 works with non-empty TOCs', () => {
-    expect(curriculum.bookCount).toBe(24);
-    expect(library.books).toHaveLength(24);
+  it('catalogues all 39 works with non-empty TOCs', () => {
+    expect(curriculum.bookCount).toBe(39);
+    expect(library.books).toHaveLength(39);
     for (const book of library.books) {
       expect(book.toc.length).toBeGreaterThan(0);
       expect(book.stats.totalNodes).toBeGreaterThan(0);
@@ -22,8 +22,8 @@ describe('curriculum manifests', () => {
       const dir = path.join(ROOT, 'src/content/books', book.id, 'manifest.json');
       expect(fs.existsSync(dir)).toBe(true);
     }
-    expect(curriculum.totals.nodes).toBe(3232);
-    expect(curriculum.totals.pages).toBe(11093);
+    expect(curriculum.totals.nodes).toBe(4042);
+    expect(curriculum.totals.pages).toBe(23023);
   });
 
   it('has 14 implemented modules mapped to real TOC nodes', () => {

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Theoria is a static, offline-capable React application (Vite + TypeScript) with a data-driven content layer. It presents 24 catalogued works, 12 fully written interactive chapters, 12 lecture scripts and synchronised generated audio. There is no backend requirement: progress, notes, bookmarks, exercise mastery and audio position live in `localStorage`; generated audio is served as static MP3 files.
+Theoria is a static, offline-capable React application (Vite + TypeScript) with a data-driven content layer. It presents 39 catalogued works, 14 fully written interactive chapters, 14 lecture scripts and synchronised generated audio. There is no backend requirement: progress, notes, bookmarks, exercise mastery and audio position live in `localStorage`; generated audio is served as static MP3 files.
 
 ```
 ┌─────────────────────────────┐     ┌───────────────────────────────────┐
@@ -56,7 +56,7 @@ Loaded lazily via `import.meta.glob('/src/content/books/*/chapters/*.mdx')`. `Re
 `<Exercise>` supports numeric (tolerance, relative tolerance), multiple-choice (explanations per distractor), matrix, and self-assessed proof/written kinds. Validation lives in `engine/assessment/validate.ts`; attempts/hints/solutions are persisted per exercise id in Zustand. Wrong-answer diagnostics match numeric values within tolerance.
 
 ### Search
-`scripts/sync_progress.mjs` strips MDX syntax and builds `search-index.json` containing (a) every TOC node across all 24 books and (b) chunked prose split by `##`/`###` headings from implemented chapters. `SearchPalette` provides token-scored instant search, keyboard navigation and highlighted snippets.
+`scripts/sync_progress.mjs` strips MDX syntax and builds `search-index.json` containing (a) every TOC node across all 39 books and (b) chunked prose split by `##`/`###` headings from implemented chapters. `SearchPalette` provides token-scored instant search, keyboard navigation and highlighted snippets.
 
 ### Concept graph
 `src/content/concepts.json` defines 57 concepts with domains, descriptions, prerequisites, and links to chapters/lectures/labs. `ConceptGraph` runs a `d3-force` layout, supports node dragging, selection, prerequisite/dependent lists and filtering by domain.

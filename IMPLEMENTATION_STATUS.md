@@ -14,19 +14,39 @@ The generator (`scripts/sync_progress.mjs`) uses the module `.meta.json` status 
 
 | Metric | Value |
 |---|---|
-| Works catalogued | **24** (14 local works + 10 Landau & Lifshitz volumes via GitHub link; duplicate local copies folded into their canonical edition) |
-| Extracted TOC nodes | **3,232** across **11,093** pages |
+| Works catalogued | **39** (29 local works + 10 Landau & Lifshitz volumes via GitHub link; duplicate local copies folded into their canonical edition) |
+| Extracted TOC nodes | **4,042** across **23,023** pages |
 | Implemented modules (deep chapters) | **14** — one reference module for each of 14 distinct works |
-| TOC nodes covered by implemented modules | **117 / 3,232 (3.6%)** |
-| Works with no written module yet | **10** (catalogued, TOC browsable, explicit "not yet written" panels) |
+| TOC nodes covered by implemented modules | **117 / 4,042 (2.9%)** |
+| Works with no written module yet | **25** (catalogued, TOC browsable, explicit "not yet written" panels) |
 | Books fully covered | **3** (`avicenna-infinity` 10/10 nodes, `calkin-solutions` 20/20 nodes, `griffiths-qm-solutions` 12/12 nodes) |
 | Books in progress | **11** (`in-progress`) |
-| Books not started | **10** (`not-started`) |
+| Books not started | **25** (`not-started`) |
 | Concept graph | **57** concepts with prerequisite edges and chapter links |
 | Exercises across modules | **50** (at least 3 per chapter: numeric / multiple-choice / proof or derivation) |
 | Other authored blocks | 22 `<Derivation>` players, 14 `<Why>` ladders (56 depth levels), 34 `<WorkedExample>` (125 revealed steps), 41 `<Definition>`, 17 `<Intuition>`, 18 `<Rigor>`, 14 `<Research>`, 23 `<Misconception>`, 14 `<Counterexample>`, 14 `<Synthesis>`, 17 `<InteractiveEquation>`, 10 `<CodePlayground>` |
 
-**This is a working reference library, not a finished 24-book textbook.** Every unimplemented TOC entry remains navigable and opens a status panel explaining that the section is catalogued but not yet written.
+**This is a working reference library, not a finished 39-book textbook.** Every unimplemented TOC entry remains navigable and opens a status panel explaining that the section is catalogued but not yet written.
+
+### Philosophy shelf (15 catalogued works, no written modules yet)
+
+| Work | Extracted TOC |
+|---|---|
+| Hegel, *Collected Works* (Delphi Classics) | 16 top-level works/blocks, 324 nodes across 6,531 pages |
+| Heidegger, *Nietzsche, Volumes I & II* | 3 top-level units, 63 nodes |
+| Heidegger, *What Is Called Thinking?* | 2 parts, 23 nodes (21 lectures) |
+| Heidegger, *The Question Concerning Technology and Other Essays* | 6 nodes (introduction + 5 essays) |
+| *Martin Heidegger Collection, ca. 1918–1976* (Loyola UA1999.03 finding aid) | 2 series, 49 nodes (47 manuscript folders + 1 recording) |
+| Deleuze & Guattari, *A Thousand Plateaus* | 15 plateaus |
+| CCRU, *Writings 1997–2003* | 11 top-level units, 66 nodes |
+| Éliphas Lévi, *Transcendental Magic* | 4 top-level units, 50 nodes (Doctrine + Ritual chapters) |
+| Girard, *Evolution and Conversion* | Introduction + 7 chapters |
+| Jeffrey, review essay on Girard's *I See Satan Fall Like Lightning* | 1 review essay |
+| Avicenna, *On Theology* (Arberry) | 9 chapters/essays |
+| Afnan, *Avicenna: His Life and Works* | Introduction, 9 chapters, conclusion |
+| Caminada, *Avicenna, Book of the Cure, Categories* (PhD thesis) | 2 parts, 89 nodes (treatise chapters + commentary) |
+| Avicenna, *The Physics of the Healing*, Books I–IV | 4 books, 57 chapters (61 nodes) |
+| Avicenna, *A Treatise on the Canon of Medicine* (Gruner) | 2 parts, 35 nodes |
 
 ## Implemented modules (14)
 
@@ -95,7 +115,7 @@ Each chapter contains several thousand words of original explanation (no copyrig
 
 | Item | Status |
 |---|---|
-| Curriculum ingestion from PDFs (`ingest_pdfs.py` with curated TOC rules per book) | ✅ 24 manifests, 3,232 nodes |
+| Curriculum ingestion from PDFs (`ingest_pdfs.py` with curated TOC rules per book) | ✅ 39 manifests, 4,042 nodes |
 | Sync pipeline (`sync_progress.mjs`) → `library.json`, `search-index.json`, `CONTENT_PROGRESS.json` | ✅ |
 | Docs: `AGENTS.md`, `ARCHITECTURE.md`, `CONTENT_GUIDELINES.md`, `COMPONENT_REGISTRY.md`, `AUDIOBOOK_ARCHITECTURE.md`, `NARRATION_GUIDELINES.md`, `TTS_PROVIDER_GUIDE.md`, `MATHEMATICAL_VALIDATION.md`, `IMPLEMENTATION_STATUS.md`, this file, `README.md` | ✅ |
 | Screenshots (13, real browser captures in `docs/screenshots/`) | ✅ |
@@ -107,7 +127,7 @@ Each chapter contains several thousand words of original explanation (no copyrig
 
 Prioritised, in the order a contributor should pick it up. Each follows the workflow in `AGENTS.md`.
 
-1. **More chapters.** The 11 in-progress books have hundreds of uncovered TOC nodes; the 10 untouched works (Landau QM, Statistical Physics 1–2, Fluid Mechanics, Elasticity, Electrodynamics of Continua, Physical Kinetics, QED, CanadaCOIN, LandOps) have manifests only. Aim for the same depth bar as the 14 reference modules: one module at a time, with its own widgets only when the existing engine cannot express the mathematics.
+1. **More chapters.** The 11 in-progress books have hundreds of uncovered TOC nodes; 25 works have manifests only (Landau QM, Statistical Physics 1–2, Fluid Mechanics, Elasticity, Electrodynamics of Continua, Physical Kinetics, QED; CanadaCOIN; LandOps; and the 15 catalogued philosophy/Avicenna works). Aim for the same depth bar as the 14 reference modules: one module at a time, with its own widgets only when the existing engine cannot express the mathematics.
 2. **Expand shared widgets where a topic needs it** (e.g. tensor/field visualisations for Landau Vol. 2, partition-function explorer for Statistical Physics, a circuit/network simulation for the engineering works).
 3. **Human audio review** and optional regeneration of awkward segments; consider offering a high-quality voice build (`en_US-ryan-high`) as an opt-in download.
 4. **Formal accessibility pass** (axe-core audit, screen-reader walkthrough, contrast verification in both themes).
@@ -118,7 +138,7 @@ Prioritised, in the order a contributor should pick it up. Each follows the work
 ## Honesty checklist
 
 - No copyrighted textbook prose is reproduced; chapters are original explanations aligned to extracted structure and page references.
-- No chapter, module, book or audio item is marked complete without evidence; coverage percentage is stated plainly (3.6% of TOC nodes).
+- No chapter, module, book or audio item is marked complete without evidence; coverage percentage is stated plainly (2.9% of TOC nodes). Newly catalogued philosophy works are explicitly `not-started`.
 - Every widget number is computed at runtime by the tested engine.
 - Audio is real generated speech (Piper), not a text-to-speech placeholder; the quality report records automated, not subjective, checks.
 - The optional AI tutor never receives API keys from the browser and is not required for any feature.

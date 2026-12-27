@@ -95,7 +95,7 @@ export function loadChapterComponent(bookId: string, chapterId: string): Promise
   return loader();
 }
 
-export const GROUP_ORDER = ['Physics', 'Computation', 'Mathematics & Philosophy', 'Professional Reading'];
+export const GROUP_ORDER = ['Physics', 'Computation', 'Mathematics & Philosophy', 'Philosophy', 'Professional Reading'];
 
 export function booksByGroup(): { group: string; books: BookManifest[] }[] {
   const map = new Map<string, BookManifest[]>();
