@@ -1,0 +1,365 @@
+export const doublingSteps = [
+  {
+    op: 'Set the model equal to twice its initial value',
+    from: String.raw`P(t_d) = 2P_0`,
+    to: String.raw`P_0 e^{k t_d} = 2P_0`,
+    why: 'The doubling time $t_d$ is the time at which the population or quantity has grown to twice its starting value. Replacing $P(t_d)$ by the model $P_0 e^{k t_d}$ turns the description into an equation for $t_d$.',
+  },
+  {
+    op: 'Divide both sides by the nonzero initial value',
+    from: String.raw`P_0 e^{k t_d} = 2P_0`,
+    to: String.raw`e^{k t_d} = 2`,
+    why: 'For any nondegenerate exponential model, $P_0 \\gt 0$. Dividing by $P_0$ is therefore legitimate and cancels the starting size, which explains why the doubling time does not depend on how much material or population is present initially.',
+  },
+  {
+    op: 'Take natural logarithms of both sides',
+    from: String.raw`e^{k t_d} = 2`,
+    to: String.raw`k t_d = \ln 2`,
+    why: 'The natural logarithm is the inverse of the natural exponential, so $\\ln(e^{u}) = u$ for every real $u$. Because $\\ln$ is one-to-one on positive numbers, applying it to both sides of an equation preserves equality. The right side becomes $\\ln 2 \\approx 0.693147$.',
+    identity: String.raw`\ln(e^{u}) = u`,
+  },
+  {
+    op: 'Divide by the rate constant to isolate the doubling time',
+    from: String.raw`k t_d = \ln 2`,
+    to: String.raw`t_d = \frac{\ln 2}{k}`,
+    why: 'For growth we have $k \\gt 0$, so division by $k$ keeps the equation balanced and gives a positive time measured in the reciprocal of the units of $k$. If $k$ is negative, the same algebra gives a positive half-life $t_{1/2} = \\ln 2 / |k|$, because the quantity then satisfies $e^{k t} = 1/2$.',
+    geometry: 'On a graph of $\\ln P$ against $t$, the exponential model is a straight line of slope $k$; the doubling time is the horizontal distance needed for the line to rise by $\\ln 2$.',
+  },
+];
+
+<PrereqNote>
+You should be able to manipulate polynomial and rational expressions, solve linear and quadratic equations, apply the exponent rules $a^{m+n}=a^m a^n$ and $(a^m)^n=a^{mn}$, and read points and slopes on a coordinate plane. The chapter develops function language and exponential and logarithmic functions from the beginning, so prior exposure to them is helpful but not required.
+</PrereqNote>
+
+A function is the basic object of calculus, and this chapter equips you to read, transform, combine, and invert one with confidence. A derivative will later describe how a function changes, and an integral will accumulate its values, but both operations act on functions. Knowing what a domain is, how a graph encodes a rule, how a composition feeds one output into another input, and how exponential growth and logarithms undo each other will make every later definition easier to parse.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 1, pp. 42–110.</SourceRef>
+
+## 1. Four ways to see a function
+
+The same rule can be presented in four ways. **Verbally**, the area of a circle is the square of its radius multiplied by $\pi$. **Numerically**, a table can pair each radius $r$ with the corresponding area. **Visually**, a graph plots the points $(r,A)$ in the plane. **Algebraically**, the rule is written $A(r)=\pi r^2$. Each representation emphasizes something different: the formula is compact, the graph reveals shape and trends, the table gives specific values, and words explain meaning.
+
+<Definition term="Function, domain, and range" symbol="y = f(x)">
+A function $f$ from a set $D$ to a set of outputs assigns to each input $x$ in its domain $D$ exactly one output $f(x)$. The set of all outputs that actually occur is the range. The graph of $f$ is the set of ordered pairs $(x,f(x))$ with $x$ in the domain.
+</Definition>
+
+For a formula given without an explicit domain, the **natural domain** is the set of real inputs for which the expression makes sense. The function $f(x)=1/(x-1)$ has natural domain all real numbers except $1$; the function $g(x)=\sqrt{x+2}$ has natural domain $x\ge -2$; the function $h(x)=\sqrt{x^2-9}$ requires $x\le -3$ or $x\ge 3$. A piecewise definition, such as $f(x)=\lvert x\rvert$ written as $x$ for $x\ge 0$ and $-x$ for $x\lt 0$, gives different formulas on different pieces of the domain. The **vertical line test** reads the definition from a graph: a curve is the graph of a function exactly when no vertical line meets it more than once.
+
+Two symmetries simplify graphs and later integrals. A function is **even** when $f(-x)=f(x)$ for every $x$ in its domain, so its graph is symmetric about the $y$-axis; $f(x)=x^2$ and $f(x)=\cos x$ are even. A function is **odd** when $f(-x)=-f(x)$, so rotating the graph by half a turn about the origin leaves it unchanged; $f(x)=x^3$ and $f(x)=\sin x$ are odd. A function is **increasing** on an interval when larger inputs give larger outputs there, and **decreasing** when larger inputs give smaller outputs. The parabola $y=x^2$ decreases on $(-\infty,0]$ and increases on $[0,\infty)$.
+
+<Intuition>
+Think of a function as a machine with an input chute and an output chute. The domain lists every item the machine accepts; the range lists everything that can come out. A graph is the machine's complete catalogue of input-output pairs seen from above. A vertical line test asks whether one input ever produces two outputs, which would mean the machine is not deterministic. Composition connects two machines in series, feeding the output of the first directly into the second.
+</Intuition>
+
+## 2. Transformations, symmetry, and composition
+
+New functions are built from old ones by arithmetic and by geometric transformations. Adding $k$ to the output shifts the graph up by $k$; replacing $x$ by $x-h$ shifts the graph right by $h$, because the input must be $h$ larger to make the formula see the same value. Multiplying the output by a positive constant $a$ stretches the graph vertically by a factor of $a$, while a negative $a$ also reflects it across the $x$-axis. Replacing $x$ by $bx$ compresses the graph horizontally by a factor of $1/b$ when $b\gt 1$, and a negative $b$ reflects it across the $y$-axis.
+
+Combining all four changes gives the general transformation
+
+$$
+y = a\,f\big(b(x-h)\big)+k.
+$$
+
+The operations inside the function act on the horizontal coordinate in the opposite sense to the one a quick reading suggests. For example, $y=1-2\sqrt{x-3}$ is built from $y=\sqrt{x}$ by shifting right $3$, stretching vertically by $2$, reflecting across the $x$-axis, and shifting up $1$. The corner $(0,0)$ of the square-root graph moves to $(3,1)$, and the domain becomes $x\ge 3$ with range $y\le 1$.
+
+Composition is a different way of combining functions: the output of one becomes the input of another. If $f(x)=\sqrt{x-2}$ and $g(x)=x+3$, then
+
+$$
+(f\circ g)(x)=f(g(x))=\sqrt{(x+3)-2}=\sqrt{x+1}, \qquad x\ge -1,
+$$
+
+while
+
+$$
+(g\circ f)(x)=g(f(x))=\sqrt{x-2}+3, \qquad x\ge 2.
+$$
+
+The two composites have different formulas and different domains, so composition is not commutative. The domain of $f\circ g$ requires $x$ to lie in the domain of $g$ and $g(x)$ to lie in the domain of $f$; both conditions matter when the inner function is a rational or square-root expression.
+
+<Definition term="Composition of functions" symbol="(f \circ g)(x) = f(g(x))">
+The composition $f\circ g$ is defined by $(f\circ g)(x)=f(g(x))$. Its domain is the set of all $x$ in the domain of $g$ such that $g(x)$ lies in the domain of $f$. One evaluates $g$ first and then $f$.
+</Definition>
+
+## 3. A catalog of essential functions
+
+Most models in calculus are assembled from a short list of elementary functions. A **linear function** $f(x)=mx+b$ has constant slope $m$ and graph a line. A **polynomial** $P(x)=a_nx^n+\cdots+a_1x+a_0$ has degree $n$ and combines powers with constant coefficients; its domain is all real numbers and its graph is smooth. A **power function** $f(x)=x^{\alpha}$ has a constant exponent; examples include $x^2$, $x^3$, $\sqrt{x}=x^{1/2}$, and $1/x=x^{-1}$. A **rational function** is a ratio of two polynomials, defined wherever the denominator is nonzero. An **algebraic function** is built from polynomials using addition, multiplication, division, and roots.
+
+The trigonometric functions $\sin x$, $\cos x$, and $\tan x$ describe periodic behavior; their inputs are interpreted as angles, and in calculus radians are the standard unit. Two **exponential functions** $a^x$ with a positive base $a$ differ only by a horizontal stretch from one another, because $a^x=e^{(\ln a)x}$. An **inverse trigonometric function** such as $\arcsin x$ reverses a restricted trigonometric function. Functions that are not algebraic are called **transcendental**, a class that includes exponentials, logarithms, trigonometric functions, and their inverses.
+
+| Family | Typical form | Distinguishing feature |
+|---|---|---|
+| Linear | $mx+b$ | Constant rate of change |
+| Polynomial | $a_nx^n+\cdots+a_0$ | Sum of power terms, smooth everywhere |
+| Power | $x^{\alpha}$ | Variable base, constant exponent |
+| Rational | $p(x)/q(x)$ | Ratio of polynomials, possible asymptotes |
+| Exponential | $a^x$ | Constant base, variable exponent, constant ratio |
+| Logarithmic | $\log_b x$ | Inverse of exponential, defined for $x \gt 0$ |
+
+Power functions and exponential functions behave very differently as their inputs grow. Comparing $x^2$ with $2^x$ at $x=10$ gives $100$ against $1024$. Eventually any exponential $a^x$ with $a\gt 1$ overtakes any fixed power $x^n$, because repeated multiplication of the base outpaces repeated multiplication of the growing input. This is why exponential models describe early explosive growth while polynomial models describe more moderate growth.
+
+## 4. Exponential models, e, and doubling time
+
+An exponential function has a constant base and a variable exponent. For $a\gt 1$ the function $a^x$ increases and grows rapidly; for $0\lt a\lt 1$ it decreases toward zero. The exponent laws hold for all real exponents: $a^{u+v}=a^u a^v$, $(a^u)^v=a^{uv}$, and $a^0=1$. The first law is the characteristic property of exponential growth: adding $1$ to the input multiplies the output by $a$. The special number
+
+$$
+e = \lim_{n\to\infty}\left(1+\frac{1}{n}\right)^n \approx 2.718281828
+$$
+
+is the base for which the exponential function has the simplest calculus behavior: its derivative equals itself. In applications, exponential models are usually written with base $e$ as
+
+$$
+P(t)=P_0 e^{kt},
+$$
+
+where $P_0$ is the value at $t=0$ and $k$ is the continuous relative growth rate. Positive $k$ produces growth and negative $k$ produces decay. Compounding interest more and more frequently approaches the same form: $n$ compounding periods per year at nominal rate $r$ gives $P_0(1+r/n)^{nt}$, and as $n\to\infty$ this tends to $P_0e^{rt}$.
+
+<InteractiveEquation
+  title="Exponential growth and its doubling time"
+  formula={String.raw`P(t) = P_0 e^{kt}, \qquad t_d = \frac{\ln 2}{k}`}
+  symbols={[
+    { symbol: 'P_0', label: 'Initial value', meaning: 'The amount present at time t = 0. Multiplying the starting amount rescales the whole trajectory without changing the doubling time.' },
+    { symbol: 'k', label: 'Continuous rate constant', meaning: 'The relative growth rate per unit time. Positive k means growth; negative k means decay at rate magnitude |k|.' },
+    { symbol: 't', label: 'Elapsed time', meaning: 'Time after the start, measured in the same time unit as the reciprocal of k.' },
+    { symbol: 't_d', label: 'Doubling time', meaning: 'The elapsed time needed for the quantity to become 2P_0; it equals ln 2 divided by k.' },
+  ]}
+  controls={[
+    { key: 'p0', label: 'Initial value P₀', min: 100, max: 1000, step: 50, defaultValue: 500 },
+    { key: 'k', label: 'Rate constant k', min: 0.02, max: 0.5, step: 0.01, defaultValue: 0.1 },
+    { key: 't', label: 'Time t', min: 0, max: 20, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const p0 = v.p0;
+    const k = v.k;
+    const t = v.t;
+    const value = p0 * Math.exp(k * t);
+    const factor = Math.exp(k);
+    const doubling = Math.log(2) / k;
+    const ratio = Math.exp(k * t);
+    return [
+      { label: 'Model value P(t)', value: value.toFixed(2), tone: 'accent' },
+      { label: 'Ratio P(t)/P₀ = e^(kt)', value: ratio.toFixed(3) },
+      { label: 'One-unit factor e^k', value: factor.toFixed(4) },
+      { label: 'Doubling time ln 2 / k', value: doubling.toFixed(3) },
+    ];
+  }}
+  note="At the default values, P₀ = 500, k = 0.1, and t = 10 give P(10) = 500e ≈ 1359.14, a ratio of e ≈ 2.718 and a doubling time of about 6.931. The one-unit factor e^0.1 ≈ 1.1052 means the quantity rises by about 10.52 percent each unit of time. Changing P₀ rescales every readout except the ratio, factor, and doubling time, which depend only on k and t."
+/>
+
+<Derivation title="Solving for the doubling time of an exponential model" steps={doublingSteps} />
+
+<WorkedExample title="A culture that triples in six hours" difficulty="Introductory">
+
+A bacterial culture grows exponentially and triples every $6$ hours. Model its size as $P(t)=P_0e^{kt}$ with $t$ in hours. Find $k$, the doubling time, and the time needed for the population to become four times its initial size.
+
+<Step n={1} title="Use the tripling condition">
+At $t=6$ the model gives $P(6)=P_0e^{6k}=3P_0$. Dividing by $P_0$ leaves $e^{6k}=3$.
+</Step>
+
+<Step n={2} title="Solve for the rate constant">
+Take natural logarithms: $6k=\ln 3$, so $k=\frac{\ln 3}{6}\approx\frac{1.098612}{6}\approx 0.183102$ per hour.
+</Step>
+
+<Step n={3} title="Compute the doubling time">
+The doubling time is $\frac{\ln 2}{k}=\frac{6\ln 2}{\ln 3}\approx 3.7856$ hours. Since quadrupling means doubling twice, the time to four times the initial size is about $2(3.7856)=7.571$ hours.
+</Step>
+
+<Step n={4} title="Check the quadrupling time directly">
+Solve $e^{kt}=4$: $t=\frac{\ln 4}{k}=\frac{6\ln 4}{\ln 3}\approx 6(1.26186)\approx 7.571$ hours. Substituting back gives $e^{(0.183102)(7.571)}\approx e^{1.38629}\approx 4.000$, as required.
+</Step>
+
+<Step n={5} title="Interpret the rate constant and check a one-hour step">
+The continuous rate is $k\approx 0.1831$ per hour, or $18.31$ percent per hour in continuous compounding language. Over one ordinary hour the multiplicative factor is $e^{0.1831}\approx 1.2009$, an increase of about $20.09$ percent. The two percentages differ because continuous compounding applies growth at every instant.
+</Step>
+
+</WorkedExample>
+
+## 5. Inverse functions, logarithms, and scales
+
+A function can be reversed only when it never sends two different inputs to the same output. Such a function is **one-to-one**, and the horizontal line test detects it: every horizontal line meets the graph at most once. For a one-to-one function $f$, the **inverse function** $f^{-1}$ takes an output $y$ back to the unique input $x$ with $f(x)=y$. The graph of $f^{-1}$ is the reflection of the graph of $f$ across the line $y=x$, because the point $(a,b)$ lies on the graph of $f$ exactly when $(b,a)$ lies on the graph of $f^{-1}$.
+
+<Definition term="One-to-one function and inverse function" symbol="f^{-1}">
+A function $f$ is one-to-one when $f(a)=f(b)$ always implies $a=b$. If $f$ is one-to-one with domain $D$ and range $R$, its inverse $f^{-1}$ has domain $R$ and range $D$ and satisfies $f^{-1}(f(x))=x$ for $x$ in $D$ and $f(f^{-1}(y))=y$ for $y$ in $R$.
+</Definition>
+
+To find an inverse algebraically, write $y=f(x)$, solve for $x$ in terms of $y$, and then interchange the labels. For $f(x)=\frac{2x+3}{x-1}$ with $x\ne 1$,
+
+$$
+y(x-1)=2x+3 \;\Longrightarrow\; xy-y=2x+3 \;\Longrightarrow\; x(y-2)=y+3 \;\Longrightarrow\; x=\frac{y+3}{y-2}.
+$$
+
+Thus $f^{-1}(x)=\frac{x+3}{x-2}$, defined for $x\ne 2$. The original function can never equal $2$, because $2x+3=2x-2$ would require $3=-2$, so its range excludes $2$ and the inverse domain excludes $2$.
+
+<Counterexample title="Why x² has no inverse on the whole real line">
+The function $f(x)=x^2$ is not one-to-one on all real numbers: $f(2)=4=f(-2)$, so the input that produced $4$ cannot be recovered from the output alone. The horizontal line $y=4$ meets the graph twice. If the domain is restricted to $[0,\infty)$, the function becomes strictly increasing and therefore one-to-one, and its inverse is $f^{-1}(x)=\sqrt{x}$ for $x\ge 0$. Restricting the domain to $(-\infty,0]$ would give the inverse $-\sqrt{x}$ instead. An inverse depends on the chosen domain, and the square root symbol alone captures only the nonnegative branch.
+</Counterexample>
+
+Logarithms are the inverses of exponential functions. Fix a base $b\gt 0$ with $b\ne 1$. Because $b^x$ is strictly increasing when $b\gt 1$ and strictly decreasing when $0\lt b\lt 1$, it is one-to-one and has an inverse defined on $(0,\infty)$.
+
+<Definition term="Logarithm base b" symbol="\log_b y = x \iff b^x = y">
+For $b\gt 0$ and $b\ne 1$, the logarithm base $b$ of a positive number $y$ is the exponent $x$ such that $b^x=y$. Thus $\log_b(b^x)=x$ for every real $x$, and $b^{\log_b y}=y$ for every $y\gt 0$. The natural logarithm is $\ln y=\log_e y$.
+</Definition>
+
+The exponent law $b^{u+v}=b^ub^v$ turns into the logarithm laws. If $u=\log_b x$ and $v=\log_b y$, then $x=b^u$ and $y=b^v$, so $xy=b^{u+v}$ and therefore $\log_b(xy)=u+v=\log_b x+\log_b y$. Similarly $\log_b(x^r)=r\log_b x$, $\log_b(x/y)=\log_b x-\log_b y$, and $\log_b 1=0$. Changing base follows from $\ln y=\ln(b^{\log_b y})=\log_b y\ln b$, which gives $\log_b y=\frac{\ln y}{\ln b}$.
+
+<InteractiveEquation
+  title="Exponentials and logarithms undo each other"
+  formula={String.raw`y = b^x \;\Longleftrightarrow\; x = \log_b y, \qquad \log_b y = \frac{\ln y}{\ln b}`}
+  symbols={[
+    { symbol: 'b', label: 'Base', meaning: 'A positive number different from 1. The slider keeps b between 1.2 and 4, so the exponential is increasing and the logarithm is increasing.' },
+    { symbol: 'x', label: 'Exponent', meaning: 'The input of the exponential and the output of the logarithm. It may be negative, zero, or positive.' },
+    { symbol: 'y', label: 'Exponential value', meaning: 'The output b^x, which is always positive; it becomes the input of the logarithm.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Base b', min: 1.2, max: 4, step: 0.1, defaultValue: 2 },
+    { key: 'x', label: 'Exponent x', min: -2, max: 4, step: 0.25, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const x = v.x;
+    const y = Math.pow(b, x);
+    const logb = Math.log(y) / Math.log(b);
+    const back = Math.pow(b, logb);
+    const check = Math.log(y) - x * Math.log(b);
+    const tidy = Math.abs(check) < 5e-4 ? 0 : check;
+    return [
+      { label: 'y = b^x', value: y.toFixed(3), tone: 'accent' },
+      { label: 'log_b(y) = ln y / ln b', value: logb.toFixed(3) },
+      { label: 'b^(log_b y) recovers y', value: back.toFixed(3) },
+      { label: 'Check: ln y − x ln b', value: tidy.toFixed(3) },
+    ];
+  }}
+  note="The first two readouts verify that logarithm base b returns the exponent x. The third applies the exponential again and recovers y, showing the two compositions act as identities. At the default b = 2 and x = 2, y = 4 and log base 2 of 4 is exactly 2. Move x to −2 and y becomes 0.25 while the logarithm returns −2, which is why logarithms are defined only for positive inputs."
+/>
+
+Logarithms solve equations in which the unknown sits in an exponent. To solve $5e^{0.2t}=20$, divide by $5$ to get $e^{0.2t}=4$, take natural logarithms to get $0.2t=\ln 4$, and divide by $0.2$ to obtain $t=5\ln 4\approx 6.931$. For an equation with different exponential bases, first rewrite both sides with a common base or take logarithms of both sides. The natural logarithm is also the key to logarithmic scales: a quantity spanning many orders of magnitude is plotted as $\log y$ against $x$, so equal vertical steps correspond to equal multiplicative factors.
+
+<Misconception belief="The domain of a formula is always all real numbers, and every function has an inverse given by swapping x and y.">
+Two errors hide in that belief. A formula defines a function only on its natural domain: $1/(x-1)$ excludes $x=1$, $\sqrt{x+2}$ requires $x\ge -2$, and $\log_b x$ requires $x\gt 0$. Swapping $x$ and $y$ produces a genuine inverse only when the original function is one-to-one. The function $f(x)=x^2$ fails the horizontal line test on all real numbers, so simply writing $y=\pm\sqrt{x}$ does not define a function. Restricting the domain to $[0,\infty)$ makes $f$ one-to-one and yields the inverse $\sqrt{x}$. Always check both the domain of the original function and whether it is one-to-one before inverting.
+</Misconception>
+
+<Rigor>
+The constructions in this chapter rest on precise logical conditions. A function is a set of ordered pairs with exactly one second coordinate for each first coordinate in its domain. Composition requires an intersection of conditions: $x\in\operatorname{dom}(g)$ and $g(x)\in\operatorname{dom}(f)$. An inverse exists exactly when $f$ is one-to-one; its graph is the reflection across $y=x$ because reflection sends the pair $(a,b)$ to $(b,a)$. For a base $b\gt 1$, the exponential function $b^x$ is strictly increasing, because for rational exponents the laws give $b^{x+h}=b^x b^h\gt b^x$ when $h\gt 0$, and monotonicity extends to real exponents by continuity. A strictly increasing function is one-to-one, and its inverse is strictly increasing as well. The logarithm laws are consequences of the exponent laws, not independent assumptions. The number $e$ is defined as the limit of $(1+1/n)^n$ as $n\to\infty$; its uniqueness and the identity $\frac{d}{dx}e^x=e^x$ belong to the theory of limits and derivatives developed in the following chapters.
+</Rigor>
+
+## 6. Building models from data and checking assumptions
+
+A mathematical model chooses a function family and parameters that match a real phenomenon. Two patterns are especially common in tables. If successive outputs differ by a constant amount as the input increases by $1$, the data are linear: $y=y_0+mx$. If successive outputs have a constant ratio, the data are exponential: $y=y_0 a^x$.
+
+For instance, the pairs $(0,5)$, $(1,10)$, $(2,20)$, $(3,40)$ have differences $5,10,20$ that grow, while the ratios are all $2$. The matching model is $y=5\cdot 2^x$, which can be rewritten as $y=5e^{(\ln 2)x}$ with $k=\ln 2\approx 0.6931$ and doubling time $1$. A linear model fitted through the first two points would predict $15$ at $x=2$ and $20$ at $x=3$, missing the data badly. Plotting the data on a logarithmically scaled vertical axis turns exponential data into a straight line whose slope is $\ln a$.
+
+Models also carry assumptions and limits. Exponential growth cannot continue forever in a finite environment; logistic models replace the constant rate with a rate that decreases as the population nears a carrying capacity. Extrapolating far beyond the observed range is risky, and the time unit must match the units of $k$. A good model is judged not only by how well it fits but by whether its mechanism and domain make sense.
+
+<Research>
+Exponential and logarithmic functions saturate quantitative work far beyond calculus. Epidemiologists estimate doubling times during outbreaks, pharmacists compute drug half-lives, and engineers analyse the charging of capacitors through exponential decay. Logarithmic scales make huge ranges legible: the Richter and moment-magnitude scales for earthquakes, decibels for sound intensity, pH for acidity, and bits for information are constructed from logs. In statistics and machine learning, likelihoods are products of probabilities, so logarithms turn them into sums that are easier to differentiate and less prone to numerical underflow; cross-entropy and the softmax function are built directly from log and exponential operations. Neural networks are deep compositions of functions, and each layer applies an affine transformation followed by a fixed nonlinearity. Invertible neural networks and normalizing flows go further, composing one-to-one transformations whose inverses are explicit in order to model probability distributions and compute likelihoods exactly.
+</Research>
+
+<Why question="Why are exponential functions and logarithms the natural language of growth and scale?">
+  <WhyLevel title="Intuition" depth={1}>
+    Exponential growth happens when a quantity multiplies by the same factor during every equal time step. The more there is, the more is added, so growth feeds itself. A logarithm answers the reverse question: given a result, by what repeated factor was it produced? In other words, a logarithm measures how many multiplicative steps, in a continuous sense, separate one value from another. That is why logs compress giant ranges into manageable numbers.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Adding one to the exponent of $a^x$ multiplies the value by $a$, because $a^{x+1}=a^x a$. More generally $a^{u+v}=a^u a^v$: addition in the exponent corresponds to multiplication of values. The logarithm reverses this correspondence. The doubling time follows from setting $P_0 e^{kt}=2P_0$, taking logarithms, and solving $t=\ln 2/k$. The same algebra gives half-life for decay. Because the factor cancels $P_0$, doubling time is independent of the initial amount.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    For a fixed base $b\gt 1$, the exponential is a continuous strictly increasing function from the real numbers onto the positive reals, and its inverse $\log_b$ is an isomorphism of the same structure read backward: the map $x\mapsto b^x$ carries addition to multiplication. This bijection explains the domain restriction of the logarithm to positive inputs and the identities $\log_b(b^x)=x$ and $b^{\log_b y}=y$. The special base $e$ is characterized analytically by the differential equation $y'=ky$ with $y(0)=y_0$, whose unique solution is $y_0e^{kt}$; the logarithm is its inverse and satisfies $\ln(xy)=\ln x+\ln y$ and $(\ln x)'=1/x$.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    In computation, multiplication is expensive relative to addition historically, so logarithms were used as lookup tables to convert products into sums; in modern numerical work the same idea survives as log-sum-exp tricks that prevent overflow when combining tiny probabilities, and as log-likelihoods in statistics. Models of growth and decay across physics, biology, finance, and queueing theory are written with $e^{kt}$. Logarithmic coordinates turn power laws $y=cx^{\alpha}$ into straight lines and reveal scale invariance, while hierarchical log scales in information theory connect probability to surprise and entropy. Understanding both functions as inverse views of one exponential law is what lets practitioners move between multiplicative mechanisms and additive calculations without losing track of units or domains.
+  </WhyLevel>
+</Why>
+
+## 7. Exercises
+
+<Exercise
+  id="calc-ch1-1"
+  kind="numeric"
+  difficulty={1}
+  answer={4.621}
+  tolerance={0.01}
+  hints={[
+    'A quantity that doubles satisfies $P(t)=2P_0$, so $e^{0.15t}=2$.',
+    'Take the natural logarithm of both sides: $0.15t=\\ln 2$.',
+  ]}
+  solution={'Set $P_0e^{0.15t}=2P_0$ and divide by $P_0$ to obtain $e^{0.15t}=2$. Taking natural logarithms gives $0.15t=\\ln 2$, so $t=\\frac{\\ln 2}{0.15}\\approx\\frac{0.693147}{0.15}\\approx 4.621$. Check: $e^{0.15(4.621)}\\approx e^{0.69315}\\approx 2.000$. The doubling time depends only on the rate constant, not on $P_0$.'}
+  wrongAnswers={[
+    { value: 13.333, explanation: '13.333 is $2/0.15$, which treats the equation $e^{0.15t}=2$ as if the exponential were absent. One must take the natural logarithm to bring the exponent down.' },
+    { value: 6.667, explanation: '6.667 is $1/0.15$, the time for the quantity to grow by a factor of $e$, not the doubling time. Doubling solves $e^{0.15t}=2$, so the numerator is $\\ln 2$, not $1$.' },
+  ]}
+>
+A quantity grows according to $P(t)=P_0e^{0.15t}$, with $t$ in hours. How long does it take for the quantity to double? Give the answer in hours rounded to three decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch1-2"
+  kind="numeric"
+  difficulty={2}
+  answer={3}
+  tolerance={0.001}
+  hints={[
+    'Write both bases as powers of $2$: $4=2^2$ and $8=2^3$.',
+    'Use $(2^a)^b=2^{ab}$ to rewrite $4^x$ and $8^{x-1}$, then equate the exponents.',
+  ]}
+  solution={'Rewrite both sides with base $2$: $4^x=(2^2)^x=2^{2x}$ and $8^{x-1}=(2^3)^{x-1}=2^{3x-3}$. Since the exponential function with base $2$ is one-to-one, the exponents must be equal: $2x=3x-3$. Subtracting $2x$ from both sides gives $0=x-3$, so $x=3$. Check: $4^3=64$ and $8^{3-1}=8^2=64$.'}
+  wrongAnswers={[
+    { value: -3, explanation: 'Minus three results from distributing the exponent wrongly as $3(x+1)$ or making a sign error when solving $2x=3x-3$. Isolating $x$ gives $x=3$.' },
+    { value: 1, explanation: 'One comes from writing $8^{x-1}$ as $2^{3x-1}$ and forgetting to distribute the factor of $3$. The correct conversion is $2^{3x-3}$.' },
+  ]}
+>
+Solve $4^x=8^{x-1}$ for $x$.
+</Exercise>
+
+<Exercise
+  id="calc-ch1-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    '$x \\ge -1$',
+    '$x \\ge 2$',
+    '$x \\ge -3$',
+    'All real numbers',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The condition $x \\ge 2$ is the domain of $f$ itself. In the composition $f(g(x))$, the input to $f$ is $g(x)=x+3$, so the inequality is $x+3 \\ge 2$, which gives $x \\ge -1$.',
+    2: 'The condition $x \\ge -3$ is the domain of $g(x)=x+3$. The outer square root imposes a second restriction, namely $g(x)-2 \\ge 0$, which strengthens the requirement to $x \\ge -1$.',
+    3: 'A square root requires a nonnegative radicand. Since $(f\\circ g)(x)=\\sqrt{x+1}$, negative values of $x$ below $-1$ make the radicand negative.',
+  }}
+  hints={[
+    'First find a formula for $(f\\circ g)(x)=f(g(x))$ by substituting $g(x)$ into $f$.',
+    'A square root $\\sqrt{h(x)}$ is defined when $h(x)\\ge 0$.',
+  ]}
+  solution={'The composition is $(f\\circ g)(x)=f(g(x))=\\sqrt{(x+3)-2}=\\sqrt{x+1}$. The square root is defined precisely when the radicand is nonnegative: $x+1\\ge 0$, so $x\\ge -1$. The inner function $g$ has domain all reals, so the only restriction comes from the outer function applied to $g(x)$.'}
+>
+If $f(x)=\sqrt{x-2}$ and $g(x)=x+3$, what is the domain of the composite function $f\circ g$?
+</Exercise>
+
+<Exercise
+  id="calc-ch1-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Let $u=\\log_b x$ and $v=\\log_b y$, then translate each equation into exponential form $x=b^u$ and $y=b^v$.',
+    'Multiply $x$ and $y$, use the exponent law $b^u b^v=b^{u+v}$, and convert back to logarithmic form.',
+  ]}
+  solution={'Let $u=\\log_b x$ and $v=\\log_b y$, where $x,y\\gt 0$, $b\\gt 0$, and $b\\ne 1$. By the definition of the logarithm, $x=b^u$ and $y=b^v$. Multiplying gives $xy=b^u b^v=b^{u+v}$, using the exponent law for a common base. Converting this equation back to logarithmic form gives $\\log_b(xy)=u+v$. Substituting the definitions of $u$ and $v$ yields $\\log_b(xy)=\\log_b x+\\log_b y$. The proof uses only the definition of the logarithm as the exponent and the exponent law; the condition $x,y\\gt 0$ ensures that both logarithms are defined.'}
+>
+Using the definition $y=\log_b x$ if and only if $b^y=x$ and the exponent law $b^u b^v=b^{u+v}$, prove the product law $\log_b(xy)=\log_b x+\log_b y$ for $x,y\gt 0$.
+</Exercise>
+
+## 8. Synthesis
+
+Functions organize the whole of calculus. The same rule can be read in words, tables, graphs, or formulas, and moving between these representations is a practical skill: a table suggests a pattern, a graph reveals symmetry and monotonicity, and a formula supports exact algebra. Transformations and compositions build new functions from familiar ones, with the general form $y=af(b(x-h))+k$ collecting shifts, stretches, and reflections. Knowing the essential families, linear through transcendental, lets you choose a reasonable model before doing any calculation.
+
+Exponential and logarithmic functions are inverse views of one multiplicative process. The exponential model $P(t)=P_0e^{kt}$ grows when $k\gt 0$ and decays when $k\lt 0$, with doubling time or half-life $\ln 2/|k|$ independent of the initial value. Its inverse, the logarithm base $b$, is defined only for positive inputs and turns products and powers into sums and multiples. A function can be inverted exactly when it is one-to-one, tested by the horizontal line test and seen geometrically as a reflection across $y=x$. These ideas prepare the ground for limits and derivatives, where the special property of $e^x$ and the difference quotients of every function family will take center stage.
+
+<Synthesis title="Functions and Models at a glance">
+- **Function basics:** domain, range, graph, vertical line test, even and odd symmetry, increasing and decreasing behavior.
+- **Building functions:** $y=af(b(x-h))+k$ shifts, scales, and reflects; $(f\circ g)(x)=f(g(x))$ requires $g(x)$ in the domain of $f$.
+- **Essential families:** linear, polynomial, power, rational, algebraic, trigonometric, exponential, logarithmic, transcendental.
+- **Exponential model:** $P(t)=P_0e^{kt}$ with doubling time $t_d=\ln 2/k$; the tripling model with $k=\ln 3/6\approx 0.1831$ quadruples in about $7.571$ hours.
+- **Inverses and logs:** $f$ is invertible when one-to-one; $\log_b y=x$ means $b^x=y$; $\log_b(xy)=\log_b x+\log_b y$ and $\log_b x=\ln x/\ln b$.
+- **Modeling:** constant differences signal a linear model, constant ratios signal an exponential model; check domain, units, and assumptions before extrapolating.
+
+Chapter 2 turns to limits and derivatives, using the function language assembled here to measure change at a single point. Chapter 3 will show that the exponential function is the unique function whose derivative is a constant multiple of itself, which is why it models any quantity whose rate of growth is proportional to its size.
+</Synthesis>

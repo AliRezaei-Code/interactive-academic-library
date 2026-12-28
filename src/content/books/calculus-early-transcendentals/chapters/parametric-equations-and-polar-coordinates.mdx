@@ -1,0 +1,431 @@
+export const polarAreaSteps = [
+  {
+    op: 'Slice the angular interval into small pieces',
+    from: String.raw`A \text{ over } \alpha \le \theta \le \beta`,
+    to: String.raw`\alpha = \theta_0 \lt \theta_1 \lt \cdots \lt \theta_n = \beta, \qquad \Delta\theta = \frac{\beta-\alpha}{n}`,
+    why: String.raw`Partition the angle interval into $n$ equal subintervals of width $\Delta\theta$. On the $i$-th subinterval $[\theta_{i-1},\theta_i]$, the radius $r(\theta)$ varies, but continuity of $r$ means it changes little when the subinterval is short. The region swept by the radius over $[\alpha,\beta]$ is divided into $n$ thin angular wedges, each with its vertex at the pole.`,
+    geometry: String.raw`Each wedge is bounded by two rays from the pole and a short piece of the polar curve. Its tip is at the pole, and its two straight sides have length close to $r(\theta_i^*)$ for any sample angle $\theta_i^*$ in the subinterval.`,
+  },
+  {
+    op: 'Approximate each wedge by a circular sector',
+    from: String.raw`\Delta A_i`,
+    to: String.raw`\Delta A_i \approx \frac{1}{2}\,r(\theta_i^*)^2\,\Delta\theta`,
+    why: String.raw`A circular sector of radius $\rho$ and angle $\Delta\theta$ is the fraction $\Delta\theta/(2\pi)$ of a disk of area $\pi\rho^2$, which gives $\frac{1}{2}\rho^2\Delta\theta$. Replacing the true polar wedge by a sector of radius $r(\theta_i^*)$ commits an error that vanishes relative to $\Delta\theta$ as $\Delta\theta\to 0$, because $r$ is continuous on the subinterval.`,
+    identity: String.raw`\text{sector area} = \frac{\Delta\theta}{2\pi}\cdot\pi\rho^2 = \frac{1}{2}\rho^2\Delta\theta`,
+    geometry: String.raw`The factor $\frac{1}{2}$ is the triangle-like factor: a thin sector is nearly a triangle with two sides of length $r$ meeting at angle $\Delta\theta$, and the area of such a triangle is $\frac{1}{2}r^2\sin(\Delta\theta)\approx\frac{1}{2}r^2\Delta\theta$.`,
+  },
+  {
+    op: 'Add the sector approximations to form a Riemann sum',
+    from: String.raw`A \approx \sum_{i=1}^{n} \Delta A_i`,
+    to: String.raw`A_n = \sum_{i=1}^{n} \frac{1}{2}\,r(\theta_i^*)^2\,\Delta\theta`,
+    why: String.raw`Summing the $n$ sector areas covers the whole angular interval once. This is a Riemann sum for the function $g(\theta)=\frac{1}{2}r(\theta)^2$ on $[\alpha,\beta]$ with sample points $\theta_i^*$. For a bounded polar curve that does not retrace itself on the interval, the union of the sectors converges to the enclosed region.`,
+  },
+  {
+    op: 'Take the limit as the mesh shrinks',
+    from: String.raw`A_n = \sum_{i=1}^{n} \frac{1}{2}\,r(\theta_i^*)^2\,\Delta\theta`,
+    to: String.raw`A = \lim_{n\to\infty} A_n = \frac{1}{2}\int_\alpha^\beta r(\theta)^2\,d\theta`,
+    why: String.raw`If $r$ is continuous on $[\alpha,\beta]$, then $g=\frac{1}{2}r^2$ is continuous and integrable there. By the definition of the definite integral, the Riemann sums converge to $\int_\alpha^\beta g(\theta)\,d\theta$ as the mesh size $\Delta\theta$ tends to zero. This proves the polar area formula and pins down the exact domain: a continuous radius and an angular interval that traces the boundary once.`,
+    geometry: String.raw`The integral adds up infinitely many infinitesimal sectors of area $dA=\frac{1}{2}r^2\,d\theta$. When $r$ is constant the formula returns $\frac{1}{2}r^2(\beta-\alpha)$, the familiar sector area.`,
+  },
+];
+
+export const conicSteps = [
+  {
+    op: 'Translate the focus–directrix condition into distances',
+    from: String.raw`\operatorname{dist}(P,F) = e\,\operatorname{dist}(P,\ell)`,
+    to: String.raw`r = e\,(d - r\cos\theta)`,
+    why: String.raw`Put the focus $F$ at the pole and take the directrix $\ell$ to be the vertical line $x=d$ on the right. A point $P$ with polar coordinates $(r,\theta)$ has Cartesian coordinates $(r\cos\theta,r\sin\theta)$. Its distance to the focus is $r$ when $r\ge 0$, and its horizontal distance to the line $x=d$ is $d-r\cos\theta$ for points on the same side of the directrix as the focus.`,
+  },
+  {
+    op: 'Solve for the radius',
+    from: String.raw`r = ed - er\cos\theta`,
+    to: String.raw`r(1 + e\cos\theta) = ed`,
+    why: String.raw`Move the term containing $r\cos\theta$ to the left side and factor out $r$. This is valid for every point with $r\ge 0$ and $r\cos\theta \lt d$.`,
+  },
+  {
+    op: 'Divide by the angular factor',
+    from: String.raw`r(1 + e\cos\theta) = ed`,
+    to: String.raw`r = \frac{ed}{1 + e\cos\theta}`,
+    why: String.raw`Divide both sides by $1+e\cos\theta$, which is positive at every point of the conic that is not at infinity. The parameter $d$ is the distance from the focus to the directrix, and the product $ed$ is the semilatus rectum. The sign pattern of the denominator controls the shape: for $e \lt 1$ the radius stays finite for every angle; for $e = 1$ the denominator vanishes at $\theta=\pi$ and the curve opens without bound; for $e \gt 1$ the denominator has two zeros and the equation traces one branch at a time.`,
+  },
+];
+
+<PrereqNote>
+You need the unit circle and the identities for sine and cosine, especially $\sin^2\theta+\cos^2\theta=1$ and the half-angle identity $\sin^2\theta=(1-\cos 2\theta)/2$. From single-variable calculus you should know the chain rule, substitution in definite integrals, and the interpretation of a definite integral as a limit of Riemann sums. From analytic geometry you should recognize the Cartesian forms of circles, parabolas, ellipses, and hyperbolas, and be able to complete the square.
+</PrereqNote>
+
+Most curves in earlier chapters arrived as graphs $y=f(x)$. That description is powerful but restrictive: a single input gives at most one output, so a circle, a looped path, or the trajectory of a thrown ball that returns to the same horizontal position cannot be written as one function of $x$. A **parametrization** removes the restriction by introducing a second variable, usually written $t$, and letting both coordinates depend on it. The plane is then traced over time, and calculus asks how fast, in what direction, and how far.
+
+A second coordinate system answers a different limitation. Rectangular coordinates are ideal for horizontal and vertical information, but rotational symmetry—planetary orbits, radar sweeps, ripples, and flower petals—becomes awkward in a square grid. Polar coordinates record a point by its distance from an origin and its angle from a reference ray, turning circles into constant equations and spirals into linear ones. This chapter develops both languages and shows how they meet: parametric curves supply slopes, lengths, and areas through the chain rule; polar curves are a special parametrization by angle whose area formula comes from adding infinitesimal circular sectors; and a single focus–directrix condition unifies the conic sections through the eccentricity $e$.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 10, pp. 696–757.</SourceRef>
+
+## 1. Curves that carry their own time
+
+A parametric curve is specified by two functions, $x=f(t)$ and $y=g(t)$, with $t$ ranging over an interval $I$. Each value of $t$ produces one point $(f(t),g(t))$ and the moving point traces the curve as $t$ increases. The parameter need not be physical time, although thinking of it that way builds the right intuition: $t$ orders the points and gives the curve an **orientation**.
+
+<Definition term="Parametric curve" symbol="(x,y)=(f(t),g(t)),\ t\in I">
+A parametric curve is the set of points $(f(t),g(t))$ for $t$ in an interval $I$, where $f$ and $g$ are functions defined on $I$. The equations $x=f(t)$, $y=g(t)$ are the parametric equations, and $t$ is the parameter. A curve is **simple** if it does not cross itself on the interior of $I$, and **closed** if the starting and ending points coincide. The curve is **regular** at $t$ when $f'(t)$ and $g'(t)$ are not both zero.
+</Definition>
+
+The simplest nontrivial example is the unit circle $x=\cos t$, $y=\sin t$ for $0\le t\le 2\pi$. The parameter is the central angle: the point starts at $(1,0)$, moves counterclockwise, and returns after one full turn. Extending $t$ to $[0,4\pi]$ traces the circle twice, using $(\cos(-t),\sin(-t))$ traces it clockwise, and shifting the angle changes the starting point. A parametrization therefore contains more information than the bare point set, including orientation and speed.
+
+Eliminating the parameter recovers a Cartesian relation when one exists. From $x=\cos t$, $y=\sin t$, the identity $\cos^2t+\sin^2t=1$ gives $x^2+y^2=1$. For $x=t^2+1$, $y=2t$, solving $t=y/2$ gives $x=y^2/4+1$. But elimination loses the interval and direction: the algebraic relation sees the whole parabola, while the parametrization sees only the part traced as $t$ runs through its interval.
+
+Some curves have no useful Cartesian description at all. The **cycloid** is traced by a point on the rim of a circle of radius $a$ rolling along a straight line. Measuring the rolling angle by $t$, the point has coordinates
+
+$$
+x = a(t-\sin t), \qquad y = a(1-\cos t), \qquad t\in\mathbb{R}.
+$$
+
+One arch corresponds to $0\le t\le 2\pi$, has width $2\pi a$ and height $2a$, and ends in sharp cusps. The cycloid fails the vertical line test and cannot be written as a single function $y=f(x)$, yet its parametric equations are elementary.
+
+<Intuition>
+Imagine a small robot moving in the plane with position $(x(t),y(t))$. The parameter tells the robot when to be where, and its velocity is $(x'(t),y'(t))$. The path is the trace left behind; speed is the length of the velocity vector. Two robots can trace the same circle at different speeds: the path coincides while the velocity functions differ. Calculus on parametric curves is therefore the calculus of motion—differentiate for direction and speed, integrate speed for distance.
+</Intuition>
+
+## 2. Calculus along a parametric curve
+
+Suppose $x=f(t)$ and $y=g(t)$ are differentiable. To find the slope of the curve, apply the chain rule to $y$ viewed as a function of $x$ along the curve. The increment $\Delta y$ is approximately $g'(t)\Delta t$ and $\Delta x$ is approximately $f'(t)\Delta t$, so their ratio tends to $g'(t)/f'(t)$ wherever $f'(t)\neq 0$. Written in Leibniz notation,
+
+$$
+\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{g'(t)}{f'(t)}.
+$$
+
+This formula fails when $f'(t)=0$. If $g'(t)\neq 0$ there, the tangent is vertical and the slope is infinite; if both derivatives vanish, the point is not regular and the curve may have a cusp, a corner, or a smooth point hidden by a poor parametrization. The tangent line at a regular point is most cleanly written in vector form using the direction vector $\langle f'(t_0), g'(t_0)\rangle$, which remains valid even when the tangent is vertical.
+
+The second derivative requires care because the first derivative is a function of $t$:
+
+$$
+\frac{d^2y}{dx^2} = \frac{d}{dt}\left(\frac{dy}{dx}\right)\bigg/\frac{dx}{dt} = \frac{f'(t)g''(t)-g'(t)f''(t)}{f'(t)^3}.
+$$
+
+The factor $f'(t)$ in the denominator is easy to forget. It records how fast $x$ changes as $t$ advances, so concavity with respect to $x$ is not the same as concavity with respect to $t$ when $f'(t)$ is negative.
+
+Area under a parametric curve follows from substitution. If a curve is traced from $t=\alpha$ to $t=\beta$ with $x$ moving monotonically and $y\ge 0$, the area between the curve and the $x$-axis is
+
+$$
+A = \int_a^b y\,dx = \int_\alpha^\beta g(t)\,f'(t)\,dt.
+$$
+
+The sign of $f'(t)$ matters: if the curve is traced from right to left, the integral changes sign, and one must split the motion where $x$ turns around if ordinary unsigned area is desired.
+
+Arc length is the integral of speed. A short parameter step $\Delta t$ produces a displacement whose components are approximately $f'(t)\Delta t$ and $g'(t)\Delta t$. By the Pythagorean theorem, the length of that displacement is approximately $\sqrt{f'(t)^2+g'(t)^2}\,\Delta t$. Summing over a fine partition and passing to the limit gives
+
+$$
+L = \int_\alpha^\beta \sqrt{\left(\frac{dx}{dt}\right)^2+\left(\frac{dy}{dt}\right)^2}\,dt.
+$$
+
+The integrand $\sqrt{f'(t)^2+g'(t)^2}$ is the speed of the moving point, and the integral adds speed over time, which is exactly distance travelled. This formula makes precise the intuitive statement that arc length is accumulated speed.
+
+<InteractiveEquation
+  title="One arch of a cycloid: position, slope, speed, and arc length"
+  formula={String.raw`x=a(t-\sin t),\quad y=a(1-\cos t),\quad \frac{dy}{dx}=\frac{\sin t}{1-\cos t}=\cot\frac{t}{2},\quad \frac{ds}{dt}=2a\sin\frac{t}{2}`}
+  symbols={[
+    { symbol: 'a', label: 'Rolling radius', meaning: 'Radius of the circle that generates the cycloid. Lengths scale linearly with a.' },
+    { symbol: 't', label: 'Rolling angle', meaning: 'Angle through which the circle has rolled. One full arch corresponds to 0 to 2π.' },
+    { symbol: 's', label: 'Arc length', meaning: 'Distance along the arch from the cusp at t = 0 to the current point; integrating speed 2a sin(t/2) gives 4a(1 − cos(t/2)).' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Radius a', min: 0.5, max: 2, step: 0.1, defaultValue: 1 },
+    { key: 't', label: 'Rolling angle t', min: 0.2, max: 6.2, step: 0.05, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const t = v.t;
+    const x = a * (t - Math.sin(t));
+    const y = a * (1 - Math.cos(t));
+    const slope = Math.cos(t / 2) / Math.sin(t / 2);
+    const speed = 2 * a * Math.sin(t / 2);
+    const arc = 4 * a * (1 - Math.cos(t / 2));
+    return [
+      { label: 'x(t) = a(t − sin t)', value: x.toFixed(3) },
+      { label: 'y(t) = a(1 − cos t)', value: y.toFixed(3) },
+      { label: 'Slope dy/dx = cot(t/2)', value: slope.toFixed(3), tone: 'accent' },
+      { label: 'Speed ds/dt = 2a sin(t/2)', value: speed.toFixed(3) },
+      { label: 'Arc length s(t)', value: arc.toFixed(3), tone: 'green' },
+      { label: 'Length of one full arch 8a', value: (8 * a).toFixed(2) },
+    ];
+  }}
+  note="At t = π the point is at the top of the arch: the slope is zero and the speed is 2a. As t approaches 0 or 2π the slope grows without bound because the arch ends in a cusp, while the accumulated arc length approaches 8a over a full arch. Drag t toward π and watch the slope pass through zero; the speed is largest there, not at the cusp."
+/>
+
+The widget confirms the algebra. Since $1-\cos t=2\sin^2(t/2)$ and $\sin t=2\sin(t/2)\cos(t/2)$, the slope simplifies to $\cot(t/2)$ and the speed to $2a\sin(t/2)$ for $0\le t\le 2\pi$. Integrating from $0$ to $t$ gives $s(t)=4a(1-\cos(t/2))$, so one arch has length $8a$; for $a=1$ the length is exactly $8$.
+
+## 3. Polar coordinates: the same plane, a new grid
+
+Fix a point called the **pole** (the origin) and a ray from it called the **polar axis** (the positive $x$-axis). A point $P$ is assigned polar coordinates $(r,\theta)$, where $r$ is the signed distance from the pole and $\theta$ is the angle from the polar axis to the ray through $P$, measured counterclockwise. Positive $r$ places $P$ along the direction $\theta$; negative $r$ places $P$ in the opposite direction $\theta+\pi$. The conversion to Cartesian coordinates is
+
+$$
+x = r\cos\theta, \qquad y = r\sin\theta,
+$$
+
+and in the other direction $r^2=x^2+y^2$ and $\tan\theta=y/x$, with the quadrant of $\theta$ determined by the signs of $x$ and $y$.
+
+<Definition term="Polar coordinates" symbol="(r,\theta)">
+For a point $P$ other than the pole, the polar coordinates $(r,\theta)$ satisfy $x=r\cos\theta$ and $y=r\sin\theta$. The angle is defined modulo $2\pi$, and replacing $(r,\theta)$ by $(-r,\theta+\pi)$ gives the same point, so every point has infinitely many polar representations. The pole itself has $r=0$ with any angle.
+</Definition>
+
+Nonuniqueness is not a defect, but it must be tracked. The same polar equation can describe a curve traced several times if $\theta$ runs through too long an interval, so measuring a region once requires matching the interval to one period of the boundary. The pole has $r=0$ with any angle, and many clean equations require negative radii or repeated angles.
+
+Several families appear often. The equation $r=c$ is a circle of radius $|c|$ centered at the pole, and $\theta=c$ is a line through the pole. The equation $r=2a\cos\theta$ becomes $x^2+y^2=2ax$, the circle $(x-a)^2+y^2=a^2$, traced once for $-\pi/2\le\theta\le\pi/2$; similarly $r=2a\sin\theta$ is the circle centered at $(0,a)$ with radius $|a|$. The cardioid $r=a(1+\cos\theta)$ has a cusp at the pole, the rose $r=a\cos(n\theta)$ has $n$ petals for odd $n$ and $2n$ for even $n$, and $r=\theta$ is an outward spiral.
+
+Symmetry tests reduce sketching effort. If replacing $\theta$ by $-\theta$ leaves the equation unchanged, the curve is symmetric about the polar axis; if replacing $\theta$ by $\pi-\theta$ does, it is symmetric about the vertical line through the pole; if replacing $r$ by $-r$ does, it is symmetric about the pole. The cardioid $r=a(1+\cos\theta)$ passes the first test, so $\theta\in[0,\pi]$ traces the upper half and $[\pi,2\pi]$ mirrors it below. Symmetry checks do not replace finding the tracing interval, but they halve the work and catch factor-of-two errors.
+
+## 4. Area and arc length in polar coordinates
+
+The area formula in polar coordinates is not $\int r\,d\theta$. A thin sector of radius $r$ and angle $d\theta$ has area close to $\frac{1}{2}r^2\,d\theta$, because its area scales with the square of the radius and linearly with the angle. Summing sectors and taking a limit produces the correct formula.
+
+<Derivation title="Why polar area is one-half the integral of r squared" steps={polarAreaSteps} />
+
+<Definition term="Area in polar coordinates" symbol="A = \frac{1}{2}\int_\alpha^\beta r(\theta)^2\,d\theta">
+If $r(\theta)$ is continuous and nonnegative on $[\alpha,\beta]$ and the curve $r=r(\theta)$ is traced exactly once as $\theta$ runs from $\alpha$ to $\beta$, the area of the region bounded by the rays $\theta=\alpha$, $\theta=\beta$, and the curve is $\frac{1}{2}\int_\alpha^\beta r(\theta)^2\,d\theta$. If $r$ changes sign, the same integral adds signed sector areas; to get the area of a region traced with sign changes or multiple laps, split the interval into pieces where the boundary is generated exactly once.
+</Definition>
+
+Arc length in polar coordinates comes directly from the parametric arc length formula applied to $x=r(\theta)\cos\theta$ and $y=r(\theta)\sin\theta$ with parameter $\theta$. Differentiating with the product rule gives
+
+$$
+\frac{dx}{d\theta}=r'\cos\theta-r\sin\theta, \qquad \frac{dy}{d\theta}=r'\sin\theta+r\cos\theta.
+$$
+
+Squaring and adding, the cross terms cancel by $r'^2\cos\theta\sin\theta-r'^2\sin\theta\cos\theta=0$ and the remaining terms combine using $\cos^2\theta+\sin^2\theta=1$:
+
+$$
+\left(\frac{dx}{d\theta}\right)^2+\left(\frac{dy}{d\theta}\right)^2 = r'^2 + r^2.
+$$
+
+Therefore the arc length of a polar curve traced once for $\alpha\le\theta\le\beta$ is
+
+$$
+L = \int_\alpha^\beta \sqrt{r(\theta)^2 + r'(\theta)^2}\,d\theta.
+$$
+
+The tangent slope follows from the same derivatives: $\frac{dy}{dx}=\frac{dy/d\theta}{dx/d\theta}=\frac{r'\sin\theta+r\cos\theta}{r'\cos\theta-r\sin\theta}$. Horizontal tangents occur where the numerator vanishes (and the denominator does not), vertical tangents where the denominator vanishes (and the numerator does not), and the curve has a corner or cusp where both vanish.
+
+<InteractiveEquation
+  title="Sweeping out the area of the cardioid r = a(1 + cos θ)"
+  formula={String.raw`A(\theta) = \frac{1}{2}\int_0^\theta a^2(1+\cos\varphi)^2\,d\varphi = a^2\left(\frac{3\theta}{4}+\sin\theta+\frac{1}{8}\sin 2\theta\right)`}
+  symbols={[
+    { symbol: 'a', label: 'Scale', meaning: 'Overall size of the cardioid. Area scales like a squared, while the shape stays the same.' },
+    { symbol: '\\theta', label: 'Sweep angle', meaning: 'Angle up to which the radius has swept counterclockwise from θ = 0. The full cardioid completes at 2π.' },
+    { symbol: 'A(\\theta)', label: 'Swept area', meaning: 'Exact area enclosed by the polar curve between angle 0 and angle θ, computed from the closed form of the sector integral.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Scale a', min: 0.5, max: 2, step: 0.1, defaultValue: 1 },
+    { key: 'theta', label: 'Sweep angle θ (rad)', min: 0, max: 6.2832, step: 0.02, defaultValue: 3.1416 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const theta = v.theta;
+    const r = a * (1 + Math.cos(theta));
+    const swept = a * a * (0.75 * theta + Math.sin(theta) + 0.125 * Math.sin(2 * theta));
+    const full = 1.5 * Math.PI * a * a;
+    const fraction = (100 * swept) / full;
+    const sector = 0.5 * r * r;
+    return [
+      { label: 'Radius r(θ) = a(1 + cos θ)', value: r.toFixed(3) },
+      { label: 'Swept area A(θ)', value: swept.toFixed(4), tone: 'accent' },
+      { label: 'Full cardioid area (3π/2)a²', value: full.toFixed(4), tone: 'green' },
+      { label: 'Fraction of total area', value: fraction.toFixed(1) + '%' },
+      { label: 'Infinitesimal sector dA/dθ = r²/2', value: sector.toFixed(3) },
+    ];
+  }}
+  note="The closed form is the antiderivative of (1/2)a²(1 + cos θ)², found by expanding the square and using cos²θ = (1 + cos 2θ)/2. At θ = π exactly half the area is swept because the upper half of the cardioid mirrors the lower half. Near θ = π the radius vanishes at the cusp, so the rate of sweeping area dA/dθ = r²/2 momentarily drops to zero even though the curve is still being traced."
+/>
+
+To check the widget's closed form, expand $\frac{1}{2}(1+\cos\theta)^2=\frac{3}{4}+\cos\theta+\frac{1}{4}\cos 2\theta$ and integrate termwise. At $\theta=2\pi$ the sine terms vanish and the area is $\frac{3}{2}\pi a^2$; at $\theta=\pi$ it is $\frac{3}{4}\pi a^2$, half the total. Near the cusp the instantaneous rate $r^2/2$ drops to zero, so equal angular increments there add almost no area.
+
+<WorkedExample title="Area inside one petal of the rose r = 2 sin(3θ)" difficulty="Standard">
+
+Find the area enclosed by one petal of the three-petaled rose $r=2\sin(3\theta)$.
+
+<Step n={1} title="Find the angular interval that traces one petal">
+The radius is nonnegative when $\sin(3\theta)\ge 0$. The first such interval begins when $3\theta=0$ and ends when $3\theta=\pi$, so $0\le\theta\le\pi/3$. At $\theta=0$ the curve is at the pole; as $\theta$ increases, $r$ grows to its maximum $2$ at $\theta=\pi/6$, then shrinks back to $0$ at $\theta=\pi/3$. This traces one complete petal once, with no retracing.
+</Step>
+
+<Step n={2} title="Write the polar area integral">
+With $r(\theta)=2\sin(3\theta)$, the area is $A=\frac{1}{2}\int_0^{\pi/3}(2\sin(3\theta))^2\,d\theta = 2\int_0^{\pi/3}\sin^2(3\theta)\,d\theta$. The factor $\frac{1}{2}$ from the sector formula and the factor $4$ from squaring the radius combine to $2$.
+</Step>
+
+<Step n={3} title="Use a half-angle identity before integrating">
+Since $\sin^2(3\theta)=\frac{1-\cos(6\theta)}{2}$, the integral becomes $A=2\int_0^{\pi/3}\frac{1-\cos(6\theta)}{2}\,d\theta=\int_0^{\pi/3}(1-\cos(6\theta))\,d\theta$. The antiderivative is $\theta-\frac{1}{6}\sin(6\theta)$.
+</Step>
+
+<Step n={4} title="Evaluate and check the result">
+At $\theta=\pi/3$ the expression is $\pi/3-\frac{1}{6}\sin(2\pi)=\pi/3$; at $\theta=0$ it is $0-\frac{1}{6}\sin 0=0$. Hence one petal has area $\pi/3\approx 1.0472$. The rose has three congruent petals, so its total area is $\pi$, which is a quarter of the area $\pi\cdot 2^2=4\pi$ of the circle of radius $2$ containing it. The ratio $\frac{1}{4}$ is a useful sanity check: three petals occupy only part of the disk, and each petal has average radius squared one-quarter of the maximum squared radius.
+</Step>
+
+</WorkedExample>
+
+## 5. Conic sections and eccentricity
+
+A cone cut by a plane produces a circle, an ellipse, a parabola, a hyperbola, or degenerate pairs of lines. The focus–directrix definition gives a unified way to measure these curves without slicing a cone. Fix a point $F$ (the focus), a line $\ell$ (the directrix) not containing $F$, and a positive number $e$ (the eccentricity). The conic is the set of points $P$ whose distance to $F$ equals $e$ times its distance to $\ell$. When $e=1$ the distances are equal and the curve is a parabola. When $0\lt e\lt 1$ the distance to the focus is smaller, the curve closes up, and it is an ellipse. When $e\gt 1$ the curve opens into two branches and is a hyperbola. A circle is the limiting case $e=0$ with the directrix sent to infinity.
+
+<Definition term="Eccentricity and focus–directrix definition" symbol="\operatorname{dist}(P,F) = e\,\operatorname{dist}(P,\ell)">
+Let $F$ be a fixed point, $\ell$ a fixed line not containing $F$, and $e\gt 0$. The set of points $P$ satisfying $\operatorname{dist}(P,F)=e\,\operatorname{dist}(P,\ell)$ is a conic with focus $F$, directrix $\ell$, and eccentricity $e$: an ellipse if $0\lt e\lt 1$, a parabola if $e=1$, and a hyperbola if $e\gt 1$. For a central conic with semimajor axis $a$ and focal distance $c$, the same quantity is $e=c/a$.
+</Definition>
+
+Placing the focus at the pole and the directrix at $x=d$ converts the definition into a polar equation.
+
+<Derivation title="From focus–directrix distances to the polar equation of a conic" steps={conicSteps} />
+
+The polar form classifies the conic from the denominator. At $\theta=0$ the radius is $r_{\min}=ed/(1+e)$; at $\theta=\pi$ it is $r_{\max}=ed/(1-e)$ when $e\lt 1$. Adding gives $2a=\frac{2ed}{1-e^2}$, so $a=\frac{ed}{1-e^2}$ and $c=ae=\frac{e^2d}{1-e^2}$, consistent with $a-c=\frac{ed}{1+e}$. For a parabola $e=1$ the denominator vanishes at $\theta=\pi$ and the curve opens without bound. For a hyperbola $e\gt 1$ the denominator vanishes when $\cos\theta=-1/e$, giving the asymptote directions of the positive-radius branch.
+
+In Cartesian coordinates the same curves have standard forms: $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ for an ellipse, $y^2=4px$ for an axis-aligned parabola, and $\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$ for a hyperbola. The polar form is preferable whenever a focus is the natural origin, as in orbital mechanics. Newton's law of gravitation yields an orbit equation of focus–directrix type, with eccentricity set by energy and angular momentum. Earth's orbit has $e\approx 0.0167$, nearly circular, while Halley's comet has $e\approx 0.967$, a very elongated ellipse.
+
+## 6. Where intuition can fail
+
+Two failures recur in parametric and polar work: treating a parametrization as automatically regular, and treating the polar area integrand as linear in $r$. The first produces wrong slopes at cusps, and the second produces answers off by a factor of $r$ and a factor of two.
+
+<Counterexample title="A cycloid arch is not regular at its cusps">
+For the cycloid, $x'(t)=a(1-\cos t)$ and $y'(t)=a\sin t$ both vanish at $t=0$, so $(0,0)$ is not regular and $y'(t)/x'(t)$ gives $0/0$. The simplified slope $\cot(t/2)$ tends to $+\infty$ as $t\to 0^+$ and to $-\infty$ as $t\to 2\pi^-$, so each arch meets the ground in a cusp with a vertical tangent. The parametrization is valid; it simply has a singular point where the velocity vanishes. A regular curve such as $(\cos t,\sin t)$ has speed one everywhere and no such failure.
+</Counterexample>
+
+<Misconception belief="The area inside a polar curve is obtained by integrating r with respect to θ, and negative values of r simply mean the corresponding region is skipped.">
+The area of a thin polar sector scales with the square of the radius, not linearly: $dA=\frac{1}{2}r^2\,d\theta$, so $A=\frac{1}{2}\int_\alpha^\beta r^2\,d\theta$. For a circle $r=R$ this gives $\pi R^2$, while integrating $r$ would give the length $2\pi R$. Negative $r$ does not delete a region; the point $(r,\theta)$ with $r\lt 0$ lies at distance $|r|$ in the direction $\theta+\pi$, and the area density $\frac{1}{2}r^2$ is still positive. Running the angle over too long an interval repeats the boundary and multiplies the area by the number of repetitions.
+</Misconception>
+
+<Why question="Why does polar area carry a factor of one-half, and how do the same derivatives control arc length and tangent direction?">
+  <WhyLevel title="Intuition" depth={1}>
+    A tiny polar sector is practically a triangle with two equal sides of length r meeting at a tiny angle. Its area is one-half base times height, and for a circular sector that becomes one-half r squared times the angle. Stacking these thin wedges around the pole fills the region, so the total area is the integral of one-half r squared. Arc length works the same way: a small step in angle moves the point radially by r prime d theta and sideways by r d theta, and those two perpendicular motions combine by the Pythagorean theorem to give the speed with respect to angle.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Write x = r cos theta and y = r sin theta with r a function of theta. Then x prime equals r prime cos theta minus r sin theta and y prime equals r prime sin theta plus r cos theta. Squaring and adding makes the cross terms cancel and leaves r prime squared plus r squared, which is the square of the polar speed. The same determinant calculation gives x y prime minus y x prime equals r squared. Since a polar sector sweep accumulates area at half the rate x y prime minus y x prime, integrating gives the factor one-half in the area formula. Horizontal tangents occur when y prime is zero and vertical tangents when x prime is zero, while the tangent slope is their ratio.
+  </WhyLevel>
+  <WhyLevel title="Formal derivation and change of variables" depth={3}>
+    The polar coordinate map takes $(r,\theta)$ to $(r\cos\theta,r\sin\theta)$, whose Jacobian determinant has absolute value $r$, so $dx\,dy$ becomes $r\,dr\,d\theta$. Integrating $r$ from $0$ to the boundary $R(\theta)$ gives $\frac{1}{2}R(\theta)^2$, the sector formula. For a region between an inner radius $r_1$ and an outer radius $r_2$, the area is $\frac{1}{2}\int(r_2^2-r_1^2)\,d\theta$. Equivalently, Green's theorem writes area as $\frac{1}{2}\oint(x\,dy-y\,dx)$, and substituting the polar parametrization turns the integrand into $r^2\,d\theta$.
+  </WhyLevel>
+  <WhyLevel title="Research and applications" depth={4}>
+    The Jacobian factor $r$ is the first example of a change-of-variables weight in multidimensional integration, producing cylindrical and spherical volume elements. In orbital mechanics the areal velocity is $\frac{1}{2}r^2\,d\theta/dt$, and Kepler's second law says it is constant because angular momentum is conserved. In numerical simulation, polar and spherical grids concentrate resolution near a point, and omitting the $r$ Jacobian silently corrupts areas and fluxes.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The formulas carry exact hypotheses. The parametric slope $g'(t_0)/f'(t_0)$ requires $f'(t_0)\neq 0$; if $f'(t_0)=0$ and $g'(t_0)\neq 0$ the tangent is vertical, and if both vanish the tangent must be found by a limit, not by dividing zeros. Arc length requires continuous derivatives on the interval; a cusp at a single parameter value adds zero length, so split into regular pieces. The polar area formula requires a continuous radius and an interval that traces the boundary exactly once; negative radii still contribute $r^2$, but the sector points opposite, so the integral counts area with appropriate multiplicity. The conic classification $0\lt e\lt 1$ ellipse, $e=1$ parabola, $e\gt 1$ hyperbola assumes $e\gt 0$; $e=0$ is the circle limit, and changing the directrix orientation changes cosine to sine or flips a sign.
+</Rigor>
+
+## 7. Parametric and polar methods in modern computation
+
+<Research>
+Parametric curves are the data structure of shape in computer-aided design, fonts, and animation. A cubic Bézier curve uses four control points and is a parametric polynomial on the unit interval; joining many pieces gives splines, and NURBS use rational weights to represent circles and conics exactly. Renderers evaluate these formulas repeatedly to flatten curves, compute normals, and place textures. Polar coordinates remain essential wherever rotation dominates. Radar and lidar record range and bearing, antenna patterns plot radius against angle, and the orbit equation $r=ed/(1+e\cos\theta)$ is the two-body solution, with eccentricity summarizing whether a spacecraft is bound, at escape speed, or on a hyperbolic flyby. The recurring caution is the Jacobian weight in any coordinate change.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="calc-ch10-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={18.8496}
+  tolerance={0.01}
+  unit="square units"
+  hints={[
+    'The cardioid r = a(1 + cos θ) has total area (3π/2)a². Identify a in r = 2(1 + cos θ).',
+    'Alternatively, expand (1 + cos θ)² and integrate (1/2)∫₀²π 4(1 + cos θ)² dθ using cos²θ = (1 + cos 2θ)/2.',
+  ]}
+  solution={'Here $r=2(1+\\cos\\theta)$ has the form $r=a(1+\\cos\\theta)$ with $a=2$, traced once for $0\\le\\theta\\le 2\\pi$. The polar area formula gives $A=\\frac{1}{2}\\int_0^{2\\pi}4(1+\\cos\\theta)^2\\,d\\theta = 2\\int_0^{2\\pi}(1+2\\cos\\theta+\\cos^2\\theta)\\,d\\theta$. Using $\\cos^2\\theta=(1+\\cos 2\\theta)/2$, the integrand becomes $\\frac{3}{2}+2\\cos\\theta+\\frac{1}{2}\\cos 2\\theta$. The cosine terms integrate to zero over a full period, leaving $2\\cdot\\frac{3}{2}\\cdot 2\\pi=6\\pi\\approx 18.8496$. Equivalently, $(3\\pi/2)a^2=(3\\pi/2)\\cdot 4=6\\pi$.'}
+  wrongAnswers={[
+    { value: 9.4248, explanation: 'This is 3π, obtained by scaling the unit cardioid area by a = 2 instead of a² = 4. Area scales with the square of a linear dimension.' },
+    { value: 4.7124, explanation: 'This is (3/2)π, the area for a = 1. You forgot to multiply by a² = 4 for the larger cardioid.' },
+    { value: 37.6991, explanation: 'This is 12π, twice the correct area. Check whether the interval 0 to 2π traces the cardioid exactly once.' },
+  ]}
+>
+Find the area enclosed by the cardioid $r=2(1+\cos\theta)$. Give the answer as a decimal to four places.
+</Exercise>
+
+<Exercise
+  id="calc-ch10-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'A circle centered at $(0,1)$ with radius $1$.',
+    'A circle centered at $(1,0)$ with radius $1$.',
+    'A circle centered at $(0,1)$ with radius $2$.',
+    'A circle centered at $(0,2)$ with radius $2$.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'That circle has equation r = 2 cos θ, because multiplying r = 2 cos θ by r gives x² + y² = 2x. The given equation uses sin θ instead.',
+    2: 'The radius is one, not two: dividing x² + y² = 2y by completing the square gives x² + (y − 1)² = 1.',
+    3: 'Completing the square on x² + y² = 2y gives x² + (y − 1)² = 1, so the center is (0, 1) and the radius is 1.',
+  }}
+  hints={[
+    'Multiply both sides of r = 2 sin θ by r to create an r² term.',
+    'Use r² = x² + y² and r sin θ = y, then complete the square in y.',
+  ]}
+  solution={'Multiply $r=2\\sin\\theta$ by $r$: $r^2=2r\\sin\\theta$. Substituting $r^2=x^2+y^2$ and $r\\sin\\theta=y$ gives $x^2+y^2=2y$, so $x^2+(y-1)^2=1$. This is a circle of radius $1$ centered at $(0,1)$. The curve is traced once as $\\theta$ runs from $0$ to $\\pi$; the interval $[0,2\\pi]$ traces it twice.'}
+>
+The polar equation $r=2\sin\theta$ describes which curve in the plane?
+</Exercise>
+
+<Exercise
+  id="calc-ch10-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from x = r cos θ and y = r sin θ with r a differentiable function of θ.',
+    'Differentiate both coordinates with the product rule, then divide dy/dθ by dx/dθ.',
+    'Interpret the numerator and denominator separately for horizontal and vertical tangents.',
+  ]}
+  solution={'Let $r=f(\\theta)$ be differentiable, and set $x(\\theta)=f(\\theta)\\cos\\theta$ and $y(\\theta)=f(\\theta)\\sin\\theta$. Differentiating with the product rule yields $dx/d\\theta = f\'(\\theta)\\cos\\theta - f(\\theta)\\sin\\theta$ and $dy/d\\theta = f\'(\\theta)\\sin\\theta + f(\\theta)\\cos\\theta$. Since the curve is parametrized by $\\theta$, the parametric slope formula gives $dy/dx = (dy/d\\theta)/(dx/d\\theta) = \\frac{f\'(\\theta)\\sin\\theta + f(\\theta)\\cos\\theta}{f\'(\\theta)\\cos\\theta - f(\\theta)\\sin\\theta}$ whenever the denominator is nonzero. If the denominator is zero and the numerator is nonzero, the tangent is vertical. If the numerator is zero and the denominator is nonzero, the tangent is horizontal. If both vanish, the point is not regular and further analysis is required. For example, with $r=1+\\cos\\theta$, $r\'=-\\sin\\theta$ and the numerator is $-\\sin^2\\theta+\\cos\\theta(1+\\cos\\theta)=\\cos\\theta+\\cos 2\\theta$, which vanishes at the horizontal tangents away from the cusp.'}
+>
+Prove that for a differentiable polar curve $r=f(\theta)$, the slope of the tangent line is $\dfrac{r'\sin\theta+r\cos\theta}{r'\cos\theta-r\sin\theta}$, and explain how the numerator and denominator detect horizontal and vertical tangents.
+</Exercise>
+
+<Exercise
+  id="calc-ch10-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={8}
+  tolerance={0.001}
+  unit="units"
+  hints={[
+    'For x = t − sin t and y = 1 − cos t, compute the speed sqrt((dx/dt)² + (dy/dt)²).',
+    'Simplify the speed to 2 sin(t/2) on 0 ≤ t ≤ 2π, then integrate speed over that interval.',
+  ]}
+  solution={'For $x=t-\\sin t$ and $y=1-\\cos t$, the velocity components are $dx/dt=1-\\cos t=2\\sin^2(t/2)$ and $dy/dt=\\sin t=2\\sin(t/2)\\cos(t/2)$. The speed is $\\sqrt{4\\sin^4(t/2)+4\\sin^2(t/2)\\cos^2(t/2)} = 2\\sin(t/2)$ for $0\\le t\\le 2\\pi$, where the sine is nonnegative. The length of one arch is $\\int_0^{2\\pi}2\\sin(t/2)\\,dt = [-4\\cos(t/2)]_0^{2\\pi} = -4\\cos\\pi+4\\cos 0 = 4+4=8$.'}
+  wrongAnswers={[
+    { value: 4, explanation: 'This is 4a(1 − cos(t/2)) evaluated at t = π, half of one arch. Integrate the speed over the entire interval from 0 to 2π.' },
+    { value: 6.2832, explanation: 'This is 2π, the circumference of a unit circle. The cycloid arch is longer than a semicircle of the same width because of its cusps and flatter top.' },
+    { value: 2, explanation: 'This is the speed at the top of the arch, t = π, not the integrated length.' },
+  ]}
+>
+Find the length of one arch of the cycloid $x=t-\sin t$, $y=1-\cos t$ for $0\le t\le 2\pi$.
+</Exercise>
+
+<Exercise
+  id="calc-ch10-5-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2}
+  tolerance={0.001}
+  unit="units"
+  hints={[
+    'Write the polar equation of a conic with focus at the pole and directrix x = d: r = ed/(1 + e cos θ).',
+    'The smallest radius occurs where the denominator is largest, at θ = 0. Substitute e = 1/2 and d = 6.',
+  ]}
+  solution={'With eccentricity $e=1/2$ and directrix $x=6$, we have $d=6$ and $ed=3$, so the conic is $r=\\frac{3}{1+\\frac{1}{2}\\cos\\theta}$. The radius is smallest when the denominator is largest, which occurs at $\\cos\\theta=1$, that is, $\\theta=0$. Then $r_{\\min}=\\frac{3}{1+\\frac{1}{2}}=\\frac{3}{3/2}=2$. Since $0\\lt e\\lt 1$, the conic is an ellipse with the focus at the pole, and this minimum radius is the distance from the focus to the nearer vertex.'}
+  wrongAnswers={[
+    { value: 6, explanation: 'This is the distance d from the focus to the directrix, not the nearest radius. Use r = ed/(1 + e cos θ) at θ = 0.' },
+    { value: 3, explanation: 'This is ed, the semilatus rectum (the radius at θ = π/2), not the minimum radius at θ = 0.' },
+    { value: 1.5, explanation: 'This divides ed by 2 instead of by 1 + e = 3/2. At θ = 0 the denominator is 1 + 1/2 = 3/2.' },
+  ]}
+>
+A conic has a focus at the origin, eccentricity $e=1/2$, and directrix the vertical line $x=6$. Find the smallest distance from the focus to a point on the conic.
+</Exercise>
+
+## 9. Synthesis
+
+Parametric and polar coordinates extend single-variable calculus from graphs to curves. A parametrization $(x(t),y(t))$ records not just which points lie on a curve but the order and speed at which they are traversed. The chain rule converts the slope to $dy/dx=(dy/dt)/(dx/dt)$, the Pythagorean theorem converts speed into the arc length integrand $\sqrt{x'(t)^2+y'(t)^2}$, and substitution converts area under a parametrized curve into $\int y\,x'(t)\,dt$. The cycloid shows why this generality matters: it is elementary to parametrize, has a non-elementary Cartesian form, and its arch length is exactly $8a$.
+
+Polar coordinates trade the square grid for concentric circles and rays. The conversion $x=r\cos\theta$, $y=r\sin\theta$ turns circles, roses, cardioids, and spirals into compact equations, while nonuniqueness of the angle and signed radius must be managed by choosing the interval that traces the boundary once. A thin sector has area $\frac{1}{2}r^2\,d\theta$, so area is $\frac{1}{2}\int_\alpha^\beta r^2\,d\theta$; polar speed is $\sqrt{r^2+r'^2}$, so arc length integrates that expression. The cardioid $r=a(1+\cos\theta)$ encloses area $\frac{3}{2}\pi a^2$, and one petal of $r=2\sin(3\theta)$ encloses $\pi/3$.
+
+Finally, the focus–directrix condition $\operatorname{dist}(P,F)=e\,\operatorname{dist}(P,\ell)$ unifies all conics. With the focus at the pole and directrix $x=d$, it becomes $r=ed/(1+e\cos\theta)$, where $e\lt 1$ gives an ellipse, $e=1$ a parabola, and $e\gt 1$ a hyperbola. The same eccentricity appears in orbital mechanics, where the conic's shape encodes whether a body is bound, escaping at exactly the parabolic threshold, or on a hyperbolic flyby. The next chapter shifts from curves in the plane to vectors and the geometry of three-dimensional space, where the dot product, cross product, and parametric descriptions of lines and planes generalize the coordinate and direction ideas developed here.
+
+<Synthesis title="Parametric and polar calculus at a glance">
+- **Parametric curve:** $x=f(t)$, $y=g(t)$ with slope $dy/dx=g'(t)/f'(t)$, speed $\sqrt{f'(t)^2+g'(t)^2}$, and arc length the integral of speed. Cusps occur where both derivatives vanish.
+- **Polar conversion:** $x=r\cos\theta$, $y=r\sin\theta$, $r^2=x^2+y^2$; a point has infinitely many polar coordinates, so tracing intervals must be chosen carefully.
+- **Polar calculus:** area $A=\frac{1}{2}\int r^2\,d\theta$, arc length $L=\int\sqrt{r^2+r'^2}\,d\theta$, and tangent slope from the ratio of $y'(\theta)$ to $x'(\theta)$.
+- **Benchmark examples:** the cardioid $r=a(1+\cos\theta)$ has area $\frac{3}{2}\pi a^2$; one petal of $r=2\sin(3\theta)$ has area $\pi/3$; one cycloid arch has length $8a$.
+- **Conics:** eccentricity $e$ classifies the curve; with focus at the pole and directrix $x=d$, the equation is $r=ed/(1+e\cos\theta)$, and the Jacobian weight $r$ in polar integrals explains the factor one-half.
+</Synthesis>

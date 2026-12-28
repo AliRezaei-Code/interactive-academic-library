@@ -1,0 +1,148 @@
+{
+  "id": "differential-equations",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Differential Equations: Modeling Change with Direction Fields and Exact Solutions",
+  "subtitle": "Building population, cooling, mixing, and predator-prey models; reading direction fields; and solving separable, logistic, and first-order linear equations",
+  "chapterLabel": "Chapter 9 · Sections 9.1–9.6",
+  "pageRefs": "pp. 640–694 (ch. 9: §§9.1–9.6, Review p. 691)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "9"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Integration techniques, especially substitution, partial fractions, and integration by parts"
+    },
+    {
+      "label": "Derivatives, the chain rule, and the exponential and logarithmic functions"
+    },
+    {
+      "label": "Initial value problems and the idea of a solution to an algebraic equation"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "ode-modeling",
+      "label": "Modeling with differential equations",
+      "description": "Translating a rate of change into an equation involving a function and its derivatives, together with an initial condition that selects one solution curve."
+    },
+    {
+      "id": "direction-fields",
+      "label": "Direction fields and equilibrium solutions",
+      "description": "A slope field draws the value of the derivative at sampled points, revealing long-term behaviour, equilibria, and families of solution curves without solving the equation."
+    },
+    {
+      "id": "eulers-method",
+      "label": "Euler's method",
+      "description": "Stepping along tangent lines with a fixed step size approximates a solution numerically, with local error of order h squared and global error of order h."
+    },
+    {
+      "id": "separable-equations",
+      "label": "Separable equations",
+      "description": "An equation that factors as g(y) dy = f(x) dx is solved by integrating both sides, with equilibrium constants checked separately."
+    },
+    {
+      "id": "growth-models",
+      "label": "Exponential and logistic growth",
+      "description": "Exponential growth follows a constant per capita rate; logistic growth adds a crowding factor and saturates at a carrying capacity."
+    },
+    {
+      "id": "linear-equations",
+      "label": "First-order linear equations",
+      "description": "An equation y' + P(x)y = Q(x) is solved by multiplying by an integrating factor that turns the left side into a single derivative."
+    },
+    {
+      "id": "predator-prey",
+      "label": "Predator-prey systems",
+      "description": "Coupled first-order equations for interacting species produce oscillation, equilibria, and conserved quantities rather than single exponential curves."
+    }
+  ],
+  "objectives": [
+    "Translate a verbal rate-of-change statement into a differential equation and verify a proposed solution by substitution.",
+    "Sketch and interpret direction fields, identify equilibrium solutions, and explain stability qualitatively.",
+    "Implement Euler's method for an initial value problem and estimate its error as a function of step size.",
+    "Solve separable equations and first-order linear equations with integrating factors, including initial conditions and lost equilibrium solutions.",
+    "Derive and interpret the exponential and logistic growth models and identify the carrying capacity, inflection point, and half-saturation time.",
+    "Explain the qualitative behaviour of predator-prey systems and the role of existence and uniqueness assumptions."
+  ],
+  "definitions": [
+    {
+      "term": "Differential equation and solution",
+      "symbol": "y' = F(x,y)",
+      "meaning": "An equation relating an unknown function and its derivatives. A solution is a differentiable function that satisfies the equation on an interval; an initial condition y(x0)=y0 selects a particular solution."
+    },
+    {
+      "term": "Direction field",
+      "symbol": "\\text{slope at }(x,y) = F(x,y)",
+      "meaning": "A plot of short line segments with slope F(x,y) at many points in the plane; solution curves are tangent to the segments wherever they pass."
+    },
+    {
+      "term": "Separable differential equation",
+      "symbol": "\\frac{dy}{dx} = g(x)h(y)",
+      "meaning": "An equation in which the right side factors into a function of x times a function of y, allowing the differential form h(y)^{-1} dy = g(x) dx to be integrated term by term."
+    },
+    {
+      "term": "Euler's method",
+      "symbol": "y_{n+1} = y_n + h F(x_n,y_n)",
+      "meaning": "A numerical stepping scheme starting from (x0,y0) with step h, using the tangent line slope F(x_n,y_n) to advance to x_{n+1}=x_n+h."
+    },
+    {
+      "term": "Logistic equation",
+      "symbol": "\\frac{dP}{dt} = kP\\left(1 - \\frac{P}{M}\\right)",
+      "meaning": "A population model with per capita growth rate k(1-P/M), carrying capacity M, and sigmoid solution P(t)=M/(1+Ae^{-kt}) with A=(M-P0)/P0."
+    },
+    {
+      "term": "First-order linear equation and integrating factor",
+      "symbol": "y' + P(x)y = Q(x),\\quad \\mu(x)=e^{\\int P(x)\\,dx}",
+      "meaning": "A first-order equation linear in y and y'; multiplying by mu turns the left side into the derivative of mu times y, so both sides can be integrated."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Exponential growth and decay",
+      "latex": "\\frac{dP}{dt} = kP \\quad\\Longrightarrow\\quad P(t) = P_0 e^{kt}",
+      "note": "The per capita growth rate is constant; k > 0 gives growth, k < 0 gives decay."
+    },
+    {
+      "label": "Logistic equation and solution",
+      "latex": "\\frac{dP}{dt} = kP\\left(1-\\frac{P}{M}\\right),\\qquad P(t)=\\frac{M}{1+A e^{-kt}},\\quad A=\\frac{M-P_0}{P_0}",
+      "note": "For 0 < P0 < M the curve rises sigmoidally from P0 toward M, with inflection at P = M/2."
+    },
+    {
+      "label": "Separable equation",
+      "latex": "\\frac{dy}{dx} = g(x)h(y) \\quad\\Longrightarrow\\quad \\int \\frac{dy}{h(y)} = \\int g(x)\\,dx + C",
+      "note": "Valid on intervals where h(y) is nonzero; constant solutions where h(y) = 0 must be checked separately."
+    },
+    {
+      "label": "Integrating factor for a linear equation",
+      "latex": "\\mu(x)=e^{\\int P(x)\\,dx},\\qquad \\frac{d}{dx}\\left[\\mu(x)y\\right]=\\mu(x)Q(x)",
+      "note": "Integrating both sides gives y = (1/mu)(integral of mu Q dx + C)."
+    },
+    {
+      "label": "Euler's method",
+      "latex": "y_{n+1}=y_n+hF(x_n,y_n),\\qquad x_{n+1}=x_n+h",
+      "note": "Global error is O(h) on a finite interval when F is Lipschitz; halving h roughly halves the error."
+    },
+    {
+      "label": "Lotka–Volterra predator-prey system",
+      "latex": "\\frac{dx}{dt}=ax-bxy,\\qquad \\frac{dy}{dt}=-cy+dxy",
+      "note": "The coexistence equilibrium is (c/d, a/b), surrounded by closed solution curves of the conserved quantity d x - c ln x + b y - a ln y = constant."
+    }
+  ],
+  "researchConnections": [
+    "Neural ordinary differential equations treat hidden states as solutions of learned ODEs and compute gradients with the adjoint method, merging numerical integrators with deep learning.",
+    "Epidemiological compartment models such as SIR and SEIR are systems of nonlinear ODEs used to estimate transmission rates, herd-immunity thresholds, and intervention effects.",
+    "Stiff ODEs in chemical kinetics and circuits require implicit or adaptive solvers such as BDF and Runge–Kutta pairs; explicit fixed-step Euler becomes unstable unless h is tiny.",
+    "Coupled nonlinear systems such as Lorenz and predator-prey models exhibit oscillations, chaos, and conserved quantities, motivating sensitivity analysis and data assimilation in climate and biology."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "differential-equations",
+  "status": "implemented"
+}

@@ -1,0 +1,366 @@
+export const arcSteps = [
+  {
+    op: 'Approximate a curve by chords over a partition',
+    from: String.raw`L \approx \sum_{i=1}^{n} \sqrt{\left(\Delta x_i\right)^2 + \left(\Delta y_i\right)^2}`,
+    to: String.raw`L \approx \sum_{i=1}^{n} \sqrt{1 + \left(\frac{\Delta y_i}{\Delta x_i}\right)^2}\,\Delta x_i`,
+    why: String.raw`Partition $[a,b]$ into subintervals $[x_{i-1},x_i]$ of width $\Delta x_i = x_i - x_{i-1}$ and connect consecutive points on the graph by straight chords. Each chord has length given by the Pythagorean theorem, with horizontal leg $\Delta x_i$ and vertical leg $\Delta y_i = f(x_i)-f(x_{i-1})$. Factoring $\Delta x_i$ out of the square root rewrites the chord length as a height times a base, preparing for a Riemann sum. This is an approximation because the chord cuts the corner of the curve.`,
+    geometry: 'A small piece of a smooth curve is nearly a straight line, so its length is nearly the hypotenuse of the tiny horizontal and vertical changes. Summing chord lengths over finer partitions captures more of the curve’s bending.',
+  },
+  {
+    op: 'Identify the slope ratio by the Mean Value Theorem',
+    from: String.raw`\frac{\Delta y_i}{\Delta x_i} = \frac{f(x_i)-f(x_{i-1})}{x_i-x_{i-1}}`,
+    to: String.raw`\frac{\Delta y_i}{\Delta x_i} = f'(x_i^*) \quad\text{for some } x_i^* \in (x_{i-1}, x_i)`,
+    why: String.raw`Since $f$ is differentiable on $[a,b]$, it is continuous and differentiable on each subinterval. The Mean Value Theorem guarantees a sample point $x_i^*$ inside the subinterval where the secant slope equals the tangent slope $f'(x_i^*)$. This is exactly the step that turns the finite difference quotient into a value of the derivative at a Riemann sample point.`,
+    identity: String.raw`f(x_i) - f(x_{i-1}) = f'(x_i^*)\,(x_i - x_{i-1})`,
+  },
+  {
+    op: 'Pass to the limit as the partition is refined',
+    from: String.raw`L = \lim_{\max \Delta x_i \to 0} \sum_{i=1}^{n} \sqrt{1 + \left[f'(x_i^*)\right]^2}\,\Delta x_i`,
+    to: String.raw`L = \int_a^b \sqrt{1 + \left[f'(x)\right]^2}\,dx = \int_a^b ds`,
+    why: String.raw`The sum has the form of a Riemann sum for the continuous function $\sqrt{1+[f'(x)]^2}$ on $[a,b]$. As the mesh width tends to zero, the Riemann sums converge to the definite integral. The integrand $\sqrt{1+[f'(x)]^2}$ is the arc-length density: it converts a small horizontal run $dx$ into the corresponding length $ds = \sqrt{dx^2+dy^2}$.`,
+    identity: String.raw`ds^2 = dx^2 + dy^2 = \left(1 + \left(\frac{dy}{dx}\right)^2\right)dx^2`,
+    geometry: String.raw`The arc element $ds$ is the infinitesimal hypotenuse along the curve. For a horizontal line $f'=0$ and $ds=dx$; for a steep slope $ds$ stretches by the factor $\sqrt{1+[f']^2}$.`,
+  },
+];
+
+export const surfaceSteps = [
+  {
+    op: 'Approximate a rotated arc by a conical frustum',
+    from: String.raw`\text{arc over } [x_{i-1},x_i] \text{ rotated about the } x\text{-axis}`,
+    to: String.raw`\Delta S_i \approx 2\pi\,\frac{f(x_{i-1})+f(x_i)}{2}\,\Delta s_i`,
+    why: String.raw`A short arc rotated about the $x$-axis sweeps out a band that is closely approximated by the lateral surface of a conical frustum. If the segment is nearly straight, the frustum has slant length $\Delta s_i \approx \sqrt{1+[f'(x_i^*)]^2}\,\Delta x_i$ and endpoint radii $f(x_{i-1})$ and $f(x_i)$. The lateral area of a frustum is the average circumference times the slant length, which is the expression shown.`,
+    identity: String.raw`A_{\text{frustum}} = \pi(r_1+r_2)\ell = 2\pi\,\frac{r_1+r_2}{2}\,\ell`,
+    geometry: 'Unroll the frustum into a flat trapezoidal strip: its area is the average of the two circular circumferences multiplied by the slant length of the side. In the slice limit the average radius becomes $f(x)$ and the slant length becomes $ds$.',
+  },
+  {
+    op: 'Take the limit of the band areas',
+    from: String.raw`S \approx \sum_{i=1}^{n} 2\pi\,\frac{f(x_{i-1})+f(x_i)}{2}\,\sqrt{1+\left[f'(x_i^*)\right]^2}\,\Delta x_i`,
+    to: String.raw`S = \int_a^b 2\pi f(x)\sqrt{1+\left[f'(x)\right]^2}\,dx`,
+    why: String.raw`As the partition is refined, the average radius $\frac{1}{2}(f(x_{i-1})+f(x_i))$ approaches $f(x_i^*)$ because $f$ is continuous. The sum becomes a Riemann sum for the continuous integrand $2\pi f(x)\sqrt{1+[f'(x)]^2}$, so its limit is the definite integral. Factors of $2\pi$ and the radius come from the circumference of rotation; the square root is the arc element $ds$.`,
+    identity: String.raw`S = \int_a^b 2\pi f(x)\,ds,\qquad ds = \sqrt{1+[f'(x)]^2}\,dx`,
+  },
+  {
+    op: 'Record the companion formulas for other axes and parameterizations',
+    from: String.raw`S = \int_a^b 2\pi f(x)\,ds \quad (y=f(x)\ge 0,\ \text{about the }x\text{-axis})`,
+    to: String.raw`S = \int_a^b 2\pi x\,ds \quad (y=f(x)\ge 0,\ \text{about the }y\text{-axis}),\qquad S=\int_\alpha^\beta 2\pi y(t)\sqrt{(x'(t))^2+(y'(t))^2}\,dt`,
+    why: String.raw`The radius of rotation is the distance from the arc element to the axis. For rotation about the $y$-axis, that distance is $x$, so the circumference factor is $2\pi x$. For a parametrized curve $(x(t),y(t))$, the arc element is $\sqrt{(x'(t))^2+(y'(t))^2}\,dt$ and the same circumference-times-slant structure applies. The formulas agree because all three statements say that each element of arc sweeps out a band of circumference $2\pi r$ and width $ds$.`,
+    geometry: 'The axis of revolution determines which coordinate is the radius. A graph that is not nonnegative must be reflected or split so that the radius used is a distance, never a signed coordinate.',
+  },
+];
+
+<PrereqNote>
+You need the definite integral and the Fundamental Theorem of Calculus, together with substitution and the integration techniques of the previous chapter. You should be able to compute derivatives and square them without losing factors of $1/2$, since the arc-length integrand $\sqrt{1+[f'(x)]^2}$ is unforgiving about algebra. For the applications you need basic physics conventions—force in newtons, mass density $\rho$ in $\mathrm{kg/m^3}$, gravitational acceleration $g\approx 9.8\ \mathrm{m/s^2}$, work in joules—and familiarity with function notation for supply and demand curves. For probability, you need the idea of a random variable and the basic rules of integration over an interval; the density definition is developed here from scratch.
+</PrereqNote>
+
+The definite integral began as the area under a curve, but area is only the first of many quantities that add up as a sum of small contributions. A curved wire has a length even though it encloses no area. A surface of revolution has an area that depends on how steeply the curve rises. Lifting a rope or pumping water out of a tank requires work against gravity, and the force changes from slice to slice. A consumer surplus measures the gap between what buyers would pay and what they actually pay, summed over a continuum of units. A continuous random variable assigns probabilities through the area under a density curve, and its mean is a weighted integral.
+
+All these problems share one pattern: choose a slice small enough that the quantity over the slice is approximately a known geometric or physical formula, write that slice as a function of a single variable times an infinitesimal increment, and integrate over the range of that variable. The skill being practised is not memorising five separate formulas. It is setting up the slice. A tank can be sliced horizontally or vertically; an arc can be parametrized by $x$ or $y$; a probability can be written in terms of a density or a cumulative distribution. Once the slice is correct, the integral is usually routine.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 8, pp. 594–637.</SourceRef>
+
+## 1. Arc length: adding infinitesimal hypotenuses
+
+How long is a curve? For a polygon, add the straight side lengths. For a smooth graph $y=f(x)$ on $[a,b]$, partition the interval and connect the sample points with chords. Each chord is the hypotenuse of a tiny right triangle with horizontal leg $\Delta x_i$ and vertical leg $\Delta y_i$. As the partition is refined, the polygonal length increases toward the curve length, and the chord slopes approach the tangent slopes.
+
+<Definition term="Arc length of a graph" symbol={String.raw`L = \int_a^b \sqrt{1+[f'(x)]^2}\,dx`}>
+If $f$ is continuously differentiable on $[a,b]$, the length of the curve $y=f(x)$ from $x=a$ to $x=b$ is $L = \int_a^b \sqrt{1+[f'(x)]^2}\,dx = \int_a^b ds$, where $ds = \sqrt{dx^2+dy^2}$ is the arc element. If the curve is given instead as $x=g(y)$ for $c\le y\le d$, the corresponding formula is $L = \int_c^d \sqrt{1+[g'(y)]^2}\,dy$. For a parametrized curve $(x(t),y(t))$ with $t\in[\alpha,\beta]$, $L = \int_\alpha^\beta \sqrt{(x'(t))^2+(y'(t))^2}\,dt$.
+</Definition>
+
+<Intuition>
+Take a piece of string and lay it along the curve, then straighten it. The length of the straightened string is the arc length. The formula says that each infinitesimal piece of string is the hypotenuse of a tiny right triangle with base $dx$ and height $dy = f'(x)\,dx$. The square root is simply the Pythagorean theorem applied to an infinitesimal right triangle. A steep curve has a large factor $\sqrt{1+[f']^2}$ and accumulates length quickly; a horizontal curve has factor one and its arc length equals its width.
+</Intuition>
+
+<Derivation title="Arc length as the limit of chord sums" steps={arcSteps} />
+
+<WorkedExample title="Arc length of y equals two thirds x to the three halves on the unit interval" difficulty="Introductory">
+
+Find the length of $y = \frac{2}{3}x^{3/2}$ from $x=0$ to $x=1$. This curve has a clean derivative, which makes the radical simplify.
+
+<Step n={1} title="Differentiate and square">
+Differentiating gives $y' = \frac{2}{3}\cdot\frac{3}{2}x^{1/2} = x^{1/2}$, so $[y']^2 = x$. The arc-length integrand is therefore $\sqrt{1+x}$, which is continuous on $[0,1]$.
+</Step>
+
+<Step n={2} title="Write and evaluate the integral">
+The length is $L = \int_0^1 \sqrt{1+x}\,dx$. Substitute $u = 1+x$, so $du = dx$ and the limits become $u=1$ to $u=2$. Then $L = \int_1^2 u^{1/2}\,du = \left[\frac{2}{3}u^{3/2}\right]_1^2 = \frac{2}{3}(2^{3/2}-1) = \frac{4\sqrt{2}-2}{3}$.
+</Step>
+
+<Step n={3} title="Check against the chord">
+Numerically, $L \approx \frac{4(1.414214)-2}{3} = \frac{5.656854-2}{3} \approx 1.218951$. The straight chord from $(0,0)$ to $(1,2/3)$ has length $\sqrt{1+(2/3)^2} = \sqrt{13}/3 \approx 1.201850$. The arc is slightly longer than the chord, as it must be, and the endpoints and monotonic rise look consistent with a length just under $1.22$.
+</Step>
+
+</WorkedExample>
+
+<Rigor>
+The convergence of polygonal lengths to the integral is not automatic for every continuous function. A curve with infinitely many oscillations can have infinite length even when it is continuous. For example, $f(x)=x\sin(1/x)$ for $x\gt 0$ with $f(0)=0$ is continuous on $[0,1]$, but its derivative satisfies $f'(x)=\sin(1/x)-\frac{1}{x}\cos(1/x)$ for $x\gt 0$. The absolute value of $f'$ grows like $1/x$ on a sequence of subintervals, so $\int_0^1 |f'(x)|\,dx$ diverges; since $\sqrt{1+[f']^2}\ge |f'|$, the arc length is infinite. Requiring a continuous derivative on $[a,b]$ is a convenient sufficient condition that rules out such behaviour. For a differentiable curve whose derivative is unbounded but whose integral $\int_a^b\sqrt{1+[f']^2}\,dx$ still converges—an improper arc-length integral—the same formula may define a finite length, while a vertical tangent such as $y=x^{2/3}$ at $x=0$ can still produce finite length because $x^{-2/3}$ is integrable near zero.
+</Rigor>
+
+For the curve $y=x^{3/2}$ on $[0,b]$, the derivative is $y'=\frac{3}{2}x^{1/2}$, so $[y']^2=\frac{9}{4}x$ and the integrand is $\sqrt{1+\frac{9}{4}x}$. An antiderivative is $\frac{8}{27}\left(1+\frac{9}{4}x\right)^{3/2}$, which gives the closed form in the widget below.
+
+<InteractiveEquation
+  title="Arc length versus chord for y = x to the three halves on [0, b]"
+  formula={String.raw`L(b) = \int_0^b \sqrt{1+\left(\frac{3}{2}x^{1/2}\right)^2}\,dx = \frac{8}{27}\left[\left(1+\frac{9b}{4}\right)^{3/2}-1\right],\qquad c(b)=\sqrt{b^2+b^3}`}
+  symbols={[
+    { symbol: 'b', label: 'Right endpoint', meaning: 'The curve is y = x^(3/2) from x = 0 to x = b. Its endpoint is (b, b^(3/2)).' },
+    { symbol: 'L(b)', label: 'Arc length', meaning: 'Exact length of the curve from 0 to b, obtained from the closed-form antiderivative of sqrt(1 + 9x/4).' },
+    { symbol: 'c(b)', label: 'Chord length', meaning: 'Length of the straight segment from (0,0) to (b, b^(3/2)). It lower-bounds the arc length.' },
+    { symbol: String.raw`f'(b)`, label: 'Endpoint slope', meaning: 'The slope (3/2) sqrt(b) at x = b; a large slope makes the arc bend away from the chord.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Endpoint b', min: 0.25, max: 4, step: 0.25, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const yb = Math.pow(b, 1.5);
+    const slope = 1.5 * Math.sqrt(b);
+    const chord = Math.sqrt(b * b + yb * yb);
+    const arc = (8 / 27) * (Math.pow(1 + (9 * b) / 4, 1.5) - 1);
+    const excess = arc - chord;
+    return [
+      { label: 'Endpoint height f(b) = b^(3/2)', value: yb.toFixed(4) },
+      { label: 'Slope at b', value: slope.toFixed(4) },
+      { label: 'Chord length c(b)', value: chord.toFixed(4) },
+      { label: 'Arc length L(b)', value: arc.toFixed(4), tone: 'accent' },
+      { label: 'Extra length L − c', value: excess.toFixed(4), tone: 'green' },
+      { label: 'Relative excess', value: ((excess / chord) * 100).toFixed(2) + '%' },
+    ];
+  }}
+  note="At b = 2 the arc length is about 3.5255 and the chord is about 3.4641, an excess of 0.0614 or roughly 1.77 percent. Increase b to 4 and the curve steepens: the arc becomes 9.0734 against a chord of 8.9443. The arc length always exceeds the chord, with equality only for a straight line."
+/>
+
+## 2. Area of a surface of revolution
+
+Rotating an arc about an axis produces a surface. The natural way to compute its area is to rotate one small arc element at a time. When a short nearly straight segment rotates about a distant axis, it sweeps out the lateral surface of a conical frustum, not a cylinder. The distinction is exactly where the arc-length square root enters the formula: the width of the band is the slant length $ds$, not the horizontal width $dx$.
+
+<Definition term="Area of a surface of revolution" symbol={String.raw`S = \int_a^b 2\pi f(x)\sqrt{1+[f'(x)]^2}\,dx`}>
+If $f$ is nonnegative and continuously differentiable on $[a,b]$, the area of the surface obtained by rotating $y=f(x)$ about the $x$-axis is $S = \int_a^b 2\pi f(x)\,ds = \int_a^b 2\pi f(x)\sqrt{1+[f'(x)]^2}\,dx$. For rotation about the $y$-axis the radius is $x$ and the formula is $S = \int_a^b 2\pi x\sqrt{1+[f'(x)]^2}\,dx$ when $x\ge 0$. For a parametrized curve rotated about the $x$-axis, replace $f(x)\sqrt{1+[f'(x)]^2}\,dx$ by $y(t)\sqrt{(x'(t))^2+(y'(t))^2}\,dt$ and integrate over the parameter interval.
+</Definition>
+
+<Derivation title="Surface area from frustums of cones" steps={surfaceSteps} />
+
+The sphere is the sharpest test of the formula. Take $y=\sqrt{R^2-x^2}$ on $[-R,R]$ and rotate about the $x$-axis. Its derivative is $y'=-x/\sqrt{R^2-x^2}=-x/y$, so
+$$
+1+[y']^2 = 1+\frac{x^2}{y^2} = \frac{y^2+x^2}{y^2} = \frac{R^2}{y^2}.
+$$
+The arc-length factor is $\sqrt{1+[y']^2} = R/y$, and the radius of rotation is $y$. The factors $y$ and $R/y$ cancel:
+$$
+S = \int_{-R}^{R} 2\pi y\cdot\frac{R}{y}\,dx = \int_{-R}^{R} 2\pi R\,dx = 4\pi R^2.
+$$
+The cancellation is the geometric content of Archimedes' hat-box theorem: a band of a sphere between two parallel planes has area equal to the corresponding band on the circumscribed cylinder, because the slant of the sphere exactly compensates for its smaller radius. If the $dx$ in the integrand were mistakenly used in place of $ds$, the same sphere would give $\int_{-R}^{R}2\pi\sqrt{R^2-x^2}\,dx = \pi^2R^2\approx 9.87R^2$ instead of $4\pi R^2\approx 12.57R^2$, a visibly wrong result.
+
+## 3. Work, hydrostatic force, and centres of mass
+
+In physics, work is force times displacement when the force is constant. When the force varies along a path, slice the path into short displacements $dx$ over which the force is nearly constant. The work is $dW = F(x)\,dx$, and the total work is the integral of $F$ over the path.
+
+<Definition term="Work and hydrostatic force" symbol={String.raw`W = \int_a^b F(x)\,dx,\qquad F_{\text{fluid}} = \int \rho g\,h(y)\,w(y)\,dy`}>
+If an object moves along the $x$-axis from $a$ to $b$ under a force $F(x)$ in the direction of motion, the work done is $W = \int_a^b F(x)\,dx$. For a spring obeying Hooke's law, $F(x)=kx$ where $x$ is the displacement from natural length. For pumping a liquid of density $\rho$ out of a tank, a horizontal slice at height $y$ with cross-sectional area $A(y)$ has weight $\rho g A(y)\,dy$ and must be lifted a distance $D(y)$; its work is $\rho g A(y)D(y)\,dy$. The hydrostatic force on one side of a vertical plate is the integral of pressure $\rho g\,h(y)$ over horizontal strips of width $w(y)$ and height $dy$, where $h(y)$ is the depth below the fluid surface. For a thin rod on $[a,b]$ with linear density $\rho(x)$, the mass is $m=\int_a^b \rho(x)\,dx$ and the centre of mass is $\bar x = \frac{1}{m}\int_a^b x\rho(x)\,dx$.
+</Definition>
+
+For a spring with constant $k = 200\ \mathrm{N/m}$ stretched from $0.10\ \mathrm{m}$ to $0.20\ \mathrm{m}$ beyond its natural length, the work is
+$$
+W = \int_{0.10}^{0.20} 200x\,dx = \left[100x^2\right]_{0.10}^{0.20} = 100(0.04 - 0.01) = 3\ \mathrm{J}.
+$$
+For a cylindrical tank of radius $2\ \mathrm{m}$ and height $5\ \mathrm{m}$ full of water, with the top at $y=5$ and the bottom at $y=0$, a slice at height $y$ has volume $\pi(2)^2\,dy = 4\pi\,dy$, weight $\rho g\cdot 4\pi\,dy$ with $\rho=1000\ \mathrm{kg/m^3}$ and $g=9.8\ \mathrm{m/s^2}$, and must be lifted $5-y$ metres to the rim. Hence
+$$
+W = \int_0^5 \rho g\,4\pi(5-y)\,dy = 4\pi\rho g\left[5y-\frac{y^2}{2}\right]_0^5 = 4\pi\rho g\cdot\frac{25}{2} = 50\pi\rho g \approx 1.539\times 10^6\ \mathrm{J}.
+$$
+For hydrostatic force, consider a vertical rectangular plate $2\ \mathrm{m}$ wide whose top edge is $1\ \mathrm{m}$ below the water surface and whose bottom edge is $4\ \mathrm{m}$ below. At depth $y$, a strip has area $2\,dy$ and pressure $\rho g y$, so the force is $\int_1^4 \rho g\cdot 2y\,dy = 2\rho g\left[\frac{y^2}{2}\right]_1^4 = \rho g(16-1) = 15\rho g \approx 1.47\times 10^5\ \mathrm{N}$. Notice how the same slicing logic governs all three calculations: each asks what a thin slice contributes, and the variable of integration is the coordinate along which the slicing occurs.
+
+<Intuition>
+Slicing is a way of turning a global question into bookkeeping over one variable. For a solid object, choose slices perpendicular to a convenient axis. For each slice, write the contribution as a function of its position times its thickness: area times thickness gives volume, density times volume gives mass, force times thickness gives work, pressure times strip area gives hydrostatic force, and mass times position gives a first moment. The integral adds the slices. If you can write the slice contribution in one variable, the definite integral is the answer.
+</Intuition>
+
+## 4. Economics and biology: surplus, cardiac output, and flow
+
+In economics, a demand curve $p=D(x)$ gives the price at which consumers are willing to buy quantity $x$, and a supply curve $p=S(x)$ gives the price at which producers are willing to sell quantity $x$. At the market equilibrium $(x^*,p^*)$, the curves cross: $D(x^*)=S(x^*)=p^*$. Consumers who would have paid more than $p^*$ for early units receive a surplus, measured by the area between the demand curve and the price line from $0$ to $x^*$. Producers who would have sold for less than $p^*$ receive a surplus measured between the price line and the supply curve.
+
+<Definition term="Consumer and producer surplus" symbol={String.raw`CS = \int_0^{x^*} [D(x)-p^*]\,dx,\quad PS = \int_0^{x^*}[p^*-S(x)]\,dx`}>
+At equilibrium $(x^*,p^*)$ with $D(x^*)=S(x^*)=p^*$, consumer surplus is $CS = \int_0^{x^*}(D(x)-p^*)\,dx$ and producer surplus is $PS = \int_0^{x^*}(p^*-S(x))\,dx$. If $D(x)=100-2x$ and $S(x)=20+2x$, then $100-2x=20+2x$ gives $x^*=20$ and $p^*=60$. Then $CS = \int_0^{20}(40-2x)\,dx = [40x-x^2]_0^{20} = 800-400 = 400$, and $PS = \int_0^{20}(40-2x)\,dx = 400$ as well. The symmetry is a feature of these linear curves, not a general law.
+</Definition>
+
+In physiology, the indicator-dilution method estimates cardiac output—the volume of blood pumped by the heart per unit time—without opening the chest. A known amount $A$ of dye is injected into a vein upstream of the heart, and the concentration $c(t)$ of dye is measured in an artery downstream as a function of time. If blood flows at constant rate $F$, then the amount of dye that passes the sampling site in a short time is $F c(t)\,dt$. Conservation of dye says that all injected dye eventually passes the site, so $A = F\int_0^\infty c(t)\,dt$ and therefore
+$$
+F = \frac{A}{\int_0^\infty c(t)\,dt}.
+$$
+The same kind of reasoning applies to laminar blood flow in a cylindrical vessel. If the speed of blood at distance $r$ from the centreline is $v(r)$ and the vessel has radius $R$, the flow through a thin circular ring of radius $r$ and thickness $dr$ is $v(r)\cdot 2\pi r\,dr$, so the total volume flow is $\int_0^R v(r)\,2\pi r\,dr$. In both cases the integral is a conservation or aggregation statement over a continuum of slices, and the improper integral over time is evaluated exactly as a limit, as in the previous chapter.
+
+## 5. Probability: densities, expectation, and the exponential model
+
+Probability for a continuous random variable is measured by area under a density curve, not by summing point probabilities. The probability that the variable falls in an interval is the integral of the density over that interval. Because the variable must take some value, the total area under the density is one. And because the probability of any single exact value is the integral over a zero-width interval, single points have probability zero—a fact that often surprises readers who are used to discrete outcomes.
+
+<Definition term="Probability density and expected value" symbol={String.raw`P(a\le X\le b) = \int_a^b f(x)\,dx,\quad \mu = \int_{-\infty}^{\infty} x f(x)\,dx`}>
+A probability density function is a function $f$ with $f(x)\ge 0$ for all $x$ and $\int_{-\infty}^{\infty} f(x)\,dx = 1$. For a continuous random variable $X$ with density $f$, the probability that $X$ lies in $[a,b]$ is $P(a\le X\le b)=\int_a^b f(x)\,dx$; the cumulative distribution function is $F(t)=P(X\le t)=\int_{-\infty}^t f(x)\,dx$. The expected value, when it exists, is $\mu = \int_{-\infty}^{\infty} x f(x)\,dx$, and the variance is $\sigma^2 = \int_{-\infty}^{\infty}(x-\mu)^2 f(x)\,dx$.
+</Definition>
+
+The exponential distribution with rate $\lambda\gt 0$ has density $f(x)=\lambda e^{-\lambda x}$ for $x\ge 0$ and $f(x)=0$ for $x\lt 0$. It is the standard model for waiting times when the hazard rate is constant. Normalising is immediate:
+$$
+\int_0^\infty \lambda e^{-\lambda x}\,dx = \lim_{t\to\infty}\left[-e^{-\lambda x}\right]_0^t = 1.
+$$
+For $t\ge 0$, the probability of waiting at most $t$ is $\int_0^t \lambda e^{-\lambda x}\,dx = 1-e^{-\lambda t}$, and the survival probability is $e^{-\lambda t}$. The mean uses integration by parts with $u=x$ and $dv=\lambda e^{-\lambda x}\,dx$:
+$$
+\int_0^\infty x\lambda e^{-\lambda x}\,dx = \left[-xe^{-\lambda x}\right]_0^\infty + \int_0^\infty e^{-\lambda x}\,dx = 0 + \frac{1}{\lambda} = \frac{1}{\lambda}.
+$$
+The boundary term at infinity vanishes because $xe^{-\lambda x}\to 0$ for $\lambda\gt 0$. The median solves $1-e^{-\lambda t}=\frac{1}{2}$, so $t_{\text{med}} = \frac{\ln 2}{\lambda}\approx \frac{0.693}{\lambda}$. Notice that the mean exceeds the median: the long right tail pulls the average upward.
+
+<InteractiveEquation
+  title="Exponential waiting time: mean, median, and interval probability"
+  formula={String.raw`f(x)=\lambda e^{-\lambda x}\ (x\ge 0),\qquad P(X\le t)=1-e^{-\lambda t},\qquad E[X]=\frac{1}{\lambda},\qquad \operatorname{median}(X)=\frac{\ln 2}{\lambda}`}
+  symbols={[
+    { symbol: String.raw`\lambda`, label: 'Rate parameter', meaning: 'The hazard rate per unit time. Larger lambda means shorter typical waiting times.' },
+    { symbol: 't', label: 'Time threshold', meaning: 'The cutoff for the event X ≤ t; the survival probability P(X > t) is the remaining tail area.' },
+    { symbol: 'E[X]', label: 'Expected value', meaning: 'The mean waiting time, equal to 1/λ for the exponential density.' },
+    { symbol: String.raw`\operatorname{median}`, label: 'Median', meaning: 'The time at which half the probability has accumulated, (ln 2)/λ, always less than the mean.' },
+  ]}
+  controls={[
+    { key: 'lambda', label: 'Rate λ', min: 0.1, max: 2, step: 0.1, defaultValue: 0.5 },
+    { key: 't', label: 'Time t', min: 0, max: 10, step: 0.1, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const lambda = v.lambda;
+    const t = v.t;
+    const mean = 1 / lambda;
+    const median = Math.LN2 / lambda;
+    const cdf = 1 - Math.exp(-lambda * t);
+    const survival = Math.exp(-lambda * t);
+    const density = lambda * Math.exp(-lambda * t);
+    return [
+      { label: 'Mean 1/λ', value: mean.toFixed(4), tone: 'accent' },
+      { label: 'Median (ln 2)/λ', value: median.toFixed(4) },
+      { label: 'P(X ≤ t)', value: cdf.toFixed(4), tone: 'green' },
+      { label: 'P(X > t)', value: survival.toFixed(4) },
+      { label: 'Density at t, f(t)', value: density.toFixed(4) },
+      { label: 'Standard deviation 1/λ', value: mean.toFixed(4) },
+    ];
+  }}
+  note="At λ = 0.5 and t = 2, the mean is 2, the median is about 1.3863, and P(X ≤ 2) = 1 − e^(−1) ≈ 0.6321. The probability at the mean is greater than one half because the exponential tail is skewed to the right, pulling the mean above the median."
+/>
+
+<Why question="Why does one arc element ds control arc length and surface area, and why can a valid probability density fail to have an expected value?">
+  <WhyLevel title="Intuition" depth={1}>
+    Curves, surfaces, and moving boundaries have a local geometry that is straight at small scales. The arc element $ds$ is the length of an infinitesimal piece of the curve, obtained by the Pythagorean theorem. Rotating that piece sweeps out a band whose area is circumference times width, with width $ds$, not the horizontal shadow $dx$. In probability, a density spreads total mass one over the line; the expected value asks where that mass balances. A density with a heavy tail can place so little mass far out that the total is still one, yet so much far-out mass times distance that the balance point is pulled off to infinity.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The arc-length formula comes from a Riemann sum of chord lengths $\sqrt{(\Delta x)^2+(\Delta y)^2}$, with the Mean Value Theorem replacing the slope ratio by $f'(x_i^*)$. The surface-area formula comes from summing frustum areas $2\pi r_{\text{avg}}\,\Delta s$. In probability, the density $f$ must integrate to one and be nonnegative, but the first moment integral $\int |x|f(x)\,dx$ may diverge. For the Cauchy density $f(x)=1/[\pi(1+x^2)]$, the substitution $x=\tan\theta$ gives total integral one, yet $\int |x|f(x)\,dx$ behaves like $\int (2/\pi)(1/x)\,dx$, which diverges logarithmically. The symmetric limit $\lim_{R\to\infty}\int_{-R}^{R}x f(x)\,dx$ is zero by oddness, but the Lebesgue integral of the positive part and the negative part are both infinite, so the expected value does not exist.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    A curve is rectifiable when the supremum of chord lengths over all partitions is finite, and for a $C^1$ graph this supremum equals $\int_a^b\sqrt{1+[f']^2}\,dx$. A surface of revolution is a two-dimensional Riemannian surface with metric $ds^2 + r(s)^2\,d\theta^2$, whose area element is $r(s)\,ds\,d\theta$; integrating over $\theta$ gives $2\pi\int r\,ds$. Probability theory formulates the same integrals in measure theory: the density $f$ is the Radon–Nikodym derivative of a probability measure with respect to Lebesgue measure, and the expectation $\int x\,d\mu$ exists exactly when $\int |x|\,d\mu\lt\infty$. Absolute integrability is the formal condition behind the informal warning about heavy tails, and it is why the Cauchy distribution has a median and quantiles but no mean.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Arc length and surface area are computed numerically whenever closed forms are unavailable; adaptive quadrature on $\sqrt{1+[f']^2}$ drives curve length in computer graphics, path planning for robots, and differentiable rendering, where surface points are sampled and gradients of rendered images with respect to geometry flow through the same integral. In statistics and machine learning, expectations such as $\mathbb{E}_{x\sim p}[\ell(x)]$ are high-dimensional integrals estimated by Monte Carlo or variational inference rather than deterministic quadrature. Heavy-tailed distributions like the Cauchy remain a cautionary case: sample means converge slowly or not at all, and optimization objectives built from them may have no finite population gradient. In physiology and reliability engineering, improper integrals of densities and hazard rates estimate cardiac output, survival probabilities, and failure times from data, and numerical tail estimates must respect the convergence theory of improper integrals.
+  </WhyLevel>
+</Why>
+
+<Research>
+The integration ideas of this chapter are ubiquitous in computational science. In computer graphics, curves and surfaces are represented by splines and meshes, and arc length and surface area are evaluated by quadrature or by discrete differential geometry; differentiable rendering goes further and differentiates through the sampling and visibility integrals to optimize geometry and materials. In probabilistic machine learning, density functions and expectations are the basic objects: normalising constants are integrals, expected losses are integrals, and posterior expectations are often intractable in high dimensions, so Monte Carlo methods replace deterministic quadrature while convergence diagnostics rely on finite-variance conditions. In medicine, indicator-dilution curves and velocity profiles are integrated numerically to estimate cardiac output and blood flow, and survival analysis integrates hazard and density functions over infinite time horizons. The same convergence tests that decide whether an improper integral exists decide whether a heavy-tailed model has a finite mean or variance.
+</Research>
+
+## 6. Misconceptions and counterexamples
+
+<Misconception belief="Arc length is the integral of one plus the derivative, or surface area is the integral of the circumference times dx; the slant of the curve can be ignored.">
+The infinitesimal width of a curved band is the arc element $ds=\sqrt{1+[f'(x)]^2}\,dx$, not the horizontal shadow $dx$. For a horizontal line the two agree, which is why the mistake hides in simple examples. For the sphere of radius $R$, rotating $y=\sqrt{R^2-x^2}$ with the incorrect width $dx$ gives $S=\int_{-R}^{R}2\pi\sqrt{R^2-x^2}\,dx = \pi^2R^2$, while the correct formula gives $4\pi R^2$. Similarly, replacing $\sqrt{1+[f']^2}$ by $1+f'$ overestimates arc length in general: for $y=x$ on $[0,1]$, the true length is $\int_0^1\sqrt{2}\,dx=\sqrt{2}\approx 1.414$, while $\int_0^1(1+1)\,dx = 2$. The square root is the Pythagorean statement that length is not the sum of horizontal and vertical legs.
+</Misconception>
+
+<Counterexample title="A valid probability density with no expected value">
+The Cauchy density $f(x) = \frac{1}{\pi(1+x^2)}$ is positive everywhere and integrates to one: with $x=\tan\theta$, $\int_{-\infty}^{\infty}\frac{dx}{\pi(1+x^2)} = \frac{1}{\pi}\left[\arctan x\right]_{-\infty}^{\infty} = \frac{1}{\pi}\left(\frac{\pi}{2}-\left(-\frac{\pi}{2}\right)\right)=1$. It describes a legitimate continuous random variable, and its median is $0$ by symmetry. Yet its expected value does not exist. The first-moment integral $\int_{-\infty}^{\infty}\frac{|x|}{\pi(1+x^2)}\,dx$ equals $\frac{2}{\pi}\int_0^\infty \frac{x}{1+x^2}\,dx = \lim_{R\to\infty}\frac{1}{\pi}\ln(1+R^2)$, which diverges. Computing $\lim_{R\to\infty}\int_{-R}^{R}\frac{x}{\pi(1+x^2)}\,dx=0$ by odd symmetry gives the Cauchy principal value, not the expected value, because the positive and negative parts each have infinite integral. A density can be perfectly normalised and still lack a finite mean.
+</Counterexample>
+
+## 7. Exercises
+
+<Exercise
+  id="calc-ch8-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1.4397}
+  tolerance={0.001}
+  unit=""
+  hints={[
+    String.raw`For $y=x^{3/2}$, compute $y' = \frac{3}{2}x^{1/2}$ and then $1+[y']^2 = 1+\frac{9}{4}x$.`,
+    String.raw`Substitute $u = 1+\frac{9}{4}x$, so $du = \frac{9}{4}\,dx$ and the limits become $u=1$ and $u=\frac{13}{4}$.`,
+    String.raw`Integrating $\sqrt{u}$ produces $\frac{2}{3}u^{3/2}$; multiply by $\frac{4}{9}$ from the substitution.`,
+  ]}
+  solution={String.raw`With $y=x^{3/2}$, $y'=\frac{3}{2}x^{1/2}$ and $1+[y']^2 = 1+\frac{9}{4}x$. Thus $L=\int_0^1\sqrt{1+\frac{9}{4}x}\,dx$. Let $u=1+\frac{9}{4}x$; then $du=\frac{9}{4}dx$, so $dx=\frac{4}{9}du$. The limits are $u=1$ at $x=0$ and $u=1+\frac{9}{4}=\frac{13}{4}$ at $x=1$. Hence $L=\frac{4}{9}\int_1^{13/4}u^{1/2}\,du = \frac{4}{9}\cdot\frac{2}{3}\left[u^{3/2}\right]_1^{13/4} = \frac{8}{27}\left[\left(\frac{13}{4}\right)^{3/2}-1\right]$. Since $(13/4)^{3/2} = 13\sqrt{13}/8$, this simplifies to $L=\frac{13\sqrt{13}-8}{27}$. Numerically, $13\sqrt{13}\approx 46.872167$, so $L\approx 38.872167/27\approx 1.439710$.`}
+  wrongAnswers={[
+    { value: 1.4142, explanation: String.raw`This is $\sqrt{2}$, the straight chord from $(0,0)$ to $(1,1)$. The curve bows above the chord, so its length is strictly larger.` },
+    { value: 2.125, explanation: String.raw`This is $\int_0^1 (1+\frac{9}{4}x)\,dx$, which drops the square root. Arc length uses $\sqrt{1+[f']^2}$, not $1+[f']^2$.` },
+    { value: 1.4082, explanation: String.raw`This comes from integrating $\sqrt{1+\frac{3}{2}\sqrt{x}}$, using $f'$ inside the root without squaring it.` },
+  ]}
+>
+Find the arc length of $y = x^{3/2}$ from $x=0$ to $x=1$, to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch8-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`$S = \int_a^b 2\pi f(x)\,dx$`,
+    String.raw`$S = \int_a^b 2\pi f(x)\sqrt{1+[f'(x)]^2}\,dx$`,
+    String.raw`$S = \int_a^b \pi [f(x)]^2\,dx$`,
+    String.raw`$S = \int_a^b \sqrt{1+[f'(x)]^2}\,dx$`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'This forgets that the rotating band has slant width ds, not horizontal width dx. It undercounts the area whenever the curve is steep.',
+    2: 'This is the disk formula for the volume of a solid of revolution, not the surface area of the boundary.',
+    3: 'This is the arc length of the generating curve, not the area of the surface it sweeps out.',
+  }}
+  hints={[
+    'Rotate a short arc element ds about the x-axis. What is the circumference of the circle traced by a point at height y = f(x)?',
+    'The area of the band is circumference times width, and the width is the arc element ds.',
+  ]}
+  solution={String.raw`A short arc element at position $x$ has length $ds=\sqrt{1+[f'(x)]^2}\,dx$ and lies at distance $f(x)$ from the $x$-axis. When rotated about the $x$-axis it sweeps a band of circumference $2\pi f(x)$ and width $ds$. Adding the band areas gives $S=\int_a^b 2\pi f(x)\sqrt{1+[f'(x)]^2}\,dx$. Choice 2 is the disk volume formula, and choice 4 is arc length.`}
+>
+When the graph of $y=f(x)\ge 0$ on $[a,b]$ is rotated about the $x$-axis, which formula gives the area of the resulting surface?
+</Exercise>
+
+<Exercise
+  id="calc-ch8-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Write $y=\sqrt{R^2-x^2}$ and compute $y' = -x/\sqrt{R^2-x^2}$.`,
+    String.raw`Simplify $1+[y']^2 = \frac{R^2}{R^2-x^2}$ and show that $f(x)\sqrt{1+[y']^2} = R$.`,
+    String.raw`Integrate the constant $2\pi R$ from $x=-R$ to $x=R$.`,
+  ]}
+  solution={String.raw`Let $y=f(x)=\sqrt{R^2-x^2}$ for $-R\le x\le R$. Then $f'(x)=-x/\sqrt{R^2-x^2}=-x/y$, so $1+[f'(x)]^2 = 1+\frac{x^2}{y^2} = \frac{y^2+x^2}{y^2} = \frac{R^2}{y^2}$. Since $y\ge 0$, $\sqrt{1+[f'(x)]^2} = \frac{R}{y}$, with the usual improper interpretation at the endpoints where $y=0$. The surface area formula gives $S=\int_{-R}^{R}2\pi f(x)\sqrt{1+[f'(x)]^2}\,dx = \int_{-R}^{R}2\pi y\cdot\frac{R}{y}\,dx = \int_{-R}^{R}2\pi R\,dx = 2\pi R\,(2R) = 4\pi R^2$. The factors $y$ cancel the denominator, leaving the area of the circumscribed cylinder band, which is Archimedes' hat-box relation.`}
+>
+Using the surface area formula, prove that the surface area of a sphere of radius $R$ is $4\pi R^2$.
+</Exercise>
+
+<Exercise
+  id="calc-ch8-4-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.2325}
+  tolerance={0.001}
+  unit=""
+  hints={[
+    String.raw`For the exponential density with $\lambda=1$, $P(a\le X\le b)=\int_a^b e^{-x}\,dx$.`,
+    String.raw`An antiderivative of $e^{-x}$ is $-e^{-x}$, so the probability is $e^{-a}-e^{-b}$.`,
+    String.raw`Evaluate $e^{-1}-e^{-2}$ with $e^{-1}\approx 0.367879$ and $e^{-2}\approx 0.135335$.`,
+  ]}
+  solution={String.raw`With $\lambda=1$, the density is $f(x)=e^{-x}$ for $x\ge 0$. Then $P(1\le X\le 2)=\int_1^2 e^{-x}\,dx = \left[-e^{-x}\right]_1^2 = e^{-1}-e^{-2}$. Numerically, $e^{-1}\approx 0.367879$ and $e^{-2}\approx 0.135335$, so the probability is about $0.232544$, which rounds to $0.2325$. As a check, this is the difference between $P(X\le 2)=1-e^{-2}\approx 0.8647$ and $P(X\le 1)=1-e^{-1}\approx 0.6321$.`}
+  wrongAnswers={[
+    { value: 0.6321, explanation: String.raw`This is $1-e^{-1}=P(X\le 1)$, the probability of waiting less than one time unit, not the probability of waiting between one and two.` },
+    { value: 0.3679, explanation: String.raw`This is $e^{-1}=P(X>1)$, the survival probability beyond one, which includes all waiting times greater than one rather than only [1,2].` },
+    { value: 0.1353, explanation: String.raw`This is $e^{-2}=P(X>2)$, the tail beyond two, or equivalently the value of the survival function at 2.` },
+  ]}
+>
+For an exponential random variable with rate $\lambda = 1$, find $P(1\le X\le 2)$ to four decimal places.
+</Exercise>
+
+## 8. Synthesis
+
+This chapter turned integration into a general measurement tool. Arc length is the integral of the arc element $ds=\sqrt{1+[f'(x)]^2}\,dx$, the limit of sums of chord lengths. Surface area of revolution is the integral of circumference times slant, $2\pi f(x)\,ds$; forgetting the slant factor $ds$ and using $dx$ instead gives the wrong answer even for the sphere. Work, hydrostatic force, and centres of mass all come from slicing an object and integrating a per-slice contribution: force times displacement, pressure times strip area, or mass times position.
+
+<KeyEquation label="Arc element" latex="ds = \sqrt{1+[f'(x)]^2}\,dx" note="Every geometric application in this chapter is an integral with respect to arc length, often with an extra radius or density factor." />
+
+In economics and biology, the same additive structure gives consumer and producer surplus as areas between curves and price, and cardiac output as injected amount divided by the integral of dye concentration over time. In probability, a density integrates to one over the whole line, interval probabilities are integrals of the density, and the mean is the first moment integral. The exponential distribution illustrates the whole package in closed form: $P(X\le t)=1-e^{-\lambda t}$, mean $1/\lambda$, median $(\ln 2)/\lambda$. The Cauchy counterexample showed that normalisation and nonnegativity do not guarantee a finite mean; absolute convergence of the first-moment integral is required. In the next chapter, differential equations will use integration as the inverse of differentiation to solve models of growth, decay, and motion, and direction fields will supply the qualitative picture when closed-form solutions are out of reach.
+
+<Synthesis title="Chapter 8 at a glance">
+- **Arc length:** $L=\int_a^b\sqrt{1+[f'(x)]^2}\,dx=\int_a^b ds$; the element $ds$ is the infinitesimal hypotenuse of the curve.
+- **Surface of revolution:** $S=\int_a^b 2\pi f(x)\,ds$ about the $x$-axis and $S=\int_a^b 2\pi x\,ds$ about the $y$-axis; the sphere gives $4\pi R^2$ by cancellation of $y$ with $R/y$.
+- **Physics slicing:** work $W=\int F\,dx$ or $\int \rho g A(y)D(y)\,dy$; hydrostatic force $F=\int \rho g\,(\text{depth})\,w(y)\,dy$; centres of mass from first moments.
+- **Economics and biology:** consumer surplus $\int_0^{x^*}[D(x)-p^*]\,dx$, producer surplus $\int_0^{x^*}[p^*-S(x)]\,dx$; cardiac output $F=A/\int_0^\infty c(t)\,dt$.
+- **Probability:** density $f\ge 0$ with $\int f=1$; $P(a\le X\le b)=\int_a^b f$; mean $\mu=\int x f(x)\,dx$ when absolutely convergent; exponential mean $1/\lambda$, median $(\ln 2)/\lambda$.
+- **Caution:** heavy-tailed densities such as Cauchy normalise but have no finite mean; symmetric cancellation gives a principal value, not an expectation.
+</Synthesis>

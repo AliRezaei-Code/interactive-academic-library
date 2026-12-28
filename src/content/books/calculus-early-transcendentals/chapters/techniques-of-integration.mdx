@@ -1,0 +1,367 @@
+export const ibpSteps = [
+  {
+    op: 'Integrate the product rule over an interval',
+    from: String.raw`\frac{d}{dx}\left[u(x)v(x)\right] = u'(x)v(x) + u(x)v'(x)`,
+    to: String.raw`u(x)v(x) = \int v(x)\,u'(x)\,dx + \int u(x)\,v'(x)\,dx`,
+    why: String.raw`The product rule expresses the derivative of a product as a sum. Integrating both sides with respect to $x$ reverses each derivative, so the left side becomes $u(x)v(x)$ and the right side splits into two integrals by linearity. Each integral is an indefinite integral, so a single arbitrary constant is understood on the right.`,
+    geometry: 'The product $uv$ is a boundary quantity: it records the value of the product at the endpoints once the identity is made definite. The two integrals distribute the change of the product between changes in $u$ and changes in $v$.',
+  },
+  {
+    op: 'Move one integral to the other side',
+    from: String.raw`u(x)v(x) = \int v\,du + \int u\,dv`,
+    to: String.raw`\int u\,dv = u(x)v(x) - \int v\,du`,
+    why: String.raw`Write $du = u'(x)\,dx$ and $dv = v'(x)\,dx$ in the two integrals. Subtracting $\int v\,du$ from both sides isolates the integral $\int u\,dv$. This is the integration-by-parts formula: it trades the integral $\int u\,dv$ for the boundary product $uv$ and the integral $\int v\,du$.`,
+    identity: String.raw`\int u\,dv + \int v\,du = uv`,
+  },
+  {
+    op: 'Apply the formula to the integral of x times e to the x',
+    from: String.raw`\int x e^x\,dx`,
+    to: String.raw`\int x e^x\,dx = x e^x - \int e^x\,dx`,
+    why: String.raw`Choose $u = x$ because its derivative is the simpler function $1$, and choose $dv = e^x\,dx$ because its antiderivative $v = e^x$ is immediate. Then $du = dx$ and the new integral is $\int v\,du = \int e^x\,dx$, which is easier than the original product.`,
+    identity: String.raw`u = x,\quad dv = e^x\,dx,\quad du = dx,\quad v = e^x`,
+  },
+  {
+    op: 'Evaluate the remaining integral and check by differentiating',
+    from: String.raw`\int x e^x\,dx = x e^x - \int e^x\,dx`,
+    to: String.raw`\int x e^x\,dx = x e^x - e^x + C = (x-1)e^x + C`,
+    why: String.raw`The remaining integral is elementary: $\int e^x\,dx = e^x$. Differentiating the claimed antiderivative gives $(x-1)e^x + e^x = x e^x$, which matches the integrand. The constant $C$ accounts for the entire family of antiderivatives.`,
+    geometry: 'The boundary term $x e^x$ and the correction $-e^x$ combine so that the slope of $(x-1)e^x$ is exactly the height $x e^x$ of the original integrand at every $x$.',
+  },
+];
+
+export const simpsonSteps = [
+  {
+    op: 'Fit a parabola through three equally spaced samples',
+    from: String.raw`p(t) = At^2 + Bt + C,\qquad p(-h)=y_0,\quad p(0)=y_1,\quad p(h)=y_2`,
+    to: String.raw`C = y_1,\qquad B = \frac{y_2-y_0}{2h},\qquad A = \frac{y_0-2y_1+y_2}{2h^2}`,
+    why: String.raw`Substituting $t=0$ gives $C=y_1$. Substituting $t=h$ and $t=-h$ gives two linear equations in $A$ and $B$. Adding those equations cancels $B$ and determines $A$; subtracting cancels $A$ and determines $B$. The three conditions determine the unique quadratic interpolant through the three sample points.`,
+    identity: String.raw`p(h)+p(-h) = 2Ah^2 + 2C,\qquad p(h)-p(-h) = 2Bh`,
+  },
+  {
+    op: 'Integrate the parabola over the symmetric panel',
+    from: String.raw`\int_{-h}^{h} \left(At^2 + Bt + C\right)\,dt = \frac{2}{3}Ah^3 + 2Ch`,
+    to: String.raw`\int_{-h}^{h} p(t)\,dt = \frac{h}{3}\left(y_0 + 4y_1 + y_2\right)`,
+    why: String.raw`The odd term $Bt$ integrates to zero over the symmetric interval $[-h,h]$. Substituting $A$ and $C$ gives $\frac{2}{3}h^3\cdot\frac{y_0-2y_1+y_2}{2h^2} + 2y_1h = \frac{h}{3}(y_0-2y_1+y_2+6y_1) = \frac{h}{3}(y_0+4y_1+y_2)$. The midpoint receives weight four and the two endpoints weight one.`,
+    geometry: String.raw`The area under the parabola through the three points is the Simpson approximation on a single panel of width $2h$. Because a parabola captures constant, linear, and quadratic bending, the rule is exact for all polynomials of degree at most three, whereas the trapezoid rule is exact only for lines.`,
+  },
+  {
+    op: 'Sum adjacent panels over the full interval',
+    from: String.raw`\int_a^b f(x)\,dx \approx \sum_{k=0}^{n/2-1} \frac{h}{3}\left(y_{2k}+4y_{2k+1}+y_{2k+2}\right)`,
+    to: String.raw`S_n = \frac{h}{3}\left[y_0 + 4\sum_{i\text{ odd}} y_i + 2\sum_{i\text{ even}} y_i + y_n\right],\qquad h = \frac{b-a}{n}`,
+    why: String.raw`Divide $[a,b]$ into an even number $n$ of subintervals of width $h=(b-a)/n$ and apply the single-panel formula to each pair of subintervals. Every interior grid point belongs to two adjacent panels: points at odd indices appear as midpoints and receive weight $4$, while interior points at even indices appear as endpoints of two panels and receive weight $1+1=2$. The outer endpoints appear once and keep weight $1$.`,
+    identity: String.raw`n \text{ even},\qquad x_i = a + ih,\qquad y_i = f(x_i)`,
+  },
+];
+
+<PrereqNote>
+You need the Fundamental Theorem of Calculus and the substitution rule, since every technique here produces an antiderivative or transforms one. You should also differentiate fluently—product, chain, and quotient rules—because checking an antiderivative by differentiation is the fastest way to catch a sign or factor error. Algebraic readiness matters too: factoring quadratics, polynomial long division, partial-fraction bookkeeping, and the Pythagorean and half-angle identities for sine and cosine. Finally, you should be comfortable with limits at infinity and one-sided limits, because improper integrals are defined by limits.
+</PrereqNote>
+
+The previous chapters produced the definite integral and two ways to compute it: find an antiderivative and apply the Fundamental Theorem, or slice the region into rectangles and take a limit. Integration by substitution handled integrands that are derivatives of a composition. That leaves a large remainder. Products such as $x e^x$, powers such as $\sin^4\theta$, square roots such as $\sqrt{9-x^2}$, and rational expressions such as $1/(x^2-1)$ do not yield to substitution alone. This chapter builds a toolkit for those cases, and equally important, teaches when to stop searching for a formula.
+
+The toolkit has three exact algebraic methods—integration by parts, trigonometric techniques, and partial fractions—and two broader strategies. One is numerical: approximate a definite integral with the trapezoid, midpoint, or Simpson rule and track the error as the mesh is refined. The other is analytic caution: classify an integral as improper when an interval is infinite or an integrand blows up, and decide convergence by taking limits rather than manipulating symbols blindly. The chapter closes with the recognition that many perfectly natural integrals, including the Gaussian integral $\int_{-\infty}^{\infty} e^{-x^2}\,dx$, have no elementary antiderivative even though their definite values are meaningful.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 7, pp. 520–591.</SourceRef>
+
+## 1. Integration by parts: reversing the product rule
+
+Every differentiation rule can be read backward as an integration rule. Substitution reverses the chain rule. Integration by parts reverses the product rule, and it is the main tool when the integrand is a product of two different families of functions, such as a polynomial times an exponential, a polynomial times a sine, or a logarithm with no apparent partner.
+
+<Definition term="Integration by parts" symbol={String.raw`\int u\,dv = uv - \int v\,du`}>
+Let $u$ and $v$ be differentiable functions of $x$ on an interval. Writing $du = u'(x)\,dx$ and $dv = v'(x)\,dx$, the product rule integrated over the interval gives $\int u\,dv = uv - \int v\,du$. On a definite interval $[a,b]$ the identity carries a boundary term: $\int_a^b u\,dv = [uv]_a^b - \int_a^b v\,du$. The method succeeds when the new integral $\int v\,du$ is easier than the original, or when repeated application returns a multiple of the original integral that can be solved for algebraically.
+</Definition>
+
+<Intuition>
+Think of the product $uv$ as a rectangle whose width and height both change. The change in area has two pieces: a strip from widening $u$ against the current height $v$, and a strip from growing $v$ against the current width $u$. Integration by parts says that the total change in the product is accounted for by one of those strips plus a boundary term, leaving the other strip to be computed. Choosing $u$ wisely means choosing the strip whose integral is simpler: pick $u$ to be the factor that gets simpler when differentiated, and $dv$ to be the factor that is easy to integrate.
+</Intuition>
+
+The usual guide is the mnemonic LIATE for the choice of $u$: logarithmic, inverse trigonometric, algebraic, trigonometric, exponential, in roughly that priority. The mnemonic is not a theorem; it is a summary of which functions become simpler under differentiation and which have immediate antiderivatives. When a definite integral is evaluated, the boundary term $[uv]_a^b$ must be substituted immediately, because the correction integral is still a definite integral over the same interval.
+
+<Derivation title="Integration by parts from the product rule, applied to x e to the x" steps={ibpSteps} />
+
+<WorkedExample title="Integrating x squared times e to the x by applying parts twice" difficulty="Intermediate">
+
+Find $\int x^2 e^x\,dx$. The integrand is a degree-two polynomial times an exponential, so one application of parts will lower the polynomial degree by one rather than eliminate it.
+
+<Step n={1} title="First choice of factors">
+Take $u = x^2$ and $dv = e^x\,dx$. Then $du = 2x\,dx$ and $v = e^x$. The formula gives $\int x^2 e^x\,dx = x^2 e^x - 2\int x e^x\,dx$. The new integral is lower in polynomial degree, so the choice improved the problem.
+</Step>
+
+<Step n={2} title="Second application to the remaining integral">
+For $\int x e^x\,dx$, choose $u = x$ and $dv = e^x\,dx$, so $du = dx$ and $v = e^x$. Then $\int x e^x\,dx = x e^x - \int e^x\,dx = x e^x - e^x$.
+</Step>
+
+<Step n={3} title="Assemble and include the constant">
+Substituting the second result into the first gives $\int x^2 e^x\,dx = x^2 e^x - 2(x e^x - e^x) + C = e^x(x^2 - 2x + 2) + C$.
+</Step>
+
+<Step n={4} title="Differentiate to check">
+Differentiating $e^x(x^2 - 2x + 2)$ gives $e^x(x^2 - 2x + 2) + e^x(2x - 2) = e^x(x^2) = x^2 e^x$. At $x=0$ the antiderivative equals $2 + C$, while the derivative at every $x$ matches the integrand, so the family is correct. In a definite integral such as $\int_0^1 x^2 e^x\,dx$, substitution of endpoints gives $[e^x(x^2-2x+2)]_0^1 = e - 2 \approx 0.7183$.
+</Step>
+
+</WorkedExample>
+
+Two special cases deserve names. If repeated parts returns the original integral with a coefficient, move that term to the left and solve algebraically; $\int e^x \sin x\,dx$ is the standard example, yielding $\frac{1}{2}e^x(\sin x - \cos x) + C$. If the integrand is a lone logarithm or inverse trigonometric function, take $dv = dx$ and $v = x$; thus $u = \ln x$, $dv = dx$ gives $\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = x\ln x - x + C$. A reduction formula generalises the same pattern: integrating $x^n e^x$ lowers $n$ by one at a time.
+
+## 2. Trigonometric integrals and trigonometric substitution
+
+Trigonometric integrals come in two flavours. The first is a product of powers of sine and cosine, or of tangent and secant. The second contains a square root of a quadratic, which a trigonometric substitution turns into a single trigonometric function. Both rely on the same small set of identities, especially $\sin^2\theta + \cos^2\theta = 1$, $\cos^2\theta = \frac{1+\cos 2\theta}{2}$, $\sin^2\theta = \frac{1-\cos 2\theta}{2}$, and $\sec^2\theta = 1 + \tan^2\theta$.
+
+For $\int \sin^m x\cos^n x\,dx$, inspect the parity of the exponents. If $n$ is odd, save one cosine and write the rest as $\cos^2 x = 1-\sin^2 x$, then substitute $u=\sin x$. If $m$ is odd, do the symmetric thing with $u=\cos x$. If both are even, use half-angle identities to lower powers; for instance, $\int \sin^2 x\,dx = \int \frac{1-\cos 2x}{2}\,dx = \frac{x}{2} - \frac{\sin 2x}{4} + C$. Mixed powers of tangent and secant follow the same parity bookkeeping, using $\sec^2 x\,dx = d(\tan x)$ when the secant power is even and $\sec x\tan x\,dx = d(\sec x)$ when the tangent power is odd.
+
+<Definition term="Trigonometric substitution" symbol={String.raw`\sqrt{a^2-x^2}:\ x=a\sin\theta`}>
+The three reference substitutions are chosen to collapse a square root through a Pythagorean identity: for $\sqrt{a^2-x^2}$ use $x = a\sin\theta$ with $-\frac{\pi}{2}\le\theta\le\frac{\pi}{2}$; for $\sqrt{a^2+x^2}$ use $x = a\tan\theta$ with $-\frac{\pi}{2}\lt\theta\lt\frac{\pi}{2}$; for $\sqrt{x^2-a^2}$ use $x = a\sec\theta$ with $0\le\theta\lt\frac{\pi}{2}$ or $\pi\le\theta\lt\frac{3\pi}{2}$. After substituting and simplifying, integrate in $\theta$, then return to $x$ using a right triangle whose sides are read from the substitution.
+</Definition>
+
+A short example shows the method without hiding the geometry. For $\int \frac{dx}{\sqrt{4-x^2}}$, set $x = 2\sin\theta$, so $dx = 2\cos\theta\,d\theta$ and $\sqrt{4-x^2} = 2\cos\theta$ on the principal range. The integral becomes $\int d\theta = \theta + C = \arcsin(x/2) + C$. For $\int \sqrt{4-x^2}\,dx$, the same substitution produces $4\int\cos^2\theta\,d\theta = 2\theta + \sin 2\theta + C$, and the double-angle identity $\sin 2\theta = 2\sin\theta\cos\theta$ with the triangle gives $\frac{x}{2}\sqrt{4-x^2} + 2\arcsin(x/2) + C$. Differentiating confirms the formula: the radical terms cancel into $\sqrt{4-x^2}$.
+
+<Rigor>
+Every trigonometric substitution requires a restriction on $\theta$ that makes the substitution invertible on the relevant $x$-interval and makes the square root simplify with a definite sign. For $x=a\sin\theta$ on $[-\pi/2,\pi/2]$, $\cos\theta\ge 0$, so $\sqrt{a^2-x^2} = a\cos\theta$. For $x=a\tan\theta$ on $(-\pi/2,\pi/2)$, $\sec\theta\gt 0$, so $\sqrt{a^2+x^2} = a\sec\theta$. For $x=a\sec\theta$ one must track the sign of $\tan\theta$, which is why the range is split into two intervals. Omitting the range can silently reverse a sign in the radical even when the final antiderivative looks plausible.
+</Rigor>
+
+## 3. Partial fractions and a strategy for integration
+
+Any rational function whose numerator has degree at least that of the denominator first undergoes polynomial long division. The quotient is a polynomial and the remainder is a proper rational function. Partial fractions then decomposes the proper part according to the real factorization of the denominator: distinct linear factors $(x-r)$ get constants $A/(x-r)$; repeated linear factors get a full chain $A_1/(x-r) + A_2/(x-r)^2 + \dots$; distinct irreducible quadratic factors $(x^2+px+q)$ get numerators of the form $Bx+C$; and repeated quadratics get a chain of such terms. The constants are found by clearing denominators, substituting convenient roots, and equating coefficients.
+
+For example, $\frac{1}{x^2-1} = \frac{1}{(x-1)(x+1)} = \frac{A}{x-1} + \frac{B}{x+1}$. Clearing denominators gives $1 = A(x+1) + B(x-1)$. Setting $x=1$ gives $A = \frac{1}{2}$, and setting $x=-1$ gives $B = -\frac{1}{2}$. Hence
+$$
+\int \frac{dx}{x^2-1} = \frac{1}{2}\ln|x-1| - \frac{1}{2}\ln|x+1| + C = \frac{1}{2}\ln\left|\frac{x-1}{x+1}\right| + C.
+$$
+An irreducible quadratic such as $x^2+1$ contributes $\int \frac{dx}{x^2+1} = \arctan x + C$, while a quadratic with a linear numerator is split into a logarithmic part from its derivative and an arctangent part after completing the square.
+
+<Intuition>
+A strategy for integration is a decision tree, not a single trick. First try to simplify the integrand algebraically or with an identity: expand, factor, combine fractions, or use a trigonometric identity. Next look for a substitution, especially an inner function whose derivative is present up to a constant. If the integrand is a product of unlike families, try integration by parts. If it involves a radical of a quadratic, try trigonometric substitution. If it is a rational function, use partial fractions. If none of these applies, inspect a table or a computer algebra system, and if no elementary antiderivative exists, switch to numerical quadrature. At every stage, differentiation gives a cheap check.
+</Intuition>
+
+The order is not rigid. A substitution can turn a rational function into a simpler one; a trigonometric identity can reveal a substitution; and integration by parts can produce a rational integral that partial fractions finishes. What matters is that each step moves toward a known form, and that the final answer is differentiated before it is trusted.
+
+## 4. Approximate integration: when antiderivatives fail
+
+The function $e^{-x^2}$ is continuous everywhere, so $\int_0^1 e^{-x^2}\,dx$ exists as a number. Yet no elementary antiderivative of $e^{-x^2}$ exists: it cannot be written as a finite combination of the standard functions. The same is true of $\frac{\sin x}{x}$ and $\sqrt{1+x^4}$. For definite integrals of such functions, numerical approximation is not a concession; it is the primary method.
+
+<Definition term="Composite trapezoidal and Simpson rules" symbol={String.raw`T_n,\ S_n`}>
+Divide $[a,b]$ into $n$ equal subintervals with grid points $x_i = a + ih$, $h = (b-a)/n$, and values $y_i = f(x_i)$. The composite trapezoidal rule is $T_n = h\left[\frac{y_0+y_n}{2} + \sum_{i=1}^{n-1} y_i\right]$. The composite Simpson rule, defined for even $n$, is $S_n = \frac{h}{3}\left[y_0 + 4\sum_{i\text{ odd}} y_i + 2\sum_{i\text{ even},\,1\le i\le n-1} y_i + y_n\right]$. Both are weighted averages of samples of $f$.
+</Definition>
+
+<Derivation title="Simpson's rule from a parabola through three sample points" steps={simpsonSteps} />
+
+The midpoint rule $M_n = h\sum_{i=1}^{n} f(\bar x_i)$ evaluates at subinterval midpoints and, like the trapezoid rule, has error of order $h^2$: if $f''$ is bounded on $[a,b]$, then $|E_T| \le \frac{(b-a)}{12}h^2\max|f''|$ and a similar bound holds for $M_n$. Simpson's rule combines the parabola idea over pairs of subintervals and has error
+$$
+\int_a^b f(x)\,dx - S_n = -\frac{(b-a)^5}{180n^4} f^{(4)}(\xi)
+$$
+for some $\xi$ in $(a,b)$ when $f^{(4)}$ is continuous. Since $h = (b-a)/n$, this is $O(h^4)$: doubling $n$ reduces the error by roughly a factor of sixteen. Simpson's rule is exact for every polynomial of degree at most three, because each panel is fitted to a parabola that matches cubic variation through the panel endpoints.
+
+<InteractiveEquation
+  title="Quadrature error for the integral of sine from 0 to pi s"
+  formula={String.raw`T_n = h\left[\frac{f(x_0)+f(x_n)}{2}+\sum_{i=1}^{n-1}f(x_i)\right],\qquad S_n = \frac{h}{3}\left[f(x_0)+f(x_n)+4\sum_{i\text{ odd}}f(x_i)+2\sum_{i\text{ even}}f(x_i)\right]`}
+  symbols={[
+    { symbol: 's', label: 'Upper limit b = π s', meaning: 'The interval is [0, b] with b = π s, so s = 1 corresponds to the half-period [0, π].' },
+    { symbol: 'n', label: 'Number of subintervals', meaning: 'The mesh has n equal subintervals of width h = b/n. The slider keeps n even so Simpson’s rule is defined.' },
+    { symbol: 'T_n', label: 'Trapezoidal estimate', meaning: 'Composite trapezoid approximation to the integral of sin x on [0, b]. Its error is O(h²).' },
+    { symbol: 'S_n', label: 'Simpson estimate', meaning: 'Composite Simpson approximation on the same grid. Its error is O(h⁴) for smooth integrands.' },
+  ]}
+  controls={[
+    { key: 's', label: 'Upper limit b / π', min: 0.25, max: 1.5, step: 0.05, defaultValue: 1 },
+    { key: 'n', label: 'Subintervals n', min: 4, max: 64, step: 2, defaultValue: 8 },
+  ]}
+  readout={(v) => {
+    const b = Math.PI * v.s;
+    const n = Math.round(v.n);
+    const h = b / n;
+    const f = (x) => Math.sin(x);
+    let trap = (f(0) + f(b)) / 2;
+    for (let i = 1; i !== n; i += 1) trap += f(i * h);
+    trap *= h;
+    let simp = f(0) + f(b);
+    for (let i = 1; i !== n; i += 1) simp += (i % 2 === 1 ? 4 : 2) * f(i * h);
+    simp *= h / 3;
+    const exact = 1 - Math.cos(b);
+    const errT = Math.abs(exact - trap);
+    const errS = Math.abs(exact - simp);
+    return [
+      { label: 'Step size h = b/n', value: h.toFixed(5) },
+      { label: 'Exact value 1 − cos b', value: exact.toFixed(6), tone: 'accent' },
+      { label: 'Trapezoid T_n', value: trap.toFixed(6) },
+      { label: 'Trapezoid error', value: errT.toExponential(2), tone: 'red' },
+      { label: 'Simpson S_n', value: simp.toFixed(6) },
+      { label: 'Simpson error', value: errS.toExponential(2), tone: 'green' },
+    ];
+  }}
+  note="At b = π and n = 4, the trapezoid value is 1.896119 with error 0.103881, while Simpson gives 2.004560 with error 0.004560. Double n to 8: the trapezoid error falls to 0.025768 and the Simpson error to 0.000269. The factors are about four and sixteen, matching O(h²) against O(h⁴)."
+/>
+
+The widget demonstrates the practical meaning of the error formula. At $b=\pi$ the exact integral of $\sin x$ is $2$. With $n=4$ the trapezoid rule gives $T_4 \approx 1.896119$ and misses by $0.103881$, while Simpson gives $S_4 \approx 2.004560$ and misses by only $0.004560$. Doubling the mesh to $n=8$ reduces the trapezoid error to about $0.025768$ and the Simpson error to about $0.000269$. Both rules converge, but at very different rates. For a smooth integrand, Simpson's rule on a modest number of subintervals typically reaches six digits before the trapezoid rule reaches three.
+
+## 5. Improper integrals and convergence
+
+An integral is improper when the interval of integration is unbounded or the integrand becomes unbounded at one or more points. In either case the integral is not defined by a finite Riemann sum directly; it is defined by a limit of proper integrals. The distinction matters because algebraic manipulation can produce a finite-looking answer for an integral that actually diverges.
+
+<Definition term="Improper integral and convergence">
+If $f$ is continuous on $[a,\infty)$, then $\int_a^{\infty} f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx$, and the integral converges when this limit exists as a finite number. If $f$ has a vertical asymptote at $b$, then $\int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx$. If a singularity lies inside $(a,b)$, or if both endpoints are problematic, the integral converges only when each separate improper integral converges on its own; the split point must be chosen inside the interval, and the sum of the separate limits is independent of that choice when they exist.
+</Definition>
+
+The benchmark is the $p$-test. For $p\ne 1$,
+$$
+\int_1^{t} \frac{dx}{x^p} = \frac{t^{1-p}-1}{1-p},
+$$
+which has a finite limit as $t\to\infty$ exactly when $p\gt 1$, in which case the value is $\frac{1}{p-1}$. For $p=1$ the antiderivative is $\ln t$, which grows without bound, so $\int_1^\infty \frac{dx}{x}$ diverges. Near zero the roles reverse: $\int_0^1 \frac{dx}{x^p}$ converges exactly when $p\lt 1$, and $\int_0^1 x^{-1/2}\,dx = 2$. The comparison test transfers these benchmarks to other integrands: if $0\le f(x)\le g(x)$ for large $x$ and $\int g$ converges, then $\int f$ converges; if $f(x)\ge g(x)\ge 0$ and $\int g$ diverges, then $\int f$ diverges.
+
+As an example that combines parts with a limit, consider $\int_1^{\infty} \frac{\ln x}{x^2}\,dx$. Integrating by parts with $u=\ln x$ and $dv=x^{-2}\,dx$ gives $v=-1/x$, so the antiderivative is $-\frac{\ln x}{x} - \frac{1}{x}$. At the upper endpoint both terms tend to zero, and at $x=1$ the antiderivative equals $-1$. Hence the improper integral equals $1$. Convergence is not the same as absolute convergence: $\int_1^{\infty}\frac{\sin x}{x}\,dx$ converges by Dirichlet's test while $\int_1^{\infty}\frac{|\sin x|}{x}\,dx$ diverges, so splitting the integrand into positive and negative parts is not a valid evaluation strategy for conditionally convergent integrals.
+
+<InteractiveEquation
+  title="Improper integral of x to the minus p over [1, B]"
+  formula={String.raw`\int_1^{B} x^{-p}\,dx = \begin{cases}\dfrac{B^{1-p}-1}{1-p}, & p\neq 1, \\ \ln B, & p=1,\end{cases}\qquad \lim_{B\to\infty}\int_1^{B} x^{-p}\,dx = \begin{cases}\dfrac{1}{p-1}, & p\gt 1, \\ \infty, & p\le 1.\end{cases}`}
+  symbols={[
+    { symbol: 'p', label: 'Exponent in the integrand', meaning: 'The integrand is x raised to the power minus p on the interval from 1 to B.' },
+    { symbol: 'B', label: 'Truncation point', meaning: 'Upper endpoint of the proper integral. The improper integral is the limit of these values as B grows without bound.' },
+    { symbol: '1/(p-1)', label: 'Convergent limit', meaning: 'When p is greater than 1, the finite limiting value of the integral as B approaches infinity.' },
+  ]}
+  controls={[
+    { key: 'p', label: 'Exponent p', min: 0.5, max: 2.5, step: 0.05, defaultValue: 1.5 },
+    { key: 'B', label: 'Upper endpoint B', min: 2, max: 60, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const p = v.p;
+    const B = v.B;
+    const value = p === 1 ? Math.log(B) : (Math.pow(B, 1 - p) - 1) / (1 - p);
+    const converges = p > 1;
+    const limit = converges ? 1 / (p - 1) : NaN;
+    return [
+      { label: 'Truncated integral from 1 to B', value: value.toFixed(5), tone: 'accent' },
+      { label: 'Limit as B → ∞', value: converges ? limit.toFixed(5) : 'Diverges to +∞', tone: converges ? 'green' : 'red' },
+      { label: 'Remaining tail beyond B', value: converges ? Math.abs(limit - value).toFixed(5) : 'Not finite', tone: converges ? 'green' : 'red' },
+      { label: 'Verdict for p', value: converges ? 'p > 1: converges' : (p === 1 ? 'p = 1: logarithmic divergence' : 'p < 1: diverges like a power') },
+    ];
+  }}
+  note="Set p = 1.5: the truncated integral at B = 10 is about 1.3675 and the tail to infinity is about 0.6325, with limit 2. Move p below 1 and the verdict turns red: the truncated values keep growing without approaching a finite number. At p = 1 the value is ln B, which increases forever but very slowly."
+/>
+
+## 6. Singularities, conditional convergence, and a common error
+
+<Misconception belief="If an integrand is undefined or unbounded at one point inside the interval, you can still apply the Fundamental Theorem of Calculus across that point and the answer is the difference of antiderivatives at the endpoints.">
+The Fundamental Theorem requires an antiderivative that is continuous on the whole closed interval, so it cannot be applied across a vertical asymptote. The integral $\int_{-1}^{1} \frac{dx}{x^2}$ is the standard trap: the antiderivative $-1/x$ suggests $[-1/x]_{-1}^{1} = -1 - 1 = -2$, which is impossible because the integrand is positive everywhere it is defined. Splitting at the singularity gives $\int_{-1}^{0} x^{-2}\,dx + \int_{0}^{1} x^{-2}\,dx$. Each piece is a limit: $\lim_{t\to 0^-}\int_{-1}^{t} x^{-2}\,dx = \lim_{t\to 0^-}(1 - 1/t) = \infty$, and the piece on the right diverges as well. The integral diverges, and its symmetric Cauchy principal value, $\lim_{\varepsilon\to0^+}\left(\int_{-1}^{-\varepsilon}+\int_{\varepsilon}^{1}\right)\frac{dx}{x^2}$, does not exist either because each side is infinite. A finite symmetric prescription for an odd integrand, such as $\int_{-1}^1 \frac{dx}{x}$ assigned principal value $0$, is a different definition and does not make the ordinary improper integral converge.
+</Misconception>
+
+<Counterexample title="An unbounded integrand with finite area">
+Unboundedness at an endpoint does not by itself imply divergence. On $[0,1]$, the function $x^{-1/2}$ blows up at zero, yet $\int_0^1 x^{-1/2}\,dx = \lim_{t\to0^+}[2\sqrt{x}]_t^1 = 2$. By contrast $\int_0^1 x^{-2}\,dx = \lim_{t\to0^+}[1/t - 1] = \infty$. Both integrands are positive and blow up at the same endpoint; the difference is the exponent in the singularity. The $p$-test for $\int_0^1 x^{-p}\,dx$ converges exactly when $p\lt 1$, so the size of the spike is not the deciding factor—its integrability is.
+</Counterexample>
+
+<Why question="Why does integration by parts reverse the product rule, and why do some elementary-looking integrals require numerical or special-function answers?">
+  <WhyLevel title="Intuition" depth={1}>
+    Differentiation is local and mechanical: the product rule tells you how a product changes. Integration is global and asks you to reconstruct a function from its rate of change. Reversing a local rule therefore gives a trade rather than an algorithm: integration by parts lets you swap one integral for another plus a boundary term. Sometimes the trade lowers complexity, as when differentiating $x^2$ kills it and integrating $e^x$ leaves it unchanged. Sometimes the trade cycles, producing the same integral again so that algebra can solve for it. And sometimes no sequence of trades reaches a known form, because the integrand has no antiderivative built from elementary functions.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Integration by parts is the identity $\int u v' = uv - \int u' v$, valid whenever $u$ and $v$ are differentiable and the integrals exist. The choice of $u$ controls how much differentiation simplifies one factor; the choice of $dv$ controls whether the other factor has an elementary antiderivative. Partial fractions rests on the Fundamental Theorem of Algebra: every real polynomial factors into linear and irreducible quadratic factors over the reals, and each corresponding simple fraction integrates to a logarithm or an arctangent. Trigonometric substitution is the chain rule in reverse after a Pythagorean identity removes a square root. Numerical rules are divided-difference approximations: the trapezoid rule replaces the integrand by a line on each subinterval, Simpson by a parabola on each pair, and the error comes from the first derivative order the interpolant cannot reproduce.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    The elementary functions form a differential field closed under differentiation but not under antiderivation. Liouville's theorem identifies when an antiderivative of $f$ lies in an elementary extension of the field: it must be a sum of a rational part, logarithms of algebraic functions, and exponentials of integrals, with a finite algebraic obstruction. For example, $e^{-x^2}$ has no elementary antiderivative because its putative elementary primitive would force a non-elementary error function; the same obstruction applies to $\sin(x)/x$ and $1/\ln x$. This is not a statement about difficulty or about definite integrals. The definite Gaussian integral converges because the tail decays faster than any power, and its value $\sqrt{\pi}$ follows by squaring the integral and changing to polar coordinates, where $e^{-x^2-y^2}$ becomes a radial exponential.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Computer algebra systems implement decision procedures such as the Risch algorithm for elementary integrability, Hermite reduction for the rational part, and table lookups for special functions. When symbolic integration fails, adaptive quadrature combines a high-order rule with an error estimate from a paired lower-order rule, subdividing panels only where the estimated error exceeds tolerance. Gaussian quadrature chooses nodes and weights from orthogonal polynomials to integrate polynomials of degree up to $2m-1$ exactly with $m$ evaluations. Improper integrals appear throughout analysis and statistics: Laplace transforms integrate over $[0,\infty)$, probability densities integrate to one over the whole line, and expectations are improper integrals whose convergence must be checked separately from the normalisation of the density. The same convergence questions govern spectral methods, boundary integral equations, and the numerical evaluation of special functions.
+  </WhyLevel>
+</Why>
+
+<Research>
+Modern numerical software rarely relies on a single fixed-step rule. Adaptive Gauss–Kronrod quadrature embeds a high-order Gauss rule inside a Kronrod extension so that the difference between the two estimates controls local refinement; this is the default in many scientific libraries. Symbolic systems combine pattern matching, table integrals, and the Risch algorithm, then switch to numerical evaluation when the integral is definite and no elementary form exists. For integrals over infinite intervals, a standard transformation such as $x = \tan\theta$ or $x = t/(1-t)$ maps the infinite range to a finite one, or the algorithm uses a tail estimate from the asymptotics of the integrand. In statistics, normalising constants of posterior distributions are often high-dimensional integrals with no closed form, so Markov chain Monte Carlo and variational methods replace quadrature—while the one-dimensional convergence theory of this chapter remains the language used to justify integrability and tail behaviour.
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="calc-ch7-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.0973}
+  tolerance={0.001}
+  unit=""
+  hints={[
+    String.raw`Use integration by parts with $u = x$ and $dv = e^{2x}\,dx$.`,
+    String.raw`Then $du = dx$ and $v = \frac{1}{2}e^{2x}$, so the new integral is $\int_0^1 \frac{1}{2}e^{2x}\,dx$.`,
+    String.raw`Evaluate the boundary term $\left[\frac{x}{2}e^{2x}\right]_0^1$ separately from the remaining integral.`,
+  ]}
+  solution={String.raw`Let $u=x$ and $dv=e^{2x}\,dx$. Then $du=dx$ and $v=\frac{1}{2}e^{2x}$. Integration by parts gives $\int_0^1 x e^{2x}\,dx = \left[\frac{x}{2}e^{2x}\right]_0^1 - \int_0^1 \frac{1}{2}e^{2x}\,dx = \frac{e^2}{2} - \left[\frac{1}{4}e^{2x}\right]_0^1 = \frac{e^2}{2} - \frac{e^2-1}{4} = \frac{e^2+1}{4}$. Numerically, $e^2 \approx 7.389056$, so the value is about $8.389056/4 \approx 2.097264$.`}
+  wrongAnswers={[
+    { value: 3.6945, explanation: String.raw`This is $e^2/2$, the boundary term alone. The remaining integral $\int_0^1 \frac{1}{2}e^{2x}\,dx$ was not subtracted.` },
+    { value: 1.5973, explanation: String.raw`This is $(e^2-1)/4$, which reverses the sign of the boundary contribution. Check the lower limit of the second antiderivative: it contributes $+1/4$.` },
+    { value: 2.7183, explanation: String.raw`This is $e$, which comes from solving the wrong ODE or dropping the factor of $1/2$ in the antiderivative of $e^{2x}$.` },
+  ]}
+>
+Evaluate $\displaystyle \int_0^1 x e^{2x}\,dx$ to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch7-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'degree at most 1, because Simpson’s rule uses straight segments',
+    'degree at most 2, because Simpson’s rule uses parabolas',
+    'degree at most 3, because the parabola rule is exact for cubics as well as quadratics',
+    'every degree, because Simpson’s rule converges as n grows',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Degree one exactness is the trapezoidal rule’s property, not Simpson’s. Each panel of Simpson’s rule is fitted to a parabola through three points.',
+    1: 'Simpson’s rule is indeed built from parabolas, but the symmetric placement of the sample points makes the cubic term integrate to zero as well, so exactness extends to cubics.',
+    3: 'No fixed-step composite rule is exact for every polynomial degree. Convergence as n grows is a limiting statement about smooth functions, not exactness for a fixed n.',
+  }}
+  hints={[
+    'Test the rule on $f(x)=1$, $f(x)=x$, $f(x)=x^2$, and $f(x)=x^3$ over a symmetric panel $[-h,h]$.',
+    String.raw`For $f(x)=x^3$ on $[-h,h]$, the Simpson estimate is $\frac{h}{3}(-h^3+0+h^3)=0$, which equals the exact integral.`,
+  ]}
+  solution={String.raw`On a single panel $[-h,h]$, Simpson’s rule gives $\frac{h}{3}[f(-h)+4f(0)+f(h)]$. It is exact for $1$, $x$, and $x^2$ by construction because it integrates the interpolating parabola exactly. For $f(x)=x^3$, the exact integral over $[-h,h]$ is $0$ by odd symmetry, and the rule gives $\frac{h}{3}(-h^3+0+h^3)=0$. Hence Simpson’s rule is exact for all polynomials of degree at most three; for $x^4$ it is not, and the leading error term involves $f^{(4)}$.`}
+>
+With a fixed number of subintervals $n$, Simpson’s rule is exact for polynomials of which degree?
+</Exercise>
+
+<Exercise
+  id="calc-ch7-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Treat p not equal to 1 and p equal to 1 as separate antiderivative computations.',
+    String.raw`For $p \neq 1$, $\int_1^t x^{-p}\,dx = \frac{t^{1-p}-1}{1-p}$. Examine the sign of $1-p$ as $t\to\infty$.`,
+    String.raw`For $p = 1$, the antiderivative is $\ln t$, which diverges as $t\to\infty$.`,
+  ]}
+  solution={String.raw`By definition, $\int_1^{\infty} x^{-p}\,dx = \lim_{t\to\infty}\int_1^t x^{-p}\,dx$. If $p\neq 1$, the power rule gives $\int_1^t x^{-p}\,dx = \frac{t^{1-p}-1}{1-p}$. If $p\gt 1$, then $1-p\lt 0$, so $t^{1-p}\to 0$ as $t\to\infty$, and the limit is $\frac{-1}{1-p} = \frac{1}{p-1}$, a finite number; the integral converges. If $p\lt 1$, then $1-p\gt 0$, so $t^{1-p}\to\infty$, and the expression diverges to $+\infty$ because the denominator $1-p$ is positive. If $p=1$, the antiderivative is $\ln t$, which tends to $+\infty$. Therefore the integral converges exactly when $p\gt 1$, with value $1/(p-1)$.`}
+>
+Prove that the improper integral $\displaystyle \int_1^{\infty} \frac{dx}{x^p}$ converges if and only if $p\gt 1$, and find its value when it converges.
+</Exercise>
+
+<Exercise
+  id="calc-ch7-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.2027}
+  tolerance={0.001}
+  hints={[
+    String.raw`Factor the denominator and decompose $\frac{1}{x^2-1} = \frac{A}{x-1} + \frac{B}{x+1}$.`,
+    String.raw`The decomposition is $\frac{1}{x^2-1} = \frac{1/2}{x-1} - \frac{1/2}{x+1}$.`,
+    String.raw`Integrate to get $\frac{1}{2}\ln\left|\frac{x-1}{x+1}\right|$ and evaluate at $x=3$ and $x=2$.`,
+  ]}
+  solution={String.raw`Factor $x^2-1=(x-1)(x+1)$ and write $\frac{1}{x^2-1} = \frac{1/2}{x-1} - \frac{1/2}{x+1}$. An antiderivative is $\frac{1}{2}\ln|x-1| - \frac{1}{2}\ln|x+1| = \frac{1}{2}\ln\left|\frac{x-1}{x+1}\right|$. Evaluating from $2$ to $3$ gives $\frac{1}{2}\left[\ln\frac{2}{4} - \ln\frac{1}{3}\right] = \frac{1}{2}\left[\ln\frac{1}{2} + \ln 3\right] = \frac{1}{2}\ln\frac{3}{2}$. Since $\ln(1.5)\approx 0.405465$, the value is about $0.202733$.`}
+  wrongAnswers={[
+    { value: 0.4055, explanation: String.raw`This is $\ln(3/2)$ without the factor $1/2$ from the partial-fraction coefficients.` },
+    { value: -0.2027, explanation: String.raw`Sign reversal: the lower endpoint was subtracted from the upper endpoint, changing the sign of the result.` },
+    { value: 0.1438, explanation: String.raw`This is $\frac{1}{2}\ln(4/3)$, which comes from evaluating the endpoint ratio upside down.` },
+  ]}
+>
+Evaluate $\displaystyle \int_2^3 \frac{dx}{x^2-1}$ to four decimal places.
+</Exercise>
+
+## 8. Synthesis
+
+Integration is inverse differentiation, and each exact technique in this chapter is a differentiation rule read backward. Integration by parts undoes the product rule, producing a boundary term $uv$ and a new integral that is simpler or solvable by algebra. Trigonometric integrals use identities to reduce powers and parity, while trigonometric substitution uses a triangle and a Pythagorean identity to remove a quadratic radical. Partial fractions decomposes every proper rational function into pieces whose antiderivatives are logarithms and arctangents, relying on the factorization of the denominator over the reals. Together these methods cover the elementary cases, but not all cases: $\int e^{-x^2}\,dx$ has no elementary antiderivative, so definite integrals of such functions are evaluated by numerical rules whose error orders are known—$O(h^2)$ for trapezoid and midpoint, $O(h^4)$ for Simpson—or by special-function identities.
+
+Improper integrals bring limits back to the centre of the subject. An integral over an infinite interval or across a singularity is a limit of proper integrals, and convergence must be checked separately on each piece. The $p$-test gives the benchmark: $\int_1^\infty x^{-p}\,dx$ converges exactly when $p\gt 1$, and $\int_0^1 x^{-p}\,dx$ converges exactly when $p\lt 1$. Comparison and limit-comparison tests extend the verdict to integrands that can be bounded by powers. The mistake to avoid is applying the Fundamental Theorem across a singularity and reporting a finite negative number for a positive divergent integral.
+
+The decision process that ties the chapter together is diagnostic rather than mechanical. Simplify first; look for a substitution; classify a product; look at radicals and rational functions; test for a singularity or an infinite interval; and when no elementary antiderivative exists, approximate with an error estimate and refine. Numerical quadrature and symbolic integration are not rivals: symbolic methods produce exact antiderivatives where they exist, while quadrature supplies reliable values for the many definite integrals that arise in probability, physics, and engineering without closed forms. The next chapter uses these integration tools to measure arc length, surface area, work, hydrostatic force, centres of mass, and continuous probability distributions.
+
+<Synthesis title="Techniques of integration at a glance">
+- **Integration by parts:** $\int u\,dv = uv - \int v\,du$, with LIATE as a choice heuristic; repeated parts lowers polynomial degree, cyclic parts solves for the integral algebraically, and $dv=dx$ handles lone logarithms and inverse trigonometric functions.
+- **Trigonometric methods:** parity of exponents selects $u=\sin x$, $u=\cos x$, or half-angle reductions; the substitutions $x=a\sin\theta$, $x=a\tan\theta$, and $x=a\sec\theta$ remove $\sqrt{a^2-x^2}$, $\sqrt{a^2+x^2}$, and $\sqrt{x^2-a^2}$ with a reference triangle to return to $x$.
+- **Partial fractions:** divide first, factor the denominator over the reals, and integrate each linear factor to a logarithm and each irreducible quadratic to a logarithm plus an arctangent.
+- **Numerical integration:** $T_n$ and $M_n$ have $O(h^2)$ error, $S_n$ has $O(h^4)$ error and is exact for cubics; error bounds involve the second or fourth derivative and the mesh width.
+- **Improper integrals:** evaluate as limits over each singularity separately; $\int_1^\infty x^{-p}\,dx$ converges if and only if $p\gt 1$, while $\int_0^1 x^{-p}\,dx$ converges if and only if $p\lt 1$; the Gaussian integral $\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{\pi}$ is finite even though no elementary antiderivative exists.
+- **Next steps:** arc length uses the same substitution and trigonometric toolkit on $\sqrt{1+(f')^2}$; probability densities require proper normalisation and convergent first moments.
+</Synthesis>

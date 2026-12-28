@@ -1,0 +1,346 @@
+export const ftcSteps = [
+  {
+    op: 'Express the change in accumulated area as one integral',
+    from: String.raw`A(x+h) - A(x) = \int_a^{x+h} f(t)\,dt - \int_a^x f(t)\,dt`,
+    to: String.raw`A(x+h) - A(x) = \int_x^{x+h} f(t)\,dt`,
+    why: String.raw`The integral from $a$ to $x+h$ covers the region from $a$ to $x$ plus the thin strip from $x$ to $x+h$. Subtracting the first leaves the strip, which is the additivity property of the definite integral written in reverse.`,
+    geometry: String.raw`The accumulated area up to $x+h$ minus the accumulated area up to $x$ is the sliver between the vertical lines $t = x$ and $t = x+h$.`,
+  },
+  {
+    op: 'Divide by the width of the strip',
+    from: String.raw`A(x+h) - A(x) = \int_x^{x+h} f(t)\,dt`,
+    to: String.raw`\frac{A(x+h)-A(x)}{h} = \frac{1}{h}\int_x^{x+h} f(t)\,dt`,
+    why: String.raw`Dividing both sides by the nonzero width $h$ produces the difference quotient of $A$ on the left. On the right, dividing the strip's signed area by its width gives the average height of $f$ over the strip.`,
+  },
+  {
+    op: 'Apply the Mean Value Theorem for Integrals',
+    from: String.raw`\frac{1}{h}\int_x^{x+h} f(t)\,dt`,
+    to: String.raw`\frac{A(x+h)-A(x)}{h} = f(\xi_h) \quad \text{for some } \xi_h \text{ between } x \text{ and } x+h`,
+    why: String.raw`If $f$ is continuous on the closed interval with endpoints $x$ and $x+h$, it attains a minimum $m$ and a maximum $M$ there. The strip integral lies between $mh$ and $Mh$, so the average height lies between $m$ and $M$. By the Intermediate Value Theorem, $f$ takes that average value at some point $\xi_h$ in the strip.`,
+    identity: String.raw`m h \le \int_x^{x+h} f(t)\,dt \le M h`,
+  },
+  {
+    op: 'Let the strip width shrink to zero',
+    from: String.raw`\frac{A(x+h)-A(x)}{h} = f(\xi_h), \qquad x \le \xi_h \le x+h`,
+    to: String.raw`A'(x) = \lim_{h\to 0}\frac{A(x+h)-A(x)}{h} = \lim_{h\to 0} f(\xi_h) = f(x)`,
+    why: String.raw`As $h \to 0$ the point $\xi_h$ is squeezed toward $x$ because it lies between $x$ and $x+h$. Continuity of $f$ at $x$ then gives $f(\xi_h) \to f(x)$. The left side tends to the derivative $A'(x)$ by definition, so $A'(x) = f(x)$.`,
+    geometry: String.raw`Infinitely thin strips have area essentially height times width, so the rate at which area accumulates at $x$ is the height of the curve there.`,
+  },
+];
+
+<PrereqNote>
+You need continuity and limit laws from Chapter 2, differentiation rules including the chain rule from Chapter 3, and antiderivatives from Chapter 4. You should also be fluent with sigma notation and the identities for the sums of integers and squares, since the Riemann sum computations depend on them. Keep both directions of the Fundamental Theorem in view: one differentiates an integral, the other evaluates an integral with an antiderivative.
+</PrereqNote>
+
+Chapter 2 opened with two geometric problems: the tangent problem and the area problem. The derivative solved the tangent problem. This chapter solves the area problem and reveals that the two solutions are inverse operations. The starting idea is elementary: approximate a curved region by many thin rectangles, add their areas, and take a limit as the rectangles become thinner. The same construction computes distance travelled from a speedometer reading, total mass from a density, and total charge from a current.
+
+The limit of these rectangle sums is the **definite integral**. Its properties follow from the sum construction, and its evaluation becomes practical through the **Fundamental Theorem of Calculus**, which connects the integral to antiderivatives discovered in Chapter 4. With that theorem, the integral of a rate becomes net change, and the **substitution rule** handles compositions by reversing the chain rule. The interactive widgets below compute Riemann sums and differentiate an accumulation function live, so every claim can be checked numerically.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 5, pp. 406–467.</SourceRef>
+
+## 1. Area, distance, and Riemann sums
+
+Consider the region bounded by the graph of a positive continuous function $y = f(x)$, the $x$-axis, and the vertical lines $x = a$ and $x = b$. To approximate its area, divide $[a,b]$ into $n$ subintervals by choosing points $a = x_0 \lt x_1 \lt \cdots \lt x_n = b$. The $i$-th subinterval has width $\Delta x_i = x_i - x_{i-1}$. Pick a sample point $x_i^*$ anywhere in $[x_{i-1}, x_i]$ and build a rectangle of height $f(x_i^*)$ and width $\Delta x_i$. Its area is $f(x_i^*)\Delta x_i$, and the sum of all $n$ rectangle areas is a **Riemann sum**. When the subintervals have equal width $\Delta x = (b-a)/n$, the right-endpoint choice is $x_i = a + i\Delta x$ and the sum is written with sigma notation as $\sum_{i=1}^{n} f(x_i)\Delta x$.
+
+The same bookkeeping computes accumulated change. Suppose an object moves with velocity $v(t) \ge 0$ along a line. During a short time interval of length $\Delta t_i$, the distance travelled is approximately $v(t_i^*)\Delta t_i$. Adding these contributions gives a Riemann sum that approximates total distance, and the velocity graph turns that sum into the area under the curve. Area and distance are the same mathematical object viewed through two different pictures.
+
+<Definition term="Riemann sum" symbol="\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i">
+Given a partition $a = x_0 \lt x_1 \lt \cdots \lt x_n = b$ of $[a,b]$ with subinterval widths $\Delta x_i = x_i - x_{i-1}$ and sample points $x_i^* \in [x_{i-1}, x_i]$, the **Riemann sum** of $f$ on $[a,b]$ is $\sum_{i=1}^{n} f(x_i^*)\Delta x_i$. For equal subintervals of width $\Delta x = (b-a)/n$, the right-endpoint, left-endpoint, and midpoint rules correspond to $x_i^* = x_i$, $x_i^* = x_{i-1}$, and $x_i^* = (x_{i-1}+x_i)/2$.
+</Definition>
+
+For $f(x) = x^2$ on $[0,2]$ with $n = 4$ equal subintervals, $\Delta x = 0.5$ and the right endpoints are $0.5, 1, 1.5, 2$. The right Riemann sum is $R_4 = 0.5(0.25 + 1 + 2.25 + 4) = 3.75$. The exact area under the parabola is $8/3 \approx 2.6667$, so $R_4$ overestimates by $1.0833$ because the function is increasing. For general $n$ and general upper limit $b$, the right sum for $x^2$ on $[0,b]$ is
+$$
+R_n = \sum_{i=1}^{n} \left(\frac{ib}{n}\right)^2 \frac{b}{n} = \frac{b^3}{n^3}\sum_{i=1}^{n} i^2 = \frac{b^3(n+1)(2n+1)}{6n^2}.
+$$
+As $n \to \infty$ the factor $(n+1)(2n+1)/(6n^2)$ tends to $1/3$, so $R_n \to b^3/3$. The error has the exact formula $R_n - b^3/3 = b^3(1/(2n) + 1/(6n^2))$, which shrinks at the rate $1/n$ for this particular function.
+
+<Intuition>
+Zoom in on one thin strip under a smooth curve. The function barely changes across a strip of small width, so the strip is nearly a rectangle whose height is the function value and whose area is height times width. A Riemann sum adds up these nearly rectangular pieces. Refining the partition makes every strip thinner, so the rectangles hug the curve more closely and the sum approaches the exact area. At a jump discontinuity the approximation cannot improve, which is why the clean existence theorem is stated for continuous integrands.
+</Intuition>
+
+<InteractiveEquation
+  title="Right Riemann sums for the area under x² on [0, b]"
+  formula={String.raw`R_n = \sum_{i=1}^{n} (x_i)^2\,\Delta x = \frac{b^3(n+1)(2n+1)}{6n^2} \;\longrightarrow\; \int_0^b x^2\,dx = \frac{b^3}{3}`}
+  symbols={[
+    { symbol: 'b', label: 'Upper limit', meaning: 'Right endpoint of the interval [0, b]. The exact area under x² from 0 to b is b³/3.' },
+    { symbol: 'n', label: 'Number of rectangles', meaning: 'The partition has n equal subintervals, each of width Δx = b/n.' },
+    { symbol: 'R_n', label: 'Right Riemann sum', meaning: 'Sum of rectangle areas using the right endpoint of each subinterval as the sample point.' },
+    { symbol: '\\Delta x', label: 'Subinterval width', meaning: 'Common width b/n of every rectangle in the partition.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Upper limit b', min: 0.5, max: 4, step: 0.25, defaultValue: 2 },
+    { key: 'n', label: 'Rectangles n', min: 1, max: 100, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const n = Math.max(1, Math.round(v.n));
+    const dx = b / n;
+    const rn = Math.pow(b, 3) * (n + 1) * (2 * n + 1) / (6 * n * n);
+    const exact = Math.pow(b, 3) / 3;
+    const gap = rn - exact;
+    const rel = (gap / exact) * 100;
+    return [
+      { label: 'Width Δx = b/n', value: dx.toFixed(4) },
+      { label: 'Right sum R_n', value: rn.toFixed(4), tone: 'accent' },
+      { label: 'Exact integral b³/3', value: exact.toFixed(4) },
+      { label: 'Gap R_n − exact', value: gap.toFixed(4) },
+      { label: 'Relative gap', value: rel.toFixed(2) + '%' },
+      { label: 'Status', value: rel < 1 ? 'Within 1% of the exact area' : 'Overestimate: rectangles stick above the parabola', tone: rel < 1 ? 'green' : 'accent' },
+    ];
+  }}
+  note="With b = 2 and n = 4 the readout shows R_4 = 3.7500 against the exact 8/3 = 2.6667, a gap of 1.0833. Raise n to 100 and the gap falls to about 0.0401, close to the leading term b³/(2n) = 0.04. The right-endpoint rectangles always overestimate because x² is increasing, and the gap tends to zero as n grows without bound."
+/>
+
+The widget makes the limiting process visible. At $b = 2$ and $n = 4$, the right sum is $3.75$ and the exact integral is $8/3$. Increasing $n$ to $8$ gives $R_8 = 8 \cdot 9 \cdot 17 / (6 \cdot 64) = 1224/384 = 3.1875$, and at $n = 16$ the sum is about $2.9219$. The overestimate persists for every finite $n$ because a right-endpoint rectangle on an increasing function always sits above the curve, yet the gap shrinks toward zero. The limit does not require any particular $n$; it is the value that the sums approach.
+
+## 2. The definite integral
+
+Taking the limit of Riemann sums as the partition is refined beyond every bound produces the definite integral. The precise statement uses a mesh: for a partition with subintervals of widths $\Delta x_i$, the mesh is the largest width. If the Riemann sums approach the same number $I$ no matter how the sample points are chosen as the mesh tends to zero, then $f$ is integrable on $[a,b]$ and $I$ is its definite integral. Every continuous function on a closed interval is integrable, and so is every bounded function with finitely many jump discontinuities.
+
+<Definition term="Definite integral" symbol="\int_a^b f(x)\,dx = \lim_{\text{mesh}\to 0}\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i">
+The **definite integral** of $f$ from $a$ to $b$ is the number $I$ such that every Riemann sum over a partition of $[a,b]$ can be made within any prescribed tolerance of $I$ by choosing the mesh small enough. It is written $\int_a^b f(x)\,dx$. If $f(x) \ge 0$, the integral equals the geometric area under the graph; if $f$ takes both signs, the integral is the signed area, counting area below the $x$-axis as negative.
+</Definition>
+
+The definite integral inherits its properties from finite sums. For integrable functions $f$ and $g$ and constants $c$ and $k$, linearity gives $\int_a^b [c f(x) + k g(x)]\,dx = c\int_a^b f(x)\,dx + k\int_a^b g(x)\,dx$. Interval additivity says $\int_a^b f + \int_b^c f = \int_a^c f$ when all three integrals exist, regardless of the order of the points. Orientation is a convention: $\int_a^a f(x)\,dx = 0$, and swapping the limits negates the integral, $\int_b^a f(x)\,dx = -\int_a^b f(x)\,dx$. From the definition one also gets the comparison property: if $f(x) \le g(x)$ on $[a,b]$ then $\int_a^b f \le \int_a^b g$.
+
+Signed area is the first place where intuition needs calibration. For $f(x) = x$ on $[-1,1]$, the region below the axis on $[-1,0]$ and the region above on $[0,1]$ are congruent triangles of area $1/2$ each, and the integral is $1/2 - 1/2 = 0$. The geometric area between the graph and the axis is $1$, obtained by integrating $|x|$. Whenever a problem asks for geometric area, the integrand must be nonnegative on each piece or the integral must be split at the zeros of the function.
+
+## 3. The Fundamental Theorem of Calculus
+
+The derivative of an area accumulation recovers the height of the curve. This statement, the first part of the Fundamental Theorem of Calculus, is the precise sense in which differentiation and integration are inverse processes. Let $f$ be continuous on $[a,b]$ and define the accumulation function $A(x) = \int_a^x f(t)\,dt$ for $x \in [a,b]$. Geometrically $A(x)$ is signed area accumulated from $a$ to $x$. If $x$ moves slightly to the right by $h$, the newly added strip has width $h$ and height close to $f(x)$, so $A(x+h)-A(x)$ should be about $f(x)h$. Dividing by $h$ and letting $h \to 0$ makes the approximation exact.
+
+<Definition term="Fundamental Theorem of Calculus" symbol="\frac{d}{dx}\int_a^x f(t)\,dt = f(x), \qquad \int_a^b f(x)\,dx = F(b)-F(a)">
+**Part 1.** If $f$ is continuous on $[a,b]$, then $A(x) = \int_a^x f(t)\,dt$ is continuous on $[a,b]$ and differentiable on $(a,b)$, and $A'(x) = f(x)$. **Part 2.** If $f$ is continuous on $[a,b]$ and $F$ is any antiderivative of $f$ on $[a,b]$, then $\int_a^b f(x)\,dx = F(b) - F(a)$.
+</Definition>
+
+<Derivation title="Why differentiating accumulated area gives back the height" steps={ftcSteps} />
+
+Part 2 follows from Part 1 through the Mean Value Theorem. If $F$ is any antiderivative of $f$, then both $A$ and $F$ have derivative $f$ on $(a,b)$, so $A - F$ has zero derivative there and is constant. At $x = a$ we have $A(a) = 0$, so $A(x) - F(x) = -F(a)$ for every $x$, which gives $A(x) = F(x) - F(a)$. Setting $x = b$ gives $\int_a^b f(x)\,dx = F(b) - F(a)$. The theorem converts a limit of infinitely many rectangles into two function evaluations. It also explains the notation: the integral sign is a stretched S for sum, and the $dx$ records the width of the infinitesimal strips.
+
+<Rigor>
+The proof of Part 1 uses the additivity of the integral, the extreme values of $f$ on a small strip, and continuity. For $x \in (a,b)$ and small $h \neq 0$, subtracting accumulation functions gives $\int_x^{x+h} f(t)\,dt$, and dividing by $h$ gives an average height. Since $f$ is continuous on the closed interval between $x$ and $x+h$, it attains a minimum $m_h$ and maximum $M_h$ there, so $m_h \le \frac{1}{h}\int_x^{x+h} f(t)\,dt \le M_h$. The Mean Value Theorem for Integrals provides a point $\xi_h$ in the strip with $f(\xi_h)$ equal to the average, and continuity forces $f(\xi_h) \to f(x)$ as $h \to 0$. This holds for negative $h$ as well, with the strip interpreted with reversed orientation and the same bounds after dividing by $|h|$. For Part 2, the Mean Value Theorem shows that a function with zero derivative on an interval is constant, so any two antiderivatives differ by a constant; evaluating $A(x) = F(x)-F(a)$ at $x = b$ finishes the argument. Notice that Part 2 only needs an antiderivative $F$; Part 1 requires the integrand $f$ to be continuous at the point where the derivative is taken, otherwise the accumulation function can fail to be differentiable there.
+</Rigor>
+
+For example, $\frac{d}{dx}\int_2^x (t^3+1)\,dt = x^3+1$. If the upper limit is a function of $x$, the chain rule enters: $\frac{d}{dx}\int_a^{g(x)} f(t)\,dt = f(g(x))g'(x)$. Thus $\frac{d}{dx}\int_0^{x^2} \cos t\,dt = \cos(x^2)\cdot 2x$. For evaluation, $\int_1^4 \sqrt{x}\,dx = \left[\frac{2}{3}x^{3/2}\right]_1^4 = \frac{2}{3}(8-1) = \frac{14}{3}$.
+
+<InteractiveEquation
+  title="FTC Part 1: an accumulation function and its derivative"
+  formula={String.raw`A(x) = \int_a^x t^2\,dt = \frac{x^3 - a^3}{3}, \qquad A'(x) = x^2`}
+  symbols={[
+    { symbol: 'a', label: 'Fixed lower limit', meaning: 'Starting point of the accumulation. Moving it shifts the accumulated area by a constant.' },
+    { symbol: 'x', label: 'Variable upper limit', meaning: 'Current endpoint of integration. A(x) is the signed area accumulated from a to x.' },
+    { symbol: 'A(x)', label: 'Accumulation function', meaning: 'Signed area under t² from a to x; it is negative when x is less than a.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Lower limit a', min: -2, max: 2, step: 0.25, defaultValue: 0 },
+    { key: 'x', label: 'Upper limit x', min: -2, max: 3, step: 0.25, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const x = v.x;
+    const A = (x * x * x - a * a * a) / 3;
+    const h = 0.001;
+    const numeric = (((x + h) * (x + h) * (x + h) - x * x * x) / 3) / h;
+    const exact = x * x;
+    const gap = Math.abs(numeric - exact);
+    const orientation = Math.abs(x - a) < 1e-12
+      ? 'x = a: zero accumulation'
+      : x > a
+        ? 'x > a: forward accumulation, sign follows t² ≥ 0'
+        : 'x < a: reversed limits, so A(x) is negative';
+    return [
+      { label: 'Accumulated area A(x)', value: A.toFixed(4), tone: 'accent' },
+      { label: 'Height f(x) = x²', value: exact.toFixed(4) },
+      { label: 'Difference quotient ΔA/Δx (h = 0.001)', value: numeric.toFixed(4) },
+      { label: 'Gap from f(x)', value: gap.toExponential(2) },
+      { label: 'Orientation', value: orientation },
+    ];
+  }}
+  note="The exact accumulation is (x³ − a³)/3. The difference quotient is computed from the formula with h = 0.001, so its gap from x² is about xh + h²/3, which is 0.002 at x = 2. Shrink h mentally and the gap tends to zero, which is precisely A′(x) = x². Set x below a to see that the accumulation becomes negative because the integral runs backward."
+/>
+
+## 4. Indefinite integrals and the net change theorem
+
+The Fundamental Theorem turns antiderivatives into a practical evaluation tool, so it is worth collecting the basic antiderivative families. The notation $\int f(x)\,dx = F(x)+C$ denotes the indefinite integral, the entire family of antiderivatives of $f$ on an interval. Every formula is checked by differentiating the right-hand side.
+
+<Definition term="Indefinite integral" symbol="\int f(x)\,dx = F(x) + C">
+If $F'(x) = f(x)$ on an interval $I$, then the **indefinite integral** of $f$ on $I$ is $\int f(x)\,dx = F(x) + C$, where $C$ is an arbitrary real constant. On an interval this notation describes every antiderivative of $f$, because antiderivatives with the same derivative differ by a constant.
+</Definition>
+
+The standard families include $\int x^n\,dx = \frac{x^{n+1}}{n+1}+C$ for $n \neq -1$, $\int \frac{1}{x}\,dx = \ln|x|+C$, $\int e^x\,dx = e^x+C$, $\int \sin x\,dx = -\cos x+C$, $\int \cos x\,dx = \sin x+C$, and $\int \sec^2 x\,dx = \tan x+C$. Each is the reverse of a differentiation rule. For instance, differentiating $\ln|x|$ gives $1/x$ on either side of zero, and differentiating $\tan x$ gives $\sec^2 x$.
+
+The net change theorem reads the definite integral as the total change in a quantity whose rate of change is the integrand. If $F'$ is continuous on $[a,b]$, then $\int_a^b F'(x)\,dx = F(b)-F(a)$. For a particle with velocity $v(t) = 3t^2 - 2t$ metres per second on $[0,2]$, the displacement is $\int_0^2 (3t^2-2t)\,dt = [t^3-t^2]_0^2 = 8-4 = 4$ metres. The particle moves backward on $[0, 2/3]$ and forward on $[2/3, 2]$, so total distance travelled is not the displacement. Total distance is $\int_0^2 |v(t)|\,dt = \frac{4}{27} + \frac{112}{27} = \frac{116}{27} \approx 4.2963$ metres, obtained by splitting the integral where $v$ changes sign.
+
+<Counterexample title="Blindly applying the Fundamental Theorem across a discontinuity">
+Consider $\int_{-1}^{1} \frac{1}{x^2}\,dx$. The antiderivative of $x^{-2}$ is $-1/x$, so a careless evaluation gives $\left[-1/x\right]_{-1}^{1} = -1 - 1 = -2$. That value is impossible because $1/x^2$ is positive on both sides of zero, so any legitimate accumulation must be positive. The catch is that $1/x^2$ is unbounded at $x = 0$ and fails the continuity hypothesis of the Fundamental Theorem on $[-1,1]$; the antiderivative $-1/x$ is not even defined at zero. Splitting at zero gives $\int_0^1 x^{-2}\,dx = \lim_{\epsilon\to 0^+}\left[-1/x\right]_{\epsilon}^{1} = \lim_{\epsilon\to 0^+}(-1 + 1/\epsilon) = \infty$, and the integral diverges. The evaluation shortcut requires an antiderivative that is continuous on the whole closed interval.
+</Counterexample>
+
+<Misconception belief="A definite integral always equals the geometric area under the curve, and every antiderivative formula can be plugged into the endpoints even when the integrand has a discontinuity.">
+The integral is signed area: the integral of $x$ on $[-1,1]$ is $0$ even though the geometric area is $1$. To compute geometric area, integrate $|f|$ or split at the sign changes. The evaluation theorem $\int_a^b f = F(b)-F(a)$ requires $f$ to be continuous on $[a,b]$ and $F$ to be an antiderivative there; across an infinite discontinuity the shortcut can produce an impossible negative value, as $\int_{-1}^1 x^{-2}\,dx$ shows. A bounded jump discontinuity is manageable by splitting the interval into pieces on which $f$ is continuous, but a vertical asymptote inside the interval produces an improper integral that requires a separate limit analysis.
+</Misconception>
+
+## 5. The substitution rule
+
+The chain rule says $\frac{d}{dx}F(g(x)) = F'(g(x))g'(x)$. Integrating both sides from the perspective of antiderivatives gives the substitution rule: an integral containing a function and its derivative can be simplified by naming the inner function $u = g(x)$. Then $du = g'(x)\,dx$, and the integral $\int f(g(x))g'(x)\,dx$ becomes $\int f(u)\,du$. The rule is the integral analogue of the chain rule and is the most frequently used technique for recognizing antiderivatives.
+
+<Definition term="Substitution rule" symbol="\int f(g(x))g'(x)\,dx = \int f(u)\,du">
+Let $u = g(x)$ be differentiable on an interval and suppose $f$ is continuous on the range of $g$. Then formally $du = g'(x)\,dx$ and the indefinite integral transforms as $\int f(g(x))g'(x)\,dx = \int f(u)\,du$. For a definite integral with $g'$ continuous, $\int_a^b f(g(x))g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du$; the limits must be changed from $x$-values to $u$-values.
+</Definition>
+
+For an indefinite example, $\int 2x\cos(x^2)\,dx$ has inner function $u = x^2$ and $du = 2x\,dx$, so the integral becomes $\int \cos u\,du = \sin u + C = \sin(x^2) + C$. For a definite integral, the limits transform along with the variable, which avoids substituting back. Sometimes the derivative is present only up to a constant multiple, and the equation $du = g'(x)\,dx$ supplies the necessary factor.
+
+<WorkedExample title="Evaluating a definite integral by substitution" difficulty="Introductory">
+
+Evaluate $\int_0^1 x^2(x^3+1)^5\,dx$.
+
+<Step n={1} title="Choose the substitution">
+Let $u = x^3 + 1$. Then $du = 3x^2\,dx$, so $x^2\,dx = \frac{1}{3}\,du$. The factor $x^2$ in the integrand is exactly what the derivative of the inner function provides.
+</Step>
+
+<Step n={2} title="Transform the limits">
+When $x = 0$, $u = 0^3 + 1 = 1$. When $x = 1$, $u = 1^3 + 1 = 2$. The new integral runs from $u = 1$ to $u = 2$.
+</Step>
+
+<Step n={3} title="Rewrite the integral in u">
+Substituting gives $\int_0^1 x^2(x^3+1)^5\,dx = \frac{1}{3}\int_1^2 u^5\,du$. The $x$-variable and its limits have disappeared entirely.
+</Step>
+
+<Step n={4} title="Evaluate with the Fundamental Theorem">
+An antiderivative of $u^5$ is $u^6/6$, so $\frac{1}{3}\left[\frac{u^6}{6}\right]_1^2 = \frac{1}{18}(2^6 - 1^6) = \frac{63}{18} = \frac{7}{2}$.
+</Step>
+
+<Step n={5} title="Check by differentiating an antiderivative">
+In $x$-variables the antiderivative is $\frac{1}{18}(x^3+1)^6 + C$. Differentiating gives $\frac{6}{18}(x^3+1)^5\cdot 3x^2 = x^2(x^3+1)^5$, which matches the integrand. At the endpoints, $\frac{1}{18}(2^6 - 1^6) = 63/18 = 3.5$, a positive value consistent with the positive integrand on $[0,1]$.
+</Step>
+
+</WorkedExample>
+
+Substitution also handles trigonometric and exponential compositions: $\int e^{\sin x}\cos x\,dx = e^{\sin x}+C$ with $u = \sin x$, and $\int \frac{\ln x}{x}\,dx = \frac{1}{2}(\ln x)^2 + C$ on $x \gt 0$ with $u = \ln x$. Two warnings prevent most errors. First, the derivative of the chosen inner function must actually appear in the integrand, up to a constant factor that can be pulled outside. Second, in a definite integral, either change the limits to $u$-values or substitute back to $x$ before evaluating; mixing $u$-limits with an $x$-antiderivative produces nonsense. When the inner function's derivative is missing an $x$-dependent factor that cannot be supplied by a constant, a different substitution or technique is needed.
+
+<Research>
+The definite integral as a limit of sums is the conceptual basis of numerical integration. Real software rarely sums millions of rectangles; instead it uses quadrature rules such as the trapezoid rule and Simpson's rule, which combine function values at selected points with weights chosen to cancel low-order error terms. Composite Simpson's rule has error proportional to the fourth power of the step size for smooth integrands, far better than the $O(1/n)$ error of the right Riemann sum for $x^2$. Adaptive algorithms estimate error on subintervals and refine only where the integrand varies rapidly. The same accumulation idea drives differential equation solvers: an initial value problem $y' = f(t,y)$ is a statement about infinitesimal net change, and Euler or Runge–Kutta methods approximate the integral of $f$ over small time steps. In probability, integrals of densities give probabilities and expectations; in statistics and machine learning, Monte Carlo sampling estimates high-dimensional integrals, and adjoint or automatic differentiation methods differentiate through integrations and differential equations. The Fundamental Theorem is also the template for higher-dimensional versions: Green's theorem, Stokes' theorem, and the divergence theorem all evaluate an integral over a region from information on its boundary.
+</Research>
+
+<Why question="Why does differentiating an area accumulation recover the height of the curve, and why does that make integration inverse to differentiation?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine painting the region under a curve from left to right at unit speed. When the brush is at position x, the amount of new area added in a tiny time step h is a thin strip whose height is f(x) and whose width is h. The rate at which painted area grows is therefore the height of the curve at the current position. Making the step h small turns this approximate rate into the exact derivative A prime of x equals f of x.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The exact statement compares A of x plus h minus A of x with the strip integral from x to x plus h. Continuity of f bounds the strip's average height between its minimum and maximum on that strip, and the Intermediate Value Theorem realizes the average as f at some point squeezed between x and x plus h. As h tends to zero that point tends to x, so the difference quotient tends to f of x. For the reverse direction, if F is any antiderivative of f, then A and F have the same derivative and therefore differ by a constant on the interval; evaluating at the lower limit identifies the constant and gives the evaluation formula.
+  </WhyLevel>
+  <WhyLevel title="Formal conditions and limitations" depth={3}>
+    Part 1 requires continuity of f at the point where the derivative of A is taken, because the squeeze argument needs f of xi to approach f of x. A bounded integrand with a jump discontinuity still has an integral, but its accumulation function is only Lipschitz and fails to be differentiable at the jump. The evaluation theorem is often stated for continuous f to guarantee an antiderivative everywhere on the closed interval. More generally, if the accumulation function A is differentiable with derivative f almost everywhere and satisfies the absolute continuity condition that total variation is recovered by integrating the derivative, the endpoint formula remains valid; this is the Lebesgue criterion behind the generalized Fundamental Theorem. Differentiating an integral with a variable upper limit that is itself a function of x requires the chain rule, and differentiating with respect to a parameter under the integral sign requires additional continuity and differentiability hypotheses.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    The Fundamental Theorem is the one-dimensional case of Stokes' theorem on manifolds, which evaluates an integral of a differential form over a region from a potential on the boundary. In stochastic calculus, Brownian paths are nowhere differentiable and the ordinary chain rule fails, so Ito's formula adds a correction term to the change-of-variables formula and defines a stochastic integral with its own fundamental theorem. In numerical analysis, the theorem motivates multistep and Runge–Kutta integrators: each step approximates an integral of the derivative over a short interval, and global error accumulates like a Riemann sum error. In optimal control and machine learning, adjoint methods propagate derivatives backward through an integration or dynamical system, computing gradients of a terminal quantity with the same cost as one forward solve, an algorithmic echo of the inverse relationship between differentiation and integration.
+  </WhyLevel>
+</Why>
+
+## 6. Exercises
+
+<Exercise
+  id="calc-ch5-1"
+  kind="numeric"
+  difficulty={2}
+  answer={3.75}
+  tolerance={0.001}
+  hints={[
+    String.raw`Let $u = x^2 + 1$, so $du = 2x\,dx$ and the limits become $u = 1$ and $u = 2$.`,
+    String.raw`The transformed integral is $\int_1^2 u^3\,du$; evaluate it with the Fundamental Theorem.`,
+  ]}
+  solution={String.raw`With $u = x^2 + 1$ we have $du = 2x\,dx$. When $x = 0$, $u = 1$; when $x = 1$, $u = 2$. Therefore $\int_0^1 2x(x^2+1)^3\,dx = \int_1^2 u^3\,du = \left[\frac{u^4}{4}\right]_1^2 = \frac{16-1}{4} = \frac{15}{4} = 3.75$. The result is positive, consistent with a positive integrand on $[0,1]$.`}
+  wrongAnswers={[
+    { value: 15, explanation: 'This is 2⁴ − 1⁴, the numerator before dividing by 4. The antiderivative of u³ is u⁴/4, so the correct value is 15/4.' },
+  ]}
+>
+Evaluate $\int_0^1 2x(x^2+1)^3\,dx$.
+</Exercise>
+
+<Exercise
+  id="calc-ch5-2"
+  kind="numeric"
+  difficulty={1}
+  answer={0.46875}
+  tolerance={0.001}
+  hints={[
+    String.raw`With $n = 4$ on $[0,1]$, each subinterval has width $\Delta x = 1/4$.`,
+    String.raw`The right endpoints are $1/4, 1/2, 3/4, 1$; square each and multiply the sum by $1/4$.`,
+  ]}
+  solution={String.raw`For $n = 4$ on $[0,1]$, $\Delta x = 1/4$ and the right endpoints are $x_i = i/4$ for $i = 1, 2, 3, 4$. The right Riemann sum is $R_4 = \frac{1}{4}\left(\frac{1}{16} + \frac{4}{16} + \frac{9}{16} + \frac{16}{16}\right) = \frac{1}{4}\cdot\frac{30}{16} = \frac{30}{64} = 0.46875$. This overestimates the exact value $\int_0^1 x^2\,dx = 1/3 \approx 0.3333$ because $x^2$ is increasing.`}
+>
+Compute the right-endpoint Riemann sum $R_4$ for $f(x) = x^2$ on $[0,1]$. Give the answer as a decimal.
+</Exercise>
+
+<Exercise
+  id="calc-ch5-3"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    '$x^3 + 1$',
+    '$3x^2$',
+    '$\\frac{1}{4}x^4 + x + C$',
+    '$x^3 + 1 - 9$',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'This differentiates the integrand instead of applying FTC Part 1. The theorem says the derivative of the accumulation is the integrand evaluated at the upper limit, not the derivative of the integrand.',
+    2: 'This is an antiderivative of t³ + 1 with an arbitrary constant. The accumulation function has a specific lower limit, and its derivative with respect to x is simply the integrand at x.',
+    3: 'The lower limit 2 affects the constant value F(2), not the derivative. Since the derivative of a constant is zero, subtracting 9 does not change the derivative, which is x³ + 1.',
+  }}
+  hints={[
+    'Apply FTC Part 1: the derivative of the integral from a constant to x of f of t is f evaluated at x.',
+    'The lower limit is a constant, so it contributes no derivative term.',
+  ]}
+  solution={String.raw`Let $F(x) = \int_2^x (t^3 + 1)\,dt$. By FTC Part 1, $F'(x)$ is the integrand evaluated at the upper limit $x$, so $F'(x) = x^3 + 1$. The constant lower limit $2$ only shifts the accumulation function by a constant, whose derivative is zero.`}
+>
+If $F(x) = \int_2^x (t^3 + 1)\,dt$, what is $F'(x)$?
+</Exercise>
+
+<Exercise
+  id="calc-ch5-4"
+  kind="numeric"
+  difficulty={2}
+  answer={4}
+  tolerance={0.001}
+  unit="m"
+  hints={[
+    String.raw`Displacement is the integral of velocity: $\int_0^2 (3t^2 - 2t)\,dt$.`,
+    String.raw`An antiderivative of $3t^2 - 2t$ is $t^3 - t^2$.`,
+  ]}
+  solution={String.raw`The displacement over $[0,2]$ is $\int_0^2 (3t^2 - 2t)\,dt = \left[t^3 - t^2\right]_0^2 = (8 - 4) - 0 = 4$ metres. The velocity is negative between $0$ and $2/3$ and positive afterward, so the particle first moves backward and then forward; displacement is the net signed change in position, equal to 4 metres. The total distance travelled would be larger, $116/27 \approx 4.2963$ metres.`}
+  wrongAnswers={[
+    { value: 4.2963, explanation: 'This is the total distance travelled, obtained by integrating the absolute value of velocity. The question asks for displacement, which integrates signed velocity and equals 4 metres.' },
+  ]}
+>
+A particle moves along a line with velocity $v(t) = 3t^2 - 2t$ metres per second for $0 \le t \le 2$. Find its displacement in metres.
+</Exercise>
+
+<Exercise
+  id="calc-ch5-5"
+  kind="proof"
+  difficulty={1}
+  hints={[
+    String.raw`Split the integral at zero: $\int_{-a}^{a} f(x)\,dx = \int_{-a}^{0} f(x)\,dx + \int_0^a f(x)\,dx$.`,
+    String.raw`In the first integral substitute $u = -x$, so $dx = -du$ and the limits swap. Use $f(-u) = -f(u)$.`,
+  ]}
+  solution={String.raw`Let $f$ be continuous and odd on $[-a,a]$, so $f(-x) = -f(x)$. Split the integral at zero: $\int_{-a}^{a} f(x)\,dx = \int_{-a}^{0} f(x)\,dx + \int_0^a f(x)\,dx$. In the first integral let $u = -x$. Then $dx = -du$, when $x = -a$ we have $u = a$, and when $x = 0$ we have $u = 0$. Thus $\int_{-a}^{0} f(x)\,dx = \int_{a}^{0} f(-u)(-du) = \int_0^a f(-u)\,du = -\int_0^a f(u)\,du$, using the oddness of $f$ in the last step. Adding this to $\int_0^a f(x)\,dx$ gives zero. The two halves of the graph contribute equal and opposite signed areas, which is the geometric content of the computation.`}
+>
+Prove that if $f$ is continuous and odd on $[-a,a]$, meaning $f(-x) = -f(x)$, then $\int_{-a}^{a} f(x)\,dx = 0$.
+</Exercise>
+
+## 7. Synthesis
+
+The chapter began with area approximated by thin rectangles and ended with an exact calculus machine. A Riemann sum $\sum f(x_i^*)\Delta x_i$ approximates accumulated area or accumulated change; refining the partition produces the definite integral $\int_a^b f(x)\,dx$, a signed accumulation with linearity, interval additivity, and orientation. Continuous functions on closed intervals are integrable, and the geometric area between a curve and the axis is obtained by integrating $|f|$ or by splitting at sign changes.
+
+The Fundamental Theorem of Calculus has two faces. Differentiating the accumulation function $A(x) = \int_a^x f(t)\,dt$ gives $A'(x) = f(x)$, because a thin strip adds area approximately equal to height times width. Evaluating a definite integral with an antiderivative gives $\int_a^b f(x)\,dx = F(b)-F(a)$, which turns limit computations into endpoint subtractions. The net change theorem interprets this as total change from a rate, with displacement differing from total distance when velocity changes sign. The substitution rule reverses the chain rule by renaming the inner function $u = g(x)$ and transforming the limits in definite integrals to $g(a)$ and $g(b)$.
+
+<Synthesis title="Integrals at a glance">
+- **Riemann sums and the definite integral:** $R_n = \sum_{i=1}^{n} f(x_i)\Delta x$ with $\Delta x = (b-a)/n$; for $f(x) = x^2$ on $[0,b]$, $R_n = b^3(n+1)(2n+1)/(6n^2) \to b^3/3$, with error $b^3(1/(2n)+1/(6n^2))$.
+- **Properties:** linearity, additivity over adjacent intervals, $\int_a^a f = 0$, $\int_b^a f = -\int_a^b f$, and comparison when $f \le g$. Signed area can cancel; integrate $|f|$ for geometric area.
+- **FTC Part 1:** $\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$ for continuous $f$; with a variable upper limit $g(x)$, multiply by $g'(x)$.
+- **FTC Part 2 and net change:** $\int_a^b f(x)\,dx = F(b)-F(a)$ for any antiderivative $F$; $\int_a^b F'(x)\,dx$ is the net change in $F$. For $v(t) = 3t^2-2t$ on $[0,2]$, displacement is $4$ m and total distance is $116/27 \approx 4.296$ m.
+- **Substitution:** $\int f(g(x))g'(x)\,dx = \int f(u)\,du$ and $\int_a^b f(g(x))g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du$; for $\int_0^1 x^2(x^3+1)^5\,dx$, $u = x^3+1$ gives $7/2$.
+- **Warnings:** never apply the endpoint formula across an interior discontinuity without splitting and checking convergence; $x^{-2}$ on $[-1,1]$ diverges and a naive evaluation gives the impossible value $-2$.
+</Synthesis>
+
+The next chapter applies the definite integral to geometric and physical quantities: areas between curves, volumes by disks, washers, and cylindrical shells, work, and average value. Every one of those formulas follows the same pattern developed here: slice a quantity into small pieces, express each piece as a function value times a small width, sum, and take a limit.

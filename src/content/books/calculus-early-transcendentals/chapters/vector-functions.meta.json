@@ -1,0 +1,142 @@
+{
+  "id": "vector-functions",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Vector Functions: Space Curves, Curvature and Torsion",
+  "subtitle": "Differentiating and integrating curves in space, measuring arc length, and reading bending and twisting from the Frenet–Serret frame",
+  "chapterLabel": "Chapter 13 · Sections 13.1–13.4",
+  "pageRefs": "pp. 924–965 (ch. 13: §§13.1–13.4, Review p. 962, Problems Plus p. 965)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "13"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Vector algebra: components, magnitude, dot product, and cross product"
+    },
+    {
+      "label": "Differential and integral calculus of single-variable functions"
+    },
+    {
+      "label": "Parametric curves and the chain rule"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "vector-functions-and-space-curves",
+      "label": "Vector functions and space curves",
+      "description": "A map r(t) = ⟨f(t), g(t), h(t)⟩ whose component functions trace a curve in three-dimensional space as t varies."
+    },
+    {
+      "id": "derivatives-and-integrals",
+      "label": "Derivatives and integrals of vector functions",
+      "description": "Differentiation and integration performed componentwise, with r′(t) giving the tangent vector and the rules for products with scalar and vector functions."
+    },
+    {
+      "id": "arc-length",
+      "label": "Arc length and arc-length parametrization",
+      "description": "The length L = ∫ |r′(t)| dt of a space curve and the reparametrization by distance travelled, s(t) = ∫ |r′(u)| du."
+    },
+    {
+      "id": "curvature",
+      "label": "Curvature",
+      "description": "The rate at which the unit tangent turns per unit arc length, κ = |dT/ds| = |r′ × r″|/|r′|³, with reciprocal radius of curvature 1/κ."
+    },
+    {
+      "id": "torsion-and-frenet-frame",
+      "label": "Torsion and the Frenet–Serret frame",
+      "description": "The moving frame T, N, B and the signed torsion τ that measures how the osculating plane twists out of itself as the curve moves."
+    },
+    {
+      "id": "motion-in-space",
+      "label": "Motion in space",
+      "description": "Velocity v = r′ and acceleration a = r″ decomposed into tangential and normal components a = v′T + κv²N."
+    }
+  ],
+  "objectives": [
+    "Describe a space curve through a vector function and compute its limits, derivatives, and integrals componentwise.",
+    "Compute arc length and explain why curvature and torsion are unchanged by orientation-preserving reparametrization.",
+    "Derive and apply the formulas κ = |r′ × r″|/|r′|³ and τ = (r′ × r″) · r‴ / |r′ × r″|².",
+    "Construct the unit tangent, principal normal, and binormal vectors and interpret the Frenet–Serret equations.",
+    "Decompose the acceleration of a moving particle into tangential and normal parts and interpret each physically."
+  ],
+  "definitions": [
+    {
+      "term": "Vector function",
+      "symbol": "\\mathbf r(t)=\\langle f(t),g(t),h(t)\\rangle",
+      "meaning": "A function from an interval of real numbers to vectors in space. It is continuous or differentiable exactly when all three component functions are."
+    },
+    {
+      "term": "Derivative of a vector function",
+      "symbol": "\\mathbf r'(t)=\\langle f'(t),g'(t),h'(t)\\rangle",
+      "meaning": "The limit of the difference quotient [r(t+h)-r(t)]/h. When non-zero, it is tangent to the curve at r(t) and points in the direction of increasing t."
+    },
+    {
+      "term": "Arc length",
+      "symbol": "L=\\int_a^b |\\mathbf r'(t)|\\,dt",
+      "meaning": "The length of the curve traced for a ≤ t ≤ b. The integrand |r′(t)| is the speed, so length is the integral of speed."
+    },
+    {
+      "term": "Curvature",
+      "symbol": "\\kappa=\\left|\\frac{d\\mathbf T}{ds}\\right|=\\frac{|\\mathbf r'\\times\\mathbf r''|}{|\\mathbf r'|^3}",
+      "meaning": "How quickly the unit tangent changes direction per unit distance along the curve. A line has κ = 0 and a circle of radius R has κ = 1/R."
+    },
+    {
+      "term": "Frenet–Serret frame",
+      "symbol": "\\mathbf T,\\ \\mathbf N=\\frac{\\mathbf T'}{|\\mathbf T'|},\\ \\mathbf B=\\mathbf T\\times\\mathbf N",
+      "meaning": "An orthonormal moving frame attached to a regular curve. T is the unit tangent, N the principal unit normal pointing toward the center of curvature, and B the unit binormal."
+    },
+    {
+      "term": "Torsion",
+      "symbol": "\\tau=-\\frac{d\\mathbf B}{ds}\\cdot\\mathbf N=\\frac{(\\mathbf r'\\times\\mathbf r'')\\cdot\\mathbf r'''}{|\\mathbf r'\\times\\mathbf r''|^2}",
+      "meaning": "The signed rate at which the osculating plane rotates about the tangent, per unit arc length. τ = 0 for a planar curve and τ changes sign with a mirror reflection."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Derivative and integral of a vector function",
+      "latex": "\\mathbf r'(t)=\\langle f'(t),g'(t),h'(t)\\rangle,\\qquad \\int_a^b \\mathbf r(t)\\,dt=\\left\\langle\\int_a^b f(t)\\,dt,\\int_a^b g(t)\\,dt,\\int_a^b h(t)\\,dt\\right\\rangle",
+      "note": "Differentiation and definite integration act componentwise."
+    },
+    {
+      "label": "Arc length of a space curve",
+      "latex": "L=\\int_a^b |\\mathbf r'(t)|\\,dt=\\int_a^b\\sqrt{f'(t)^2+g'(t)^2+h'(t)^2}\\,dt",
+      "note": "Arc length adds up ds = |r′(t)| dt along the curve."
+    },
+    {
+      "label": "Curvature",
+      "latex": "\\kappa=\\frac{|\\mathbf T'(t)|}{|\\mathbf r'(t)|}=\\frac{|\\mathbf r'(t)\\times\\mathbf r''(t)|}{|\\mathbf r'(t)|^3}",
+      "note": "Valid where r′(t) ≠ 0; for a circular helix r(t) = ⟨R cos t, R sin t, ct⟩ this gives κ = R/(R² + c²)."
+    },
+    {
+      "label": "Torsion",
+      "latex": "\\tau=\\frac{(\\mathbf r'\\times\\mathbf r'')\\cdot\\mathbf r'''}{|\\mathbf r'\\times\\mathbf r''|^2}=-\\frac{d\\mathbf B}{ds}\\cdot\\mathbf N",
+      "note": "Requires r′ × r″ ≠ 0; for the circular helix it gives τ = c/(R² + c²)."
+    },
+    {
+      "label": "Frenet–Serret equations",
+      "latex": "\\frac{d\\mathbf T}{ds}=\\kappa\\mathbf N,\\qquad \\frac{d\\mathbf N}{ds}=-\\kappa\\mathbf T+\\tau\\mathbf B,\\qquad \\frac{d\\mathbf B}{ds}=-\\tau\\mathbf N",
+      "note": "The derivatives of the moving frame are combinations of the frame itself with coefficients κ and τ."
+    },
+    {
+      "label": "Tangential and normal acceleration",
+      "latex": "\\mathbf a=v'\\mathbf T+\\kappa v^2\\mathbf N,\\qquad a_T=\\frac{\\mathbf v\\cdot\\mathbf a}{v},\\qquad a_N=\\frac{|\\mathbf v\\times\\mathbf a|}{v}=\\kappa v^2",
+      "note": "The tangential component changes speed; the normal component changes direction and points toward the center of curvature."
+    }
+  ],
+  "researchConnections": [
+    "Frenet–Serret frames and curvature–torsion invariants drive curve modelling in computer graphics and animation, where parallel-transport frames avoid the sudden twists that raw Frenet frames produce when curvature vanishes.",
+    "Elastic rod models of DNA and polymers use curvature and twist energy functionals built from κ and τ; the two invariants distinguish right- and left-handed helical conformations and appear in Kirchhoff rod theory and supercoiling models.",
+    "Charged particles in a uniform magnetic field travel along helical trajectories whose curvature and torsion are set by the field strength and velocity components, making curvature and torsion directly observable in accelerator, tokamak, and mass-spectrometer physics."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "MultivariableExplorer",
+    "Why"
+  ],
+  "narrationId": "vector-functions",
+  "status": "implemented"
+}

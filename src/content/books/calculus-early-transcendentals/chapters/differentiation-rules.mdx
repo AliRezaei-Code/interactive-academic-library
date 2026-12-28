@@ -1,0 +1,377 @@
+export const productRuleSteps = [
+  {
+    op: 'Start from the limit definition and subtract/add a cross term',
+    from: String.raw`\frac{f(x+h)g(x+h)-f(x)g(x)}{h}`,
+    to: String.raw`\frac{f(x+h)g(x+h)-f(x+h)g(x)+f(x+h)g(x)-f(x)g(x)}{h}`,
+    why: 'The derivative of the product at $x$ is the limit as $h\\to 0$ of the displayed difference quotient. Adding and subtracting the same quantity $f(x+h)g(x)$ changes nothing. The split is chosen so that one difference involves only $g$ changing and the other involves only $f$ changing.',
+  },
+  {
+    op: 'Factor each pair of terms',
+    from: String.raw`\frac{f(x+h)g(x+h)-f(x+h)g(x)+f(x+h)g(x)-f(x)g(x)}{h}`,
+    to: String.raw`f(x+h)\,\frac{g(x+h)-g(x)}{h} + g(x)\,\frac{f(x+h)-f(x)}{h}`,
+    why: 'Group the first two terms and factor out $f(x+h)$; group the last two and factor out $g(x)$. Dividing each grouped difference by $h$ produces two difference quotients, one for $g$ with a prefactor $f(x+h)$ and one for $f$ with prefactor $g(x)$.',
+  },
+  {
+    op: 'Take the limit as h approaches zero',
+    from: String.raw`f(x+h)\,\frac{g(x+h)-g(x)}{h} + g(x)\,\frac{f(x+h)-f(x)}{h}`,
+    to: String.raw`\left(\lim_{h\to 0}f(x+h)\right)g'(x) + g(x)f'(x)`,
+    why: String.raw`The limit of a sum is the sum of the limits, and the limit of a product is the product of the limits, provided the individual limits exist. By hypothesis $f$ and $g$ are differentiable at $x$, so the two difference quotients tend to $g'(x)$ and $f'(x)$ respectively.`,
+    identity: String.raw`\lim_{h\to 0}\frac{g(x+h)-g(x)}{h}=g'(x), \qquad \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}=f'(x)`,
+  },
+  {
+    op: 'Use continuity of f to evaluate the remaining limit',
+    from: String.raw`\left(\lim_{h\to 0}f(x+h)\right)g'(x) + g(x)f'(x)`,
+    to: String.raw`f(x)g'(x) + g(x)f'(x)`,
+    why: String.raw`Differentiability of $f$ at $x$ implies continuity of $f$ at $x$, so $f(x+h)\to f(x)$ as $h\to 0$. Substituting this limit gives the product rule. Written with the derivative of the first factor first, the result is $(fg)'(x)=f'(x)g(x)+f(x)g'(x)$.`,
+  },
+];
+
+<PrereqNote>
+You need the definition of the derivative as a limit of a difference quotient and the fact that differentiability implies continuity, both developed in Chapter 2. You should also be fluent with polynomial, rational, radical, exponential, and trigonometric algebra, including the identities $\sin^2 x+\cos^2 x=1$ and the laws of logarithms. The chapter derives every differentiation rule from the limit definition and then turns them into efficient shortcuts.
+</PrereqNote>
+
+Computing every derivative from the limit definition is slow and repetitive. This chapter proves a compact set of rules that differentiate every elementary function and every combination of them. The rules are not shortcuts that bypass the limit definition; each is a theorem whose proof reduces the new derivative to known limits. The chapter develops the power, product, quotient, and trigonometric rules, then the chain rule, which governs compositions and is the most widely used rule in applications. It applies the rules to implicit curves, logarithmic and inverse trigonometric functions, rates of change, exponential growth, related rates, linear approximations, and hyperbolic functions.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 3, pp. 208–313.</SourceRef>
+
+## 1. Power rule, linearity, and the natural exponential
+
+The derivative of a constant is zero, because a horizontal line has slope zero. If $f(x)=x^n$ for a real constant $n$, the binomial expansion for positive integer $n$, or the limit of difference quotients in general, gives the power rule. The rule extends to negative and fractional exponents wherever the powers are defined, so it handles radicals and reciprocals as well: $\frac{d}{dx}\sqrt{x}=\frac{1}{2\sqrt{x}}$ for $x\gt 0$ and $\frac{d}{dx}\frac{1}{x}=-\frac{1}{x^2}$ for $x\neq 0$.
+
+<Definition term="Power rule and linearity" symbol="\frac{d}{dx}x^n = nx^{n-1}">
+For every real constant $n$ and every $x$ where the powers are defined, $\frac{d}{dx}x^n=nx^{n-1}$. Differentiation is linear: $\frac{d}{dx}\big[cf(x)+kg(x)\big]=cf'(x)+kg'(x)$ for constants $c$ and $k$, so a polynomial differentiates term by term.
+</Definition>
+
+<Intuition>
+Each differentiation rule is a compressed limit computation. The power rule turns a power into one lower power because expanding $(x+h)^n$ produces a first-order change $n x^{n-1}h$ while all higher powers of $h$ vanish in the limit. Likewise, the product rule records that when two factors grow, the total growth has two contributions: the first factor growing while the second is held, plus the second growing while the first is held.
+</Intuition>
+
+For example, if $f(x)=3x^4-5x^2+7$, then $f'(x)=12x^3-10x$. At $x=1$ the value is $f(1)=5$ and the slope is $f'(1)=2$, so the tangent line is $y-5=2(x-1)$, or $y=2x+3$. The second derivative is $f''(x)=36x^2-10$, which measures how the slope itself is changing.
+
+The natural exponential is the one function whose derivative is a constant multiple of itself, and for base $e$ that multiple is exactly $1$. In the limit definition,
+
+$$
+\frac{d}{dx}e^x=\lim_{h\to 0}e^x\frac{e^h-1}{h}=e^x,
+$$
+
+because the number $e\approx 2.71828$ is defined so that the limit of $(e^h-1)/h$ as $h\to 0$ equals $1$. For another positive base $b$, rewriting $b^x=e^{(\ln b)x}$ and applying the chain rule later gives $\frac{d}{dx}b^x=(\ln b)b^x$. Thus an exponential grows at a rate proportional to its current size, with constant of proportionality $\ln b$.
+
+## 2. Product, quotient, and trigonometric derivatives
+
+The derivative of a product is not the product of the derivatives. The product rule states that the two factors take turns differentiating, and its proof is a short limit computation.
+
+<Definition term="Product rule" symbol="(fg)' = f'g+fg'">
+If $f$ and $g$ are differentiable at $x$, then $(fg)'(x)=f'(x)g(x)+f(x)g'(x)$. Geometrically, if $f$ and $g$ are the side lengths of a rectangle, an increase in $f$ adds a strip of area $g\,df$ and an increase in $g$ adds a strip of area $f\,dg$, while the tiny corner $df\,dg$ is second order.
+</Definition>
+
+<Derivation title="Proving the product rule from the limit definition" steps={productRuleSteps} />
+
+Dividing the product rule by $fg$ gives a useful form: $(fg)'/(fg)=f'/f+g'/g$. Combining it with the reciprocal rule $\left(\frac{1}{g}\right)'=-\frac{g'}{g^2}$ produces the quotient rule.
+
+<Definition term="Quotient rule" symbol="\left(\frac{f}{g}\right)' = \frac{f'g-fg'}{g^2}">
+If $f$ and $g$ are differentiable at $x$ and $g(x)\neq 0$, then $\left(\frac{f}{g}\right)'(x)=\frac{f'(x)g(x)-f(x)g'(x)}{g(x)^2}$. The numerator is a difference, and the order $f'g-fg'$ matters: reversing it flips the sign of the answer.
+</Definition>
+
+The trigonometric derivatives follow from the two limit facts $\lim_{h\to 0}\frac{\sin h}{h}=1$ and $\lim_{h\to 0}\frac{\cos h-1}{h}=0$, valid when angles are measured in radians. Applying the difference quotient and the angle addition identities gives $(\sin x)'=\cos x$ and $(\cos x)'=-\sin x$. The quotient rule then gives
+
+$$
+(\tan x)'=\frac{\cos x\cos x-\sin x(-\sin x)}{\cos^2 x}=\frac{1}{\cos^2 x}=\sec^2 x,
+$$
+
+and similarly $(\sec x)'=\sec x\tan x$, $(\csc x)'=-\csc x\cot x$, and $(\cot x)'=-\csc^2 x$. Radian measure is essential: with degrees, the sine derivative would carry an extra factor $\pi/180$.
+
+<InteractiveEquation
+  title="Product rule versus the naive product of derivatives"
+  formula={String.raw`\frac{d}{dx}\big[x^2\cdot x^3\big] = 2x\cdot x^3 + x^2\cdot 3x^2 = 5x^4 \;\neq\; (2x)(3x^2)=6x^3`}
+  symbols={[
+    { symbol: 'a', label: 'Evaluation point', meaning: 'The x-value at which the product f(x)g(x), the true derivative 5a⁴, and the naive product 6a³ are compared.' },
+    { symbol: '(fg)', label: 'Product function', meaning: 'Here f(x) = x² and g(x) = x³, so f(x)g(x) = x⁵ and its derivative is 5x⁴.' },
+    { symbol: 'f\'g\'', label: 'Naive product', meaning: 'The incorrect guess (2x)(3x²) = 6x³. It happens to equal the true derivative only at a = 0 and at a = 6/5.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Point a', min: -2, max: 2, step: 0.25, defaultValue: 1.5 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const a4 = Math.pow(a, 4);
+    return [
+      { label: 'f(a)g(a) = a⁵', value: Math.pow(a, 5).toFixed(3) },
+      { label: 'f′(a)g(a) = 2a⁴', value: (2 * a4).toFixed(3) },
+      { label: 'f(a)g′(a) = 3a⁴', value: (3 * a4).toFixed(3) },
+      { label: 'Product-rule sum = 5a⁴', value: (5 * a4).toFixed(3), tone: 'accent' },
+      { label: 'Naive f′(a)g′(a) = 6a³', value: (6 * a * a * a).toFixed(3) },
+    ];
+  }}
+  note="The two middle terms 2a⁴ and 3a⁴ add to the true derivative 5a⁴, while the naive product 6a³ is a different function. At a = 1.5 the true slope is 25.313 and the naive value is 20.250. The matching value at a = 1.2 is a coincidence at one point, not an identity: the two sides are equal only where 5a⁴ = 6a³, namely a = 0 or a = 6/5."
+/>
+
+## 3. The chain rule
+
+Most functions in applications are compositions: a quantity depends on an inner variable which depends on an outer one. The chain rule differentiates a composition by multiplying the two rates.
+
+<Definition term="Chain rule" symbol="\frac{d}{dx}f(g(x)) = f'(g(x))g'(x)">
+If $g$ is differentiable at $x$ and $f$ is differentiable at $g(x)$, then $f\circ g$ is differentiable at $x$ and $\frac{d}{dx}f(g(x))=f'(g(x))g'(x)$. In Leibniz notation, if $y=f(u)$ and $u=g(x)$, then $\frac{dy}{dx}=\frac{dy}{du}\frac{du}{dx}$.
+</Definition>
+
+Read the rule as three steps: differentiate the outside function at the inside value, leave the inside unchanged, and multiply by the derivative of the inside. For $h(x)=(x^2+1)^5$, the outside function is the fifth power and the inside is $x^2+1$, so $h'(x)=5(x^2+1)^4\cdot 2x=10x(x^2+1)^4$. For $y=e^{3x}$, the derivative is $e^{3x}\cdot 3=3e^{3x}$. For $y=\sin(x^2)$, the derivative is $\cos(x^2)\cdot 2x$. Skipping the inner derivative is the single most common mistake in all of differentiation.
+
+<InteractiveEquation
+  title="Chain rule live: differentiating h(x) = (x² + 1)³"
+  formula={String.raw`h'(x)=3(x^2+1)^2\cdot 2x = 6x(x^2+1)^2`}
+  symbols={[
+    { symbol: 'u', label: 'Inner value', meaning: 'u = x² + 1 is the quantity fed into the outer cube function; the outer derivative is evaluated at u, not at x.' },
+    { symbol: 'x', label: 'Point of evaluation', meaning: 'The input where the derivative is computed. The slider moves x from -2 to 2.' },
+    { symbol: 'h', label: 'Composite function', meaning: 'h(x) = (x² + 1)³ is the composition of cubing with squaring plus one.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Point a', min: -2, max: 2, step: 0.2, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const u = a * a + 1;
+    const chain = 6 * a * u * u;
+    const h = (t) => Math.pow(t * t + 1, 3);
+    const delta = 0.0001;
+    const numeric = (h(a + delta) - h(a - delta)) / (2 * delta);
+    return [
+      { label: 'Inner u = a² + 1', value: u.toFixed(2) },
+      { label: 'h(a) = u³', value: (u * u * u).toFixed(2) },
+      { label: 'Outer slope 3u²', value: (3 * u * u).toFixed(3) },
+      { label: 'Inner slope 2a', value: (2 * a).toFixed(3) },
+      { label: 'Chain product h′(a)', value: chain.toFixed(3), tone: 'accent' },
+      { label: 'Central difference check', value: numeric.toFixed(4) },
+    ];
+  }}
+  note="The outer slope 3u² and the inner slope 2a are computed separately, then multiplied. At a = 1 the inner value is 2, the outer slope is 12, the inner slope is 2, and the chain rule gives 24; a central difference with step 0.0001 reproduces 24.0000. The finite-difference column is a numerical check, while the chain formula is exact."
+/>
+
+<Rigor>
+All the rules in this chapter are theorems about limits with explicit hypotheses. The product and quotient rules require both functions to be differentiable at the point, and the quotient rule also requires a nonzero denominator. The chain rule requires the inner function to be differentiable at $x$ and the outer function to be differentiable at $g(x)$. A short proof uses increments: write $g(x+h)-g(x)=g'(x)h+\varepsilon(h)h$ with $\varepsilon(h)\to 0$, and write $f(y+k)-f(y)=f'(y)k+\delta(k)k$ with $\delta(k)\to 0$. Set $y=g(x)$ and $k=g(x+h)-g(x)$; continuity of $g$ sends $k\to 0$ as $h\to 0$, so $\delta(k)\to 0$. Dividing $f(g(x+h))-f(g(x))$ by $h$ gives $f'(g(x))g'(x)$ plus terms that vanish in the limit. The power rule for irrational exponents, the derivatives of exponential and trigonometric functions, and the inverse function formula $(f^{-1})'(y)=1/f'(x)$ with $y=f(x)$ and $f'(x)\neq 0$ all follow from the limit definition together with these rules. In several variables the chain rule becomes a product of Jacobian matrices, which specializes to the single-variable formula when only one independent variable is present.
+</Rigor>
+
+## 4. Implicit differentiation, logarithms, and inverse trigonometric functions
+
+Some curves are defined by an equation such as $x^2+y^2=25$ rather than by a formula $y=f(x)$. Near a point with $y\neq 0$, the equation still determines $y$ locally as a differentiable function of $x$. To find its slope, differentiate both sides of the equation with respect to $x$, treating $y$ as a function of $x$ and applying the chain rule. Thus $x^2+y^2=25$ becomes $2x+2y\,y'=0$, so $y'=-x/y$. At $(3,4)$ the slope is $-3/4$ and the tangent line is $3x+4y=25$. At $(5,0)$ the formula has a zero denominator, which signals a vertical tangent.
+
+<Definition term="Implicit differentiation" symbol="\frac{dy}{dx}">
+To differentiate implicitly, differentiate both sides of an equation in $x$ and $y$ with respect to $x$, using the chain rule on every expression involving $y$ (for example $\frac{d}{dx}y^2=2y\frac{dy}{dx}$), then solve the resulting equation for $\frac{dy}{dx}$. The result gives the slope of the curve at points where the derivative exists and the denominator does not vanish.
+</Definition>
+
+<WorkedExample title="Implicit differentiation on an ellipse and its tangent line" difficulty="Intermediate">
+
+The curve $x^2+xy+y^2=7$ passes through $(2,1)$. Find $\frac{dy}{dx}$ at that point and write the equation of the tangent line.
+
+<Step n={1} title="Differentiate both sides with respect to x">
+The derivative of $x^2$ is $2x$. The product $xy$ differentiates to $1\cdot y+x\cdot y'$ by the product rule. The term $y^2$ differentiates to $2y\,y'$ by the chain rule. Since the constant $7$ differentiates to $0$, we get $2x+y+xy'+2yy'=0$.
+</Step>
+
+<Step n={2} title="Collect the terms containing y prime">
+Keep the terms with $y'$ on one side: $y'(x+2y)=-(2x+y)$. Factor $y'$ from the two terms that contain it.
+</Step>
+
+<Step n={3} title="Solve for the slope and evaluate at (2, 1)">
+Dividing gives $y'=-\frac{2x+y}{x+2y}$. At $x=2$ and $y=1$ the slope is $-\frac{4+1}{2+2}=-\frac{5}{4}$. The denominator $2+2=4$ is nonzero, so the implicit derivative is valid at this point.
+</Step>
+
+<Step n={4} title="Write the tangent line and check">
+The tangent line is $y-1=-\frac{5}{4}(x-2)$. Multiplying by $4$ gives $4y-4=-5x+10$, or $5x+4y=14$. The point $(2,1)$ satisfies $10+4=14$, and the slope of this line is $-5/4$. The point also lies on the curve because $4+2+1=7$.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="When the implicit slope formula loses its denominator">
+On the circle $x^2+y^2=25$, implicit differentiation gives $y'=-x/y$ at every point with $y\neq 0$. At $(5,0)$ the denominator is zero, so the formula cannot be evaluated. This does not mean the circle has no tangent there. A vertical line $x=5$ touches the circle only at $(5,0)$, and its slope is undefined as a finite number. In the implicit derivative equation $2x+2y y'=0$, substituting $(5,0)$ yields $10+0\cdot y'=0$, an equation with no solution for $y'$. The curve has a vertical tangent, described by the line $x=5$, and the function $y=\sqrt{25-x^2}$ has a vertical tangent at $x=5$ as well. Whenever a slope formula divides by an expression involving $y$, check separately the points where that expression vanishes.
+</Counterexample>
+
+Logarithmic differentiation combines logarithms with implicit differentiation. For $y=x^x$ with $x\gt 0$, the base and the exponent both vary, so the power rule does not apply. Taking natural logarithms first gives $\ln y=x\ln x$. Differentiating implicitly, with $\frac{d}{dx}\ln y=y'/y$, yields $\frac{y'}{y}=\ln x+x\cdot\frac{1}{x}=\ln x+1$, hence $y'=x^x(\ln x+1)$. In general, for $g(x)\gt 0$, $\frac{d}{dx}\ln g(x)=\frac{g'(x)}{g(x)}$, which simplifies derivatives of complicated products and quotients by turning them into sums.
+
+The same inverse-function technique produces the inverse trigonometric derivatives. Let $y=\arcsin x$ for $-1\lt x\lt 1$, so $\sin y=x$ with $y$ between $-\pi/2$ and $\pi/2$. Differentiating implicitly gives $\cos y\,y'=1$. On that interval $\cos y\gt 0$, so $\cos y=\sqrt{1-\sin^2 y}=\sqrt{1-x^2}$ and $y'=\frac{1}{\sqrt{1-x^2}}$. Similarly $(\arccos x)'=-\frac{1}{\sqrt{1-x^2}}$ and $(\arctan x)'=\frac{1}{1+x^2}$. The logarithmic derivative generalizes as $(\log_b x)'=\frac{1}{x\ln b}$.
+
+<Misconception belief="The derivative of a product is the product of the derivatives, the derivative of a composition is the derivative of the outside function alone, and the power rule differentiates x to the x by bringing down the exponent.">
+Each belief fails for a clear reason. For $f(x)=x^2$ and $g(x)=x^3$, the derivative of $fg=x^5$ is $5x^4$, while $f'g'=(2x)(3x^2)=6x^3$; the product rule adds the two contributions $f'g+fg'$. For a composition such as $(x^2+1)^5$, differentiating only the outside gives $5(x^2+1)^4$ and omits the inner factor $2x$. The power rule $\frac{d}{dx}x^n=nx^{n-1}$ requires the exponent to be a constant, so it does not apply to $x^x$; logarithmic differentiation gives $x^x(\ln x+1)$ instead. A useful check on any answer is to compare a numerical derivative at one point with a central difference of the original function.
+</Misconception>
+
+## 5. Rates of change, exponential growth, and related rates
+
+If $s(t)$ is the position of an object, then $v(t)=s'(t)$ is its velocity and $a(t)=v'(t)=s''(t)$ is its acceleration. In economics, marginal cost is the derivative of total cost, approximating the added cost of producing one more unit. In any application, the units of a derivative are output units per input unit, and the sign tells whether the quantity is increasing or decreasing. A derivative can also be read from a graph as the slope of the tangent line at a point.
+
+An exponential model satisfies the differential equation $y'=ky$, where $k$ is the relative growth rate. The unique solutions are $y(t)=y_0e^{kt}$, with $y_0$ the initial amount. Positive $k$ gives exponential growth and negative $k$ gives exponential decay; the doubling time for growth or half-life for decay is $\frac{\ln 2}{\lvert k\rvert}$. For example, carbon-14 decays with half-life about $5730$ years, so $k=-\frac{\ln 2}{5730}\approx -0.00012097$ per year, and the amount remaining after $t$ years is $y_0e^{kt}$. Radioactive decay, drug elimination, and cooling near ambient temperature when modeled with a proportional rate all share this differential equation.
+
+In a related-rates problem, several quantities change with time $t$ and are linked by an equation. Differentiate the equation with respect to $t$ using the chain rule, then substitute the known values and rates at the instant of interest.
+
+<Definition term="Related rates" symbol="\frac{dQ}{dt}">
+When quantities $Q$ and $X$ satisfy an equation $F(Q,X)=0$ and both depend on time, differentiating with respect to $t$ gives a relation between $\frac{dQ}{dt}$ and $\frac{dX}{dt}$. The chain rule supplies factors such as $\frac{d}{dt}r(t)^3=3r(t)^2\frac{dr}{dt}$.
+</Definition>
+
+For a concrete example, a spherical balloon is inflated so that its radius increases at the constant rate $\frac{dr}{dt}=2$ cm/s. Its volume is $V=\frac{4}{3}\pi r^3$, so differentiating with respect to time gives $\frac{dV}{dt}=4\pi r^2\frac{dr}{dt}$. At the instant when $r=5$ cm, the rate of change of volume is $4\pi(25)(2)=200\pi\approx 628.319$ cm³/s. Notice that the rate is not constant: as the radius grows, the same radial speed adds volume faster because the surface area $4\pi r^2$ is larger.
+
+<Research>
+Differentiation rules are the operational core of modern computational science. Automatic differentiation evaluates exact derivatives of a computer program by recording a computation graph and applying the chain rule at every node. Reverse mode propagates a scalar objective backward through the graph and computes gradients with respect to all inputs in time comparable to one evaluation of the objective, which is why training a neural network with millions of parameters is feasible. Forward mode propagates tangent vectors alongside values and is efficient when there are few inputs and many outputs. Implicit differentiation is also increasingly important: implicit neural representations define outputs through equations rather than explicit formulas, and adjoint methods differentiate through the numerical solution of differential equations by solving a related backward equation. Related-rates reasoning reappears as sensitivity analysis, where engineers compute how an output responds to a small change in an input, and linear approximation with error bounds underlies every numerical solver that replaces a nonlinear model by its tangent.
+</Research>
+
+## 6. Linear approximations, differentials, and hyperbolic functions
+
+The tangent line at a point agrees with a differentiable function in value and slope, so near that point it is the best linear stand-in for the function.
+
+<Definition term="Linear approximation and differential" symbol="L(x)=f(a)+f'(a)(x-a)">
+If $f$ is differentiable at $a$, the linear approximation or linearization of $f$ at $a$ is $L(x)=f(a)+f'(a)(x-a)$. For $x$ near $a$, $f(x)\approx L(x)$. The differential is $dy=f'(x)\,dx$, estimating the actual change $\Delta y=f(x+dx)-f(x)$ when $x$ changes by $dx$.
+</Definition>
+
+For $f(x)=\sqrt{x}$ at $a=4$, we have $f(4)=2$ and $f'(4)=\frac{1}{2\sqrt{4}}=\frac{1}{4}$, so $L(x)=2+\frac{1}{4}(x-4)$. At $x=4.2$ this predicts $L(4.2)=2+0.05=2.05$, while the true value is $\sqrt{4.2}\approx 2.049390$. The error is about $0.000610$. A second-derivative bound explains the accuracy: on $[4,4.2]$, $\lvert f''(x)\rvert=\frac{1}{4x^{3/2}}\le\frac{1}{32}$, so Taylor's theorem bounds the error by $\frac{1}{2}\cdot\frac{1}{32}\cdot(0.2)^2=0.000625$, and the observed error lies inside the bound. The differential prediction is $dy=\frac{1}{4}(0.2)=0.05$, the same as the change in $L$.
+
+Hyperbolic functions are combinations of exponentials defined by $\sinh x=\frac{e^x-e^{-x}}{2}$ and $\cosh x=\frac{e^x+e^{-x}}{2}$, with $\tanh x=\frac{\sinh x}{\cosh x}$ and the reciprocal functions $\operatorname{sech}x,\operatorname{csch}x,\coth x$. They satisfy $\cosh^2 x-\sinh^2 x=1$, which is why the point $(\cosh t,\sinh t)$ traces the right branch of the hyperbola $x^2-y^2=1$. Differentiating the definitions gives
+
+$$
+\frac{d}{dx}\sinh x=\cosh x, \qquad \frac{d}{dx}\cosh x=\sinh x, \qquad \frac{d}{dx}\tanh x=\operatorname{sech}^2 x.
+$$
+
+A hanging chain under its own weight forms a catenary, whose equation is a scaled hyperbolic cosine, and hyperbolic functions appear in special relativity and in solutions of the wave and heat equations.
+
+<Why question="Why is the chain rule the central rule of differentiation and of computational learning?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine a sequence of gears. If the first gear turns a little faster, the second turns by an amount proportional to the first gear ratio, and a third responds in proportion to the second. The overall response is the product of the ratios. Composition of functions works the same way: when the input moves by a small amount, the inner function moves by its derivative times that amount, and the outer function responds to the inner movement with its own derivative. The two sensitivities multiply.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Near $x$, differentiability of $g$ means $g(x+h)\approx g(x)+g'(x)h$. Writing $y=g(x)$ and $k=g'(x)h$, differentiability of $f$ at $y$ gives $f(y+k)\approx f(y)+f'(y)k$. Substituting the first approximation into the second yields $f(g(x+h))\approx f(g(x))+f'(g(x))g'(x)h$. The coefficient of $h$ is exactly the chain rule. If $g(x+h)=g(x)$ for some nearby nonzero $h$, the quotient argument needs the increment form; the linear approximation version covers both cases once the little-o remainders are tracked.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    The derivative of a function from one real line to another is a linear map, multiplication by a single number. Composition of functions corresponds to composition of linear maps, and in one dimension the composition multiplies the two numbers. In several variables, derivatives are matrices and the chain rule is matrix multiplication: if $z=f(y)$ and $y=g(x)$, then $D(f\circ g)(x)=Df(g(x))\,Dg(x)$. The inverse function theorem, which guarantees that a locally invertible map has a differentiable inverse, is proved by the inverse of this linear map, with derivative the inverse matrix. The chain rule is therefore the coordinate-free statement that differentiation respects composition.
+  </WhyLevel>
+  <WhyLevel title="Computational and research consequences" depth={4}>
+    Reverse-mode automatic differentiation evaluates the chain rule on a computation graph, propagating adjoints backward to obtain the gradient of a scalar loss with respect to every parameter at a cost proportional to one forward evaluation. This is the algorithm behind training deep neural networks, including transformers and diffusion models. Forward-mode automatic differentiation is dual to it and computes directional derivatives by carrying tangent values alongside the computation; higher-order derivatives such as Hessian-vector products generalize the same idea. Differentiable rendering, physics-informed learning, and implicit layers in deep networks all rely on differentiating through compositions and equations, and control theory uses adjoint equations that are the continuous analogue of reverse-mode chaining. Mastering the chain rule is therefore not only a calculus skill but a prerequisite for understanding modern optimization and machine learning systems.
+  </WhyLevel>
+</Why>
+
+## 7. Exercises
+
+<Exercise
+  id="calc-ch3-1"
+  kind="numeric"
+  difficulty={1}
+  answer={8.155}
+  tolerance={0.01}
+  hints={[
+    'Apply the product rule to $x^2$ and $\\ln x$, or write $y=x^2\\ln x$ and differentiate both factors in turn.',
+    'Recall $\\frac{d}{dx}\\ln x=\\frac{1}{x}$ and evaluate at $x=e$ using $\\ln e=1$.',
+  ]}
+  solution={'By the product rule, $y\'=\\frac{d}{dx}(x^2)\\cdot\\ln x+x^2\\cdot\\frac{d}{dx}(\\ln x)=2x\\ln x+x^2\\cdot\\frac{1}{x}=2x\\ln x+x$. At $x=e$ we have $\\ln e=1$, so $y\'(e)=2e(1)+e=3e\\approx 3(2.718282)=8.154845$. Rounded to three decimals the slope is $8.155$. As a check, the tangent line at $(e,e^2)$ has slope about $8.155$, which is positive and larger than $e\\approx 2.718$ as expected for a rapidly rising curve.'}
+  wrongAnswers={[
+    { value: 5.437, explanation: '5.437 is $2e$, coming from differentiating only $x^2$ and treating $\\ln x$ as a constant. The product rule also keeps $x^2$ times the derivative of $\\ln x$.', },
+    { value: 7.389, explanation: '7.389 is $e^2$, the value of $x^2$ rather than the derivative contribution $x$ coming from $x^2(1/x)$.', },
+  ]}
+>
+Find the slope of the tangent line to the curve $y=x^2\ln x$ at the point where $x=e$. Give the slope rounded to three decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch3-2"
+  kind="numeric"
+  difficulty={2}
+  answer={0.3679}
+  tolerance={0.001}
+  hints={[
+    'Apply the quotient rule with numerator $x^2$ and denominator $e^x$.',
+    'After simplifying, factor $e^x$ out or use $\\frac{d}{dx}e^{-x}=-e^{-x}$ to write the derivative as $(2x-x^2)e^{-x}$.',
+  ]}
+  solution={'Using the quotient rule with $f=x^2$ and $g=e^x$, we get $h\'=\\frac{2xe^x-x^2e^x}{(e^x)^2}=\\frac{(2x-x^2)e^x}{e^{2x}}=(2x-x^2)e^{-x}$. At $x=1$ this equals $(2-1)e^{-1}=\\frac{1}{e}\\approx 0.367879$. Rounded to four decimal places the answer is $0.3679$. The derivative is positive at $x=1$ because the function $x^2/e^x$ is still increasing there; it reaches a maximum at $x=2$.'}
+  wrongAnswers={[
+    { value: 0.7358, explanation: '0.7358 is $2/e$, obtained by keeping only the numerator term $2xe^x$ and dropping the $-x^2e^x$ term from the quotient rule numerator.' },
+    { value: 0.1353, explanation: '0.1353 is $1/e^2$. The simplification gives $(2x-x^2)e^{-x}$, which at $x=1$ is $1/e$, not $1/e^2$. The extra factor of $e$ was cancelled incorrectly.' },
+  ]}
+>
+Let $h(x)=\frac{x^2}{e^x}$. Find $h'(1)$ to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch3-3"
+  kind="numeric"
+  difficulty={2}
+  answer={3}
+  tolerance={0.001}
+  hints={[
+    'Write $\\sin^2(3x)$ as $(\\sin(3x))^2$ and apply the chain rule twice.',
+    'The derivative is $2\\sin(3x)\\cos(3x)\\cdot 3$, which simplifies to $3\\sin(6x)$ using the double-angle identity.',
+  ]}
+  solution={'Write $f(x)=(\\sin(3x))^2$. The chain rule gives $f\'(x)=2\\sin(3x)\\cdot\\frac{d}{dx}\\sin(3x)=2\\sin(3x)\\cos(3x)\\cdot 3=6\\sin(3x)\\cos(3x)=3\\sin(6x)$. At $x=\\pi/12$, $6x=\\pi/2$, so $f\'(\\pi/12)=3\\sin(\\pi/2)=3$. Directly, $\\sin(3\\pi/12)=\\sin(\\pi/4)=\\sqrt{2}/2$ and $\\cos(\\pi/4)=\\sqrt{2}/2$, so $6(\\sqrt{2}/2)(\\sqrt{2}/2)=6(1/2)=3$.'}
+  wrongAnswers={[
+    { value: 1, explanation: 'One comes from omitting one of the chain factors: either forgetting the factor 3 from the inner $3x$ or forgetting the factor 2 from squaring the sine.' },
+    { value: -3, explanation: 'Minus three is the negative of the correct value. Check the sign: both $\\sin(\\pi/4)$ and $\\cos(\\pi/4)$ are positive, so their product is positive.' },
+  ]}
+>
+If $f(x)=\sin^2(3x)$, find $f'\left(\frac{\pi}{12}\right)$.
+</Exercise>
+
+<Exercise
+  id="calc-ch3-4"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    '$2xe^x$',
+    '$x(x+2)e^x$',
+    '$2x+e^x$',
+    '$x^2e^x$',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: '2xe^x keeps only the derivative of x² times e^x and drops the term x² e^x from differentiating the exponential factor. This is the most common product-rule omission.',
+    2: '2x + e^x differentiates as if the product were a sum. The derivative of a product is not the sum of the derivatives of the factors.',
+    3: 'x²e^x is the original function itself. That would mean the function equals its own derivative, which is true for e^x alone, not for x²e^x.',
+  }}
+  hints={[
+    'Apply the product rule to $f(x)=x^2$ and $g(x)=e^x$.',
+    'Recall $(x^2)\'=2x$ and $(e^x)\'=e^x$, then factor $e^x$ from the two terms.',
+  ]}
+  solution={'With $f=x^2$ and $g=e^x$, the product rule gives $\\frac{d}{dx}(x^2e^x)=2x\\,e^x+x^2\\,e^x=e^x(2x+x^2)=x(x+2)e^x$. Checking at $x=1$ gives $3e\\approx 8.155$, while the original function has value $e\\approx 2.718$ and is increasing, consistent with a positive derivative larger than the value.'}
+>
+What is the derivative of $x^2e^x$ with respect to $x$?
+</Exercise>
+
+<Exercise
+  id="calc-ch3-5"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Let $h(x)=\\frac{f(x)}{g(x)}$ and multiply both sides by $g(x)$ to write $f(x)=g(x)h(x)$.',
+    'Differentiate $f=gh$ with the product rule, then solve for $h\'$ and substitute $h=f/g$.',
+  ]}
+  solution={'Define $h(x)=\\frac{f(x)}{g(x)}$ wherever $g(x)\\neq 0$, so that $f(x)=g(x)h(x)$. Differentiating both sides with respect to $x$ and applying the product rule gives $f\'=g\'h+gh\'$. Isolate $h\'$: $gh\'=f\'-g\'h$, so $h\'=\\frac{f\'-g\'h}{g}$. Substituting $h=\\frac{f}{g}$ yields $h\'=\\frac{f\'-g\'\\frac{f}{g}}{g}=\\frac{f\'g-fg\'}{g^2}$. This derivation shows that the quotient rule follows from the product rule together with the requirement $g(x)\\neq 0$, and it explains why the numerator has the asymmetric order $f\'g-fg\'$: the term from differentiating the denominator enters with a minus sign because it is moved across the equation.'}
+>
+Assuming $f$ and $g$ are differentiable at $x$ and $g(x)\neq 0$, derive the quotient rule from the product rule by writing $f=g\cdot(f/g)$. Show each algebraic step.
+</Exercise>
+
+<Exercise
+  id="calc-ch3-6"
+  kind="numeric"
+  difficulty={2}
+  answer={628.319}
+  tolerance={0.5}
+  unit="cm³/s"
+  hints={[
+    'The volume of a sphere is $V=\\frac{4}{3}\\pi r^3$. Differentiate both sides with respect to time $t$.',
+    'By the chain rule, $\\frac{dV}{dt}=4\\pi r^2\\frac{dr}{dt}$. Substitute $r=5$ and $\\frac{dr}{dt}=2$.',
+  ]}
+  solution={'Differentiating $V=\\frac{4}{3}\\pi r^3$ with respect to time gives $\\frac{dV}{dt}=4\\pi r^2\\frac{dr}{dt}$ by the chain rule. Substituting $r=5$ cm and $\\frac{dr}{dt}=2$ cm/s yields $\\frac{dV}{dt}=4\\pi(25)(2)=200\\pi\\approx 628.3185$ cm³/s. The units are cubic centimeters per second because the surface area factor $4\\pi r^2$ has units cm² and the radial rate has units cm/s.'}
+  wrongAnswers={[
+    { value: 314.159, explanation: '314.159 is $100\\pi=4\\pi r^2$ with $r=5$, which is the surface area. The rate also needs the factor $dr/dt=2$ cm/s.' },
+    { value: 125.664, explanation: '125.664 is $40\\pi=4\\pi r\\,dr/dt$, obtained by differentiating $r^3$ as if it were $r^2$ or dropping one power of $r$. The correct derivative of $r^3$ is $3r^2$, and $4/3$ times 3 gives 4, leaving $4\\pi r^2 dr/dt$.' },
+  ]}
+>
+A spherical balloon is inflated so that its radius increases at a constant rate of $2$ cm/s. At the instant when the radius is $5$ cm, how fast is the volume increasing? Give the answer in cubic centimeters per second, rounded to three decimal places.
+</Exercise>
+
+## 8. Synthesis
+
+Differentiation rules convert the limit definition of the derivative into a compact algebra. Linearity and the power rule handle polynomials, radicals, and reciprocals; the natural exponential $e^x$ is its own derivative; the product and quotient rules combine functions multiplicatively; and the trigonometric functions differentiate into one another according to radian measure. The chain rule extends all of these to compositions and is the conceptual core of the chapter, because nearly every applied function is built by composing simpler pieces.
+
+From the chain rule flow implicit differentiation, logarithmic differentiation, and the derivatives of inverse functions, including logarithms and inverse trigonometric functions. These tools answer rate questions: exponential growth and decay satisfy $y'=ky$ and have half-life $\ln 2/\lvert k\rvert$; related-rates problems differentiate a geometric or physical relation with respect to time; and linear approximation replaces a curve by its tangent line with an error governed by the second derivative. Hyperbolic functions complete the elementary catalog through combinations of exponentials. Every rule in the chapter has hypotheses about differentiability and nonzero denominators, and checking those conditions, together with an occasional numerical central-difference check, catches most errors.
+
+<Synthesis title="Differentiation Rules at a glance">
+- **Basic rules:** $(x^n)'=nx^{n-1}$, $(e^x)'=e^x$, $(b^x)'=b^x\ln b$, $(fg)'=f'g+fg'$, $(f/g)'=(f'g-fg')/g^2$.
+- **Trigonometric derivatives:** $(\sin x)'=\cos x$, $(\cos x)'=-\sin x$, $(\tan x)'=\sec^2 x$, all in radians.
+- **Chain rule:** $(f(g(x)))'=f'(g(x))g'(x)$; for $(x^2+1)^3$ the derivative is $6x(x^2+1)^2$, while the naive product rule gives a different function.
+- **Implicit and logarithmic:** $x^2+y^2=25$ gives $y'=-x/y$; $y=x^x$ gives $y'=x^x(\ln x+1)$; $(\ln x)'=1/x$ and $(\arcsin x)'=1/\sqrt{1-x^2}$.
+- **Rates and approximation:** $y'=ky$ gives $y=y_0e^{kt}$ with half-life $\ln 2/\lvert k\rvert$; $dV/dt=4\pi r^2\,dr/dt$ gives $200\pi\approx 628.319$ cm³/s at $r=5$; $L(x)=f(a)+f'(a)(x-a)$ gives $\sqrt{4.2}\approx 2.05$ with error about $0.00061$.
+- **Hyperbolic:** $(\sinh x)'=\cosh x$, $(\cosh x)'=\sinh x$, and $\cosh^2 x-\sinh^2 x=1$.
+
+Chapter 4 applies these rules to find extreme values, analyse graphs through derivatives, prove the Mean Value Theorem, evaluate indeterminate limits, optimize real systems, and approximate roots with Newton's method. The rules here are the working machinery for all of those applications.
+</Synthesis>

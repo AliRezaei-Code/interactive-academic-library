@@ -1,0 +1,445 @@
+export const newtonSteps = [
+  {
+    op: 'Replace the curve near the current guess by its tangent line',
+    from: String.raw`f(x) \approx f(x_n) + f'(x_n)(x - x_n)`,
+    to: String.raw`y = f(x_n) + f'(x_n)(x - x_n)`,
+    why: String.raw`Near $x_n$ the tangent line is the best linear approximation to $f$. The root of the tangent line is a candidate approximation to the root of $f$, and it is cheap to compute because it requires only $f(x_n)$ and $f'(x_n)$.`,
+    geometry: String.raw`Draw the curve and its tangent at $(x_n, f(x_n))$. The tangent slides down to cross the $x$-axis at a new point $x_{n+1}$ that is usually closer to the true root than $x_n$.`,
+  },
+  {
+    op: 'Look for the x-intercept of the tangent line',
+    from: String.raw`y = f(x_n) + f'(x_n)(x - x_n)`,
+    to: String.raw`0 = f(x_n) + f'(x_n)(x - x_n)`,
+    why: String.raw`A root of the function has $y = 0$. Setting the tangent-line equation equal to zero asks where the tangent crosses the $x$-axis. This step assumes $f'(x_n) \neq 0$; a horizontal tangent never crosses the axis unless it already lies on it.`,
+    identity: String.raw`y = 0 \quad \Longleftrightarrow \quad x\text{-intercept}`,
+  },
+  {
+    op: 'Solve the linear equation for the displacement',
+    from: String.raw`0 = f(x_n) + f'(x_n)(x - x_n)`,
+    to: String.raw`x - x_n = -\frac{f(x_n)}{f'(x_n)}`,
+    why: String.raw`Subtract $f(x_n)$ from both sides to get $-f(x_n) = f'(x_n)(x - x_n)$, then divide by the nonzero slope $f'(x_n)$. The result says the horizontal correction is the negative of the function value divided by the slope.`,
+  },
+  {
+    op: 'Name the x-intercept as the next iterate',
+    from: String.raw`x - x_n = -\frac{f(x_n)}{f'(x_n)}`,
+    to: String.raw`x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}`,
+    why: String.raw`Add $x_n$ to both sides and label the solution $x_{n+1}$. Repeating the construction from $x_{n+1}$ produces a sequence of approximations. When $f$ is differentiable near a simple root and $x_0$ is close enough, the error roughly squares at each step, so the number of correct digits doubles.`,
+    geometry: String.raw`Each iteration replaces the curve by one tangent segment and jumps to that segment's zero. Near a simple root the curve bends gently, so the tangent zero lands much closer to the root than the previous guess.`,
+  },
+];
+
+<PrereqNote>
+You need the differentiation rules from Chapter 3, especially the power, product, quotient, and chain rules, together with fluent evaluation of limits and continuity from Chapter 2. You should also be able to solve polynomial and rational equations, analyze inequalities, and sketch the basic shapes of polynomials, exponentials, logarithms, and trigonometric functions. Every result in this chapter is a consequence of the derivative rules and the Extreme Value Theorem, so keep both close at hand.
+</PrereqNote>
+
+Chapters 2 and 3 built the derivative as a limit and then made it practical to compute. This chapter asks a different question: what does the derivative reveal about the function it came from? A positive derivative records upward motion, a negative derivative records downward motion, and a zero derivative marks a place where the graph levels off. Turning those qualitative observations into dependable procedures needs one deep bridge theorem, the Mean Value Theorem, together with careful bookkeeping about endpoints, domains, and differentiability.
+
+The resulting toolkit is broad. We locate highest and lowest values on closed intervals, classify local extrema, determine where graphs rise, fall, bend upward, or bend downward, evaluate limits that take indeterminate forms, optimize quantities such as the surface area of a can or the area of a fenced pen, approximate roots with Newton's method, and recover a function from its derivative through antiderivatives. Each method follows the same rhythm: use derivatives to generate candidates, test those candidates against the original function, and verify the conclusion.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 4, pp. 314–404.</SourceRef>
+
+## 1. Extrema, critical numbers, and the Extreme Value Theorem
+
+An extremum is a largest or smallest value of a function, either globally on its domain or locally on a neighborhood. Optimization begins by deciding which kind of extremum is wanted and over what domain the comparison is made. A function can have several local maxima while possessing only one absolute maximum, and an absolute extremum can sit at a boundary point where the derivative is far from zero.
+
+<Definition term="Absolute and local extrema" symbol="c \in D">
+A function $f$ with domain $D$ has an **absolute maximum** at $c$ if $f(c) \ge f(x)$ for every $x \in D$, and an **absolute minimum** at $c$ if $f(c) \le f(x)$ for every $x \in D$. The value $f(c)$ is then the absolute maximum or minimum value. The point $c$ is a **local maximum** if $f(c) \ge f(x)$ for all $x$ in some open interval containing $c$, and a **local minimum** if the inequality is reversed. An extremum is a maximum or a minimum, whether local or absolute.
+</Definition>
+
+Interior peaks and valleys of smooth graphs have horizontal tangents, because a nonzero derivative would make the function increase on one side of the point and decrease on the other. This observation is Fermat's theorem, and it motivates a definition that gathers every possible interior location of an extremum.
+
+<Definition term="Critical number" symbol="f'(c)=0 \text{ or } f'(c) \text{ does not exist}">
+A **critical number** of a function $f$ is a number $c$ in the domain of $f$ such that either $f'(c) = 0$ or $f'(c)$ does not exist. If $f$ has a local extremum at an interior point $c$ and $f$ is differentiable at $c$, then $f'(c) = 0$. Critical numbers are therefore the only interior points that can host a local extremum of a differentiable function.
+</Definition>
+
+The Extreme Value Theorem supplies existence. If $f$ is continuous on a closed interval $[a,b]$, then $f$ attains both an absolute maximum and an absolute minimum on $[a,b]$. Its practical consequence is the **closed interval method**: evaluate $f$ at every critical number in $(a,b)$ and at both endpoints $a$ and $b$, then compare the resulting values.
+
+For $f(x) = x^3 - 3x$ on $[-2,3]$, the derivative is $f'(x) = 3x^2 - 3 = 3(x-1)(x+1)$, so the critical numbers are $x = -1$ and $x = 1$. The candidate values are $f(-2) = -2$, $f(-1) = 2$, $f(1) = -2$, and $f(3) = 18$. The absolute maximum is $18$ at the right endpoint $x = 3$, while the absolute minimum $-2$ occurs twice, at the left endpoint and at the interior local minimum. On the open interval $(-2,3)$ the same function has no absolute maximum at all, which shows why the closedness of the interval matters.
+
+<Intuition>
+Picture a hiker crossing a mountain range. A summit reached in the middle of the walk has level ground in every direction, so the slope there is zero. A summit at the edge of the permitted region can be steep because the hiker cannot continue. A sharp ridge such as $|x|$ at zero can be a minimum even though no derivative exists there. The closed interval method visits all three kinds of candidate: flat spots, sharp spots, and boundary points.
+</Intuition>
+
+<Counterexample title="A zero derivative need not be an extremum">
+The function $f(x) = x^3$ has $f'(0) = 0$, yet $f(x) \lt 0$ for $x \lt 0$ and $f(x) \gt 0$ for $x \gt 0$, so the origin is neither a local maximum nor a local minimum. A horizontal tangent is a candidate marker, not a verdict. The second derivative test also fails to resolve some candidates: for $g(x) = x^4$ we have $g'(0) = g''(0) = 0$ and the origin is a local minimum, while for $h(x) = -x^6$ the same vanishing derivatives accompany a local maximum. Meanwhile the absolute minimum of $|x|$ at zero occurs where the derivative does not exist, so critical numbers must include nondifferentiable points.
+</Counterexample>
+
+<Misconception belief="Every critical number is a local extremum, the second derivative test always decides which type it is, and endpoints never need checking.">
+A critical number is only a candidate: $x^3$ at zero has $f'(0) = 0$ but no extremum there. The second derivative test is inconclusive when $f''(c) = 0$, as $x^4$ and $-x^6$ demonstrate, so a sign analysis of $f'$ or a direct comparison is needed. Endpoints are not covered by Fermat's theorem because the derivative is one-sided there; the maximum of $x$ on $[0,1]$ occurs at $x = 1$, where $f'(1) = 1 \neq 0$. The first derivative test classifies a critical number by whether $f'$ changes sign across it.
+</Misconception>
+
+## 2. The Mean Value Theorem
+
+Local extrema are controlled by single points, but most statements about a function on an interval concern total change. The Mean Value Theorem converts information about the derivative at individual points into exact information about the net change across an interval. It is the theoretical engine behind monotonicity tests, curve sketching, l'Hôpital's rule, and the error bounds of Taylor approximation.
+
+Rolle's theorem is the special case in which the endpoints have the same height. If $f$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $f(a) = f(b)$, then there is a number $c$ in $(a,b)$ with $f'(c) = 0$. The proof picks a point where $f$ attains its extreme value on $[a,b]$; if that value differs from the common endpoint value, the extremum is interior, and Fermat's theorem gives $f'(c) = 0$.
+
+<Definition term="The Mean Value Theorem" symbol="f'(c) = \frac{f(b)-f(a)}{b-a}">
+If $f$ is continuous on the closed interval $[a,b]$ and differentiable on the open interval $(a,b)$, then there exists at least one number $c$ in $(a,b)$ such that $f'(c) = \frac{f(b)-f(a)}{b-a}$.
+</Definition>
+
+Geometrically, the right-hand side is the slope of the secant line joining $(a,f(a))$ to $(b,f(b))$. The theorem says that somewhere between the endpoints the tangent line is parallel to that secant. A car that averages 90 km/h over a two-hour trip must have had an instantaneous speed of exactly 90 km/h at some instant, even if its speedometer fluctuated. That physical reading is the theorem in one sentence.
+
+<WorkedExample title="Finding the guaranteed point for f(x) = x³ − x on [−1, 2]" difficulty="Introductory">
+
+Verify that $f(x) = x^3 - x$ satisfies the hypotheses of the Mean Value Theorem on $[-1,2]$, compute the average slope, and find every $c$ guaranteed by the theorem.
+
+<Step n={1} title="Check the hypotheses">
+The function $f(x) = x^3 - x$ is a polynomial, so it is continuous on $[-1,2]$ and differentiable on $(-1,2)$ with $f'(x) = 3x^2 - 1$. Both hypotheses hold.
+</Step>
+
+<Step n={2} title="Compute the average slope">
+At the endpoints, $f(-1) = (-1)^3 - (-1) = 0$ and $f(2) = 8 - 2 = 6$. The average slope over $[-1,2]$ is $\frac{f(2)-f(-1)}{2-(-1)} = \frac{6-0}{3} = 2$.
+</Step>
+
+<Step n={3} title="Solve f'(c) = 2">
+Set $3c^2 - 1 = 2$, so $3c^2 = 3$ and $c^2 = 1$. The solutions are $c = -1$ and $c = 1$. Only $c = 1$ lies in the open interval $(-1,2)$, because $c = -1$ is an endpoint, where differentiability is not required. The theorem guarantees $c = 1$, and indeed $f'(1) = 2$.
+</Step>
+
+<Step n={4} title="Check against the graph">
+At $c = 1$ the curve passes through $(1,0)$ with tangent slope $2$. The secant through $(-1,0)$ and $(2,6)$ also has slope $2$. A quick sketch of a cubic with positive leading coefficient shows the tangent steepening then flattening then steepening again, so a parallel tangent between the endpoints is visually plausible.
+</Step>
+
+</WorkedExample>
+
+<Rigor>
+Rolle's theorem yields the Mean Value Theorem through an auxiliary function that tilts the graph. Define
+$$
+g(x) = f(x) - f(a) - \frac{f(b)-f(a)}{b-a}(x-a)
+$$
+for $x \in [a,b]$. Then $g$ is continuous on $[a,b]$ and differentiable on $(a,b)$, and direct substitution gives $g(a) = 0$ and $g(b) = f(b) - f(a) - (f(b)-f(a)) = 0$. By Rolle's theorem there is $c \in (a,b)$ with $g'(c) = 0$. Since $g'(x) = f'(x) - \frac{f(b)-f(a)}{b-a}$, this rearranges to $f'(c) = \frac{f(b)-f(a)}{b-a}$. Neither hypothesis can be dropped: $|x|$ on $[-1,1]$ is continuous but not differentiable at $0$, and no tangent is horizontal there, while the secant slope is $0$. A step function that jumps at an interior point is differentiable where it is defined but fails continuity on the closed interval.
+</Rigor>
+
+Two immediate corollaries drive the rest of the chapter. If $f'(x) = 0$ on an interval, then $f$ is constant there, since the theorem gives $f(b)-f(a) = 0$ for any two points. If $f'(x) \gt 0$ on an interval, then $f(b) \gt f(a)$ whenever $a \lt b$, because $f(b)-f(a) = f'(c)(b-a)$ has both factors positive; the function is strictly increasing. A negative derivative gives strict decrease. If $f'(x) = g'(x)$ on an interval, then $f - g$ has zero derivative and is constant, so two antiderivatives of the same function differ by a constant. This is the fact behind the $+C$ in every indefinite integral.
+
+<Why question="Why does the sign of the derivative, and the Mean Value Theorem behind it, control the shape of a function everywhere?">
+  <WhyLevel title="Intuition" depth={1}>
+    Walk along the graph from left to right. Where the tangent tilts upward, the path rises; where it tilts downward, it falls. If the whole trip has a certain average tilt, some intermediate instantaneous tilt must equal that average, because a continuous tilt cannot stay entirely on one side of its average. Applied to the slope itself, the same reasoning turns increasing slopes into upward bending and decreasing slopes into downward bending.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The Mean Value Theorem writes total change as $f(b)-f(a) = f'(c)(b-a)$. The sign of $f'(c)$ determines the sign of the difference, which gives the increasing and decreasing tests. Applying the theorem to $f'$ relates the sign of $f''$ to whether $f'$ increases or decreases, which is concavity. Rolle's theorem is the special case of equal endpoint values, proved by locating an interior extremum and applying Fermat's theorem.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and Taylor's theorem" depth={3}>
+    For a function with $n+1$ derivatives on an interval, repeated Rolle's theorem produces Taylor's formula with Lagrange remainder, $f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x-a)^k + \frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$ for some $c$ between $a$ and $x$. With $n = 0$ this is the Mean Value Theorem. The remainder controls tangent-line error and proves quadratic convergence of Newton's method near a simple root. Cauchy's Mean Value Theorem leads to l'Hôpital's rule.
+  </WhyLevel>
+  <WhyLevel title="Research and computational connections" depth={4}>
+    In higher dimensions the Mean Value Theorem as an equality fails for vector-valued maps: a curve can return to its starting point while its derivative never vanishes. The Mean Value Inequality survives, bounding the step by the supremum of the derivative norm, and underpins convergence proofs in numerical analysis and optimization. Taylor remainder estimates determine the accuracy of finite differences, quadrature rules, and ODE solvers; Newton's method generalizes to systems through the Jacobian, while gradient descent replaces curvature information with first-derivative steps on high-dimensional landscapes.
+  </WhyLevel>
+</Why>
+
+## 3. Monotonicity, concavity, and curve sketching
+
+With the Mean Value Theorem in hand, the sign of the first derivative determines where a function rises or falls. If $f'(x) \gt 0$ on an interval, $f$ is strictly increasing there; if $f'(x) \lt 0$, it is strictly decreasing. The **first derivative test** classifies a critical number $c$: when $f'$ changes from positive to negative at $c$, the function has a local maximum; when $f'$ changes from negative to positive, it has a local minimum; when $f'$ keeps the same sign on both sides, the critical point is neither.
+
+For $f(x) = x^3 - 3x^2$, the derivative is $f'(x) = 3x^2 - 6x = 3x(x-2)$, which is positive on $(-\infty,0)$, negative on $(0,2)$, and positive on $(2,\infty)$. The sign change at $x = 0$ is from positive to negative, so $f(0) = 0$ is a local maximum; the sign change at $x = 2$ is from negative to positive, so $f(2) = -4$ is a local minimum.
+
+The second derivative measures how the slope itself changes. Where $f'$ is increasing, the graph bends upward like a cup, and where $f'$ is decreasing, it bends downward like a cap. Formally, $f''(x) \gt 0$ on an interval makes $f$ concave upward there, and $f''(x) \lt 0$ makes it concave downward. An **inflection point** is a point on the graph where the concavity changes from up to down or down to up. Inflection candidates occur where $f''(x) = 0$ or $f''$ fails to exist, but a candidate is an inflection point only if the sign of $f''$ actually changes across it.
+
+<Definition term="Concavity and inflection point" symbol="f''(x) \gt 0 \ \text{or}\ f''(x) \lt 0">
+On an interval where $f'$ is increasing, $f$ is **concave upward**; on an interval where $f'$ is decreasing, $f$ is **concave downward**. A point $P$ on the graph is an **inflection point** if the concavity changes at $P$ and the graph has a tangent line there. Equivalently, $f'' \gt 0$ implies concave up and $f'' \lt 0$ implies concave down where $f''$ exists, with sign changes of $f''$ identifying inflection points.
+</Definition>
+
+For the same cubic, $f''(x) = 6x - 6 = 6(x-1)$. It is negative for $x \lt 1$ and positive for $x \gt 1$, so the graph is concave down on $(-\infty,1)$ and concave up on $(1,\infty)$, with an inflection point at $(1,-2)$. The **second derivative test** uses this curvature at a critical number: if $f'(c) = 0$ and $f''(c) \gt 0$, the graph has a cup shape at $c$, so $f(c)$ is a local minimum; if $f''(c) \lt 0$, it is a local maximum; if $f''(c) = 0$, the test gives no information. At $x = 0$ we have $f''(0) = -6$, confirming a local maximum; at $x = 2$ we have $f''(2) = 6$, confirming a local minimum.
+
+A complete curve sketch combines this sign information with domain, intercepts, asymptotes, and symmetry. Compute $f'$ and $f''$; find critical numbers and inflection candidates; record the sign of each derivative on the intervals they cut out; evaluate $f$ at the important points; and determine end behavior. Plotting a few test points then fills in the remaining intervals without guesswork.
+
+## 4. Indeterminate forms and l'Hôpital's rule
+
+Limits such as $\lim_{x\to 0}\frac{\sin x}{x}$ or $\lim_{x\to\infty}\frac{\ln x}{x}$ cannot be evaluated by substitution because numerator and denominator both tend to zero or both tend to infinity. These are **indeterminate forms** of type $0/0$ or $\infty/\infty$: the notation describes competition between two vanishing or growing quantities, not an answer. Algebraic tricks such as factoring or rationalizing handle some cases, but a general derivative-based method reaches far more of them.
+
+<Theorem name="l'Hôpital's rule">
+Suppose $f$ and $g$ are differentiable on an open interval containing $a$ (except possibly at $a$), $g'(x) \neq 0$ there, and either $\lim_{x\to a} f(x) = \lim_{x\to a} g(x) = 0$ or both limits are infinite in magnitude. If $\lim_{x\to a}\frac{f'(x)}{g'(x)}$ exists or equals $\pm\infty$, then
+$$
+\lim_{x\to a}\frac{f(x)}{g(x)} = \lim_{x\to a}\frac{f'(x)}{g'(x)}.
+$$
+The same statement holds for one-sided limits and for limits at infinity.
+</Theorem>
+
+For example, $\lim_{x\to 0}\frac{e^x - 1 - x}{x^2}$ has the form $0/0$. One application gives $\lim_{x\to 0}\frac{e^x - 1}{2x}$, which is still $0/0$. A second application gives $\lim_{x\to 0}\frac{e^x}{2} = \frac{1}{2}$. The result agrees with the quadratic Taylor approximation $e^x = 1 + x + \frac{x^2}{2} + \cdots$, whose next term after $1 + x$ is $x^2/2$.
+
+The hypotheses are not decoration. The rule applies only to a quotient in an indeterminate form: $\lim_{x\to 0}\frac{x+1}{x+2}$ equals $\frac{1}{2}$ by substitution, and differentiating top and bottom would wrongly produce $1$. Each application must be checked for the form again. There is also a logical trap: using l'Hôpital's rule on $\lim_{x\to 0}\frac{\sin x}{x}$ requires the derivative of $\sin x$, whose standard derivation uses that very limit.
+
+For products, differences, and powers that produce $0 \cdot \infty$, $\infty - \infty$, $0^0$, $1^\infty$, or $\infty^0$, rewrite the expression as a quotient of the form $0/0$ or $\infty/\infty$, taking a logarithm for powers. For instance, $\lim_{x\to 0^+} x\ln x$ becomes $\lim_{x\to 0^+}\frac{\ln x}{1/x}$ of type $-\infty/\infty$, whose derivative ratio is $\frac{1/x}{-1/x^2} = -x$, tending to $0$.
+
+## 5. Optimization and gradient descent
+
+Optimization problems ask for the largest or smallest value of a quantity subject to constraints. The closed interval method handles a continuous function on a closed bounded interval. Applied problems usually arrive as words rather than formulas, and the main difficulty is translating them into a single-variable objective with a correct domain. A reliable sequence is: read the problem, draw a diagram, name the variables and any fixed constants, write the constraint equation, use it to eliminate all but one variable in the objective, state the feasible domain, differentiate, solve for critical points, and verify that the candidate is a global extremum by checking endpoints, limits at domain boundaries, or the second derivative.
+
+<InteractiveEquation
+  title="Maximizing a rectangular pen against a wall"
+  formula={String.raw`A(x) = x(L - 2x), \qquad A'(x) = L - 4x, \qquad x^* = \frac{L}{4}, \qquad A_{\max} = \frac{L^2}{8}`}
+  symbols={[
+    { symbol: 'L', label: 'Total fence length', meaning: 'Length of fencing available for the two sides perpendicular to the wall and the one side parallel to it.' },
+    { symbol: 'x', label: 'Width of the pen', meaning: 'Length of each side perpendicular to the wall; the side parallel to the wall has length L minus 2x.' },
+    { symbol: 'A(x)', label: 'Enclosed area', meaning: 'Area of the rectangle as a function of x after the constraint has eliminated the other side.' },
+    { symbol: 'x^*', label: 'Optimal width', meaning: 'Critical point where the derivative of the area vanishes; the parallel side then has length L/2.' },
+  ]}
+  controls={[
+    { key: 'L', label: 'Fence length L (m)', min: 20, max: 80, step: 2, defaultValue: 40 },
+    { key: 'x', label: 'Width x (m)', min: 1, max: 30, step: 0.5, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const L = v.L;
+    const x = v.x;
+    const y = L - 2 * x;
+    const A = x * y;
+    const dA = L - 4 * x;
+    const xStar = L / 4;
+    const maxA = (L * L) / 8;
+    if (y <= 0) {
+      return [
+        { label: 'Parallel side y = L − 2x', value: y.toFixed(1) + ' m', tone: 'red' },
+        { label: 'Feasible domain', value: 'x must be less than L/2 = ' + (L / 2).toFixed(1) + ' m', tone: 'red' },
+        { label: 'Optimal width x* = L/4', value: xStar.toFixed(2) + ' m' },
+        { label: 'Maximum area L²/8', value: maxA.toFixed(1) + ' m²' },
+      ];
+    }
+    const optimal = Math.abs(x - xStar) < 1e-9;
+    return [
+      { label: 'Parallel side y = L − 2x', value: y.toFixed(2) + ' m' },
+      { label: 'Area A(x) = x(L − 2x)', value: A.toFixed(2) + ' m²', tone: 'accent' },
+      { label: 'Derivative A′(x) = L − 4x', value: dA.toFixed(2) + ' m', tone: dA > 0 ? 'green' : dA < 0 ? 'red' : 'accent' },
+      { label: 'Optimal width x* = L/4', value: xStar.toFixed(2) + ' m' },
+      { label: 'Maximum area L²/8', value: maxA.toFixed(2) + ' m²' },
+      { label: 'Status', value: optimal ? 'At the maximum: A′ = 0 and A″ = −4 < 0' : dA > 0 ? 'A′ > 0: widening the pen increases area' : 'A′ < 0: widening the pen decreases area', tone: optimal ? 'green' : 'accent' },
+    ];
+  }}
+  note="The default L = 40 and x = 10 sit exactly at the optimum: width 10 m, parallel side 20 m, area 200 m². Drag x away from L/4 and the derivative readout changes sign; the status line explains which way to move. Push x past L/2 and the pen becomes infeasible, so the widget reports the domain violation instead of a meaningless negative area."
+/>
+
+The pen calculation is short enough to check by hand. With fencing $L$, the constraint $2x + y = L$ gives $A(x) = x(L-2x) = Lx - 2x^2$ on $0 \lt x \lt L/2$. Then $A'(x) = L - 4x$ vanishes at $x = L/4$, and $A''(x) = -4 \lt 0$ makes it the global maximum. The parallel side is $y = L/2$, twice the width, and $A_{\max} = L^2/8$, which is $200$ m² when $L = 40$.
+
+<WorkedExample title="Minimizing the surface area of a closed cylindrical can" difficulty="Intermediate">
+
+A closed cylindrical can must hold $500\ \text{cm}^3$ of liquid. Find the radius and height that minimize the amount of material used, and compute the minimum surface area.
+
+<Step n={1} title="Write the constraint and the objective">
+Let $r$ be the radius and $h$ the height in centimetres. The volume constraint is $\pi r^2 h = 500$, so $h = \frac{500}{\pi r^2}$ for $r \gt 0$. The surface area of a closed cylinder is the two circular ends plus the lateral wall: $S = 2\pi r^2 + 2\pi r h$.
+</Step>
+
+<Step n={2} title="Eliminate h and differentiate">
+Substituting the constraint gives $S(r) = 2\pi r^2 + 2\pi r \cdot \frac{500}{\pi r^2} = 2\pi r^2 + \frac{1000}{r}$. Differentiate: $S'(r) = 4\pi r - \frac{1000}{r^2}$.
+</Step>
+
+<Step n={3} title="Solve for the critical radius">
+Set $S'(r) = 0$: $4\pi r = \frac{1000}{r^2}$, so $4\pi r^3 = 1000$ and $r^3 = \frac{250}{\pi}$. Hence $r = \left(\frac{250}{\pi}\right)^{1/3} \approx 4.30127$ cm.
+</Step>
+
+<Step n={4} title="Verify a global minimum">
+Differentiating again gives $S''(r) = 4\pi + \frac{2000}{r^3} \gt 0$ for every $r \gt 0$, so the critical point is a local minimum. Moreover $S(r) \to \infty$ as $r \to 0^+$ and as $r \to \infty$, so the function cannot do better at the ends of its domain. The critical point is the global minimum.
+</Step>
+
+<Step n={5} title="Compute the height and minimum area">
+The height is $h = \frac{500}{\pi r^2}$. Using $500 = 2\pi r^3$ from the critical equation gives $h = \frac{2\pi r^3}{\pi r^2} = 2r \approx 8.60254$ cm, so the optimal can is as tall as it is wide. The minimum surface area is $S = 2\pi r^2 + 2\pi r(2r) = 6\pi r^2 \approx 6\pi(18.5009) \approx 348.73\ \text{cm}^2$.
+</Step>
+
+<Step n={6} title="Check the numbers">
+With $r \approx 4.30127$ cm and $h \approx 8.60254$ cm, the volume is $\pi r^2 h \approx \pi(18.5009)(8.60254) \approx 500.00\ \text{cm}^3$, as required. Moving to $r = 4$ cm forces $h \approx 9.947$ cm and $S \approx 350.53\ \text{cm}^2$, slightly larger, which is consistent with the computed minimum.
+</Step>
+
+</WorkedExample>
+
+Optimization becomes dramatically harder when the objective depends on many variables and has many local minima. Gradient descent is the simplest computational response: start at a point and repeatedly step in the direction opposite the gradient, which is the multivariate generalization of moving downhill along the steepest slope. In one dimension the update reads $x_{k+1} = x_k - \eta f'(x_k)$, where $\eta \gt 0$ is the learning rate. A step too small crawls, a step too large overshoots and can diverge, and even a well-chosen step can settle in a local minimum or stall at a saddle point.
+
+<GradientDescentLab
+  title="Gradient descent on real optimization landscapes"
+  subtitle="Choose a two-dimensional objective, click a starting point, and watch the computed iterates respond to the learning rate."
+/>
+
+Notice how the lab echoes the one-dimensional theory. The gradient vanishing is the first-order condition generalizing $f'(c) = 0$, the status readouts report the residual gradient norm, and the landscape shape determines whether the method converges, zig-zags, or escapes along a direction of negative curvature. On the saddle landscape the origin has zero gradient but is a minimum along one axis and a maximum along the other, the multivariate version of the inconclusive second derivative test. The rosenbrock valley slows first-order descent along a narrow curved valley, while the rippled bowl shows that the starting point matters when several local minima coexist.
+
+<Research>
+Optimization is the meeting point of calculus and computation. Classical derivative tests characterize local behavior, while numerical methods such as gradient descent, conjugate gradients, Newton's method, and quasi-Newton methods (BFGS) turn those characterizations into algorithms. In machine learning, loss functions over millions of parameters are differentiated by automatic differentiation and minimized by stochastic gradient variants with adaptive step sizes. Non-smooth components such as the rectified linear unit require subgradients because the derivative fails to exist at the kink, and saddle points dominate high-dimensional non-convex landscapes. Meanwhile l'Hôpital's rule and Taylor expansions provide the asymptotic bookkeeping behind convergence rates: Newton's method doubles correct digits near a simple root, while a fixed-step first-order method typically reduces the error by a constant factor per step.
+</Research>
+
+## 6. Newton's method and antiderivatives
+
+Newton's method turns the tangent line into a root-finding algorithm. Given a differentiable function $f$ and an initial guess $x_0$, the tangent line at $x_n$ crosses the $x$-axis at $x_{n+1} = x_n - f(x_n)/f'(x_n)$. The derivation above records why: replace $f$ by its linear approximation near $x_n$ and solve the linear equation exactly.
+
+<Definition term="Newton's method" symbol="x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}">
+Given a differentiable function $f$ and an initial guess $x_0$, define the sequence
+$$
+x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}
+$$
+for as long as $f'(x_n) \neq 0$ and the iterates remain finite. The value $x_n$ is the $n$-th approximation to a solution of $f(x) = 0$; the tangent line at $x_n$ meets the $x$-axis at $x_{n+1}$.
+</Definition>
+
+For $f(x) = x^3 - 2x - 5$ the derivative is $f'(x) = 3x^2 - 2$. Starting at $x_0 = 2$ gives $f(2) = -1$ and $f'(2) = 10$, so $x_1 = 2 - (-1)/10 = 2.1$. One more step gives $f(2.1) = 9.261 - 4.2 - 5 = 0.061$ and $f'(2.1) = 13.23 - 2 = 11.23$, so $x_2 = 2.1 - 0.061/11.23 \approx 2.094568$. The true root is approximately $2.0945514815$, so two steps already produce five correct digits after the decimal point.
+
+<Derivation title="From the tangent line to Newton's iteration" steps={newtonSteps} />
+
+<InteractiveEquation
+  title="Newton's method for the root of f(x) = x³ − 2x − 5"
+  formula={String.raw`x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} = x_n - \frac{x_n^3 - 2x_n - 5}{3x_n^2 - 2}`}
+  symbols={[
+    { symbol: 'x_n', label: 'Current iterate', meaning: 'The current approximation to the root; the starting slider sets x₀ and the iteration slider sets how many updates are applied.' },
+    { symbol: 'f(x_n)', label: 'Residual', meaning: 'Value of x³ − 2x − 5 at the iterate. Zero residual means an exact root.' },
+    { symbol: 'f\'(x_n)', label: 'Tangent slope', meaning: 'Derivative 3x² − 2 at the iterate. It divides the residual to determine the size of the Newton step.' },
+  ]}
+  controls={[
+    { key: 'x0', label: 'Initial guess x₀', min: 1.5, max: 3, step: 0.05, defaultValue: 2 },
+    { key: 'steps', label: 'Iterations n', min: 1, max: 6, step: 1, defaultValue: 3 },
+  ]}
+  readout={(v) => {
+    const f = (x) => x * x * x - 2 * x - 5;
+    const fp = (x) => 3 * x * x - 2;
+    let x = v.x0;
+    const n = Math.round(v.steps);
+    for (let i = 0; i < n; i += 1) {
+      x = x - f(x) / fp(x);
+    }
+    let root = x;
+    for (let i = 0; i < 25; i += 1) {
+      root = root - f(root) / fp(root);
+    }
+    const residual = f(x);
+    const slope = fp(x);
+    const correction = residual / slope;
+    return [
+      { label: 'Iterate x after ' + n + ' step(s)', value: x.toFixed(8), tone: 'accent' },
+      { label: 'Residual f(x)', value: residual.toExponential(2) },
+      { label: 'Slope f′(x)', value: slope.toFixed(4) },
+      { label: 'Next correction f(x)/f′(x)', value: correction.toExponential(2) },
+      { label: 'Error |x − converged root|', value: Math.abs(x - root).toExponential(2), tone: Math.abs(x - root) < 1e-4 ? 'green' : 'accent' },
+    ];
+  }}
+  note="At x₀ = 2 the first step lands at 2.1, the second at about 2.094568, and the third at about 2.09455148. Watch the residual shrink from 0.061 to roughly 1.7 × 10⁻⁹ in a single step: near a simple root the error is roughly squared at every iteration. Starting farther away, such as x₀ = 1.5 where the function is negative and sloping downward, moves the first iterate to the opposite side before convergence sets in."
+/>
+
+Newton's method can fail in several instructive ways. If $f'(x_n) = 0$, the formula divides by zero and the tangent line is horizontal with no intercept. The iteration can cycle: for $f(x) = x^3 - 2x + 2$, starting at $x_0 = 0$ gives $x_1 = 1$ and then $x_2 = 0$, repeating forever. A poor starting point can also converge to a different root or wander chaotically, as Newton's method famously does for certain cubics. Even when it converges, the method only finds a root; it cannot tell whether the root is simple, and repeated roots degrade the convergence from quadratic to linear.
+
+Antidifferentiation reverses differentiation. A function $F$ is an antiderivative of $f$ on an interval if $F'(x) = f(x)$ there. Because two functions with identical derivatives on an interval differ by a constant, every antiderivative of $f$ has the form $F(x) + C$ for one particular antiderivative $F$ and a real constant $C$. For instance, $\int (3x^2 - 4x + 2)\,dx = x^3 - 2x^2 + 2x + C$. An initial condition selects the constant: if $y' = 3x^2 - 4x + 2$ and $y(0) = 5$, then $y(x) = x^3 - 2x^2 + 2x + 5$.
+
+<Definition term="Antiderivative and indefinite integral" symbol="\int f(x)\,dx = F(x) + C">
+A function $F$ is an **antiderivative** of $f$ on an interval $I$ if $F'(x) = f(x)$ for every $x \in I$. The symbol $\int f(x)\,dx$ denotes the family of all antiderivatives of $f$ on $I$, written $F(x) + C$ where $F$ is one antiderivative and $C$ is an arbitrary constant. On an interval, this family is exhaustive because a function with zero derivative on an interval is constant.
+</Definition>
+
+Antiderivatives recover position from velocity and velocity from acceleration, up to constants determined by initial data. For a particle under constant acceleration $a(t) = -9.8\ \text{m/s}^2$, integrating once gives $v(t) = -9.8t + v_0$ and integrating again gives $s(t) = -4.9t^2 + v_0 t + s_0$, where $v_0$ and $s_0$ are the initial velocity and position. The next chapter turns this inverse relationship into the Fundamental Theorem of Calculus.
+
+## 7. Exercises
+
+<Exercise
+  id="calc-ch4-1"
+  kind="numeric"
+  difficulty={2}
+  answer={7200}
+  tolerance={0.5}
+  unit="m²"
+  hints={[
+    String.raw`Let $x$ be the length of each of the two sides perpendicular to the river. The remaining side, parallel to the river, has length $y = 240 - 2x$.`,
+    String.raw`Write the area as $A(x) = x(240 - 2x)$ and differentiate.`,
+  ]}
+  solution={String.raw`Let $x$ be the length of each side perpendicular to the river and $y$ the side parallel to it. The fencing constraint is $2x + y = 240$, so $y = 240 - 2x$ and the enclosed area is $A(x) = x(240 - 2x) = 240x - 2x^2$ on $0 \lt x \lt 120$. Differentiating gives $A'(x) = 240 - 4x$, which vanishes at $x = 60$. Since $A''(x) = -4 \lt 0$, this is a maximum. Then $y = 240 - 120 = 120$ m and $A = 60 \cdot 120 = 7200\ \text{m}^2$. The domain endpoints give area $0$, so the critical point is the global maximum.`}
+  wrongAnswers={[
+    { value: 3600, explanation: 'This is the area of a 60 m by 60 m square, which uses only 180 m of the 240 m of fencing and leaves part of the constraint unused.' },
+    { value: 14400, explanation: 'This uses a 120 m by 120 m square, which would require 360 m of fencing on three sides, exceeding the 240 m available.' },
+  ]}
+>
+A rectangular pen is built against a straight river using $240$ m of fencing for the three sides not along the river. What is the maximum possible enclosed area in square metres?
+</Exercise>
+
+<Exercise
+  id="calc-ch4-2"
+  kind="numeric"
+  difficulty={1}
+  answer={2.1}
+  tolerance={0.001}
+  hints={[
+    String.raw`Newton's method uses $x_1 = x_0 - f(x_0)/f'(x_0)$.`,
+    String.raw`Compute $f(2)$ and $f'(2)$ for $f(x) = x^3 - 2x - 5$.`,
+  ]}
+  solution={String.raw`For $f(x) = x^3 - 2x - 5$ we have $f'(x) = 3x^2 - 2$. At $x_0 = 2$, $f(2) = 8 - 4 - 5 = -1$ and $f'(2) = 12 - 2 = 10$. Therefore $x_1 = 2 - \frac{-1}{10} = 2 + 0.1 = 2.1$. Because $f$ is negative at $2$ and increasing there, the tangent line crosses the $x$-axis to the right of $2$, which matches the positive correction.`}
+  wrongAnswers={[
+    { value: 1.9, explanation: 'This applies the correction with the wrong sign: subtracting the ratio f(2)/f′(2) as a positive quantity instead of recognizing that f(2) = −1 makes −f(2)/f′(2) = +0.1.' },
+  ]}
+>
+Starting from $x_0 = 2$, use one step of Newton's method to approximate a root of $x^3 - 2x - 5 = 0$. Enter $x_1$.
+</Exercise>
+
+<Exercise
+  id="calc-ch4-3"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'There exists $c \in (a,b)$ with $f\'(c) = 0$.',
+    'There exists $c \in (a,b)$ with $f\'(c) = \\dfrac{f(b)-f(a)}{b-a}$.',
+    'The function $f$ is increasing on $(a,b)$.',
+    'There exists $c \in (a,b)$ with $f\'\'(c) = 0$.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'This is Rolle\'s theorem, which adds the hypothesis f(a) = f(b). Without equal endpoint values the guaranteed slope is the average slope, not zero.',
+    2: 'The Mean Value Theorem matches the average slope at one interior point. It does not control the sign of f′ everywhere; a function can rise and fall while still satisfying the theorem.',
+    3: 'Only the first derivative is assumed to exist. The second derivative need not exist anywhere, so no statement about f″ follows.',
+  }}
+  hints={[
+    'Read the conclusion of the Mean Value Theorem in terms of the secant slope.',
+    'Rolle\'s theorem is the special case with equal endpoint values; distinguish it from the general statement.',
+  ]}
+  solution={String.raw`The Mean Value Theorem states that if $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$, then some $c \in (a,b)$ satisfies $f'(c) = \frac{f(b)-f(a)}{b-a}$. The slope on the right is the slope of the secant through the endpoints, so the theorem guarantees a parallel tangent. Option 0 is Rolle's theorem and needs $f(a)=f(b)$; option 2 confuses one matching point with a global sign condition; option 3 assumes a second derivative that is not part of the hypotheses.`}
+>
+Suppose $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$. Which statement does the Mean Value Theorem guarantee?
+</Exercise>
+
+<Exercise
+  id="calc-ch4-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`If $a = b$ both sides are zero. Otherwise apply the Mean Value Theorem to $f(x) = \sin x$ on the interval with endpoints $a$ and $b$.`,
+    String.raw`Use $f(b) - f(a) = f'(c)(b-a)$ with $f'(c) = \cos c$ and bound $|\cos c|$ by $1$.`,
+  ]}
+  solution={String.raw`If $a = b$ both sides of the inequality are $0$. Assume $a \lt b$; the case $b \lt a$ follows by swapping the labels. Let $f(x) = \sin x$. This function is continuous on $[a,b]$ and differentiable on $(a,b)$ with $f'(x) = \cos x$. By the Mean Value Theorem there is $c \in (a,b)$ such that $\sin b - \sin a = \cos(c)(b-a)$. Taking absolute values gives $|\sin b - \sin a| = |\cos c|\,|b-a|$. Since $|\cos c| \le 1$ for every real $c$, we conclude $|\sin b - \sin a| \le |b-a|$.`}
+>
+Prove that $|\sin a - \sin b| \le |a - b|$ for all real numbers $a$ and $b$.
+</Exercise>
+
+<Exercise
+  id="calc-ch4-5"
+  kind="numeric"
+  difficulty={2}
+  answer={0.5}
+  tolerance={0.001}
+  hints={[
+    String.raw`Substitution gives $0/0$. Apply l'Hôpital's rule by differentiating numerator and denominator.`,
+    String.raw`After one application the limit is $\lim_{x\to 0}\frac{e^x - 1}{2x}$, which is still $0/0$. Apply the rule once more.`,
+  ]}
+  solution={String.raw`Let $f(x) = e^x - 1 - x$ and $g(x) = x^2$. Near $x = 0$ both tend to $0$, and $g'(x) = 2x$ is nonzero for $x \neq 0$. The first application of l'Hôpital's rule gives $\lim_{x\to 0}\frac{e^x - 1}{2x}$. This is again of type $0/0$, so a second application gives $\lim_{x\to 0}\frac{e^x}{2} = \frac{1}{2}$. Equivalently, the quadratic Taylor polynomial of $e^x$ about $0$ is $1 + x + x^2/2$, so the limit is the coefficient of $x^2/x^2$, namely $1/2$.`}
+  wrongAnswers={[
+    { value: 1, explanation: 'This comes from applying l\'Hôpital\'s rule only once and then substituting into e^x − 1 over 2x incorrectly, or from dropping the factor 1/2 after the second differentiation.' },
+  ]}
+>
+Evaluate $\lim_{x\to 0}\dfrac{e^x - 1 - x}{x^2}$.
+</Exercise>
+
+<Exercise
+  id="calc-ch4-6"
+  kind="numeric"
+  difficulty={1}
+  answer={4}
+  tolerance={0.001}
+  hints={[
+    String.raw`Find the general antiderivative of $3x^2 - 4x + 1$ and add a constant $C$.`,
+    String.raw`Use $F(0) = 2$ to determine $C$, then evaluate at $x = 2$.`,
+  ]}
+  solution={String.raw`An antiderivative of $3x^2 - 4x + 1$ is $x^3 - 2x^2 + x$, so $F(x) = x^3 - 2x^2 + x + C$. The condition $F(0) = 2$ gives $C = 2$, hence $F(x) = x^3 - 2x^2 + x + 2$. Evaluating at $x = 2$ gives $F(2) = 8 - 8 + 2 + 2 = 4$.`}
+>
+If $F'(x) = 3x^2 - 4x + 1$ and $F(0) = 2$, find $F(2)$.
+</Exercise>
+
+## 8. Synthesis
+
+Differentiation turned out to be more than a slope calculator. The sign of $f'$ tells where a function rises and falls, the sign of $f''$ tells how the slope itself changes, and the Mean Value Theorem is the bridge that turns those local signs into global statements. Critical numbers generated by $f'(c) = 0$ or by failure of differentiability, together with endpoints, form the candidate list for extrema. The same theorem justifies the increasing and decreasing tests and the classification of extrema by the first derivative test, while concavity and inflection points come from applying it to $f'$. l'Hôpital's rule converts indeterminate quotient limits into derivative limits under precise hypotheses.
+
+Optimization puts all of this to work: translate a constraint into a one-variable objective, differentiate, solve, and verify that the candidate is a global extremum by checking the domain and endpoints or the second derivative. Gradient descent performs the same search numerically in higher dimensions, where the zero-gradient condition is necessary but not sufficient and the learning rate controls whether iterates converge. Newton's method uses tangent lines to approximate roots and converges quadratically near simple roots, with failure modes at zero derivative, cycles, and poor starting points. Antidifferentiation reverses the derivative and introduces the arbitrary constant that only an initial condition can fix.
+
+<Synthesis title="Applications of differentiation at a glance">
+- **Extrema:** a continuous $f$ on $[a,b]$ attains its absolute extrema; compare $f$ at critical numbers in $(a,b)$ and at $a$ and $b$. A critical number can fail to be an extremum ($x^3$ at $0$).
+- **Mean Value Theorem:** $f(b)-f(a) = f'(c)(b-a)$ for some $c \in (a,b)$; it yields the monotonicity tests, the $+C$ in antiderivatives, and Taylor remainders.
+- **Shape:** $f' \gt 0$ means increasing, $f' \lt 0$ decreasing; $f'' \gt 0$ concave up, $f'' \lt 0$ concave down. At a critical point, $f''(c) \gt 0$ gives a local minimum, $f''(c) \lt 0$ a local maximum, and $f''(c) = 0$ is inconclusive.
+- **Indeterminate limits:** l'Hôpital's rule applies to $0/0$ and $\infty/\infty$ quotients; verify the form at every step.
+- **Optimization:** the pen against a wall with fence $L$ has maximum area $L^2/8$ at width $L/4$; a closed can of volume $500\ \text{cm}^3$ minimizes surface area at $r = (250/\pi)^{1/3} \approx 4.301$ cm and $h = 2r \approx 8.603$ cm, with $S \approx 348.73\ \text{cm}^2$.
+- **Newton and antiderivatives:** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ converges quadratically near a simple root; $\int f(x)\,dx = F(x)+C$ on an interval, with $C$ fixed by an initial condition.
+</Synthesis>
+
+The next chapter defines the definite integral as a limit of Riemann sums, proves the Fundamental Theorem of Calculus, and develops substitution as the integral counterpart of the chain rule. The Mean Value Theorem and the constant-of-integration argument from this chapter make that theorem work.

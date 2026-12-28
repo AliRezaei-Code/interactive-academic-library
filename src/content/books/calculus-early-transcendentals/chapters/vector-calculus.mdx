@@ -1,0 +1,382 @@
+export const ftcLineSteps = [
+  {
+    op: 'Substitute the gradient field and a parameterization of the curve',
+    from: String.raw`\int_C \mathbf F\cdot d\mathbf r`,
+    to: String.raw`\int_a^b \nabla f(\mathbf r(t))\cdot \mathbf r'(t)\,dt`,
+    why: String.raw`A conservative field has the form $\mathbf F=\nabla f$. Parameterizing $C$ by $\mathbf r(t)$, $a\le t\le b$, replaces $\mathbf F$ by $\nabla f(\mathbf r(t))$ and $d\mathbf r$ by $\mathbf r'(t)\,dt$.`,
+    geometry: 'The vector $\\mathbf r\'(t)$ is tangent to the path and records direction and speed.',
+  },
+  {
+    op: 'Recognize the integrand as a total derivative via the chain rule',
+    from: String.raw`\int_a^b \nabla f(\mathbf r(t))\cdot \mathbf r'(t)\,dt`,
+    to: String.raw`\int_a^b \frac{d}{dt}\,f(\mathbf r(t))\,dt`,
+    why: String.raw`The multivariable chain rule gives $\frac{d}{dt}f(\mathbf r(t))=\nabla f(\mathbf r(t))\cdot\mathbf r'(t)$. The dot product is therefore the derivative of the single-variable function $g(t)=f(\mathbf r(t))$.`,
+    identity: String.raw`\frac{d}{dt}f(\mathbf r(t)) = \nabla f(\mathbf r(t))\cdot \mathbf r'(t)`,
+  },
+  {
+    op: 'Integrate the total derivative by the Fundamental Theorem of Calculus',
+    from: String.raw`\int_a^b \frac{d}{dt}\,f(\mathbf r(t))\,dt`,
+    to: String.raw`f(\mathbf r(b))-f(\mathbf r(a))`,
+    why: String.raw`Since $g(t)=f(\mathbf r(t))$ is differentiable with continuous derivative on $[a,b]$, the Fundamental Theorem of Calculus gives $\int_a^b g\'(t)\,dt=g(b)-g(a)$.`,
+  },
+  {
+    op: 'Read the answer as a difference of endpoint values',
+    from: String.raw`f(\mathbf r(b))-f(\mathbf r(a))`,
+    to: String.raw`\int_C \mathbf F\cdot d\mathbf r = f(B)-f(A)`,
+    why: String.raw`With $A=\mathbf r(a)$ and $B=\mathbf r(b)$, the value depends only on the endpoints, not the route. For a closed curve $A=B$, so the integral is $0$.`,
+    geometry: 'The potential is a height function. The line integral measures net change in height, independent of the trail.',
+  },
+];
+
+export const greenSteps = [
+  {
+    op: 'Write the circulation around a rectangle as four side integrals',
+    from: String.raw`\oint_C P\,dx+Q\,dy`,
+    to: String.raw`\int_0^h P(x+s,y)\,ds+\int_0^k Q(x+h,y+t)\,dt-\int_0^h P(x+s,y+k)\,ds-\int_0^k Q(x,y+t)\,dt`,
+    why: String.raw`For the counterclockwise boundary of $R=[x,x+h]\times[y,y+k]$, the bottom and right sides run forward in $s$ and $t$. The top and left sides run backward, which produces the two minus signs.`,
+  },
+  {
+    op: 'Group horizontal sides and vertical sides',
+    from: String.raw`\int_0^h\!P(x+s,y)\,ds+\int_0^k\!Q(x+h,y+t)\,dt-\int_0^h\!P(x+s,y+k)\,ds-\int_0^k\!Q(x,y+t)\,dt`,
+    to: String.raw`-\int_0^h\bigl[P(x+s,y+k)-P(x+s,y)\bigr]ds+\int_0^k\bigl[Q(x+h,y+t)-Q(x,y+t)\bigr]dt`,
+    why: String.raw`The two horizontal integrals share the $s$-interval and the two vertical integrals share the $t$-interval. Factoring $-1$ from the top-and-bottom pair groups the differences by side orientation.`,
+  },
+  {
+    op: 'Rewrite each difference as an inner integral using the Fundamental Theorem of Calculus',
+    from: String.raw`-\int_0^h\bigl[P(x+s,y+k)-P(x+s,y)\bigr]ds+\int_0^k\bigl[Q(x+h,y+t)-Q(x,y+t)\bigr]dt`,
+    to: String.raw`-\int_0^h\!\int_0^k P_y(x+s,y+t)\,dt\,ds+\int_0^k\!\int_0^h Q_x(x+s,y+t)\,ds\,dt`,
+    why: String.raw`For fixed $s$, $P(x+s,y+k)-P(x+s,y)=\int_0^k P_y(x+s,y+t)\,dt$ by the Fundamental Theorem of Calculus. For fixed $t$, $Q(x+h,y+t)-Q(x,y+t)=\int_0^h Q_x(x+s,y+t)\,ds$. Continuity of the partial derivatives justifies both integrals.`,
+    identity: String.raw`P(x+s,y+k)-P(x+s,y)=\int_0^k P_y(x+s,y+t)\,dt`,
+  },
+  {
+    op: 'Swap an integration order and combine into one double integral',
+    from: String.raw`-\int_0^h\!\int_0^k P_y(x+s,y+t)\,dt\,ds+\int_0^k\!\int_0^h Q_x(x+s,y+t)\,ds\,dt`,
+    to: String.raw`\iint_R\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dA`,
+    why: String.raw`Fubini's theorem lets the second iterated integral be written with $s$ inside and $t$ outside. Both terms then integrate over the same rectangle $R$, so their integrands combine into $Q_x-P_y$.`,
+    geometry: 'Circulation around the boundary equals the accumulated curl density over the enclosed rectangle.',
+  },
+  {
+    op: 'Divide by area and shrink the rectangle to a point',
+    from: String.raw`\frac{1}{hk}\oint_{C_R}\mathbf F\cdot d\mathbf r=\frac{1}{hk}\iint_R\left(Q_x-P_y\right)dA`,
+    to: String.raw`\lim_{h,k\to 0}\frac{1}{hk}\oint_{C_R}\mathbf F\cdot d\mathbf r=\frac{\partial Q}{\partial x}(P)-\frac{\partial P}{\partial y}(P)`,
+    why: String.raw`The average value of the continuous function $Q_x-P_y$ over a rectangle shrinks to its value at $P$. This limit is the circulation per unit area, the $z$-component of the curl at $P$.`,
+    geometry: 'A tiny paddle wheel at P spins fastest when its axis points along the curl vector.',
+  },
+];
+
+<PrereqNote>
+You need vectors, dot and cross products, parameterized curves and surfaces, partial derivatives, the multivariable chain rule, and double and triple integrals in rectangular, polar, cylindrical, and spherical coordinates. The single-variable Fundamental Theorem of Calculus is the template for every theorem here: an integral of a derivative over a region equals an integral over the boundary.
+</PrereqNote>
+
+A vector field assigns an arrow to every point of a region: wind velocity on a map, gravitational pull in space, or water velocity in a pipe. Two questions organize Chapter 16. How much does the field push along a curve, and how much escapes through a surface? These are line and surface integrals, and they measure work, circulation, and flux. The central discovery is that these boundary measurements are determined by derivatives of the field inside the region: potential differences for gradient fields, curl flux for circulation, and divergence for flux.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 16, pp. 1158–1244.</SourceRef>
+
+The Fundamental Theorem for Line Integrals collapses a path integral to endpoint values. Green's theorem turns circulation around a plane curve into a double integral of a spin density. Stokes' theorem does the same for a curve in space and a surface it bounds, and the divergence theorem converts outward flux through a closed surface into a triple integral of a source density. Each is a version of one sentence: the integral of a derivative over a region equals the integral of the original object over its boundary.
+
+## 1. Vector fields: arrows with a law
+
+A vector field on a region $D$ in $\mathbb R^3$ assigns to each point $(x,y,z)$ a vector $\mathbf F(x,y,z)=P\,\mathbf i+Q\,\mathbf j+R\,\mathbf k$. In the plane it has two components, $\mathbf F(x,y)=(P(x,y),Q(x,y))$. The components are scalar functions, so partial differentiation and multiple integration apply to them directly. A velocity field tells where a parcel of fluid moves next; a force field gives the force on a test object; a gradient field $\nabla f$ points uphill in the landscape $f$. A drawing samples arrows on a grid, but the field is defined at every point of its domain.
+
+## 2. Divergence and curl: the local derivatives of a field
+
+For $\mathbf F=(P,Q,R)$, the divergence is the scalar $\nabla\cdot\mathbf F=P_x+Q_y+R_z$, and the curl is the vector $\nabla\times\mathbf F=(R_y-Q_z)\mathbf i+(P_z-R_x)\mathbf j+(Q_x-P_y)\mathbf k$. In the plane only the last component survives, so the scalar curl is $Q_x-P_y$.
+
+<Definition term="Divergence and curl of a vector field" symbol="\nabla\cdot\mathbf F,\ \nabla\times\mathbf F">
+For a differentiable field $\mathbf F=(P,Q,R)$, the divergence is $\nabla\cdot\mathbf F=\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}+\frac{\partial R}{\partial z}$. The curl is $\nabla\times\mathbf F=\left(\frac{\partial R}{\partial y}-\frac{\partial Q}{\partial z}\right)\mathbf i+\left(\frac{\partial P}{\partial z}-\frac{\partial R}{\partial x}\right)\mathbf j+\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)\mathbf k$. Divergence at a point is the limit of outward flux through a small closed surface divided by enclosed volume; the component of curl along a unit vector $\mathbf n$ is the limit of circulation around a small loop with axis $\mathbf n$ divided by enclosed area, oriented by the right-hand rule.
+</Definition>
+
+<Intuition>
+Drop a cluster of dye into a fluid flow. If it spreads outward at a point, the divergence there is positive, like a spring; if it contracts, the divergence is negative, like a drain. Place a tiny paddle wheel at the same point: if it spins, the field has curl along the axis of spin. The saddle flow $\mathbf F=(x,-y)$ pushes outward horizontally and inward vertically, so its divergence and curl are both zero while it stretches the fluid. Divergence and curl capture source and spin, not every first-order feature.
+</Intuition>
+
+The lab below computes both derivatives for five fields. Begin with Rotation (vortex) $\mathbf F=(-y,x)$: move the probe anywhere and shrink the test-box half-width from $0.45$ toward $0.15$. The exact divergence stays $0$ and the exact curl stays $2$, while flux per area falls toward $0$ and circulation per area climbs toward $2$. Switch to Source (radial) $(x,y)$: divergence $2$, curl $0$. In Shear flow $(y,0)$, divergence is $0$ and curl is $-1$. In Saddle $(x,-y)$, both are $0$ everywhere. In Curved shear $\mathbf F=(y^2,x)$, divergence is $0$ but curl is $1-2y$, so rotation varies with height. Put the probe at $(1.10,0.70)$: the exact curl is $1-2(0.70)=-0.40$, and the circulation per area of a small box reads close to $-0.40$. Drag the probe through $y=0.50$ and watch the readout change sign with the exact formula.
+
+<VectorFieldExplorer initialField="vortex" title="Vector fields, divergence, curl, flux and circulation" subtitle="Move the probe across each preset field, shrink the test box, and watch flux per area converge to divergence while circulation per area converges to curl." />
+
+## 3. Line integrals: work, circulation and flux
+
+Along an oriented curve $C$ parameterized by $\mathbf r(t)$, $a\le t\le b$, the line integral of $\mathbf F$ keeps only the tangential component:
+
+$$
+\int_C \mathbf F\cdot d\mathbf r=\int_a^b \mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt
+=\int_C P\,dx+Q\,dy+R\,dz.
+$$
+
+<Definition term="Line integral of a vector field" symbol="\int_C \mathbf F\cdot d\mathbf r">
+For a smooth oriented curve $C$ given by $\mathbf r(t)$, $a\le t\le b$, the line integral is $\int_C\mathbf F\cdot d\mathbf r=\int_a^b\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt$. For a closed curve it is written $\oint_C\mathbf F\cdot d\mathbf r$ and called the circulation. For a scalar function $f$, the line integral with respect to arc length is $\int_C f\,ds=\int_a^b f(\mathbf r(t))\lVert\mathbf r'(t)\rVert\,dt$. Reversing the orientation of $C$ negates either integral.
+</Definition>
+
+For a force field, $\mathbf F\cdot d\mathbf r$ is the work along the small displacement $d\mathbf r$, so the integral is total work. For a velocity field, the closed-curve integral is circulation. Planar flux uses the normal component: for a counterclockwise curve the outward normal times arc length is $(dy,-dx)$, so $\oint_C\mathbf F\cdot\mathbf n\,ds=\oint_C P\,dy-Q\,dx$, the line integral of the rotated field $(-Q,P)$.
+
+Test path dependence with the vortex field $\mathbf F=(-y,x)$ from $A=(1,0)$ to $B=(0,1)$. Along the straight segment $\mathbf r(t)=(1-t,t)$, $\mathbf F\cdot\mathbf r'=t+(1-t)=1$, so the work is $1$. Along the quarter unit circle $\mathbf r(t)=(\cos t,\sin t)$, $0\le t\le\pi/2$, the field is tangent with length $1$, so the work is $\pi/2\approx1.571$. The endpoints match and the work does not: the field is not conservative, and the gap is the curl enclosed between the paths.
+
+## 4. The fundamental theorem for line integrals
+
+A field $\mathbf F$ is conservative on an open region $D$ if $\mathbf F=\nabla f$ for a differentiable potential $f$.
+
+<Definition term="Conservative field and potential" symbol="\mathbf F=\nabla f">
+A vector field $\mathbf F$ is conservative on an open region $D$ if there is a scalar function $f$, differentiable on $D$, with $\nabla f=\mathbf F$. For a force field, $-f$ is the potential energy. The line integral of a conservative field along a curve depends only on the endpoints of the curve.
+</Definition>
+
+<Derivation title="Why a conservative line integral depends only on its endpoints" steps={ftcLineSteps} />
+
+On a connected open region, three conditions are equivalent: $\mathbf F$ is conservative, every line integral is path independent, and every closed-loop integral is $0$. To find a potential, integrate $P$ in $x$, differentiate the result in $y$, match against $Q$, and continue through the variables. If $\mathbf F=(y^2,2xy)$, then $f=xy^2$ gives the field, and the work from $(0,0)$ to $(2,3)$ is $f(2,3)-f(0,0)=18$. For a field with continuous second partials, conservative implies $\nabla\times\mathbf F=\mathbf 0$, because mixed partial derivatives commute. On a simply connected region, where every closed loop shrinks to a point inside the region, the converse holds: $\nabla\times\mathbf F=\mathbf 0$ implies conservative.
+
+## 5. Green's theorem: circulation from the inside out
+
+<Theorem name="Green's theorem">
+Let $C$ be a positively oriented, piecewise-smooth, simple closed curve bounding a region $D$, and let $P,Q$ have continuous partial derivatives on an open region containing $D$. Then $\oint_C P\,dx+Q\,dy=\iint_D\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dA$. For the rotated field $(-Q,P)$, the same statement gives outward flux: $\oint_C P\,dy-Q\,dx=\iint_D\left(\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}\right)dA=\iint_D\nabla\cdot\mathbf F\,dA$.
+</Theorem>
+
+<Derivation title="Deriving Green's theorem and the circulation density on a rectangle" steps={greenSteps} />
+
+For a general region, tile it with rectangles and apply the rectangle identity to each piece. Every interior edge appears twice with opposite orientation, so those contributions cancel and only the outer boundary remains. For a region with holes, the same cancellation works if inner boundaries are oriented clockwise.
+
+<WorkedExample title="Circulation of a field with nonconstant curl around the unit circle" difficulty="Intermediate">
+
+Use Green's theorem to evaluate $\oint_C (x^2-y^3)\,dx+(x^3+y^2)\,dy$, where $C$ is the unit circle $x^2+y^2=1$ oriented counterclockwise.
+
+<Step n={1} title="Identify P and Q and compute Q_x minus P_y">
+Here $P=x^2-y^3$ and $Q=x^3+y^2$, so $Q_x=3x^2$ and $P_y=-3y^2$. The Green integrand is $Q_x-P_y=3x^2+3y^2=3(x^2+y^2)$.
+</Step>
+
+<Step n={2} title="Convert the circulation to a double integral">
+Because $P_x,P_y,Q_x,Q_y$ are polynomials, they are continuous everywhere and Green's theorem applies: the circulation equals $\iint_D 3(x^2+y^2)\,dA$ over the unit disk $D$.
+</Step>
+
+<Step n={3} title="Integrate in polar coordinates">
+With $dA=r\,dr\,d\theta$, $0\le r\le1$, $0\le\theta\le2\pi$, the integral is $\int_0^{2\pi}\int_0^1 3r^3\,dr\,d\theta=\int_0^{2\pi}\frac{3}{4}\,d\theta=\frac{3\pi}{2}$.
+</Step>
+
+<Step n={4} title="Check the magnitude">
+The value is $\frac{3\pi}{2}\approx4.7124$. Since $3(x^2+y^2)$ lies between $0$ and $3$ on the unit disk, the integral must lie between $0$ and $3\pi\approx9.425$, as it does.
+</Step>
+
+</WorkedExample>
+
+The next widget isolates the cleanest case: the scaled vortex $\mathbf F=(-ay,ax)$ around the counterclockwise circle of radius $R$. Direct parameterization gives the circulation on the left of Green's theorem; integrating the constant curl $2a$ over the disk gives the right. Move both sliders: at $R=1$, $a=1$ both sides read $6.283$; at $R=2$, $a=1$ both read $25.133$ with curl $2$; at $R=1$, $a=2.5$ both read $15.708$ with curl $5$.
+
+<InteractiveEquation
+  title="Green's theorem for a scaled vortex around a circle"
+  formula={String.raw`\oint_C \mathbf F\cdot d\mathbf r = 2\pi a R^2 = \iint_D (\nabla\times\mathbf F)\cdot\mathbf k\,dA, \qquad \mathbf F=(-ay,\;ax)`}
+  symbols={[
+    { symbol: 'R', label: 'Circle radius', meaning: 'Radius of the counterclockwise circle C centered at the origin and of the disk D it bounds.' },
+    { symbol: 'a', label: 'Field strength', meaning: 'Scale factor in F = (−ay, ax). The curl is the constant 2a and the field is tangent to every centered circle.' },
+    { symbol: '\\oint_C \\mathbf F\\cdot d\\mathbf r', label: 'Circulation', meaning: 'Line integral of the tangential component around C. For this field it equals 2πaR².' },
+    { symbol: '\\nabla\\times\\mathbf F', label: 'Curl', meaning: 'Here (0, 0, 2a), so its k-component is 2a everywhere. Multiplying by the disk area gives the same circulation.' },
+  ]}
+  controls={[
+    { key: 'R', label: 'Circle radius R', min: 0.2, max: 2, step: 0.1, defaultValue: 1 },
+    { key: 'a', label: 'Field strength a', min: 0.2, max: 3, step: 0.1, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const R = v.R;
+    const a = v.a;
+    const area = Math.PI * R * R;
+    const line = 2 * Math.PI * a * R * R;
+    const areaIntegral = 2 * a * area;
+    return [
+      { label: 'Curl (∇×F)·k = 2a', value: (2 * a).toFixed(2) },
+      { label: 'Enclosed area πR²', value: area.toFixed(3) },
+      { label: 'Circulation ∮ F·dr = 2πaR²', value: line.toFixed(3), tone: 'accent' },
+      { label: 'Green double integral ∬ 2a dA', value: areaIntegral.toFixed(3), tone: 'green' },
+      { label: 'Circulation ÷ area', value: (line / area).toFixed(2) },
+    ];
+  }}
+  note="The vortex is tangent to every centered circle, so its outward flux is zero, while its circulation grows like R squared because both speed and circumference grow with R. The circulation per unit area stays equal to the curl 2a."
+/>
+
+<Counterexample title="Zero curl with nonzero circulation on a punctured plane">
+Let $\mathbf F=\left(\frac{-y}{x^2+y^2},\frac{x}{x^2+y^2}\right)$ on the plane with the origin removed. Direct differentiation gives $Q_x-P_y=0$ wherever the field is defined, so its curl vanishes. Yet on the unit circle $\mathbf F=(-y,x)$ and the circulation is $2\pi$. The domain has a hole, so it is not simply connected: the unit circle cannot shrink to a point without crossing the missing origin, where the field blows up. Green's theorem on an annulus includes both boundary circles with opposite orientations, so the inner circle contributes $-2\pi$ and cancels the outer one. This field models a vortex line and the magnetic field around a current-carrying wire.
+</Counterexample>
+
+## 6. Stokes' theorem and the divergence theorem
+
+The two identities $\nabla\cdot(\nabla\times\mathbf F)=0$ and $\nabla\times(\nabla f)=\mathbf 0$ follow from equality of mixed partials. Stokes' theorem is Green's theorem lifted to a surface in space, and the divergence theorem balances outward flux with sources inside.
+
+<Definition term="Stokes' theorem and the divergence theorem" symbol="\oint_C \mathbf F\cdot d\mathbf r,\ \oiint_S \mathbf F\cdot d\mathbf S">
+Stokes' theorem: let $S$ be an oriented, piecewise-smooth surface with unit normal $\mathbf n$ and boundary $C$ oriented consistently by the right-hand rule. If $\mathbf F$ has continuous partial derivatives on an open region containing $S$, then $\oint_C\mathbf F\cdot d\mathbf r=\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS$. Divergence theorem: let $E$ be a solid region whose boundary $S$ is a closed surface oriented outward. Then $\oiint_S\mathbf F\cdot d\mathbf S=\iiint_E(\nabla\cdot\mathbf F)\,dV$.
+</Definition>
+
+<Intuition>
+Sum the tiny circulations around every small cell of a surface. Shared edges are traversed in opposite directions, so interior contributions cancel and only the boundary circulation survives. Sum instead the outward fluxes through the faces of small boxes: shared faces cancel and only the outer flux remains. Stokes' theorem is the first bookkeeping and the divergence theorem is the second. Green's theorem is the flat version of both.
+</Intuition>
+
+<Rigor>
+The boundary curve in Green's or Stokes' theorem inherits the orientation of the surface: along $C$, the surface lies to the left when you walk with your head pointing along $\mathbf n$, and the divergence theorem always uses the outward normal. For piecewise-smooth boundaries the theorems hold when the field has continuous partial derivatives on an open set containing the region and its boundary. Two oriented surfaces with the same boundary give the same Stokes integral, because together they form a closed surface and the flux of a curl through a closed surface is zero. A Möbius strip has only one side, so it admits no continuous unit normal field and Stokes' theorem in this form does not apply.
+</Rigor>
+
+<InteractiveEquation
+  title="Divergence theorem for a radial field through a sphere"
+  formula={String.raw`\oiint_S \mathbf F\cdot d\mathbf S = \iiint_E (\nabla\cdot\mathbf F)\,dV = 4\pi k R^3, \qquad \mathbf F = k(x,y,z)`}
+  symbols={[
+    { symbol: 'R', label: 'Sphere radius', meaning: 'Radius of the sphere S bounding the ball E. The outward unit normal is the radial direction.' },
+    { symbol: 'k', label: 'Field strength', meaning: 'Scale factor in the radial field F = k(x, y, z). The divergence is the constant 3k.' },
+    { symbol: '\\oiint_S \\mathbf F\\cdot d\\mathbf S', label: 'Outward flux', meaning: 'Surface integral of the normal component of F over the closed sphere S, oriented outward.' },
+    { symbol: '\\nabla\\cdot\\mathbf F', label: 'Divergence', meaning: 'Equal to 3k at every point. Integrating this constant over the ball volume gives 4πkR³.' },
+  ]}
+  controls={[
+    { key: 'R', label: 'Sphere radius R', min: 0.5, max: 2.5, step: 0.1, defaultValue: 1 },
+    { key: 'k', label: 'Field strength k', min: 0.5, max: 3, step: 0.1, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const R = v.R;
+    const k = v.k;
+    const area = 4 * Math.PI * R * R;
+    const volume = (4 / 3) * Math.PI * R * R * R;
+    const flux = 4 * Math.PI * k * R * R * R;
+    const triple = 3 * k * volume;
+    return [
+      { label: 'Divergence ∇·F = 3k', value: (3 * k).toFixed(2) },
+      { label: 'Sphere area 4πR²', value: area.toFixed(3) },
+      { label: 'Ball volume (4/3)πR³', value: volume.toFixed(3) },
+      { label: 'Outward flux ∯ F·dS = 4πkR³', value: flux.toFixed(3), tone: 'accent' },
+      { label: 'Triple integral ∭ 3k dV', value: triple.toFixed(3), tone: 'green' },
+    ];
+  }}
+  note="At R = 1 and k = 1 the flux and sphere area both equal 4π, a coincidence of this radius. At R = 2 and k = 1 the flux is 32π while the area is 16π, because the field strengthens with distance in this radial model."
+/>
+
+In the widget, $R=1$, $k=1$ gives flux and triple integral $4\pi\approx12.566$; $R=2$, $k=1$ gives both $32\pi\approx100.531$; $R=1.5$, $k=2$ gives both $27\pi\approx84.823$. Because the surface and volume integrals use different formulas, their agreement checks the theorem. In physics, the divergence theorem yields Gauss's law and the continuity equation $\partial\rho/\partial t+\nabla\cdot(\rho\mathbf v)=0$.
+
+## 7. Parametric surfaces and surface integrals
+
+A surface is described parametrically by $\mathbf r(u,v)=x(u,v)\mathbf i+y(u,v)\mathbf j+z(u,v)\mathbf k$ on a domain $D$. The tangent vectors $\mathbf r_u$ and $\mathbf r_v$ span the tangent plane, and $\mathbf r_u\times\mathbf r_v$ is normal with length equal to the area of the small parallelogram they span.
+
+<Definition term="Parametric surface, area element and flux integral" symbol="\mathbf r(u,v),\ \lVert\mathbf r_u\times\mathbf r_v\rVert">
+For a smooth parametrization $\mathbf r(u,v)$ over a domain $D$, the area element is $dS=\lVert\mathbf r_u\times\mathbf r_v\rVert\,du\,dv$ and $\operatorname{Area}(S)=\iint_D\lVert\mathbf r_u\times\mathbf r_v\rVert\,du\,dv$. With the orientation $\mathbf n=\frac{\mathbf r_u\times\mathbf r_v}{\lVert\mathbf r_u\times\mathbf r_v\rVert}$, the flux of $\mathbf F$ through $S$ is $\iint_S\mathbf F\cdot d\mathbf S=\iint_D\mathbf F(\mathbf r(u,v))\cdot(\mathbf r_u\times\mathbf r_v)\,du\,dv$.
+</Definition>
+
+For a graph $z=g(x,y)$, $\mathbf r(x,y)=(x,y,g(x,y))$ gives $\mathbf r_x\times\mathbf r_y=(-g_x,-g_y,1)$ and $dS=\sqrt{1+g_x^2+g_y^2}\,dx\,dy$. For the sphere of radius $R$, $\mathbf r(\phi,\theta)=(R\sin\phi\cos\theta,R\sin\phi\sin\theta,R\cos\phi)$ has $\lVert\mathbf r_\phi\times\mathbf r_\theta\rVert=R^2\sin\phi$, so the area is $\int_0^{2\pi}\int_0^\pi R^2\sin\phi\,d\phi\,d\theta=4\pi R^2$. For $\mathbf F=(x,y,z)$ on this sphere, $\mathbf F\cdot\mathbf n=R$, so the flux is $R\cdot4\pi R^2=4\pi R^3$, matching the widget. Choosing the opposite normal reverses the sign of a flux integral; closed surfaces are oriented outward by convention.
+
+## 8. Misconception, deep why, and research
+
+<Misconception belief="Divergence and curl are the same local derivative, so zero divergence forces zero curl, and zero curl forces a constant field.">
+The vortex $(-y,x)$ has divergence $0$ and curl $2$; the radial field $(x,y,z)$ has divergence $3$ and curl $\mathbf 0$; the curved shear $(y^2,x,0)$ has divergence $0$ and curl $(0,0,1-2y)$; the saddle $(x,-y,0)$ has both zero while stretching the plane. Divergence controls the trace of the derivative matrix, curl its antisymmetric part, and the symmetric traceless part carries stretching that neither detects. Zero divergence means incompressible; zero curl means locally irrotational.
+</Misconception>
+
+<Why question="Why do Green, Stokes and the divergence theorems share one shape, and when does topology obstruct them?">
+  <WhyLevel title="Intuition" depth={1}>
+    Sum tiny circulations around every cell inside a region. Each shared interior edge is traversed in opposite directions by its two cells, so it cancels, leaving only the outer boundary. Apply the same bookkeeping to fluxes through the faces of tiny boxes: interior faces cancel and only the outer flux remains. The Fundamental Theorem of Calculus is the one-dimensional version, where the boundary of an interval is its two endpoints.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Green's theorem is the planar case, with circulation density $Q_x-P_y$. Stokes' theorem replaces the plane by a curved surface and recognizes that the scalar curl is one component of a vector; the flux of the full curl equals boundary circulation. The divergence theorem does the same for flux, with $\nabla\cdot\mathbf F$ as volume density. Because the boundary of a boundary is empty, applying the boundary operation twice gives zero, matching $\nabla\cdot(\nabla\times\mathbf F)=0$ and $\nabla\times(\nabla f)=\mathbf 0$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    All four theorems are cases of the generalized Stokes theorem $\int_{\partial M}\omega=\int_M d\omega$ for an oriented manifold $M$ and a differential form $\omega$. A $0$-form on an interval gives the Fundamental Theorem of Calculus, a $1$-form on a plane region gives Green's theorem, a $1$-form on a surface gives Stokes' theorem, and a $2$-form on a solid gives the divergence theorem. On a region with holes a closed form need not be exact: the de Rham cohomology group $H^1$ measures the obstruction, generated for the punctured plane by the angular form with unit-circle integral $2\pi$.
+  </WhyLevel>
+  <WhyLevel title="Research and computational connections" depth={4}>
+    Finite volume methods replace the volume divergence by face fluxes, so interior fluxes cancel and mass, momentum, or charge is conserved discretely; curl-conforming finite elements enforce the same cancellation for tangential traces across element faces. In computer graphics, the Helmholtz–Hodge decomposition uses a Poisson solve from the divergence theorem to project velocity fields onto divergence-free fields. Physics-informed neural networks add divergence and curl residuals, computed by automatic differentiation, to their loss functions.
+  </WhyLevel>
+</Why>
+
+<Research>
+Finite element and finite volume codes for electromagnetism, fluid flow, and elasticity are built directly from these theorems, and discrete exterior calculus packages the same cancellation on meshes for fluid simulation and vector field design. Neural fields and physics-informed networks use automatic differentiation to evaluate divergence and curl residuals as training penalties, connecting the classical identities to scientific machine learning.
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="calc-ch16-1"
+  kind="numeric"
+  difficulty={1}
+  answer={25.1327}
+  tolerance={0.01}
+  hints={[
+    String.raw`Identify $P=3x-y$ and $Q=x+2y$ in $\oint_C P\,dx+Q\,dy$.`,
+    String.raw`Green's theorem turns the integral into $\iint_D(Q_x-P_y)\,dA$. Compute both partial derivatives first.`,
+    String.raw`The disk $x^2+y^2\le4$ has radius $2$ and area $4\pi$.`,
+  ]}
+  solution={String.raw`Here $P=3x-y$ and $Q=x+2y$, so $Q_x=1$ and $P_y=-1$. Hence $Q_x-P_y=2$, and Green's theorem gives $\oint_C (3x-y)\,dx+(x+2y)\,dy=\iint_D 2\,dA=2\cdot\operatorname{Area}(D)$. The disk has radius $2$ and area $4\pi$, so the integral is $8\pi\approx25.1327$.`}
+  wrongAnswers={[
+    { value: 12.566, explanation: String.raw`That is the disk area $4\pi\approx12.566$. You integrated $1$ instead of $Q_x-P_y=2$.` },
+    { value: 50.265, explanation: String.raw`That is $16\pi$, which uses radius $4$ instead of radius $2$ in the area formula.` },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using the radius instead of its square for the area', why: String.raw`The circle $x^2+y^2=4$ has radius $2$, so the area is $\pi(2)^2=4\pi$.` },
+  ]}
+>
+Use Green's theorem to evaluate $\oint_C (3x-y)\,dx+(x+2y)\,dy$, where $C$ is the circle $x^2+y^2=4$ oriented counterclockwise. Give the value as a decimal to four places.
+</Exercise>
+
+<Exercise
+  id="calc-ch16-2"
+  kind="numeric"
+  difficulty={2}
+  answer={339.292}
+  tolerance={0.1}
+  hints={[
+    String.raw`The divergence theorem converts the closed-surface flux into $\iiint_E\nabla\cdot\mathbf F\,dV$.`,
+    String.raw`For $\mathbf F=(x,y,z)$, compute $\nabla\cdot\mathbf F=\partial_x x+\partial_y y+\partial_z z$.`,
+    String.raw`The ball of radius $3$ has volume $\frac{4}{3}\pi\cdot3^3=36\pi$; multiply by the constant divergence.`,
+  ]}
+  solution={String.raw`Here $\nabla\cdot\mathbf F=1+1+1=3$ everywhere. The sphere $x^2+y^2+z^2=9$ has radius $3$ and encloses a ball of volume $\frac{4}{3}\pi(3)^3=36\pi$. By the divergence theorem, the outward flux is $\iiint_E 3\,dV=3\cdot36\pi=108\pi\approx339.2920$.`}
+  wrongAnswers={[
+    { value: 113.097, explanation: String.raw`That is $36\pi$, the volume of the ball. You forgot the factor $\nabla\cdot\mathbf F=3$.` },
+    { value: 226.195, explanation: String.raw`That is $72\pi$, which corresponds to divergence $2$ instead of $1+1+1=3$.` },
+  ]}
+  commonMistakes={[
+    { mistake: 'Forgetting the divergence factor', why: String.raw`The integrand is the constant $3$, not $1$; the flux is $3$ times the volume.` },
+    { mistake: 'Using surface area instead of volume', why: String.raw`The divergence theorem produces a triple integral over the ball of volume $\frac{4}{3}\pi R^3$.` },
+  ]}
+>
+Use the divergence theorem to compute the outward flux of $\mathbf F(x,y,z)=(x,y,z)$ across the sphere $x^2+y^2+z^2=9$. Give the value as a decimal to three places.
+</Exercise>
+
+<Exercise
+  id="calc-ch16-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`If $\nabla\times\mathbf F=\mathbf 0$ everywhere on an open region, then $\mathbf F$ is conservative on that region regardless of the region's shape.`,
+    String.raw`On a simply connected open region, a field with continuous partial derivatives and $\nabla\times\mathbf F=\mathbf 0$ is conservative.`,
+    String.raw`A conservative field must have nonzero curl because its potential changes from point to point.`,
+    String.raw`A field with zero divergence everywhere is always conservative.`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: String.raw`The punctured plane is the obstruction: $\mathbf F=(-y/r^2,x/r^2)$ has zero curl where defined, yet its circulation around the unit circle is $2\pi$.`,
+    2: String.raw`For a conservative field $\mathbf F=\nabla f$ with continuous second partials, $\nabla\times\mathbf F=\mathbf 0$ because mixed partials commute.`,
+    3: String.raw`Zero divergence means incompressible. The vortex $(-y,x)$ has zero divergence everywhere and is not conservative.`,
+  }}
+  hints={[
+    String.raw`Recall the hypothesis on the domain in the converse of the curl test for conservative fields.`,
+    String.raw`Compare the vortex field $(-y,x)$ with the punctured-plane field $(-y/r^2,x/r^2)$.`,
+  ]}
+  solution={String.raw`Option B is correct: on a simply connected open region, continuous partial derivatives and zero curl imply $\mathbf F=\nabla f$. Option A fails on the punctured plane, where the angular field has zero curl but circulation $2\pi$ around the unit circle. Option C reverses the implication: conservative fields with smooth potentials have curl zero. Option D confuses divergence with curl, as the vortex field shows.`}
+>
+Which statement about curl-free fields and conservative fields is correct?
+</Exercise>
+
+<Exercise
+  id="calc-ch16-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Match the integrand $P\,dx+Q\,dy$ with $P=-\frac{1}{2}y$ and $Q=\frac{1}{2}x$, then compute $Q_x-P_y$.`,
+    String.raw`The right side of Green's theorem must equal the area, which is $\iint_D 1\,dA$.`,
+    String.raw`For the circle take $x=R\cos t$, $y=R\sin t$, $0\le t\le2\pi$, and simplify $x\,dy-y\,dx$.`,
+  ]}
+  solution={String.raw`Choose $P=-\frac{1}{2}y$ and $Q=\frac{1}{2}x$. Then $Q_x=\frac{1}{2}$ and $P_y=-\frac{1}{2}$, so $Q_x-P_y=1$. Green's theorem gives $\oint_C -\frac{1}{2}y\,dx+\frac{1}{2}x\,dy=\iint_D 1\,dA=\operatorname{Area}(D)$. For the circle of radius $R$, let $x=R\cos t$, $y=R\sin t$, $0\le t\le2\pi$. Then $dx=-R\sin t\,dt$, $dy=R\cos t\,dt$, and $x\,dy-y\,dx=R^2(\cos^2t+\sin^2t)\,dt=R^2\,dt$. Hence $\frac{1}{2}\oint_C x\,dy-y\,dx=\frac{1}{2}\int_0^{2\pi}R^2\,dt=\pi R^2$, the area of the disk. A clockwise parameterization would give $-\pi R^2$, the signed area with opposite orientation.`}
+>
+Use Green's theorem to prove that the area of a region $D$ whose positively oriented boundary is a simple closed curve $C$ equals $\frac{1}{2}\oint_C x\,dy-y\,dx$. Then apply the formula to the circle of radius $R$ centered at the origin.
+</Exercise>
+
+## 10. Synthesis
+
+Chapter 16 is one pattern in four costumes. Line integrals sum the tangential component of a field along a curve, and surface integrals sum the normal component across a surface. For a gradient field, the Fundamental Theorem for Line Integrals reduces the line integral to a potential difference. Green's theorem equates planar circulation to the double integral of $Q_x-P_y$ and planar flux to the double integral of $P_x+Q_y$. Stokes' theorem lifts the circulation statement to a surface in space, and the divergence theorem lifts the flux statement to a solid. Orientation governs every sign, and a hole in the domain is the obstruction to turning zero curl into a potential.
+
+<Definition term="Summary of the four boundary theorems" symbol="\int_{\partial M}\omega=\int_M d\omega">
+Fundamental Theorem for Line Integrals: $\int_C\nabla f\cdot d\mathbf r=f(B)-f(A)$. Green's theorem: $\oint_C P\,dx+Q\,dy=\iint_D(Q_x-P_y)\,dA$ for a positively oriented planar boundary. Stokes' theorem: $\oint_C\mathbf F\cdot d\mathbf r=\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS$ for a surface with consistently oriented boundary. Divergence theorem: $\oiint_S\mathbf F\cdot d\mathbf S=\iiint_E(\nabla\cdot\mathbf F)\,dV$ for a closed surface oriented outward.
+</Definition>
+
+<Synthesis title="Vector calculus at a glance">
+- **Divergence and curl:** $\nabla\cdot\mathbf F=P_x+Q_y+R_z$ is source density; in the plane $(\nabla\times\mathbf F)\cdot\mathbf k=Q_x-P_y$ is circulation density. The explorer shows flux per area and circulation per area converging to them as the box shrinks.
+- **Line integrals:** $\int_C\mathbf F\cdot d\mathbf r=\int_a^b\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt$ gives work and circulation; $\oint P\,dy-Q\,dx$ gives planar flux. Reversing orientation changes the sign.
+- **Conservative fields:** $\mathbf F=\nabla f$ makes $\int_C\mathbf F\cdot d\mathbf r=f(B)-f(A)$; on a simply connected region this is equivalent to $\nabla\times\mathbf F=\mathbf 0$. The punctured-plane field shows why the domain matters.
+- **Boundary theorems:** Green, Stokes, and the divergence theorem equate a boundary integral to an interior integral of a derivative. The rectangle derivation explains the integrand $Q_x-P_y$; the sphere value $4\pi R^3$ matches the widget.
+- **Surfaces:** $\mathbf r(u,v)$ has area element $\lVert\mathbf r_u\times\mathbf r_v\rVert\,du\,dv$ and flux element $(\mathbf r_u\times\mathbf r_v)\,du\,dv$; orientation selects a side, and closed surfaces are oriented outward.
+
+Next, these identities become the integral form of Maxwell's equations and the fluid continuity equation. Use the VectorFieldExplorer for local derivatives and the two InteractiveEquation widgets to check Green's and the divergence theorem at your own slider values.
+</Synthesis>

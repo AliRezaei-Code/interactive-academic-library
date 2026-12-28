@@ -1,0 +1,141 @@
+{
+  "id": "applications-of-integration",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Applications of Integration: Slicing, Accumulating, and Measuring",
+  "subtitle": "Areas between curves, volumes by disks, washers, and shells, work, average value, and arc length through the definite integral",
+  "chapterLabel": "Chapter 6 · Sections 6.1–6.5",
+  "pageRefs": "pp. 470–516 (ch. 6: §§6.1–6.5, Review p. 513)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "6"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Definite integrals, Riemann sums, and the Fundamental Theorem of Calculus from Chapter 5"
+    },
+    {
+      "label": "Substitution and the standard antiderivative formulas"
+    },
+    {
+      "label": "Coordinate geometry of lines, circles, parabolas, and elementary trigonometric graphs"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "area-between-curves",
+      "label": "Areas between curves",
+      "description": "Integrating upper minus lower over the interval between intersection points, with the option of slicing horizontally in y."
+    },
+    {
+      "id": "volumes-disks-washers",
+      "label": "Volumes by disks and washers",
+      "description": "Slicing a solid of revolution perpendicular to an axis into circular disks or washers and integrating cross-sectional area."
+    },
+    {
+      "id": "cylindrical-shells",
+      "label": "Volumes by cylindrical shells",
+      "description": "Slicing parallel to the axis of revolution into thin cylindrical shells of volume approximately 2 pi x f(x) dx."
+    },
+    {
+      "id": "work",
+      "label": "Work",
+      "description": "Integrating a variable force along a displacement, including Hooke's law springs and lifting or pumping fluid from a tank."
+    },
+    {
+      "id": "average-value",
+      "label": "Average value of a function",
+      "description": "The height of the rectangle with the same area as the region under the graph over an interval, attained by a continuous function at some interior point."
+    },
+    {
+      "id": "arc-length",
+      "label": "Arc length",
+      "description": "Length of a curve y = f(x) approximated by polygonal chords and computed as the integral of sqrt(1 + (f'(x))^2)."
+    }
+  ],
+  "objectives": [
+    "Set up and evaluate areas between curves, identifying which curve is on top and splitting the interval at intersection points.",
+    "Derive and apply the disk and washer formulas for volumes of revolution about a coordinate axis.",
+    "Use the cylindrical shell method and select the slicing direction and method that fit a given region and axis.",
+    "Compute work for variable forces and pumping problems, and compute the average value of a function with its Mean Value Theorem interpretation.",
+    "Derive and apply the arc length integral for a graph, and explain the common slice-approximate-sum-integrate structure across all applications."
+  ],
+  "definitions": [
+    {
+      "term": "Area between curves",
+      "symbol": "A = \\int_a^b (f(x) - g(x))\\,dx",
+      "meaning": "If f(x) >= g(x) on [a,b], the area between the graphs and the vertical lines x = a and x = b is the integral of upper minus lower; when curves cross, split at intersections and integrate the absolute difference."
+    },
+    {
+      "term": "Volume by cross sections (disks and washers)",
+      "symbol": "V = \\int_a^b A(x)\\,dx",
+      "meaning": "If the cross section perpendicular to the x-axis at x has area A(x), the volume is the integral of A(x). For rotation about the x-axis, disks have A = pi f(x)^2 and washers have A = pi(R^2 - r^2)."
+    },
+    {
+      "term": "Cylindrical shell method",
+      "symbol": "V = 2\\pi\\int_a^b x\\,f(x)\\,dx",
+      "meaning": "For the region under y = f(x) on [a,b] with 0 \\le a and f(x) >= 0 rotated about the y-axis, each vertical strip produces a shell of radius x, height f(x), and thickness dx."
+    },
+    {
+      "term": "Work",
+      "symbol": "W = \\int_a^b F(x)\\,dx",
+      "meaning": "The work done by a variable force F(x) directed along the x-axis from x = a to x = b; for lifting a slab the force is its weight ρgA(y)dy and the integrand multiplies by the lift distance."
+    },
+    {
+      "term": "Average value of a function",
+      "symbol": "f_{\\text{ave}} = \\frac{1}{b-a}\\int_a^b f(x)\\,dx",
+      "meaning": "The constant height whose rectangle over [a,b] has the same signed area as the region under f. For continuous f, the Mean Value Theorem for Integrals guarantees f(c) = f_ave for some c in (a,b)."
+    },
+    {
+      "term": "Arc length",
+      "symbol": "L = \\int_a^b \\sqrt{1 + (f'(x))^2}\\,dx",
+      "meaning": "If f' is continuous on [a,b], the length of the graph y = f(x) from x = a to x = b is the integral of the length element ds = sqrt(1 + (f'(x))^2) dx."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Area between curves",
+      "latex": "A = \\int_a^b [f(x) - g(x)]\\,dx",
+      "note": "Requires f(x) >= g(x) throughout [a,b]; otherwise split where the curves intersect."
+    },
+    {
+      "label": "Disk and washer volumes",
+      "latex": "V = \\pi\\int_a^b [R(x)^2 - r(x)^2]\\,dx",
+      "note": "For disks set the inner radius r = 0; for rotation about the y-axis use x as a function of y or the shell method."
+    },
+    {
+      "label": "Cylindrical shells",
+      "latex": "V = 2\\pi\\int_a^b x\\,f(x)\\,dx",
+      "note": "For the region under y = f(x) on [a,b] rotated about the y-axis, with 0 <= a and f(x) >= 0; radius is x and height is f(x)."
+    },
+    {
+      "label": "Work and pumping",
+      "latex": "W = \\int_a^b F(x)\\,dx, \\qquad W = \\int_0^H \\rho g A(y)(H-y)\\,dy",
+      "note": "Variable force along a path, and pumping a full tank of cross-sectional area A(y) up to the rim at height H."
+    },
+    {
+      "label": "Average value",
+      "latex": "f_{\\text{ave}} = \\frac{1}{b-a}\\int_a^b f(x)\\,dx",
+      "note": "For f(x) = x^2 on [0,3], f_ave = 3 and f(c) = 3 at c = sqrt(3)."
+    },
+    {
+      "label": "Arc length of a graph",
+      "latex": "L = \\int_a^b \\sqrt{1 + (f'(x))^2}\\,dx",
+      "note": "For y = (2/3)x^{3/2} on [0,3], f'(x) = sqrt(x) and L = 14/3."
+    }
+  ],
+  "researchConnections": [
+    "Computer-aided design and computational geometry compute volumes, surface areas, centers of mass, and moments of inertia by slicing or quadrature; shell and disk formulas are one-dimensional cases of change-of-variables and coarea formulas.",
+    "Work integrals model elastic energy, pumping, and lifting in physics and engineering, while the average value of a function generalizes to expectations under probability densities and to time averages in signal processing.",
+    "Arc length integrals underlie geometric modeling, motion planning, and computer graphics; because integrands involving sqrt(1 + (f')^2) rarely have elementary antiderivatives, practical software uses adaptive numerical quadrature and spline approximations."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "applications-of-integration",
+  "status": "implemented"
+}

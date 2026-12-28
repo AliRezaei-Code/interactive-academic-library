@@ -1,0 +1,141 @@
+{
+  "id": "integrals",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Integrals: Riemann Sums, the Fundamental Theorem, and Substitution",
+  "subtitle": "From approximating area and distance with sums to the definite integral, accumulation, the Fundamental Theorem of Calculus, net change, and the substitution rule",
+  "chapterLabel": "Chapter 5 · Sections 5.1–5.5",
+  "pageRefs": "pp. 406–467 (ch. 5: §§5.1–5.5, Review p. 463)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "5"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Limits, continuity, and the Intermediate Value Theorem from Chapter 2"
+    },
+    {
+      "label": "Differentiation rules including the chain rule, and antiderivatives from Chapter 4"
+    },
+    {
+      "label": "Sigma notation and summation identities such as the sum of the first n squares"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "riemann-sums",
+      "label": "Riemann sums",
+      "description": "Approximations to area or accumulated change obtained by partitioning an interval and summing rectangle areas f(x_i*) Delta x."
+    },
+    {
+      "id": "definite-integral",
+      "label": "The definite integral",
+      "description": "The limit of Riemann sums as the partition mesh shrinks to zero; a signed accumulation with linearity, additivity over intervals, and orientation."
+    },
+    {
+      "id": "fundamental-theorem",
+      "label": "The Fundamental Theorem of Calculus",
+      "description": "Differentiating an accumulation function recovers the integrand, and a definite integral is evaluated from any antiderivative at the endpoints."
+    },
+    {
+      "id": "indefinite-integrals-net-change",
+      "label": "Indefinite integrals and net change",
+      "description": "The family F(x) + C of antiderivatives and the interpretation of the integral of a rate as net change, including displacement versus total distance."
+    },
+    {
+      "id": "substitution-rule",
+      "label": "The substitution rule",
+      "description": "The chain rule read backward: replacing u = g(x) converts integrals of f(g(x)) g'(x) into simpler integrals in u, with limits transformed for definite integrals."
+    },
+    {
+      "id": "signed-area",
+      "label": "Signed area and orientation",
+      "description": "Regions below the x-axis contribute negative values, and reversing the limits negates the integral; geometric area requires absolute value or splitting."
+    }
+  ],
+  "objectives": [
+    "Approximate the area under a curve and accumulated change using Riemann sums and express them in sigma notation.",
+    "Define the definite integral as a limit of Riemann sums and apply its linearity, interval additivity, and orientation properties.",
+    "State and use both parts of the Fundamental Theorem of Calculus to differentiate accumulation functions and evaluate definite integrals.",
+    "Interpret the integral of a rate of change as net change, distinguishing displacement from total distance, and compute indefinite integrals.",
+    "Evaluate integrals using the substitution rule, changing limits appropriately in definite integrals."
+  ],
+  "definitions": [
+    {
+      "term": "Riemann sum",
+      "symbol": "\\sum_{i=1}^{n} f(x_i^*)\\,\\Delta x",
+      "meaning": "For a partition of [a,b] into n subintervals of width Delta x_i and sample points x_i* in each subinterval, the sum of rectangle areas f(x_i*) Delta x_i."
+    },
+    {
+      "term": "Definite integral",
+      "symbol": "\\int_a^b f(x)\\,dx = \\lim_{n\\to\\infty}\\sum_{i=1}^{n} f(x_i^*)\\,\\Delta x",
+      "meaning": "The limit of Riemann sums as the mesh tends to zero, provided the limit exists and is independent of sample points; it is a signed accumulation."
+    },
+    {
+      "term": "Fundamental Theorem of Calculus, Part 1",
+      "symbol": "\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)",
+      "meaning": "If f is continuous on [a,b], the accumulation function A(x) = integral from a to x of f(t) dt is differentiable on (a,b) with derivative f(x)."
+    },
+    {
+      "term": "Fundamental Theorem of Calculus, Part 2",
+      "symbol": "\\int_a^b f(x)\\,dx = F(b) - F(a)",
+      "meaning": "If f is continuous on [a,b] and F is any antiderivative of f there, the definite integral equals the endpoint change of F."
+    },
+    {
+      "term": "Indefinite integral",
+      "symbol": "\\int f(x)\\,dx = F(x) + C",
+      "meaning": "The family of all antiderivatives of f on an interval, where F is one antiderivative and C is an arbitrary constant."
+    },
+    {
+      "term": "Substitution rule",
+      "symbol": "\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du",
+      "meaning": "With u = g(x) and du = g'(x) dx; for definite integrals the limits x = a and x = b become u = g(a) and u = g(b)."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Right-endpoint Riemann sum",
+      "latex": "R_n = \\sum_{i=1}^{n} f(x_i)\\,\\Delta x, \\qquad \\Delta x = \\frac{b-a}{n}, \\quad x_i = a + i\\Delta x",
+      "note": "For f(x) = x^2 on [0,b], R_n = b^3(n+1)(2n+1)/(6n^2) and approaches b^3/3."
+    },
+    {
+      "label": "Definite integral as a limit",
+      "latex": "\\int_a^b f(x)\\,dx = \\lim_{n\\to\\infty}\\sum_{i=1}^{n} f(x_i^*)\\,\\Delta x",
+      "note": "Continuous functions on [a,b] are integrable; the limit is independent of the choice of sample points."
+    },
+    {
+      "label": "Fundamental Theorem of Calculus",
+      "latex": "\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x), \\qquad \\int_a^b f(x)\\,dx = F(b) - F(a)",
+      "note": "Differentiation and integration are inverse operations; the second part evaluates integrals using antiderivatives."
+    },
+    {
+      "label": "Net change theorem",
+      "latex": "\\int_a^b F'(x)\\,dx = F(b) - F(a)",
+      "note": "The integral of a rate of change is the net change in the quantity; displacement can differ from total distance."
+    },
+    {
+      "label": "Substitution rule with transformed limits",
+      "latex": "\\int_a^b f(g(x))g'(x)\\,dx = \\int_{g(a)}^{g(b)} f(u)\\,du",
+      "note": "Change the limits when you change the variable, so you never have to substitute back to x."
+    },
+    {
+      "label": "Sum of squares identity",
+      "latex": "\\sum_{i=1}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}",
+      "note": "Used to evaluate right-endpoint Riemann sums for x^2 exactly before taking the limit."
+    }
+  ],
+  "researchConnections": [
+    "Numerical quadrature replaces the Riemann limit with finitely many evaluations; the trapezoid and Simpson rules achieve higher-order accuracy by cancelling leading error terms, and adaptive quadrature refines where the integrand varies fastest.",
+    "Ordinary differential equation solvers are discrete versions of the Fundamental Theorem of Calculus: Euler and Runge–Kutta methods approximate F(b) - F(a) from sampled derivatives, with local and global error estimates derived from Taylor remainders.",
+    "Continuous probability uses densities and integrals to compute probabilities and expectations, while machine learning uses stochastic estimates of integrals and adjoint or automatic differentiation methods to differentiate through integration and differential equations."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "integrals",
+  "status": "implemented"
+}

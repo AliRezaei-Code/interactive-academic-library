@@ -1,0 +1,367 @@
+export const tableSteps = [
+  {
+    op: 'Define two related integrals and integrate the cosine one by parts',
+    from: String.raw`I=\int e^{ax}\cos(bx)\,dx,\qquad J=\int e^{ax}\sin(bx)\,dx`,
+    to: String.raw`I=\frac{1}{a}e^{ax}\cos(bx)+\frac{b}{a}J`,
+    why: String.raw`Use integration by parts with $u=\cos(bx)$ and $dv=e^{ax}\,dx$, so $du=-b\sin(bx)\,dx$ and $v=\frac{1}{a}e^{ax}$. Then $I=uv-\int v\,du=\frac{1}{a}e^{ax}\cos(bx)+\frac{b}{a}\int e^{ax}\sin(bx)\,dx$. This requires $a\neq0$.`,
+    identity: String.raw`\int u\,dv = uv-\int v\,du`,
+  },
+  {
+    op: 'Integrate the sine integral by parts the same way',
+    from: String.raw`J=\int e^{ax}\sin(bx)\,dx`,
+    to: String.raw`J=\frac{1}{a}e^{ax}\sin(bx)-\frac{b}{a}I`,
+    why: String.raw`Take $u=\sin(bx)$ and $dv=e^{ax}\,dx$, giving $du=b\cos(bx)\,dx$ and $v=\frac{1}{a}e^{ax}$. Then $J=\frac{1}{a}e^{ax}\sin(bx)-\frac{b}{a}\int e^{ax}\cos(bx)\,dx=\frac{1}{a}e^{ax}\sin(bx)-\frac{b}{a}I$.`,
+  },
+  {
+    op: 'Substitute J into the first relation and collect the I terms',
+    from: String.raw`I=\frac{1}{a}e^{ax}\cos(bx)+\frac{b}{a}\left(\frac{1}{a}e^{ax}\sin(bx)-\frac{b}{a}I\right)`,
+    to: String.raw`I\left(1+\frac{b^2}{a^2}\right)=\frac{e^{ax}}{a^2}\left(a\cos(bx)+b\sin(bx)\right)`,
+    why: String.raw`Expand the right side to get $\frac{1}{a}e^{ax}\cos(bx)+\frac{b}{a^2}e^{ax}\sin(bx)-\frac{b^2}{a^2}I$. Move the $I$ term to the left so the coefficient is $1+\frac{b^2}{a^2}=\frac{a^2+b^2}{a^2}$, and combine the remaining terms over the common denominator $a^2$.`,
+    identity: String.raw`1+\frac{b^2}{a^2}=\frac{a^2+b^2}{a^2}`,
+  },
+  {
+    op: 'Solve for I and add the constant of integration',
+    from: String.raw`I\left(1+\frac{b^2}{a^2}\right)=\frac{e^{ax}}{a^2}\left(a\cos(bx)+b\sin(bx)\right)`,
+    to: String.raw`I=\frac{e^{ax}\left(a\cos(bx)+b\sin(bx)\right)}{a^2+b^2}+C`,
+    why: String.raw`Multiply both sides by $\frac{a^2}{a^2+b^2}$, which is valid because $a\neq0$ and $b$ is real, so $a^2+b^2\neq0$. An indefinite integral carries an arbitrary constant $C$.`,
+  },
+  {
+    op: 'Replace a by minus a to obtain the decaying table entry',
+    from: String.raw`\int e^{ax}\cos(bx)\,dx=\frac{e^{ax}\left(a\cos(bx)+b\sin(bx)\right)}{a^2+b^2}+C`,
+    to: String.raw`\int e^{-ax}\cos(bx)\,dx=\frac{e^{-ax}\left(-a\cos(bx)+b\sin(bx)\right)}{a^2+b^2}+C`,
+    why: String.raw`Substituting $a\mapsto -a$ leaves the denominator $(-a)^2+b^2=a^2+b^2$ unchanged and sends the numerator factor $a\cos(bx)+b\sin(bx)$ to $-a\cos(bx)+b\sin(bx)$. This is the entry evaluated in the interactive equation below.`,
+  },
+];
+
+<PrereqNote>
+You need high-school algebra, factoring, completing the square, coordinate geometry, right-triangle and unit-circle trigonometry, and summation notation. The appendix formulas are written with derivatives and integrals, so they make most sense once you have met the derivative rules and the Fundamental Theorem of Calculus; each entry can also be checked directly by differentiating the antiderivative on the right.
+</PrereqNote>
+
+The appendixes of a calculus text are a compact reference library: numbers, inequalities, and absolute values; lines and second-degree equations; trigonometry; sigma notation; proofs of theorems; the logarithm defined as an integral; and tables of integration and calculus formulas. A formula sheet is not a list of magic tricks. Each entry is a theorem with hypotheses, a derivation, and a limited domain of validity. Used well, these formulas save time and prevent algebra errors; used blindly, they produce sign mistakes, lost solutions, and integrals that look plausible but are wrong.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), Appendixes A–H, pp. 1250–1310.</SourceRef>
+
+This module treats the appendixes as a working toolkit rather than a glossary. You will review inequalities and absolute values, classify lines and conics, check trigonometric identities numerically, test matrix and eigenvalue facts in the CalculatorWorkbench, manipulate sums, derive a tabulated integral by integration by parts, and verify it against Simpson's rule. Every formula we use is either derived or checked by an independent computation, so you can see where each one comes from and when it fails.
+
+<Intuition>
+Think of a formula sheet as a compressed file: the information is present, but unpacking it requires knowing the format. An antiderivative entry is the answer to a differentiation problem, so differentiating the right-hand side recovers the proof. An identity such as the sine addition formula is a statement about rotations, not a distributive law for functions. An equation with an absolute value describes distance, and distance can be achieved on two sides of a center. The habit that makes the appendixes reliable is simple: unpack each formula by asking what problem it solves, what operation proves it, and where its hypotheses hold.
+</Intuition>
+
+## 1. Numbers, inequalities, and absolute values
+
+The real numbers are ordered: for any $a$ and $b$, exactly one of $a\lt b$, $a=b$, or $a\gt b$ holds. Adding the same number to both sides of an inequality, or multiplying by a positive number, preserves its direction; multiplying by a negative number reverses it, which is the source of most sign errors in inequality algebra.
+
+<Definition term="Absolute value, distance, and intervals" symbol="\lvert x\rvert,\ \lvert x-a\rvert">
+The absolute value of a real number $x$ is $\lvert x\rvert=x$ when $x\ge0$ and $\lvert x\rvert=-x$ when $x\lt 0$. It equals the distance from $x$ to $0$, and $\lvert x-a\rvert$ is the distance between $x$ and $a$. For $c\gt 0$, the inequality $\lvert x-a\rvert\lt c$ is equivalent to $a-c\lt x\lt a+c$, the open interval $(a-c,a+c)$. An interval is the set of points between two endpoints, which may be included or excluded.
+</Definition>
+
+The inequality $\lvert x-a\rvert\lt c$ says that $x$ lies within distance $c$ of $a$, the same condition that appears in epsilon–delta limits with $x$ excluded from the center. The equality version splits into two cases: $\lvert 2x-5\rvert=7$ means either $2x-5=7$, giving $x=6$, or $2x-5=-7$, giving $x=-1$. Both values are at distance $7$ from $2.5$, and checking each in the original expression confirms it. The triangle inequality $\lvert a+b\rvert\le\lvert a\rvert+\lvert b\rvert$ is the basic estimate behind limits and error bounds, and $\sqrt{x^2}=\lvert x\rvert$, not $x$, which matters whenever a square root is simplified.
+
+## 2. Lines, conics, and second-degree equations
+
+A line is determined by a point and a slope: through $(x_1,y_1)$ with slope $m$, its equation is $y-y_1=m(x-x_1)$, where $m=(y_2-y_1)/(x_2-x_1)$ for a nonvertical line through two points. Two nonvertical lines are parallel when their slopes are equal and perpendicular when the product of their slopes is $-1$.
+
+Second-degree equations $Ax^2+Bxy+Cy^2+Dx+Ey+F=0$ graph as conic sections when not degenerate, and completing the square puts them into standard form. The equation $x^2+4y^2=4$ becomes $\frac{x^2}{4}+\frac{y^2}{1}=1$, an ellipse with horizontal semi-axis $2$ and vertical semi-axis $1$. The equation $x^2-4y^2=4$ becomes $\frac{x^2}{4}-\frac{y^2}{1}=1$, a hyperbola with vertices $(\pm2,0)$ and asymptotes $y=\pm x/2$; $y=x^2$ is a parabola. A circle is the special ellipse with equal coefficients on $x^2$ and $y^2$ and no $xy$ term, such as $x^2+y^2=r^2$.
+
+The combination $B^2-4AC$ classifies the nondegenerate conic: negative for an ellipse, zero for a parabola, positive for a hyperbola. Linear algebra gives the same test through the symmetric matrix $Q=\begin{bmatrix}A & B/2\\ B/2 & C\end{bmatrix}$, whose determinant is $AC-B^2/4=-(B^2-4AC)/4$ and whose eigenvalues give the principal axes after rotation. The CalculatorWorkbench below performs exactly this calculation.
+
+## 3. Trigonometry: radians, the unit circle, and identities
+
+Angles in calculus are measured in radians: one radian cuts an arc of length $1$ on the unit circle, and a full turn is $2\pi$ radians, or $180^\circ$. A point at angle $\theta$ on the unit circle has coordinates $(\cos\theta,\sin\theta)$, so $\sin^2\theta+\cos^2\theta=1$. Sine and cosine have period $2\pi$, tangent has period $\pi$, and the standard values $\sin(\pi/6)=1/2$, $\cos(\pi/6)=\sqrt3/2$, and $\sin(\pi/4)=\cos(\pi/4)=\sqrt2/2$ anchor most identities.
+
+The addition formulas turn the sine and cosine of a sum into combinations of values at the separate angles:
+
+$$
+\sin(A+B)=\sin A\cos B+\cos A\sin B,\qquad
+\cos(A+B)=\cos A\cos B-\sin A\sin B.
+$$
+
+Setting $B=A$ gives the double-angle formulas, and the law of cosines $c^2=a^2+b^2-2ab\cos C$ extends the cosine rule to nonright triangles. The widget below tests the identities numerically. At $A=30^\circ$ and $B=45^\circ$ both sides of the sine formula read $0.965926$ and the Pythagorean sum reads $1.000000$. Set $B=60^\circ$: the sine identity still holds at $1$, but $\tan(A+B)$ becomes undefined because $\cos(A+B)=0$ makes the tangent denominator vanish. Find another pair with zero residual, then a case where the tangent is undefined.
+
+<InteractiveEquation
+  title="Compound-angle and Pythagorean identities at any angle"
+  formula={String.raw`\sin(A+B)=\sin A\cos B+\cos A\sin B,\qquad \sin^2A+\cos^2A=1`}
+  symbols={[
+    { symbol: 'A', label: 'First angle', meaning: 'Measured in degrees in the sliders and converted to radians in the computation.' },
+    { symbol: 'B', label: 'Second angle', meaning: 'Measured in degrees. The sum A + B is reduced only by the periodic trig functions themselves.' },
+    { symbol: '\\tan(A+B)', label: 'Tangent identity', meaning: 'Equals (tan A + tan B)/(1 − tan A tan B) whenever the denominator is nonzero; it fails when A + B is 90 degrees modulo 180.' },
+  ]}
+  controls={[
+    { key: 'A', label: 'Angle A (degrees)', min: -180, max: 180, step: 5, defaultValue: 30 },
+    { key: 'B', label: 'Angle B (degrees)', min: -180, max: 180, step: 5, defaultValue: 45 },
+  ]}
+  readout={(v) => {
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const A = rad(v.A);
+    const B = rad(v.B);
+    const sum = A + B;
+    const lhs = Math.sin(sum);
+    const rhs = Math.sin(A) * Math.cos(B) + Math.cos(A) * Math.sin(B);
+    const pythag = Math.sin(A) * Math.sin(A) + Math.cos(A) * Math.cos(A);
+    const cosLhs = Math.cos(sum);
+    const cosRhs = Math.cos(A) * Math.cos(B) - Math.sin(A) * Math.sin(B);
+    const tanValue = Math.tan(sum);
+    const tanSum = Math.abs(Math.cos(sum)) < 1e-9 ? 'undefined (cos = 0)' : Math.abs(tanValue) < 1e-9 ? '0.0000' : tanValue.toFixed(4);
+    return [
+      { label: 'A + B', value: `${(v.A + v.B).toFixed(0)}°` },
+      { label: 'sin(A + B)', value: lhs.toFixed(6) },
+      { label: 'sin A cos B + cos A sin B', value: rhs.toFixed(6), tone: 'accent' },
+      { label: 'cos residual', value: Math.abs(cosLhs - cosRhs).toExponential(2) },
+      { label: 'sin²A + cos²A', value: pythag.toFixed(6), tone: 'green' },
+      { label: 'tan(A + B)', value: tanSum },
+    ];
+  }}
+  note="At A = 30 degrees and B = 45 degrees both sides of the sine identity read 0.965926 and tan(A + B) reads 3.7321. Set B = 60 degrees so A + B = 90 degrees: the sine identity still holds, but the tangent identity is undefined because its denominator vanishes."
+/>
+
+## 4. Algebra check: the CalculatorWorkbench lab
+
+The lab opens on the Determinant tab with the 2×2 matrix whose rows are $(4,1)$ and $(1,3)$. Its determinant is $4\cdot3-1\cdot1=11$, and the panel prints the cofactor expansion. Switch to 3×3: the default matrix adds a $2$ in the lower corner, so the determinant is $11\cdot2=22$. Edit entries until the determinant is zero and the panel reports a singular matrix whose columns are linearly dependent.
+
+<CalculatorWorkbench initialOp="determinant" title="Algebraic workbench for appendix formulas" subtitle="Check dot products, determinants and eigenvalues referenced in the appendixes." />
+
+Use every tab deliberately. On the Dot product tab, the default 2D vectors $(2,-1)$ and $(1,4)$ have dot product $-2$; change the second to $(1,2)$ and the dot product is $0$, so they are orthogonal. A rotation matrix with columns $(\cos\theta,-\sin\theta)$ and $(\sin\theta,\cos\theta)$ has determinant $\cos^2\theta+\sin^2\theta=1$, the trigonometric identity from Section 3 appearing as area preservation. The Matrix product tab computes each entry as a row of $A$ dotted with a column of $B$; order matters. The Rank and RREF tab shows rank less than the size and a null-space basis when the determinant is zero. On the Eigenvalues tab, the default 2×2 matrix has characteristic polynomial $\lambda^2-7\lambda+11$ and eigenvalues $(7\pm\sqrt5)/2\approx4.618$ and $2.382$; the Singular values tab gives the same numbers because the matrix is symmetric positive definite, with condition number $\kappa_2\approx4.618/2.382\approx1.939$. For a conic with quadratic matrix $Q=\begin{bmatrix}A & B/2\\ B/2 & C\end{bmatrix}$, the determinant $AC-B^2/4$ and eigenvalue signs classify it: same sign an ellipse, opposite signs a hyperbola, zero eigenvalue a degenerate or parabolic case. Try $Q=\begin{bmatrix}1 & 0\\ 0 & 4\end{bmatrix}$: determinant $4$, eigenvalues $1$ and $4$, matching $x^2+4y^2=4$.
+
+<WorkedExample title="Classifying a second-degree equation by completing the square" difficulty="Introductory">
+
+Classify the conic $4x^2+9y^2-8x+36y+4=0$, write it in standard form, and find its center and semi-axes.
+
+<Step n={1} title="Group the x terms and the y terms">
+Group as $4(x^2-2x)+9(y^2+4y)+4=0$. Complete the squares inside the parentheses by adding $1$ for $x$ and $4$ for $y$. Balance by adding the same multiples on the right: $4(x^2-2x+1)+9(y^2+4y+4)=4(1)+9(4)-4$.
+</Step>
+
+<Step n={2} title="Write the completed squares and divide">
+The equation becomes $4(x-1)^2+9(y+2)^2=36$. Dividing both sides by $36$ gives $\frac{(x-1)^2}{9}+\frac{(y+2)^2}{4}=1$, which is an ellipse centered at $(1,-2)$ with horizontal semi-axis $3$ and vertical semi-axis $2$.
+</Step>
+
+<Step n={3} title="Confirm the classification with the quadratic matrix">
+The quadratic part has matrix $Q=\begin{bmatrix}4 & 0\\ 0 & 9\end{bmatrix}$. Its determinant is $36\gt 0$ and its eigenvalues $4$ and $9$ are both positive, so the conic is an ellipse; trace $13$ also equals the sum of the eigenvalues. Since the off-diagonal entry is zero, the axes are already aligned with the coordinate axes.
+</Step>
+
+<Step n={4} title="Check four points on the original equation">
+At $y=-2$, $4(x-1)^2=36$, so $x=4$ or $-2$. At $x=1$, $9(y+2)^2=36$, so $y=0$ or $-4$. Checking $(4,-2)$ in the original equation gives $64+36-32-72+4=0$, and $(1,0)$ gives $4+0-8+0+4=0$.
+</Step>
+
+</WorkedExample>
+
+## 5. Sigma notation and standard sums
+
+The capital Greek letter sigma packages long sums. Writing $\sum_{k=m}^{n} a_k$ means $a_m+a_{m+1}+\cdots+a_n$: the index $k$ starts at $m$, increases by $1$, and stops at $n$. The index is a dummy variable, so replacing $k$ by $j$ changes nothing; only the limits and the expression being summed matter. Linearity holds: $\sum (a_k+b_k)=\sum a_k+\sum b_k$ and $\sum c\,a_k=c\sum a_k$ for a constant $c$. Shifting the index often turns a sum into a telescoping one.
+
+<Definition term="Sigma notation and standard power sums" symbol="\sum_{k=m}^{n} a_k">
+For integers $m\le n$, $\sum_{k=m}^{n}a_k=a_m+a_{m+1}+\cdots+a_n$. Useful closed forms are $\sum_{k=1}^{n}1=n$, $\sum_{k=1}^{n}k=\frac{n(n+1)}{2}$, $\sum_{k=1}^{n}k^2=\frac{n(n+1)(2n+1)}{6}$, and $\sum_{k=1}^{n}k^3=\left(\frac{n(n+1)}{2}\right)^2$. A sum telescopes when its terms have the form $b_k-b_{k-1}$, because all intermediate terms cancel and only $b_n-b_0$ remains.
+</Definition>
+
+The sum of the first $n$ odd numbers illustrates telescoping. Since $2k-1=k^2-(k-1)^2$, summing from $k=1$ to $n$ gives $\sum_{k=1}^{n}(2k-1)=\sum_{k=1}^{n}(k^2-(k-1)^2)=n^2-0=n^2$. For $n=10$ the ten odd numbers $1,3,\ldots,19$ add to $100=10^2$. The same telescoping idea, applied to the derivative instead of a difference, is the Fundamental Theorem of Calculus and reappears in the boundary theorems of vector calculus.
+
+## 6. Integration tables and the logarithm as an integral
+
+Every integration table entry is an antiderivative: check it by differentiating the right-hand side. The Fundamental Theorem of Calculus then turns it into a definite integral on intervals where the integrand is continuous and the parameters keep the expression defined. A few standard entries and their derivative checks follow.
+
+| Integrand | Antiderivative | Check |
+|---|---|---|
+| $\sec^2 x$ | $\tan x+C$ | $\frac{d}{dx}\tan x=\sec^2x$ |
+| $\frac{1}{x^2+a^2}$ | $\frac{1}{a}\arctan\frac{x}{a}+C$ | $\frac{d}{dx}\arctan\frac{x}{a}=\frac{a}{x^2+a^2}$ |
+| $\frac{1}{\sqrt{a^2-x^2}}$ | $\arcsin\frac{x}{a}+C$ | $\frac{d}{dx}\arcsin\frac{x}{a}=\frac{1}{\sqrt{a^2-x^2}}$ |
+| $\ln x$ | $x\ln x-x+C$ | $\frac{d}{dx}(x\ln x-x)=\ln x$ |
+| $e^{ax}\cos(bx)$ | $\frac{e^{ax}(a\cos bx+b\sin bx)}{a^2+b^2}+C$ | derived below |
+
+The last entry needs more than a single rule, so we derive it by integrating by parts twice and solving for the unknown integral. The derivation shows where the denominator $a^2+b^2$ comes from and where the hypothesis $a\neq0$ enters.
+
+<Derivation title="Deriving the table entry for the exponential times cosine" steps={tableSteps} />
+
+The widget checks the antiderivative numerically. At the defaults $a=1$, $b=1$, $T=2$, the table formula gives $0.58969$, and Simpson's rule with $2000$ subintervals agrees to rounding error. The lower boundary value is $F(0)=-1/2$; forgetting it would leave only $F(2)\approx0.08969$. Raise $T$ to $5$: the integral becomes $0.49581$, approaching $1/2$ as the upper term decays. Set $a=2$, $b=1$ and both readouts change together with denominator $5$.
+
+<InteractiveEquation
+  title="A tabulated integral checked by differentiation and Simpson's rule"
+  formula={String.raw`\int_0^T e^{-ax}\cos(bx)\,dx = \left[\frac{e^{-ax}\left(-a\cos(bx)+b\sin(bx)\right)}{a^2+b^2}\right]_0^T`}
+  symbols={[
+    { symbol: 'a', label: 'Decay rate', meaning: 'Positive decay rate in the exponential factor. The final entry is valid for a = b = 0 only as a separate limit, since the denominator would vanish.' },
+    { symbol: 'b', label: 'Frequency', meaning: 'Positive frequency of the cosine factor. The denominator a² + b² is never zero when a and b are positive.' },
+    { symbol: 'T', label: 'Upper limit', meaning: 'Upper endpoint of the definite integral. The lower endpoint is 0.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Decay rate a', min: 0.2, max: 2, step: 0.1, defaultValue: 1 },
+    { key: 'b', label: 'Frequency b', min: 0.5, max: 3, step: 0.5, defaultValue: 1 },
+    { key: 'T', label: 'Upper limit T', min: 0.5, max: 5, step: 0.1, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const b = v.b;
+    const T = v.T;
+    const den = a * a + b * b;
+    const F = (x) => Math.exp(-a * x) * (-a * Math.cos(b * x) + b * Math.sin(b * x)) / den;
+    const table = F(T) - F(0);
+    const f = (x) => Math.exp(-a * x) * Math.cos(b * x);
+    const n = 2000;
+    const h = T / n;
+    let s = f(0) + f(T);
+    for (let i = 1; i < n; i += 1) {
+      s += f(i * h) * (i % 2 === 1 ? 4 : 2);
+    }
+    const numeric = (s * h) / 3;
+    const gap = Math.abs(table - numeric);
+    return [
+      { label: 'a² + b²', value: den.toFixed(3) },
+      { label: 'Boundary value F(T)', value: F(T).toFixed(5) },
+      { label: 'Table formula F(T) − F(0)', value: table.toFixed(5), tone: 'accent' },
+      { label: 'Simpson check (n = 2000)', value: numeric.toFixed(6) },
+      { label: 'Absolute difference', value: gap.toExponential(2), tone: gap < 1e-6 ? 'green' : 'red' },
+    ];
+  }}
+  note="At the defaults a = 1, b = 1, T = 2 the table formula gives 0.58969 and Simpson's rule agrees to rounding error. The lower boundary term is F(0) = −1/2, which is essential: using only F(2) = 0.08969 gives the wrong integral. Raise T to 5 and the value approaches 0.5."
+/>
+
+Appendix G defines the natural logarithm as an integral: $\ln x=\int_1^x \frac{dt}{t}$ for $x\gt 0$. The Fundamental Theorem of Calculus gives $\frac{d}{dx}\ln x=\frac{1}{x}$, and substitution proves the product law. For $x,y\gt 0$, split $\int_1^{xy}\frac{dt}{t}=\int_1^{x}\frac{dt}{t}+\int_x^{xy}\frac{dt}{t}$ and substitute $t=xu$ in the second integral: $dt=x\,du$, the limits become $u=1$ to $u=y$, and $\frac{dt}{t}=\frac{du}{u}$, so the second piece equals $\ln y$. Hence $\ln(xy)=\ln x+\ln y$.
+
+<Rigor>
+Each table entry is an equality of functions on an interval, not a license to ignore domains. An antiderivative $F$ of $f$ requires $F'=f$ on that interval, after which the Fundamental Theorem of Calculus applies on subintervals where $f$ is continuous. The entry for $1/x$ is $\ln\lvert x\rvert+C$ on intervals avoiding zero, and the arcsine entry uses the principal branch on $\lvert x\rvert\lt a$. In the integration-by-parts derivation, $a\neq0$ is used when dividing by $a$; the final formula extends to $a=0$, where it reduces to $\sin(bx)/b+C$, and to $b=0$, where it reduces to $e^{ax}/a+C$. The case $a=b=0$ gives integrand $1$ and must be treated separately. Numerical checks such as Simpson's rule test one interval but do not prove the formula for all parameters.
+</Rigor>
+
+## 7. Misconception, counterexample, deep why, and research
+
+<Misconception belief="An absolute-value equation has one solution, and functions distribute over addition, so (a+b) squared equals a squared plus b squared and sin(A+B) equals sin A plus sin B.">
+Both habits lose information. The equation $\lvert 2x-5\rvert=7$ has two solutions, $x=6$ and $x=-1$, because the expression inside can equal $7$ or $-7$. Likewise $(a+b)^2=a^2+2ab+b^2$ includes the cross term: for $a=2$, $b=3$, the square of the sum is $25$ while $a^2+b^2=13$. For angles, $\sin 75^\circ\approx0.9659$, while $\sin30^\circ+\sin45^\circ\approx0.5+0.7071=1.2071$. The correct addition formula mixes sines and cosines, and the widget exposes the mismatch as soon as the angles move away from the special case where one angle is zero.
+</Misconception>
+
+<Counterexample title="x squared plus 4 y squared equals 4 is not a circle">
+The equation $x^2+4y^2=4$ contains only squares and a constant, so its graph might be mistaken for a circle. It is the ellipse $x^2/4+y^2=1$, with intercepts $(\pm2,0)$ and $(0,\pm1)$; the distance from the origin to a point on the curve varies between $1$ and $2$. A circle centered at the origin has equation $x^2+y^2=r^2$ with equal coefficients on $x^2$ and $y^2$ and no $xy$ term. In matrix form the quadratic part has determinant $4\gt0$ and unequal eigenvalues $1$ and $4$, which detect the unequal semi-axes. A similar caution applies to $x^2=x$: dividing by $x$ assumes $x\neq0$ and loses the solution $x=0$, leaving only $x=1$.
+</Counterexample>
+
+<Why question="Why can a formula sheet be trusted, and what must you understand before using one of its entries?">
+  <WhyLevel title="Intuition" depth={1}>
+    A formula sheet compresses problems people have already solved and checked. The antiderivative of $e^{ax}\cos(bx)$ lets you skip two integrations by parts under time pressure. But compression loses context: the same abbreviation can hide a minus sign, a domain restriction, or a missing constant. Reading each entry as the conclusion of a short argument keeps that context available.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Every identity is an equivalence valid on a stated domain. Expanding $(a+b)^2$ proves the cross term, and splitting $\lvert2x-5\rvert=7$ into two linear equations reflects the fact that two inputs give distance $7$. The tangent addition formula is valid only where its denominator and both tangents are defined. A table entry is a differentiation theorem: if $F'=f$ on an interval, then $\int f(x)\,dx=F(x)+C$ and $\int_a^b f(x)\,dx=F(b)-F(a)$. Checking a formula means checking the hypotheses of these statements.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Identities and table entries live on domains with bounds and branches. The derivative of $\arcsin(x/a)$ equals $1/\sqrt{a^2-x^2}$ only on $\lvert x\rvert\lt a$ with the principal branch, and the antiderivative of $1/x$ is $\ln\lvert x\rvert+C$ on intervals avoiding zero. The identity $\int u\,dv=uv-\int v\,du$ is the product rule integrated, and the exponential-cosine derivation solves a linear system in the two unknowns $I$ and $J$. A table is therefore a list of solutions to small symbolic problems, each with its own side conditions.
+  </WhyLevel>
+  <WhyLevel title="Research and computational connections" depth={4}>
+    Computer algebra systems automate this mix of table lookup, algebraic rewriting, and hypothesis tracking: the Risch algorithm decides whether an elementary antiderivative exists and constructs it, while systems track branch cuts and parameter assumptions. Numerical quadrature such as Simpson's rule or Gauss–Kronrod gives independent error-controlled checks on integrals. Floating-point algebra adds its own lesson: the quadratic formula $\frac{-b\pm\sqrt{b^2-4ac}}{2a}$ suffers catastrophic cancellation when $b$ is large and positive, so stable code uses $\frac{2c}{-b\mp\sqrt{b^2-4ac}}$ for the well-conditioned root. Condition numbers from singular values quantify error amplification in linear systems, and range reduction in floating-point libraries is the numerical counterpart of trigonometric identities.
+  </WhyLevel>
+</Why>
+
+<Research>
+Symbolic integrators, simplifiers, and verified numerical libraries combine the appendixes into working tools: symbolic integration uses table identities, integration by parts, substitution, and decision procedures while keeping assumptions on parameters explicit, and numerical software evaluates definite integrals and trigonometric functions with controlled error using quadrature, range reduction, and compensated arithmetic. Eigenvalues and singular values from the workbench are the standard way to classify quadratic forms and estimate the sensitivity of linear algebra computations in scientific computing and machine learning.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="calc-appendix-1"
+  kind="numeric"
+  difficulty={2}
+  answer={0.5897}
+  tolerance={0.001}
+  hints={[
+    String.raw`Here $a=1$, $b=1$, and $T=2$ in the table entry $\int e^{-ax}\cos(bx)\,dx=F(x)+C$ with $F(x)=\frac{e^{-ax}(-a\cos bx+b\sin bx)}{a^2+b^2}$.`,
+    String.raw`Evaluate $F(2)-F(0)$. At $x=0$, $F(0)=-a/(a^2+b^2)=-1/2$; at $x=2$, $F(2)=\frac{e^{-2}(-\cos2+\sin2)}{2}$.`,
+  ]}
+  solution={String.raw`With $a=b=1$ and $T=2$, the antiderivative is $F(x)=\frac{e^{-x}(-\cos x+\sin x)}{2}$. At the upper limit, $F(2)=\frac{e^{-2}(-\cos2+\sin2)}{2}\approx0.08969$. At the lower limit, $F(0)=-0.5$. The table formula gives $F(2)-F(0)\approx0.08969+0.5=0.58969\approx0.5897$, and Simpson's rule with $2000$ subintervals agrees to many decimal places.`}
+  wrongAnswers={[
+    { value: 0.0897, explanation: String.raw`That is only $F(2)$. You dropped the lower-limit term $-F(0)=+0.5$ when evaluating the definite integral.` },
+    { value: 0.5, explanation: String.raw`That is the limiting value as $T$ becomes large, $-F(0)=a/(a^2+b^2)=1/2$, not the value at $T=2$.` },
+  ]}
+  commonMistakes={[
+    { mistake: 'Forgetting to subtract the lower limit', why: String.raw`The definite integral is $F(T)-F(0)$; here $F(0)=-1/2$, so subtracting it adds $1/2$.` },
+  ]}
+>
+Use the table entry for $\int e^{-ax}\cos(bx)\,dx$ to evaluate $\int_0^2 e^{-x}\cos x\,dx$. Give the result to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-appendix-2"
+  kind="numeric"
+  difficulty={1}
+  answer={5}
+  tolerance={0.001}
+  hints={[
+    String.raw`Write the equation as two cases: $2x-5=7$ or $2x-5=-7$.`,
+    String.raw`Solve each linear equation separately and check both values in $\lvert 2x-5\rvert$.`,
+  ]}
+  solution={String.raw`The equation $\lvert2x-5\rvert=7$ splits into $2x-5=7$, which gives $2x=12$ and $x=6$, and $2x-5=-7$, which gives $2x=-2$ and $x=-1$. Both satisfy the original equation: $\lvert12-5\rvert=7$ and $\lvert-2-5\rvert=7$. Their sum is $6+(-1)=5$.`}
+  wrongAnswers={[
+    { value: 6, explanation: String.raw`That is only the solution from $2x-5=7$. The negative case $2x-5=-7$ gives $x=-1$, and the question asks for the sum of both solutions.` },
+    { value: -1, explanation: String.raw`That is only the solution from $2x-5=-7$; the other solution $x=6$ is missing.` },
+  ]}
+>
+Find the sum of all real solutions of $\lvert 2x-5\rvert=7$.
+</Exercise>
+
+<Exercise
+  id="calc-appendix-3"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`$\sin(A+B)=\sin A+\sin B$ for all real $A$ and $B$.`,
+    String.raw`$\cos(A+B)=\cos A\cos B-\sin A\sin B$ for all real $A$ and $B$.`,
+    String.raw`$(a+b)^2=a^2+b^2$ for all real $a$ and $b$.`,
+    String.raw`$\sqrt{x^2}=x$ for all real $x$.`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: String.raw`At $A=30^\circ$ and $B=45^\circ$, the left side is $\sin75^\circ\approx0.9659$ while the right side is $0.5+0.7071\approx1.2071$. The correct formula includes cosines.`,
+    2: String.raw`Expanding gives $(a+b)^2=a^2+2ab+b^2$; the cross term $2ab$ is missing. For $a=2$, $b=3$, the two sides are $25$ and $13$.`,
+    3: String.raw`The principal square root is nonnegative, so $\sqrt{x^2}=\lvert x\rvert$. At $x=-3$, the left side is $3$ while $x$ is $-3$.`,
+  }}
+  hints={[
+    String.raw`Test each option with simple numbers such as $A=30^\circ$, $B=45^\circ$ or $a=2$, $b=3$.`,
+    String.raw`Remember that the principal square root is never negative.`,
+  ]}
+  solution={String.raw`Option B is the standard cosine addition formula. Option A fails at $A=30^\circ$, $B=45^\circ$; option C omits $2ab$ and fails at $a=2$, $b=3$; option D fails for negative $x$ because $\sqrt{x^2}=\lvert x\rvert$.`}
+>
+Which identity is valid for all real values of its variables?
+</Exercise>
+
+<Exercise
+  id="calc-appendix-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Use Appendix G: define $\ln x=\int_1^x \frac{dt}{t}$ for $x\gt 0$ and split the integral at $x$.`,
+    String.raw`In $\int_x^{xy}\frac{dt}{t}$, substitute $t=xu$ with $x$ held fixed. Track $dt$, the limits, and $\frac{dt}{t}$.`,
+  ]}
+  solution={String.raw`For $x,y\gt 0$, split the integral at $x$: $\ln(xy)=\int_1^{xy}\frac{dt}{t}=\int_1^{x}\frac{dt}{t}+\int_x^{xy}\frac{dt}{t}=\ln x+\int_x^{xy}\frac{dt}{t}$. In the second integral substitute $t=xu$, so $dt=x\,du$; when $t=x$, $u=1$, and when $t=xy$, $u=y$. Then $\frac{dt}{t}=\frac{x\,du}{xu}=\frac{du}{u}$, so the integral becomes $\int_1^{y}\frac{du}{u}=\ln y$. Therefore $\ln(xy)=\ln x+\ln y$; positivity of $x$ keeps the integrand defined on $[x,xy]$.`}
+>
+Starting from the integral definition $\ln x=\int_1^x \frac{dt}{t}$ for $x\gt 0$, prove that $\ln(xy)=\ln x+\ln y$ for all $x,y\gt 0$.
+</Exercise>
+
+<Exercise
+  id="calc-appendix-5"
+  kind="numeric"
+  difficulty={2}
+  answer={4.618}
+  tolerance={0.001}
+  hints={[
+    String.raw`For a 2×2 matrix, the characteristic equation is $\lambda^2-(\operatorname{tr}A)\lambda+\det A=0$.`,
+    String.raw`Here the trace is $7$ and the determinant is $11$, so $\lambda^2-7\lambda+11=0$; take the larger root.`,
+  ]}
+  solution={String.raw`The trace of $A$ is $4+3=7$ and the determinant is $4\cdot3-1\cdot1=11$, so the characteristic polynomial is $\lambda^2-7\lambda+11$. The quadratic formula gives $\lambda=\frac{7\pm\sqrt{49-44}}{2}=\frac{7\pm\sqrt5}{2}$. Since $\sqrt5\approx2.2361$, the larger eigenvalue is $(7+2.2361)/2\approx4.6180$, and the smaller is about $2.3820$. Their sum is $7$ and their product is $11$, matching the trace and determinant.`}
+  wrongAnswers={[
+    { value: 2.382, explanation: String.raw`That is the smaller eigenvalue $(7-\sqrt5)/2$; the question asks for the larger one.` },
+    { value: 11, explanation: String.raw`That is the determinant, which equals the product of the two eigenvalues, not either eigenvalue.` },
+    { value: 3.5, explanation: String.raw`That is half the trace, the average of the two eigenvalues, not the larger eigenvalue itself.` },
+  ]}
+>
+Using the 2×2 default matrix $A=\begin{bmatrix}4 & 1\\ 1 & 3\end{bmatrix}$ from the CalculatorWorkbench Eigenvalues tab, find its larger eigenvalue to three decimal places.
+</Exercise>
+
+## 9. Synthesis
+
+The appendixes are one toolkit for reading and checking formulas. Inequalities and absolute values supply distance and order; coordinate geometry and second-degree equations produce lines and conics, classified by completing the square or by the determinant and eigenvalues of the quadratic matrix; trigonometry encodes rotations and periodic motion through identities with domains; sigma notation compresses sums and telescopes differences; integration tables record antiderivatives proved by differentiation; and the logarithm defined as an integral ties differentiation, substitution, and exponentials together.
+
+<Definition term="Appendix formulas worth keeping in mind" symbol="\lvert x\rvert,\ \sum_{k=1}^n k,\ \ln x=\int_1^x\frac{dt}{t}">
+Distance: $\lvert x-a\rvert$ is the distance from $x$ to $a$, and $\lvert x-a\rvert\lt c$ means $a-c\lt x\lt a+c$. Conics: for $Ax^2+Bxy+Cy^2+Dx+Ey+F=0$, the sign of $B^2-4AC$ distinguishes ellipse, parabola, and hyperbola, and the matrix $\begin{bmatrix}A & B/2\\ B/2 & C\end{bmatrix}$ gives the same test through its determinant and eigenvalues. Identities: $\sin(A+B)=\sin A\cos B+\cos A\sin B$ and $\sum_{k=1}^{n}k^2=\frac{n(n+1)(2n+1)}{6}$. Logarithm and table entry: $\ln x=\int_1^x\frac{dt}{t}$ and $\int e^{ax}\cos(bx)\,dx=\frac{e^{ax}(a\cos bx+b\sin bx)}{a^2+b^2}+C$.
+</Definition>
+
+<Synthesis title="Appendixes at a glance">
+- **Verify, do not just quote:** every table entry is checked by differentiating the antiderivative, and every identity holds only on its domain. The Simpson readout independently checks the table formula.
+- **Absolute values split into cases:** $\lvert2x-5\rvert=7$ has solutions $x=6$ and $x=-1$; the inequality version produces an interval around the center.
+- **Conics and the workbench:** completing the square gives standard forms; the quadratic matrix determinant and eigenvalues classify the conic, and the CalculatorWorkbench computes them. Rotation matrices have determinant $\cos^2\theta+\sin^2\theta=1$ and eigenvalues $e^{\pm i\theta}$.
+- **Sums and logarithms:** telescoping turns $\sum_{k=1}^n(2k-1)$ into $n^2$; $\ln x=\int_1^x\frac{dt}{t}$ gives derivative $1/x$ and the product law by substitution.
+- **Table integration:** integration by parts twice gives the exponential-cosine entry with denominator $a^2+b^2$; evaluating between limits needs both boundary terms, as $F(2)-F(0)=0.08969+0.5=0.58969$ shows.
+
+Return to the CalculatorWorkbench whenever a determinant, eigenvalue, or condition number needs checking, and use the interactive equations to test a formula before trusting it in a longer calculation.
+</Synthesis>

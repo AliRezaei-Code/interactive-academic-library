@@ -26,8 +26,8 @@ describe('curriculum manifests', () => {
     expect(curriculum.totals.pages).toBe(40797);
   });
 
-  it('has 74 implemented modules mapped to real TOC nodes', () => {
-    expect(library.modules).toHaveLength(74);
+  it('has 91 implemented modules mapped to real TOC nodes', () => {
+    expect(library.modules).toHaveLength(91);
     const implementedBooks = new Set(library.modules.map((m: { bookId: string }) => m.bookId));
     expect(implementedBooks.size).toBe(74);
     for (const mod of library.modules) {
@@ -61,7 +61,7 @@ function countDescendants(nodes: { children?: unknown[] }[]): number {
 describe('chapter metadata and MDX', () => {
   it('every module has the required metadata, narration and deep chapter sections', () => {
     const exerciseIds = new Set<string>();
-    const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
+    const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
     for (const mod of library.modules) {
       // meta completeness
       expect(mod.title.length).toBeGreaterThan(5);
@@ -114,7 +114,7 @@ describe('chapter metadata and MDX', () => {
       // Why levels: 4 depth levels
       expect((mdx.match(/<WhyLevel\b/g) ?? []).length).toBeGreaterThanOrEqual(4);
     }
-    expect(exerciseIds.size).toBe(272);
+    expect(exerciseIds.size).toBe(352);
   });
 
   it('every narration script is complete, spoken-language, and has active recall + controls', () => {

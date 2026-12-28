@@ -1,0 +1,397 @@
+export const polarJacobianSteps = [
+  {
+    op: 'Write the polar coordinate map',
+    from: String.raw`(x,y)=(r\cos\theta,\ r\sin\theta)`,
+    to: String.raw`x_r=\cos\theta,\quad x_\theta=-r\sin\theta,\quad y_r=\sin\theta,\quad y_\theta=r\cos\theta`,
+    why: String.raw`Treat $x$ and $y$ as functions of the new variables $r$ and $\theta$. Differentiating $x=r\cos\theta$ with respect to $r$ holds $\theta$ fixed, while differentiating with respect to $\theta$ holds $r$ fixed; the same applies to $y=r\sin\theta$.`,
+  },
+  {
+    op: 'Assemble the Jacobian matrix',
+    from: String.raw`J(r,\theta)=\begin{pmatrix}x_r&x_\theta\\ y_r&y_\theta\end{pmatrix}`,
+    to: String.raw`J(r,\theta)=\begin{pmatrix}\cos\theta&-r\sin\theta\\ \sin\theta&r\cos\theta\end{pmatrix}`,
+    why: String.raw`The first row records how the $x$-coordinate responds to changes in $r$ and $\theta$; the second row does the same for $y$. The columns are the tangent vectors to the coordinate curves of constant $\theta$ and constant $r$.`,
+    geometry: String.raw`A small rectangle $dr\,d\theta$ in the $(r,\theta)$-plane maps to a curved quadrilateral whose sides are approximately $J$ applied to $(dr,0)$ and $(0,d\theta)$. Its area is the parallelogram area $|\det J|\,dr\,d\theta$.`,
+  },
+  {
+    op: 'Compute the determinant',
+    from: String.raw`\det J=(\cos\theta)(r\cos\theta)-(-r\sin\theta)(\sin\theta)`,
+    to: String.raw`\det J=r(\cos^2\theta+\sin^2\theta)=r`,
+    why: String.raw`The determinant of a $2\times 2$ matrix $\begin{pmatrix}a&b\\c&d\end{pmatrix}$ is $ad-bc$. Substituting the four entries gives $r\cos^2\theta+r\sin^2\theta$, and the Pythagorean identity reduces it to $r$. Since $r\ge 0$, the absolute Jacobian is $|J|=r$.`,
+  },
+  {
+    op: 'Multiply the coordinate differentials by the Jacobian',
+    from: String.raw`dx\,dy=|J|\,dr\,d\theta`,
+    to: String.raw`dA=r\,dr\,d\theta`,
+    why: String.raw`The change-of-variables formula replaces the Cartesian area element by the absolute Jacobian determinant times the new area element. Therefore $dA=r\,dr\,d\theta$ in polar coordinates, and a function $f(x,y)$ becomes $f(r\cos\theta,r\sin\theta)$ inside the integral.`,
+    geometry: String.raw`A polar cell has radial thickness $dr$ and arc length $r\,d\theta$ along its outer edge. Its area is approximately $(dr)(r\,d\theta)=r\,dr\,d\theta$; the factor $r$ accounts for the widening of circles as the radius grows.`,
+  },
+  {
+    op: 'Check the formula on the unit disk',
+    from: String.raw`\int_0^{2\pi}\int_0^1 r\,dr\,d\theta`,
+    to: String.raw`\int_0^{2\pi}\frac12\,d\theta=\pi`,
+    why: String.raw`Integrating $r$ from $0$ to $1$ gives $1/2$, and integrating the constant $1/2$ over a full turn gives $\pi$, the area of the unit disk. Omitting the Jacobian factor $r$ would give $\int_0^{2\pi}\int_0^1 dr\,d\theta=2\pi$, twice the true area, which confirms that the factor is essential.`,
+  },
+];
+
+<PrereqNote>
+You should be fluent with single-variable definite integrals, antiderivatives, and the substitution rule. You also need the geometry of regions in the plane, including curves given in polar coordinates, and the change-of-variables formula for one-dimensional integrals. From the previous chapter you should know partial derivatives, so that Jacobian determinants and the surface-area integrand can be computed without friction. Comfort with summing series and evaluating iterated integrals is helpful for the Riemann-sum viewpoint, and the multivariable chain rule will reappear when we explain why Jacobians scale area.
+</PrereqNote>
+
+In one-variable calculus, integrating accumulates infinitely many thin strips $f(x)\,dx$ into an area under a curve. Multiple integrals extend the same idea to functions of two or three variables. A double integral sums small boxes $f(x_i,y_j)\,\Delta A$ over a partition of a planar region and takes the limit as the partition refines; for a positive integrand the limit is the volume under a surface, and for a density it is total mass. A triple integral does the same in space, accumulating density or integrand values over a solid. The bookkeeping device that makes these limits computable is the iterated integral: Fubini's theorem converts a double integral over a rectangle into two one-variable integrations, and the analogous theorem in three variables reduces a triple integral to three successive single integrals.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 15, pp. 1072–1156.</SourceRef>
+
+The geometric difficulty is that regions are rarely rectangles. Disks, ellipses, parabolic caps, cylinders, and cones become simple only after a change of coordinates, and every change of coordinates distorts area or volume. The compensation is the Jacobian factor: polar area is $r\,dr\,d\theta$, cylindrical volume is $r\,dz\,dr\,d\theta$, and spherical volume is $\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$. This chapter develops each coordinate system, proves where the factors come from, and applies the machinery to volumes, averages, mass, moments, and surface area. The interactive labs let you watch midpoint Riemann sums converge, compute polar and spherical integrals live, and vary regions to see the exact formulas respond.
+
+## 1. Double integrals over rectangles
+
+<Definition term="Double integral over a rectangle" symbol="\iint_R f(x,y)\,dA">
+Let $R=[a,b]\times[c,d]$ be a rectangle in the $xy$-plane. Partition $[a,b]$ into $m$ subintervals and $[c,d]$ into $n$ subintervals, forming $mn$ subrectangles of area $\Delta A=\Delta x\,\Delta y$. Choose a sample point $(x_{ij}^*,y_{ij}^*)$ in each subrectangle. The double integral of $f$ over $R$ is
+$$
+\iint_R f(x,y)\,dA=\lim_{m,n\to\infty}\sum_{i=1}^m\sum_{j=1}^n f(x_{ij}^*,y_{ij}^*)\,\Delta A,
+$$
+provided the limit exists and is independent of the choices of sample points. If $f(x,y)\ge 0$, the integral equals the volume of the solid above $R$ and below the surface $z=f(x,y)$.
+</Definition>
+
+The Riemann sum approximates the solid by thin vertical boxes of height $f(x_{ij}^*,y_{ij}^*)$ and base area $\Delta A$. Refining the partition shrinks both the base areas and the error, and for continuous $f$ on a closed rectangle the sums converge to a unique limit. A particularly accurate choice is the **midpoint rule**, which evaluates $f$ at the centre of each subrectangle. For smooth functions the midpoint rule is second-order accurate: halving the mesh width reduces the error by roughly a factor of four.
+
+<Intuition>
+Think of a double integral as a volume-building machine. Stand a thin column over each small square of the base, with height equal to the function value there, and add the column volumes. A coarse grid gives a blocky approximation to the solid; a finer grid adds more, narrower columns that follow the surface more closely. When the function is positive, the limit is the exact volume under the surface. When the function is a density, the same sum adds up mass instead of volume, because density times area is mass just as height times area is volume. Changing coordinates redraws the floor grid: a polar grid uses wedges rather than squares, and the wedges get wider farther from the origin, which is why the area factor is $r$.
+</Intuition>
+
+<MultivariableExplorer mode="integral" title="Double integrals as midpoint Riemann sums" subtitle="Adjust the rectangle dimensions and the number of subdivisions to watch the midpoint sum converge to the exact double integral." />
+
+The lab opens on the Double integral tab and approximates $\iint_D(x^2+y^2)\,dA$ over $D=[0,a]\times[0,b]$ by an $n\times n$ grid of midpoint boxes. Keep $a=2$, $b=1.5$, and $n=4$ initially: the readouts show midpoint sum $6.1523$, exact value $6.25$, error $-0.0977$, and $16$ cells with $\Delta A=0.1875$. Drag $n$ to $8$: there are $64$ cells, the sum rises to $6.2256$, and the error falls to $-0.0244$. Drag $n$ to $12$: $144$ cells, sum $6.2391$, error $-0.0109$. Each time $n$ grows by a factor of $4$ the error drops by a factor of $16$, and each doubling of $n$ cuts the error by a factor of $4$. The exact error for this integrand and midpoint grid is $-\left(a^3b+ab^3\right)/(12n^2)$, which confirms the numerical pattern. The negative sign reflects that the midpoint rule underestimates a convex integrand: the tangent plane at each midpoint lies below $x^2+y^2$. Now vary the rectangle. Double $a$ from $2$ to $4$ while keeping $b=1.5$ and $n=4$: the exact value jumps from $6.25$ to $(4^3\cdot 1.5+4\cdot 1.5^3)/3=(64\cdot 1.5+4\cdot 3.375)/3=(96+13.5)/3=36.5$, because the $x^2$ term scales like $a^3b$ and the $y^2$ term like $ab^3$. The cells near the far corner darken, marking where the integrand is largest. Increase $b$ instead and the $y^2$ contribution grows faster. The exact formula $\left(a^3b+ab^3\right)/3$ is not hardcoded magic; it comes from evaluating the iterated integral in the next section.
+
+## 2. Iterated integrals and Fubini's theorem
+
+<Definition term="Fubini's theorem on a rectangle" symbol="\iint_R f\,dA=\int_a^b\int_c^d f(x,y)\,dy\,dx">
+If $f$ is continuous on $R=[a,b]\times[c,d]$, then
+$$
+\iint_R f(x,y)\,dA=\int_a^b\left[\int_c^d f(x,y)\,dy\right]dx=\int_c^d\left[\int_a^b f(x,y)\,dx\right]dy.
+$$
+The inner integral treats the other variable as a constant, and the outer integral then evaluates the resulting single-variable function. More generally, the two iterated integrals agree whenever $f$ is absolutely integrable over the region.
+</Definition>
+
+For the lab's integrand on $[0,2]\times[0,1.5]$, integrating $y$ first gives $\int_0^{1.5}(x^2+y^2)\,dy=x^2(1.5)+y^3/3\big|_0^{1.5}=1.5x^2+1.125$. Integrating this in $x$ from $0$ to $2$ gives $1.5(8/3)+1.125(2)=4+2.25=6.25$, matching the lab. Integrating $x$ first gives $\int_0^2(x^2+y^2)\,dx=8/3+2y^2$, and then $\int_0^{1.5}(8/3+2y^2)\,dy=4+2(1.5)^3/3=4+2.25=6.25$. The two orders agree, as Fubini guarantees for this continuous integrand. The practical lesson is that one may choose whichever order makes the inner integral easier, and that a constant integrand recovers area: $\iint_R 1\,dA=(b-a)(d-c)$.
+
+<Rigor>
+Fubini's theorem holds for continuous functions on closed rectangles because upper and lower Riemann sums can be arranged into iterated sums that squeeze the double integral and both iterated integrals to the same limit. More generally, Tonelli's theorem permits exchanging the order of iterated integrals for non-negative measurable functions, even when the common value is infinite, and Fubini's theorem extends the equality to integrable functions whose absolute integral is finite. Regions with piecewise smooth boundaries have boundary area zero, so integrals over non-rectangular regions are unaffected by how the boundary is assigned; variable inner limits follow by integrating the indicator function of the region. These hypotheses are not technical decoration: the counterexample later in this chapter has finite iterated integrals with different values because absolute integrability fails near the origin.
+</Rigor>
+
+## 3. Double integrals over general regions
+
+<Definition term="Type I and Type II regions" symbol="D=\{(x,y):a\le x\le b,\ g_1(x)\le y\le g_2(x)\}">
+A **Type I** region has the form $D=\{(x,y):a\le x\le b,\ g_1(x)\le y\le g_2(x)\}$, with $y$ bounded between two functions of $x$. A **Type II** region has the form $D=\{(x,y):c\le y\le d,\ h_1(y)\le x\le h_2(y)\}$, with $x$ bounded between two functions of $y$. For a Type I region,
+$$
+\iint_D f(x,y)\,dA=\int_a^b\int_{g_1(x)}^{g_2(x)} f(x,y)\,dy\,dx,
+$$
+and Type II regions are integrated in the opposite order. Some regions must be split into several pieces to fit either description.
+</Definition>
+
+Two skills matter for general regions: choosing an order that keeps the inner limits simple, and reversing the order when the given one produces an impossible antiderivative. For instance, $\int_0^1\int_x^1 e^{y^2}\,dy\,dx$ has no elementary inner antiderivative in $y$. The region is the triangle $0\le x\le y\le 1$. Reversing the order gives $\int_0^1\int_0^y e^{y^2}\,dx\,dy=\int_0^1 y e^{y^2}\,dy=\frac12(e-1)\approx 0.8591$, because the inner integral in $x$ simply multiplies by $y$. When reversing order, redraw the region and rewrite the boundary curves in terms of the new outer variable instead of manipulating limits algebraically.
+
+<WorkedExample title="Double integral over the region between a parabola and a line" difficulty="Intermediate">
+
+Evaluate $\iint_D (x+y)\,dA$, where $D$ is the region bounded by $y=x^2$ and $y=2x$.
+
+<Step n={1} title="Find the intersection points and describe the region">
+Set $x^2=2x$, so $x(x-2)=0$ and the curves meet at $x=0$ and $x=2$. On the interval $0\le x\le 2$, we have $x^2\le 2x$; for example at $x=1$, $x^2=1$ and $2x=2$. Thus $D$ is Type I with $0\le x\le 2$ and $x^2\le y\le 2x$.
+</Step>
+
+<Step n={2} title="Write the iterated integral">
+The integral becomes $\int_0^2\int_{x^2}^{2x}(x+y)\,dy\,dx$.
+</Step>
+
+<Step n={3} title="Evaluate the inner integral">
+Integrate with respect to $y$, holding $x$ fixed: $\int_{x^2}^{2x}(x+y)\,dy=\left[xy+\frac{y^2}{2}\right]_{x^2}^{2x}$. At the upper limit this is $2x^2+2x^2=4x^2$; at the lower limit it is $x^3+\frac{x^4}{2}$. Subtracting gives $4x^2-x^3-\frac{x^4}{2}$.
+</Step>
+
+<Step n={4} title="Evaluate the outer integral">
+Now integrate in $x$: $\int_0^2\left(4x^2-x^3-\frac{x^4}{2}\right)dx=\left[\frac{4x^3}{3}-\frac{x^4}{4}-\frac{x^5}{10}\right]_0^2$. At $x=2$ this equals $\frac{32}{3}-4-\frac{32}{10}=\frac{160}{15}-\frac{60}{15}-\frac{48}{15}=\frac{52}{15}\approx 3.4667$.
+</Step>
+
+<Step n={5} title="Check against the area and average value">
+The area of $D$ is $\int_0^2(2x-x^2)\,dx=\left[x^2-\frac{x^3}{3}\right]_0^2=4-\frac83=\frac43\approx 1.3333$. The average value of $x+y$ on $D$ is therefore $\left(\frac{52}{15}\right)/\left(\frac43\right)=\frac{52}{20}=2.6$, which is plausible because $x$ ranges from $0$ to $2$ and $y$ ranges from $0$ to $4$ over a region weighted toward smaller $y$.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Fubini's theorem needs absolute convergence">
+Let $f(x,y)=\dfrac{x^2-y^2}{(x^2+y^2)^2}$ on $R=[0,1]\times[0,1]$, with $f(0,0)=0$. The function is unbounded near the origin and not absolutely integrable there: in polar coordinates $|f|\,dA=\frac{|\cos 2\theta|}{r^2}\,r\,dr\,d\theta$, and $\int_0^\varepsilon r^{-1}\,dr$ diverges. Now compute the two iterated integrals. For fixed $x\gt 0$, $\frac{\partial}{\partial y}\left[\frac{y}{x^2+y^2}\right]=\frac{x^2-y^2}{(x^2+y^2)^2}=f(x,y)$, so $\int_0^1 f(x,y)\,dy=\frac{1}{1+x^2}$ and $\int_0^1\frac{dx}{1+x^2}=\frac{\pi}{4}$. Reversing the order, $\frac{\partial}{\partial x}\left[\frac{x}{x^2+y^2}\right]=\frac{y^2-x^2}{(x^2+y^2)^2}=-f(x,y)$, so $\int_0^1 f(x,y)\,dx=-\frac{1}{1+y^2}$ and integrating $y$ from $0$ to $1$ gives $-\frac{\pi}{4}$. The two iterated integrals differ, which is possible precisely because the double integral is not absolutely convergent. For continuous functions on bounded regions, or more generally absolutely integrable functions, Fubini's theorem rules out this pathology.
+</Counterexample>
+
+## 4. Polar coordinates and the area element
+
+<Definition term="Double integrals in polar coordinates" symbol="dA=r\,dr\,d\theta">
+In polar coordinates $x=r\cos\theta$, $y=r\sin\theta$, with $r\ge 0$, a region $D$ described by $\theta_1\le\theta\le\theta_2$ and $r_1(\theta)\le r\le r_2(\theta)$ has
+$$
+\iint_D f(x,y)\,dA=\int_{\theta_1}^{\theta_2}\int_{r_1(\theta)}^{r_2(\theta)} f(r\cos\theta,r\sin\theta)\,r\,dr\,d\theta.
+$$
+The factor $r$ is the Jacobian of the polar map. It must never be omitted: it reflects that a small angular wedge widens as the radius increases.
+</Definition>
+
+<Derivation title="Why dA = r dr dθ in polar coordinates" steps={polarJacobianSteps} />
+
+Polar coordinates are natural whenever the region or the integrand has circular symmetry. The disk $r\le R$ becomes a rectangle $0\le r\le R$, $0\le\theta\le 2\pi$; the annulus $a\le r\le R$ becomes a rectangle too. If the integrand is $x^2+y^2=r^2$, the polar integral separates into a radial factor and an angular factor. For the disk of radius $R$,
+$$
+\iint_D(x^2+y^2)\,dA=\int_0^{2\pi}\int_0^R r^2\cdot r\,dr\,d\theta=2\pi\cdot\frac{R^4}{4}=\frac{\pi R^4}{2}.
+$$
+The average value of $x^2+y^2$ on the disk is therefore $\left(\pi R^4/2\right)/\left(\pi R^2\right)=R^2/2$, which makes sense because the area element weights outer rings more heavily than inner ones. Regions bounded by cardioids or roses such as $r=1+\cos\theta$ also become manageable in polar form, with the angular limits chosen where the curve passes through the origin or closes a loop.
+
+<InteractiveEquation
+  title="Polar integral of x² + y² over an annulus"
+  formula={String.raw`\iint_D(x^2+y^2)\,dA=\int_0^{2\pi}\int_a^R r^2\cdot r\,dr\,d\theta=\frac{\pi}{2}\left(R^4-a^4\right)`}
+  symbols={[
+    { symbol: 'a', label: 'Inner radius', meaning: 'Radius of the circular hole removed from the centre. When a = 0 the region is a full disk of radius R.' },
+    { symbol: 'R', label: 'Outer radius', meaning: 'Outer radius of the annulus. The polar integral requires R larger than a; if the controls violate this, the widget reports an error instead of a negative area.' },
+    { symbol: 'r', label: 'Radial Jacobian', meaning: 'The area element is r dr dθ. The integrand x² + y² becomes r², so the radial integrand in the widget is r² · r = r³.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Inner radius a', min: 0, max: 2, step: 0.1, defaultValue: 0 },
+    { key: 'R', label: 'Outer radius R', min: 0.5, max: 3, step: 0.1, defaultValue: 2 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const R = v.R;
+    if (R <= a) throw new Error('Outer radius R must be larger than inner radius a. Increase R or decrease a.');
+    const area = Math.PI * (R * R - a * a);
+    const integral = (Math.PI / 2) * (Math.pow(R, 4) - Math.pow(a, 4));
+    const average = (R * R + a * a) / 2;
+    return [
+      { label: 'Area of annulus π(R² − a²)', value: area.toFixed(4) },
+      { label: 'Polar integral ∬(x² + y²) dA', value: integral.toFixed(4), tone: 'accent' },
+      { label: 'Average value of x² + y²', value: average.toFixed(4), tone: 'green' },
+      { label: 'Radial integrand r² · r = r³', value: '∫ r³ dr = (R⁴ − a⁴)/4' },
+    ];
+  }}
+  note="With a = 0 and R = 2, the disk has area 4π ≈ 12.566 and ∫∫(x² + y²) dA = 8π ≈ 25.133, so the average is exactly 2. Raise the inner radius to 1: the annulus area drops to 3π ≈ 9.425 while the integral only drops to 7.5π ≈ 23.562, so the average rises to 2.5. Removing the central hole discards 25% of the area but only 6.25% of the integral, because outer rings have both more area (the factor r) and larger integrand (r²)."
+/>
+
+The annulus widget shows how the factor $r$ changes the weighting of radius. Start with $a=0$ and $R=2$: area $4\pi\approx 12.566$, integral $8\pi\approx 25.133$, average $2$. Now raise $a$ to $1$ while keeping $R=2$: the annulus area is $4\pi-\pi=3\pi\approx 9.425$, the integral is $8\pi-\pi/2=7.5\pi\approx 23.562$, and the average is $2.5$. The inner disk of radius $1$ had $25\%$ of the total area but only $6.25\%$ of the integral, so removing it raises the average. Drag $R$ up to $3$ with $a=0$: area $9\pi\approx 28.274$, integral $\frac{\pi}{2}(81)\approx 127.235$, average $4.5=R^2/2$. The integral grows like $R^4$ while the area grows like $R^2$, so the average grows like $R^2/2$. If you drag $a$ above $R$, the widget displays an error explaining that the outer radius must exceed the inner radius; this is the input-validity check in action. Notice also that the radial integrand is $r^2\cdot r=r^3$, not $r^2$: forgetting the Jacobian would give $\int_0^{2\pi}\int_0^2 r^2\,dr\,d\theta=16\pi/3\approx 16.755$ instead of $8\pi\approx 25.133$, and the resulting average $4/3$ would be wrong.
+
+<Misconception belief="In polar coordinates the area element is simply dr dθ, and a change of variables only means rewriting the integrand in new letters.">
+Replacing $dx\,dy$ by $dr\,d\theta$ is wrong in general because a coordinate change stretches area unevenly. The polar map has Jacobian determinant $r$, so $dA=r\,dr\,d\theta$. Without the factor $r$, the unit disk would have area $\int_0^{2\pi}\int_0^1 dr\,d\theta=2\pi$ instead of $\pi$, and the integral of $r^2$ over the disk of radius $2$ would be $16\pi/3$ instead of $8\pi$. A change of variables also requires checking that the map is one-to-one on the interior of the region (up to boundary curves), that its Jacobian does not vanish there, and that the new limits describe the image of the original region, not the old Cartesian ranges relabelled. In general the replacement is $dx\,dy=|J(u,v)|\,du\,dv$, and in three dimensions $dV=|\partial(x,y,z)/\partial(u,v,w)|\,du\,dv\,dw$. The factor is not a nuisance; it is the local area or volume scaling of the coordinate map.
+</Misconception>
+
+## 5. Applications: mass, moments, and surface area
+
+A double integral turns a density into a total. If a lamina occupies a region $D$ and has area density $\rho(x,y)$, its mass is $m=\iint_D\rho(x,y)\,dA$, its moment about the $y$-axis is $M_y=\iint_D x\rho(x,y)\,dA$, and its moment about the $x$-axis is $M_x=\iint_D y\rho(x,y)\,dA$. The center of mass is $(\bar x,\bar y)=(M_y/m,M_x/m)$. For constant density, the center of mass is the centroid of $D$, and the average value of a function $f$ on $D$ is $\frac{1}{\operatorname{area}(D)}\iint_D f\,dA$.
+
+Double integrals also compute surface area. If a smooth surface is given by $z=f(x,y)$ over $D$, the tangent plane over a small patch has area element $\sqrt{1+f_x^2+f_y^2}\,dA$, so the surface area is
+$$
+A(S)=\iint_D\sqrt{1+f_x(x,y)^2+f_y(x,y)^2}\,dA.
+$$
+For the paraboloid $z=x^2+y^2$ over the unit disk, $f_x=2x$, $f_y=2y$, and polar coordinates give
+$$
+A(S)=\int_0^{2\pi}\int_0^1\sqrt{1+4r^2}\,r\,dr\,d\theta=\frac{\pi}{6}\left(5\sqrt{5}-1\right)\approx 5.3304.
+$$
+The inner integral uses the substitution $u=1+4r^2$, $du=8r\,dr$, yielding $\int_0^1 r\sqrt{1+4r^2}\,dr=\frac{1}{12}(5\sqrt{5}-1)$. This is larger than the base area $\pi\approx 3.1416$, as it must be for a curved cap.
+
+## 6. Triple integrals and cylindrical coordinates
+
+<Definition term="Triple integral and cylindrical coordinates" symbol="\iiint_E f(x,y,z)\,dV">
+Let $E$ be a solid in space. Partition $E$ into small boxes of volume $\Delta V$ and form the triple Riemann sum $\sum f(x_i^*,y_i^*,z_i^*)\,\Delta V$; the limit as the partition refines is $\iiint_E f\,dV$. For a box $[a,b]\times[c,d]\times[e,f]$, Fubini's theorem gives $\int_a^b\int_c^d\int_e^f f(x,y,z)\,dz\,dy\,dx$, and integrating $1$ gives volume. In cylindrical coordinates $x=r\cos\theta$, $y=r\sin\theta$, $z=z$, the volume element is
+$$
+dV=r\,dz\,dr\,d\theta,
+$$
+so a solid such as a cylinder $r\le R$, $0\le z\le h$ becomes a rectangular box in $(r,\theta,z)$-space.
+</Definition>
+
+For example, let $E$ be the cylinder $x^2+y^2\le 4$, $0\le z\le 3$, and integrate $x^2+y^2$. In cylindrical coordinates $x^2+y^2=r^2$ and $dV=r\,dz\,dr\,d\theta$, so
+$$
+\iiint_E(x^2+y^2)\,dV=\int_0^{2\pi}\int_0^2\int_0^3 r^2\cdot r\,dz\,dr\,d\theta=2\pi\cdot 3\cdot\frac{2^4}{4}=24\pi\approx 75.398.
+$$
+The volume of the same cylinder is $\int_0^{2\pi}\int_0^2\int_0^3 r\,dz\,dr\,d\theta=12\pi\approx 37.699$, so the average value of $x^2+y^2$ over the cylinder is $24\pi/(12\pi)=2$, equal to $R^2/2$. Cylindrical coordinates are the tool of choice for regions with rotational symmetry about the $z$-axis, such as cylinders, paraboloids, cones whose axis is the $z$-axis, and solids bounded by surfaces like $z=r^2$ and $z=4$.
+
+## 7. Spherical coordinates and general changes of variables
+
+<Definition term="Spherical coordinates" symbol="dV=\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta">
+Spherical coordinates locate a point by its distance $\rho\ge 0$ from the origin, the polar angle $\varphi\in[0,\pi]$ measured from the positive $z$-axis, and the azimuthal angle $\theta\in[0,2\pi]$ measured in the $xy$-plane:
+$$
+x=\rho\sin\varphi\cos\theta,\qquad y=\rho\sin\varphi\sin\theta,\qquad z=\rho\cos\varphi.
+$$
+The volume element is $dV=\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$. A sphere of radius $R$ is $\rho=R$, a cone making angle $\alpha$ with the $z$-axis is $\varphi=\alpha$, and a half-plane through the $z$-axis is $\theta=\text{constant}$. The full ball $0\le\rho\le R$ has volume $\int_0^{2\pi}\int_0^\pi\int_0^R\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta=\frac{4\pi R^3}{3}$.
+</Definition>
+
+The factor $\rho^2\sin\varphi$ combines two effects: the area of a spherical shell of radius $\rho$ and angular width $d\varphi\,d\theta$ grows like $\rho^2$, and latitude circles shrink toward the poles by a factor $\sin\varphi$. At the north pole $\varphi=0$, the coordinate grid degenerates to a point, which is why $\sin\varphi$ vanishes there. Spherical coordinates simplify integrals over balls, spherical caps, ice-cream cones, and regions between spheres and cones, where $\rho$ and $\varphi$ limits are constants. The same determinant calculation as for polar coordinates confirms the volume factor: the Jacobian determinant of $(\rho,\varphi,\theta)\mapsto(x,y,z)$ is $\rho^2\sin\varphi$.
+
+<InteractiveEquation
+  title="Spherical integral of x² + y² + z² over a spherical cap"
+  formula={String.raw`\iiint_E\rho^2\,dV=\int_0^{2\pi}\int_0^{\varphi_0}\int_0^R \rho^4\sin\varphi\,d\rho\,d\varphi\,d\theta=\frac{2\pi R^5}{5}\left(1-\cos\varphi_0\right)`}
+  symbols={[
+    { symbol: 'R', label: 'Sphere radius', meaning: 'The cap occupies 0 ≤ ρ ≤ R, 0 ≤ φ ≤ φ₀, and 0 ≤ θ ≤ 2π. When φ₀ = 180° it is the full ball.' },
+    { symbol: '\\varphi_0', label: 'Cap half-angle', meaning: 'Opening angle from the positive z-axis. At φ₀ = 60° the cap keeps the northern 60 degrees of the sphere.' },
+    { symbol: '\\rho', label: 'Spherical radius', meaning: 'Since x² + y² + z² = ρ², the integrand is ρ² and the volume element contributes ρ² sin φ dρ dφ dθ, giving ρ⁴ sin φ.' },
+  ]}
+  controls={[
+    { key: 'R', label: 'Sphere radius R', min: 0.5, max: 3, step: 0.1, defaultValue: 2 },
+    { key: 'phi0', label: 'Cap angle φ₀ (°)', min: 30, max: 180, step: 5, defaultValue: 180, unit: '°' },
+  ]}
+  readout={(v) => {
+    const R = v.R;
+    const phiDeg = v.phi0;
+    const oneMinusCos = 1 - Math.cos((phiDeg * Math.PI) / 180);
+    const volume = (2 * Math.PI / 3) * oneMinusCos * R * R * R;
+    const integral = (2 * Math.PI / 5) * oneMinusCos * Math.pow(R, 5);
+    const average = (3 * R * R) / 5;
+    return [
+      { label: 'Cap volume', value: volume.toFixed(4) },
+      { label: '∭ ρ² dV', value: integral.toFixed(4), tone: 'accent' },
+      { label: 'Average value of ρ²', value: average.toFixed(4), tone: 'green' },
+      { label: 'Solid-angle factor 1 − cos φ₀', value: oneMinusCos.toFixed(4) },
+    ];
+  }}
+  note="At R = 2 and φ₀ = 180°, the full ball has volume 32π/3 ≈ 33.510 and ∭ρ² dV = 128π/5 ≈ 80.425, with average ρ² = 3R²/5 = 2.4. Lower φ₀ to 60°: the volume and integral both shrink by the factor (1 − cos 60°)/2 = 0.25, becoming 8π/3 ≈ 8.378 and 32π/5 ≈ 20.106, while the average stays 2.4. The integrand ρ² depends only on radius, so removing outer angular sectors changes volume and integral in the same proportion."
+/>
+
+The spherical-cap widget isolates the role of the angular factor. Keep $R=2$ and $\varphi_0=180^\circ$: the readout shows cap volume $32\pi/3\approx 33.510$, integral $128\pi/5\approx 80.425$, average $\rho^2=2.4$, and solid-angle factor $2$. Now lower $\varphi_0$ to $60^\circ$: both the volume and the integral drop by the same factor $(1-\cos 60^\circ)/(1-\cos 180^\circ)=0.5/2=0.25$, to $8\pi/3\approx 8.378$ and $32\pi/5\approx 20.106$, while the average remains exactly $2.4=3R^2/5$. That invariance is special to integrands depending only on $\rho$: the radial distribution of $\rho^2$ is identical in every spherical sector. Change $R$ to $1$ and the volume falls to $4\pi/3\approx 4.189$, the integral to $4\pi/5\approx 2.513$, and the average to $0.6$. The ratio integral/volume is always $3R^2/5$, illustrating why computing an average as integral divided by volume gives an independent check on the setup.
+
+<Definition term="Change of variables and the Jacobian" symbol="\iint_D f(x,y)\,dA=\iint_S f(x(u,v),y(u,v))\,|J(u,v)|\,du\,dv">
+Let $x=x(u,v)$ and $y=y(u,v)$ be a $C^1$ map that is one-to-one on the interior of a region $S$ and maps $S$ onto $D$, with Jacobian $J(u,v)=\det\begin{pmatrix}x_u&x_v\\ y_u&y_v\end{pmatrix}$ nonzero except possibly on the boundary. Then
+$$
+\iint_D f(x,y)\,dA=\iint_S f(x(u,v),y(u,v))\,|J(u,v)|\,du\,dv.
+$$
+In three variables, if $(x,y,z)$ is a $C^1$ function of $(u,v,w)$ with Jacobian determinant $J=\partial(x,y,z)/\partial(u,v,w)$, the volume element is $dV=|J|\,du\,dv\,dw$.
+</Definition>
+
+The Jacobian formula handles stretched and sheared regions. Consider the ellipse $D$ given by $x^2/4+y^2\le 1$. Set $x=2u$, $y=v$, so $D$ is the image of the unit disk $S:u^2+v^2\le 1$. The Jacobian matrix is $\begin{pmatrix}2&0\\0&1\end{pmatrix}$ with determinant $2$, so $dA=2\,du\,dv$. Then $x^2+y^2=4u^2+v^2$, and by symmetry of the unit disk $\iint_S u^2\,dA_{uv}=\iint_S v^2\,dA_{uv}=\pi/4$. Therefore
+$$
+\iint_D(x^2+y^2)\,dA=\iint_S(4u^2+v^2)\cdot 2\,du\,dv=2\left(4\cdot\frac{\pi}{4}+\frac{\pi}{4}\right)=\frac{5\pi}{2}\approx 7.854.
+$$
+The same example also works in modified polar coordinates $x=2r\cos\theta$, $y=r\sin\theta$, whose Jacobian determinant is $2r$; then the radial integral is $\int_0^1 2r^3\,dr=1/2$ and the angular integral is $\int_0^{2\pi}(4\cos^2\theta+\sin^2\theta)\,d\theta=5\pi$, giving $5\pi/2$ again. Checking that both routes agree is a good habit when choosing coordinates.
+
+## 8. Why change of variables scales by the Jacobian and integrals iterate
+
+<Why question="Why does a change of variables multiply area by the Jacobian determinant, and why do multiple integrals reduce to iterated single integrals?">
+  <WhyLevel title="Intuition" depth={1}>
+    Draw a fine grid in the uv-plane. A tiny grid square maps under a smooth coordinate change to a small curved quadrilateral. Because the map is locally almost linear, that quadrilateral is well approximated by a parallelogram whose sides are the transformed coordinate steps. The parallelogram area is the determinant of the two side vectors, which is the Jacobian times the original square area. Polar coordinates illustrate the effect: a step of fixed angular width sweeps out a longer arc at larger radius, so the area factor is r. For iterated integration, slice a solid loaf into thin slabs perpendicular to one axis; integrating the cross-sectional area of each slab along the axis adds up the volume, and each cross-sectional area is itself a single integral. Repeating the slicing in another direction gives the same total for well-behaved functions.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Linearize the map $\Phi(u,v)=(x(u,v),y(u,v))$ at a point: $\Phi(u+\Delta u,v+\Delta v)=\Phi(u,v)+J(u,v)\langle\Delta u,\Delta v\rangle+o(\|\Delta\|)$. A linear map with matrix $A$ sends a rectangle of area $\Delta u\,\Delta v$ to a parallelogram of area $|\det A|\,\Delta u\,\Delta v$. Replacing the curved image by its tangent parallelogram incurs only higher-order error, which disappears as the partition refines. Summing $f(\Phi(u_{ij}^*,v_{ij}^*))|J(u_{ij}^*,v_{ij}^*)|\Delta u\,\Delta v$ and passing to the limit yields the change-of-variables formula. For Fubini, approximate the double Riemann sum over a rectangle by grouping terms into columns: for fixed $x$, the inner sum over $y$ tends to $\int_c^d f(x,y)\,dy$, and the outer sum over $x$ then tends to the integral of that function. Tonelli's theorem justifies making the same argument by slicing into rows in the opposite order for non-negative measurable functions, and absolute integrability extends the conclusion to signed functions.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    The change-of-variables theorem requires a map $\Phi$ that is $C^1$, one-to-one on the interior of $S$, and has Jacobian determinant nonzero there; the image of the boundary is allowed to have area zero. Under these hypotheses, the pullback of the area form satisfies $\Phi^*(dx\wedge dy)=\det(D\Phi)\,du\wedge dv$, and the absolute value enters when integrating scalar densities. In $n$ dimensions the same theorem uses $|\det D\Phi|$, and the Jacobian determinant is the local volume distortion. For spherical coordinates the Jacobian determinant is $\rho^2\sin\varphi$; for cylindrical coordinates it is $r$. Fubini's theorem is the statement that the product measure of a rectangle is the iterated integral of its sections, and it extends to $\sigma$-finite measure spaces; the counterexample with $(x^2-y^2)/(x^2+y^2)^2$ shows that continuity or absolute integrability cannot be dropped.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Change of variables is the backbone of probability density transformations: if $X$ has density $p_X$ and $Y=\Phi(X)$ is one-to-one, then $p_Y(y)=p_X(\Phi^{-1}(y))\,|\det D\Phi^{-1}(y)|$, and the Jacobian is the reason a nonlinear transform changes the shape of a distribution. Monte Carlo sampling uses inverse transforms of the same kind: sampling a point uniformly in the unit disk by taking $r=\sqrt{u}$ and $\theta=2\pi v$ with $u,v$ uniform on $[0,1]$ compensates for the area factor $r$, since $u=r^2$ has Jacobian $1/2$ after a factor of $2$ in the angle. In finite element methods, every element is mapped from a reference triangle or cube, and the Jacobian determinant enters the stiffness matrix and measures mesh distortion. In rendering and radiative transfer, integrals over spheres and surfaces use spherical coordinates and importance sampling with the corresponding $\rho^2\sin\varphi$ and surface Jacobians to reduce variance. High-dimensional integrals also reveal the curse of dimensionality: tensor-product grids grow exponentially with dimension, so modern methods turn to Monte Carlo and sparse quadrature, where change-of-variables and importance weighting remain essential.
+  </WhyLevel>
+</Why>
+
+## 9. Research connections: quadrature, probability, and graphics
+
+<Research>
+Multiple integrals are the language in which continuous models in science and engineering are written. Numerical quadrature in two and three dimensions constructs cubature rules on triangles, tetrahedra, and curved elements, and adaptive mesh refinement places more cells where the integrand varies rapidly; the error estimates echo the midpoint-rule convergence you can watch in the explorer. In probability and statistics, joint probability densities are integrated over regions to obtain marginal distributions and probabilities of events, Fubini's theorem justifies exchanging expectation and integration, and change-of-variables formulas produce the densities of transformed random variables and the normalizing constants of Bayesian posteriors. Because posterior integrals in high dimensions are usually intractable by iterated quadrature, Markov chain Monte Carlo and importance sampling estimate them using weighted samples, with Jacobian-weighted proposals for transformed parameter spaces. In physics and graphics, masses, moments of inertia, gravitational potentials, and radiant energy are multiple integrals; volume rendering accumulates emission along rays through participating media, and environment lighting integrates incident radiance over the sphere using spherical coordinates and cosine-weighted sampling. Finite element analysis of structures and fluids assembles global integrals from local integrals over reference elements, where the Jacobian determinant tracks how each element is stretched or sheared in the physical mesh.
+</Research>
+
+## 10. Exercises
+
+<Exercise
+  id="calc-ch15-1"
+  kind="numeric"
+  difficulty={1}
+  answer={6.25}
+  tolerance={0.001}
+  hints={[
+    'Write the integral as an iterated integral over $0 \\le x \\le 2$ and $0 \\le y \\le 1.5$.',
+    String.raw`Split the integrand: $\int_0^2\int_0^{1.5}x^2\,dy\,dx+\int_0^2\int_0^{1.5}y^2\,dy\,dx$.`,
+  ]}
+  solution={String.raw`By Fubini, $\iint_D(x^2+y^2)\,dA=\int_0^2\int_0^{1.5}(x^2+y^2)\,dy\,dx$. The inner integral is $\left[x^2y+\frac{y^3}{3}\right]_0^{1.5}=1.5x^2+\frac{3.375}{3}=1.5x^2+1.125$. The outer integral is $\int_0^2(1.5x^2+1.125)\,dx=1.5\cdot\frac{8}{3}+1.125\cdot 2=4+2.25=6.25$. Equivalently, $\frac{a^3b+ab^3}{3}=\frac{8(1.5)+2(3.375)}{3}=\frac{12+6.75}{3}=6.25$.`}
+  wrongAnswers={[
+    { value: 6.1523, explanation: String.raw`That is the midpoint Riemann sum for a four-by-four grid, not the exact integral. Increase the number of subdivisions to see it approach 6.25.` },
+    { value: 4, explanation: String.raw`That is only the contribution of $x^2$ over the rectangle; you dropped the $\iint y^2\,dA$ term, which equals 2.25.` },
+  ]}
+>
+Evaluate $\iint_D (x^2+y^2)\,dA$ over the rectangle $D=[0,2]\times[0,1.5]$.
+</Exercise>
+
+<Exercise
+  id="calc-ch15-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`$dV=d\rho\,d\varphi\,d\theta$`,
+    String.raw`$dV=\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$`,
+    String.raw`$dV=\rho\sin\varphi\,d\rho\,d\varphi\,d\theta$`,
+    String.raw`$dV=\rho^2\cos\varphi\,d\rho\,d\varphi\,d\theta$`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: String.raw`This omits the Jacobian entirely. Integrating $d\rho\,d\varphi\,d\theta$ over a ball of radius $R$ would give $2\pi^2 R$, which is not the volume $4\pi R^3/3$ and even has the wrong dimensions.`,
+    2: String.raw`This uses $\rho$ instead of $\rho^2$. The area of a sphere of radius $\rho$ grows like $\rho^2$, and the polar-angle factor is $\sin\varphi$, so both factors are needed.`,
+    3: String.raw`This uses $\cos\varphi$ instead of $\sin\varphi$. The latitude circles have radius $\rho\sin\varphi$, which vanishes at the poles $\varphi=0$ and $\varphi=\pi$, not at the equator.`,
+  }}
+  hints={[
+    'Compute the Jacobian determinant of the spherical coordinate map, or recall the area of a sphere of radius ρ and the radius of a latitude circle.',
+    'The volume element must vanish at the poles where latitude circles shrink, and must contain ρ squared from the area of a spherical shell.',
+  ]}
+  solution={String.raw`The spherical map is $x=\rho\sin\varphi\cos\theta$, $y=\rho\sin\varphi\sin\theta$, $z=\rho\cos\varphi$. Its Jacobian determinant is $\rho^2\sin\varphi$, so $dV=\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$. Checking on a ball of radius $R$: $\int_0^{2\pi}\int_0^\pi\int_0^R\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta=2\pi\cdot 2\cdot\frac{R^3}{3}=\frac{4\pi R^3}{3}$.`}
+>
+Which expression is the volume element $dV$ in spherical coordinates $(\rho,\varphi,\theta)$?
+</Exercise>
+
+<Exercise
+  id="calc-ch15-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Compute the Jacobian determinant of $x=r\cos\theta$, $y=r\sin\theta$ and use the change-of-variables formula.',
+    String.raw`After substituting $x^2+y^2=r^2$ and $dA=r\,dr\,d\theta$, the integral separates into a radial factor and an angular factor.`,
+  ]}
+  solution={String.raw`The polar map has $x_r=\cos\theta$, $x_\theta=-r\sin\theta$, $y_r=\sin\theta$, $y_\theta=r\cos\theta$, so its Jacobian determinant is $(\cos\theta)(r\cos\theta)-(-r\sin\theta)(\sin\theta)=r(\cos^2\theta+\sin^2\theta)=r$. Hence $dA=r\,dr\,d\theta$. The disk $D$ of radius $R$ becomes $0\le r\le R$, $0\le\theta\le 2\pi$, and $x^2+y^2=r^2$. Therefore $\iint_D(x^2+y^2)\,dA=\int_0^{2\pi}\int_0^R r^2\cdot r\,dr\,d\theta=\int_0^{2\pi}\frac{R^4}{4}\,d\theta=2\pi\cdot\frac{R^4}{4}=\frac{\pi R^4}{2}$. Dividing by the area $\pi R^2$ gives average value $R^2/2$.`}
+>
+Using polar coordinates and the Jacobian determinant, prove that $\iint_D(x^2+y^2)\,dA=\frac{\pi R^4}{2}$ for the disk $D$ of radius $R$ centered at the origin.
+</Exercise>
+
+<Exercise
+  id="calc-ch15-4"
+  kind="numeric"
+  difficulty={2}
+  answer={75.3982}
+  tolerance={0.01}
+  hints={[
+    'In cylindrical coordinates $x^2+y^2=r^2$ and $dV=r\,dz\,dr\,d\theta$.',
+    'The cylinder has $0\le r\le 2$, $0\le\theta\le 2\pi$, and $0\le z\le 3$. Integrate $r^2\cdot r=r^3$ in $r$.',
+  ]}
+  solution={String.raw`In cylindrical coordinates the solid is $0\le r\le 2$, $0\le\theta\le 2\pi$, $0\le z\le 3$, and $x^2+y^2=r^2$. Thus $\iiint_E(x^2+y^2)\,dV=\int_0^{2\pi}\int_0^2\int_0^3 r^2\cdot r\,dz\,dr\,d\theta$. The $z$-integral gives $3$; the $r$-integral is $\int_0^2 r^3\,dr=2^4/4=4$; the $\theta$-integral gives $2\pi$. The product is $2\pi\cdot 4\cdot 3=24\pi\approx 75.3982$.`}
+  wrongAnswers={[
+    { value: 50.2655, explanation: String.raw`That is $16\pi$: you omitted the cylindrical Jacobian factor $r$ in $dV=r\,dz\,dr\,d\theta$, so the radial integrand became $r^2$ instead of $r^3$.` },
+    { value: 37.6991, explanation: String.raw`That is $12\pi$, the volume of the cylinder. It corresponds to integrating the constant $1$ instead of $x^2+y^2$.` },
+  ]}
+>
+Evaluate $\iiint_E (x^2+y^2)\,dV$, where $E$ is the solid cylinder $x^2+y^2\le 4$, $0\le z\le 3$. Give your answer to four decimal places.
+</Exercise>
+
+## 11. Synthesis
+
+Multiple integrals extend the definite integral from intervals to regions in the plane and solids in space. Over a rectangle, a double integral is the limit of double Riemann sums, and the midpoint rule converges at second order for smooth integrands; Fubini's theorem turns that limit into two iterated single integrals, with the order chosen for convenience. Over general regions, limits follow from describing the boundary functions, splitting the region if necessary, and reversing the order when an inner antiderivative is unavailable. Absolute integrability is the hypothesis behind Fubini's theorem, as the counterexample $(x^2-y^2)/(x^2+y^2)^2$ shows.
+
+<WorkedExample title="Synthesis check: changing variables in an ellipse" difficulty="Introductory">
+
+Use two different coordinate changes to evaluate $\iint_D(x^2+y^2)\,dA$ over the ellipse $D:x^2/4+y^2\le 1$, and confirm they agree.
+
+<Step n={1} title="Stretch coordinates">
+Set $x=2u$, $y=v$. The ellipse becomes the unit disk $u^2+v^2\le 1$, and the Jacobian determinant is $x_u y_v-x_v y_u=2\cdot 1-0\cdot 0=2$. Thus $dA=2\,du\,dv$ and $x^2+y^2=4u^2+v^2$.
+</Step>
+
+<Step n={2} title="Integrate over the unit disk">
+On the unit disk, symmetry gives $\iint u^2\,dA=\iint v^2\,dA=\pi/4$. Therefore $\iint_D(x^2+y^2)\,dA=2\left(4\cdot\frac{\pi}{4}+\frac{\pi}{4}\right)=2\cdot\frac{5\pi}{4}=\frac{5\pi}{2}\approx 7.8540$.
+</Step>
+
+<Step n={3} title="Check with modified polar coordinates">
+Write $x=2r\cos\theta$, $y=r\sin\theta$ with $0\le r\le 1$ and $0\le\theta\le 2\pi$. The Jacobian determinant is $2r$, the integrand is $r^2(4\cos^2\theta+\sin^2\theta)$, and the integral is $\int_0^{2\pi}(4\cos^2\theta+\sin^2\theta)\,d\theta\cdot\int_0^1 2r^3\,dr=5\pi\cdot\frac12=\frac{5\pi}{2}$. Both routes agree, and the ellipse area $\pi(2)(1)=2\pi$ gives average $x^2+y^2$ equal to $5/4=1.25$.
+</Step>
+
+</WorkedExample>
+
+Coordinate changes reorganize integrals but preserve their value once the Jacobian factor is included. Polar coordinates supply $dA=r\,dr\,d\theta$ and are ideal for disks, annuli, and circular sectors; cylindrical coordinates supply $dV=r\,dz\,dr\,d\theta$ for solids symmetric about an axis; spherical coordinates supply $dV=\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$ for balls, cones, and spherical caps. The general Jacobian determinant measures the local area or volume distortion of any smooth coordinate map, and the same formula turns integrals into surface areas, masses, moments, probabilities, and numerical quadrature rules.
+
+<Synthesis title="Multiple integrals at a glance">
+- **Riemann sums:** $\iint_R f\,dA$ is the limit of sums $f(x_{ij}^*,y_{ij}^*)\Delta A$; the midpoint rule has $O(1/n^2)$ error for smooth integrands on rectangles.
+- **Fubini:** on rectangles and for absolutely integrable functions, iterated integrals in either order have the same value; non-absolutely integrable examples can disagree.
+- **General regions:** Type I limits $a\le x\le b$, $g_1(x)\le y\le g_2(x)$; Type II reverses the roles; reversing order often rescues an impossible inner antiderivative.
+- **Coordinate systems:** polar $dA=r\,dr\,d\theta$; cylindrical $dV=r\,dz\,dr\,d\theta$; spherical $dV=\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$.
+- **Change of variables:** $\iint_D f\,dA=\iint_S f(x(u,v),y(u,v))|J|\,du\,dv$ with $J=\partial(x,y)/\partial(u,v)$; the Jacobian is the local area or volume scale factor.
+- **Applications:** mass, center of mass, moments, average value, and surface area $A(S)=\iint_D\sqrt{1+f_x^2+f_y^2}\,dA$.
+- **Interactive practice:** the double-integral lab shows midpoint sums converging to $6.25$; the annulus widget shows why the polar factor $r$ weights outer radii; the spherical-cap widget shows the $\rho^2\sin\varphi$ factor in action.
+</Synthesis>

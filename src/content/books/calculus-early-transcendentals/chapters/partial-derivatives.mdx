@@ -1,0 +1,479 @@
+export const tangentPlaneSteps = [
+  {
+    op: 'Expand the change in f around the point (1, 1)',
+    from: String.raw`f(1+h,1+k)-f(1,1)`,
+    to: String.raw`(2+2h+3k+h^2+2hk+k^2+h^2k)-2=2h+3k+h^2+2hk+k^2+h^2k`,
+    why: String.raw`For $f(x,y)=x^2y+y^2$, expand $(1+h)^2(1+k)+(1+k)^2$ carefully. The first product is $(1+2h+h^2)(1+k)=1+2h+h^2+k+2hk+h^2k$, and the second is $1+2k+k^2$. Adding them gives $2+2h+3k+h^2+2hk+k^2+h^2k$, and $f(1,1)=2$ cancels the constant.`,
+  },
+  {
+    op: 'Identify the linear part from the partial derivatives',
+    from: String.raw`\Delta f=2h+3k+h^2+2hk+k^2+h^2k`,
+    to: String.raw`f_x(1,1)h+f_y(1,1)k=2h+3k`,
+    why: String.raw`Differentiate $f(x,y)=x^2y+y^2$: $f_x=2xy$ so $f_x(1,1)=2$, and $f_y=x^2+2y$ so $f_y(1,1)=3$. The first-degree terms of the expansion are exactly $2h+3k$, which are the first partial derivatives evaluated at $(1,1)$ multiplying the increments.`,
+    geometry: String.raw`The linear part describes the tangent plane at $(1,1,2)$; all remaining terms involve products of at least two increments and represent curvature of the surface away from the plane.`,
+  },
+  {
+    op: 'Collect the remainder after subtracting the tangent-plane change',
+    from: String.raw`R(h,k)=\Delta f-2h-3k`,
+    to: String.raw`R(h,k)=h^2+2hk+k^2+h^2k=(h+k)^2+h^2k`,
+    why: String.raw`Subtract the linear terms $2h$ and $3k$ from the expansion. The quadratic terms $h^2+2hk+k^2$ form the perfect square $(h+k)^2$, and the remaining cubic term is $h^2k$.`,
+  },
+  {
+    op: 'Divide the remainder by the distance from (1, 1)',
+    from: String.raw`\frac{|R(h,k)|}{\sqrt{h^2+k^2}}`,
+    to: String.raw`\frac{|R(h,k)|}{\sqrt{h^2+k^2}}\le\frac{2(h^2+k^2)+(h^2+k^2)^{3/2}}{\sqrt{h^2+k^2}}=2\sqrt{h^2+k^2}+(h^2+k^2)\to 0`,
+    why: String.raw`Use $(h+k)^2\le 2h^2+2k^2$, which follows from $0\le (h-k)^2=h^2-2hk+k^2$. Also $|h^2k|\le (h^2+k^2)|k|\le (h^2+k^2)^{3/2}$ because $|k|\le\sqrt{h^2+k^2}$ and $h^2\le h^2+k^2$. Dividing by $\sqrt{h^2+k^2}$ leaves $2\sqrt{h^2+k^2}+(h^2+k^2)$, which tends to $0$ as $(h,k)\to(0,0)$.`,
+  },
+  {
+    op: 'Conclude differentiability and read off the tangent plane',
+    from: String.raw`\lim_{(h,k)\to(0,0)}\frac{|f(1+h,1+k)-f(1,1)-2h-3k|}{\sqrt{h^2+k^2}}=0`,
+    to: String.raw`z=2+2(x-1)+3(y-1)=2x+3y-3`,
+    why: String.raw`The limit is the definition of differentiability at $(1,1)$. The linear function that approximates $f$ is $L(x,y)=f(1,1)+f_x(1,1)(x-1)+f_y(1,1)(y-1)$, and its graph is the tangent plane. Passing from the increment form $(h,k)$ to the point form $(x,y)=(1+h,1+k)$ gives the plane equation.`,
+    geometry: String.raw`Near $(1,1,2)$ the surface and the plane $z=2x+3y-3$ agree to first order. At $(1.1,1.2)$ the plane predicts $2.8$ while the surface value is $2.892$; the gap is second order in the step size.`,
+  },
+];
+
+export const lagrangeSteps = [
+  {
+    op: 'Differentiate the constraint along a curve on the constraint set',
+    from: String.raw`g(x(t),y(t))=k`,
+    to: String.raw`\nabla g(x,y)\cdot\mathbf r'(t)=g_x x'(t)+g_y y'(t)=0`,
+    why: String.raw`Suppose the constraint set is a smooth curve near the point of interest and parametrize it locally by $\mathbf r(t)=\langle x(t),y(t)\rangle$. Differentiating the identity $g(x(t),y(t))=k$ with respect to $t$ by the chain rule gives $\nabla g\cdot\mathbf r'(t)=0$. Thus $\nabla g$ is perpendicular to the tangent vector $\mathbf r'(t)$ of the constraint curve.`,
+    geometry: String.raw`The gradient of the constraint is the normal vector to the level curve $g=k$. The tangent to the constraint must be perpendicular to that normal.`,
+  },
+  {
+    op: 'Differentiate the objective along the same constraint curve',
+    from: String.raw`h(t)=f(x(t),y(t))`,
+    to: String.raw`h'(t)=\nabla f\cdot\mathbf r'(t)=f_x x'(t)+f_y y'(t)=0\quad\text{at an extremum}`,
+    why: String.raw`At a constrained extremum, restrict $f$ to the constraint curve. The resulting single-variable function $h(t)$ has an interior local extremum at the point, so by Fermat's theorem $h'(t_0)=0$ provided $h$ is differentiable there. The chain rule identifies $h'$ as $\nabla f\cdot\mathbf r'$.`,
+    geometry: String.raw`Walking along the constraint curve, the instantaneous rate of change of $f$ is the dot product of its gradient with the direction of travel. At an extremum that rate must vanish in both directions of travel.`,
+  },
+  {
+    op: 'Conclude that the two gradients are parallel',
+    from: String.raw`\nabla f\cdot\mathbf r'=0,\qquad \nabla g\cdot\mathbf r'=0`,
+    to: String.raw`\nabla f(x_0,y_0)=\lambda\,\nabla g(x_0,y_0)`,
+    why: String.raw`In the plane, the set of vectors perpendicular to a non-zero vector $\mathbf r'$ is a one-dimensional line. Both $\nabla f$ and $\nabla g$ lie on that line, and $\nabla g\neq\mathbf 0$ by the constraint qualification assumption. Hence one is a scalar multiple of the other, and that scalar is the Lagrange multiplier $\lambda$.`,
+    identity: String.raw`\nabla f\cdot\mathbf r'=0=\nabla g\cdot\mathbf r'\quad\Longrightarrow\quad \nabla f=\lambda\nabla g`,
+  },
+  {
+    op: 'Solve the gradient equations together with the constraint',
+    from: String.raw`\nabla f=\lambda\nabla g,\qquad g(x,y)=k`,
+    to: String.raw`(x,y,\lambda)\ \text{candidates};\quad \text{evaluate }f\text{ and compare}`,
+    why: String.raw`The three scalar equations $f_x=\lambda g_x$, $f_y=\lambda g_y$, and $g=k$ determine the unknown coordinates $x,y$ and the multiplier $\lambda$. Every constrained extremum on a regular part of the constraint must appear among these candidates, so comparing the values of $f$ at all candidates identifies the maximum and minimum. Points where $\nabla g=\mathbf 0$ or where the constraint is not smooth must be examined separately.`,
+  },
+  {
+    op: 'Interpret lambda as the sensitivity of the optimal value',
+    from: String.raw`M(c)=\max\{f(x,y):g(x,y)=c\}`,
+    to: String.raw`M'(c)=\lambda\quad\text{at the optimum}`,
+    why: String.raw`Let $(x(c),y(c))$ trace the optimal points as the constraint level $c$ varies. Differentiating $M(c)=f(x(c),y(c))$ gives $M'=\nabla f\cdot\langle x',y'\rangle$. The constraint gives $\nabla g\cdot\langle x',y'\rangle=1$, because $\frac{d}{dc}g(x(c),y(c))=1$. Substituting $\nabla f=\lambda\nabla g$ gives $M'=\lambda$. Loosening the constraint by one unit raises the optimal value by approximately $\lambda$.`,
+    geometry: String.raw`At the optimum the level curve of $f$ is tangent to the constraint curve. The multiplier measures how tightly the constraint pinches the objective: a large lambda means the objective would improve rapidly if the constraint were relaxed.`,
+  },
+];
+
+<PrereqNote>
+You should be fluent with single-variable differentiation, tangent lines, and the first and second derivative tests for functions of one variable. You also need vector arithmetic in the plane and in space, especially dot products, magnitudes, and the fact that two non-zero vectors are perpendicular exactly when their dot product is zero. Familiarity with parametric curves and the single-variable chain rule will make the multivariable chain rule and Lagrange multiplier derivation feel like extensions of ideas you already know. Level curves are the main new visual language of the chapter, so practice reading a contour map before analysing the formulas.
+</PrereqNote>
+
+A function of two variables assigns a height to every point of a region in the plane, so its graph is a surface in space. Temperature on a metal plate, elevation on a topographic map, and the loss of a machine-learning model as a function of two parameters are all examples. Unlike a function of one variable, a surface has infinitely many directions to move from each point. The central problem of this chapter is to organize all those directions into a small set of computable objects: partial derivatives measure change along coordinate axes, the gradient packages them into a single vector that points uphill, the chain rule tracks how change propagates through compositions, and the Hessian classifies the shape of the surface near stationary points.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 14, pp. 968–1070.</SourceRef>
+
+Two ideas unify the chapter. First, linear approximation: near a point, a differentiable surface looks like its tangent plane. Second, constrained motion: the gradient's dot product with a direction gives the rate of change in that direction, and extrema occur where the gradient vanishes or is parallel to a constraint gradient. The interactive labs let you move across a saddle surface, rotate a direction, sweep the Hessian classification, and watch gradient descent navigate four landscapes.
+
+## 1. Functions of two variables and level curves
+
+<Definition term="Function of two variables and level curves" symbol="z=f(x,y)">
+A function $f$ of two variables assigns a real number $z=f(x,y)$ to each point $(x,y)$ in a domain $D\subseteq\mathbb{R}^2$. Its **graph** is the surface $\{(x,y,f(x,y)):(x,y)\in D\}$ in $\mathbb{R}^3$. For a constant $c$, the **level curve** of $f$ at level $c$ is the set of points in $D$ satisfying $f(x,y)=c$. A collection of level curves drawn for evenly spaced values of $c$ is a **contour map**. The domain is the set of inputs for which the formula is defined and the output is real.
+</Definition>
+
+<Intuition>
+Read a contour map the way a hiker reads a topographic map. Each contour line joins points of equal elevation. Where contours are packed closely together, the surface rises or falls steeply over a short horizontal distance; where they are far apart, the surface is nearly flat. Walking exactly along a contour line keeps your elevation constant, so the initial rate of change of height in that direction is zero. Walking straight across the contours toward higher labels takes you uphill fastest. The gradient arrow you will meet in Section 5 is precisely that uphill direction: it is perpendicular to the contour line and points toward increasing height, with length equal to the steepest slope.
+</Intuition>
+
+For $f(x,y)=x^2+y^2$, the graph is a circular paraboloid and the level curves $x^2+y^2=c$ are circles of radius $\sqrt{c}$ for $c\ge 0$. For evenly spaced $c$, the radii grow more slowly at large $c$, so contours bunch together far from the origin and signal increasing steepness. For the saddle $f(x,y)=\tfrac12(x^2-y^2)$, the level set $c=0$ is the pair of lines $y=\pm x$; for $c\neq 0$ the level curves are hyperbolas opening left-right when $c\gt 0$ and up-down when $c\lt 0$. The function increases away from the origin along the $x$-axis and decreases along the $y$-axis, which is why the origin is a saddle and why this surface appears in the gradient lab below. In three variables, level sets are surfaces such as the spheres $x^2+y^2+z^2=c$.
+
+## 2. Limits and continuity in two variables
+
+<Definition term="Limit and continuity in two variables" symbol="\lim_{(x,y)\to(a,b)}f(x,y)=L">
+We write $\lim_{(x,y)\to(a,b)}f(x,y)=L$ when for every $\varepsilon\gt 0$ there exists $\delta\gt 0$ such that $0\lt\sqrt{(x-a)^2+(y-b)^2}\lt\delta$ implies $|f(x,y)-L|\lt\varepsilon$. The point $(a,b)$ itself is excluded. The function $f$ is continuous at $(a,b)$ when $f(a,b)$ is defined, the limit exists, and the limit equals $f(a,b)$. A function is continuous on a set when it is continuous at every point of the set.
+</Definition>
+
+In one variable, $x$ approaches $a$ only from the left or right. In the plane, $(x,y)$ can approach along infinitely many paths, and the limit exists only if every path gives the same value. For $f(x,y)=(x^2-y^2)/(x^2+y^2)$ at the origin, the $x$-axis gives $1$ and the $y$-axis gives $-1$, so the limit does not exist; along $y=mx$ the value $(1-m^2)/(1+m^2)$ depends on the slope. To prove a limit exists, estimate $|f(x,y)-L|$ in terms of the distance to $(a,b)$. Polynomials are continuous everywhere, and rational, trigonometric, exponential, root, and composite functions are continuous on their domains. For example, $\lim_{(x,y)\to(1,2)}(x^2y+3x-y)=3$ by substitution, while $1/(x-y)$ is discontinuous along the line $y=x$.
+
+<Rigor>
+The epsilon–delta definition in the plane replaces $|x-a|$ by the distance $\sqrt{(x-a)^2+(y-b)^2}$; bounds such as $|x-a|\le\sqrt{(x-a)^2+(y-b)^2}$ reduce proofs to squeezing. Checking straight lines is not enough: for $f(x,y)=x^2y/(x^4+y^2)$, every line $y=mx$ gives limit $0$, but the parabola $y=x^2$ gives $x^4/(2x^4)=1/2$, so the limit fails to exist.
+</Rigor>
+
+## 3. Partial derivatives, tangent planes and differentiability
+
+<Definition term="Partial derivatives" symbol="f_x(a,b),\ f_y(a,b)">
+The partial derivative of $f(x,y)$ with respect to $x$ at $(a,b)$ is
+$$
+f_x(a,b)=\lim_{h\to 0}\frac{f(a+h,b)-f(a,b)}{h},
+$$
+obtained by differentiating with respect to $x$ while treating $y$ as a constant. The partial derivative with respect to $y$ is
+$$
+f_y(a,b)=\lim_{k\to 0}\frac{f(a,b+k)-f(a,b)}{k}.
+$$
+The notations $\partial f/\partial x$, $f_x$, and $f_1$ all denote the same quantity, and similarly $\partial f/\partial y=f_y=f_2$. Second-order partial derivatives $f_{xx}$, $f_{xy}$, $f_{yx}$, $f_{yy}$ differentiate twice, with $f_{xy}=(f_x)_y$ and $f_{yx}=(f_y)_x$.
+</Definition>
+
+Geometrically, $f_x(a,b)$ is the slope of the tangent line to the trace in the plane $y=b$, and $f_y(a,b)$ is the slope in the plane $x=a$. Holding one variable fixed turns each partial derivative into an ordinary derivative. For $f(x,y)=x^2y+y^2$, we have $f_x=2xy$ and $f_y=x^2+2y$, so $f_{xx}=2y$, $f_{xy}=f_{yx}=2x$, and $f_{yy}=2$. Clairaut's theorem says mixed partials agree on any open set where both are continuous, as they do for every smooth formula here.
+
+<Counterexample title="Partial derivatives can exist while the function is discontinuous">
+Let $f(x,y)=xy/(x^2+y^2)$ for $(x,y)\neq(0,0)$ and set $f(0,0)=0$. Along the axes the function is identically zero, so
+$$
+f_x(0,0)=\lim_{h\to 0}\frac{f(h,0)-f(0,0)}{h}=0,\qquad f_y(0,0)=\lim_{k\to 0}\frac{f(0,k)-f(0,0)}{k}=0.
+$$
+Both partial derivatives exist at the origin. Yet along the line $y=x$, the function equals $x^2/(2x^2)=1/2$ for every $x\neq 0$, while along the $x$-axis it equals $0$. The limit at the origin does not exist, so $f$ is not continuous at $(0,0)$, let alone differentiable there. Existence of partial derivatives only checks two coordinate slices and says nothing about the other directions of approach. Differentiability is the stronger condition that controls all directions at once through a single tangent plane.
+</Counterexample>
+
+<Definition term="Tangent plane and differentiability" symbol="z=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)">
+Let $f$ have continuous partial derivatives near $(a,b)$. The **tangent plane** to the graph $z=f(x,y)$ at $(a,b,f(a,b))$ is $z=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)$, or equivalently $f_x(a,b)(x-a)+f_y(a,b)(y-b)-(z-f(a,b))=0$. The function $f$ is **differentiable** at $(a,b)$ when
+$$
+f(a+h,b+k)-f(a,b)=f_x(a,b)h+f_y(a,b)k+o\!\left(\sqrt{h^2+k^2}\right),
+$$
+meaning the remainder after subtracting the linear part, divided by $\sqrt{h^2+k^2}$, tends to $0$ as $(h,k)\to(0,0)$. Differentiability implies continuity, and continuous partial derivatives on a neighbourhood guarantee differentiability.
+</Definition>
+
+<Derivation title="Why the tangent plane is the first-order approximation to f(x, y) = x²y + y² at (1, 1)" steps={tangentPlaneSteps} />
+
+<WorkedExample title="Tangent plane and linear approximation for f(x, y) = x²y + y²" difficulty="Introductory">
+
+Find the tangent plane to the graph of $f(x,y)=x^2y+y^2$ at $(1,1)$, use it to approximate $f(1.1,1.2)$, and compare the approximation with the exact value.
+
+<Step n={1} title="Evaluate the function and its partial derivatives">
+At $(1,1)$, $f(1,1)=1^2\cdot 1+1^2=2$. The first partial derivatives are $f_x=2xy$ and $f_y=x^2+2y$, so $f_x(1,1)=2$ and $f_y(1,1)=3$. The gradient is $\nabla f(1,1)=\langle 2,3\rangle$.
+</Step>
+
+<Step n={2} title="Write the tangent plane">
+The tangent plane is $z=f(1,1)+f_x(1,1)(x-1)+f_y(1,1)(y-1)=2+2(x-1)+3(y-1)$, which simplifies to $z=2x+3y-3$. At $(x,y)=(1,1)$ the plane passes through $z=2$, matching the surface point $(1,1,2)$.
+</Step>
+
+<Step n={3} title="Apply the linear approximation">
+Substitute $x=1.1$ and $y=1.2$ into the plane: $z\approx 2(1.1)+3(1.2)-3=2.2+3.6-3=2.8$. Equivalently, with $h=0.1$ and $k=0.2$, the linear approximation is $2+2(0.1)+3(0.2)=2.8$.
+</Step>
+
+<Step n={4} title="Compare with the exact value and the remainder">
+The exact value is $f(1.1,1.2)=(1.1)^2(1.2)+(1.2)^2=1.452+1.44=2.892$. The error is $2.892-2.8=0.092$. The distance from $(1,1)$ to $(1.1,1.2)$ is $\sqrt{0.1^2+0.2^2}=\sqrt{0.05}\approx 0.2236$, so the error ratio is $0.092/0.2236\approx 0.411$. The interactive equation below shows that shrinking $h$ and $k$ drives this ratio toward zero, which is exactly differentiability.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Tangent plane and error of the linear approximation for f(x, y) = x²y + y²"
+  formula={String.raw`L(x,y)=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b),\qquad f(x,y)=x^2y+y^2`}
+  symbols={[
+    { symbol: 'a,\\ b', label: 'Base point', meaning: 'The point in the domain where the tangent plane is computed. At (1, 1) the partial derivatives are f_x = 2 and f_y = 3.' },
+    { symbol: 'h,\\ k', label: 'Increments', meaning: 'The step from (a, b) to (a + h, b + k). Smaller increments probe the local accuracy of the tangent plane.' },
+    { symbol: 'R', label: 'Remainder', meaning: 'The gap between the true function value and the linear approximation. Differentiability says |R| divided by the step length tends to zero as the step shrinks.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'Base x = a', min: -1.5, max: 1.5, step: 0.1, defaultValue: 1 },
+    { key: 'b', label: 'Base y = b', min: -1.5, max: 1.5, step: 0.1, defaultValue: 1 },
+    { key: 'h', label: 'Increment h', min: -0.5, max: 0.5, step: 0.05, defaultValue: 0.1 },
+    { key: 'k', label: 'Increment k', min: -0.5, max: 0.5, step: 0.05, defaultValue: 0.2 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const b = v.b;
+    const h = v.h;
+    const k = v.k;
+    const f = (x, y) => x * x * y + y * y;
+    const fx = (x, y) => 2 * x * y;
+    const fy = (x, y) => x * x + 2 * y;
+    const f0 = f(a, b);
+    const fxv = fx(a, b);
+    const fyv = fy(a, b);
+    const actual = f(a + h, b + k);
+    const linear = f0 + fxv * h + fyv * k;
+    const err = actual - linear;
+    const dist = Math.hypot(h, k);
+    const ratio = dist > 1e-12 ? Math.abs(err) / dist : 0;
+    const c0 = f0 - fxv * a - fyv * b;
+    const sign = (z) => (z < 0 ? '− ' : '+ ');
+    const plane = 'z = ' + fxv.toFixed(2) + 'x ' + sign(fyv) + Math.abs(fyv).toFixed(2) + 'y ' + sign(c0) + Math.abs(c0).toFixed(2);
+    return [
+      { label: 'f(a, b)', value: f0.toFixed(4) },
+      { label: 'Gradient ∇f(a, b)', value: '(' + fxv.toFixed(3) + ', ' + fyv.toFixed(3) + ')' },
+      { label: 'Tangent plane at (a, b)', value: plane },
+      { label: 'Actual f(a+h, b+k)', value: actual.toFixed(4) },
+      { label: 'Linear approximation L', value: linear.toFixed(4), tone: 'accent' },
+      { label: 'Error |actual − L|', value: Math.abs(err).toFixed(4), tone: Math.abs(err) < 0.01 ? 'green' : 'red' },
+      { label: 'Error / step length', value: ratio.toFixed(4) },
+    ];
+  }}
+  note="Keep a = b = 1 and h = 0.1, k = 0.2: the surface value is 2.892, the tangent-plane value is 2.8, and the error is 0.092. At h = 0.02, k = 0.03 the error is only about 0.0025 while the step length is 0.0361, so the error ratio falls to about 0.070. Shrink the increments further and the ratio approaches zero while the error itself is nonzero: that vanishing ratio is the precise meaning of differentiability."
+/>
+
+The widget makes differentiability tangible. At $(a,b)=(1,1)$ the tangent plane is $z=2x+3y-3$ with gradient $\langle 2,3\rangle$; at $(-1,1)$ the gradient is $\langle -2,3\rangle$; at $(0,0)$ the gradient vanishes and the tangent plane is $z=0$ even though the surface is not flat. Keep $(1,1)$ fixed and shrink $h$ and $k$: the error shrinks like the squared step length, so error divided by step length tends to zero. A large step such as $h=k=0.5$ raises the ratio, reminding you that the tangent plane is a local statement. Moving from $(h,k)=(0.1,0.2)$ to $(0.02,0.03)$ drops the ratio from about $0.411$ to about $0.070$ while the error itself stays nonzero; that vanishing ratio is exactly differentiability.
+
+<Rigor>
+Differentiability at $(a,b)$ means a linear function $L(h,k)=f_x(a,b)h+f_y(a,b)k$ approximates the increment with error $o(\sqrt{h^2+k^2})$; this implies continuity because the error tends to $0$. Continuous partial derivatives on a neighbourhood imply differentiability: apply the mean value theorem to an $x$-step and then a $y$-step. Clairaut's theorem states that $f_{xy}=f_{yx}$ when both mixed partials are continuous on an open neighbourhood. For $f(x,y)=x^2y+y^2$, all second partials are continuous polynomials, so mixed partials commute everywhere.
+</Rigor>
+
+## 4. The chain rule and implicit differentiation
+
+Suppose $z=f(x,y)$ is differentiable and $x=x(t)$, $y=y(t)$ are differentiable. Then
+$$
+\frac{dz}{dt}=\frac{\partial f}{\partial x}\frac{dx}{dt}+\frac{\partial f}{\partial y}\frac{dy}{dt}=\nabla f(x(t),y(t))\cdot\langle x'(t),y'(t)\rangle.
+$$
+The rate along a path is the dot product of gradient and velocity. If the path lies on a level curve $f=c$, then $dz/dt=0$, so $\nabla f$ is perpendicular to the level curve, the fact behind Lagrange multipliers. For two parameters $x(u,v)$ and $y(u,v)$, the tree diagram gives $f_u=f_x x_u+f_y y_u$ and $f_v=f_x x_v+f_y y_v$. For $f=x^2y+y^2$ with $x=\cos t$ and $y=\sin t$, $f'(t)=2xy(-\sin t)+(x^2+2y)\cos t$, which at $t=\pi/4$ equals $1-\sqrt{2}/4\approx 0.6464$. Implicitly, if $F(x,y,z)=0$ defines $z$ and $F_z\neq 0$, then
+$$
+\frac{\partial z}{\partial x}=-\frac{F_x}{F_z},\qquad \frac{\partial z}{\partial y}=-\frac{F_y}{F_z}.
+$$
+For the sphere $x^2+y^2+z^2=9$, this gives $z_x=-x/z$ and $z_y=-y/z$ for $z\neq 0$, matching direct differentiation of the upper hemisphere $z=\sqrt{9-x^2-y^2}$. The formula breaks down where $F_z=0$, such as on the equator of the sphere.
+
+## 5. Directional derivatives and the gradient
+
+<Definition term="Directional derivative and gradient" symbol="D_{\mathbf u}f(a,b)=\nabla f(a,b)\cdot\mathbf u">
+Let $f$ be differentiable at $(a,b)$ and let $\mathbf u=\langle u_1,u_2\rangle$ be a unit vector. The directional derivative of $f$ at $(a,b)$ in the direction $\mathbf u$ is
+$$
+D_{\mathbf u}f(a,b)=\lim_{h\to 0}\frac{f(a+hu_1,b+hu_2)-f(a,b)}{h}=\nabla f(a,b)\cdot\mathbf u=f_x(a,b)u_1+f_y(a,b)u_2.
+$$
+The **gradient** of $f$ is the vector $\nabla f(a,b)=\langle f_x(a,b),f_y(a,b)\rangle$. Its length $|\nabla f|$ is the maximum value of the directional derivative over all unit directions, attained when $\mathbf u$ points along $\nabla f$; the minimum value is $-|\nabla f|$, attained in the opposite direction.
+</Definition>
+
+The formula $D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\cos\theta$ follows by differentiating $g(h)=f(a+hu_1,b+hu_2)$ at $h=0$, where $\theta$ is the angle between $\mathbf u$ and $\nabla f$. The derivative is largest along $\nabla f$, zero perpendicular to it, and smallest opposite it. Along a level curve it is zero, so $\nabla f$ is perpendicular to level curves and normal to level surfaces. For $f(x,y)=x^2+xy+y^2$ at $(1,1)$, $\nabla f=\langle 3,3\rangle$ and $|\nabla f|=3\sqrt{2}\approx 4.243$; the direction $\langle 3/5,-4/5\rangle$ gives $D_{\mathbf u}f=-0.6$ and the tangent direction $\langle 1,-1\rangle/\sqrt{2}$ gives $0$.
+
+<MultivariableExplorer mode="gradient" title="Gradient, directional derivatives and level curves" subtitle="Move the evaluation point and rotate the direction angle to see the gradient, its length, and the signed directional derivative update live." />
+
+The lab opens on the Gradient tab and displays $f(x,y)=\tfrac12(x^2-y^2)$ as a heat map: red where $f\gt 0$, blue where $f\lt 0$, and pale along the null directions $y=\pm x$. Set $x=1.1$, $y=0.7$, and $\theta=35^\circ$ to match the defaults: the readouts give $f=0.36$, $\nabla f=(1.10,-0.70)$, $|\nabla f|\approx 1.304$, and $D_{\mathbf u}f\approx 0.500$. The green gradient arrow crosses the hyperbolic level curve at a right angle; the purple arrow is the chosen unit direction. Rotate $\theta$: near $328^\circ$ the direction aligns with $\nabla f$ and $D_{\mathbf u}f$ rises to $+1.304=|\nabla f|$; near $58^\circ$ it is perpendicular to $\nabla f$ and $D_{\mathbf u}f$ drops to $0$, tangent to the level curve; near $148^\circ$ it is opposite $\nabla f$ and $D_{\mathbf u}f$ reaches $-1.304$, the steepest decrease. The readout turns green for ascent and red for descent. Drag $(x,y)$: along the $x$-axis the gradient points away from the origin, along the $y$-axis it points toward the origin, and at $(0,0)$ the readout gives $\nabla f=(0,0)$ and $D_{\mathbf u}f=0$ for every angle, marking the saddle critical point. Remember that $D_{\mathbf u}f=|\nabla f|\cos\varphi$ where $\varphi$ is the angle from $\nabla f$, not from the positive $x$-axis.
+
+## 6. Maximum and minimum values
+
+<Definition term="Critical point and second derivative test" symbol="D=f_{xx}f_{yy}-f_{xy}^2">
+An interior point $(a,b)$ is a **critical point** of $f$ if $f_x(a,b)=0$ and $f_y(a,b)=0$, or if one of the partial derivatives does not exist there. A differentiable $f$ can have a local maximum or minimum at an interior point only at a critical point. Suppose the second partial derivatives are continuous near a critical point and let
+$$
+D=f_{xx}(a,b)f_{yy}(a,b)-\left[f_{xy}(a,b)\right]^2.
+$$
+If $D\gt 0$ and $f_{xx}(a,b)\gt 0$, then $f(a,b)$ is a local minimum; if $D\gt 0$ and $f_{xx}(a,b)\lt 0$, it is a local maximum; if $D\lt 0$, it is a saddle point; if $D=0$, the test is inconclusive.
+</Definition>
+
+The discriminant $D$ is the determinant of the Hessian $H=\begin{pmatrix}f_{xx}&f_{xy}\\f_{xy}&f_{yy}\end{pmatrix}$ at the critical point. When $D\gt 0$, the two eigenvalues share a sign: both positive means the surface curves upward in every direction (local minimum), and both negative means it curves downward (local maximum). When $D\lt 0$, the eigenvalues have opposite signs, so the surface rises in one direction and falls in another: a saddle. When $D=0$, one eigenvalue vanishes and higher-order terms decide. For $f(x,y)=x^3-3x+y^2$, the critical points are $(1,0)$ and $(-1,0)$ with $D=12x$; at $(1,0)$, $D=12\gt 0$ and $f_{xx}=6\gt 0$, a local minimum of value $-2$, while at $(-1,0)$, $D=-12\lt 0$, a saddle with value $2$.
+
+<InteractiveEquation
+  title="Second derivative test for the quadratic family f(x, y) = x² + bxy + cy²"
+  formula={String.raw`f(x,y)=x^2+bxy+cy^2,\qquad H=\begin{pmatrix}2&b\\ b&2c\end{pmatrix},\qquad D=4c-b^2`}
+  symbols={[
+    { symbol: 'b', label: 'Cross term coefficient', meaning: 'Controls the off-diagonal entry f_xy = b of the Hessian. It tilts the quadratic bowl or turns it into a saddle.' },
+    { symbol: 'c', label: 'y² coefficient', meaning: 'Controls the diagonal entry f_yy = 2c. Along with b it determines D = 4c − b² and the two eigenvalues of H.' },
+    { symbol: 'D', label: 'Discriminant', meaning: 'The determinant of the Hessian. Positive D with f_xx = 2 > 0 means both eigenvalues are positive and the origin is a local minimum; negative D means a saddle.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Cross coefficient b', min: -3, max: 3, step: 0.1, defaultValue: 1 },
+    { key: 'c', label: 'Coefficient c', min: -2, max: 2, step: 0.1, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const c = v.c;
+    const fxx = 2;
+    const fyy = 2 * c;
+    const fxy = b;
+    const D = fxx * fyy - fxy * fxy;
+    const center = 1 + c;
+    const spread = Math.sqrt((1 - c) * (1 - c) + b * b);
+    const l1 = center - spread;
+    const l2 = center + spread;
+    const classification = D > 1e-9
+      ? 'Local minimum at (0, 0): D > 0 and f_xx = 2 > 0'
+      : D < -1e-9
+        ? 'Saddle point at (0, 0): eigenvalues have opposite signs'
+        : 'Degenerate: D = 0, test inconclusive';
+    const tone = D > 1e-9 ? 'green' : D < -1e-9 ? 'red' : 'accent';
+    return [
+      { label: 'Hessian entries (f_xx, f_xy, f_yy)', value: '(' + fxx.toFixed(1) + ', ' + fxy.toFixed(1) + ', ' + fyy.toFixed(1) + ')' },
+      { label: 'Discriminant D = 4c − b²', value: D.toFixed(2), tone: tone },
+      { label: 'Eigenvalues λ₁, λ₂', value: l1.toFixed(3) + ', ' + l2.toFixed(3) },
+      { label: 'Classification', value: classification, tone: tone },
+    ];
+  }}
+  note="Start at b = 1, c = 1: D = 3 and the eigenvalues are 1 and 3, so the origin is a strict local minimum. Raise b to 2 while keeping c = 1: D falls to 0 and f(x, y) = (x + y)², a trough with a flat direction where the test is inconclusive. Lower c to 0 at b = 2: D = −4 and the eigenvalues are about −1.236 and 3.236, a saddle. The boundary curve c = b²/4 separates the minimum region from the saddle region."
+/>
+
+Keep $b=1$, $c=1$: $D=3$ with eigenvalues $1$ and $3$, a strict minimum. Raise $b$ to $2$ at $c=1$: $D=0$ with eigenvalues $0$ and $4$; $f=(x+y)^2$ vanishes along $y=-x$, a trough where the test is inconclusive. Set $c=0$ at $b=2$: $D=-4$ with eigenvalues about $-1.236$ and $3.236$, a saddle rising along $y=0$ and falling along $x=-2y$. The parabola $c=b^2/4$ is the boundary $D=0$ between minimum above and saddle below. Since $f$ is homogeneous of degree two, positive definite $H$ gives a global minimum and indefinite $H$ sends $f$ to $-\infty$ along a negative eigenvector.
+
+On a closed bounded region the extreme value theorem guarantees global extrema: check interior critical points, then the boundary via one-variable calculus or Lagrange multipliers, and compare values. Include corners and kinks as candidates.
+
+<Misconception belief="The gradient points toward the nearest minimum, and any point where both partial derivatives vanish is guaranteed to be a local maximum or minimum.">
+Both halves are false. The gradient points toward steepest increase, so gradient descent steps along its negative; that is a local downhill direction, not a direct route to a global minimum. On a curved valley it zig-zags, and on a non-convex landscape it can reach a local minimum or pass near a saddle. Also, $\nabla f=0$ does not guarantee an extremum: $f(x,y)=x^2-y^2$ has a saddle at the origin. The second derivative test separates minima, maxima, and saddles, and when $D=0$ even that test is inconclusive.
+</Misconception>
+
+<GradientDescentLab title="Gradient descent on real landscapes" subtitle="Choose a landscape, click to set a start, and tune the learning rate and step count to watch the iterates converge, zig-zag, or diverge." />
+
+Start on the Anisotropic bowl, $f=0.6x^2+1.8y^2$, with start $(2.2,1.9)$, $\eta=0.2$, and 60 steps; initially $f=9.402$. Each step multiplies $x$ by $1-1.2\eta=0.76$ and $y$ by $1-3.6\eta=0.28$, so both decay geometrically and the status turns green. Raise $\eta$ toward $0.5$: the $y$-coordinate oscillates while $x$ decays. Above the threshold $\eta=2/3.6\approx 0.556$ the $y$-multiplier has magnitude greater than one; at $\eta=0.6$ it is $-1.16$ and the run diverges. For a quadratic with Hessian eigenvalue $\lambda$, convergence requires $0\lt\eta\lt 2/\lambda$; the largest eigenvalue sets the limit.
+
+Switch to the Saddle landscape, $f=0.4x^2-0.4y^2$, with start $(2.0,0.25)$ and $\eta=0.15$. The $x$-multiplier is $1-0.8\eta=0.88$, so $x$ decays, while the $y$-multiplier is $1+0.8\eta=1.12$, so $y$ grows and $f$ becomes negative; the run diverges because the landscape is unbounded below along $y$. Only a start exactly on $y=0$ remains at the saddle, and any perturbation escapes: negative curvature repels gradient descent. On the Rosenbrock valley, $f=(1-x)^2+8(y-x^2)^2$, the minimum is $(1,1)$; the narrow curved valley makes small learning rates crawl while large ones jump the walls. On the Rippled bowl, the sinusoidal perturbation creates several local minima; click different starts to land in different basins, showing that local descent does not guarantee a global minimum.
+
+## 7. Constrained optimization: Lagrange multipliers
+
+Often the variables are tied together by a constraint. To optimize $f(x,y)$ subject to $g(x,y)=k$, suppose the constraint is a smooth curve near the optimum with $\nabla g\neq\mathbf 0$. Moving along the constraint cannot change $f$ to first order at an optimum, so $\nabla f$ is perpendicular to the constraint tangent. The gradient $\nabla g$ is also perpendicular to that tangent, so the two gradients are parallel.
+
+<Derivation title="Why Lagrange multipliers set the gradients parallel" steps={lagrangeSteps} />
+
+<Definition term="Lagrange multiplier method" symbol="\nabla f=\lambda\nabla g,\quad g(x,y)=k">
+To find extreme values of $f(x,y)$ subject to the smooth constraint $g(x,y)=k$ with $\nabla g\neq\mathbf 0$, solve $\nabla f=\lambda\nabla g$ together with $g(x,y)=k$ for $x$, $y$, and $\lambda$. Evaluate $f$ at all candidates and also check points where $\nabla g=\mathbf 0$, where the constraint has corners or endpoints, or where an inequality constraint is not tight.
+</Definition>
+
+<WorkedExample title="Maximizing a product on an ellipse with a Lagrange multiplier" difficulty="Intermediate">
+
+Find the maximum and minimum values of $f(x,y)=xy$ subject to the constraint $x^2+4y^2=8$.
+
+<Step n={1} title="Write the gradient equations">
+Here $\nabla f=\langle y,x\rangle$ and $g(x,y)=x^2+4y^2$ has $\nabla g=\langle 2x,8y\rangle$. The Lagrange condition $\nabla f=\lambda\nabla g$ gives $y=2\lambda x$ and $x=8\lambda y$, together with $x^2+4y^2=8$.
+</Step>
+
+<Step n={2} title="Eliminate lambda and relate x to y">
+Multiply the first equation by $x$ to get $xy=2\lambda x^2$, and multiply the second by $y$ to get $xy=8\lambda y^2$. Hence $2\lambda x^2=8\lambda y^2$. If $\lambda=0$, then $y=0$ from the first equation and $x=0$ from the second, which violates the constraint $0=8$. Therefore $\lambda\neq 0$ and $x^2=4y^2$, so $x=2y$ or $x=-2y$.
+</Step>
+
+<Step n={3} title="Substitute into the constraint">
+If $x=2y$, then $x^2+4y^2=4y^2+4y^2=8y^2=8$, so $y^2=1$, giving $y=\pm 1$ and $x=\pm 2$ with the same sign. The candidates are $(2,1)$ and $(-2,-1)$, each with $f=xy=2$. If $x=-2y$, the constraint again gives $y^2=1$, yielding $(2,-1)$ and $(-2,1)$ with $f=xy=-2$. The constraint ellipse is compact and smooth, and $\nabla g=\langle 2x,8y\rangle$ is never zero on it, so all extrema must appear among these four candidates.
+</Step>
+
+<Step n={4} title="Interpret the answer and lambda">
+The maximum value is $2$ at $(2,1)$ and $(-2,-1)$; the minimum is $-2$ at $(2,-1)$ and $(-2,1)$. At $(2,1)$, $y=2\lambda x$ gives $1=4\lambda$, so $\lambda=1/4$, and the second equation gives $2=8(1/4)(1)=2$, consistent. Geometrically the hyperbola $xy=2$ is tangent to the ellipse at $(2,1)$: the normal to the ellipse $\nabla g=(4,8)$ is parallel to $\nabla f=(1,2)$. The multiplier $\lambda=1/4$ says that if the constraint level $8$ increases by a small amount, the optimal product grows at rate about $1/4$.
+</Step>
+
+</WorkedExample>
+
+Lagrange's method extends to three variables: optimize $f(x,y,z)$ subject to $g(x,y,z)=k$ by solving $\nabla f=\lambda\nabla g$ and $g=k$, four equations in $x,y,z,\lambda$. The level surface of $f$ is tangent to the constraint surface at the optimum. For two constraints $g=k$ and $h=c$, the condition is $\nabla f=\lambda\nabla g+\mu\nabla h$ with both constraints, provided the constraint gradients are independent. Maximizing the volume $V=xyz$ of a box with fixed surface area $2(xy+yz+zx)=A$ yields the cube $x=y=z=\sqrt{A/6}$. Nonlinear systems may have several solutions, so check each candidate and treat boundary or singular points separately; numerical methods use penalty or augmented Lagrangian approximations to the same stationarity conditions.
+
+## 8. Why the gradient points uphill and perpendicular to level curves
+
+<Why question="Why does the gradient point in the direction of steepest increase, and why is it perpendicular to the level curves?">
+  <WhyLevel title="Intuition" depth={1}>
+    Stand on a hillside and look at the contour line through your feet. Walking along the contour keeps altitude constant to first order, so the uphill direction cannot have a component along the contour; the steepest climb points straight across the contours. Among all small steps of the same length, the one pointing uphill across the contours gains the most altitude. The gradient arrow is that direction, scaled by the slope. On a topographic map, the shortest route between contour lines is perpendicular to them, which is why water flows perpendicular to contours and why the gradient is normal to level curves.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    For a unit direction $\mathbf u=\langle u_1,u_2\rangle$, $D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\cos\theta$ is largest along $\nabla f$, zero perpendicular to it, and smallest opposite it. Along a level curve $f$ does not change, so its tangent is perpendicular to $\nabla f$. The linear approximation $f(a+h,b+k)\approx f(a,b)+f_x h+f_y k$ says the first-order change is the dot product of gradient and displacement, largest per unit length when displacement is parallel to the gradient.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    The gradient is the unique vector representing the Fréchet derivative: the linear map $D f(a)(\mathbf v)=f_x v_1+f_y v_2$ satisfies $D f(a)(\mathbf v)=\langle\nabla f(a),\mathbf v\rangle$. Cauchy–Schwarz gives $|D f(a)(\mathbf v)|\le|\nabla f(a)|\,|\mathbf v|$, with equality when $\mathbf v$ is a positive multiple of $\nabla f(a)$. If $\nabla f(a)\neq\mathbf 0$, the implicit function theorem makes the level set $f(x,y)=c$ locally a smooth curve whose tangent $\mathbf r'(t)$ satisfies $\nabla f(a)\cdot\mathbf r'(t)=0$. In higher dimensions the level set is a smooth hypersurface with normal $\nabla f$; where the gradient vanishes, the level set may be singular and perpendicularity needs separate analysis.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Gradient descent steps along the negative gradient because it is the steepest descent direction in the Euclidean metric. Preconditioned methods such as Newton's method or natural gradient change the inner product to a curvature-aware metric so that steepest descent follows the geometry of the loss or statistical model. In physics, electric field is minus the gradient of potential and heat flows opposite the temperature gradient, so the gradient links a scalar field to its flux. In machine learning, backpropagation computes gradients of high-dimensional losses by applying the chain rule to a computation graph, and small steps along the gradient explain how model outputs respond to inputs.
+  </WhyLevel>
+</Why>
+
+## 9. Research connections: gradients in computation and science
+
+<Research>
+Partial derivatives and gradients are among the most heavily used objects in contemporary research. In machine learning, training a neural network minimizes a high-dimensional loss $f(\theta_1,\dots,\theta_n)$ by stochastic gradient descent: each step estimates the gradient from a minibatch and moves opposite it. Reverse-mode automatic differentiation implements the chain rule by propagating derivatives backward through the computation graph, giving every parameter an exact gradient at roughly the cost of a forward pass. Saddle points, plateaus, and ill-conditioned valleys are analyzed with the Hessian and its eigenvalues, and momentum, Adam, and second-order methods modify the update to cope with anisotropic curvature like the elongated bowl in the lab. In physics and engineering, the gradient of a potential gives force or flux, the Laplacian $\Delta f=f_{xx}+f_{yy}$ governs diffusion and electrostatics, and Lagrange multipliers encode constraints in mechanics and optimal control. In economics, the multiplier is a shadow price measuring the marginal value of relaxing a budget. In graphics and computational geometry, level sets and signed distance functions describe evolving interfaces, with the gradient supplying the normal direction. Across these areas the move is the same: approximate locally by a tangent plane, read the gradient, and follow or constrain it.
+</Research>
+
+## 10. Exercises
+
+<Exercise
+  id="calc-ch14-1"
+  kind="numeric"
+  difficulty={1}
+  answer={-0.6}
+  tolerance={0.001}
+  hints={[
+    String.raw`First normalise the direction vector to get a unit vector $\mathbf u$.`,
+    String.raw`Compute $\nabla f(x,y)=\langle 2x+y,\; x+2y\rangle$ at $(1,1)$ and take the dot product with $\mathbf u$.`,
+  ]}
+  solution={String.raw`The direction vector $\mathbf v=\langle 3,-4\rangle$ has length $5$, so the unit direction is $\mathbf u=\langle 3/5,-4/5\rangle$. For $f(x,y)=x^2+xy+y^2$, the gradient is $\nabla f=\langle 2x+y,\;x+2y\rangle$, which at $(1,1)$ equals $\langle 3,3\rangle$. Therefore $D_{\mathbf u}f(1,1)=\nabla f\cdot\mathbf u=3(3/5)+3(-4/5)=9/5-12/5=-3/5=-0.6$. The negative sign means $f$ decreases as you move from $(1,1)$ in the direction of $\mathbf v$.`}
+  wrongAnswers={[
+    { value: -3, explanation: String.raw`You dotted the gradient with the unnormalised vector $\langle 3,-4\rangle$. The directional derivative formula requires a unit vector.` },
+    { value: 0.6, explanation: String.raw`You dropped the negative sign from the second component of the unit direction. Check $(3/5, -4/5)$.` },
+  ]}
+>
+Find the directional derivative of $f(x,y)=x^2+xy+y^2$ at the point $(1,1)$ in the direction of the vector $\mathbf v=\langle 3,-4\rangle$. Give your answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch14-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The gradient is tangent to the level curve through the point.',
+    String.raw`If $\nabla f(a,b)\neq\mathbf 0$, the directional derivative is largest when $\mathbf u$ points along $\nabla f(a,b)$, and its maximum value is $|\nabla f(a,b)|$.`,
+    'The gradient points in the direction in which f decreases most rapidly.',
+    String.raw`Every critical point where $\nabla f=\mathbf 0$ is either a local maximum or a local minimum.`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: String.raw`The gradient is perpendicular to the level curve, not tangent to it. The tangent direction is where the directional derivative vanishes.`,
+    2: String.raw`The gradient points in the direction of steepest increase. The negative gradient points in the direction of steepest decrease.`,
+    3: String.raw`Critical points include saddle points, such as the origin for $f(x,y)=x^2-y^2$. The second derivative test is needed to classify them.`,
+  }}
+  hints={[
+    String.raw`Recall $D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\cos\theta$ for a unit vector $\mathbf u$.`,
+    'Think about the sign of the gradient and about saddle surfaces.',
+  ]}
+  solution={String.raw`For a unit vector $\mathbf u$, $D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\cos\theta$, where $\theta$ is the angle between $\mathbf u$ and $\nabla f$. This is maximized at $\theta=0$, giving value $|\nabla f|$ in the direction of $\nabla f$; minimized at $\theta=\pi$, giving $-|\nabla f|$. The gradient is perpendicular to level curves because $D_{\mathbf T}f=0$ along a tangent direction $\mathbf T$. Critical points need not be extrema: $f(x,y)=x^2-y^2$ has a saddle at the origin.`}
+>
+Which statement is correct for a differentiable function $f(x,y)$ at a point $(a,b)$ with $\nabla f(a,b)\neq\mathbf 0$?
+</Exercise>
+
+<Exercise
+  id="calc-ch14-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Restrict $f$ to the horizontal line through $(a,b)$ by defining $g(t)=f(a+t,b)$.`,
+    String.raw`Apply Fermat's theorem to $g$ at $t=0$, then repeat with $h(t)=f(a,b+t)$.`,
+  ]}
+  solution={String.raw`Suppose $f$ is differentiable on an open set containing $(a,b)$ and has a local maximum at $(a,b)$. For $t$ near $0$, define $g(t)=f(a+t,b)$. Since $(a,b)$ is a local maximum of $f$, $g$ has a local maximum at $t=0$, so by the single-variable first derivative test $g'(0)=0$. On the other hand, by the definition of the partial derivative, $g'(0)=\lim_{t\to 0}(f(a+t,b)-f(a,b))/t=f_x(a,b)$. Hence $f_x(a,b)=0$. Similarly, $h(t)=f(a,b+t)$ has a local maximum at $t=0$, so $h'(0)=f_y(a,b)=0$. Therefore $\nabla f(a,b)=\mathbf 0$. Differentiability is needed so that the partial derivatives exist. A critical point need not be a local maximum or minimum: for $f(x,y)=x^2-y^2$, $\nabla f(0,0)=\mathbf 0$, but $f$ increases away from the origin along the $x$-axis and decreases along the $y$-axis, so the origin is a saddle rather than an extremum.`}
+>
+Prove that if a differentiable function $f(x,y)$ has a local maximum at an interior point $(a,b)$, then $\nabla f(a,b)=\mathbf 0$. Then explain why a critical point need not be a local maximum.
+</Exercise>
+
+<Exercise
+  id="calc-ch14-4"
+  kind="numeric"
+  difficulty={2}
+  answer={2}
+  tolerance={0.001}
+  hints={[
+    String.raw`Set $g(x,y)=x^2+4y^2$ and solve $\nabla f=\lambda\nabla g$ with $f(x,y)=xy$.`,
+    String.raw`Multiplying $y=2\lambda x$ by $x$ and $x=8\lambda y$ by $y$ gives $x^2=4y^2$ once you rule out $\lambda=0$.`,
+  ]}
+  solution={String.raw`Here $\nabla f=\langle y,x\rangle$ and $\nabla g=\langle 2x,8y\rangle$. The equations are $y=2\lambda x$, $x=8\lambda y$, and $x^2+4y^2=8$. Multiplying the first by $x$ and the second by $y$ gives $xy=2\lambda x^2=8\lambda y^2$. If $\lambda=0$, then $x=y=0$, violating the constraint, so $x^2=4y^2$ and $x=\pm 2y$. Substituting $x=2y$ into the ellipse gives $4y^2+4y^2=8$, so $y=\pm 1$ and $xy=2$. Substituting $x=-2y$ gives $xy=-2$. The maximum value is therefore $2$.`}
+  wrongAnswers={[
+    { value: 4, explanation: String.raw`That is the value of the constraint coefficient you might get by forgetting the factor of $1/2$ in the parametrization $x=2\sqrt{2}\cos t$, $y=\sqrt{2}\sin t$, where $xy=2\sin 2t$ has maximum $2$, not $4$.` },
+    { value: 1, explanation: String.raw`That is the value of $y^2$ at the maximizing points, not the product $xy$.` },
+  ]}
+>
+Find the maximum value of $f(x,y)=xy$ subject to the constraint $x^2+4y^2=8$.
+</Exercise>
+
+## 11. Synthesis
+
+Partial derivatives treat a surface as one-variable slices, and the gradient packages those slices into a vector encoding all first-order change. The tangent plane is the linear approximation; differentiability says the remainder vanishes faster than the step length. The chain rule yields $D_{\mathbf u}f=\nabla f\cdot\mathbf u$ and implicit differentiation. Since $D_{\mathbf u}f=|\nabla f|\cos\theta$, the gradient points uphill and is perpendicular to level curves. Critical points are classified by $D=f_{xx}f_{yy}-f_{xy}^2$; gradient descent escapes saddles along negative-curvature directions, and ill-conditioned bowls oscillate unless the learning rate respects the eigenvalue bound. Constrained extrema obey $\nabla f=\lambda\nabla g$, with $\lambda$ measuring sensitivity to relaxing the constraint.
+
+<WorkedExample title="Synthesis check: gradient flow on a quadratic bowl" difficulty="Introductory">
+
+Let $f(x,y)=0.6x^2+1.8y^2$ as in the anisotropic bowl. Find the Hessian and the largest learning rate for which gradient descent converges from every start.
+
+<Step n={1} title="Gradient and Hessian">
+The gradient is $\nabla f=\langle 1.2x,3.6y\rangle$, so $(0,0)$ is the only critical point, with $f(0,0)=0$. The Hessian is $\begin{pmatrix}1.2&0\\0&3.6\end{pmatrix}$, with $D=4.32\gt 0$ and $f_{xx}=1.2\gt 0$, so $(0,0)$ is a strict global minimum.
+</Step>
+
+<Step n={2} title="Gradient descent multipliers">
+A gradient step sends $(x,y)$ to $((1-1.2\eta)x,\;(1-3.6\eta)y)$. Each coordinate evolves independently with multiplier $1-\eta\lambda$, where $\lambda$ is a Hessian eigenvalue.
+</Step>
+
+<Step n={3} title="Stability condition">
+A coordinate converges to zero for every start exactly when $|1-\eta\lambda|\lt 1$, or $0\lt\eta\lt 2/\lambda$. The larger eigenvalue $\lambda=3.6$ gives the stricter bound $\eta\lt 2/3.6\approx 0.5556$. At $\eta=0.2$ both multipliers have magnitude less than one and the run converges. At $\eta=0.6$ the $y$-multiplier is $-1.16$, so the $y$-coordinate oscillates with growing amplitude and the lab reports divergence.
+</Step>
+
+</WorkedExample>
+
+- **Level curves and limits:** level curves encode a surface in the plane; path dependence can destroy a limit, and continuity makes direct substitution valid.
+- **Partial derivatives and tangent plane:** $f_x$ and $f_y$ differentiate along coordinate slices; differentiability makes $z=f(a,b)+f_x(x-a)+f_y(y-b)$ the best linear approximation with remainder $o(\sqrt{h^2+k^2})$.
+- **Chain rule and gradient:** $D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\cos\theta$; the gradient is perpendicular to level curves and points toward steepest increase.
+- **Optimization:** critical points satisfy $\nabla f=0$; the discriminant $D=f_{xx}f_{yy}-f_{xy}^2$ classifies them; gradient descent steps opposite the gradient with learning rate limited by curvature.
+- **Constraints:** Lagrange multipliers solve $\nabla f=\lambda\nabla g$ with $g=k$; $\lambda$ measures how the optimal value responds to relaxing the constraint.
+
+The next chapter reverses the question of this one. Instead of differentiating a function of several variables, it integrates such functions over rectangles, general regions, and solids, turning tangent-plane approximations and coordinate geometry into volumes, masses, moments, and averages through iterated integrals and coordinate changes.
+
+<Synthesis title="Partial derivatives at a glance">
+- **Local linearity:** a differentiable surface is approximated by its tangent plane, with partial derivatives as the two slopes.
+- **Directional change:** the gradient gathers first partials; its dot product with a unit direction gives the directional derivative, maximized along the gradient.
+- **Curvature of a surface:** the Hessian discriminant $D=f_{xx}f_{yy}-f_{xy}^2$ sorts critical points into minima, maxima, and saddles.
+- **Optimization in practice:** gradient descent uses local slope information, while Lagrange multipliers handle constraints by comparing gradients.
+- **Interactive practice:** the gradient lab visualizes perpendicularity of gradient and level curves; the quadratic widget sweeps the Hessian classification; the descent lab exposes learning-rate stability and non-convex basins.
+</Synthesis>

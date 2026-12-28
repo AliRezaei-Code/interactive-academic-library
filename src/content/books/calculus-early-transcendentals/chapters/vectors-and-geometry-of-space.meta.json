@@ -1,0 +1,153 @@
+{
+  "id": "vectors-and-geometry-of-space",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Vectors and the Geometry of Space: Dot Products, Cross Products, and Surfaces",
+  "subtitle": "Three-dimensional coordinates, vector algebra, lines and planes, and the quadric surfaces that organize space",
+  "chapterLabel": "Chapter 12 · Sections 12.1–12.6",
+  "pageRefs": "pp. 864–923 (ch. 12: §§12.1–12.6, Review p. 918, Problems Plus p. 922)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "12"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Two-dimensional analytic geometry: lines, circles, the distance formula, and the law of cosines"
+    },
+    {
+      "label": "Trigonometry, including direction angles, sine, cosine, and the identity sin squared plus cos squared equals one"
+    },
+    {
+      "label": "Solving systems of linear equations and completing the square"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "three-dimensional-coordinates",
+      "label": "Three-dimensional coordinate systems",
+      "description": "Right-handed axes, plotting points in space, the three-dimensional distance formula, and equations of spheres."
+    },
+    {
+      "id": "vectors",
+      "label": "Vectors and their components",
+      "description": "Vectors as directed displacements with magnitude and direction, represented by components, added tip to tail, scaled, and decomposed into unit basis vectors."
+    },
+    {
+      "id": "dot-product",
+      "label": "The dot product and projection",
+      "description": "A scalar product that measures alignment, determines angles through the cosine formula, tests orthogonality, and produces scalar and vector projections."
+    },
+    {
+      "id": "cross-product",
+      "label": "The cross product and the scalar triple product",
+      "description": "A vector product defined by a determinant, perpendicular to both factors with orientation set by the right-hand rule, whose magnitude is a parallelogram area and which combines into a volume through the scalar triple product."
+    },
+    {
+      "id": "lines-and-planes",
+      "label": "Equations of lines and planes",
+      "description": "Vector, parametric, and symmetric equations for lines; point-normal equations for planes; normals from cross products, distance from a point to a plane, and angles between planes."
+    },
+    {
+      "id": "quadric-surfaces",
+      "label": "Cylinders and quadric surfaces",
+      "description": "Surfaces described by quadratic equations in three variables, classified by their traces and standard forms: ellipsoids, paraboloids, cones, hyperboloids, and cylinders."
+    }
+  ],
+  "objectives": [
+    "Describe points in three dimensions using coordinates, compute distances, and find equations of spheres.",
+    "Represent vectors in component form, compute magnitudes and unit vectors, and evaluate sums and scalar multiples.",
+    "Use the dot product to compute angles between vectors, test orthogonality, and calculate scalar and vector projections.",
+    "Compute cross products and scalar triple products to determine normals, parallelogram areas, triangle areas, and parallelepiped volumes.",
+    "Find equations of lines and planes, compute the distance from a point to a plane, and classify quadric surfaces from their equations and traces."
+  ],
+  "definitions": [
+    {
+      "term": "Vector, components, and magnitude",
+      "symbol": "\\mathbf v = \\langle a,b,c\\rangle",
+      "meaning": "A directed quantity with components a, b, c along the coordinate axes, magnitude |v| = sqrt(a^2 + b^2 + c^2), and unit vector v/|v| when v is nonzero."
+    },
+    {
+      "term": "Dot product",
+      "symbol": "\\mathbf u\\cdot\\mathbf v = u_1v_1+u_2v_2+u_3v_3",
+      "meaning": "A scalar equal to |u||v| cos theta, where theta is the angle between u and v. It is positive for acute angles, negative for obtuse angles, zero for orthogonal vectors, and its maximum is |u||v|."
+    },
+    {
+      "term": "Scalar and vector projection",
+      "symbol": "\\operatorname{comp}_{\\mathbf v}\\mathbf u = \\frac{\\mathbf u\\cdot\\mathbf v}{|\\mathbf v|}",
+      "meaning": "The signed length of u along v and the vector projection proj_v u = ((u·v)/|v|^2) v, which is the component of u parallel to v."
+    },
+    {
+      "term": "Cross product",
+      "symbol": "\\mathbf u\\times\\mathbf v = \\det\\begin{vmatrix}\\mathbf i&\\mathbf j&\\mathbf k\\\\u_1&u_2&u_3\\\\v_1&v_2&v_3\\end{vmatrix}",
+      "meaning": "A vector orthogonal to both u and v, oriented by the right-hand rule, with magnitude |u||v| sin theta equal to the area of the parallelogram spanned by u and v. It is anticommutative: v × u = −(u × v)."
+    },
+    {
+      "term": "Scalar triple product",
+      "symbol": "\\mathbf u\\cdot(\\mathbf v\\times\\mathbf w)",
+      "meaning": "The signed determinant of the three vectors, positive when u, v, w form a right-handed triple. Its absolute value is the volume of the parallelepiped spanned by the three vectors, and it is zero exactly when the vectors are coplanar."
+    },
+    {
+      "term": "Plane through a point with normal vector",
+      "symbol": "\\mathbf n\\cdot(\\mathbf r-\\mathbf r_0)=0",
+      "meaning": "The plane through P_0 with nonzero normal n = <a,b,c>; equivalently ax + by + cz = d with d = n·r_0. The distance from a point P to the plane is |n·(P - P_0)|/|n|."
+    },
+    {
+      "term": "Quadric surface and traces",
+      "symbol": "Ax^2+By^2+Cz^2+Dx+Ey+Fz+G=0",
+      "meaning": "A surface defined by a degree-two equation in x, y, z. Traces are intersections with coordinate planes and translate the equation into families of familiar curves that identify the surface."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Magnitude and unit vector",
+      "latex": "|\\mathbf v| = \\sqrt{a^2+b^2+c^2}, \\qquad \\mathbf u_{\\mathbf v} = \\frac{\\mathbf v}{|\\mathbf v|}",
+      "note": "The unit vector keeps the direction of v and scales its length to one."
+    },
+    {
+      "label": "Dot product and angle",
+      "latex": "\\mathbf u\\cdot\\mathbf v = |\\mathbf u||\\mathbf v|\\cos\\theta, \\qquad \\cos\\theta = \\frac{\\mathbf u\\cdot\\mathbf v}{|\\mathbf u||\\mathbf v|}",
+      "note": "Two nonzero vectors are orthogonal exactly when their dot product is zero; the formula follows from the law of cosines."
+    },
+    {
+      "label": "Projection of u onto v",
+      "latex": "\\operatorname{comp}_{\\mathbf v}\\mathbf u = \\frac{\\mathbf u\\cdot\\mathbf v}{|\\mathbf v|}, \\qquad \\operatorname{proj}_{\\mathbf v}\\mathbf u = \\frac{\\mathbf u\\cdot\\mathbf v}{|\\mathbf v|^2}\\mathbf v",
+      "note": "The scalar component is signed; the vector projection is always parallel to v, even when the scalar is negative."
+    },
+    {
+      "label": "Cross product and its magnitude",
+      "latex": "\\mathbf u\\times\\mathbf v = \\langle u_2v_3-u_3v_2,\\ u_3v_1-u_1v_3,\\ u_1v_2-u_2v_1\\rangle, \\qquad |\\mathbf u\\times\\mathbf v| = |\\mathbf u||\\mathbf v|\\sin\\theta",
+      "note": "The magnitude is the area of the parallelogram spanned by u and v, so half of it is the area of the triangle with those sides."
+    },
+    {
+      "label": "Scalar triple product and volume",
+      "latex": "V = |\\mathbf u\\cdot(\\mathbf v\\times\\mathbf w)|",
+      "note": "The determinant of the 3 by 3 matrix with rows u, v, w gives the signed volume; zero means the three vectors lie in one plane."
+    },
+    {
+      "label": "Plane equation and point-to-plane distance",
+      "latex": "\\mathbf n\\cdot(\\mathbf r-\\mathbf r_0)=0, \\qquad D = \\frac{|\\mathbf n\\cdot(\\mathbf P-\\mathbf P_0)|}{|\\mathbf n|}",
+      "note": "The normal n is perpendicular to every direction vector lying in the plane; the distance is the length of the projection of P - P_0 onto n."
+    },
+    {
+      "label": "Standard quadric surfaces",
+      "latex": "\\frac{x^2}{a^2}+\\frac{y^2}{b^2}+\\frac{z^2}{c^2}=1, \\qquad z=\\frac{x^2}{a^2}+\\frac{y^2}{b^2}, \\qquad z=\\frac{y^2}{b^2}-\\frac{x^2}{a^2}",
+      "note": "Ellipsoid, elliptic paraboloid, and hyperbolic paraboloid (saddle); setting one variable constant reveals ellipses, parabolas, or hyperbolas as traces."
+    }
+  ],
+  "researchConnections": [
+    "Computer graphics and geometry processing use dot products for lighting and angle tests, cross products for surface normals and orientation, and scalar triple products for signed mesh volumes.",
+    "Robotics and mechanics express torque as r × F and angular momentum as r × p; rotations in three dimensions are composed with rotation matrices, quaternions, or geometric algebra to avoid coordinate singularities.",
+    "Machine learning represents data as vectors in high-dimensional spaces, uses dot products and cosine similarity to compare embeddings, and describes linear classifiers and kernel methods through inner products and Gram matrices.",
+    "The cross product exists only in three and seven dimensions; the general machinery is the exterior product and Hodge star of differential geometry, which also explains why the cross product behaves as a pseudovector under reflection."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "MultivariableExplorer",
+    "Why"
+  ],
+  "narrationId": "vectors-and-geometry-of-space",
+  "status": "implemented"
+}

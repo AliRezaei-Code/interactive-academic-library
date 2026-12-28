@@ -1,0 +1,161 @@
+{
+  "id": "vector-calculus",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Vector Calculus: Fields, Circulation, Flux, and the Great Integral Theorems",
+  "subtitle": "Line and surface integrals, divergence and curl, Green's, Stokes' and the divergence theorem, and the topology that governs conservative fields",
+  "chapterLabel": "Chapter 16 · Sections 16.1–16.9",
+  "pageRefs": "pp. 1158–1244 (ch. 16: §§16.1–16.9, Summary §16.10, Review p. 1244)",
+  "estimatedMinutes": 52,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "16"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Vectors, dot and cross products, and parameterized curves in two and three dimensions"
+    },
+    {
+      "label": "Partial derivatives, the multivariable chain rule, and gradient fields"
+    },
+    {
+      "label": "Double and triple integrals in rectangular, polar, cylindrical, and spherical coordinates"
+    },
+    {
+      "label": "The single-variable Fundamental Theorem of Calculus"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "vector-fields",
+      "label": "Vector fields",
+      "description": "A rule assigning a vector to each point of a region, represented by arrows whose flow lines trace particle trajectories."
+    },
+    {
+      "id": "divergence-and-curl",
+      "label": "Divergence and curl",
+      "description": "The scalar divergence measures outward flux per unit volume; the vector curl measures circulation per unit area about each axis."
+    },
+    {
+      "id": "line-integrals",
+      "label": "Line integrals of vector fields",
+      "description": "Integrals of the tangential component of a field along an oriented curve, giving work and circulation; normal components give flux along a plane curve."
+    },
+    {
+      "id": "conservative-fields",
+      "label": "Conservative fields and potentials",
+      "description": "Fields of the form F = grad f whose line integrals depend only on endpoints; equivalent to zero curl on a simply connected domain."
+    },
+    {
+      "id": "greens-theorem",
+      "label": "Green's theorem",
+      "description": "Equates circulation or flux around a planar closed curve to a double integral of curl or divergence over the enclosed region."
+    },
+    {
+      "id": "stokes-and-divergence",
+      "label": "Stokes' theorem and the divergence theorem",
+      "description": "Higher-dimensional boundary theorems relating circulation around a boundary curve to curl flux through a spanning surface, and outward flux to the volume integral of divergence."
+    },
+    {
+      "id": "parametric-surfaces",
+      "label": "Parametric surfaces and surface integrals",
+      "description": "Surfaces described by two parameters with area element and normal vector given by the cross product of the tangent vectors."
+    }
+  ],
+  "objectives": [
+    "Compute divergence and curl of vector fields and interpret them as flux and circulation densities using the VectorFieldExplorer lab.",
+    "Evaluate line integrals of vector fields for work and circulation, including orientation and flux along a plane curve.",
+    "Apply the Fundamental Theorem for Line Integrals, test whether a field is conservative, and construct potential functions on simply connected regions.",
+    "Use Green's theorem, Stokes' theorem and the divergence theorem to convert boundary integrals into double, surface, or triple integrals and evaluate them.",
+    "Parameterize surfaces, compute area elements and flux integrals, and explain why orientation and the topology of the domain affect the theorems."
+  ],
+  "definitions": [
+    {
+      "term": "Vector field",
+      "symbol": "\\mathbf F(x,y,z)=(P,Q,R)",
+      "meaning": "A function assigning a vector to each point of a region; the components P, Q, R are scalar functions of the coordinates."
+    },
+    {
+      "term": "Divergence and curl",
+      "symbol": "\\nabla\\cdot\\mathbf F,\\ \\nabla\\times\\mathbf F",
+      "meaning": "Divergence is P_x + Q_y + R_z and measures outward flux per unit volume. Curl is the formal cross product of the del operator with F and measures circulation per unit area about each axis; in the plane its z-component is Q_x - P_y."
+    },
+    {
+      "term": "Line integral of a vector field",
+      "symbol": "\\int_C \\mathbf F\\cdot d\\mathbf r",
+      "meaning": "For an oriented curve r(t), a ≤ t ≤ b, the integral of F(r(t))·r'(t) dt; it computes work and circulation, and reversing orientation negates it."
+    },
+    {
+      "term": "Conservative field and potential",
+      "symbol": "\\mathbf F=\\nabla f",
+      "meaning": "A field that is the gradient of a scalar potential f. Its line integrals are path independent and equal f(end) - f(start)."
+    },
+    {
+      "term": "Green's theorem",
+      "symbol": "\\oint_C P\\,dx+Q\\,dy=\\iint_D(Q_x-P_y)\\,dA",
+      "meaning": "For a positively oriented simple closed curve C bounding D, the circulation equals the double integral of the planar curl; with the rotated field it equates outward flux to the double integral of divergence."
+    },
+    {
+      "term": "Stokes' theorem and divergence theorem",
+      "symbol": "\\oint_C\\mathbf F\\cdot d\\mathbf r=\\iint_S(\\nabla\\times\\mathbf F)\\cdot\\mathbf n\\,dS,\\quad \\oiint_S\\mathbf F\\cdot d\\mathbf S=\\iiint_E\\nabla\\cdot\\mathbf F\\,dV",
+      "meaning": "Stokes relates circulation around an oriented boundary to curl flux through a spanning surface; the divergence theorem relates outward flux through a closed surface to the triple integral of divergence over the enclosed solid."
+    },
+    {
+      "term": "Parametric surface and flux integral",
+      "symbol": "\\mathbf r(u,v),\\ \\mathbf r_u\\times\\mathbf r_v",
+      "meaning": "A surface given by a vector function of two parameters; the area element is the length of r_u × r_v du dv, and flux through the surface is the integral of F·(r_u × r_v) du dv for the chosen orientation."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Line integral in parameterized form",
+      "latex": "\\int_C \\mathbf F\\cdot d\\mathbf r = \\int_a^b \\mathbf F(\\mathbf r(t))\\cdot\\mathbf r'(t)\\,dt = \\int_C P\\,dx+Q\\,dy+R\\,dz",
+      "note": "The field is pulled back to a single-variable integral along the oriented curve; reversing orientation changes the sign."
+    },
+    {
+      "label": "Fundamental Theorem for Line Integrals",
+      "latex": "\\int_C \\nabla f\\cdot d\\mathbf r = f(\\mathbf r(b))-f(\\mathbf r(a))",
+      "note": "Work in a conservative field depends only on the endpoints; for a closed curve the integral is zero."
+    },
+    {
+      "label": "Divergence and curl",
+      "latex": "\\nabla\\cdot\\mathbf F=P_x+Q_y+R_z,\\qquad \\nabla\\times\\mathbf F=(R_y-Q_z,\\;P_z-R_x,\\;Q_x-P_y)",
+      "note": "Divergence is the flux density and curl is the circulation density; both are obtained from first partial derivatives of the components."
+    },
+    {
+      "label": "Green's theorem",
+      "latex": "\\oint_C P\\,dx+Q\\,dy=\\iint_D\\left(\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}\\right)dA",
+      "note": "For the scaled vortex F = (-ay, ax) around a circle of radius R, both sides equal 2πaR²."
+    },
+    {
+      "label": "Stokes' theorem",
+      "latex": "\\oint_C \\mathbf F\\cdot d\\mathbf r=\\iint_S(\\nabla\\times\\mathbf F)\\cdot\\mathbf n\\,dS",
+      "note": "Boundary C is oriented consistently with the unit normal n of S by the right-hand rule."
+    },
+    {
+      "label": "Divergence theorem",
+      "latex": "\\oiint_S \\mathbf F\\cdot d\\mathbf S=\\iiint_E(\\nabla\\cdot\\mathbf F)\\,dV",
+      "note": "For F = k(x, y, z) through a sphere of radius R, the flux and the triple integral both equal 4πkR³."
+    },
+    {
+      "label": "Surface area and flux element",
+      "latex": "dS=\\lVert\\mathbf r_u\\times\\mathbf r_v\\rVert\\,du\\,dv,\\qquad \\iint_S\\mathbf F\\cdot d\\mathbf S=\\iint_D\\mathbf F(\\mathbf r(u,v))\\cdot(\\mathbf r_u\\times\\mathbf r_v)\\,du\\,dv",
+      "note": "The cross product of the tangent vectors supplies both the area scale and the orientation normal."
+    }
+  ],
+  "researchConnections": [
+    "Finite volume methods for conservation laws discretize the divergence theorem on cells, so interior face fluxes cancel and discrete mass, momentum, or charge is conserved exactly.",
+    "Finite element methods for electromagnetism use curl-conforming basis functions so tangential traces cancel across element faces, mirroring the cancellation behind Stokes' theorem.",
+    "Helmholtz–Hodge decompositions built from discrete exterior calculus underlie fluid simulation in computer graphics, where projection enforces divergence-free velocity fields.",
+    "Physics-informed neural networks and neural fields use automatic differentiation to compute divergence and curl residuals, steering learned fields toward solutions of Maxwell's or Navier–Stokes equations."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "VectorFieldExplorer",
+    "Why"
+  ],
+  "narrationId": "vector-calculus",
+  "status": "implemented"
+}

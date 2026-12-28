@@ -6,21 +6,21 @@ Validation has four independent layers:
 
 1. **Engine unit tests (Vitest, 39 tests)** — exact values, edge cases, invalid inputs and convergence behaviour for linear algebra, calculus, probability, complex numbers, quantum states/gates and answer validation.
 2. **Content-integrity tests (Vitest, 5 tests)** — every implemented module has real TOC coverage, required conceptual layers, exercises, definitions, equations, a complete narration script and a valid concept-graph footprint.
-3. **Browser verification (Playwright, 29 tests, real headless Chrome)** — every widget is driven through real inputs and its live readouts are compared to independently known values (listed below). Each test also fails on any console or page error.
-4. **Narration cross-check** — lecture scripts must state the same formulas and numbers as the written chapters and may not contain raw LaTeX in spoken text (`scripts/generate_narration.py` validates all 74 scripts, 0 errors).
+3. **Browser verification (Playwright, 30 tests, real headless Chrome)** — every widget is driven through real inputs and its live readouts are compared to independently known values (listed below), including the new `MultivariableExplorer` lab (vectors, space curve, gradient, double integral). Each test also fails on any console or page error.
+4. **Narration cross-check** — lecture scripts must state the same formulas and numbers as the written chapters and may not contain raw LaTeX in spoken text (`scripts/generate_narration.py` validates all 91 scripts, 0 errors).
 
 Run everything locally:
 
 ```bash
 npm test                              # 44 Vitest tests
 npm run build && npm run preview &    # production build on :4173
-npm run test:e2e                      # 29 Playwright tests
+npm run test:e2e                      # 30 Playwright tests
 npm run narration:validate            # narration schema + spoken-language checks
 npm run audio:validate                # 14/74 generated MP3s + 60 narration-ready, 0 errors
 # npm run audio:validate -- --require-all-audio   # strict gate: currently fails until the 60 newer lectures get MP3s
 ```
 
-**Result (last run, 2026-12-27):** 44/44 unit & content tests pass · 29/29 browser tests pass · 74/74 narration scripts valid (1,068 segments, 159,278 words) · 14/14 generated MP3s decode cleanly with 0 errors and 0 warnings · 60 further lectures are narration-ready for browser voice. The 14 modules marked `complete` were advanced only after review, browser checks and audio validation; the 60 newer modules stay `implemented`.
+**Result (last run, 2026-12-28):** 44/44 unit & content tests pass · 30/30 browser tests pass (all 91 chapters render with 0 KaTeX/console errors; `MultivariableExplorer` driven through its vectors, curve, gradient and double-integral modes) · 91/91 narration scripts valid (1,325 segments, 209,829 words) · 14/14 generated MP3s decode cleanly with 0 errors and 0 warnings · 77 further lectures are narration-ready for browser voice. The 14 modules marked `complete` were advanced only after review, browser checks and audio validation; the 77 newer modules stay `implemented`. **Stewart Calculus is fully linked: 179/179 TOC nodes across 18 modules.**
 
 ---
 
@@ -35,16 +35,16 @@ npm run audio:validate                # 14/74 generated MP3s + 60 narration-read
 | `mathematics/quantum.ts` | Single-qubit states, Bloch vector, Pauli/H/phase/T gates, multi-qubit tensor products, CNOT with arbitrary control/target, measurement probabilities, entanglement check | Bloch parametrisation round-trip; gate action on |0⟩/|1⟩; H+CNOT → Bell state with 50/50 marginals; CNOT on all basis inputs; unnormalised/invalid input rejection (`calculus-quantum.test.ts`, 5 tests) |
 | `assessment/validate.ts` | Numeric answers with tolerance and units, multiple choice, matrix parsing (several bracket formats) & comparison, proof self-assessment | Tolerance boundaries; matrix parsing formats; wrong-dimension rejection (`calculus-quantum.test.ts`) |
 
-Additional content-integrity tests (`tests/engine/content.test.ts`) verify: 74 works catalogued with non-empty TOCs (7,012 nodes, 40,797 pages); 74 implemented modules map to real TOC nodes with honest book status (a book is `complete` only when every node is covered and every module is `complete`);
-- every one of the 74 chapters has the required metadata, narration and deep sections, including 272 uniquely identified exercises and at least four depth levels in its `<Why>` ladder;
-- every one of the 74 narration scripts is complete, spoken-language (no raw LaTeX), with active recall and contextual controls, and at least 1,000 words;
+Additional content-integrity tests (`tests/engine/content.test.ts`) verify: 74 works catalogued with non-empty TOCs (7,012 nodes, 40,797 pages); 91 implemented modules map to real TOC nodes with honest book status (a book is `complete` only when every node is covered and every module is `complete`);
+- every one of the 91 chapters has the required metadata, narration and deep sections, including 352 uniquely identified exercises and at least four depth levels in its `<Why>` ladder;
+- every one of the 91 narration scripts is complete, spoken-language (no raw LaTeX), with active recall and contextual controls, and at least 1,000 words;
 - the 57-concept prerequisite graph is connected and every edge points to a real concept.
 
 ---
 
 ## 2. Per-module review
 
-Each row below records the line-by-line reviewed reference modules (sections 1–14, all `complete`). In addition, **60 newer modules** — one for each of the other 74 works (Hegel, Heidegger, Deleuze & Guattari, CCRU, Lévi, Girard, Afnan, Caminada, Avicenna's Theology/Physics/Canon, 35 computation/engineering/history/life-science/professional works, and the remaining Landau and Canadian doctrine volumes) — were added as `implemented`: each passed `scripts/check_module.mjs` (coverage mapping, required conceptual layers, 2 live `InteractiveEquation` widgets, at least 3 exercises, ≥1,000-word narration schema) and rendered in real Chrome with zero KaTeX/console errors. Their numeric examples were hand-checked by their authors, but they have **not** received the same line-by-line external review as the reference modules and are not claimed as `mathematically-reviewed` or `complete`.
+Each row below records the line-by-line reviewed reference modules (sections 1–14, all `complete`). In addition, **77 newer modules** were added as `implemented`: 60 covering the other works (Hegel, Heidegger, Deleuze & Guattari, CCRU, Lévi, Girard, Afnan, Caminada, Avicenna's Theology/Physics/Canon, 35 computation/engineering/history/life-science/professional works, and the remaining Landau and Canadian doctrine volumes) plus **17 calculus chapters** completing Stewart Calculus (Preview, all missing chapters 1 and 3–11, and multivariable chapters 12–16 plus Appendixes). Each passed `scripts/check_module.mjs` (coverage mapping, required conceptual layers, live computed widgets, ≥3 exercises, ≥1,000-word narration schema) and rendered in real Chrome with zero KaTeX/console errors. The calculus chapters add a dedicated `MultivariableExplorer` smart lab (checked in `widgets.spec.ts` against exact values: u·v = 0.640 → 1.600, helix curvature 0.8909, f(1.1, 0.7) = 0.36, directional derivative 1.1, exact double integral 6.2500 with shrinking Riemann error) alongside `GradientDescentLab`, `VectorFieldExplorer` and `CalculatorWorkbench`. Their numeric examples were hand-checked by their authors, but they have **not** received the same line-by-line external review as the reference modules and are not claimed as `mathematically-reviewed` or `complete`.
 
 ### 1. Landau & Lifshitz, *Mechanics* — The Principle of Least Action (`landau-mechanics/least-action`)
 - **Claims:** action functional $S=\int L\,dt$; Euler–Lagrange equation derived from stationarity for fixed endpoints; free-particle $L=\tfrac12 m v^2$; energy $E=v\partial L/\partial v-L$; cyclic coordinate ⇒ conserved momentum; pendulum small-angle period $2\pi\sqrt{\ell/g}$.
@@ -143,7 +143,7 @@ Each row below records the line-by-line reviewed reference modules (sections 1�
 - **Infinite-well energies** are shown in natural units ($\hbar=m=a=1$), with the scaling to SI stated in the chapter.
 - **Unsupported cases are rejected explicitly.** E.g. non-symmetric 3×3 eigenvalue requests throw a descriptive error shown to the user; invalid normal σ, zero-probability conditioning events, singular matrix solves and unnormalised states all produce explanations rather than silent NaN/garbage.
 - **Exercise "proof" items** are self-assessed against a revealed model solution; they are not machine-graded proofs. Numeric and multiple-choice items are graded by `assessment/validate.ts`; matrix grading is covered by engine tests and the workbench, though no current chapter uses a matrix-kind exercise.
-- **Coverage ≠ completeness.** 74 modules cover 399 of 7,012 catalogued TOC nodes (5.7%) across 74 works. Only three works are fully covered and `complete`: Avicenna's short article (10/10 nodes), Calkin's exercise manual (20/20 nodes) and Griffiths' QM solutions manual (12/12 nodes). Jeffrey's review essay (1/1) and Vernadsky's 1945 essay (2/2) are fully covered in node count but remain `implemented` without generated audio. Every other TOC entry surfaces an explicit "catalogued, not yet written" panel; no chapter text is claimed for it.
+- **Coverage ≠ completeness.** 91 modules cover 567 of 7,012 catalogued TOC nodes (8.1%) across 74 works. Only three works are fully covered and `complete`: Avicenna's short article (10/10 nodes), Calkin's exercise manual (20/20 nodes) and Griffiths' QM solutions manual (12/12 nodes). Stewart Calculus (179/179 nodes, all 18 top-level TOC units), Jeffrey's review essay (1/1) and Vernadsky's 1945 essay (2/2) are fully covered in node count but remain `in-progress` because their modules are `implemented` without generated audio. The remaining 6,445 TOC nodes (including 4,920 in Computation/Mathematics/Physics) surface an explicit "catalogued, not yet written" panel; no chapter text is claimed for them.
 - **No medical/engineering/financial advice claims** are made from the models; the probability examples are pedagogical.
 - **Accessibility & responsiveness** were checked by Playwright (mobile drawer navigation, no horizontal overflow at 390 px, keyboard reachable controls, light/dark themes) rather than a formal WCAG audit.
 
@@ -160,5 +160,6 @@ Each row below records the line-by-line reviewed reference modules (sections 1�
 | 2026-12-27 | Narration scripts (`npm run narration:validate`) | 74/74 valid, 1,068 segments, 159,278 words, 0 errors |
 | 2026-12-27 | Audio validation (`npm run audio:validate`) | 14/74 generated MP3s (185.05 min, 63.54 MB), 60 narration-ready, timestamps and loudness OK, 0 errors, 0 warnings |
 | 2026-12-27 | 60-module expansion (`check_module.mjs` + tests + browser) | 74 works / 74 modules / 272 exercises; all 60 new modules pass the static checker and render in Chrome; status set to `implemented` (no MP3s, no line-by-line mathematical review) |
+| 2026-12-28 | Stewart Calculus full-book smart-UI expansion | New `MultivariableExplorer` lab (vectors, space curve, gradient, double integral) + 17 chapters (Preview, 1, 3–16, Appendixes); Calculus 179/179 nodes linked; 91 modules / 352 exercises; 44/44 Vitest, 30/30 Playwright, 91/91 narration valid, build clean |
 | 2026-12-27 | Calkin and Griffiths solutions companions audit | Line-by-line mathematical audit fixed the listed derivations and artifacts; 14 new exercises verified; both chapters build and render in Chrome with 0 errors |
 | 2026-12-27 | Visual inspection of real screenshots (`docs/screenshots/`) | Light/dark reader, widgets, lecture page, concept graph, mobile verified; sidebar overlay bug found and fixed (`.overlay` class collision renamed to `.modal-overlay`), glass opacity/overflow adjusted |

@@ -1,0 +1,157 @@
+{
+  "id": "sequences-series-and-power-series",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Sequences, Series, and Power Series: From Partial Sums to Functions",
+  "subtitle": "Convergence tests, rigorous remainder estimates, and the representation of functions by power series and Taylor polynomials",
+  "chapterLabel": "Chapter 11 · Sections 11.1–11.11",
+  "pageRefs": "pp. 758–863 (ch. 11: §§11.1–11.11, Review p. 856, Problems Plus p. 860)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "11"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Limits of sequences and functions, including indeterminate forms and l'Hôpital's rule"
+    },
+    {
+      "label": "Improper integrals and integration techniques, especially substitution and partial fractions"
+    },
+    {
+      "label": "Algebraic manipulation of inequalities, absolute values, and telescoping sums"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "sequences",
+      "label": "Sequences and their limits",
+      "description": "Ordered lists of numbers indexed by the natural numbers, their convergence to a limit, and the bounded monotone convergence theorem."
+    },
+    {
+      "id": "series-and-partial-sums",
+      "label": "Series and partial sums",
+      "description": "An infinite sum defined as the limit of its partial sums, with the geometric series as the basic convergent benchmark and the harmonic series as the basic divergent surprise."
+    },
+    {
+      "id": "convergence-tests",
+      "label": "Tests for convergence",
+      "description": "Integral, comparison, limit comparison, ratio, and root tests, each with hypotheses that determine when it applies and what it reveals."
+    },
+    {
+      "id": "alternating-series",
+      "label": "Alternating series and absolute convergence",
+      "description": "Leibniz's alternating series test with its next-term error bound, the distinction between absolute and conditional convergence, and the failure of unrestricted rearrangement."
+    },
+    {
+      "id": "power-series",
+      "label": "Power series and radius of convergence",
+      "description": "Series of the form sum c_n (x minus a)^n, their interval of convergence, endpoint tests, and term-by-term differentiation and integration."
+    },
+    {
+      "id": "taylor-series",
+      "label": "Taylor series and remainder estimates",
+      "description": "Expanding a smooth function in powers of x minus a using derivatives at a, with Lagrange remainder bounds that turn truncation into certified error control."
+    }
+  ],
+  "objectives": [
+    "Determine whether a sequence or series converges, choosing an appropriate test and verifying its hypotheses.",
+    "Estimate the error in a partial sum using integral-test remainder bounds or the alternating series error bound.",
+    "Compute the radius and interval of convergence of a power series, including separate endpoint checks.",
+    "Derive Maclaurin and Taylor series from known series and from the coefficient formula, and state their intervals of validity.",
+    "Bound the error of a Taylor polynomial using the Lagrange remainder and use series to evaluate limits or definite integrals numerically."
+  ],
+  "definitions": [
+    {
+      "term": "Limit of a sequence",
+      "symbol": "\\lim_{n\\to\\infty} a_n = L",
+      "meaning": "For every epsilon greater than 0 there exists an integer N such that n > N implies |a_n - L| < epsilon. The limit depends only on the tail of the sequence."
+    },
+    {
+      "term": "Infinite series and partial sums",
+      "symbol": "\\sum_{n=1}^\\infty a_n = \\lim_{N\\to\\infty} S_N",
+      "meaning": "The series converges to L when the partial sums S_N = a_1 + ... + a_N converge to L. Divergence means the partial sums fail to have a finite limit."
+    },
+    {
+      "term": "Geometric series",
+      "symbol": "\\sum_{n=0}^\\infty a r^n = \\frac{a}{1-r}\\quad(|r|< 1)",
+      "meaning": "Partial sums equal a(1 - r^{N+1})/(1 - r); the series converges when |r| < 1 and diverges when |r| >= 1."
+    },
+    {
+      "term": "Absolute and conditional convergence",
+      "symbol": "\\sum |a_n| < \\infty",
+      "meaning": "A series converges absolutely when the series of absolute values converges; it converges conditionally when the series converges but the absolute-value series diverges. Absolutely convergent series may be rearranged freely, conditionally convergent series may not."
+    },
+    {
+      "term": "Integral test remainder estimate",
+      "symbol": "\\int_{N+1}^\\infty f(x)\\,dx \\le R_N \\le \\int_N^\\infty f(x)\\,dx",
+      "meaning": "If f is continuous, positive, and decreasing on [1, infinity) with f(n) = a_n, then the series and the improper integral converge or diverge together, and the tail after N terms is trapped between the two integrals."
+    },
+    {
+      "term": "Alternating series error bound",
+      "symbol": "|R_N| \\le b_{N+1}",
+      "meaning": "If b_n decreases to 0, the alternating series sum (-1)^{n-1} b_n converges, and the error after N terms is at most the magnitude of the first omitted term."
+    },
+    {
+      "term": "Power series and radius of convergence",
+      "symbol": "\\sum_{n=0}^\\infty c_n (x-a)^n",
+      "meaning": "There is a radius R in [0, infinity] such that the series converges absolutely for |x-a| < R and diverges for |x-a| > R. The endpoints x = a plus or minus R must be tested separately."
+    },
+    {
+      "term": "Taylor series and Lagrange remainder",
+      "symbol": "f(x) = \\sum_{n=0}^\\infty \\frac{f^{(n)}(a)}{n!}(x-a)^n",
+      "meaning": "For a function with derivatives of all orders near a, the Taylor polynomial T_N matches the first N derivatives at a, and the remainder is R_N(x) = f^{(N+1)}(c)(x-a)^{N+1}/(N+1)! for some c between a and x when the next derivative is continuous."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Geometric series",
+      "latex": "\\sum_{n=0}^\\infty a r^n = \\frac{a}{1-r}, \\qquad |r|\\lt 1",
+      "note": "The partial sum is a(1 - r^{N+1})/(1 - r); convergence fails at |r| >= 1 because the terms do not shrink appropriately."
+    },
+    {
+      "label": "p-series",
+      "latex": "\\sum_{n=1}^\\infty \\frac{1}{n^p} \\text{ converges if and only if } p \\gt 1",
+      "note": "The harmonic series p = 1 is the boundary case and diverges logarithmically."
+    },
+    {
+      "label": "Integral test remainder",
+      "latex": "\\int_{N+1}^\\infty f(x)\\,dx \\le R_N \\le \\int_N^\\infty f(x)\\,dx",
+      "note": "Valid for positive, continuous, decreasing f with f(n) = a_n; the bounds bracket the exact tail."
+    },
+    {
+      "label": "Alternating series error",
+      "latex": "|R_N| \\le b_{N+1}",
+      "note": "Requires b_{n+1} <= b_n for all n and b_n -> 0; the error has the sign of the first omitted term."
+    },
+    {
+      "label": "Ratio test for absolute convergence",
+      "latex": "L = \\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_n}\\right|",
+      "note": "Absolute convergence if L < 1, divergence if L > 1, and the test is inconclusive when L = 1."
+    },
+    {
+      "label": "Power series radius from coefficients",
+      "latex": "\\frac{1}{R} = \\lim_{n\\to\\infty}\\left|\\frac{c_{n+1}}{c_n}\\right| \\quad\\text{or}\\quad \\frac{1}{R} = \\limsup_{n\\to\\infty}|c_n|^{1/n}",
+      "note": "Valid when the limit exists for the ratio form; endpoint behavior at |x - a| = R is not determined by R."
+    },
+    {
+      "label": "Taylor series with Lagrange remainder",
+      "latex": "f(x) = \\sum_{n=0}^{N} \\frac{f^{(n)}(a)}{n!}(x-a)^n + \\frac{f^{(N+1)}(c)}{(N+1)!}(x-a)^{N+1}",
+      "note": "The point c lies between a and x and usually depends on x and N."
+    }
+  ],
+  "researchConnections": [
+    "Numerical libraries evaluate exponential, trigonometric, and logarithmic functions through range reduction followed by polynomial or rational approximations; Taylor bounds and minimax or Chebyshev approximation quantify the resulting error.",
+    "Perturbation theory in physics often produces asymptotic series that diverge yet give accurate predictions when truncated optimally; Borel summation and Pade approximants are systematic resummation tools.",
+    "Generating functions and analytic combinatorics encode discrete structures as power series whose coefficients answer counting problems, with the radius of convergence governed by the nearest complex singularity.",
+    "Convergence acceleration methods such as Richardson extrapolation and the Wynn epsilon algorithm use partial-sum structure to extract limits from slowly converging series."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "sequences-series-and-power-series",
+  "status": "implemented"
+}

@@ -88,6 +88,7 @@ All widgets accept optional `title`, `subtitle`, and expose Reset. They live in 
 | `GradientDescentLab` | — | Bowl, saddle, Rosenbrock valley, rippled bowl; real gradient descent from clickable start; canvas heatmap, trajectory, convergence/divergence diagnostics. |
 | `ActionExplorer` | `mass?`, `epsilon?` | Free-particle least action: true vs trial path, exact action parabola, numeric vs analytic values. |
 | `VariationalExplorer` | — | Shortest path (bowed trial curves) and brachistochrone (trial polynomial family vs exact cycloid via Simpson integration and cycloid solver). |
+| `MultivariableExplorer` | `mode='vectors'|'curve'|'gradient'|'integral'`, `title?`, `subtitle?` | Smart multivariable-calculus lab with switchable tabs: 3-D vector dot/cross/projection with axonometric SVG; circular-helix speed/curvature/torsion with tangent arrow; heat-map of f(x,y)=(x²−y²)/2 with gradient and directional-derivative arrows; midpoint Riemann partition vs exact double integral with live error. |
 | `LorentzExplorer` | — | Minkowski diagram with lab/boosted axes & grid, light cone, event B, projections; invariant interval check, classification, time dilation note. |
 | `EnergyLab` | `angle?`, `length?`, `mass?`, `damping?` | RK4 pendulum animation, live energy bars/plot, damping dissipation; pause/play/reset. |
 | `VectorFieldExplorer` | `initialField='vortex'|'radial'|'shear'|'saddle'|'dipole'` | Arrow field, draggable probe, test box; exact vs numerical divergence/curl, flux/area and circulation/area. |

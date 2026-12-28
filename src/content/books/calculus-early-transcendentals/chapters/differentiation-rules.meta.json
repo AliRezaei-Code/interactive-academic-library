@@ -1,0 +1,168 @@
+{
+  "id": "differentiation-rules",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Differentiation Rules: Shortcuts, Chains, and Rates of Change",
+  "subtitle": "From power, product, and quotient rules to the chain rule, implicit differentiation, related rates, and linear approximation",
+  "chapterLabel": "Chapter 3 · Sections 3.1–3.11",
+  "pageRefs": "pp. 208–313 (ch. 3: §§3.1–3.11, Review p. 304, Problems Plus p. 309)",
+  "estimatedMinutes": 55,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "3"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Derivative as a limit of difference quotients and the relation between differentiability and continuity (Chapter 2)"
+    },
+    {
+      "label": "Algebra of polynomials, rational expressions, radicals, exponentials, logarithms, and trigonometric functions"
+    },
+    {
+      "label": "Coordinate geometry of lines and interpreting a slope as a rate of change"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "polynomial-exponential-derivatives",
+      "label": "Power rule and exponential derivatives",
+      "description": "Constant, power, constant-multiple, and sum rules differentiate polynomials and radicals instantly; the natural exponential e^x is its own derivative and b^x has derivative b^x ln b."
+    },
+    {
+      "id": "product-quotient-rules",
+      "label": "Product and quotient rules",
+      "description": "The derivative of a product is f'g + fg', not f'g'; the quotient rule (f'g - fg')/g^2 follows from the product rule and the reciprocal rule."
+    },
+    {
+      "id": "trigonometric-derivatives",
+      "label": "Derivatives of trigonometric functions",
+      "description": "Sine and cosine differentiate into each other with a sign change, and the other four trigonometric derivatives follow from the quotient rule."
+    },
+    {
+      "id": "chain-rule",
+      "label": "The chain rule",
+      "description": "Differentiating a composition multiplies the outer derivative at the inner value by the inner derivative, reflecting how rates of change compound through successive stages."
+    },
+    {
+      "id": "implicit-logarithmic-differentiation",
+      "label": "Implicit and logarithmic differentiation",
+      "description": "Differentiating an equation defining y implicitly yields y' by the chain rule; taking logarithms first simplifies products, quotients, and variable powers such as x^x."
+    },
+    {
+      "id": "rates-growth-related-rates",
+      "label": "Rates of change, exponential growth, and related rates",
+      "description": "Derivatives measure rates in natural and social sciences; exponential growth satisfies y' = ky, and related-rates problems differentiate a geometric relation with respect to time."
+    },
+    {
+      "id": "linear-approximation-hyperbolic",
+      "label": "Linear approximations, differentials, and hyperbolic functions",
+      "description": "The tangent line gives the best first-order approximation L(x) = f(a) + f'(a)(x-a) with error controlled by the second derivative; hyperbolic functions are combinations of exponentials with sinh' = cosh and cosh' = sinh."
+    }
+  ],
+  "objectives": [
+    "Differentiate polynomials, radicals, rational expressions, exponentials, products, quotients, and trigonometric functions using the standard rules.",
+    "Apply the chain rule repeatedly to composite powers, exponentials, trigonometric, logarithmic, and inverse trigonometric functions.",
+    "Use implicit differentiation and logarithmic differentiation to find slopes of implicitly defined curves and derivatives of variable powers.",
+    "Set up and solve related-rates and exponential growth or decay problems, including half-life and doubling-time calculations.",
+    "Construct linear approximations and differentials to estimate function values and changes, with a second-derivative error bound.",
+    "Identify and diagnose common differentiation errors such as the naive product rule and missing chain factors, and differentiate hyperbolic functions."
+  ],
+  "definitions": [
+    {
+      "term": "Power rule",
+      "symbol": "\\frac{d}{dx}x^n = n x^{n-1}",
+      "meaning": "For any real constant n, the derivative of x^n is n times x^(n-1), on intervals where x^n and x^(n-1) are defined. Constants multiply and sums differentiate term by term."
+    },
+    {
+      "term": "Product rule",
+      "symbol": "(fg)' = f'g + fg'",
+      "meaning": "The derivative of a product is the derivative of the first factor times the second, plus the first times the derivative of the second; both factors must be differentiable."
+    },
+    {
+      "term": "Quotient rule",
+      "symbol": "\\left(\\frac{f}{g}\\right)' = \\frac{f'g-fg'}{g^2}",
+      "meaning": "For differentiable f and g with g(x) ≠ 0, the derivative of the quotient has numerator f'g - fg' (note the minus order) and denominator g^2."
+    },
+    {
+      "term": "Chain rule",
+      "symbol": "\\frac{d}{dx}f(g(x)) = f'(g(x))\\,g'(x)",
+      "meaning": "The derivative of a composition is the derivative of the outer function evaluated at the inner function times the derivative of the inner function; in Leibniz notation dz/dx = (dz/dy)(dy/dx)."
+    },
+    {
+      "term": "Implicit differentiation",
+      "symbol": "\\frac{dy}{dx} = -\\frac{F_x}{F_y}",
+      "meaning": "Differentiate both sides of an equation in x and y with respect to x, treating y as a differentiable function of x and applying the chain rule, then solve for dy/dx."
+    },
+    {
+      "term": "Linear approximation and differential",
+      "symbol": "L(x) = f(a) + f'(a)(x-a), \\quad dy = f'(x)\\,dx",
+      "meaning": "The tangent line at a estimates f(x) for x near a; the differential dy estimates the actual change Δy = f(x+dx)-f(x) when x changes by dx."
+    },
+    {
+      "term": "Related rates",
+      "symbol": "\\frac{dQ}{dt} = \\frac{dQ}{dX}\\frac{dX}{dt}",
+      "meaning": "When two quantities linked by an equation both change with time, differentiating the equation with respect to t using the chain rule relates their time derivatives at the same instant."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Power rule and linearity",
+      "latex": "\\frac{d}{dx}x^n = nx^{n-1}, \\qquad \\frac{d}{dx}\\big[cf(x)+kg(x)\\big] = cf'(x)+kg'(x)",
+      "note": "Valid for every real exponent n where the powers are defined; constants differentiate to zero."
+    },
+    {
+      "label": "Exponential derivatives",
+      "latex": "\\frac{d}{dx}e^x = e^x, \\qquad \\frac{d}{dx}b^x = b^x\\ln b",
+      "note": "The natural exponential is its own derivative; any other base contributes a constant factor ln b."
+    },
+    {
+      "label": "Product and quotient rules",
+      "latex": "(fg)' = f'g+fg', \\qquad \\left(\\frac{f}{g}\\right)' = \\frac{f'g-fg'}{g^2}",
+      "note": "The product rule adds two terms; the quotient rule subtracts and squares the original denominator."
+    },
+    {
+      "label": "Trigonometric derivatives",
+      "latex": "(\\sin x)'=\\cos x, \\quad (\\cos x)'=-\\sin x, \\quad (\\tan x)'=\\sec^2 x",
+      "note": "With x in radians; the remaining derivatives follow from the quotient rule: (sec x)' = sec x tan x, (csc x)' = -csc x cot x, (cot x)' = -csc² x."
+    },
+    {
+      "label": "Chain rule",
+      "latex": "\\frac{d}{dx}f(g(x)) = f'(g(x))g'(x), \\qquad \\frac{dz}{dx} = \\frac{dz}{dy}\\frac{dy}{dx}",
+      "note": "Differentiate the outside, leave the inside alone, and multiply by the derivative of the inside."
+    },
+    {
+      "label": "Logarithm and inverse trigonometric derivatives",
+      "latex": "(\\ln x)' = \\frac{1}{x}, \\quad (\\log_b x)' = \\frac{1}{x\\ln b}, \\quad (\\arcsin x)' = \\frac{1}{\\sqrt{1-x^2}}, \\quad (\\arctan x)' = \\frac{1}{1+x^2}",
+      "note": "For composites, (ln g(x))' = g'(x)/g(x). The arcsin derivative is defined for x strictly between -1 and 1; the arctan derivative for all real x."
+    },
+    {
+      "label": "Implicit differentiation of a circle",
+      "latex": "x^2+y^2=25 \\implies 2x+2y\\frac{dy}{dx}=0 \\implies \\frac{dy}{dx}=-\\frac{x}{y}",
+      "note": "At (3,4) the slope is -3/4 and the tangent is 3x+4y=25; at (5,0) the formula has a zero denominator and the tangent is vertical."
+    },
+    {
+      "label": "Exponential growth and related rates",
+      "latex": "y' = ky \\implies y(t)=y_0e^{kt}, \\qquad V=\\frac{4}{3}\\pi r^3 \\implies \\frac{dV}{dt}=4\\pi r^2\\frac{dr}{dt}",
+      "note": "Half-life is ln 2/|k|; for a balloon with dr/dt = 2 cm/s, dV/dt = 200π ≈ 628.319 cm³/s when r = 5 cm."
+    },
+    {
+      "label": "Linear approximation, differential, and hyperbolic derivatives",
+      "latex": "L(x)=f(a)+f'(a)(x-a), \\quad dy=f'(x)dx, \\quad (\\sinh x)'=\\cosh x, \\quad (\\cosh x)'=\\sinh x",
+      "note": "For √x at a = 4, L(4.2) = 2.05 while √4.2 ≈ 2.04939; the error is about 0.00061, within the bound 0.000625."
+    }
+  ],
+  "researchConnections": [
+    "Reverse-mode automatic differentiation implements the chain rule on computation graphs and computes gradients of a scalar loss with respect to millions of parameters, powering neural network training.",
+    "Implicit differentiation appears in implicit neural representations, physics-constrained learning, and sensitivity analysis of equations that are solved numerically rather than written as explicit formulas.",
+    "Related-rates reasoning generalizes to sensitivity analysis and adjoint methods for differential equations, where time derivatives of coupled quantities are tracked through a model.",
+    "Hyperbolic functions describe hanging cables, special-relativistic rapidity and Lorentz factors, and appear in the solutions of wave and heat equations; exponential growth and decay model populations, finance, and radioactive processes."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "differentiation-rules",
+  "status": "implemented"
+}

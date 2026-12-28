@@ -1,0 +1,385 @@
+export const crossAreaSteps = [
+  {
+    op: 'Write the squared magnitude of the cross product from its components',
+    from: String.raw`\mathbf u\times\mathbf v = \langle u_2v_3-u_3v_2,\ u_3v_1-u_1v_3,\ u_1v_2-u_2v_1\rangle`,
+    to: String.raw`|\mathbf u\times\mathbf v|^2 = (u_2v_3-u_3v_2)^2 + (u_3v_1-u_1v_3)^2 + (u_1v_2-u_2v_1)^2`,
+    why: String.raw`The squared magnitude of a vector is the sum of the squares of its components. Substituting the three determinant components gives an expression purely in the six scalar components of $\mathbf u$ and $\mathbf v$.`,
+  },
+  {
+    op: 'Expand the squares and regroup',
+    from: String.raw`|\mathbf u\times\mathbf v|^2 = (u_2v_3-u_3v_2)^2 + (u_3v_1-u_1v_3)^2 + (u_1v_2-u_2v_1)^2`,
+    to: String.raw`|\mathbf u\times\mathbf v|^2 = |\mathbf u|^2|\mathbf v|^2 - (\mathbf u\cdot\mathbf v)^2`,
+    why: String.raw`Expanding each square produces six squared products $u_i^2v_j^2$ with $i\neq j$ and three negative cross terms $-2u_iu_jv_iv_j$. The product $|\mathbf u|^2|\mathbf v|^2=(u_1^2+u_2^2+u_3^2)(v_1^2+v_2^2+v_3^2)$ contains all nine squared products, including the diagonal ones $u_1^2v_1^2+u_2^2v_2^2+u_3^2v_3^2$. Subtracting $(\mathbf u\cdot\mathbf v)^2=(u_1v_1+u_2v_2+u_3v_3)^2$ removes those diagonal squares and produces exactly the three negative cross terms, leaving the expanded cross-product expression.`,
+    identity: String.raw`|\mathbf u|^2|\mathbf v|^2 = \sum_{i,j=1}^{3} u_i^2v_j^2, \qquad (\mathbf u\cdot\mathbf v)^2 = \sum_{i=1}^{3}u_i^2v_i^2 + 2\sum_{i\lt j}u_iu_jv_iv_j`,
+  },
+  {
+    op: 'Replace the dot product using the angle formula',
+    from: String.raw`|\mathbf u\times\mathbf v|^2 = |\mathbf u|^2|\mathbf v|^2 - (\mathbf u\cdot\mathbf v)^2`,
+    to: String.raw`|\mathbf u\times\mathbf v|^2 = |\mathbf u|^2|\mathbf v|^2 - |\mathbf u|^2|\mathbf v|^2\cos^2\theta = |\mathbf u|^2|\mathbf v|^2\sin^2\theta`,
+    why: String.raw`For nonzero vectors, the dot product satisfies $\mathbf u\cdot\mathbf v=|\mathbf u||\mathbf v|\cos\theta$, where $\theta\in[0,\pi]$ is the angle between them. Substituting this into the identity and factoring $|\mathbf u|^2|\mathbf v|^2$ gives $|\mathbf u|^2|\mathbf v|^2(1-\cos^2\theta)$, and the Pythagorean identity $1-\cos^2\theta=\sin^2\theta$ finishes the algebra.`,
+    identity: String.raw`\mathbf u\cdot\mathbf v = |\mathbf u||\mathbf v|\cos\theta, \qquad 1-\cos^2\theta=\sin^2\theta`,
+  },
+  {
+    op: 'Take the nonnegative square root',
+    from: String.raw`|\mathbf u\times\mathbf v|^2 = |\mathbf u|^2|\mathbf v|^2\sin^2\theta`,
+    to: String.raw`|\mathbf u\times\mathbf v| = |\mathbf u||\mathbf v|\sin\theta`,
+    why: String.raw`Both sides are nonnegative and $\sin\theta\ge 0$ on $0\le\theta\le\pi$, so taking the positive square root is legitimate. The result also covers the zero vector case by continuity: if either vector is zero, both sides vanish.`,
+    geometry: String.raw`Place $\mathbf u$ and $\mathbf v$ with their tails together. The parallelogram they span has base $|\mathbf u|$ and perpendicular height $|\mathbf v|\sin\theta$. Its area is base times height, which is $|\mathbf u||\mathbf v|\sin\theta$. Therefore $|\mathbf u\times\mathbf v|$ equals the area of that parallelogram, and half of it equals the area of the triangle with sides $\mathbf u$ and $\mathbf v$.`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable with two- and three-dimensional coordinate geometry, especially the distance formula and equations of circles, and with right-triangle trigonometry and the law of cosines. You need to solve small systems of linear equations and complete the square. The chapter introduces vectors from scratch; the derivative and integral ideas recalled at the end prepare you for vector-valued functions in the next chapter.
+</PrereqNote>
+
+Flat paper cannot hold a bridge, a flight path, or a force balanced at a joint, so geometry must move into three dimensions. Yet moving to three dimensions is not merely adding a third coordinate. Two points in space determine a displacement with both length and direction; two displacements determine an angle and a plane; three displacements determine a volume. The objects that package these ideas are vectors, and the operations that measure them are the dot product and the cross product.
+
+Vectors appear wherever a quantity has both size and direction: velocity, force, momentum, displacement, or an embedding of a document in feature space. The dot product turns two vectors into a number recording alignment, the source of angles, orthogonality, and projection. The cross product, special to three dimensions, turns two vectors into a perpendicular vector whose length is the area of the parallelogram they span. Together these products write lines, planes, areas, and volumes in compact algebraic form.
+
+The final ingredient is curved surfaces in space. A quadratic equation in three variables can produce an ellipsoid, paraboloid, cone, or hyperboloid, and slicing the surface with coordinate planes reveals its shape through traces. These surfaces appear as level sets of functions of two variables, as constraints in optimization, and as the geometry of orbits and reflectors.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 12, pp. 864–923.</SourceRef>
+
+## 1. Three-dimensional coordinates and vectors
+
+A point in space is an ordered triple $(x,y,z)$. The coordinate axes meet at the origin, and the standard **right-handed** convention orients the positive $x$-axis, $y$-axis, and $z$-axis so that curling the fingers of the right hand from the positive $x$-axis toward the positive $y$-axis makes the thumb point along the positive $z$-axis. The three coordinate planes $x=0$, $y=0$, and $z=0$ divide space into eight octants. The distance formula follows from applying the Pythagorean theorem twice: the distance between $P(x_1,y_1,z_1)$ and $Q(x_2,y_2,z_2)$ is
+
+$$
+|PQ| = \sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}.
+$$
+
+Setting this distance equal to a constant radius gives the equation of a sphere. For example, $x^2+y^2+z^2-2x+4y=4$ becomes, after completing the square in $x$ and $y$, $(x-1)^2+(y+2)^2+z^2=9$. This is a sphere of radius $3$ centered at $(1,-2,0)$. Notice that the variable $z$ had no linear term, so no shift in $z$ is needed; the center's $z$-coordinate is $0$.
+
+A vector is a directed displacement. The displacement from $P$ to $Q$ has components $\langle x_2-x_1,y_2-y_1,z_2-z_1\rangle$; the same triple describes the position vector from the origin to that point. Two vectors are equal when their components are equal, regardless of where they are drawn. This translation invariance is why vector algebra uses components: geometric statements about directions and lengths become arithmetic on triples.
+
+<Definition term="Vector, components, and magnitude" symbol="\mathbf v = \langle a,b,c\rangle">
+A vector in space is an ordered triple $\mathbf v=\langle a,b,c\rangle$ of real numbers, called its components. Its magnitude or length is $|\mathbf v|=\sqrt{a^2+b^2+c^2}$, and its length in the plane follows by setting one component to zero. If $\mathbf v\neq\mathbf 0$, the unit vector in the direction of $\mathbf v$ is $\mathbf u_{\mathbf v}=\mathbf v/|\mathbf v|$, which has length $1$ and the same direction. The standard basis vectors are $\mathbf i=\langle 1,0,0\rangle$, $\mathbf j=\langle 0,1,0\rangle$, and $\mathbf k=\langle 0,0,1\rangle$, and $\mathbf v=a\mathbf i+b\mathbf j+c\mathbf k$.
+</Definition>
+
+Vector addition is componentwise and places the tail of one arrow at the tip of the other to form the parallelogram diagonal. Scalar multiplication stretches or shrinks a vector, reversing it when the scalar is negative. Both operations satisfy the usual associative, commutative, and distributive laws, with zero vector $\mathbf 0=\langle 0,0,0\rangle$ as identity. The displacement from $P$ to $Q$ is $\overrightarrow{PQ}=\mathbf r_Q-\mathbf r_P$, and the midpoint of $PQ$ has position vector $\frac{1}{2}(\mathbf r_P+\mathbf r_Q)$.
+
+<Intuition>
+A vector is a recipe for travel: go $a$ units along $x$, $b$ along $y$, and $c$ along $z$. Adding vectors follows one recipe after another. Multiplying by a scalar changes how far you travel along the same line, or reverses direction for a negative scalar. Magnitude is straight-line length. In two dimensions a vector is an arrow on a map, in three it is an arrow in a room, and in machine learning it is a list of many features with no picture at all; the algebra is identical.
+</Intuition>
+
+## 2. The dot product: angle, orthogonality, and projection
+
+The dot product combines two vectors into a single number. There are two equivalent formulas, one algebraic and one geometric, and the equality between them is the law of cosines in disguise.
+
+<Definition term="Dot product" symbol="\mathbf u\cdot\mathbf v = u_1v_1+u_2v_2+u_3v_3">
+For $\mathbf u=\langle u_1,u_2,u_3\rangle$ and $\mathbf v=\langle v_1,v_2,v_3\rangle$, the dot product is the scalar $\mathbf u\cdot\mathbf v=u_1v_1+u_2v_2+u_3v_3$. It satisfies $\mathbf u\cdot\mathbf v=|\mathbf u||\mathbf v|\cos\theta$, where $\theta\in[0,\pi]$ is the angle between $\mathbf u$ and $\mathbf v$. Consequently $\mathbf u\cdot\mathbf u=|\mathbf u|^2$, and two nonzero vectors are orthogonal exactly when their dot product is zero.
+</Definition>
+
+The angle formula follows from the triangle with sides $\mathbf u$, $\mathbf v$, and $\mathbf u-\mathbf v$. The law of cosines gives $|\mathbf u-\mathbf v|^2=|\mathbf u|^2+|\mathbf v|^2-2|\mathbf u||\mathbf v|\cos\theta$; expanding $|\mathbf u-\mathbf v|^2=|\mathbf u|^2+|\mathbf v|^2-2\mathbf u\cdot\mathbf v$ and comparing yields $\mathbf u\cdot\mathbf v=|\mathbf u||\mathbf v|\cos\theta$. The argument uses only algebraic properties of the dot product and the law of cosines, so it works in every dimension.
+
+The sign records the angle: positive for acute, negative for obtuse, zero for right. Cauchy–Schwarz, $|\mathbf u\cdot\mathbf v|\le|\mathbf u||\mathbf v|$, is the statement $|\cos\theta|\le 1$, with equality only when one vector is a scalar multiple of the other. Thus $\cos\theta=\frac{\mathbf u\cdot\mathbf v}{|\mathbf u||\mathbf v|}$, the formula used by the **Multivariable Explorer**. For example, $\mathbf u=\langle 1,2,2\rangle$ and $\mathbf v=\langle 2,-1,0\rangle$ have dot product $2-2+0=0$, so they are orthogonal even though neither is zero.
+
+The dot product extracts the component of $\mathbf u$ along $\mathbf v$. The signed length is the scalar projection $\operatorname{comp}_{\mathbf v}\mathbf u=\frac{\mathbf u\cdot\mathbf v}{|\mathbf v|}=|\mathbf u|\cos\theta$. Multiplying by the unit vector $\mathbf v/|\mathbf v|$ gives the vector projection $\operatorname{proj}_{\mathbf v}\mathbf u=\frac{\mathbf u\cdot\mathbf v}{|\mathbf v|^2}\mathbf v$. The orthogonal decomposition is $\mathbf u=\operatorname{proj}_{\mathbf v}\mathbf u+(\mathbf u-\operatorname{proj}_{\mathbf v}\mathbf u)$, and the second term is orthogonal to $\mathbf v$ because its dot product with $\mathbf v$ is $\mathbf u\cdot\mathbf v-\mathbf u\cdot\mathbf v=0$.
+
+<InteractiveEquation
+  title="Dot product, angle, and projection of u onto the fixed vector v = ⟨2, 1, 2⟩"
+  formula={String.raw`\mathbf u\cdot\mathbf v=2a+b+2c,\quad |\mathbf u|=\sqrt{a^2+b^2+c^2},\quad \cos\theta=\frac{\mathbf u\cdot\mathbf v}{3|\mathbf u|},\quad \operatorname{proj}_{\mathbf v}\mathbf u=\frac{\mathbf u\cdot\mathbf v}{9}\langle 2,1,2\rangle`}
+  symbols={[
+    { symbol: 'a, b, c', label: 'Components of u', meaning: 'The sliders set u = ⟨a, b, c⟩ while v = ⟨2, 1, 2⟩ stays fixed with length 3.' },
+    { symbol: '\\theta', label: 'Angle between u and v', meaning: 'Computed from cos θ = (u·v)/(|u||v|), clamped to the interval from −1 to 1 before taking the inverse cosine.' },
+    { symbol: '\\operatorname{proj}', label: 'Vector projection', meaning: 'The component of u parallel to v, equal to (u·v/|v|²)v. Its signed scalar length is (u·v)/3.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'u₁ = a', min: -3, max: 3, step: 0.25, defaultValue: 1.5 },
+    { key: 'b', label: 'u₂ = b', min: -3, max: 3, step: 0.25, defaultValue: 1 },
+    { key: 'c', label: 'u₃ = c', min: -3, max: 3, step: 0.25, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const b = v.b;
+    const c = v.c;
+    const dot = 2 * a + b + 2 * c;
+    const nu = Math.sqrt(a * a + b * b + c * c);
+    const nv = 3;
+    const cos = nu > 1e-9 ? Math.max(-1, Math.min(1, dot / (nu * nv))) : 0;
+    const angle = (Math.acos(cos) * 180) / Math.PI;
+    const scalar = dot / nv;
+    const px = (dot / 9) * 2;
+    const py = (dot / 9) * 1;
+    const pz = (dot / 9) * 2;
+    const orthogonal = Math.abs(dot) < 1e-9;
+    const verdict = nu < 1e-9 ? 'u is the zero vector: angle and projection are undefined' : orthogonal ? 'Orthogonal: u·v = 0, so the angle is 90°' : 'Projection uses (u·v)/9 times ⟨2, 1, 2⟩';
+    return [
+      { label: 'u · v', value: dot.toFixed(3), tone: orthogonal ? 'green' : 'accent' },
+      { label: '|u|', value: nu.toFixed(3) },
+      { label: 'Angle θ', value: angle.toFixed(1) + '°' },
+      { label: 'Scalar projection u on v', value: scalar.toFixed(3) },
+      { label: 'Vector projection', value: `(${px.toFixed(2)}, ${py.toFixed(2)}, ${pz.toFixed(2)})` },
+      { label: 'Orthogonality verdict', value: verdict, tone: orthogonal ? 'green' : undefined },
+    ];
+  }}
+  note="At the default u = ⟨1.5, 1, 0.5⟩, the dot product is 5, |u| is about 1.871, and the angle is about 27 degrees. Raise b to make u point more toward v and watch the angle shrink; set a = 1, b = 0, c = −1 to make the dot product 2 − 2 = 0 and the angle exactly 90 degrees, with the projection collapsing to the origin. Flip the signs of a and c to make the dot product negative so u points against v: the vector projection reverses direction and the scalar projection becomes negative, while the formula remains unchanged. This is the exact computation behind work W = F · d and behind cosine similarity in vector retrieval."
+/>
+
+Work is the classical application. If a constant force $\mathbf F$ moves an object through displacement $\mathbf d$, only the component along $\mathbf d$ contributes, so $W=\mathbf F\cdot\mathbf d=|\mathbf F||\mathbf d|\cos\theta$. Pushing perpendicular to the motion does no work. Direction cosines are $\cos\alpha=\frac{\mathbf v\cdot\mathbf i}{|\mathbf v|}$, $\cos\beta=\frac{\mathbf v\cdot\mathbf j}{|\mathbf v|}$, $\cos\gamma=\frac{\mathbf v\cdot\mathbf k}{|\mathbf v|}$, and they satisfy $\cos^2\alpha+\cos^2\beta+\cos^2\gamma=1$.
+
+## 3. The cross product: area, volume, and orientation
+
+The dot product produces a scalar from two vectors. In three-dimensional space there is a second product that produces a vector, and its geometry is perpendicularity and area.
+
+<Definition term="Cross product" symbol="\mathbf u\times\mathbf v">
+For $\mathbf u=\langle u_1,u_2,u_3\rangle$ and $\mathbf v=\langle v_1,v_2,v_3\rangle$, the cross product is $\mathbf u\times\mathbf v=\langle u_2v_3-u_3v_2,\ u_3v_1-u_1v_3,\ u_1v_2-u_2v_1\rangle$, the expansion of the determinant $\det\begin{vmatrix}\mathbf i&\mathbf j&\mathbf k\\u_1&u_2&u_3\\v_1&v_2&v_3\end{vmatrix}$ along its first row. The cross product is orthogonal to both $\mathbf u$ and $\mathbf v$, its direction is given by the right-hand rule, its magnitude is $|\mathbf u\times\mathbf v|=|\mathbf u||\mathbf v|\sin\theta$, and $\mathbf v\times\mathbf u=-(\mathbf u\times\mathbf v)$.
+</Definition>
+
+To check orthogonality, dot $\mathbf u\times\mathbf v$ with $\mathbf u$: the first component contributes $u_1u_2v_3-u_1u_3v_2$, the second $u_2u_3v_1-u_1u_2v_3$, and the third $u_3u_1v_2-u_2u_3v_1$; each term appears once with each sign, so the sum is zero. The dot with $\mathbf v$ cancels similarly. The right-hand rule picks one of the two perpendicular directions: fingers along $\mathbf u$, curl toward $\mathbf v$, thumb along $\mathbf u\times\mathbf v$. In a right-handed system $\mathbf i\times\mathbf j=\mathbf k$, $\mathbf j\times\mathbf k=\mathbf i$, $\mathbf k\times\mathbf i=\mathbf j$.
+
+<Derivation title="Why the magnitude of u cross v is the area of the parallelogram" steps={crossAreaSteps} />
+
+The direction and magnitude package normal, area, and volume. A normal to any plane containing $\mathbf u$ and $\mathbf v$ is $\mathbf u\times\mathbf v$, and parallel vectors have cross product zero. The triangle with sides $\mathbf u$ and $\mathbf v$ has area $\frac{1}{2}|\mathbf u\times\mathbf v|$. In physics, torque is $\boldsymbol{\tau}=\mathbf r\times\mathbf F$ and angular momentum is $\mathbf L=\mathbf r\times\mathbf p$; anticommutativity explains why reversing the factors reverses the rotation vector, and why the cross product is a pseudovector under reflection.
+
+The scalar triple product $\mathbf u\cdot(\mathbf v\times\mathbf w)$ equals the determinant of the $3\times 3$ matrix with rows $\mathbf u,\mathbf v,\mathbf w$. Its absolute value is the parallelepiped volume: $|\mathbf v\times\mathbf w|$ is the base area, and the dot with $\mathbf u$ multiplies by the perpendicular height. The sign is positive for a right-handed triple. If the vectors lie in one plane, the volume is zero, so $\mathbf u\cdot(\mathbf v\times\mathbf w)=0$ tests coplanarity.
+
+<MultivariableExplorer mode="vectors" title="Vectors and the geometry of space" subtitle="Adjust the six components of u and v to explore dot products, angles, cross products, and the parallelogram they span in three dimensions." />
+
+At the default $\mathbf u=\langle 1.6,0.8,0.4\rangle$ and $\mathbf v=\langle -0.6,1.5,1.0\rangle$, the readout gives $\mathbf u\cdot\mathbf v=0.64$, an angle of about $79.4^\circ$, and $\mathbf u\times\mathbf v\approx\langle 0.2,-1.84,2.88\rangle$ with length about $3.423$, the area of the blue parallelogram. The green cross-product arrow is scaled down to fit the frame but keeps its exact direction, perpendicular to the shaded parallelogram. Drag until the dot product is zero to make the vectors orthogonal and the parallelogram a rectangle; make the cross product zero to make the vectors parallel and the area collapse. The other tabs preview a space curve, a gradient, and a double integral.
+
+## 4. Lines and planes in space
+
+A line is fixed by a point $P_0$ with position vector $\mathbf r_0$ and a direction vector $\mathbf v=\langle a,b,c\rangle$: $\mathbf r=\mathbf r_0+t\mathbf v$, or $x=x_0+at$, $y=y_0+bt$, $z=z_0+ct$. Eliminating $t$ gives symmetric equations $\frac{x-x_0}{a}=\frac{y-y_0}{b}=\frac{z-z_0}{c}$ when all components are nonzero. Two lines can intersect, be parallel, or be skew; skew lines are not parallel and never meet because they lie in distinct parallel planes.
+
+A plane is fixed by a point and a normal vector. If $\mathbf n=\langle a,b,c\rangle$ is normal to the plane through $P_0(x_0,y_0,z_0)$, then $P(x,y,z)$ lies on the plane exactly when $\overrightarrow{P_0P}=\mathbf r-\mathbf r_0$ is orthogonal to $\mathbf n$, giving $\mathbf n\cdot(\mathbf r-\mathbf r_0)=0$, or $a(x-x_0)+b(y-y_0)+c(z-z_0)=0$. Expanding gives $ax+by+cz=d$ with $d=\mathbf n\cdot\mathbf r_0$.
+
+<Definition term="Plane and distance from a point to a plane" symbol="\mathbf n\cdot(\mathbf r-\mathbf r_0)=0">
+A plane in space is the set of points $\mathbf r$ satisfying $\mathbf n\cdot(\mathbf r-\mathbf r_0)=0$ for a fixed point $\mathbf r_0$ on the plane and a nonzero normal vector $\mathbf n$. The distance from a point $P$ with position vector $\mathbf r_P$ to the plane is $D=\frac{|\mathbf n\cdot(\mathbf r_P-\mathbf r_0)|}{|\mathbf n|}$. If three noncollinear points $P,Q,R$ are given, a normal is $\overrightarrow{PQ}\times\overrightarrow{PR}$.
+</Definition>
+
+The distance formula is the absolute length of the projection of $\mathbf r_P-\mathbf r_0$ onto $\mathbf n$. The line through $P$ perpendicular to the plane meets it at $Q=P+t\mathbf n$ with $\mathbf n\cdot(Q-P_0)=0$, so $t=-\frac{\mathbf n\cdot(P-P_0)}{|\mathbf n|^2}$ and $|Q-P|=\frac{|\mathbf n\cdot(P-P_0)|}{|\mathbf n|}$. The angle between two planes is the acute angle between their normals; parallel planes have proportional normals, perpendicular planes have orthogonal normals.
+
+<InteractiveEquation
+  title="Cross product, area, scalar triple product, and the plane through P₀ = (1, 0, 0)"
+  formula={String.raw`\mathbf n=\mathbf u\times\mathbf v,\quad A=|\mathbf n|,\quad V=|\mathbf u\cdot(\mathbf v\times\mathbf w)|,\quad D=\frac{|\mathbf n\cdot\overrightarrow{OP_0}|}{|\mathbf n|}`}
+  symbols={[
+    { symbol: '\\mathbf u', label: 'Adjustable vector', meaning: 'The sliders set u = ⟨a, b, c⟩; the other two vectors are fixed at v = ⟨1, −1, 2⟩ and w = ⟨1, 1, 1⟩.' },
+    { symbol: '\\mathbf n', label: 'Normal vector', meaning: 'u × v is perpendicular to both u and v and therefore serves as the normal of a plane through P₀ = (1, 0, 0).' },
+    { symbol: 'V', label: 'Parallelepiped volume', meaning: 'Absolute value of u·(v × w), the scalar triple product. It vanishes exactly when u, v, and w are coplanar.' },
+    { symbol: 'D', label: 'Distance to plane', meaning: 'Distance from the origin to the plane through P₀ with normal n, equal to |n·P₀|/|n| = |n₁|/|n|.' },
+  ]}
+  controls={[
+    { key: 'a', label: 'u₁ = a', min: -3, max: 3, step: 0.25, defaultValue: 2 },
+    { key: 'b', label: 'u₂ = b', min: -3, max: 3, step: 0.25, defaultValue: 1 },
+    { key: 'c', label: 'u₃ = c', min: -3, max: 3, step: 0.25, defaultValue: 0 },
+  ]}
+  readout={(v) => {
+    const a = v.a;
+    const b = v.b;
+    const c = v.c;
+    const nx = 2 * b + c;
+    const ny = c - 2 * a;
+    const nz = -a - b;
+    const area = Math.hypot(nx, ny, nz);
+    const triple = nx + ny + nz;
+    const volume = Math.abs(triple);
+    const distance = area > 1e-9 ? Math.abs(nx) / area : NaN;
+    const uDotV = a - b + 2 * c;
+    return [
+      { label: 'u × v = n', value: `(${nx.toFixed(2)}, ${ny.toFixed(2)}, ${nz.toFixed(2)})`, tone: 'accent' },
+      { label: 'Parallelogram area |u × v|', value: area.toFixed(4), tone: 'green' },
+      { label: 'u · v', value: uDotV.toFixed(2) },
+      { label: 'Scalar triple product u·(v × w)', value: triple.toFixed(3) },
+      { label: 'Parallelepiped volume |triple|', value: volume.toFixed(3) },
+      { label: 'Distance from origin to plane', value: Number.isFinite(distance) ? distance.toFixed(4) : 'undefined (u parallel to v)', tone: Number.isFinite(distance) ? undefined : 'red' },
+    ];
+  }}
+  note="At the default u = ⟨2, 1, 0⟩, the cross product with v = ⟨1, −1, 2⟩ is (2, −4, −3), with area √29 ≈ 5.385. Since n·w = 2 − 4 − 3 = −5, the parallelepiped volume is 5, and the plane through P₀ = (1, 0, 0) has distance |2|/√29 ≈ 0.371 from the origin. Set u = ⟨1, −1, 2⟩ to make u parallel to v: the cross product and area collapse to zero, and the plane becomes undefined because there is no normal. Choose a, b, c so the triple product vanishes to make the three vectors coplanar and flatten the parallelepiped."
+/>
+
+<WorkedExample title="Plane through three points and its distance from the origin" difficulty="Standard">
+
+Find an equation of the plane through $P(1,2,3)$, $Q(2,-1,1)$, and $R(0,1,4)$, and find its distance from the origin and the area of triangle $PQR$.
+
+<Step n={1} title="Build two direction vectors in the plane">
+Subtract coordinates: $\overrightarrow{PQ}=\langle 2-1,\ -1-2,\ 1-3\rangle=\langle 1,-3,-2\rangle$ and $\overrightarrow{PR}=\langle 0-1,\ 1-2,\ 4-3\rangle=\langle -1,-1,1\rangle$. Both vectors lie in the plane and have the same tail $P$.
+</Step>
+
+<Step n={2} title="Cross the two direction vectors to get a normal">
+Compute $\mathbf n=\overrightarrow{PQ}\times\overrightarrow{PR}$. The components are $n_1=(-3)(1)-(-2)(-1)=-3-2=-5$, $n_2=(-2)(-1)-(1)(1)=2-1=1$, and $n_3=(1)(-1)-(-3)(-1)=-1-3=-4$. Thus $\mathbf n=\langle -5,1,-4\rangle$. Multiplying by $-1$ gives the equally valid normal $\langle 5,-1,4\rangle$, and $|\mathbf n|=\sqrt{25+1+16}=\sqrt{42}$.
+</Step>
+
+<Step n={3} title="Write the point-normal equation">
+Using $\mathbf n=\langle 5,-1,4\rangle$ and $P(1,2,3)$, the plane is $5(x-1)-(y-2)+4(z-3)=0$. Expanding gives $5x-5-y+2+4z-12=0$, or $5x-y+4z=15$. Check the other points: $Q(2,-1,1)$ gives $10+1+4=15$, and $R(0,1,4)$ gives $0-1+16=15$, so all three points lie on the plane.
+</Step>
+
+<Step n={4} title="Compute the distance from the origin and the triangle area">
+The distance from the origin to $5x-y+4z-15=0$ is $D=\frac{|{-15}|}{\sqrt{25+1+16}}=\frac{15}{\sqrt{42}}\approx 2.3146$. The parallelogram spanned by $\overrightarrow{PQ}$ and $\overrightarrow{PR}$ has area $|\overrightarrow{PQ}\times\overrightarrow{PR}|=\sqrt{42}$, so triangle $PQR$ has area $\frac{\sqrt{42}}{2}\approx 3.2404$.
+</Step>
+
+</WorkedExample>
+
+## 5. Cylinders and quadric surfaces
+
+A **cylinder** is generated by translating a plane curve along a line not in its plane, which appears whenever one variable is missing from an equation. Thus $y=x^2$ is a parabolic cylinder made of lines parallel to the $z$-axis, and $x^2+z^2=4$ is a circular cylinder of radius $2$ about the $y$-axis. Sketch the generating curve and draw parallel lines through it.
+
+A **quadric surface** is the solution set of a degree-two equation $Ax^2+By^2+Cz^2+Dx+Ey+Fz+G=0$. Completing the square removes linear terms, and **traces**—intersections with coordinate planes or planes parallel to them—reveal the shape: horizontal traces are level curves of $z$, and vertical traces show profiles.
+
+<Definition term="Quadric surface and traces" symbol="Ax^2+By^2+Cz^2+Dx+Ey+Fz+G=0">
+A quadric surface is the solution set in space of a degree-two polynomial equation in three variables. A trace is the intersection of the surface with a plane, most often one of the coordinate planes $x=0$, $y=0$, or $z=0$, or a plane parallel to one of them. Classifying a quadric means identifying the family and its axis or center from the traces and the signs of the squared terms.
+</Definition>
+
+For an **ellipsoid** $\frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1$, every coordinate trace is an ellipse and the surface is bounded; equal semiaxes give a spheroid or sphere. The **elliptic paraboloid** $z=\frac{x^2}{a^2}+\frac{y^2}{b^2}$ opens upward with elliptical horizontal traces and parabolic vertical traces; a satellite dish is a circular paraboloid. The **hyperbolic paraboloid** $z=\frac{y^2}{b^2}-\frac{x^2}{a^2}$ is a saddle: horizontal traces are hyperbolas, and vertical traces are parabolas opening upward in some directions and downward in others.
+
+The **cone** $z^2=\frac{x^2}{a^2}+\frac{y^2}{b^2}$ has two nappes meeting at a vertex, with elliptical horizontal traces and line-pair vertical traces through the vertex. The **hyperboloid of one sheet** $\frac{x^2}{a^2}+\frac{y^2}{b^2}-\frac{z^2}{c^2}=1$ is connected and narrows at $z=0$; horizontal traces are ellipses for every $z$ and vertical traces are hyperbolas. The **hyperboloid of two sheets** $\frac{z^2}{c^2}-\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$ has two disconnected bowls because horizontal traces exist only for $|z|\ge c$. If a squared term is missing, the surface extends as a cylinder along that axis. The sign pattern is the first check: all squared terms with one sign and a positive constant give an ellipsoid; one variable alone to the first power gives a paraboloid; one minus sign among three squared terms gives a hyperboloid; a missing variable gives a cylinder.
+
+## 6. Where vector intuition slips
+
+The algebra of vectors is compact, and small notational mistakes create large geometric errors. The first is treating the dot product as if it produced a vector, or assuming that a zero dot product forces one of the factors to be zero. The second is forgetting that the cross product depends on order and is not associative.
+
+<Counterexample title="The cross product is not associative">
+Let $\mathbf i=\langle 1,0,0\rangle$ and $\mathbf j=\langle 0,1,0\rangle$. Since $\mathbf i\times\mathbf i=\mathbf 0$, the left grouping gives $(\mathbf i\times\mathbf i)\times\mathbf j=\mathbf 0\times\mathbf j=\mathbf 0$. But $\mathbf i\times\mathbf j=\mathbf k$, and $\mathbf i\times(\mathbf i\times\mathbf j)=\mathbf i\times\mathbf k=-\mathbf j$. Thus the groupings disagree. The vector triple product identity $\mathbf a\times(\mathbf b\times\mathbf c)=\mathbf b(\mathbf a\cdot\mathbf c)-\mathbf c(\mathbf a\cdot\mathbf b)$ expands such expressions correctly. Also $\mathbf j\times\mathbf i=-\mathbf k$, so order matters, and $\mathbf i\times\mathbf i=\mathbf 0$ shows that a zero cross product means the vectors are parallel or one is zero.
+</Counterexample>
+
+<Misconception belief="The dot product of two vectors is another vector, and a zero dot product means at least one of the vectors must be the zero vector.">
+The dot product is a scalar, not a vector. It measures alignment: $\mathbf u\cdot\mathbf v=|\mathbf u||\mathbf v|\cos\theta$. A zero dot product means $\cos\theta=0$, so the vectors are perpendicular unless one has length zero. Nonzero orthogonal pairs such as $\mathbf i,\mathbf j$ or $\langle 1,2,2\rangle,\langle 2,-1,0\rangle$ have dot product zero. The vector along another vector is the projection $\operatorname{proj}_{\mathbf v}\mathbf u$, not the dot product. Mixing the scalar dot product with the vector cross product causes sign and dimension errors: work is a scalar from a dot product, torque is a vector from a cross product.
+</Misconception>
+
+<Why question="Why do the dot product and cross product capture angle, area, and orientation, and why is the cross product special to three dimensions?">
+  <WhyLevel title="Intuition" depth={1}>
+    The dot product asks how much of one arrow points along another. Same-direction arrows give the largest positive product, opposite arrows the largest negative product, and perpendicular arrows zero. That is a cosine in disguise. The cross product asks how far apart the arrows spread: it vanishes when they are parallel, reaches the parallelogram area when they are perpendicular, and is a sine in disguise. Two arrows define a flat sheet in space, with two perpendicular directions; the right-hand rule picks one and carries the orientation of the ordered pair.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Both formulas come from expanding squared lengths. The law of cosines on the triangle with sides u, v, and u minus v gives the dot product with cosine. Expanding the components of u cross v and squaring yields |u cross v| squared equals |u| squared times |v| squared minus (u dot v) squared, which becomes |u| squared times |v| squared times sin squared theta. The direction is fixed by requiring u cross v to be orthogonal to both inputs and to satisfy the cyclic rules i cross j equals k, j cross k equals i, k cross i equals j. Swapping the inputs reverses sign, so the determinant definition packages both components and orientation.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: determinants, Gram matrices, and the Hodge star" depth={3}>
+    In components, the dot product is the symmetric bilinear form u transpose v, while the cross product is a bilinear alternating map encoded by the Levi-Civita symbol epsilon sub i j k. The scalar triple product is the determinant with rows u, v, w, the unique alternating trilinear form equal to one on the standard basis; its vanishing means linear dependence, and its absolute value is the parallelotope volume by the Gram determinant. The identity |u cross v| squared equals the determinant of the 2 by 2 Gram matrix with entries u dot u, u dot v, v dot u, v dot v, and its generalization to n vectors connects cross-product areas to higher-dimensional volumes. In exterior algebra u cross v is the Hodge dual of the wedge product u wedge v; the cross product is a vector only because in three dimensions two-forms and vectors have the same dimension. Under reflection the wedge product behaves differently from a true vector, making the cross product a pseudovector.
+  </WhyLevel>
+  <WhyLevel title="Higher dimensions, physics, and applications" depth={4}>
+    In four or more dimensions no binary cross product returns a single vector with all the same properties; the wedge product returns a bivector, and the Hodge star converts it to a vector only after a dimension is specified. In seven dimensions an octonionic cross product exists, tied to the exceptional Lie group G2. In physics, torque and angular momentum are Hodge duals of bivectors, which explains why they do not flip under parity like ordinary vectors. In graphics, cross-product normals govern lighting and culling; in robotics, rotations are represented by matrices or quaternions; in machine learning, dot products in high-dimensional spaces define cosine similarity and kernels, and Gram matrices encode dataset geometry without any picture.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The vector operations are defined algebraically and inherit their geometry from theorems. The dot product is symmetric, bilinear, and positive definite: $\mathbf v\cdot\mathbf v\ge 0$ with equality only for $\mathbf v=\mathbf 0$. Cauchy–Schwarz, $|\mathbf u\cdot\mathbf v|\le|\mathbf u||\mathbf v|$, follows from nonnegativity of $|\mathbf u-t\mathbf v|^2$ as a quadratic in $t$, and guarantees the angle formula defines an angle in $[0,\pi]$. The cross product is bilinear, anticommutative, and orthogonal to its factors; it satisfies the Jacobi and vector triple-product identities but is neither associative nor commutative. The scalar triple product is alternating: swapping two vectors changes its sign, repeating a vector gives zero, and its absolute value is volume because the determinant gives oriented volume. A plane needs a nonzero normal, so three collinear points do not determine a unique plane. For quadrics, completing the square removes linear terms, and the inertia (sign pattern) of the quadratic form classifies the surface, with degenerate cases giving cylinders, planes, or points.
+</Rigor>
+
+## 7. Vectors in graphics, robotics, and machine learning
+
+<Research>
+Vector geometry is the computational substrate of three-dimensional graphics. A triangle mesh stores vertices and computes face normals by crossing edge vectors; the dot product of a normal with a light direction gives diffuse shading, and its sign with a view direction determines visibility. The scalar triple product of three vertex displacements gives the signed volume of a tetrahedron, and summing over a closed mesh computes total volume and orientation, used in mesh repair and CAD. Ray-plane and ray-triangle intersections are linear equations in dot products.
+
+In robotics and mechanics, torque, angular velocity, and angular momentum are cross-product quantities, and rigid-body equations of motion are written in vector form. Implementations convert rotations to quaternions or matrices to avoid singularities and drift; quaternions form a four-dimensional algebra whose imaginary units multiply by the cyclic cross-product rules. In machine learning, objects are embedded as vectors in hundreds or thousands of dimensions, and similarity is the cosine of the angle between them, a normalized dot product. Linear classifiers are hyperplanes defined by a normal vector and threshold, and kernel methods replace the dot product by a positive-definite kernel whose Gram matrix summarizes pairwise inner products. The cross product does not generalize to those dimensions, but determinant and exterior-product ideas do, through differential forms and geometric algebra.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="calc-ch12-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={4.3301}
+  tolerance={0.001}
+  unit="square units"
+  hints={[
+    'Find the parallelogram spanned by u = ⟨2, −1, 1⟩ and v = ⟨1, 3, −2⟩ by computing u × v.',
+    'The triangle area is half the magnitude of the cross product, not the full magnitude.',
+  ]}
+  solution={'Compute $\\mathbf u\\times\\mathbf v=\\langle 2,-1,1\\rangle\\times\\langle 1,3,-2\\rangle$. The components are $(-1)(-2)-(1)(3)=2-3=-1$, $(1)(1)-(2)(-2)=1+4=5$, and $(2)(3)-(-1)(1)=6+1=7$, so $\\mathbf u\\times\\mathbf v=\\langle -1,5,7\\rangle$. Its magnitude is $\\sqrt{(-1)^2+5^2+7^2}=\\sqrt{1+25+49}=\\sqrt{75}=5\\sqrt{3}\\approx 8.6603$, which is the area of the parallelogram spanned by the two vectors. The triangle with those two vectors as sides has exactly half that area: $\\frac{5\\sqrt{3}}{2}\\approx 4.3301$.'}
+  wrongAnswers={[
+    { value: 8.6603, explanation: 'This is the full parallelogram area |u × v|. The triangle with sides u and v occupies half of that parallelogram.' },
+    { value: 2.1651, explanation: 'This is one quarter of the parallelogram area. The triangle is half of the parallelogram, not half of half.' },
+    { value: 4.2426, explanation: 'This equals 3√2, which can come from an arithmetic error in the cross-product components. Recheck (2)(3) − (−1)(1) = 7 in the third component.' },
+  ]}
+>
+Find the area of the triangle with sides $\mathbf u=\langle 2,-1,1\rangle$ and $\mathbf v=\langle 1,3,-2\rangle$. Give the answer as a decimal to four places.
+</Exercise>
+
+<Exercise
+  id="calc-ch12-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    '$\mathbf u\times\mathbf v$ is orthogonal to both $\mathbf u$ and $\mathbf v$.',
+    '$\mathbf u\cdot\mathbf v$ is a vector pointing in the direction of $\mathbf u$.',
+    'If $\mathbf u\cdot\mathbf v=0$, then $\mathbf u=\mathbf 0$ or $\mathbf v=\mathbf 0$.',
+    '$|\mathbf u\times\mathbf v|=|\mathbf u||\mathbf v|$ for all vectors $\mathbf u$ and $\mathbf v$.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The dot product is a scalar, not a vector. Its value records alignment; the vector along u is the projection of v onto u, a different construction.',
+    2: 'A zero dot product means the vectors are orthogonal, or one of them is zero. Nonzero perpendicular pairs such as i and j have dot product zero.',
+    3: 'The magnitude is |u||v| sin θ, which equals |u||v| only when the vectors are perpendicular and sin θ = 1. When they are parallel, the cross product is the zero vector.',
+  }}
+  hints={[
+    'Recall the geometric definition of the cross product direction and magnitude.',
+    'Check each option against simple basis vectors such as i and j, which are orthogonal and both nonzero.',
+  ]}
+  solution={'The cross product $\\mathbf u\\times\\mathbf v$ is constructed to be orthogonal to both factors, with direction fixed by the right-hand rule, so option A is always true for nonzero vectors. The dot product is a scalar, ruling out option B. Two nonzero orthogonal vectors such as $\\mathbf i$ and $\\mathbf j$ have dot product zero, ruling out option C. The magnitude of the cross product is $|\\mathbf u||\\mathbf v|\\sin\\theta$, which equals $|\\mathbf u||\\mathbf v|$ only when $\\sin\\theta=1$; for parallel vectors it is zero, ruling out option D.'}
+>
+For nonzero vectors $\mathbf u$ and $\mathbf v$ in $\mathbb{R}^3$, which statement is always true?
+</Exercise>
+
+<Exercise
+  id="calc-ch12-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Let P₀ be a fixed point in the plane and let n be its normal. Consider the line through P in the direction of n.',
+    'Find the parameter t where that line meets the plane, then compute the distance between P and the intersection point.',
+    'Alternatively, project the vector from P₀ to P onto the unit normal and take the absolute value.',
+  ]}
+  solution={'Let the plane be given by $\\mathbf n\\cdot(\\mathbf r-\\mathbf r_0)=0$ with $\\mathbf n\\neq\\mathbf 0$. The line through $P$ with direction $\\mathbf n$ is $\\mathbf r(t)=\\mathbf r_P+t\\mathbf n$. It meets the plane when $\\mathbf n\\cdot(\\mathbf r_P+t\\mathbf n-\\mathbf r_0)=0$, that is $\\mathbf n\\cdot(\\mathbf r_P-\\mathbf r_0)+t|\\mathbf n|^2=0$, so $t=-\\frac{\\mathbf n\\cdot(\\mathbf r_P-\\mathbf r_0)}{|\\mathbf n|^2}$. Substituting back gives the foot $Q$ of the perpendicular from $P$ to the plane. The distance is $|Q-P|=|t\\mathbf n|=|t||\\mathbf n|=\\frac{|\\mathbf n\\cdot(\\mathbf r_P-\\mathbf r_0)|}{|\\mathbf n|}$. This is also the length of the scalar projection of $\\mathbf r_P-\\mathbf r_0$ onto the unit normal $\\mathbf n/|\\mathbf n|$, since the perpendicular distance to the plane is the component of any displacement from $P_0$ to $P$ along the normal direction. The absolute value is needed because distance is nonnegative.'}
+>
+Prove that the distance from a point $P$ to the plane through $P_0$ with normal vector $\mathbf n\neq\mathbf 0$ is $\dfrac{|\mathbf n\cdot(\mathbf r_P-\mathbf r_0)|}{|\mathbf n|}$.
+</Exercise>
+
+<Exercise
+  id="calc-ch12-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={13}
+  tolerance={0.001}
+  unit="cubic units"
+  hints={[
+    'The volume is the absolute value of the scalar triple product a · (b × c).',
+    'Compute b × c first, where b = ⟨0, 1, 3⟩ and c = ⟨2, 0, 1⟩, then dot the result with a = ⟨1, 2, 0⟩.',
+  ]}
+  solution={'Let $\\mathbf a=\\langle 1,2,0\\rangle$, $\\mathbf b=\\langle 0,1,3\\rangle$, and $\\mathbf c=\\langle 2,0,1\\rangle$. First compute $\\mathbf b\\times\\mathbf c=\\langle (1)(1)-(3)(0),\\ (3)(2)-(0)(1),\\ (0)(0)-(1)(2)\\rangle=\\langle 1,6,-2\\rangle$. Then $\\mathbf a\\cdot(\\mathbf b\\times\\mathbf c)=1(1)+2(6)+0(-2)=1+12=13$. Since the triple product is positive, the parallelepiped volume is $|13|=13$. The volume is not the sum or product of magnitudes; for orthogonal axis-aligned edges it would simply be the product of lengths, but these edges are oblique.'}
+  wrongAnswers={[
+    { value: 6.5, explanation: 'This is half the correct volume, as if computing the volume of a tetrahedron. A parallelepiped has twice the volume of the tetrahedron formed by the same three edge vectors.' },
+    { value: -13, explanation: 'The scalar triple product is −13 or 13 depending on row order, but volume is the absolute value. Using a · (b × c) gives +13 here.' },
+    { value: 0, explanation: 'Zero would mean the three vectors are coplanar. Their triple product is 13, so they span a genuine three-dimensional box.' },
+  ]}
+>
+Find the volume of the parallelepiped determined by $\mathbf a=\langle 1,2,0\rangle$, $\mathbf b=\langle 0,1,3\rangle$, and $\mathbf c=\langle 2,0,1\rangle$.
+</Exercise>
+
+<Exercise
+  id="calc-ch12-5-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.6667}
+  tolerance={0.001}
+  unit="units"
+  hints={[
+    'Use the distance formula D = |n · (P − P₀)|/|n| with n = ⟨2, −1, 2⟩ and d = 3 in the plane equation 2x − y + 2z = 3.',
+    'Evaluate n · P = 2(2) − 1 + 2(−1), subtract 3, take the absolute value, and divide by |n| = √9.',
+  ]}
+  solution={'For the plane $2x-y+2z=3$, take $\\mathbf n=\\langle 2,-1,2\\rangle$ and $P_0$ any point on the plane, so the plane is $\\mathbf n\\cdot\\mathbf r=3$. At $P(2,1,-1)$, $\\mathbf n\\cdot\\mathbf r_P=2(2)-1(1)+2(-1)=4-1-2=1$. Therefore $|\\mathbf n\\cdot\\mathbf r_P-3|=|1-3|=2$. The normal length is $|\\mathbf n|=\\sqrt{4+1+4}=\\sqrt 9=3$. The distance is $D=\\frac{2}{3}\\approx 0.6667$. The sign of $\\mathbf n\\cdot\\mathbf r_P-3$ is negative, confirming that $P$ lies on the side of the plane opposite the origin, but distance uses the absolute value.'}
+  wrongAnswers={[
+    { value: 0.2222, explanation: 'This is 2/9, obtained by dividing by |n|² = 9 instead of |n| = 3. The distance formula divides by the norm, not its square.' },
+    { value: 2, explanation: 'This is |n·r_P − 3| before dividing by |n| = 3. Projection onto the normal must use the unit normal.' },
+    { value: 1.3333, explanation: 'This is 4/3, which can come from computing n·r_P = 4 and ignoring the −1 − 2 terms. Recheck 2(2) − 1(1) + 2(−1) = 1.' },
+  ]}
+>
+Find the distance from the point $P(2,1,-1)$ to the plane $2x-y+2z=3$. Give the answer as a decimal to four places.
+</Exercise>
+
+## 9. Synthesis
+
+Vectors bring direction and magnitude into algebra. A vector in space is an ordered triple whose length is the Euclidean norm; addition is tip-to-tail and scalar multiplication stretches or reverses direction. The dot product produces a scalar measuring alignment through $\mathbf u\cdot\mathbf v=|\mathbf u||\mathbf v|\cos\theta$, gives the orthogonality test $\mathbf u\cdot\mathbf v=0$, and yields scalar and vector projections that decompose a vector into parallel and perpendicular components.
+
+The cross product produces a vector perpendicular to two given vectors, with magnitude $|\mathbf u||\mathbf v|\sin\theta$ equal to the parallelogram area and orientation fixed by the right-hand rule. It is anticommutative and non-associative, and vanishes exactly for parallel vectors. The scalar triple product $\mathbf u\cdot(\mathbf v\times\mathbf w)$ adds volume and tests coplanarity. Lines are specified by a point and direction, planes by a point and normal; three points determine a plane through their cross product, and the distance from a point to a plane is the absolute projection of a displacement onto the unit normal.
+
+Quadric surfaces extend this geometry to curved shapes. Their forms are recognized by completing the square and reading traces: ellipsoids are closed, paraboloids have one linear variable and open along an axis, hyperboloids have mixed signs with one or two sheets, cones pinch at a vertex, and cylinders occur when a variable is absent. The next chapter puts these operations into motion, differentiating and integrating vector-valued functions to describe space curves, velocity, acceleration, arc length, and curvature; the dot and cross products then build the unit tangent, principal normal, binormal, and torsion.
+
+<Synthesis title="Vectors and the geometry of space at a glance">
+- **Coordinates and vectors:** points are triples; distance uses the three-dimensional Pythagorean theorem; $\mathbf v=\langle a,b,c\rangle$ has length $\sqrt{a^2+b^2+c^2}$ and unit vector $\mathbf v/|\mathbf v|$.
+- **Dot product:** $\mathbf u\cdot\mathbf v=u_1v_1+u_2v_2+u_3v_3=|\mathbf u||\mathbf v|\cos\theta$; orthogonal vectors have dot product zero; the projection of $\mathbf u$ onto $\mathbf v$ is $\frac{\mathbf u\cdot\mathbf v}{|\mathbf v|^2}\mathbf v$.
+- **Cross product:** $\mathbf u\times\mathbf v$ is orthogonal to both factors, anticommutative, and has magnitude $|\mathbf u||\mathbf v|\sin\theta$, the area of the spanned parallelogram; half of it is the triangle area.
+- **Volume and coplanarity:** $|\mathbf u\cdot(\mathbf v\times\mathbf w)|$ is the parallelepiped volume and vanishes exactly when the three vectors are coplanar.
+- **Planes and lines:** a plane is $\mathbf n\cdot(\mathbf r-\mathbf r_0)=0$ with distance $\frac{|\mathbf n\cdot(\mathbf r_P-\mathbf r_0)|}{|\mathbf n|}$ from $P$; a line is $\mathbf r=\mathbf r_0+t\mathbf v$.
+- **Quadrics:** completing the square and inspecting traces identifies the ellipsoid, elliptic and hyperbolic paraboloids, cone, one-sheet and two-sheet hyperboloids, and cylinders from the signs of the squared terms and the number of linear variables.
+</Synthesis>

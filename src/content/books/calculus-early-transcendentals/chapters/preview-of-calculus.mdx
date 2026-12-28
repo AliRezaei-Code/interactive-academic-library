@@ -1,0 +1,347 @@
+export const areaSteps = [
+  {
+    op: 'Slice the interval and place a right-endpoint rectangle on each slice',
+    from: String.raw`A \approx \sum_{i=1}^{n} f(x_i)\,\Delta x`,
+    to: String.raw`R_n = \sum_{i=1}^{n} \left(\frac{ib}{n}\right)^2 \frac{b}{n}`,
+    why: 'Divide the interval $[0,b]$ into $n$ equal subintervals. Each has width $\\Delta x = b/n$, and the right endpoint of the $i$-th subinterval is $x_i = ib/n$. For $f(x)=x^2$ the rectangle height is $f(x_i)=(ib/n)^2$, so the rectangle area is height times width.',
+    geometry: 'The region under the parabola is covered by $n$ tall, thin rectangles. The right-endpoint choice makes every rectangle slightly taller than the curve on its slice when $b \\gt 0$, so $R_n$ overestimates the area.',
+  },
+  {
+    op: 'Pull the constants out of the sum',
+    from: String.raw`R_n = \sum_{i=1}^{n} \left(\frac{ib}{n}\right)^2 \frac{b}{n}`,
+    to: String.raw`R_n = \frac{b^3}{n^3}\sum_{i=1}^{n} i^2`,
+    why: 'Expand the square and multiply: $(ib/n)^2\\cdot(b/n) = i^2 b^2 b / n^3 = (b^3/n^3)i^2$. The factor $b^3/n^3$ does not depend on the summation index $i$, so it factors outside the sum.',
+    identity: String.raw`\left(\frac{ib}{n}\right)^2\frac{b}{n} = \frac{b^3}{n^3}i^2`,
+  },
+  {
+    op: 'Insert the formula for the sum of the first n squares',
+    from: String.raw`R_n = \frac{b^3}{n^3}\sum_{i=1}^{n} i^2`,
+    to: String.raw`R_n = \frac{b^3}{n^3}\cdot\frac{n(n+1)(2n+1)}{6}`,
+    why: 'The finite sum of squares has a closed form: $1^2+2^2+\\cdots+n^2 = n(n+1)(2n+1)/6$. Substituting it turns the sum of $n$ terms into a single rational expression in $n$.',
+    identity: String.raw`\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}`,
+  },
+  {
+    op: 'Cancel one factor of n and split the fraction',
+    from: String.raw`R_n = \frac{b^3}{n^3}\cdot\frac{n(n+1)(2n+1)}{6}`,
+    to: String.raw`R_n = b^3\left(\frac{1}{3} + \frac{1}{2n} + \frac{1}{6n^2}\right)`,
+    why: 'Expand $(n+1)(2n+1)=2n^2+3n+1$, so the numerator is $n(2n^2+3n+1)=2n^3+3n^2+n$. Dividing by $6n^3$ term by term gives $2n^3/(6n^3)+3n^2/(6n^3)+n/(6n^3)=1/3+1/(2n)+1/(6n^2)$. The cancellation is valid for every positive integer $n$.',
+    geometry: 'The constant term $b^3/3$ is the candidate exact area. The remaining two terms are a positive correction that shrinks as $n$ grows, measuring how much the right-endpoint rectangles overshoot.',
+  },
+  {
+    op: 'Take the limit as the number of rectangles tends to infinity',
+    from: String.raw`R_n = b^3\left(\frac{1}{3} + \frac{1}{2n} + \frac{1}{6n^2}\right)`,
+    to: String.raw`A = \lim_{n\to\infty} R_n = \frac{b^3}{3}`,
+    why: 'As $n\\to\\infty$, both $1/n$ and $1/n^2$ tend to $0$, so the correction vanishes and $R_n\\to b^3/3$. The exact area is defined to be this limit. For every finite $n$ the correction is strictly positive when $b \\gt 0$, so no individual rectangle sum equals the area.',
+  },
+];
+
+<PrereqNote>
+You need the slope formula for a line through two points, the area formula for a rectangle, and fluency with function notation such as $f(a+h)$. You should also be able to expand squares and cubes and to read a sum written with sigma notation; the chapter states every identity it uses, so a first encounter with summation is enough. No prior calculus is assumed, because this preview introduces the two questions that the rest of the book answers.
+</PrereqNote>
+
+Calculus begins with two geometric questions that look unrelated. One asks for the area of a region whose boundary is curved. The other asks for the slope of a curve at a single point. Both questions defeat elementary geometry and algebra: the area formulas of rectangles and triangles do not apply to a curved boundary, and the slope formula needs two points while a tangent touches a curve at one. This chapter shows how each question is attacked by the same strategy, approximation followed by a limiting process, and how the two answers turn out to be inverse operations.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), A Preview of Calculus, pp. 36–40.</SourceRef>
+
+## 1. What is calculus?
+
+Elementary mathematics handles constant rates and straight boundaries. A car moving at a constant speed covers distance equal to speed times time. A rectangle has area equal to width times height. Real problems rarely stay constant. A falling object speeds up, a population grows faster as it becomes larger, and a lake has an irregular shoreline. To describe these situations we need tools that handle quantities changing continuously, and that is the business of calculus.
+
+Calculus splits into two broad branches that turn out to be tightly linked. **Differential calculus** studies instantaneous rates of change: how fast a quantity is changing at one moment, which is geometrically the slope of a tangent line to a graph. **Integral calculus** studies accumulation: how much total area, distance, mass, or charge is built up from many small contributions, which is geometrically the area under a curve.
+
+<Definition term="Differential and integral calculus" symbol="m_{\tan},\ A">
+Differential calculus is the study of derivatives, which measure instantaneous rates of change and slopes of tangent lines. Integral calculus is the study of integrals, which measure accumulated totals and areas under curves. The two branches are connected because differentiating an accumulation function recovers the original rate, and integrating a rate recovers the accumulated change.
+</Definition>
+
+<Intuition>
+Imagine a car whose speedometer reading changes smoothly during a trip. The odometer shows accumulated distance, while the speedometer shows the instantaneous rate at which that distance grows. Integral calculus reads the odometer from the speed history; differential calculus reads the speedometer from the odometer. The two instruments describe the same trip from opposite directions.
+</Intuition>
+
+Both branches replace the exact answer with a sequence of approximations whose accuracy improves, and then define the answer as the limit of that sequence. This is why the idea of a limit, developed rigorously in Chapter 2, sits underneath everything that follows.
+
+## 2. The area problem
+
+Take the region $S$ bounded above by the graph of a nonnegative continuous function $y=f(x)$, below by the $x$-axis, and on the sides by the vertical lines $x=a$ and $x=b$. We would like a number called the area of $S$. A first estimate comes from rectangles. Divide $[a,b]$ into $n$ equal subintervals of width $\Delta x=(b-a)/n$. On each subinterval $[x_{i-1},x_i]$, erect a rectangle whose height is the function value at the right endpoint, $f(x_i)$. The sum of the rectangle areas is an approximation to the area of $S$.
+
+<Definition term="Right-endpoint rectangle sum and area" symbol="R_n,\ A">
+For $n$ equal subintervals of $[a,b]$, let $\Delta x=(b-a)/n$ and $x_i=a+i\Delta x$ for $i=1,2,\dots,n$. The right-endpoint rectangle sum is
+$R_n=\sum_{i=1}^{n} f(x_i)\,\Delta x$.
+If $f$ is nonnegative on $[a,b]$, the area under the graph of $f$ is defined as $A=\lim_{n\to\infty} R_n$, provided this limit exists.
+</Definition>
+
+For the parabola $y=x^2$ on $[0,b]$, the sum simplifies completely. The derivation below evaluates $R_n$ in closed form and then lets $n$ grow.
+
+<Derivation title="Computing the area under y = x² from right-endpoint rectangles" steps={areaSteps} />
+
+The result is remarkably clean: the area under $y=x^2$ from $0$ to $b$ is $b^3/3$. For $b=2$ the exact area is $8/3\approx 2.667$, while finite rectangle sums approach it from above. The table records this approach.
+
+| $n$ | 1 | 2 | 4 | 10 | 40 | limit |
+|---|---|---|---|---|---|---|
+| $R_n$ for $b=2$ | 8.000 | 5.000 | 3.750 | 3.080 | 2.768 | 2.667 |
+
+<InteractiveEquation
+  title="Right-endpoint rectangles approach the area under y = x²"
+  formula={String.raw`R_n = \sum_{i=1}^{n}\left(\frac{ib}{n}\right)^2\frac{b}{n} \;\xrightarrow{\;n\to\infty\;}\; \frac{b^3}{3}`}
+  symbols={[
+    { symbol: 'b', label: 'Interval length', meaning: 'The region runs from x = 0 to x = b under the curve y = x². The exact area is b³/3.' },
+    { symbol: 'n', label: 'Number of rectangles', meaning: 'The interval is split into n equal slices, each of width b/n. Increasing n refines the approximation.' },
+    { symbol: 'R_n', label: 'Rectangle sum', meaning: 'Total area of the n rectangles whose heights are sampled at the right endpoints ib/n.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Right endpoint b', min: 1, max: 4, step: 0.25, defaultValue: 2 },
+    { key: 'n', label: 'Rectangles n', min: 1, max: 40, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const n = Math.max(1, Math.round(v.n));
+    const dx = b / n;
+    let sum = 0;
+    for (let i = 1; i <= n; i += 1) {
+      const x = i * dx;
+      sum += x * x * dx;
+    }
+    const exact = (b * b * b) / 3;
+    return [
+      { label: 'Rectangle width b/n', value: dx.toFixed(3) },
+      { label: 'Right sum R_n', value: sum.toFixed(3), tone: 'accent' },
+      { label: 'Exact area b³/3', value: exact.toFixed(3) },
+      { label: 'Overestimate R_n − b³/3', value: (sum - exact).toFixed(3) },
+    ];
+  }}
+  note="The readout adds the rectangle areas one by one, then compares the total with the exact value b³/3. At b = 2 and n = 4 the sum is 3.750 against the exact 2.667; raising n to 40 shrinks the gap to about 0.101. The gap is always positive for a finite n because every right-endpoint rectangle rises above the increasing curve."
+/>
+
+The rectangle sum is only the first member of a family of approximations. We could sample midpoints or left endpoints instead; for an increasing function, left endpoints underestimate and right endpoints overestimate. In later chapters the same limit is written with integral notation,
+
+$$
+A=\int_a^b f(x)\,dx=\lim_{n\to\infty}\sum_{i=1}^{n}f(x_i)\,\Delta x,
+$$
+
+and the symbol $\int$ is a stretched letter S for sum. The definition does not depend on the choice of sample point inside each slice as long as the slices shrink to zero width.
+
+## 3. The tangent problem
+
+The second question concerns a curve at one point. Let $P(a,f(a))$ be a point on the graph of $y=f(x)$, and pick another point $Q(a+h,f(a+h))$ with $h\neq 0$. The line through $P$ and $Q$ is a secant line. Its slope is the difference quotient
+
+$$
+m_{\sec}=\frac{f(a+h)-f(a)}{h}.
+$$
+
+As $h$ approaches zero, $Q$ slides along the curve toward $P$ and the secant lines pivot around $P$. If their slopes approach a finite number, that number is the slope of the tangent line at $P$.
+
+<Definition term="Secant line, tangent line, and their slopes" symbol="m_{\sec},\ m_{\tan}">
+For $h\neq 0$, the secant line through $P(a,f(a))$ and $Q(a+h,f(a+h))$ has slope $m_{\sec}=\frac{f(a+h)-f(a)}{h}$. The tangent line to the graph at $P$ is the line through $P$ with slope $m_{\tan}=\lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$, provided the limit exists as a finite number.
+</Definition>
+
+For $f(x)=x^2$ at $a=1$, the secant slope is
+
+$$
+m_{\sec}=\frac{(1+h)^2-1^2}{h}=\frac{2h+h^2}{h}=2+h.
+$$
+
+At $h=0.5$ the secant slope is $2.5$; at $h=0.1$ it is $2.1$; at $h=0.01$ it is $2.01$. The slopes approach $2$, so the tangent line at $(1,1)$ has slope $2$. Every positive $h$ gives a secant steeper than the tangent, and the exact slope $2$ appears only as the target of the approach.
+
+<Counterexample title="A corner has no tangent line: |x| at the origin">
+The function $f(x)=|x|$ is continuous everywhere, but it has no tangent line at $x=0$. For $h\gt 0$ the secant slope from $(0,0)$ to $(h,h)$ is $h/h=1$. For $h\lt 0$ the secant slope from $(0,0)$ to $(h,-h)$ is $(-h)/h=-1$. As $h$ approaches zero from the right the slopes stay at $1$, and from the left they stay at $-1$. Because a single finite limit requires both one-sided behaviors to agree, the limit does not exist. The graph has a sharp corner at the origin, and there is no unique line that can be called tangent there. Smoothness is not automatic; the tangent problem can fail to have an answer.
+</Counterexample>
+
+The idea of a tangent also describes instantaneous speed. If $s(t)$ is the position of a moving object at time $t$, the average velocity over $[a,a+h]$ is $(s(a+h)-s(a))/h$, which is the slope of a secant on the position graph. Instantaneous velocity at time $a$ is the limit as $h\to 0$. The tangent problem and the velocity problem are the same difference quotient wearing different clothes.
+
+## 4. How the area and tangent problems are linked
+
+So far the two problems seem independent: one sums rectangles, the other slides secants. The link appears when we treat the area itself as a function of its right endpoint. For $f(t)=t^2$, let $A(x)$ be the area under the curve from $0$ to $x$. The result of the area problem gives $A(x)=x^3/3$. What is the slope of the tangent to the graph of $A$ at $x$? Compute the secant slope of $A$ over $[x,x+h]$:
+
+$$
+\frac{A(x+h)-A(x)}{h}
+=\frac{(x+h)^3-x^3}{3h}
+=\frac{3x^2h+3xh^2+h^3}{3h}
+=x^2+xh+\frac{h^2}{3}.
+$$
+
+As $h\to 0$, the two correction terms vanish and the limit is $x^2$. That is exactly the height $f(x)$ of the original curve. In words, the rate at which accumulated area grows equals the height of the boundary curve. When $x$ increases by a small amount $h$, a thin strip of width $h$ and height about $f(x)$ is added to the region, so the area increases by about $f(x)h$; dividing by $h$ gives $f(x)$.
+
+<Definition term="Area function and its rate of change" symbol="A'(x)=f(x)">
+Let $f$ be nonnegative and continuous, and let $A(x)$ be the area under the graph of $f$ from a fixed starting point to $x$. Then $A$ is itself a function, and its instantaneous rate of change satisfies $A'(x)=f(x)$: the tangent slope of the area graph at $x$ equals the height of the original curve at $x$.
+</Definition>
+
+<InteractiveEquation
+  title="The slope of accumulated area equals the height of the curve"
+  formula={String.raw`\frac{A(x+h)-A(x)}{h} = x^2 + xh + \frac{h^2}{3} \;\xrightarrow{\;h\to 0\;}\; x^2 = f(x)`}
+  symbols={[
+    { symbol: 'x', label: 'Right endpoint', meaning: 'The accumulated area runs from 0 to x under the curve f(t) = t², so A(x) = x³/3.' },
+    { symbol: 'h', label: 'Endpoint step', meaning: 'Distance from x to the nearby endpoint x + h. Dividing by h gives the secant slope of the area graph.' },
+    { symbol: 'A', label: 'Area function', meaning: 'For f(t) = t², the accumulated area A(x) = x³/3. Its tangent slope at x is x².' },
+  ]}
+  controls={[
+    { key: 'x', label: 'Endpoint x', min: 0.5, max: 4, step: 0.25, defaultValue: 2 },
+    { key: 'h', label: 'Step h', min: 0.05, max: 2, step: 0.05, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const x = v.x;
+    const h = v.h;
+    const A = (t) => (t * t * t) / 3;
+    const secant = (A(x + h) - A(x)) / h;
+    const height = x * x;
+    return [
+      { label: 'A(x) = x³/3', value: A(x).toFixed(3) },
+      { label: 'A(x + h) = (x + h)³/3', value: A(x + h).toFixed(3) },
+      { label: 'Secant slope of A', value: secant.toFixed(3), tone: 'accent' },
+      { label: 'Height f(x) = x²', value: height.toFixed(3) },
+      { label: 'Gap secant − height', value: (secant - height).toFixed(3) },
+    ];
+  }}
+  note="The gap between the secant slope and the curve height is exactly xh + h²/3, so it shrinks linearly with h. With x = 2 and h = 0.5 the secant slope is 5.083 while the height is 4; lowering h to 0.05 brings the slope to 4.101. In the limit the tangent slope of the area function equals the original height."
+/>
+
+<WorkedExample title="Area and tangent slope for y = x² on [0, 2]" difficulty="Introductory">
+
+Use four right-endpoint rectangles to estimate the area under $y=x^2$ on $[0,2]$, compare with the exact area $8/3$, and then compute the tangent slope of the area function $A(x)=x^3/3$ at $x=2$.
+
+<Step n={1} title="Determine the grid and the heights">
+Here $b=2$ and $n=4$, so $\Delta x=(2-0)/4=0.5$. The right endpoints are $0.5,1,1.5,2$. Squaring gives heights $0.25,1,2.25,4$.
+</Step>
+
+<Step n={2} title="Add the four rectangle areas">
+Each rectangle has area height times $0.5$, so $R_4=0.5(0.25+1+2.25+4)=0.5(7.5)=3.75$. This overestimates the region because the parabola is increasing and every rectangle rises above it.
+</Step>
+
+<Step n={3} title="Compare with the exact area">
+The derivation gave $A(2)=\lim_{n\to\infty}R_n=2^3/3=8/3\approx 2.667$. The gap is $R_4-8/3=3.75-2.667=1.083$, which matches the closed-form error $2^3(1/(2\cdot 4)+1/(6\cdot 4^2))=8(1/8+1/96)=13/12\approx 1.083$.
+</Step>
+
+<Step n={4} title="Compute the secant slope of the area function">
+With $A(x)=x^3/3$, the difference quotient at $x=2$ is $4+2h+h^2/3$. At $h=0.5$ it equals $4+1+1/12=5.083$. Letting $h\to 0$ gives the tangent slope $4$.
+</Step>
+
+<Step n={5} title="Read the result geometrically">
+The tangent slope $4$ of the area graph at $x=2$ equals $f(2)=2^2=4$, the height of the parabola at $x=2$. The area problem and the tangent problem meet: differentiating the accumulation function returns the original curve.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="A limit is just an approximation, so taking a very small positive h or a very large n gives the exact tangent slope or area.">
+Every finite choice gives only an approximation. For $f(x)=x^2$ at $a=1$, the secant slope is $2+h$, which stays strictly larger than $2$ for every positive $h$, no matter how small. For the rectangle sums of $x^2$ on $[0,2]$, $R_n=8/3+4/n+4/(3n^2)$ is strictly larger than $8/3$ for every finite $n$. Setting $h$ equal to zero produces $0/0$ and destroys the quotient; setting $n$ equal to infinity is not a finite count of rectangles. The limit is an exact real number defined by the behavior of the approximations, not an extremely accurate finite approximation. It is the target that the approximations approach, and the gap to the target can be made smaller than any prescribed positive tolerance.
+</Misconception>
+
+## 5. The limit as the common engine
+
+Both problems reduce to describing what happens to a quantity as a parameter approaches a limiting value. For the area problem the parameter is the number of rectangles $n$, tending to infinity, and the quantity is $R_n$. For the tangent problem the parameter is the step $h$, tending to zero, and the quantity is the secant slope. Saying that $R_n$ approaches $A$ means that the error $|R_n-A|$ can be made smaller than any positive tolerance by taking $n$ sufficiently large.
+
+<Rigor>
+For the parabola on $[0,b]$ the error has an exact formula: $R_n-\frac{b^3}{3}=b^3\left(\frac{1}{2n}+\frac{1}{6n^2}\right)$. Given any tolerance $\varepsilon\gt 0$, choosing $n$ larger than $b^3/\varepsilon$ makes the first term smaller than $\varepsilon/2$, and taking $n$ large enough also makes the second term smaller than $\varepsilon/2$, so the total error is less than $\varepsilon$. This is the meaning of $R_n\to b^3/3$. The tangent slope obeys the same logical pattern: for $f(x)=x^2$, the secant slope at $a$ is $2a+h$, so the error relative to $2a$ is $|h|$, which is less than $\varepsilon$ whenever $0\lt|h|\lt\varepsilon$. Writing $dy/dx$ for a derivative and $\int_a^b f(x)\,dx$ for an area both encode limits, not division by zero or multiplication by infinity. The rigorous theory of limits in Chapter 2 supplies the general rules that let us take these limits without repeating an epsilon argument each time.
+</Rigor>
+
+The notation previews what is coming. The expression $\frac{dy}{dx}$ stands for the limit of $\Delta y/\Delta x$ and suggests a rate of change of $y$ with respect to $x$. The expression $\int_a^b f(x)\,dx$ stands for the limit of sums of thin rectangles and suggests a continuous total. The central discovery, previewed by the area function for $x^2$, is that these two limits are inverse operations.
+
+<Research>
+The two limiting processes remain the working language of computational science. When a definite integral has no elementary antiderivative, software approximates it with quadrature rules that refine the rectangle idea, combining values of the function at carefully chosen sample points to reach high accuracy with few evaluations. When a derivative is needed inside a numerical algorithm, forward differences use a small step $h$ and inherit truncation error proportional to $h$, while automatic differentiation propagates tangent slopes exactly through the elementary operations of a program. Physics simulations couple both directions: an integrator advances position from velocity, and an observer or controller estimates velocity from position. In differentiable simulation and physics-informed machine learning, gradients of quantities defined by integrals or differential equations are computed so that optimization can adjust parameters. Each of these methods rests on the same conceptual step taken in this preview: approximate with finitely many simple pieces, then pass to the limit that defines the exact quantity.
+</Research>
+
+<Why question="Why do the area and tangent problems, which look completely different, belong to one subject?">
+  <WhyLevel title="Intuition" depth={1}>
+    Accumulation and change are two views of one history. The odometer accumulates the tiny distances traveled in each instant; the speedometer reports the rate at which those tiny distances are being added. If you know how fast area is piling up at a given x, you know the height of the curve at that x, because a thin vertical strip of width h contributes height times width. Sliding the right endpoint and watching the area change turns a static region into a process, and the tangent to that process is the original curve.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Both constructions are limits. The area of a region with curved boundary is defined as the limit of sums of rectangle areas as the mesh shrinks, and the slope of a curve is defined as the limit of slopes of secants as the points coalesce. For a power curve, these limits can be evaluated by finite algebra: expanding $(x+h)^3$ or summing squares produces a closed expression whose nonconstant terms vanish in the limit. The area function $A(x)$ for $f(t)=t^2$ is $x^3/3$, and its difference quotient simplifies to $x^2+xh+h^2/3$, whose limit is $x^2=f(x)$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    For a continuous nonnegative function $f$, define $A(x)=\lim_{n\to\infty}\sum_{i=1}^{n} f(x_i^*)\Delta x$ over $[a,x]$ and let $h\gt 0$. The increment $A(x+h)-A(x)$ is the area of a narrow strip. Continuity of $f$ bounds the heights on the strip between $m_h=\min f$ and $M_h=\max f$ on $[x,x+h]$, so $m_h h\le A(x+h)-A(x)\le M_h h$. Dividing by $h$ and letting $h\to 0$ squeezes the difference quotient between $m_h$ and $M_h$, both of which tend to $f(x)$. Hence $A'(x)=f(x)$. This argument is the first part of the Fundamental Theorem of Calculus, and it shows precisely which hypotheses are used: $f$ must be continuous so that heights on a shrinking strip settle down, and the accumulation must be well defined.
+  </WhyLevel>
+  <WhyLevel title="Computational and research consequences" depth={4}>
+    The inverse pairing shapes numerical software. Optimization by gradient descent takes derivatives to decide how to move and sums their effects over iterations, a discrete analogue of accumulating area. Trajectory optimization, Bayesian inference via Hamiltonian Monte Carlo, and physics-informed neural networks all alternate between differentiating a model and integrating or accumulating quantities along a path. Differentiable programming treats programs as compositions of elementary operations whose derivatives are chained automatically, and adjoint methods compute gradients of quantities defined by differential equations by running an integration backward in time. Recognizing the two operations as inverses is what makes these algorithms both efficient and interpretable.
+  </WhyLevel>
+</Why>
+
+## 6. Exercises
+
+<Exercise
+  id="calc-preview-1"
+  kind="numeric"
+  difficulty={1}
+  answer={30}
+  tolerance={0.01}
+  hints={[
+    'The interval $[0,4]$ with $n=4$ rectangles has width $\\Delta x = 1$ and right endpoints $1,2,3,4$.',
+    'Square each right endpoint, add the four squares, and multiply by $\\Delta x$.',
+  ]}
+  solution={'Here $\\Delta x=(4-0)/4=1$ and right endpoints are $x_1=1,x_2=2,x_3=3,x_4=4$. The rectangle heights are $1^2=1$, $2^2=4$, $3^2=9$, and $4^2=16$. Therefore $R_4=1\\cdot(1+4+9+16)=30$. The exact area is $4^3/3=64/3\\approx 21.333$, so four right rectangles overestimate the region by $30-64/3\\approx 8.667$.'}
+  wrongAnswers={[
+    { value: 14, explanation: 'Fourteen is the left-endpoint sum $1\\cdot(0+1+4+9)$. The prompt asks for right endpoints, which add the height at $x=4$ and drop the height at $x=0$.' },
+    { value: 21.333, explanation: 'About 21.333 is the exact area $4^3/3$, not the sum of four rectangles. The question asks for the finite right-endpoint approximation $R_4$.' },
+  ]}
+>
+Use four right-endpoint rectangles to approximate the area under $y=x^2$ on $[0,4]$. Give the value of the rectangle sum.
+</Exercise>
+
+<Exercise
+  id="calc-preview-2"
+  kind="numeric"
+  difficulty={1}
+  answer={3.31}
+  tolerance={0.001}
+  hints={[
+    'The secant slope between $x=1$ and $x=1.1$ is $\\frac{f(1.1)-f(1)}{1.1-1}$.',
+    'Alternatively use the expansion $\\frac{(1+h)^3-1}{h}=3+3h+h^2$ with $h=0.1$.',
+  ]}
+  solution={'With $f(x)=x^3$ and $h=0.1$, the secant slope is $\\frac{(1.1)^3-1^3}{0.1}=\\frac{1.331-1}{0.1}=3.31$. Expanding symbolically confirms it: $\\frac{(1+h)^3-1}{h}=\\frac{3h+3h^2+h^3}{h}=3+3h+h^2$, and at $h=0.1$ this equals $3+0.3+0.01=3.31$. As $h\\to 0$ the secant slopes converge to the tangent slope $3$.'}
+  wrongAnswers={[
+    { value: 3, explanation: 'Three is the limiting tangent slope at $x=1$, not the secant slope with $h=0.1$. At a finite step the secant slope exceeds the tangent slope.' },
+    { value: 3.3, explanation: '3.3 keeps the linear term $3h$ but drops the quadratic term $h^2=0.01$ from the expansion of $3+3h+h^2$.' },
+  ]}
+>
+For $f(x)=x^3$, find the slope of the secant line through the points at $x=1$ and $x=1.1$.
+</Exercise>
+
+<Exercise
+  id="calc-preview-3"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'For every function, the slope of the tangent at $x$ equals the height $f(x)$.',
+    'If $A(x)$ is the area under $y=f(t)$ from $0$ to $x$, then the rate at which $A$ grows with respect to $x$ equals the height $f(x)$.',
+    'Differentiation computes areas, while integration computes tangent slopes.',
+    'The area and tangent problems are unrelated techniques that happen to use the same notation.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The tangent slope of y = f(x) is the derivative f prime of x, not the height f(x) in general. It equals the height only for the area function A, whose derivative is f.',
+    2: 'The assignment is reversed. Differentiating an accumulation returns the height, and integrating a height over an interval returns accumulated area.',
+    3: 'They are inverse operations, not unrelated techniques. The area function differentiates back to the original curve, as x cubed over three differentiates to x squared.',
+  }}
+  hints={[
+    'Test the claim on $f(x)=x^2$. The height at $x=1$ is $1$, but the tangent slope is $2$.',
+    'Think of the area function $A(x)=x^3/3$ whose derivative is $x^2$.',
+  ]}
+  solution={'The correct relation is $A\'(x)=f(x)$ for the accumulation function $A(x)=\\int_0^x f(t)\\,dt$ when $f$ is continuous. Geometrically, adding a thin strip of width $h$ at the right end adds about $f(x)h$ to the area, so the rate of growth is $f(x)$. The first option confuses the function with its derivative, the third reverses differentiation and integration, and the fourth denies the relation established in Section 4.'}
+>
+Which statement best describes the relationship between the area and tangent problems?
+</Exercise>
+
+<Exercise
+  id="calc-preview-4"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'On each subinterval $[x_{i-1},x_i]$, an increasing function satisfies $f(x_{i-1})\\le f(x)\\le f(x_i)$.',
+    'Subtract the left sum from the right sum and watch the sums telescope: every interior height appears once with each sign.',
+  ]}
+  solution={'Let $f$ be increasing and let $x_i=a+i\\Delta x$ with $\\Delta x=(b-a)/n$. On the $i$-th subinterval, $f(x_{i-1})\\le f(x)\\le f(x_i)$, so the left rectangle lies at or below the region and the right rectangle lies at or above it. Summing gives $L_n=\\sum_{i=1}^n f(x_{i-1})\\Delta x\\le A\\le \\sum_{i=1}^n f(x_i)\\Delta x=R_n$. Now subtract: $R_n-L_n=\\Delta x\\sum_{i=1}^n\\big(f(x_i)-f(x_{i-1})\\big)=\\Delta x\\big(f(x_n)-f(x_0)\\big)=\\frac{b-a}{n}\\big(f(b)-f(a)\\big)$. The telescoping sum keeps only the two endpoint heights. As $n\\to\\infty$, $(b-a)/n\\to 0$ while $f(b)-f(a)$ is fixed, so $R_n-L_n\\to 0$. Since $L_n\\le A\\le R_n$ and the two bounds have the same limit, both $L_n$ and $R_n$ converge to that common area. This squeeze argument explains why the right-endpoint definition is legitimate for continuous increasing functions.'}
+>
+Let $f$ be increasing and continuous on $[a,b]$, and partition $[a,b]$ into $n$ equal subintervals. Show that the left-endpoint sum $L_n$ and right-endpoint sum $R_n$ satisfy $R_n-L_n=\frac{b-a}{n}\big(f(b)-f(a)\big)$, and explain why both sums converge to the same area.
+</Exercise>
+
+## 7. Synthesis
+
+This preview contains the whole story in miniature. The area problem replaces a curved region by finitely many rectangles and takes a limit as the number of rectangles grows; for $y=x^2$ on $[0,b]$ the sums are $R_n=b^3(1/3+1/(2n)+1/(6n^2))$ and their limit is $b^3/3$. The tangent problem replaces the tangent by secant lines through a nearby point and takes a limit as the horizontal step shrinks; for $y=x^2$ at $x=1$ the secant slopes are $2+h$ and their limit is $2$. The same limiting logic governs both, and it fails when one-sided behavior disagrees, as at the corner of $|x|$.
+
+The two problems are not merely parallel. If $A(x)$ is the area under $y=t^2$ from $0$ to $x$, then $A(x)=x^3/3$ and the difference quotient of $A$ is $x^2+xh+h^2/3$, which tends to $x^2=f(x)$. The slope of the tangent to the area graph is the height of the original curve. This inverse relationship is the Fundamental Theorem of Calculus, and it is why one subject covers both questions.
+
+<Synthesis title="A Preview of Calculus at a glance">
+- **Area problem:** approximate a curved region with rectangles, $R_n=\sum_{i=1}^{n}f(x_i)\Delta x$, and define the exact area as $\lim_{n\to\infty}R_n$.
+- **Square parabola:** $R_n=b^3(1/3+1/(2n)+1/(6n^2))\to b^3/3$; each finite $R_n$ is an approximation, not the exact area.
+- **Tangent problem:** approximate the tangent at $a$ by secants with slope $(f(a+h)-f(a))/h$ and define the tangent slope as the limit as $h\to 0$.
+- **Common engine:** limits turn finite approximations into exact derivatives and integrals; corners such as $|x|$ at $0$ show that tangent limits can fail to exist.
+- **Inverse link:** for the area function $A(x)=x^3/3$ of $f(x)=x^2$, the difference quotient tends to $x^2=f(x)$, so differentiating accumulation returns the original height.
+
+Next, Chapter 1 builds the language of functions and models that every derivative and integral uses. Chapter 2 makes the limit concept precise with the epsilon–delta definition, and Chapter 3 turns the tangent limits of this preview into efficient differentiation rules.
+</Synthesis>

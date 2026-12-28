@@ -1,0 +1,148 @@
+{
+  "id": "partial-derivatives",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Partial Derivatives: Gradients, Optimization and the Geometry of Surfaces",
+  "subtitle": "From level curves and tangent planes to the chain rule, directional derivatives, the second derivative test, and Lagrange multipliers",
+  "chapterLabel": "Chapter 14 · Sections 14.1–14.8",
+  "pageRefs": "pp. 968–1070 (ch. 14: §§14.1–14.8, Review p. 1066, Problems Plus p. 1070)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "14"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Single-variable derivatives, tangent lines, and local extrema"
+    },
+    {
+      "label": "Vector arithmetic: dot products, magnitudes, and orthogonality"
+    },
+    {
+      "label": "Parametric curves and the chain rule"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "functions-of-several-variables",
+      "label": "Functions of several variables",
+      "description": "Functions f(x, y) with domains in the plane, graphs as surfaces in space, and level curves and contour maps that encode the surface in two dimensions."
+    },
+    {
+      "id": "limits-and-continuity",
+      "label": "Limits and continuity in two variables",
+      "description": "Approaching a point from all directions in the domain; path dependence shows that a limit can fail to exist even when restrictions to every line behave well."
+    },
+    {
+      "id": "partial-derivatives",
+      "label": "Partial derivatives and tangent planes",
+      "description": "Rates of change along coordinate directions, higher and mixed partial derivatives, and the tangent plane z = f(a,b) + f_x(a,b)(x-a) + f_y(a,b)(y-b) that gives the best linear approximation."
+    },
+    {
+      "id": "chain-rule",
+      "label": "The multivariable chain rule",
+      "description": "Composing a function of several variables with parameterized paths or other functions, represented by tree diagrams and gradient dot velocity formulas."
+    },
+    {
+      "id": "directional-derivatives-and-gradient",
+      "label": "Directional derivatives and the gradient",
+      "description": "The derivative of f along a unit direction u is D_u f = ∇f · u; the gradient points in the direction of steepest increase and is perpendicular to level curves."
+    },
+    {
+      "id": "maxima-minima",
+      "label": "Local extrema and the second derivative test",
+      "description": "Critical points where ∇f = 0, classified by the discriminant D = f_xx f_yy − f_xy² and the sign of f_xx into local minima, local maxima, or saddle points."
+    },
+    {
+      "id": "lagrange-multipliers",
+      "label": "Lagrange multipliers",
+      "description": "Optimizing f subject to a constraint g = k by solving ∇f = λ∇g together with g = k, together with checking boundary and singular points."
+    }
+  ],
+  "objectives": [
+    "Sketch level curves, evaluate limits, and test continuity for functions of two variables, including path-dependent limits.",
+    "Compute partial derivatives, mixed partial derivatives, tangent planes, and linear approximations, and explain differentiability.",
+    "Apply the multivariable chain rule and implicit differentiation to composite functions and parameterized paths.",
+    "Compute directional derivatives and gradients, and interpret steepest ascent, steepest descent, and normality to level curves.",
+    "Locate critical points, classify them with the second derivative test, run gradient descent on a landscape, and solve constrained optimization problems with Lagrange multipliers."
+  ],
+  "definitions": [
+    {
+      "term": "Partial derivative",
+      "symbol": "f_x(a,b)=\\lim_{h\\to 0}\\frac{f(a+h,b)-f(a,b)}{h}",
+      "meaning": "The rate of change of f with respect to x at (a,b), holding y fixed. Geometrically it is the slope of the tangent line to the trace of the surface in the plane y = b."
+    },
+    {
+      "term": "Differentiability and tangent plane",
+      "symbol": "z=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)",
+      "meaning": "f is differentiable at (a,b) when the change f(a+h,b+k)-f(a,b) equals f_x h + f_y k plus a remainder that is o(√(h²+k²)). The tangent plane is the graph of the linear part and is the best first-order approximation."
+    },
+    {
+      "term": "Gradient",
+      "symbol": "\\nabla f(a,b)=\\langle f_x(a,b),f_y(a,b)\\rangle",
+      "meaning": "The vector of first partial derivatives. When it is non-zero, it points in the direction of greatest increase of f and is perpendicular to the level curve through (a,b)."
+    },
+    {
+      "term": "Directional derivative",
+      "symbol": "D_{\\mathbf u}f(a,b)=\\nabla f(a,b)\\cdot\\mathbf u",
+      "meaning": "For a unit vector u, the rate of change of f at (a,b) in the direction u. It is largest, equal to |∇f|, when u points along the gradient, and zero when u is tangent to the level curve."
+    },
+    {
+      "term": "Critical point and second derivative test",
+      "symbol": "D=f_{xx}f_{yy}-f_{xy}^2",
+      "meaning": "An interior point where ∇f = 0 (or where a partial derivative fails to exist). If D > 0 and f_xx > 0 it is a local minimum; if D > 0 and f_xx < 0 it is a local maximum; if D < 0 it is a saddle point; if D = 0 the test is inconclusive."
+    },
+    {
+      "term": "Lagrange multiplier condition",
+      "symbol": "\\nabla f(x,y)=\\lambda\\nabla g(x,y),\\qquad g(x,y)=k",
+      "meaning": "At an extremum of f on the smooth constraint curve g = k where ∇g ≠ 0, the two gradients are parallel. The multiplier λ is the rate of change of the optimal value with respect to the constraint level."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Partial derivative from a limit",
+      "latex": "f_x(a,b)=\\lim_{h\\to 0}\\frac{f(a+h,b)-f(a,b)}{h},\\qquad f_y(a,b)=\\lim_{k\\to 0}\\frac{f(a,b+k)-f(a,b)}{k}",
+      "note": "Differentiate with respect to one variable while treating the other as a constant."
+    },
+    {
+      "label": "Tangent plane and linear approximation",
+      "latex": "z=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)",
+      "note": "Valid for differentiable f; the remainder f(a+h,b+k)-f(a,b)-f_x h-f_y k is o(√(h²+k²))."
+    },
+    {
+      "label": "Multivariable chain rule",
+      "latex": "\\frac{d}{dt}f(x(t),y(t))=f_x\\frac{dx}{dt}+f_y\\frac{dy}{dt}=\\nabla f\\cdot\\mathbf r'(t)",
+      "note": "For f(x,y) with x = x(u,v), y = y(u,v): f_u = f_x x_u + f_y y_u and similarly for v."
+    },
+    {
+      "label": "Directional derivative and steepest increase",
+      "latex": "D_{\\mathbf u}f=\\nabla f\\cdot\\mathbf u=|\\nabla f|\\cos\\theta,\\qquad \\max_{|\\mathbf u|=1}D_{\\mathbf u}f=|\\nabla f|\\ \\text{in direction}\\ \\nabla f",
+      "note": "The directional derivative is zero in directions tangent to the level curve through the point."
+    },
+    {
+      "label": "Second derivative test",
+      "latex": "D=f_{xx}f_{yy}-f_{xy}^2",
+      "note": "D > 0 and f_xx > 0 gives a local minimum; D > 0 and f_xx < 0 gives a local maximum; D < 0 gives a saddle point; D = 0 is inconclusive."
+    },
+    {
+      "label": "Lagrange multiplier equations",
+      "latex": "\\nabla f=\\lambda\\nabla g,\\qquad g(x,y)=k",
+      "note": "Solve the two gradient equations together with the constraint, then compare candidate values and check boundary or singular points."
+    }
+  ],
+  "researchConnections": [
+    "Gradient descent and its stochastic and adaptive variants train neural networks by iteratively stepping opposite ∇f; saddle points, ill-conditioning, and the geometry of high-dimensional loss landscapes are direct outgrowths of the second-derivative analysis in this chapter.",
+    "Automatic differentiation computes exact gradients of computer programs by applying the multivariable chain rule to elementary operations, making the chain rule the algorithmic core of modern machine learning and scientific computing.",
+    "Lagrange multipliers generalize to the Karush–Kuhn–Tucker conditions for inequality constraints and appear throughout constrained optimization in economics, control theory, and physics, where λ is interpreted as a shadow price or sensitivity of the optimum."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "MultivariableExplorer",
+    "GradientDescentLab",
+    "Why"
+  ],
+  "narrationId": "partial-derivatives",
+  "status": "implemented"
+}

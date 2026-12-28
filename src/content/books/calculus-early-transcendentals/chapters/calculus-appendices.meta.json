@@ -1,0 +1,156 @@
+{
+  "id": "calculus-appendices",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Calculus Appendixes: A Verified Toolkit of Formulas and Identities",
+  "subtitle": "Absolute values, conics, trigonometric identities, sigma notation, integration tables, and the logarithm defined as an integral, checked live in the algebraic workbench",
+  "chapterLabel": "Appendixes A–G",
+  "pageRefs": "pp. 1250–1310 (Appendixes A–H: formulas, tables, proofs, and answers)",
+  "estimatedMinutes": 42,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "Appendixes"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "High-school algebra: factoring, completing the square, and solving linear and quadratic equations"
+    },
+    {
+      "label": "Coordinate geometry of lines and the graphs of circles, parabolas, ellipses, and hyperbolas"
+    },
+    {
+      "label": "Right-triangle trigonometry, radian measure, and the unit circle"
+    },
+    {
+      "label": "Basic derivative rules and the Fundamental Theorem of Calculus"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "absolute-value-inequalities",
+      "label": "Absolute values and inequalities",
+      "description": "Distance on the real line, the equivalence between |x - a| < c and an open interval, case splitting for equations, and the triangle inequality."
+    },
+    {
+      "id": "lines-and-conics",
+      "label": "Lines and second-degree equations",
+      "description": "Slope, point-slope form, perpendicularity, and the classification of conic sections by completing the square or by the discriminant and quadratic matrix."
+    },
+    {
+      "id": "trigonometric-identities",
+      "label": "Trigonometric identities",
+      "description": "Radian measure, the unit circle, Pythagorean and compound-angle identities, and their domains of validity."
+    },
+    {
+      "id": "quadratic-forms-and-matrices",
+      "label": "Matrices, determinants, and eigenvalues",
+      "description": "Dot products, determinants as area scale factors, eigen-decomposition of symmetric matrices, and singular values as numerical conditioning measures."
+    },
+    {
+      "id": "sigma-notation",
+      "label": "Sigma notation and standard sums",
+      "description": "Compact summation notation, linearity, standard power sums, index shifts, and telescoping sums."
+    },
+    {
+      "id": "integration-tables",
+      "label": "Integration tables and antiderivatives",
+      "description": "Each table entry is verified by differentiating the antiderivative; integration by parts derives the exponential-cosine entry with denominator a squared plus b squared."
+    },
+    {
+      "id": "logarithm-as-integral",
+      "label": "The logarithm defined as an integral",
+      "description": "ln x as the integral of 1/t from 1 to x, giving the derivative 1/x and the product law by substitution."
+    }
+  ],
+  "objectives": [
+    "Solve absolute-value equations and inequalities by splitting into cases and interpreting them as distance on the number line.",
+    "Classify second-degree equations and write conics in standard form by completing the square, checking the result with the determinant and eigenvalues of the quadratic matrix in the CalculatorWorkbench.",
+    "Verify Pythagorean, compound-angle, and tangent identities numerically, and identify angles where a tangent identity is undefined.",
+    "Manipulate sums in sigma notation using linearity, standard power sums, and telescoping.",
+    "Derive the exponential-cosine table integral by integration by parts and check it against Simpson's rule, and derive the product law for the integral-defined logarithm."
+  ],
+  "definitions": [
+    {
+      "term": "Absolute value and distance",
+      "symbol": "\\lvert x-a\\rvert",
+      "meaning": "The distance between x and a on the real line. For c > 0, |x - a| < c is equivalent to a - c < x < a + c."
+    },
+    {
+      "term": "Conic discriminant",
+      "symbol": "B^2-4AC",
+      "meaning": "For Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0, negative gives an ellipse, zero a parabola, and positive a hyperbola in the nondegenerate case; the symmetric matrix [[A, B/2], [B/2, C]] gives the same classification through its determinant and eigenvalues."
+    },
+    {
+      "term": "Compound-angle identities",
+      "symbol": "\\sin(A+B),\\ \\cos(A+B)",
+      "meaning": "sin(A+B) = sin A cos B + cos A sin B and cos(A+B) = cos A cos B - sin A sin B, valid for all real angles; the tangent version requires nonzero denominators."
+    },
+    {
+      "term": "Sigma notation",
+      "symbol": "\\sum_{k=m}^{n} a_k",
+      "meaning": "The sum a_m + a_{m+1} + ... + a_n. Linearity holds, and a telescoping sum of differences b_k - b_{k-1} collapses to b_n - b_0."
+    },
+    {
+      "term": "Antiderivative table entry",
+      "symbol": "\\int f(x)\\,dx=F(x)+C",
+      "meaning": "A statement that F'(x) = f(x) on an interval. Checking an entry means differentiating F and tracking the domain and any parameters."
+    },
+    {
+      "term": "Logarithm as an integral",
+      "symbol": "\\ln x=\\int_1^x \\frac{dt}{t}",
+      "meaning": "For x > 0, the natural logarithm defined by this integral; the Fundamental Theorem of Calculus gives its derivative 1/x, and the substitution t = xu proves ln(xy) = ln x + ln y."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Absolute-value equation and inequality",
+      "latex": "\\lvert u\\rvert=c\\ (c>0)\\iff u=c\\ \\text{or}\\ u=-c,\\qquad \\lvert x-a\\rvert<c\\iff a-c<x<a+c",
+      "note": "Splitting into two cases is required for equations; the inequality produces an interval."
+    },
+    {
+      "label": "Conic classification",
+      "latex": "Ax^2+Bxy+Cy^2+Dx+Ey+F=0,\\qquad \\Delta=B^2-4AC",
+      "note": "Negative discriminant gives an ellipse, zero a parabola, positive a hyperbola; the determinant of the quadratic matrix is -Delta/4."
+    },
+    {
+      "label": "Sine and cosine addition formulas",
+      "latex": "\\sin(A+B)=\\sin A\\cos B+\\cos A\\sin B,\\qquad \\cos(A+B)=\\cos A\\cos B-\\sin A\\sin B",
+      "note": "Specializing B = A gives the double-angle formulas; dividing gives the tangent addition formula where defined."
+    },
+    {
+      "label": "Standard power sums",
+      "latex": "\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2},\\qquad \\sum_{k=1}^{n}k^2=\\frac{n(n+1)(2n+1)}{6},\\qquad \\sum_{k=1}^{n}(2k-1)=n^2",
+      "note": "The last identity follows by telescoping 2k - 1 = k^2 - (k - 1)^2."
+    },
+    {
+      "label": "Exponential-cosine table integral",
+      "latex": "\\int e^{ax}\\cos(bx)\\,dx=\\frac{e^{ax}\\left(a\\cos(bx)+b\\sin(bx)\\right)}{a^2+b^2}+C",
+      "note": "Derived by integrating by parts twice; replacing a by -a gives the decaying entry evaluated in the interactive equation."
+    },
+    {
+      "label": "Logarithm as an integral",
+      "latex": "\\ln x=\\int_1^x\\frac{dt}{t},\\qquad \\frac{d}{dx}\\ln x=\\frac{1}{x},\\qquad \\ln(xy)=\\ln x+\\ln y",
+      "note": "The product law follows by splitting the integral at x and substituting t = xu in the second piece."
+    },
+    {
+      "label": "Default workbench checks",
+      "latex": "\\det\\begin{bmatrix}4&1\\\\1&3\\end{bmatrix}=11,\\qquad \\lambda=\\frac{7\\pm\\sqrt5}{2}",
+      "note": "The 2×2 default matrix has trace 7, determinant 11, eigenvalues about 4.618 and 2.382, and condition number about 1.939."
+    }
+  ],
+  "researchConnections": [
+    "Computer algebra systems combine table lookup, symbolic rewriting, and decision procedures such as the Risch algorithm while tracking assumptions on parameters and branch cuts.",
+    "Numerical quadrature such as Simpson's rule or Gauss–Kronrod provides independent error-controlled checks on antiderivatives, as shown in the tabulated-integral widget.",
+    "Numerically stable quadratic root formulas avoid catastrophic cancellation, and condition numbers computed from singular values measure error amplification in linear systems.",
+    "Trigonometric range reduction and compensated arithmetic in floating-point libraries implement the identities and series that underpin reliable scientific computation."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "CalculatorWorkbench",
+    "Why"
+  ],
+  "narrationId": "calculus-appendices",
+  "status": "implemented"
+}

@@ -1,0 +1,434 @@
+export const curvatureSteps = [
+  {
+    op: 'Normalise the derivative to obtain the unit tangent',
+    from: String.raw`\mathbf r'(t)`,
+    to: String.raw`\mathbf T(t)=\frac{\mathbf r'(t)}{|\mathbf r'(t)|}=\frac{\mathbf r'(t)}{v(t)}`,
+    why: String.raw`Curvature measures how the direction of motion turns per unit distance along the curve, so the first step is to replace the velocity vector $\mathbf r'(t)$ by a unit vector with the same direction. Regularity, meaning $\mathbf r'(t)\neq \mathbf 0$, keeps the denominator $v(t)=|\mathbf r'(t)|$ positive.`,
+    geometry: String.raw`At every parameter value, divide the tangent arrow by its own length. The resulting arrow lies on the unit sphere and records only the direction of travel, not the speed.`,
+  },
+  {
+    op: 'Differentiate the unit tangent with respect to t',
+    from: String.raw`\mathbf T=\frac{\mathbf r'}{v}`,
+    to: String.raw`\mathbf T'=\frac{\mathbf r''}{v}-\frac{v'}{v^2}\mathbf r'`,
+    why: String.raw`Apply the quotient rule componentwise. The derivative of $v=|\mathbf r'|$ is $v'=(\mathbf r'\cdot\mathbf r'')/v$, obtained by differentiating $\mathbf r'\cdot\mathbf r'=v^2$ and dividing by $2v$.`,
+    identity: String.raw`\frac{d}{dt}|\mathbf r'|=\frac{\mathbf r'\cdot\mathbf r''}{|\mathbf r'|}`,
+  },
+  {
+    op: 'Subtract the component of acceleration parallel to the tangent',
+    from: String.raw`\mathbf T'=\frac{1}{v}\left(\mathbf r''-\frac{\mathbf r'\cdot\mathbf r''}{v^2}\mathbf r'\right)`,
+    to: String.raw`\mathbf T'=\frac{1}{v}\,\mathbf r''_{\perp}`,
+    why: String.raw`The scalar $(\mathbf r'\cdot\mathbf r'')/v^2$ is the projection of $\mathbf r''$ onto the unit tangent $\mathbf r'/v$. Removing that projection leaves $\mathbf r''_{\perp}$, the part of $\mathbf r''$ perpendicular to the tangent. Only the perpendicular part changes the direction of $\mathbf T$.`,
+    geometry: String.raw`Decompose the acceleration arrow at a point into an along-the-curve piece and a sideways piece. The along-the-curve piece changes speed, while the sideways piece steers the curve.`,
+  },
+  {
+    op: 'Read the perpendicular magnitude from the cross product',
+    from: String.raw`|\mathbf r'\times\mathbf r''|=v\,|\mathbf r''_{\perp}|`,
+    to: String.raw`|\mathbf T'|=\frac{1}{v}|\mathbf r''_{\perp}|=\frac{|\mathbf r'\times\mathbf r''|}{v^2}`,
+    why: String.raw`The cross product ignores the component of $\mathbf r''$ parallel to $\mathbf r'$, because parallel vectors have zero cross product. Its magnitude is therefore $|\mathbf r'|$ times the perpendicular component, and $|\mathbf r'|=v$. Substituting $|\mathbf r''_{\perp}|=|\mathbf r'\times\mathbf r''|/v$ into the previous step gives the formula.`,
+  },
+  {
+    op: 'Convert the parameter derivative into an arc-length derivative',
+    from: String.raw`\kappa=\left|\frac{d\mathbf T}{ds}\right|`,
+    to: String.raw`\kappa=\frac{|\mathbf T'(t)|}{v(t)}=\frac{|\mathbf r'\times\mathbf r''|}{v^3}=\frac{|\mathbf r'\times\mathbf r''|}{|\mathbf r'|^3}`,
+    why: String.raw`By the chain rule, $ds/dt=|\mathbf r'(t)|=v$, so $d\mathbf T/ds=\mathbf T'(t)/v$. Dividing the result of the previous step by $v$ produces the curvature formula. The procedure did not assume constant speed, so the formula applies to any regular smooth parametrization.`,
+    geometry: String.raw`For a circle of radius $R$ traversed at constant speed $v$, the unit tangent turns through $2\pi$ over an arc of length $2\pi R$, so the turning rate per unit length is $1/R$. The formula must reduce to $1/R$ for a circle, and it does.`,
+  },
+];
+
+<PrereqNote>
+You need vector arithmetic in three dimensions: adding vectors, multiplying by scalars, computing magnitudes, dot products, and cross products. You also need single-variable differentiation and integration, including the product rule, quotient rule, chain rule, and substitution. Recall that a parametric curve is described by coordinate functions of a parameter, so the ideas of velocity, speed, and arc length from earlier chapters carry over with an extra component. If the cross-product determinant or the dot product feels rusty, review those operations before working through curvature and torsion; every formula in this chapter is built from them.
+</PrereqNote>
+
+A moving planet, a roller-coaster car, a charged particle spiralling through a magnetic field, and the backbone of a protein all trace curves in space. The language for describing such motion is the vector-valued function: a function that accepts one real parameter, usually time, and returns a vector of position coordinates. Once position is packaged this way, calculus splits into two intertwined stories. The first story is differentiation and integration: differentiating position gives velocity, differentiating velocity gives acceleration, and integrating recovers displacement. The second story is geometry: arc length measures distance along the path, curvature measures how sharply the path bends, and torsion measures how the path twists out of a plane.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 13, pp. 924–965.</SourceRef>
+
+Separating the two stories matters. Velocity and acceleration depend on how fast the curve is traced, so they change when you reparametrize the same geometric path. Arc length, curvature, and torsion depend only on the shape of the path in space, so they survive any smooth change of parameter that keeps the same orientation. The circular helix is the running example of the chapter: it is simple enough that every quantity can be computed in closed form, yet rich enough to show bending, twisting, constant curvature, constant torsion, and non-zero normal acceleration. The interactive labs in this chapter let you vary its radius, pitch, and evaluation point while watching those invariants respond.
+
+## 1. Vector functions and space curves
+
+<Definition term="Vector function and space curve" symbol="\mathbf r(t)=\langle f(t),g(t),h(t)\rangle">
+A vector function assigns a vector in $\mathbb{R}^3$ to each number $t$ in an interval $I$: $\mathbf r(t)=\langle f(t), g(t), h(t)\rangle$. The set of all points $(x,y,z)$ with $x=f(t)$, $y=g(t)$, $z=h(t)$ for $t\in I$ is the **space curve** traced by $\mathbf r$. The component functions $f,g,h$ are the coordinate functions of the parametrization, and the parameter $t$ is often time. A vector function is continuous at $t_0$ when each component is continuous there, and a limit of a vector function exists precisely when each component limit exists.
+</Definition>
+
+| Component view | Vector view |
+|---|---|
+| Three scalar functions $f, g, h$ | One vector function $\mathbf r(t)=\langle f(t),g(t),h(t)\rangle$ |
+| Limits and derivatives computed coordinate by coordinate | Limits and derivatives computed by the same operations on vectors |
+| Domain is the intersection of the component domains | Domain is the common interval where all three components are defined |
+
+The line $\mathbf r(t)=\langle x_0+at,\; y_0+bt,\; z_0+ct\rangle$ is the simplest space curve: constant velocity $(a,b,c)$ traces a straight path. The helix $\mathbf r(t)=\langle R\cos t,\; R\sin t,\; ct\rangle$ is a circle of radius $R$ in the horizontal plane whose height increases linearly with the parameter; each full turn raises the curve by $2\pi c$. A twisted cubic $\mathbf r(t)=\langle t,\; t^2,\; t^3\rangle$ is not planar: its projection onto the $xy$-plane is the parabola $y=x^2$, while its height grows like the cube of the horizontal coordinate.
+
+<Intuition>
+Imagine walking along a path in space with a stopwatch. The vector function $\mathbf r(t)$ records your position at clock time $t$. If you walk faster, $\mathbf r'(t)$ becomes longer but still points along the path. The unit tangent strips away the speed and keeps only the direction you are facing. Curvature asks how fast that facing direction swings around as you cover ground, so it is measured per unit of distance, not per second. Torsion asks how the plane containing your forward and sideways directions tilts as you move; a flat railway track has zero torsion, while a corkscrew climb has non-zero torsion. Walking faster changes your speed and acceleration but does not change the shape of the track or the way it bends and twists.
+</Intuition>
+
+## 2. Derivatives, integrals and tangent vectors
+
+<Definition term="Derivative of a vector function" symbol="\mathbf r'(t)=\langle f'(t),g'(t),h'(t)\rangle">
+The derivative of $\mathbf r(t)=\langle f(t),g(t),h(t)\rangle$ is
+$$
+\mathbf r'(t)=\lim_{h\to 0}\frac{\mathbf r(t+h)-\mathbf r(t)}{h}=\left\langle f'(t),\; g'(t),\; h'(t)\right\rangle,
+$$
+provided the component derivatives exist. The vector $\mathbf r'(t)$ is tangent to the curve at the point $\mathbf r(t)$ when it is non-zero, and it points in the direction of increasing $t$. Its magnitude $v(t)=|\mathbf r'(t)|$ is the speed, while $\mathbf r'(t)$ itself is the velocity vector. The definite integral of a vector function is also computed componentwise:
+$$
+\int_a^b \mathbf r(t)\,dt=\left\langle\int_a^b f(t)\,dt,\;\int_a^b g(t)\,dt,\;\int_a^b h(t)\,dt\right\rangle.
+$$
+</Definition>
+
+Differentiation rules carry over from scalar calculus with the order of vector products respected. For differentiable vector functions $\mathbf u(t)$ and $\mathbf v(t)$ and a differentiable scalar function $\phi(t)$,
+$$
+(\mathbf u+\mathbf v)'=\mathbf u'+\mathbf v',\qquad (\phi\mathbf u)'=\phi'\mathbf u+\phi\mathbf u',
+$$
+$$
+(\mathbf u\cdot\mathbf v)'=\mathbf u'\cdot\mathbf v+\mathbf u\cdot\mathbf v',\qquad (\mathbf u\times\mathbf v)'=\mathbf u'\times\mathbf v+\mathbf u\times\mathbf v'.
+$$
+The cross-product rule keeps the order $\mathbf u'\times\mathbf v$ and $\mathbf u\times\mathbf v'$ because the cross product is not commutative. A useful consequence is that if $|\mathbf r(t)|$ is constant, then $\mathbf r\cdot\mathbf r'=0$: differentiating $\mathbf r\cdot\mathbf r=c$ gives $2\mathbf r\cdot\mathbf r'=0$, so a curve lying on a sphere has velocity perpendicular to its position vector.
+
+For example, if $\mathbf r(t)=\langle t^2,\sin t,e^{2t}\rangle$, then $\mathbf r'(t)=\langle 2t,\cos t,2e^{2t}\rangle$ and $\mathbf r''(t)=\langle 2,-\sin t,4e^{2t}\rangle$. The definite integral from $0$ to $\pi$ is $\langle \pi^3/3,\; 2,\; (e^{2\pi}-1)/2\rangle$. Every calculation reduces to the coordinate functions, so no new integration technique is needed here; the new content is geometric interpretation. In particular, the tangent line to the curve at $t_0$ is $\mathbf L(s)=\mathbf r(t_0)+s\,\mathbf r'(t_0)$, and the unit tangent is $\mathbf T(t)=\mathbf r'(t)/|\mathbf r'(t)|$.
+
+## 3. Arc length and arc-length parametrization
+
+<Definition term="Arc length of a space curve" symbol="L=\int_a^b |\mathbf r'(t)|\,dt">
+If a space curve is traced exactly once as $t$ runs from $a$ to $b$, its arc length is $L=\int_a^b |\mathbf r'(t)|\,dt$. The arc-length function measured from $t=a$ is $s(t)=\int_a^t |\mathbf r'(u)|\,du$, so $ds/dt=|\mathbf r'(t)|$ and $ds=|\mathbf r'(t)|\,dt$. Reparametrizing by arc length uses $s$ itself as the parameter, which gives $\mathbf T=d\mathbf r/ds$ and makes speed identically one.
+</Definition>
+
+The arc-length formula comes from partitioning the parameter interval into small subintervals. Over a small interval of length $\Delta t$, the curve is approximated by the chord $\Delta\mathbf r\approx \mathbf r'(t)\Delta t$, whose length is $|\mathbf r'(t)|\Delta t$. Adding chord lengths and passing to the limit gives the integral. Because the integrand is the speed, arc length is the distance a particle with velocity $\mathbf r'(t)$ would travel.
+
+For the circular helix $\mathbf r(t)=\langle R\cos t,R\sin t,ct\rangle$, the derivative is $\mathbf r'(t)=\langle -R\sin t,R\cos t,c\rangle$, so
+$$
+|\mathbf r'(t)|=\sqrt{R^2\sin^2 t+R^2\cos^2 t+c^2}=\sqrt{R^2+c^2}.
+$$
+The speed is constant, so one full turn from $t=0$ to $t=2\pi$ has length $2\pi\sqrt{R^2+c^2}$. When $c=0$ the curve is a circle of radius $R$ and the length is $2\pi R$. When $R=1$ and $c=2$, the speed is $\sqrt{5}\approx 2.236$ and one turn has length $2\pi\sqrt{5}\approx 14.050$. The helix length is longer than the horizontal circumference because the curve climbs while it circles. For the twisted cubic $\mathbf r(t)=\langle t,t^2,t^3\rangle$, the speed is $\sqrt{1+4t^2+9t^4}$, which has no elementary antiderivative; its length from $t=0$ to $t=1$ is defined by an integral and is approximately $1.8630$ by numerical quadrature.
+
+<Misconception belief="Arc length between two parameter values depends on how the curve is parametrized, so tracing the same path faster or slower changes its length.">
+Arc length is geometric and does not depend on the parametrization, provided the path is traced once. If a curve is reparametrized by a smooth increasing substitution $t=\phi(u)$, the substitution rule in the integral gives
+$$
+\int_{a}^{b}|\mathbf r'(t)|\,dt=\int_{u_0}^{u_1}|\mathbf r'(\phi(u))|\,\phi'(u)\,du=\int_{u_0}^{u_1}\left|\frac{d}{du}\mathbf r(\phi(u))\right|du,
+$$
+which is the same number. What changes under reparametrization is the speed $|\mathbf r'(t)|$ at a given parameter value, not the accumulated length. Only if the path is traced more than once does the integral count the repeated travel, because the formula computes distance travelled along the parametrized path rather than the length of the image set.
+</Misconception>
+
+## 4. Curvature, torsion and the Frenet–Serret frame
+
+<Definition term="Curvature" symbol="\kappa=\left|\frac{d\mathbf T}{ds}\right|">
+The curvature of a regular curve is the rate of change of the unit tangent with respect to arc length: $\kappa=\left|d\mathbf T/ds\right|$. Equivalently, $\kappa=|\mathbf T'(t)|/|\mathbf r'(t)|$. The reciprocal $\rho=1/\kappa$ is the radius of curvature when $\kappa\gt 0$, and the osculating circle at the point has radius $\rho$ and tangent to the curve with the same normal direction. For any regular smooth curve,
+$$
+\kappa=\frac{|\mathbf r'(t)\times\mathbf r''(t)|}{|\mathbf r'(t)|^3}.
+$$
+A straight line has $\kappa=0$ everywhere, a circle of radius $R$ has $\kappa=1/R$ everywhere, and a curve with $\kappa\gt 0$ turns toward the principal normal $\mathbf N$.
+</Definition>
+
+<Derivation title="From the unit tangent to the curvature formula" steps={curvatureSteps} />
+
+For a planar curve $\mathbf r(t)=\langle x(t),y(t),0\rangle$, the cross product points purely in the $z$-direction and the curvature formula collapses to
+$$
+\kappa=\frac{|x'(t)y''(t)-y'(t)x''(t)|}{\left(x'(t)^2+y'(t)^2\right)^{3/2}}.
+$$
+This is the familiar parametric curvature formula from two-dimensional calculus, now seen as a special case of a three-dimensional construction. When $\mathbf r'(t)$ and $\mathbf r''(t)$ are parallel, their cross product is zero and the curve is momentarily straight to second order; when they are perpendicular, the cross product uses the full length of the acceleration.
+
+<MultivariableExplorer mode="curve" title="Space curves, curvature and torsion" subtitle="Drag the helix radius, vertical rise and point parameter to see speed, curvature, torsion and arc length update live." />
+
+The lab opens on the Space curve tab, showing the helix $\mathbf r(t)=\langle R\cos t,R\sin t,ct\rangle$ and its tangent at $t_0$. Keep $R=1$, $c=0.35$, and $t_0=1.2$: the readouts give position $(0.36,0.93,0.42)$, speed $\approx 1.059$, curvature $\approx 0.8909$, torsion $\approx 0.3118$, and arc length $6.4\sqrt{1.1225}\approx 6.781$. Drag $c$ to $0$: the helix becomes a circle, torsion drops to $0$, and curvature rises to $1/R=1$. Set $R=2$ with $c=0$: curvature halves to $0.5$, while torsion stays $0$. Return to $R=1$ and raise $c$ to $2$: speed becomes $\sqrt{5}\approx 2.236$, curvature falls to $0.2$, and torsion rises to $0.4$. The curve climbs steeply, turning less and twisting more per unit parameter. Move $t_0$ and watch the tangent rotate while curvature and torsion stay fixed, confirming that a circular helix has constant invariants. The Vectors tab exposes the dot and cross products behind the formulas, while the twisted-cubic calculator below shows non-constant curvature and torsion.
+
+<InteractiveEquation
+  title="Curvature and torsion of the twisted cubic r(t) = ⟨t, t², t³⟩"
+  formula={String.raw`\mathbf r(t)=\langle t,t^2,t^3\rangle,\qquad \kappa(t)=\frac{|\mathbf r'\times\mathbf r''|}{|\mathbf r'|^3},\qquad \tau(t)=\frac{(\mathbf r'\times\mathbf r'')\cdot\mathbf r'''}{|\mathbf r'\times\mathbf r''|^2}`}
+  symbols={[
+    { symbol: 't_0', label: 'Evaluation parameter', meaning: 'The parameter value where the tangent, curvature and torsion are computed. The curve is regular everywhere because r′(t) = ⟨1, 2t, 3t²⟩ is never zero.' },
+    { symbol: '\\kappa', label: 'Curvature', meaning: 'The turning rate of the unit tangent per unit arc length. For this cubic it changes with t, unlike the constant curvature of a circular helix.' },
+    { symbol: '\\tau', label: 'Torsion', meaning: 'The signed twisting rate of the binormal per unit arc length. Positive torsion means the curve twists in a right-handed sense.' },
+  ]}
+  controls={[
+    { key: 't0', label: 'Parameter t₀', min: -1.5, max: 1.5, step: 0.05, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const t = v.t0;
+    const rp = [1, 2 * t, 3 * t * t];
+    const rpp = [0, 2, 6 * t];
+    const rppp = [0, 0, 6];
+    const cross = [
+      rp[1] * rpp[2] - rp[2] * rpp[1],
+      rp[2] * rpp[0] - rp[0] * rpp[2],
+      rp[0] * rpp[1] - rp[1] * rpp[0],
+    ];
+    const speed = Math.hypot(rp[0], rp[1], rp[2]);
+    const crossMag = Math.hypot(cross[0], cross[1], cross[2]);
+    const kappa = crossMag / (speed * speed * speed);
+    const torsion = (cross[0] * rppp[0] + cross[1] * rppp[1] + cross[2] * rppp[2]) / (crossMag * crossMag);
+    const T = [rp[0] / speed, rp[1] / speed, rp[2] / speed];
+    const speedAt = (u) => Math.sqrt(1 + 4 * u * u + 9 * u * u * u * u);
+    const lengthFromZero = (end) => {
+      const lo = Math.min(0, end);
+      const hi = Math.max(0, end);
+      if (hi <= lo) return 0;
+      const n = 400;
+      const h = (hi - lo) / n;
+      let sum = speedAt(lo) + speedAt(hi);
+      for (let i = 1; i < n; i += 1) sum += (i % 2 === 0 ? 2 : 4) * speedAt(lo + i * h);
+      return (h * sum) / 3;
+    };
+    return [
+      { label: 'Position r(t₀)', value: `(${t.toFixed(2)}, ${(t * t).toFixed(3)}, ${(t * t * t).toFixed(3)})` },
+      { label: 'Velocity r′(t₀)', value: `(${rp.map((x) => x.toFixed(2)).join(', ')})` },
+      { label: 'Speed |r′(t₀)|', value: speed.toFixed(4) },
+      { label: 'Unit tangent T(t₀)', value: `(${T.map((x) => x.toFixed(3)).join(', ')})` },
+      { label: 'Curvature κ(t₀)', value: kappa.toFixed(4), tone: 'accent' },
+      { label: 'Radius of curvature 1/κ', value: (1 / kappa).toFixed(4) },
+      { label: 'Torsion τ(t₀)', value: torsion.toFixed(4), tone: 'green' },
+      { label: 'Arc length from 0 to t₀', value: lengthFromZero(t).toFixed(4) },
+    ];
+  }}
+  note="At t₀ = 0, r′ = ⟨1, 0, 0⟩, r″ = ⟨0, 2, 0⟩, and r‴ = ⟨0, 0, 6⟩, so κ = 2 and τ = 3. At t₀ = 1, κ ≈ 0.1664 and τ = 3/19 ≈ 0.1579, and the arc length from 0 to 1 is about 1.8630. Sweep t₀ through zero to see both invariants change continuously."
+/>
+
+The twisted-cubic widget shows invariants that change along the curve. At $t_0=0$, velocity $\langle 1,0,0\rangle$ and acceleration $\langle 0,2,0\rangle$ are perpendicular, so $\kappa=2$ and $\tau=3$. At $t_0=1$, velocity $\langle 1,2,3\rangle$ has speed $\sqrt{14}\approx 3.742$, and $\mathbf r'\times\mathbf r''=\langle 6,-6,2\rangle$ has magnitude $\sqrt{76}\approx 8.718$, so $\kappa=\sqrt{76}/(14\sqrt{14})\approx 0.1664$ and $\tau=3/19\approx 0.1579$. Sweep $t_0$ toward $\pm 1.5$: curvature falls and torsion decreases as the cubic straightens vertically. Move toward zero and curvature peaks where the curve bends sharply across the $xy$-plane.
+
+<Definition term="Torsion and the Frenet–Serret frame" symbol="\tau=-\frac{d\mathbf B}{ds}\cdot\mathbf N">
+For a regular curve with $\kappa\gt 0$ and $\mathbf r'\times\mathbf r''\neq\mathbf 0$, define the principal unit normal $\mathbf N=\mathbf T'/|\mathbf T'|$ and the unit binormal $\mathbf B=\mathbf T\times\mathbf N$. The frame $(\mathbf T,\mathbf N,\mathbf B)$ is orthonormal and right-handed at every point. The torsion is
+$$
+\tau=-\frac{d\mathbf B}{ds}\cdot\mathbf N=\frac{(\mathbf r'(t)\times\mathbf r''(t))\cdot\mathbf r'''(t)}{|\mathbf r'(t)\times\mathbf r''(t)|^2}.
+$$
+Positive torsion means the frame rotates about $\mathbf T$ in the right-handed sense as arc length increases: $\mathbf B$ turns toward $-\mathbf N$ and $\mathbf N$ turns toward $\mathbf B$, consistent with $d\mathbf B/ds=-\tau\mathbf N$ and $d\mathbf N/ds=-\kappa\mathbf T+\tau\mathbf B$. A curve is planar on an interval exactly when its torsion vanishes identically there.
+</Definition>
+
+The formula for curvature in terms of $\mathbf r'$, $\mathbf r''$, $\mathbf r'''$ is surprisingly tidy because the Frenet–Serret equations express the derivatives of the moving frame in the frame itself:
+$$
+\frac{d\mathbf T}{ds}=\kappa\mathbf N,\qquad \frac{d\mathbf N}{ds}=-\kappa\mathbf T+\tau\mathbf B,\qquad \frac{d\mathbf B}{ds}=-\tau\mathbf N.
+$$
+The first equation is the definition of curvature and principal normal. The third equation is the definition of torsion. The middle equation is forced by orthonormality: differentiating $\mathbf N\cdot\mathbf T=0$ gives $\mathbf N'\cdot\mathbf T=-\mathbf N\cdot\mathbf T'=-\kappa$, and differentiating $\mathbf N\cdot\mathbf B=0$ gives $\mathbf N'\cdot\mathbf B=-\mathbf N\cdot\mathbf B'=\tau$, so $\mathbf N'=-\kappa\mathbf T+\tau\mathbf B$. For the circular helix with $R=1$ and $c=0.35$, the frame rotates rigidly down the curve with constant rates $\kappa\approx 0.8909$ and $\tau\approx 0.3118$.
+
+<Rigor>
+The derivation of the curvature formula uses only differentiability of the component functions and the condition $\mathbf r'(t)\neq \mathbf 0$ on the interval. Under an orientation-preserving reparametrization $t=\phi(u)$ with $\phi'(u)\gt 0$, the unit tangent $\mathbf T$ and arc length $s$ are unchanged as functions of position along the curve, so $\kappa$ and $\tau$ are unchanged. Under an orientation-reversing reparametrization, $\mathbf T$ and $\mathbf B$ reverse while the principal normal stays the same, and both $\kappa$ and $\tau$ are unchanged; a mirror reflection is not a reparametrization and does flip the sign of torsion. The torsion formula requires $\mathbf r'\times\mathbf r''\neq\mathbf 0$, which excludes inflection points of planar curves where the osculating circle is undefined. At such points curvature may vanish and the principal normal can jump; a smooth curve with $\kappa=0$ at an isolated parameter value is still regular, but the Frenet frame is not defined there. The Frenet–Serret equations are linear differential equations for the frame when $\kappa$ and $\tau$ are prescribed functions of arc length. Together with an initial position and initial frame, they determine the curve up to a rigid motion of space, which is the fundamental theorem of space curves.
+</Rigor>
+
+<WorkedExample title="Curvature, torsion and the osculating plane of a circular helix" difficulty="Intermediate">
+
+Consider the helix $\mathbf r(t)=\langle 2\cos t,\;2\sin t,\;t\rangle$. Compute the unit tangent, principal normal, binormal, curvature, and torsion at $t=\pi/2$, and write the equation of the osculating plane there.
+
+<Step n={1} title="Compute velocity and acceleration">
+Differentiate componentwise: $\mathbf r'(t)=\langle -2\sin t, 2\cos t, 1\rangle$ and $\mathbf r''(t)=\langle -2\cos t,-2\sin t,0\rangle$. At $t=\pi/2$, $\mathbf r'=\langle -2,0,1\rangle$ and $\mathbf r''=\langle 0,-2,0\rangle$. The speed is $|\mathbf r'|=\sqrt{4+0+1}=\sqrt{5}$, consistent with $|\mathbf r'|=\sqrt{R^2+c^2}=\sqrt{4+1}$.
+</Step>
+
+<Step n={2} title="Form the unit tangent and unit normal">
+The unit tangent is $\mathbf T=\mathbf r'/\sqrt{5}=\langle -2/\sqrt{5},0,1/\sqrt{5}\rangle$. Since $\mathbf r'\cdot\mathbf r''=(-2)(0)+0(-2)+1(0)=0$, the acceleration is already perpendicular to the tangent at this parameter value. Therefore $\mathbf T'$ is parallel to $\mathbf r''$ with a positive factor, and $\mathbf N=\langle 0,-1,0\rangle$, pointing toward the axis of the helix.
+</Step>
+
+<Step n={3} title="Compute the binormal and osculating plane">
+The binormal is $\mathbf B=\mathbf T\times\mathbf N$. Computing the determinant gives $\mathbf B=\langle 1/\sqrt{5},0,2/\sqrt{5}\rangle$. Check orthogonality: $\mathbf T\cdot\mathbf B=-2/5+0+2/5=0$ and $\mathbf N\cdot\mathbf B=0$. The osculating plane passes through $\mathbf r(\pi/2)=\langle 0,2,\pi/2\rangle$ with normal $\mathbf B$, so $\frac{1}{\sqrt{5}}x+\frac{2}{\sqrt{5}}(z-\pi/2)=0$, which simplifies to $x+2z=\pi$.
+</Step>
+
+<Step n={4} title="Compute curvature and torsion">
+The cross product is $\mathbf r'\times\mathbf r''=\langle -2,0,1\rangle\times\langle 0,-2,0\rangle=\langle 2,0,4\rangle$, with magnitude $\sqrt{20}=2\sqrt{5}$. Thus $\kappa=2\sqrt{5}/(\sqrt{5})^3=2/5=0.4$, matching $R/(R^2+c^2)=2/5$. Next $\mathbf r'''=\langle 2\sin t,-2\cos t,0\rangle$, which at $t=\pi/2$ equals $\langle 2,0,0\rangle$. Therefore $(\mathbf r'\times\mathbf r'')\cdot\mathbf r'''=4$ and $\tau=4/|\mathbf r'\times\mathbf r''|^2=4/20=1/5=0.2$, matching $c/(R^2+c^2)=1/5$.
+</Step>
+
+<Step n={5} title="Sanity check against the lab">
+The MultivariableExplorer curve tab uses exactly this helix family. Set $R=2$ and $c=1$ there: the readouts show curvature $0.4000$ and torsion $0.2000$, and the speed is $\sqrt{5}\approx 2.2361$. The osculating circle has radius $1/\kappa=2.5$ and center $\mathbf r(\pi/2)+(1/\kappa)\mathbf N=\langle 0,2,\pi/2\rangle+\langle 0,-2.5,0\rangle=\langle 0,-0.5,\pi/2\rangle$.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Zero curvature at a point does not mean the curve is a line">
+Consider the planar cubic $\mathbf r(t)=\langle t,t^3,0\rangle$. Its derivative is $\mathbf r'(t)=\langle 1,3t^2,0\rangle$ and its acceleration is $\mathbf r''(t)=\langle 0,6t,0\rangle$. At $t=0$, $\mathbf r'=\langle 1,0,0\rangle$ and $\mathbf r''=\langle 0,0,0\rangle$, so $\mathbf r'\times\mathbf r''=\mathbf 0$ and $\kappa(0)=0$. Nevertheless the curve is not locally a straight line: $y=x^3$ changes concavity at the origin, with $y\gt 0$ for $x\gt 0$ and $y\lt 0$ for $x\lt 0$. For $t\neq 0$, $\kappa(t)=|6t|/(1+9t^4)^{3/2}$, which is positive and tends to $0$ as $t\to 0$. The curvature vanishing at a single point means the tangent direction has a stationary turning rate there, not that the curve is globally straight. The osculating circle is undefined at that inflection point because the principal normal flips direction across it. A curve has curvature identically zero on an interval only when its unit tangent is constant there, which does force that interval to be a line segment.
+</Counterexample>
+
+## 5. Motion in space: velocity and acceleration
+
+For a particle with position $\mathbf r(t)$, velocity is $\mathbf v(t)=\mathbf r'(t)$ and acceleration is $\mathbf a(t)=\mathbf r''(t)$. The speed is the scalar $v(t)=|\mathbf v(t)|$, and the unit tangent is $\mathbf T=\mathbf v/v$. Differentiating $\mathbf v=v\mathbf T$ gives
+$$
+\mathbf a=v'\mathbf T+v\mathbf T'=v'\mathbf T+v\cdot\frac{d\mathbf T}{ds}\frac{ds}{dt}=v'\mathbf T+\kappa v^2\mathbf N
+$$
+because $ds/dt=v$ and $d\mathbf T/ds=\kappa\mathbf N$. This decomposition is one of the most useful formulas in the chapter. The **tangential acceleration** $a_T=v'=\mathbf v\cdot\mathbf a/v$ measures the rate at which speed changes. The **normal acceleration** $a_N=\kappa v^2=|\mathbf v\times\mathbf a|/v$ measures how quickly the velocity direction turns, points along the principal normal toward the center of curvature, and grows with the square of speed. A car speeding up on a straight road has $a_N=0$ and $a_T\neq 0$. A car rounding a curve at constant speed has $a_T=0$ and $a_N=\kappa v^2\gt 0$. At an inflection point of the path, $a_N=0$ momentarily even though the car is moving along a curved trajectory.
+
+<InteractiveEquation
+  title="Projectile motion: position, speed, and tangential versus normal acceleration"
+  formula={String.raw`\mathbf r(t)=\left\langle v_0\cos\alpha\,t,\; v_0\sin\alpha\,t-\tfrac12 gt^2\right\rangle,\qquad \mathbf a=a_T\mathbf T+a_N\mathbf N`}
+  symbols={[
+    { symbol: 'v_0', label: 'Launch speed', meaning: 'Initial speed in metres per second at t = 0. Larger v₀ scales both velocity components proportionally.' },
+    { symbol: '\\alpha', label: 'Launch angle', meaning: 'Angle above the horizontal in degrees. The initial velocity is (v₀ cos α, v₀ sin α).' },
+    { symbol: 'a_T', label: 'Tangential acceleration', meaning: 'Rate of change of speed, computed as (v · a)/|v|. It is negative while the projectile rises and positive while it falls.' },
+    { symbol: 'a_N', label: 'Normal acceleration', meaning: 'Component perpendicular to velocity, computed as |v × a|/|v|. It equals v²/ρ where ρ is the radius of curvature of the trajectory.' },
+  ]}
+  controls={[
+    { key: 'v0', label: 'Launch speed v₀ (m/s)', min: 10, max: 30, step: 0.5, defaultValue: 20 },
+    { key: 'angle', label: 'Launch angle α (°)', min: 15, max: 75, step: 1, defaultValue: 45, unit: '°' },
+    { key: 't', label: 'Time t (s)', min: 0.1, max: 4, step: 0.05, defaultValue: 1 },
+  ]}
+  readout={(v) => {
+    const { v0, angle, t } = v;
+    const g = 9.8;
+    const rad = (angle * Math.PI) / 180;
+    const vx = v0 * Math.cos(rad);
+    const vy0 = v0 * Math.sin(rad);
+    const x = vx * t;
+    const y = vy0 * t - 0.5 * g * t * t;
+    const vy = vy0 - g * t;
+    const speed = Math.hypot(vx, vy);
+    const aT = (-g * vy) / speed;
+    const aN = Math.abs(vx * (-g) - vy * 0) / speed;
+    const rho = (speed * speed) / aN;
+    const speedAt = (u) => Math.hypot(vx, vy0 - g * u);
+    const n = 400;
+    const h = t / n;
+    let sum = speedAt(0) + speedAt(t);
+    for (let i = 1; i < n; i += 1) sum += (i % 2 === 0 ? 2 : 4) * speedAt(i * h);
+    const arc = (h * sum) / 3;
+    const status = aT < -0.01 ? 'Rising: speed decreasing' : aT > 0.01 ? 'Falling: speed increasing' : 'Apex: speed momentarily stationary';
+    return [
+      { label: 'Position (x, y) in metres', value: `(${x.toFixed(2)}, ${y.toFixed(2)})` },
+      { label: 'Velocity (vₓ, v_y) in m/s', value: `(${vx.toFixed(2)}, ${vy.toFixed(2)})` },
+      { label: 'Speed |v| in m/s', value: speed.toFixed(3), tone: 'accent' },
+      { label: 'Tangential acceleration a_T', value: aT.toFixed(3) },
+      { label: 'Normal acceleration a_N', value: aN.toFixed(3) },
+      { label: 'Radius of curvature ρ = v²/a_N', value: rho.toFixed(2) },
+      { label: 'Arc length from 0 to t (m)', value: arc.toFixed(3) },
+      { label: 'Vertical motion', value: status, tone: aT < 0 ? 'accent' : 'green' },
+    ];
+  }}
+  note="At the default launch (20 m/s at 45°) and t = 1 s, x ≈ 14.14 m, y ≈ 9.24 m, speed ≈ 14.79 m/s, a_T ≈ −2.876 m/s², a_N ≈ 9.368 m/s², and ρ ≈ 23.36 m. At the apex v_y = 0, so a_T = 0 and a_N = g = 9.8 m/s² while the speed is still v₀ cos α."
+/>
+
+Keep $v_0=20$ m/s and $\alpha=45^\circ$ and scan $t$. Horizontal velocity stays at $14.142$ m/s while vertical velocity decreases at $9.8$ m/s². At $t=1$, velocity is $(14.142,4.342)$, speed is $14.794$ m/s, and $(0,-9.8)$ splits into $a_T=-2.876$ and $a_N=9.368$, with radius of curvature $v^2/a_N\approx 23.36$ m. At the apex $t=v_0\sin\alpha/g\approx 1.443$ s, $v_y=0$, speed is minimal at $14.142$ m/s, $a_T=0$, and $a_N=9.8$ m/s². Past the apex, $a_T$ becomes positive and speed grows although the path keeps bending downward. Try $\alpha=70^\circ$: velocity is more nearly perpendicular to gravity, so $a_N$ carries a larger fraction of $g$; at $\alpha=20^\circ$ the path is flatter and $a_T$ carries more. When the time slider goes past landing, $y$ becomes negative and the formulas continue the parabola below launch height.
+
+<Misconception belief="Acceleration always points in the direction of motion, and its magnitude is simply the rate of change of speed.">
+Acceleration points along the velocity only when the path is straight. In general $\mathbf a=a_T\mathbf T+a_N\mathbf N$: the normal component is perpendicular to the velocity and changes direction without changing speed. Uniform circular motion has constant speed, so $a_T=0$, yet the acceleration is $\kappa v^2\mathbf N$ pointing toward the center. Even in projectile motion the acceleration is always straight down while the velocity tilts along the parabolic path; only at the apex is acceleration perpendicular to velocity, and only if the path were vertical would acceleration be parallel to velocity. The scalar $v'$ is the rate of change of speed, not the magnitude of acceleration.
+</Misconception>
+
+## 6. Why curvature and torsion determine a space curve
+
+<Why question="Why do curvature and torsion together determine a space curve up to rigid motion, and what does each invariant measure?">
+  <WhyLevel title="Intuition" depth={1}>
+    Imagine driving along a twisting mountain road. Curvature tells you how hard you turn the steering wheel per metre travelled: zero on a straight stretch, large on a hairpin, and never negative. Torsion tells you how fast the road tilts out of the plane you are driving in, like a banked corkscrew ramp. A circle bends constantly but never tilts, so it has constant positive curvature and zero torsion. A helix bends and tilts at constant rates, and their ratio sets the pitch. If two curves have the same bending and tilting schedule along their length, your body undergoes the same sequence of rotations, so one path is a rigid copy of the other.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The Frenet–Serret equations make this precise. Along arc length, the frame $(\mathbf T,\mathbf N,\mathbf B)$ obeys $\mathbf T'=\kappa\mathbf N$, $\mathbf N'=-\kappa\mathbf T+\tau\mathbf B$, and $\mathbf B'=-\tau\mathbf N$. These are three linear differential equations: given $\kappa(s)\gt 0$, $\tau(s)$, and a starting frame, the frame at every later $s$ is uniquely determined, and $\mathbf r(s)=\mathbf r(0)+\int_0^s\mathbf T(u)\,du$ recovers position. Changing the initial frame only rotates and translates the whole curve. Curvature and torsion are therefore the complete local list of rotation rates: one turn rate about the binormal and one tilt rate about the tangent.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    Write the frame as an orthogonal $3\times 3$ matrix $F(s)=[\mathbf T\ \mathbf N\ \mathbf B]$. Then $F'(s)=F(s)A(s)$ for a skew-symmetric matrix $A$ determined by $\kappa$ and $\tau$. Existence and uniqueness for linear ODEs give a unique frame from an initial frame and continuous coefficients. The fundamental theorem of space curves states that regular $C^3$ curves with the same arc-length parametrization and the same curvature and torsion functions are related by an orientation-preserving rigid motion. The hypotheses matter: the frame is undefined where $\kappa=0$, and $\tau$ is defined only where $\kappa\gt 0$. Reflection changes the sign of $\tau$, so a helix and its mirror image share curvature but have opposite torsion.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Curve reconstruction from curvature and torsion matters in graphics, robotics, and structural biology. Animation pipelines sweep a cross-section along a spline using a moving frame; raw Frenet frames can flip when curvature approaches zero, so production systems use rotation-minimising frames. Elastic rod models of DNA assign bending energy proportional to $\kappa^2$ and twist energy proportional to $\tau^2$, separating writhe from twist in supercoiled molecules. In accelerator physics, a charged particle in a uniform magnetic field follows a helix whose curvature and torsion are fixed by the field and velocity. In each case, bending and twisting are the intrinsic degrees of freedom of a curve in space.
+  </WhyLevel>
+</Why>
+
+## 7. Research connections: from differential geometry to computation
+
+<Research>
+Vector functions are the entry point to differential geometry of curves and to computational modelling of motion. Three research directions grow from this chapter. First, computer-aided design represents curves by parametric splines and monitors curvature to detect unwanted wiggles; jumps in curvature appear as visible creases, and curvature-aware fairing smooths surfaces for automotive and product design. Second, physics models particles and fields along space curves: the Lorentz force on a charge in a uniform magnetic field produces helical motion, and the Frenet–Serret frame turns moving-frame equations into a compact system for beam dynamics and flexible filaments. Third, geometric analysis studies curvature flows: curve-shortening flow moves each point of a plane curve along its normal at speed equal to curvature, smoothing wiggles and shrinking a simple closed curve toward a round point. In three dimensions, curvature and torsion of vortex filaments and elastic rods govern the stability of smoke rings, DNA loops, and carbon nanotubes. The computational workflow is always the same: represent the object by a vector function, differentiate to obtain tangent and acceleration, extract the geometric invariants, and integrate along the parameter for lengths or energies.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="calc-ch13-1"
+  kind="numeric"
+  difficulty={2}
+  answer={0.1664}
+  tolerance={0.001}
+  hints={[
+    String.raw`Differentiate $\mathbf r(t)=\langle t,t^2,t^3\rangle$ twice to get $\mathbf r'$ and $\mathbf r''$, then form their cross product.`,
+    String.raw`At $t=1$ you should have $\mathbf r'=\langle 1,2,3\rangle$ and $\mathbf r'\times\mathbf r''=\langle 6,-6,2\rangle$.`,
+  ]}
+  solution={String.raw`For $\mathbf r(t)=\langle t,t^2,t^3\rangle$, we have $\mathbf r'(t)=\langle 1,2t,3t^2\rangle$ and $\mathbf r''(t)=\langle 0,2,6t\rangle$. At $t=1$, $\mathbf r'=\langle 1,2,3\rangle$ with $|\mathbf r'|=\sqrt{14}$, and $\mathbf r'\times\mathbf r''=\langle 6,-6,2\rangle$ with magnitude $\sqrt{36+36+4}=\sqrt{76}$. Therefore $\kappa(1)=\sqrt{76}/(\sqrt{14})^3=\sqrt{76}/(14\sqrt{14})=\sqrt{19/686}\approx 0.1664$.`}
+  wrongAnswers={[
+    { value: 6.0088, explanation: String.raw`That is $|\mathbf r'|^3/|\mathbf r'\times\mathbf r''|$, the reciprocal of the curvature, not the curvature itself.` },
+    { value: 8.7178, explanation: String.raw`That is $|\mathbf r'\times\mathbf r''|$ without dividing by $|\mathbf r'|^3$.` },
+  ]}
+>
+Find the curvature $\kappa$ of the twisted cubic $\mathbf r(t)=\langle t,t^2,t^3\rangle$ at $t=1$. Give your answer to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch13-2"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`The speed $|\mathbf r'(t)|$ at a parameter value`,
+    String.raw`The velocity vector $\mathbf r'(t)$ at a parameter value`,
+    String.raw`The curvature $\kappa$ at a point of the curve`,
+    String.raw`The acceleration magnitude $|\mathbf r''(t)|$ at a parameter value`,
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Speed depends on the parametrization: traversing the same curve twice as fast doubles |r′(t)| without changing the path.',
+    1: 'The velocity vector depends on both the parametrization and the direction of travel. Only its direction, encoded in the unit tangent, is geometric.',
+    3: 'Acceleration magnitude changes with the parametrization and includes speed changes as well as turning.',
+  }}
+  hints={[
+    'Ask which quantity is defined using arc length, so that the clock used to traverse the curve drops out.',
+    'Curvature is the turning rate of the unit tangent per unit distance along the curve.',
+  ]}
+  solution={String.raw`Curvature is defined by $\kappa=|d\mathbf T/ds|$, where $s$ is arc length along the curve. An orientation-preserving reparametrization preserves $\mathbf T$ as a function of position and preserves arc length, so $\kappa$ is unchanged. Speed, velocity, and acceleration all carry factors of $dt$ or $du$ and change when the clock changes.`}
+>
+Which quantity of a smooth space curve is unchanged under an orientation-preserving reparametrization?
+</Exercise>
+
+<Exercise
+  id="calc-ch13-3"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Write $\mathbf v=\mathbf r'(t)$ and $v=|\mathbf v|$, then differentiate the identity $\mathbf v\cdot\mathbf v=v^2$ with respect to $t$.`,
+    String.raw`Differentiate $\mathbf v=v\mathbf T$ using the product rule, and use $d\mathbf T/dt=(d\mathbf T/ds)(ds/dt)$ with $d\mathbf T/ds$ perpendicular to $\mathbf T$.`,
+  ]}
+  solution={String.raw`Let $\mathbf v=\mathbf r'(t)$ and $v=|\mathbf v|$. Then $\mathbf v\cdot\mathbf v=v^2$. Differentiating gives $2\mathbf v\cdot\mathbf a=2vv'$, so $\mathbf v\cdot\mathbf a=vv'$, where $\mathbf a=\mathbf v'$. Since $\mathbf T=\mathbf v/v$ is a unit vector for all $t$, differentiating $\mathbf T\cdot\mathbf T=1$ gives $2\mathbf T\cdot\mathbf T'=0$, so $\mathbf T'$ is perpendicular to $\mathbf T$. Differentiating $\mathbf v=v\mathbf T$ gives $\mathbf a=v'\mathbf T+v\mathbf T'$. The first term is parallel to $\mathbf T$ and the second is perpendicular to $\mathbf T$ (because $\mathbf T'$ is perpendicular). Hence the tangential component of acceleration is $v'$ and the normal component has magnitude $v|\mathbf T'|$. Since $|\mathbf T'|=|d\mathbf T/ds|\,(ds/dt)=\kappa v$, the normal component has magnitude $\kappa v^2$. Therefore $\mathbf a=v'\mathbf T+\kappa v^2\mathbf N$.`}
+>
+Prove that for a regular smooth curve with unit tangent $\mathbf T$, speed $v=|\mathbf r'(t)|$, and curvature $\kappa$, the acceleration decomposes as $\mathbf a=v'\mathbf T+\kappa v^2\mathbf N$, where $\mathbf N$ is the principal unit normal. Explain why the two terms are perpendicular.
+</Exercise>
+
+<Exercise
+  id="calc-ch13-4"
+  kind="numeric"
+  difficulty={1}
+  answer={14.0496}
+  tolerance={0.01}
+  hints={[
+    String.raw`Compute $\mathbf r'(t)$ and simplify $|\mathbf r'(t)|$ using $\sin^2 t+\cos^2 t=1$.`,
+    'The speed is constant, so the arc length is speed times the length of the parameter interval.',
+  ]}
+  solution={String.raw`For $\mathbf r(t)=\langle 2\cos t,2\sin t,t\rangle$, $\mathbf r'(t)=\langle -2\sin t,2\cos t,1\rangle$, so $|\mathbf r'(t)|=\sqrt{4\sin^2 t+4\cos^2 t+1}=\sqrt{5}$. The interval $0\le t\le 2\pi$ has length $2\pi$, so $L=\int_0^{2\pi}\sqrt{5}\,dt=2\pi\sqrt{5}\approx 14.0496$. This is the length of one full turn of a helix of radius $2$ and pitch $2\pi$.`}
+  wrongAnswers={[
+    { value: 12.5664, explanation: String.raw`That is $2\pi\cdot 2=4\pi$, the horizontal circumference of the cylinder, which ignores the vertical climb.` },
+    { value: 12.9531, explanation: String.raw`That is $2\pi\sqrt{4+0.25}=2\pi\sqrt{4.25}$ if the coefficient of $t$ in $z$ were $0.5$; recheck that $z=t$ gives $c=1$.` },
+  ]}
+>
+Find the arc length of the helix $\mathbf r(t)=\langle 2\cos t,2\sin t,t\rangle$ for $0\le t\le 2\pi$. Give your answer to four decimal places.
+</Exercise>
+
+## 9. Synthesis
+
+Vector functions package three scalar functions into one moving point, and every operation in the chapter respects that packaging. Limits, derivatives, and integrals act componentwise; the derivative $\mathbf r'(t)$ is the velocity and, after normalization, the unit tangent $\mathbf T$ that points along the curve. Arc length integrates speed and introduces the intrinsic parameter $s$, so that $d\mathbf T/ds$ measures bending per unit distance without any dependence on how fast the curve is traversed. Curvature is the magnitude of that turning rate, with the cross-product formula $\kappa=|\mathbf r'\times\mathbf r''|/|\mathbf r'|^3$ making it computable directly from derivatives. Torsion measures the twisting of the osculating plane, with $\tau=(\mathbf r'\times\mathbf r'')\cdot\mathbf r'''/|\mathbf r'\times\mathbf r''|^2$; vanishing torsion characterizes planar curves, and changing sign detects mirror twists.
+
+<WorkedExample title="Quick synthesis check: circle, helix, and straight line" difficulty="Introductory">
+
+Classify the curvature and torsion of three standard curves, and state what each pair of invariants says geometrically.
+
+<Step n={1} title="Straight line">
+For $\mathbf r(t)=\langle x_0+at,y_0+bt,z_0+ct\rangle$ with $(a,b,c)\neq\mathbf 0$, $\mathbf r'=\langle a,b,c\rangle$ and $\mathbf r''=\mathbf 0$. The cross product vanishes, so $\kappa=0$ and the torsion is undefined by the formula; the frame collapses because the normal direction is not uniquely determined by bending. The curve is straight.
+</Step>
+
+<Step n={2} title="Circle">
+For $\mathbf r(t)=\langle R\cos t,R\sin t,0\rangle$, the speed is $R$, $\mathbf r'\times\mathbf r''=\langle 0,0,R^2\rangle$, and $\kappa=R^2/R^3=1/R$. The torsion is zero because $\mathbf r'''=\langle -R\cos t,-R\sin t,0\rangle$ is perpendicular to the $z$-axis cross product. The circle bends at a constant rate and stays in one plane.
+</Step>
+
+<Step n={3} title="Circular helix">
+For $\mathbf r(t)=\langle R\cos t,R\sin t,ct\rangle$ with $R\gt 0$, the invariants are $\kappa=R/(R^2+c^2)$ and $\tau=c/(R^2+c^2)$. Both are constant. The ratio $\tau/\kappa=c/R$ fixes the pitch, and $c=0$ returns the circle. The sign of $c$ fixes the handedness of the helix.
+</Step>
+
+</WorkedExample>
+
+- **Derivative and integral:** $\mathbf r'(t)=\langle f',g',h'\rangle$ and $\int\mathbf r\,dt=\langle\int f,\int g,\int h\rangle$; tangent line $\mathbf L(s)=\mathbf r(t_0)+s\mathbf r'(t_0)$.
+- **Arc length:** $L=\int_a^b|\mathbf r'(t)|\,dt$, with $ds/dt=|\mathbf r'(t)|$; the helix gives $L=2\pi\sqrt{R^2+c^2}$ per turn.
+- **Curvature:** $\kappa=|\mathbf T'|/v=|\mathbf r'\times\mathbf r''|/v^3$; circle $1/R$, line $0$, helix $R/(R^2+c^2)$.
+- **Torsion and frame:** $\mathbf N=\mathbf T'/|\mathbf T'|$, $\mathbf B=\mathbf T\times\mathbf N$, $\tau=-d\mathbf B/ds\cdot\mathbf N=(\mathbf r'\times\mathbf r'')\cdot\mathbf r'''/|\mathbf r'\times\mathbf r''|^2$; helix $c/(R^2+c^2)$, planar curves $0$.
+- **Motion:** $\mathbf a=v'\mathbf T+\kappa v^2\mathbf N$; tangential part changes speed, normal part changes direction and equals $v^2/\rho$.
+
+The next chapter moves from curves to surfaces. Instead of one parameter, a function of two variables produces a surface, and the tools of this chapter generalize: partial derivatives measure slopes along coordinate slices, the gradient collects those slopes into a vector normal to level curves, and curvature ideas reappear in the second-derivative test for surfaces. Keeping track of which quantities are geometric and which depend on parametrization will remain a reliable guide.
+
+<Synthesis title="Vector functions at a glance">
+- **Regularity matters:** $r'(t)\neq 0$ is needed for unit tangent, curvature, and torsion; at inflection points where $r'\times r''=0$ the Frenet frame is undefined.
+- **Intrinsic versus parametrized:** speed, velocity, and acceleration change with the clock; arc length, curvature, and torsion describe the curve itself.
+- **Three-dimensional geometry:** curvature quantifies bending, torsion quantifies twisting, and together they determine a space curve up to rigid motion.
+- **Physical reading:** velocity is tangent to the path, tangential acceleration changes speed, and normal acceleration equals $\kappa v^2$ toward the center of curvature.
+- **Interactive practice:** the space-curve lab shows the helix invariants as $R$, $c$, and $t_0$ vary, while the twisted-cubic and projectile calculators show non-constant curvature and acceleration components live.
+</Synthesis>

@@ -1,0 +1,443 @@
+export const geometricSteps = [
+  {
+    op: 'Write the partial sum of the first N + 1 powers',
+    from: String.raw`S_N = \sum_{n=0}^{N} a r^n`,
+    to: String.raw`S_N = a + ar + ar^2 + \cdots + ar^N`,
+    why: String.raw`By definition, the $N$-th partial sum stops after the term with $n=N$. Each term is obtained from the previous one by multiplying by the common ratio $r$, so every term shares the same starting coefficient $a$.`,
+  },
+  {
+    op: 'Multiply the partial sum by the common ratio',
+    from: String.raw`S_N = a + ar + ar^2 + \cdots + ar^N`,
+    to: String.raw`rS_N = ar + ar^2 + \cdots + ar^N + ar^{N+1}`,
+    why: String.raw`Distribute $r$ across every term. Multiplication shifts each power up by one, so the powers $ar, ar^2, \ldots, ar^N$ that appeared in $S_N$ reappear in $rS_N$, now followed by one new term $ar^{N+1}$.`,
+  },
+  {
+    op: 'Subtract to cancel all intermediate terms',
+    from: String.raw`S_N - rS_N = (a + ar + \cdots + ar^N) - (ar + \cdots + ar^N + ar^{N+1})`,
+    to: String.raw`(1-r)S_N = a - ar^{N+1} = a(1-r^{N+1})`,
+    why: String.raw`The subtraction is term by term. Every term from $ar$ through $ar^N$ cancels because each appears once with a plus sign and once with a minus sign. Only the first term $a$ and the last term $ar^{N+1}$ survive. Factoring $a$ gives $a(1-r^{N+1})$ on the right.`,
+    identity: String.raw`(1-r)(a + ar + \cdots + ar^N) = a - ar^{N+1}`,
+  },
+  {
+    op: 'Divide by 1 minus r when r is not 1',
+    from: String.raw`(1-r)S_N = a(1-r^{N+1})`,
+    to: String.raw`S_N = \frac{a(1-r^{N+1})}{1-r}, \qquad r\neq 1`,
+    why: String.raw`If $r\neq 1$, then $1-r$ is nonzero and division is legitimate. The resulting formula computes every finite geometric sum exactly. The excluded case $r=1$ gives $S_N=(N+1)a$ directly because all terms equal $a$.`,
+  },
+  {
+    op: 'Take the limit as N tends to infinity',
+    from: String.raw`\lim_{N\to\infty} S_N = \lim_{N\to\infty} \frac{a(1-r^{N+1})}{1-r}`,
+    to: String.raw`\sum_{n=0}^{\infty} a r^n = \begin{cases} \dfrac{a}{1-r}, & |r| \lt 1, \\[6pt] \text{diverges}, & |r| \ge 1. \end{cases}`,
+    why: String.raw`If $|r|\lt 1$, then $r^{N+1}\to 0$ as $N\to\infty$, so the numerator tends to $a$ and the partial sums tend to $a/(1-r)$. If $|r|\gt 1$, the powers $r^{N+1}$ grow without bound and the partial sum formula has no finite limit; the individual terms $ar^n$ do not tend to zero either. If $r=-1$, the partial sums alternate between $a$ and $0$ and do not settle; if $r=1$, the partial sums equal $(N+1)a$ and grow without bound when $a\neq 0$. In all cases with $|r|\ge 1$, the geometric series diverges.`,
+    geometry: String.raw`When $0\lt r\lt 1$, each partial sum is a finite approximation to the total, and the missing tail is exactly $R_N = S - S_N = ar^{N+1}/(1-r)$. For $r=1/2$ and $a=1$, the partial sums are $1, 1.5, 1.75, 1.875, \ldots$ and close on $2$.`,
+  },
+];
+
+export const taylorSteps = [
+  {
+    op: 'Assume a power series representation near x = a',
+    from: String.raw`f(x) \text{ smooth near } a`,
+    to: String.raw`f(x) = \sum_{n=0}^{\infty} c_n (x-a)^n`,
+    why: String.raw`Suppose a function $f$ can be represented by a power series centered at $a$ with positive radius of convergence. Power series may be differentiated term by term inside their interval of convergence, so the coefficients $c_n$ can be recovered from the derivatives of $f$ at $a$.`,
+  },
+  {
+    op: 'Differentiate k times term by term',
+    from: String.raw`f(x) = \sum_{n=0}^{\infty} c_n (x-a)^n`,
+    to: String.raw`f^{(k)}(x) = \sum_{n=k}^{\infty} c_n\, n(n-1)\cdots(n-k+1)\,(x-a)^{n-k}`,
+    why: String.raw`Apply the power rule $k$ times. Terms with $n\lt k$ are polynomials of degree less than $k$, so their $k$-th derivative is zero and they disappear. For each remaining term, differentiating $(x-a)^n$ repeatedly produces the falling product $n(n-1)\cdots(n-k+1)$ times $(x-a)^{n-k}$.`,
+  },
+  {
+    op: 'Evaluate at x = a',
+    from: String.raw`f^{(k)}(x) = \sum_{n=k}^{\infty} c_n\, n(n-1)\cdots(n-k+1)\,(x-a)^{n-k}`,
+    to: String.raw`f^{(k)}(a) = c_k\, k!`,
+    why: String.raw`At $x=a$, every term with $n\gt k$ still contains a positive power of $x-a$ and therefore vanishes. Only the $n=k$ term survives, where $(x-a)^0=1$ and the falling product is $k(k-1)\cdots 2\cdot 1 = k!$.`,
+    identity: String.raw`k(k-1)\cdots 2\cdot 1 = k!`,
+  },
+  {
+    op: 'Solve for the coefficient c sub k',
+    from: String.raw`f^{(k)}(a) = c_k\, k!`,
+    to: String.raw`c_k = \frac{f^{(k)}(a)}{k!}`,
+    why: String.raw`Divide both sides by the positive integer $k!$. This determines every coefficient uniquely from the local derivative data at the center $a$, yielding the Taylor series $f(x)=\sum_{n=0}^\infty f^{(n)}(a)(x-a)^n/n!$ wherever the representation is valid.`,
+  },
+  {
+    op: 'Truncate and name the error',
+    from: String.raw`f(x) = \sum_{n=0}^{N} \frac{f^{(n)}(a)}{n!}(x-a)^n + R_N(x)`,
+    to: String.raw`R_N(x) = \frac{f^{(N+1)}(c)}{(N+1)!}(x-a)^{N+1}`,
+    why: String.raw`The first sum is the $N$-th Taylor polynomial $T_N(x)$, and $R_N=f-T_N$ is the remainder. If $f^{(N+1)}$ is continuous on an interval containing $a$ and $x$, the Lagrange form of the remainder follows from Rolle's theorem applied repeatedly to an auxiliary function built from $f$ and $T_N$. The unknown point $c$ lies between $a$ and $x$. Since $c$ is not known explicitly, one bounds $|f^{(N+1)}(c)|$ on that interval to obtain a numerical error guarantee.`,
+  },
+];
+
+<PrereqNote>
+You should be fluent with limits of sequences and functions, including indeterminate forms and l'Hôpital's rule, and with improper integrals such as $\int_1^\infty x^{-p}\,dx$. You need partial fractions and substitution for evaluating integrals that arise in the integral test, plus algebraic comfort with absolute values, inequalities, and telescoping sums. The chapter relies heavily on the chain rule, the product rule, and the meaning of the $k$-th derivative, so review derivative notation $f^{(k)}$ and factorial notation before starting.
+</PrereqNote>
+
+A finite sum always produces a number. An infinite sum is a different kind of object: it asks whether the accumulating totals of infinitely many terms settle toward a finite value. Sometimes they do, as in $1+\frac{1}{2}+\frac{1}{4}+\frac{1}{8}+\cdots=2$. Sometimes they do not, as in $1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\cdots$, whose partial sums grow without bound even though every term is tiny. Deciding which behaviour occurs, and how quickly the partial sums approach their limit, is the subject of this chapter.
+
+The first step is to make the language precise. A sequence is an ordered list with a limit if its entries eventually stay arbitrarily close to a number. A series is declared convergent when the sequence of its partial sums converges. Once that definition is fixed, a small set of comparison principles handles most examples: compare against a geometric series, an integral, a known convergent or divergent series, or the ratio between consecutive terms. Each test comes with hypotheses, and each has cases where it is silent rather than decisive.
+
+The second half of the chapter turns the machinery back on functions. Representing a function as a power series $\sum c_n(x-a)^n$ converts questions about derivatives, integrals, and numerical values into questions about coefficients and error bounds. Taylor's formula gives the coefficients from derivatives at a single point, and the Lagrange remainder converts a truncated polynomial into a certified approximation. These ideas underlie how calculators, simulations, and computer algebra systems evaluate transcendental functions.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 11, pp. 758–863.</SourceRef>
+
+## 1. Sequences: convergence is a statement about the tail
+
+A sequence is a function whose domain is the positive integers, written $\{a_n\}_{n=1}^\infty$ or listed as $a_1,a_2,a_3,\ldots$. The sequence converges to $L$ if the entries $a_n$ become arbitrarily close to $L$ once $n$ is large enough. The first hundred terms are irrelevant to convergence: only the tail matters. This is why multiplying every term by a constant, shifting the starting index, or changing finitely many entries can affect the value or existence of a limit, but never the underlying tail behaviour beyond those modifications.
+
+<Definition term="Limit of a sequence" symbol="\lim_{n\to\infty} a_n = L">
+The sequence $\{a_n\}$ converges to $L$ if for every $\varepsilon\gt 0$ there is an integer $N$ such that $n\gt N$ implies $|a_n-L|\lt\varepsilon$. If no finite $L$ satisfies this condition, the sequence diverges. A sequence diverging to infinity, written $\lim_{n\to\infty}a_n=\infty$, means that for every $M$ there is an $N$ with $a_n\gt M$ for all $n\gt N$.
+</Definition>
+
+The limit laws for functions carry over to sequences because sequences are functions on the integers. The squeeze theorem is especially useful: if $b_n\le a_n\le c_n$ eventually and both bounds converge to $L$, then $a_n\to L$. For example, $0\le(\sin n)/n\le 1/n$, so $(\sin n)/n\to 0$ even though $\sin n$ oscillates.
+
+The geometric sequence $r^n$ models growth and decay: it tends to $0$ when $|r|\lt 1$, stays constant when $r=1$, and fails to settle otherwise. Comparing other sequences to it gives the growth hierarchy
+
+$$
+\ln n \ll n^p \ll e^n \ll n! \qquad \text{for every fixed } p\gt 0.
+$$
+
+The notation means the ratio of a later expression to an earlier one tends to zero. These comparisons follow from l'Hôpital's rule and from $e^n/n!=(e/1)(e/2)\cdots(e/n)$, whose factors eventually shrink below a fixed fraction.
+
+A monotone sequence that is bounded converges. If $a_1\le a_2\le\cdots$ and $a_n\le M$ for all $n$, the sequence converges to its least upper bound; a decreasing sequence bounded below converges to its greatest lower bound. This is the **monotone convergence theorem**, the main existence tool for recursive sequences. For $a_1=1$ and $a_{n+1}=\frac{1}{2}(a_n+2/a_n)$, the Newton iteration for $\sqrt{2}$, any limit $L$ must satisfy $L=\frac{1}{2}(L+2/L)$, so $L^2=2$ and $L=\sqrt{2}>0$.
+
+<Intuition>
+Imagine a sequence as increasingly refined measurements of one quantity. Convergence says that after some point every measurement lies inside any tolerance band around $L$; the adversary chooses the tolerance and you must supply an index $N$ that keeps all later terms inside. A sequence may approach from one side, like $1-1/n$, or oscillate with shrinking amplitude, like $(-1)^n/n$. Both converge; what matters is eventual confinement inside every band.
+</Intuition>
+
+## 2. Series, partial sums, and the geometric benchmark
+
+An infinite series is a formal sum $\sum_{n=1}^\infty a_n$. Its meaning is supplied by its partial sums $S_N=\sum_{n=1}^N a_n$. The series converges to $S$ when the sequence $\{S_N\}$ converges to $S$, and the number $S$ is called the sum of the series. This reduces every question about a series to a question about a sequence, but the sequence is a special one: consecutive partial sums differ by the single term $a_N$.
+
+<Definition term="Convergence of an infinite series" symbol="\sum_{n=1}^{\infty} a_n = \lim_{N\to\infty} S_N">
+The series $\sum_{n=1}^\infty a_n$ converges to $S$ if the sequence of partial sums $S_N=a_1+a_2+\cdots+a_N$ converges to $S$. Otherwise the series diverges. Changing the starting index or altering finitely many terms does not change whether the series converges, though it may change the sum.
+</Definition>
+
+The first consequence is the **nth-term test**. If $\sum a_n$ converges with partial sums $S_N\to S$, then $a_N=S_N-S_{N-1}\to S-S=0$. Thus a series can converge only if its terms tend to zero. The converse fails, and the harmonic series is the standard witness. If terms do not tend to zero, the series diverges immediately, as for $\sum n/(n+1)$ or $\sum(-1)^n$.
+
+The geometric series is the benchmark against which almost everything else is compared, because its partial sums can be computed in closed form.
+
+<Derivation title="Partial sums and convergence of a geometric series" steps={geometricSteps} />
+
+For example, $\sum_{n=0}^\infty (2/3)^n=3$ and $\sum_{n=1}^\infty 5/4^n=5\cdot\frac{1/4}{1-1/4}=\frac{5}{3}$. Starting at $n=1$ multiplies the sum by $r$. The divergence cases are equally useful: $\sum 2^n$ and $\sum(-1)^n$ both diverge.
+
+Some series telescope. If the general term is $b_n-b_{n+1}$, then $S_N=b_1-b_{N+1}$, so convergence is decided by $b_{N+1}$. For $\sum 1/(n(n+1))$, partial fractions give $\frac{1}{n(n+1)}=\frac{1}{n}-\frac{1}{n+1}$, and the partial sum collapses to $1-\frac{1}{N+1}$.
+
+<WorkedExample title="Telescoping sum of 1 over n times n plus 1" difficulty="Introductory">
+
+Evaluate $\sum_{n=1}^{\infty}\frac{1}{n(n+1)}$ and find the error after $N$ terms.
+
+<Step n={1} title="Decompose the general term into partial fractions">
+We need constants $A$ and $B$ with $\frac{1}{n(n+1)}=\frac{A}{n}+\frac{B}{n+1}$. Multiplying by $n(n+1)$ gives $1=A(n+1)+Bn$. Setting $n=0$ yields $A=1$; setting $n=-1$ yields $B=-1$. Hence $\frac{1}{n(n+1)}=\frac{1}{n}-\frac{1}{n+1}$.
+</Step>
+
+<Step n={2} title="Write the partial sum and cancel adjacent terms">
+The $N$-th partial sum is $S_N=\sum_{n=1}^N\left(\frac{1}{n}-\frac{1}{n+1}\right)=\left(1-\frac{1}{2}\right)+\left(\frac{1}{2}-\frac{1}{3}\right)+\cdots+\left(\frac{1}{N}-\frac{1}{N+1}\right)$. Every term from $\frac{1}{2}$ through $\frac{1}{N}$ appears once with a plus and once with a minus, so all cancel and only $1-\frac{1}{N+1}$ remains.
+</Step>
+
+<Step n={3} title="Pass to the limit and identify the remainder">
+As $N\to\infty$, $\frac{1}{N+1}\to 0$, so $S_N\to 1$ and the series converges to $1$. The remainder after $N$ terms is $R_N=1-S_N=\frac{1}{N+1}$. To make the error less than $0.001$, one needs $N+1\gt 1000$, that is $N\ge 1000$, which illustrates how slowly a tail decaying like $1/N$ converges compared with a geometric tail.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Partial sums and exact tail of a geometric series"
+  formula={String.raw`S_N(x)=\sum_{n=0}^{N} x^n = \frac{1-x^{N+1}}{1-x}, \qquad S(x)=\frac{1}{1-x}, \qquad R_N(x)=\frac{x^{N+1}}{1-x}`}
+  symbols={[
+    { symbol: 'x', label: 'Common ratio', meaning: 'The ratio between successive terms. The series converges only when |x| is less than 1; near ±1 convergence slows dramatically.' },
+    { symbol: 'N', label: 'Number of terms minus one', meaning: 'The partial sum runs from n = 0 through n = N, so it contains N + 1 terms and omits the tail starting at x to the N + 1 power.' },
+    { symbol: 'R_N', label: 'Exact remainder', meaning: 'The signed tail S − S_N. Its absolute value is |x| to the N + 1 power divided by |1 − x|, which gives a computable error guarantee for the approximation S_N.' },
+  ]}
+  controls={[
+    { key: 'x', label: 'Ratio x', min: -0.9, max: 0.9, step: 0.05, defaultValue: 0.5 },
+    { key: 'N', label: 'Largest index N', min: 0, max: 30, step: 1, defaultValue: 5 },
+  ]}
+  readout={(v) => {
+    const x = v.x;
+    const N = Math.round(v.N);
+    const power = Math.pow(x, N + 1);
+    const partial = (1 - power) / (1 - x);
+    const total = 1 / (1 - x);
+    const remainder = total - partial;
+    const nextTerm = power;
+    return [
+      { label: 'Partial sum S_N', value: partial.toFixed(6), tone: 'accent' },
+      { label: 'Exact sum S = 1/(1 − x)', value: total.toFixed(6), tone: 'green' },
+      { label: 'Signed tail S − S_N', value: remainder.toFixed(6) },
+      { label: 'Absolute remainder |R_N|', value: Math.abs(remainder).toFixed(6) },
+      { label: 'First omitted term x^(N+1)', value: nextTerm.toFixed(6) },
+      { label: 'Error reduction factor |x|', value: Math.abs(x).toFixed(2) },
+    ];
+  }}
+  note="Move x closer to 1 with N fixed and notice how the remainder grows even though each individual term shrinks. With x = 0.9 and N = 5, the partial sum is far below the true sum 10 because the tail decays only as fast as 0.9^(N+1). With a negative ratio, such as x = −0.5, the partial sums alternate above and below the true sum while the absolute remainder still shrinks geometrically. The formula R_N = x^(N+1)/(1 − x) is exact, not an estimate; it converts convergence rate into a number you can compute before trusting an approximation."
+/>
+
+The exact tail $R_N=x^{N+1}/(1-x)$ separates truncation into a decaying power and a fixed factor. When $|x|$ is close to $1$, the power decays slowly and the factor $1/|1-x|$ is large, so many terms are needed. The tail's sign matches the first omitted term when $0\lt x\lt 1$ and alternates when $x$ is negative.
+
+## 3. Tests for positive-term series
+
+When all terms $a_n$ are positive, partial sums increase monotonically, so convergence is equivalent to boundedness above. Each test below compares the series to something whose behaviour is known, and each has hypotheses that must be checked.
+
+The **integral test** links a positive decreasing sequence to an improper integral. If $f$ is continuous, positive, and decreasing on $[1,\infty)$ and $f(n)=a_n$ for every integer $n$, then rectangles of width one under and over the graph of $f$ trap the partial sums between integrals, and the series $\sum a_n$ converges exactly when $\int_1^\infty f(x)\,dx$ converges. The same picture gives a quantitative tail bound, which is often more useful than the bare convergence verdict.
+
+<Definition term="The integral test and remainder estimate" symbol="\sum f(n) \text{ and } \int_1^\infty f(x)\,dx">
+Suppose $f$ is continuous, positive, and decreasing on $[1,\infty)$. Then $\sum_{n=1}^\infty f(n)$ converges if and only if $\int_1^\infty f(x)\,dx$ converges. When the series converges, the remainder $R_N=\sum_{n=N+1}^\infty f(n)$ satisfies $\int_{N+1}^\infty f(x)\,dx\le R_N\le\int_N^\infty f(x)\,dx$.
+</Definition>
+
+Choosing $f(x)=1/x^p$ gives the **$p$-series**: $\sum 1/n^p$ converges for $p\gt 1$ and diverges for $p\le 1$. The boundary case $p=1$ is the harmonic series, with partial sums growing like $\ln N$. For $p\gt 1$, evaluating $\int x^{-p}\,dx$ gives the remainder bound $\frac{1}{(p-1)(N+1)^{p-1}}\le R_N\le\frac{1}{(p-1)N^{p-1}}$.
+
+The **comparison test** uses inequalities: if $0\le a_n\le b_n$ eventually and $\sum b_n$ converges, then $\sum a_n$ converges; if $a_n\ge b_n\ge 0$ and $\sum b_n$ diverges, then $\sum a_n$ diverges. The **limit comparison test** replaces inequalities by a ratio: for positive sequences with $\lim a_n/b_n=c$ and $0\lt c\lt\infty$, both series converge or both diverge. For example, $\frac{1}{2n^2+n}$ behaves like $\frac{1}{n^2}$ because the ratio tends to $\frac{1}{2}$, so it converges.
+
+For factorials and exponentials use the **ratio test**. With $L=\lim|a_{n+1}/a_n|$, the series converges absolutely if $L\lt 1$, diverges if $L\gt 1$, and the test is inconclusive if $L=1$. The **root test** uses $L=\lim|a_n|^{1/n}$ with the same conclusions. For $\sum n!/n^n$, the ratio is $\frac{n^n}{(n+1)^n}=\left(1+\frac{1}{n+1}\right)^{-n}\to e^{-1}\lt 1$, so the series converges. For $\sum 2^n/n$, the ratio is $2n/(n+1)\to 2\gt 1$, so it diverges.
+
+<Counterexample title="The harmonic series: terms vanish yet the sum diverges">
+For the harmonic series $\sum 1/n$, the terms tend to zero, so the $n$-th term test does not detect divergence. Group the terms after the first into blocks. The single term $\frac{1}{2}$ equals $\frac{1}{2}$; the pair $\frac{1}{3}+\frac{1}{4}$ is at least $\frac{2}{4}=\frac{1}{2}$; the four terms from $\frac{1}{5}$ through $\frac{1}{8}$ sum to at least $\frac{4}{8}=\frac{1}{2}$; and the block from $\frac{1}{2^{k-1}+1}$ through $\frac{1}{2^k}$ has $2^{k-1}$ terms each at least $1/2^k$, so its sum is at least $\frac{1}{2}$. After $2^K$ terms the partial sum is at least $1+\frac{K}{2}$, which is unbounded. Vanishing terms are necessary but not sufficient for convergence.
+</Counterexample>
+
+## 4. Alternating series and absolute convergence
+
+An alternating series has terms whose signs flip. The **alternating series test** says that if the magnitudes $b_n$ decrease monotonically to zero, then $\sum(-1)^{n-1}b_n$ converges. Even partial sums increase, odd partial sums decrease, and consecutive partial sums differ by $b_N\to 0$, so both move to the same limit. The error after $N$ terms has the sign of the first omitted term and magnitude at most that term.
+
+<Definition term="Alternating series test and error bound" symbol="\sum_{n=1}^\infty (-1)^{n-1}b_n">
+If $b_1\ge b_2\ge b_3\ge\cdots$ and $b_n\to 0$, then the alternating series $\sum_{n=1}^\infty (-1)^{n-1}b_n$ converges. Its partial sums satisfy $|R_N|\le b_{N+1}$ for every $N$, and the remainder has the same sign as the first omitted term $(-1)^N b_{N+1}$. If the hypotheses fail, for instance because $b_n$ does not tend to zero, the series may diverge or the bound may not apply.
+</Definition>
+
+For example, the alternating harmonic series $\sum(-1)^{n-1}/n$ converges, with error after $100$ terms at most $1/101$, and the alternating $p$-series with $p=1/2$ converges even though terms decay slowly.
+
+<Definition term="Absolute and conditional convergence" symbol="\sum |a_n| \lt \infty">
+The series $\sum a_n$ converges absolutely if $\sum |a_n|$ converges, and conditionally if $\sum a_n$ converges but $\sum |a_n|$ diverges. Absolute convergence implies ordinary convergence because $0\le a_n+|a_n|\le 2|a_n|$, so the positive and negative parts both converge. An absolutely convergent series may be rearranged arbitrarily without changing its sum; a conditionally convergent series may not.
+</Definition>
+
+The alternating harmonic series sums to $\ln 2$ in its natural order, but rearranging it to take two positive terms for each negative term multiplies its sum by $3/2$. Both the positive terms and the negative terms form divergent series, so changing their interleaving changes the balance of infinities. Absolute convergence forbids this because the positive and negative masses are each finite.
+
+## 5. Power series and the geometry of convergence
+
+A power series is an infinite polynomial centered at a point $a$, written $\sum_{n=0}^\infty c_n(x-a)^n$. Its convergence set always has the same shape: either only the center $a$, or an interval $(a-R,a+R)$ together with possibly one or both endpoints, or the entire real line. The number $R$ is the **radius of convergence**, allowed to be $0$ or $\infty$. The ratio test applied to the power series gives the usual formula for $R$ when the coefficient ratio has a limit.
+
+<Definition term="Power series and radius of convergence" symbol="\sum_{n=0}^\infty c_n(x-a)^n">
+The radius of convergence $R$ is the supremum of $r\ge 0$ such that the series converges for $|x-a|\lt r$. If $R\gt 0$, the series converges absolutely for $|x-a|\lt R$ and diverges for $|x-a|\gt R$; the endpoints $x=a\pm R$ must be tested separately. When the limit exists, $R=1/\lim|c_{n+1}/c_n|$; in general $1/R=\limsup|c_n|^{1/n}$.
+</Definition>
+
+Inside its interval of convergence, a power series may be differentiated and integrated term by term, with the same radius. Starting from the geometric series
+
+$$
+\frac{1}{1-x}=\sum_{n=0}^\infty x^n \qquad (-1\lt x\lt 1),
+$$
+
+differentiating gives $\frac{1}{(1-x)^2}=\sum_{n=1}^\infty nx^{n-1}$ for $|x|\lt 1$. Integrating from $0$ to $x$ gives $-\ln(1-x)=\sum_{n=1}^\infty x^n/n$ on $(-1,1)$. Replacing $x$ by $-x$ yields $\ln(1+x)=\sum_{n=1}^\infty(-1)^{n-1}x^n/n$ for $-1\lt x\le 1$.
+
+<WorkedExample title="Interval of convergence of a shifted power series" difficulty="Standard">
+
+Find the radius and interval of convergence of $\sum_{n=1}^{\infty}\frac{(x-3)^n}{n\,2^n}$.
+
+<Step n={1} title="Apply the ratio test to the absolute values">
+Let $a_n=\frac{(x-3)^n}{n2^n}$. Then $|a_{n+1}/a_n| = \frac{|x-3|^{n+1}}{(n+1)2^{n+1}}\cdot\frac{n2^n}{|x-3|^n} = \frac{|x-3|}{2}\cdot\frac{n}{n+1}$. As $n\to\infty$, the factor $n/(n+1)\to 1$, so the ratio tends to $\frac{|x-3|}{2}$.
+</Step>
+
+<Step n={2} title="Solve the ratio test inequality">
+The series converges absolutely when $\frac{|x-3|}{2}\lt 1$, that is $|x-3|\lt 2$, and diverges when $|x-3|\gt 2$. Therefore the center is $a=3$ and the radius is $R=2$. The open interval of convergence is $(3-2,3+2)=(1,5)$, and the endpoints $x=1$ and $x=5$ remain undecided.
+</Step>
+
+<Step n={3} title="Test the right endpoint x = 5">
+At $x=5$, the factor $(x-3)^n=2^n$, so the series becomes $\sum_{n=1}^\infty \frac{2^n}{n2^n}=\sum_{n=1}^\infty\frac{1}{n}$. This is the harmonic series, which diverges. Hence $x=5$ is excluded.
+</Step>
+
+<Step n={4} title="Test the left endpoint x = 1">
+At $x=1$, the factor $(x-3)^n=(-2)^n$, so the series becomes $\sum_{n=1}^\infty\frac{(-2)^n}{n2^n}=\sum_{n=1}^\infty\frac{(-1)^n}{n}$. The magnitudes $1/n$ decrease to zero, so the alternating series test gives convergence. The convergence is conditional because the absolute-value series is harmonic. Therefore the interval of convergence is $[1,5)$: it includes $x=1$ and excludes $x=5$.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="When the ratio test limit equals 1, the series diverges; and once the radius of convergence is known, the endpoints of the interval can be classified from the radius alone.">
+For the ratio test, $L=1$ is inconclusive: the harmonic series $\sum 1/n$ has ratio $n/(n+1)\to 1$ and diverges, while $\sum 1/n^2$ has ratio $(n/(n+1))^2\to 1$ and converges. For a power series, the ratio test compares $|x-a|/R$ with $1$, so it gives $L=1$ precisely at the endpoints and supplies no information there. The two endpoints can behave differently, as in the worked example where $x=1$ converges conditionally and $x=5$ diverges. Substitute each endpoint and test the resulting numerical series individually.
+</Misconception>
+
+## 6. Taylor series and certified approximation
+
+A power series centered at $a$ with coefficients determined by a function's derivatives at $a$ is a Taylor series. The polynomial obtained by deleting all terms of degree greater than $N$ is the Taylor polynomial $T_N$, the best degree-$N$ approximation to $f$ near $a$ in the sense that $f$ and $T_N$ agree in value and in their first $N$ derivatives at $a$.
+
+<Definition term="Taylor series and Taylor polynomial" symbol="f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n">
+If $f$ has derivatives of all orders at $a$, the Taylor series of $f$ centered at $a$ is $\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n$. Its $N$-th partial sum $T_N(x)=\sum_{n=0}^{N}\frac{f^{(n)}(a)}{n!}(x-a)^n$ is the Taylor polynomial of degree $N$. When $a=0$, the series is called the Maclaurin series.
+</Definition>
+
+<Derivation title="Taylor coefficients forced by matching derivatives" steps={taylorSteps} />
+
+The Lagrange remainder turns Taylor approximation into a certified method when the next derivative can be bounded. For $f(x)=e^x$ at $a=0$, all derivatives equal $e^x$, bounded by $e^{|x|}$ between $0$ and $x$. Hence $|e^x-T_N(x)|\le e^{|x|}|x|^{N+1}/(N+1)!$, which tends to zero for every real $x$ because the factorial outruns the power.
+
+Standard Maclaurin series include $e^x=\sum x^n/n!$ on $\mathbb{R}$, $\sin x=\sum_{k=0}^\infty(-1)^k x^{2k+1}/(2k+1)!$ and $\cos x=\sum_{k=0}^\infty(-1)^k x^{2k}/(2k)!$ on $\mathbb{R}$, $\frac{1}{1-x}=\sum x^n$ on $(-1,1)$, and $\ln(1+x)=\sum(-1)^{n-1}x^n/n$ on $(-1,1]$. The binomial series $(1+x)^\alpha=\sum_{n=0}^\infty\binom{\alpha}{n}x^n$ converges on $(-1,1)$, where $\binom{\alpha}{n}=\alpha(\alpha-1)\cdots(\alpha-n+1)/n!$.
+
+<InteractiveEquation
+  title="Taylor polynomial of e^x with a Lagrange error certificate"
+  formula={String.raw`T_N(x)=\sum_{k=0}^{N}\frac{x^k}{k!}, \qquad |R_N(x)|=\left|e^x-T_N(x)\right|\le \frac{e^{|x|}|x|^{N+1}}{(N+1)!}`}
+  symbols={[
+    { symbol: 'x', label: 'Evaluation point', meaning: 'The input at which the polynomial approximates e to the x. The bound uses |x|, so negative inputs are covered by the same estimate.' },
+    { symbol: 'N', label: 'Polynomial degree', meaning: 'Number of derivatives matched at the center 0. Increasing N adds one more term x to the N over N factorial.' },
+    { symbol: 'R_N', label: 'Lagrange remainder', meaning: 'The exact error e to the x minus T_N. Its absolute value is bounded by e to the power |x| times |x| to the N+1 divided by (N+1) factorial.' },
+  ]}
+  controls={[
+    { key: 'x', label: 'Point x', min: -2, max: 2, step: 0.1, defaultValue: 1 },
+    { key: 'N', label: 'Degree N', min: 1, max: 12, step: 1, defaultValue: 4 },
+  ]}
+  readout={(v) => {
+    const x = v.x;
+    const N = Math.round(v.N);
+    let T = 0;
+    let factorial = 1;
+    for (let k = 0; k <= N; k += 1) {
+      if (k > 0) factorial *= k;
+      T += Math.pow(x, k) / factorial;
+    }
+    let factNext = factorial * (N + 1);
+    const exact = Math.exp(x);
+    const error = Math.abs(exact - T);
+    const bound = Math.exp(Math.abs(x)) * Math.pow(Math.abs(x), N + 1) / factNext;
+    const within = error <= bound + 1e-15;
+    return [
+      { label: 'T_N(x)', value: T.toFixed(8), tone: 'accent' },
+      { label: 'e^x', value: exact.toFixed(8) },
+      { label: 'Actual error |e^x − T_N|', value: error.toExponential(3) },
+      { label: 'Lagrange bound', value: bound.toExponential(3), tone: 'green' },
+      { label: 'Error as % of bound', value: (bound > 0 ? (100 * error) / bound : 0).toFixed(2) + '%' },
+      { label: 'Verdict', value: within ? 'Certified: error is within the Lagrange bound' : 'Bound violated: check inputs', tone: within ? 'green' : 'red' },
+    ];
+  }}
+  note="At x = 1 and N = 4 the polynomial is 1 + 1 + 1/2 + 1/6 + 1/24 = 2.708333, compared with e = 2.718282, an error of about 0.00995. The bound e·1^5/5! = e/120 ≈ 0.02266 is larger than the true error because it takes the worst-case derivative on the interval. Raise N and watch the error collapse faster than any fixed power of x. At x = −2 the terms alternate and cancellation makes the polynomial less accurate than at x = 2 for the same N, but the bound with e^|x| still covers it."
+/>
+
+<Rigor>
+Convergence of a series concerns partial sums, and every test is a theorem with hypotheses. The integral test requires $f$ positive, continuous, and decreasing; without monotonicity the integral comparison can fail. Comparison tests require eventually nonnegative terms and misapply badly to alternating series. The ratio and root tests are inconclusive when $L=1$. The alternating series test requires magnitudes to decrease monotonically to zero, not merely to tend to zero, and its error bound uses that monotonicity. For power series, term-by-term differentiation and integration are justified by uniform convergence on compact subintervals strictly inside the radius, so the radius is unchanged while endpoint convergence may change. Taylor's formula with Lagrange remainder requires $N+1$ continuous derivatives on an interval containing $a$ and $x$; the theorem guarantees some $c$ between them, so bounds replace $|f^{(N+1)}(c)|$ by its maximum on that interval.
+</Rigor>
+
+<Why question="Why does the ratio test produce a radius of convergence, and why do endpoints need separate tests?">
+  <WhyLevel title="Intuition" depth={1}>
+    A geometric series converges when its ratio has magnitude below one and diverges when it is above one. For a general series, the ratio of consecutive terms eventually behaves like a fixed number, so the tail resembles a geometric series with that ratio. For a power series centered at a, each power of x minus a multiplies the ratio by the distance from the center. That effective ratio crosses one at a critical distance R: inside it the series behaves like a convergent geometric series, outside like a divergent one.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    For coefficients c sub n, the term ratio is the distance from the center times the ratio of consecutive coefficients. If that coefficient ratio tends to L, the ratio test gives absolute convergence when the distance times L is below one and divergence when it is above one, so the radius is one over L. At the boundary the product equals one and the ratio test is silent. Endpoint behavior depends on how coefficients approach their limiting ratio: coefficients like one over n produce the divergent harmonic series, while coefficients like one over n squared produce a convergent p-series. The opposite endpoint may converge conditionally because of alternating signs.
+  </WhyLevel>
+  <WhyLevel title="Formal analysis: root test and Cauchy–Hadamard" depth={3}>
+    Without a coefficient ratio limit, define one over R as the limit superior of the absolute coefficient to the one over n power. If the distance r is less than R, choose rho between r over R and one; eventually the n-th root of the coefficient is below rho over r, so the n-th root of the term magnitude is below rho and comparison with the geometric series rho to the n proves absolute convergence. If r exceeds R, infinitely many terms have n-th root magnitude above one, so the terms fail to tend to zero. At distance exactly R the root test gives one. Inside the open interval, the Weierstrass M-test gives uniform convergence on every closed subinterval, justifying term-by-term differentiation and integration.
+  </WhyLevel>
+  <WhyLevel title="Complex singularities and numerical practice" depth={4}>
+    Over the complex numbers a power series converges on a disk whose boundary passes through the nearest singularity of the function. The function one over one plus x squared has no real singularity, yet its Maclaurin series has radius one because the denominator vanishes at i and negative i. This explains a finite radius for a smooth real function. Convergence on the circle depends on how singularities sit on that boundary. Numerically, Taylor polynomials are combined with range reduction and minimax or Chebyshev approximation, while Pade approximants and analytic continuation extend beyond the disk.
+  </WhyLevel>
+</Why>
+
+<Research>
+Series are the working language of numerical analysis and mathematical physics. A library computing $e^x$ reduces $x$ to a small interval using $e^x=e^k e^r$, evaluates a low-degree polynomial on the reduced interval, and scales by a stored power of $e$. The same strategy applies to sine, cosine, and logarithms, often with minimax polynomials that spread the error evenly. Lagrange remainders and alternating series bounds supply the error certificates.
+
+In perturbation theory, expansions in a small coupling parameter are often asymptotic: partial sums improve for a while and then worsen as terms grow factorially. Optimal truncation at the smallest term remains accurate, and resummation methods such as Borel summation and Padé approximants extract finite values from divergent expansions. In combinatorics, generating functions encode sequences as power series coefficients; the nearest complex singularity controls the radius of convergence and the growth of coefficients. Convergence acceleration algorithms such as Richardson extrapolation and the Wynn epsilon algorithm build new approximations from partial sums to reach limits faster.
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="calc-ch11-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={31}
+  tolerance={0.001}
+  hints={[
+    'Check that the magnitudes 1/n² decrease to zero, so the alternating series error bound applies with b_n = 1/n².',
+    'The error after N terms is at most b_{N+1} = 1/(N+1)². Set this less than 0.001 and solve for N.',
+  ]}
+  solution={'The series $\\sum_{n=1}^{\\infty}(-1)^{n+1}/n^2$ is alternating with $b_n=1/n^2$. Since $b_{n+1}\\lt b_n$ and $b_n\\to 0$, the alternating series test applies, and the error after $N$ terms satisfies $|R_N|\\le b_{N+1}=\\frac{1}{(N+1)^2}$. Require $\\frac{1}{(N+1)^2}\\lt 0.001$, which is equivalent to $(N+1)^2\\gt 1000$. Thus $N+1\\gt\\sqrt{1000}\\approx 31.62$, so the smallest integer is $N+1=32$, giving $N=31$. Checking the boundary: for $N=31$ the bound is $1/32^2=1/1024\\approx 0.000977\\lt 0.001$, while for $N=30$ the bound is $1/31^2=1/961\\approx 0.001041\\gt 0.001$.'}
+  wrongAnswers={[
+    { value: 30, explanation: 'For N = 30 the next term is 1/31² ≈ 0.001041, which is still larger than 0.001. Round up after solving (N + 1)² > 1000.' },
+    { value: 32, explanation: 'N = 32 works, but it is not minimal: N = 31 already gives error bound 1/32² < 0.001. Check N = 31 explicitly.' },
+    { value: 1000, explanation: 'This solves 1/N < 0.001 as if the error bound were 1/N. The series has n² in the denominator, so the bound is 1/(N + 1)².' },
+  ]}
+>
+For the alternating series $\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n^2}$, find the smallest number of terms $N$ such that the partial sum $S_N$ approximates the sum with error less than $0.001$.
+</Exercise>
+
+<Exercise
+  id="calc-ch11-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={1.6484375}
+  tolerance={0.0001}
+  hints={[
+    'Write the fourth-degree Maclaurin polynomial T_4(x) = 1 + x + x²/2 + x³/6 + x⁴/24.',
+    'Substitute x = 0.5 and add the five terms, keeping enough decimal places.',
+  ]}
+  solution={'The fourth-degree Maclaurin polynomial for $e^x$ is $T_4(x)=1+x+\\frac{x^2}{2}+\\frac{x^3}{6}+\\frac{x^4}{24}$. At $x=0.5$ the terms are $1$, $0.5$, $\\frac{0.25}{2}=0.125$, $\\frac{0.125}{6}\\approx 0.0208333$, and $\\frac{0.0625}{24}\\approx 0.0026042$. Adding gives $T_4(0.5)=1.6484375\\approx 1.6484$. The true value is $e^{0.5}\\approx 1.6487213$, so the error is about $0.0002838$, comfortably below the Lagrange bound $e^{0.5}(0.5)^5/5!\\approx 1.6487\\cdot 0.03125/120\\approx 0.000429$.'}
+  wrongAnswers={[
+    { value: 1.6458333, explanation: 'This omits the k = 4 term x⁴/24 = 0.0026042. The fourth-degree polynomial keeps terms through x⁴.' },
+    { value: 1.6487213, explanation: 'This is the exact value e^0.5, not the fourth-degree polynomial approximation. The question asks for T_4(0.5).' },
+    { value: 1.625, explanation: 'This stops at x²/2 and omits the cubic and quartic terms 0.0208333 and 0.0026042.' },
+  ]}
+>
+Use the fourth-degree Maclaurin polynomial for $e^x$ to approximate $e^{0.5}$. Give the value of the polynomial to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch11-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    '$\sum_{n=1}^{\infty}\dfrac{(-1)^{n+1}}{\sqrt{n}}$',
+    '$\sum_{n=1}^{\infty}\dfrac{1}{n^2}$',
+    '$\sum_{n=1}^{\infty}(-1)^n\dfrac{n}{n+1}$',
+    '$\sum_{n=1}^{\infty}\dfrac{(-1)^{n+1}}{n^2}$',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'This is a p-series with p = 2, which converges absolutely. A conditionally convergent series must converge while its absolute-value series diverges.',
+    2: 'The terms have magnitude n/(n + 1), which tends to 1 rather than 0. The nth-term test makes this series diverge, despite the alternating signs.',
+    3: 'This series converges absolutely because the absolute-value series is the convergent p-series with p = 2. It is not conditional.',
+  }}
+  hints={[
+    'A conditionally convergent series must pass the alternating series test but fail absolute convergence.',
+    'Check the absolute-value series for each option and check whether the terms of option C tend to zero.',
+  ]}
+  solution={'Option A is alternating with $b_n=1/\\sqrt{n}$, which decreases to $0$, so the alternating series test gives convergence. Its absolute-value series is the p-series with $p=1/2$, which diverges because $p\\le 1$. Hence A converges conditionally. Option B is the convergent p-series with $p=2$, so it converges absolutely. Option C fails the nth-term test because $n/(n+1)\\to 1$, so its terms do not tend to zero and it diverges. Option D is absolutely convergent because its absolute-value series is the p-series with $p=2$.'}
+>
+Which of the following series converges conditionally?
+</Exercise>
+
+<Exercise
+  id="calc-ch11-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Let S_n be the nth partial sum and write a_n as the difference S_n − S_{n−1}.',
+    'If S_n converges to L, then both S_n and S_{n−1} converge to L, so their difference converges to zero.',
+    'For the converse, recall that the harmonic series has terms tending to zero but diverges by grouping or the integral test.',
+  ]}
+  solution={'Suppose $\\sum_{n=1}^{\\infty}a_n$ converges to $L$, and let $S_n=a_1+a_2+\\cdots+a_n$ be the $n$-th partial sum. By definition of convergence of a series, $\\lim_{n\\to\\infty}S_n=L$. For $n\\ge 2$ we have $a_n=S_n-S_{n-1}$. Since $n-1\\to\\infty$ as $n\\to\\infty$, also $\\lim_{n\\to\\infty}S_{n-1}=L$. The limit laws for sequences then give $\\lim_{n\\to\\infty}a_n=\\lim_{n\\to\\infty}(S_n-S_{n-1})=L-L=0$. Thus convergence forces the terms to vanish. The converse is false: the harmonic series $\\sum_{n=1}^{\\infty}1/n$ has terms $1/n\\to 0$, yet its partial sums diverge. One proof groups terms into blocks: for $k\\ge 1$, the block from $n=2^{k-1}+1$ to $2^k$ contains $2^{k-1}$ terms each at least $1/2^k$, so the block sum is at least $1/2$. After $2^K$ terms the partial sum is at least $1+K/2$, which is unbounded as $K\\to\\infty$. The implication is one-directional: vanishing terms are necessary for convergence, but not sufficient.'}
+>
+Prove that if the series $\sum_{n=1}^{\infty}a_n$ converges, then $\lim_{n\to\infty}a_n=0$. Then explain, using the harmonic series, why the converse fails.
+</Exercise>
+
+<Exercise
+  id="calc-ch11-5-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1}
+  tolerance={0.001}
+  hints={[
+    'Use partial fractions on 2/((2n − 1)(2n + 1)). The denominator factors differ by 2, so try 1/(2n − 1) − 1/(2n + 1).',
+    'Write the partial sum and watch all interior terms cancel, leaving the first term minus the last.',
+  ]}
+  solution={'Note that $\\frac{2}{(2n-1)(2n+1)}=\\frac{1}{2n-1}-\\frac{1}{2n+1}$ because the difference of the two fractions has numerator $(2n+1)-(2n-1)=2$ over the common denominator. The $N$-th partial sum telescopes: $S_N=\\sum_{n=1}^{N}\\left(\\frac{1}{2n-1}-\\frac{1}{2n+1}\\right)=1-\\frac{1}{2N+1}$. As $N\\to\\infty$, the last fraction tends to $0$, so the sum converges to $1$. The error after $N$ terms is $1/(2N+1)$, which is already below $0.001$ once $2N+1\\gt 1000$, that is $N\\ge 500$.'}
+  wrongAnswers={[
+    { value: 2, explanation: 'Check the telescoping: the first surviving term is 1/(2·1 − 1) = 1, so the limit is 1, not 2.' },
+    { value: 0.5, explanation: 'This might come from using 1/(2n) − 1/(2n + 1) or dropping the factor 2 in the numerator. The difference of the two fractions is exactly 2/((2n − 1)(2n + 1)).' },
+  ]}
+>
+Find the sum of the telescoping series $\sum_{n=1}^{\infty}\dfrac{2}{(2n-1)(2n+1)}$.
+</Exercise>
+
+## 8. Synthesis
+
+Sequences and series turn the finite operations of arithmetic into limiting processes. A sequence converges when its tail is eventually trapped in every tolerance band around a limit; a series converges when its sequence of partial sums does the same. The geometric series is the benchmark whose closed-form partial sum yields both the convergence criterion $|r|\lt 1$ and an exact remainder formula. Positive-term series are handled by comparing to integrals, known series, ratios, or roots, with hypotheses that limit when each test applies. Alternating series converge when magnitudes decrease to zero, and their errors are bounded by the first omitted term. Absolute convergence is stronger than conditional convergence and is what licenses rearrangement.
+
+Power series assemble coefficients into functions. The ratio test on a power series yields a radius of convergence, inside which the series may be differentiated and integrated term by term, while the endpoints remain separate testing problems. A function with enough derivatives has a Taylor series whose coefficients are forced by matching derivatives at the center. The Lagrange remainder quantifies the gap between the function and its Taylor polynomial, converting a formal expansion into a certified approximation. The same ideas scale from the geometric tail $R_N=x^{N+1}/(1-x)$ to the Taylor bound $e^{|x|}|x|^{N+1}/(N+1)!$ that underpins numerical evaluation of $e^x$ and the trigonometric functions.
+
+<Synthesis title="Series and power series at a glance">
+- **Sequence and series convergence:** $a_n\to L$ means $|a_n-L|\lt\varepsilon$ eventually; $\sum a_n=S$ means partial sums $S_N\to S$, and convergence forces $a_n\to 0$.
+- **Geometric benchmark:** $\sum_{n=0}^\infty ar^n=a/(1-r)$ for $|r|\lt 1$, with exact remainder $R_N=ar^{N+1}/(1-r)$; the $p$-series converges exactly when $p\gt 1$.
+- **Tests:** integral test with tail bounds $\int_{N+1}^\infty f\le R_N\le\int_N^\infty f$; comparison and limit comparison; ratio and root tests with threshold one and an inconclusive boundary case; alternating series test with $|R_N|\le b_{N+1}$.
+- **Power series:** $\sum c_n(x-a)^n$ has radius $R$ with absolute convergence for $|x-a|\lt R$ and divergence for $|x-a|\gt R$; endpoints require separate tests, and term-by-term differentiation and integration preserve $R$.
+- **Taylor approximation:** $T_N(x)=\sum_{n=0}^N f^{(n)}(a)(x-a)^n/n!$ and $R_N(x)=f^{(N+1)}(c)(x-a)^{N+1}/(N+1)!$ for some $c$ between $a$ and $x$; for $e^x$ at $a=0$ this gives the global bound $e^{|x|}|x|^{N+1}/(N+1)!$.
+</Synthesis>

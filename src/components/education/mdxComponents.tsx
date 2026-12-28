@@ -18,6 +18,7 @@ import { BayesExplorer } from '../visualizations/BayesExplorer';
 import { GradientDescentLab } from '../visualizations/GradientDescentLab';
 import { ActionExplorer } from '../visualizations/ActionExplorer';
 import { VariationalExplorer } from '../visualizations/VariationalExplorer';
+import { MultivariableExplorer } from '../visualizations/MultivariableExplorer';
 import { LorentzExplorer } from '../visualizations/LorentzExplorer';
 import { EnergyLab } from '../visualizations/EnergyLab';
 import { VectorFieldExplorer } from '../visualizations/VectorFieldExplorer';
@@ -134,6 +135,7 @@ export const mdxComponents: Record<string, unknown> = {
   // Domain labs
   ActionExplorer: embed(ActionExplorer, 'ActionExplorer'),
   VariationalExplorer: embed(VariationalExplorer, 'VariationalExplorer'),
+  MultivariableExplorer: embed(MultivariableExplorer, 'MultivariableExplorer'),
   LorentzExplorer: embed(LorentzExplorer, 'LorentzExplorer'),
   EnergyLab: embed(EnergyLab, 'EnergyLab'),
   VectorFieldExplorer: embed(VectorFieldExplorer, 'VectorFieldExplorer'),

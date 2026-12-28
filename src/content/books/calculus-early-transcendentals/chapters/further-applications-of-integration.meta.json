@@ -1,0 +1,145 @@
+{
+  "id": "further-applications-of-integration",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Further Applications of Integration: Length, Surface, Work, and Probability",
+  "subtitle": "Using definite integrals to measure curves and surfaces, compute physical work and force, model economic and biological quantities, and describe continuous random variables",
+  "chapterLabel": "Chapter 8 · Sections 8.1–8.5",
+  "pageRefs": "pp. 594–637 (ch. 8: §§8.1–8.5, Review p. 635)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "8"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Definite integrals, the Fundamental Theorem of Calculus, and substitution"
+    },
+    {
+      "label": "Integration techniques from Chapter 7, including integration by parts and trigonometric substitution"
+    },
+    {
+      "label": "Basic physics vocabulary: force, work, density, pressure, and mass"
+    },
+    {
+      "label": "Elementary probability language: random variables, density, and expected value"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "arc-length",
+      "label": "Arc length",
+      "description": "The length of a smooth curve is the limit of sums of chord lengths, giving the integral of the arc element ds over the interval."
+    },
+    {
+      "id": "surface-area",
+      "label": "Area of a surface of revolution",
+      "description": "Rotating an arc element about an axis sweeps out a conical frustum whose lateral area is 2 pi times the radius times the slant length."
+    },
+    {
+      "id": "physics-applications",
+      "label": "Work, hydrostatic force, and centres of mass",
+      "description": "Slicing a continuous object into thin pieces and summing force times displacement, pressure times area, or mass times position yields definite integrals."
+    },
+    {
+      "id": "economics-biology",
+      "label": "Applications to economics and biology",
+      "description": "Consumer and producer surplus measure area between supply and demand curves; indicator-dilution cardiac output and blood flow use integrals of concentration and velocity profiles."
+    },
+    {
+      "id": "probability-density",
+      "label": "Probability density functions",
+      "description": "A nonnegative function integrating to one over the whole line assigns probabilities to intervals by integration."
+    },
+    {
+      "id": "expectation",
+      "label": "Expected value and variance",
+      "description": "The mean of a continuous random variable is the integral of x times its density, and variance measures the integral of squared deviation from the mean."
+    }
+  ],
+  "objectives": [
+    "Derive and apply the arc length formula for a graph y = f(x), including the geometry of the element ds.",
+    "Derive the surface area formula for a surface of revolution and evaluate it for standard curves such as the sphere.",
+    "Set up integrals for work, hydrostatic force, and centres of mass by slicing the relevant region.",
+    "Compute consumer and producer surplus from supply and demand curves and interpret the cardiac output formula.",
+    "Verify that a function is a probability density, compute interval probabilities, and evaluate means for continuous distributions including the exponential model.",
+    "Recognise when a proposed expectation or improvement integral diverges and explain why symmetry alone does not define an expected value."
+  ],
+  "definitions": [
+    {
+      "term": "Arc length of a graph",
+      "symbol": "L = \\int_a^b \\sqrt{1+[f'(x)]^2}\\,dx",
+      "meaning": "For a continuously differentiable f on [a,b], the length of the curve y = f(x) is the integral of the arc element ds = sqrt(dx^2 + dy^2) = sqrt(1 + f'(x)^2) dx."
+    },
+    {
+      "term": "Surface area of revolution",
+      "symbol": "S = \\int_a^b 2\\pi f(x)\\sqrt{1+[f'(x)]^2}\\,dx",
+      "meaning": "The area swept out by rotating y = f(x), f(x) nonnegative, about the x-axis; each arc element ds sweeps a band of area 2 pi f(x) ds."
+    },
+    {
+      "term": "Work",
+      "symbol": "W = \\int_a^b F(x)\\,dx",
+      "meaning": "The work done by a variable force F(x) along a straight line from x = a to x = b, when the force is constant along each infinitesimal displacement."
+    },
+    {
+      "term": "Hydrostatic force on a vertical plate",
+      "symbol": "F = \\int \\rho g\\,(\\text{depth})\\,w(y)\\,dy",
+      "meaning": "The force on a submerged vertical plate is the integral of pressure rho g times depth over horizontal strips of width w(y) and height dy."
+    },
+    {
+      "term": "Probability density function",
+      "symbol": "f(x)\\ge 0,\\quad \\int_{-\\infty}^{\\infty} f(x)\\,dx = 1",
+      "meaning": "A nonnegative function whose total integral is one; the probability that a continuous random variable lies in [a,b] is the integral of f over that interval."
+    },
+    {
+      "term": "Expected value",
+      "symbol": "\\mu = \\int_{-\\infty}^{\\infty} x f(x)\\,dx",
+      "meaning": "The mean of a continuous random variable with density f, defined only when the improper integral converges absolutely."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Arc length element",
+      "latex": "ds = \\sqrt{dx^2 + dy^2} = \\sqrt{1 + \\left(\\frac{dy}{dx}\\right)^2}\\,dx",
+      "note": "The length of a small curved segment is the hypotenuse of the horizontal and vertical increments."
+    },
+    {
+      "label": "Surface area about the x-axis",
+      "latex": "S = \\int_a^b 2\\pi f(x)\\sqrt{1+[f'(x)]^2}\\,dx",
+      "note": "For rotation about the y-axis the radius is x and the integrand is 2π x ds."
+    },
+    {
+      "label": "Work by a variable force",
+      "latex": "W = \\int_a^b F(x)\\,dx",
+      "note": "For pumping a tank, each horizontal slice has weight rho g A(y) dy and is lifted the distance from y to the top."
+    },
+    {
+      "label": "Probability and expectation",
+      "latex": "P(a\\le X\\le b) = \\int_a^b f(x)\\,dx,\\qquad \\mu = \\int_{-\\infty}^{\\infty} x f(x)\\,dx",
+      "note": "The total probability is one; the mean requires a convergent (absolutely integrable) first-moment integral."
+    },
+    {
+      "label": "Exponential distribution",
+      "latex": "f(x) = \\lambda e^{-\\lambda x}\\ (x\\ge 0),\\qquad \\mu = \\frac{1}{\\lambda},\\qquad P(X\\le t) = 1-e^{-\\lambda t}",
+      "note": "The exponential model describes waiting times with constant hazard rate lambda."
+    },
+    {
+      "label": "Consumer and producer surplus",
+      "latex": "CS = \\int_0^{x^*}\\left[D(x)-p^*\\right]dx,\\qquad PS = \\int_0^{x^*}\\left[p^*-S(x)\\right]dx",
+      "note": "At equilibrium, (x*, p*) satisfies D(x*) = S(x*) = p*."
+    }
+  ],
+  "researchConnections": [
+    "Arc length and curve integrals underpin computer graphics, robotics path planning, and differentiable rendering, where moving geometry is parameterized so gradients of image loss with respect to vertices can be computed.",
+    "Probability densities and expectations are the language of statistical machine learning; normalising constants and expected losses are integrals, often approximated by Monte Carlo when closed forms are unavailable.",
+    "Indicator-dilution and velocity-profile integrals are used in physiology to estimate cardiac output and blood flow, and survival models in medicine and reliability engineering rely on improper integrals of hazard and density functions."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "further-applications-of-integration",
+  "status": "implemented"
+}

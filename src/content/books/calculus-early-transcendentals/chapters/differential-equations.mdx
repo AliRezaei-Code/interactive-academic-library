@@ -1,0 +1,422 @@
+export const eulerSteps = [
+  {
+    op: 'Replace a solution by its tangent line over one step',
+    from: String.raw`y(x) \approx y(x_0) + y'(x_0)(x-x_0)`,
+    to: String.raw`y(x_0+h) \approx y_0 + h\,F(x_0,y_0),\qquad y_0 = y(x_0)`,
+    why: String.raw`The differential equation supplies the slope at the starting point: $y'(x_0)=F(x_0,y_0)$. The tangent line approximation says that over a short horizontal displacement $h$, the change in $y$ is approximately the slope times $h$. Evaluating at $x_0+h$ produces the Euler step. The approximation improves as $h$ shrinks because the graph curves away from its tangent line by an amount proportional to $h^2$.`,
+    geometry: 'Starting at a point on the solution curve, draw the tangent segment of horizontal length $h$. Its endpoint lies near the true curve, slightly off by the curvature of the graph. Repeating from the endpoint builds a polygonal approximation to the solution.',
+  },
+  {
+    op: 'Iterate the tangent step across the interval',
+    from: String.raw`x_{n+1} = x_n + h,\qquad y_{n+1} = y_n + h\,F(x_n,y_n)`,
+    to: String.raw`x_n = x_0 + nh,\qquad n = 0,1,2,\dots`,
+    why: String.raw`Each step uses the slope field at the current point $(x_n,y_n)$ to advance horizontally by $h$ and vertically by $hF(x_n,y_n)$. The horizontal grid points are equally spaced, and the vertical update is the tangent line evaluated at the next grid point. The scheme is explicit because $y_{n+1}$ is computed directly from already known values.`,
+    identity: String.raw`y'(x_n) = F(x_n,y(x_n)) \approx F(x_n,y_n)`,
+  },
+  {
+    op: 'Estimate the error accumulated over many steps',
+    from: String.raw`y(x_{n+1}) = y(x_n) + h y'(x_n) + \frac{h^2}{2}y''(\xi_n)`,
+    to: String.raw`\text{local error} = O(h^2),\qquad \text{global error on } [x_0,b] = O(h)`,
+    why: String.raw`Taylor’s theorem with remainder expands the true solution about $x_n$. The first two terms match the Euler update when $y(x_n)$ is exact; the remainder is the local truncation error, bounded by $\frac{h^2}{2}\max|y''|$ on the step. Over an interval of fixed length with about $(b-x_0)/h$ steps, those $O(h^2)$ local errors accumulate to $O(h)$ globally for a Lipschitz right-hand side. Halving $h$ therefore roughly halves the final error, not quarters it.`,
+    identity: String.raw`\sum_{n=0}^{N-1} \frac{h^2}{2}M \approx \frac{b-x_0}{h}\cdot\frac{h^2}{2}M = O(h)`,
+  },
+];
+
+export const logisticSteps = [
+  {
+    op: 'Separate the variables in the logistic equation',
+    from: String.raw`\frac{dP}{dt} = kP\left(1-\frac{P}{M}\right)`,
+    to: String.raw`\frac{dP}{P\left(1-P/M\right)} = k\,dt`,
+    why: String.raw`The right side factors into the product of $k$ and $P(1-P/M)$, with the population-dependent factor on one side of the equation. Dividing both sides by $P(1-P/M)$ and multiplying by $dt$ puts all the $P$ dependence on the left and all the $t$ dependence on the right. This division assumes $P\neq 0$ and $P\neq M$; those two constant populations are equilibrium solutions and are checked separately.`,
+    identity: String.raw`\frac{dP}{dt} = kP - \frac{k}{M}P^2 = kP\left(1-\frac{P}{M}\right)`,
+  },
+  {
+    op: 'Integrate using partial fractions on the population side',
+    from: String.raw`\frac{1}{P\left(1-P/M\right)} = \frac{1}{P} + \frac{1}{M-P}`,
+    to: String.raw`\ln P - \ln(M-P) = kt + C`,
+    why: String.raw`The partial-fraction identity is checked by combining the right side over the common denominator $P(M-P)$: $(M-P)+P = M$, which matches the left side after rewriting $1-P/M=(M-P)/M$. Integrating gives $\ln P - \ln(M-P)$ on the left, because the derivative of $\ln(M-P)$ is $-1/(M-P)$. On the right, $\int k\,dt = kt+C$. The absolute values usually written in $\ln$ are dropped on an interval where $0\lt P\lt M$.`,
+    identity: String.raw`\int\frac{dP}{P} - \int\frac{dP}{M-P} = \ln P - \ln(M-P)`,
+  },
+  {
+    op: 'Exponentiate and solve for the population',
+    from: String.raw`\ln\frac{P}{M-P} = kt + C \quad\Longrightarrow\quad \frac{P}{M-P} = B e^{kt}`,
+    to: String.raw`P = \frac{MB e^{kt}}{1 + B e^{kt}} = \frac{M}{1 + B^{-1}e^{-kt}}`,
+    why: String.raw`Exponentiating both sides converts the logarithm into a ratio and turns the additive constant $C$ into a positive multiplicative constant $B=e^C$. Multiplying by $M-P$ gives $P = B e^{kt}(M-P)$. Expanding and collecting the $P$ terms gives $P(1+B e^{kt}) = MB e^{kt}$, and dividing yields the first expression. Dividing numerator and denominator by $B e^{kt}$ produces the equivalent form with $e^{-kt}$ in the denominator, which is convenient for large positive $t$.`,
+    identity: String.raw`P\left(1 + B e^{kt}\right) = M B e^{kt}`,
+  },
+  {
+    op: 'Fix the constant from the initial population',
+    from: String.raw`P(0) = P_0 = \frac{M}{1 + B^{-1}}`,
+    to: String.raw`B^{-1} = \frac{M-P_0}{P_0} = A,\qquad P(t) = \frac{M}{1 + A e^{-kt}}`,
+    why: String.raw`Setting $t=0$ in the solution makes $e^{-kt}=1$, so $P_0 = M/(1+A)$ where $A=B^{-1}$. Solving for $A$ gives $A=(M-P_0)/P_0$. This requires $P_0\neq 0$, consistent with the earlier division; if $P_0=M$ then $A=0$ and the solution is the constant $M$. For $0\lt P_0\lt M$, $A\gt 0$ and $P(t)\to M$ as $t\to\infty$.`,
+    geometry: 'The logistic curve starts at $P_0$, rises fastest when $P=M/2$, and levels off at the horizontal asymptote $P=M$. The constant $A$ measures how far the initial population sits below the carrying capacity: large $A$ means a slow start and a long lag before rapid growth.',
+  },
+];
+
+export const linearSteps = [
+  {
+    op: 'Write the first-order linear equation in standard form',
+    from: String.raw`y' + P(x)y = Q(x)`,
+    to: String.raw`\mu(x)y' + \mu(x)P(x)y = \mu(x)Q(x)`,
+    why: String.raw`The equation is linear because $y$ and $y'$ appear only to the first power and are not multiplied together. Multiplying every term by a positive function $\mu(x)$ does not change the solutions. The goal is to choose $\mu$ so that the left side becomes the derivative of a product $\frac{d}{dx}[\mu(x)y]$.`,
+  },
+  {
+    op: 'Choose the integrating factor so the left side is a product derivative',
+    from: String.raw`\mu(x) = e^{\int P(x)\,dx}`,
+    to: String.raw`\mu'(x) = \mu(x)P(x),\qquad \frac{d}{dx}\left[\mu(x)y\right] = \mu(x)y' + \mu(x)P(x)y`,
+    why: String.raw`Differentiating $\mu=e^{\int P\,dx}$ by the chain rule gives $\mu' = e^{\int P\,dx}\cdot P(x) = \mu P(x)$. The product rule then says $(\mu y)' = \mu y' + \mu' y = \mu y' + \mu P y$, which is exactly the left side of the multiplied equation. Any antiderivative of $P$ works; adding a constant to the exponent only multiplies $\mu$ by a constant and does not affect the final solution.`,
+    identity: String.raw`\frac{d}{dx}\left(e^{\int P(x)\,dx}y\right) = e^{\int P(x)\,dx}\left(y' + P(x)y\right)`,
+  },
+  {
+    op: 'Integrate the collapsed equation',
+    from: String.raw`\frac{d}{dx}\left[\mu(x)y\right] = \mu(x)Q(x)`,
+    to: String.raw`\mu(x)y = \int \mu(x)Q(x)\,dx + C`,
+    why: 'Both sides are now functions of $x$ alone after the derivative on the left is recognised. Integrating with respect to $x$ reverses the derivative on the left and produces one arbitrary constant $C$ on the right. No new constant is needed on the left because it is absorbed into $C$.',
+  },
+  {
+    op: 'Solve for y',
+    from: String.raw`\mu(x)y = \int \mu(x)Q(x)\,dx + C`,
+    to: String.raw`y(x) = \frac{1}{\mu(x)}\left(\int \mu(x)Q(x)\,dx + C\right)`,
+    why: String.raw`Since $\mu(x)=e^{\int P\,dx}$ is never zero, dividing by $\mu$ isolates $y$. The result is the general solution: every solution of the linear equation has this form, and an initial condition determines the single value of $C$. Substituting back into the original equation verifies the formula.`,
+    identity: String.raw`\frac{1}{\mu(x)} = e^{-\int P(x)\,dx}`,
+  },
+];
+
+<PrereqNote>
+You need to differentiate confidently, including the product rule and chain rule, because you will verify solutions by substituting them into differential equations. You need integration by substitution and partial fractions to solve separable equations, and integration by parts to evaluate integrals such as $\int x e^{-x}\,dx$. You should know the exponential and logarithmic functions and their basic properties, in particular that $e^{\ln a}=a$ and $\ln(a/b)=\ln a-\ln b$. For the direction-field and numerical parts, arithmetic with small step sizes and careful table keeping are the main requirements.
+</PrereqNote>
+
+Most laws of nature are statements about change, not statements about a static state. A population grows at a rate proportional to its size. A hot object cools faster when the temperature gap is larger. Salt enters and leaves a tank at rates determined by concentration. Predators reproduce faster when prey are plentiful, and prey decline faster when predators are abundant. Each sentence translates into an equation involving an unknown function and its derivative—a differential equation. Solving the equation means finding a function that makes the statement true at every instant.
+
+This chapter develops three ways to understand such equations. The geometric way draws a direction field: at each point in the plane, a small segment shows the slope the solution must have. The numerical way follows those slopes with Euler's method, stepping along tangent lines to produce an approximate solution table. The analytic way solves special classes exactly: separable equations, exponential and logistic growth models, and first-order linear equations with integrating factors. None of the three is universally sufficient. Some equations have no elementary solution, some nonlinear systems cannot be reduced to quadratures, and numerical methods can fail on stiff or unstable problems. Knowing which tool applies, and what error or qualitative claim it supports, is the central skill.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 9, pp. 640–694.</SourceRef>
+
+## 1. Modeling with differential equations
+
+A differential equation is an equation for an unknown function that involves one or more of its derivatives. The order of the equation is the order of the highest derivative present. A solution on an interval is a function that satisfies the equation at every point of that interval. The general solution typically contains arbitrary constants; an initial condition specifies the value of the unknown function at one point and selects a particular solution.
+
+<Definition term="Differential equation, solution, and initial value problem" symbol={String.raw`y' = F(x,y),\quad y(x_0)=y_0`}>
+A first-order differential equation has the form $y' = F(x,y)$ for an unknown function $y(x)$ on an interval. A solution is a differentiable function $y$ whose derivative equals $F(x,y(x))$ at every point of the interval. An initial value problem adds a point condition $y(x_0)=y_0$. For a first-order equation, the solution curves form a one-parameter family in the plane, and the initial condition selects the curve through $(x_0,y_0)$.
+</Definition>
+
+The simplest model is exponential growth. Suppose a population $P(t)$ has a constant per capita growth rate $k$, meaning each individual contributes the same rate to population increase regardless of how many individuals are present. Then $dP/dt = kP$. The right side depends only on $P$, so the equation is autonomous and separable. Separating gives $dP/P = k\,dt$, and integrating gives $\ln P = kt + C$, hence $P(t)=P_0 e^{kt}$ with $P_0=P(0)$. Substituting back verifies the solution: $P'(t)=kP_0e^{kt}=kP(t)$. When $k\gt 0$ the population grows without bound; when $k\lt 0$ it decays to zero. The same equation models radioactive decay, continuously compounded interest, and the early phase of an epidemic.
+
+Newton's law of cooling is another first-order model: the rate at which a body's temperature $T(t)$ changes is proportional to the difference between $T$ and the surrounding temperature $T_m$, so $dT/dt = -k(T-T_m)$ for a positive constant $k$. If $T$ is above the ambient temperature, the derivative is negative and the body cools; if $T$ is below ambient, the body warms. The equilibrium solution is the constant $T\equiv T_m$, and solutions approach it exponentially, $T(t)=T_m+(T_0-T_m)e^{-kt}$. This illustrates a recurring theme: the qualitative long-term behaviour can be read from the equation even before solving it.
+
+## 2. Direction fields and Euler's method
+
+Even when no formula for a solution is available, the differential equation $y'=F(x,y)$ assigns a slope to every point $(x,y)$ in the plane. Drawing short segments with those slopes at a grid of points produces a direction field, also called a slope field. A solution curve must be tangent to the segment at every point it passes through. Wherever $F(x,y)=0$, the segments are horizontal; a constant function at such a y-value is an equilibrium solution.
+
+<Definition term="Direction field and equilibrium solution">
+For $y'=F(x,y)$, a direction field is a collection of short line segments at sample points $(x,y)$, each with slope $F(x,y)$. A solution curve is an integral curve of the field: it is tangent to the field at each of its points. An equilibrium solution is a constant function $y(x)=y_*$ that satisfies the equation; for an autonomous equation $y'=F(y)$, this happens exactly when $F(y_*)=0$. An equilibrium is stable if nearby solutions converge to it as $x\to\infty$ and unstable if nearby solutions move away.
+</Definition>
+
+<Intuition>
+Imagine a field of arrows on a pond, each arrow telling a leaf which way to drift if it is placed at that spot. A solution is the path of one leaf carried by the field. At every point the leaf moves in the direction of the local arrow, which is the slope prescribed by the differential equation. Equilibria are the still spots where the arrow has zero vertical component. Stability asks whether a leaf placed near a still spot returns to it or drifts away. Euler's method releases a leaf and lets it travel in straight tangent steps of a fixed time, correcting direction after each step.
+</Intuition>
+
+<Rigor>
+For an autonomous equation $y'=F(y)$ with continuous $F$, the equilibria are exactly the zeros of $F$, and the sign of $F$ on the intervals between consecutive zeros determines whether solutions move toward or away from each equilibrium. For the general initial value problem $y'=F(x,y)$, $y(x_0)=y_0$, the Picard–Lindelöf theorem guarantees a unique solution on some interval around $x_0$ when $F$ is continuous near $(x_0,y_0)$ and Lipschitz continuous in $y$ there: there is a constant $L$ with $|F(x,y_1)-F(x,y_2)|\le L|y_1-y_2|$ for nearby points. The linear equation $y'+P(x)y=Q(x)$ has $F=Q(x)-P(x)y$, which is Lipschitz in $y$ wherever $P$ is continuous, so its solutions exist and are unique on any interval where $P$ and $Q$ are continuous; the integrating-factor formula therefore describes the complete solution set. By contrast, $F(x,y)=3y^{2/3}$ is continuous but $\partial F/\partial y=2y^{-1/3}$ is unbounded at $y=0$, which is where uniqueness fails. Solutions may also cease to exist at a finite $x$ by blow-up, as $y'=y^2$ with $y(0)=1$ shows at $x=1$, so any solution formula must be asserted on a specific interval of validity. Numerically, a one-step method converges only if it is consistent and stable; explicit Euler is first-order consistent and conditionally stable, with the stable step size tied to the Lipschitz constant and the stiffness of the problem.
+</Rigor>
+
+For numerical work, Euler's method replaces the solution curve by a sequence of tangent segments. Given an initial condition $(x_0,y_0)$ and a step size $h$, the method sets $x_{n+1}=x_n+h$ and $y_{n+1}=y_n+hF(x_n,y_n)$. The local error over one step is of order $h^2$, because the tangent line differs from the curve by the second-order Taylor remainder. Over a fixed interval with about $1/h$ steps, those errors accumulate to global error of order $h$. Halving the step size roughly halves the final error for a well-behaved right-hand side.
+
+<Derivation title="Euler's method from tangent-line linearization" steps={eulerSteps} />
+
+<WorkedExample title="Euler's method for y prime equals x plus y with initial value one" difficulty="Introductory">
+
+Approximate $y(0.2)$ for the initial value problem $y'=x+y$, $y(0)=1$, using Euler's method with step $h=0.1$. Then compare with the exact solution $y=2e^x-x-1$.
+
+<Step n={1} title="Set up the table and first step">
+At $x_0=0$ and $y_0=1$, the slope is $F(0,1)=0+1=1$. With $h=0.1$, the first Euler update gives $x_1=0.1$ and $y_1=1+0.1(1)=1.1$.
+</Step>
+
+<Step n={2} title="Second step to x equals 0.2">
+At $x_1=0.1$ and $y_1=1.1$, the slope is $F(0.1,1.1)=0.1+1.1=1.2$. Hence $x_2=0.2$ and $y_2=1.1+0.1(1.2)=1.22$.
+</Step>
+
+<Step n={3} title="Compare with the exact solution">
+The exact solution at $x=0.2$ is $y(0.2)=2e^{0.2}-0.2-1$. Since $e^{0.2}\approx 1.221403$, this is $2.442805-1.2=1.242805$. The Euler estimate $1.22$ is below the exact value by about $0.0228$.
+</Step>
+
+<Step n={4} title="Check the error scaling with a smaller step">
+Repeat with $h=0.05$. The successive slopes are $1$, $1.10$, $1.205$, and $1.31525$, giving $y_1=1.05$, $y_2=1.105$, $y_3=1.16525$, and $y_4=1.2310125$ at $x=0.2$. The error is now about $0.0118$, roughly half the previous error $0.0228$. This matches the global $O(h)$ prediction of Euler's method.
+</Step>
+
+</WorkedExample>
+
+Consider the simplest test equation $y'=y$ with $y(0)=1$, whose exact solution is $y=e^x$. On the unit interval with $n$ equal steps, $h=1/n$, and the Euler update is $y_{k+1}=y_k+h y_k=(1+h)y_k$. After $n$ steps, $y_n=(1+1/n)^n$. This sequence increases with $n$ and converges to $e$, but slowly: global error is proportional to $1/n$.
+
+<InteractiveEquation
+  title="Euler's method for y prime equals y on [0, 1]: (1 + 1/n)^n approaches e"
+  formula={String.raw`y_{k+1}=y_k+h\,F(x_k,y_k),\qquad h=\frac{1}{n},\qquad y_n=\left(1+\frac{1}{n}\right)^n \;\xrightarrow[n\to\infty]{}\; e`}
+  symbols={[
+    { symbol: 'n', label: 'Number of Euler steps', meaning: 'The interval [0, 1] is divided into n equal steps of width h = 1/n.' },
+    { symbol: 'h', label: 'Step size', meaning: 'Horizontal distance advanced per Euler step. Smaller h means more steps and a closer approximation.' },
+    { symbol: 'y_n', label: 'Euler endpoint', meaning: 'Value at x = 1 after n tangent steps. Starting from y(0) = 1, it equals (1 + 1/n)^n exactly.' },
+    { symbol: 'e', label: 'Exact endpoint value', meaning: 'The true value y(1) = e ≈ 2.718282 for the solution y = e^x.' },
+  ]}
+  controls={[
+    { key: 'n', label: 'Steps n', min: 1, max: 80, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const n = Math.round(v.n);
+    const h = 1 / n;
+    const euler = Math.pow(1 + 1 / n, n);
+    const exact = Math.E;
+    const err = exact - euler;
+    return [
+      { label: 'Step size h = 1/n', value: h.toFixed(4) },
+      { label: 'Euler estimate y_n', value: euler.toFixed(6), tone: 'accent' },
+      { label: 'Exact value e', value: exact.toFixed(6) },
+      { label: 'Error e − y_n', value: err.toFixed(6), tone: 'red' },
+      { label: 'Relative error', value: ((err / exact) * 100).toFixed(3) + '%' },
+    ];
+  }}
+  note="At n = 10 the Euler estimate is 2.593742, with error 0.124539. Move to n = 20 and the error falls to 0.064984, roughly half; n = 80 gives error about 0.0168. The estimate always approaches e from below because the tangent line to a convex exponential lies beneath it."
+/>
+
+## 3. Separable equations
+
+A separable equation is one whose right side factors into a function of the independent variable times a function of the dependent variable: $dy/dx = g(x)h(y)$. The solution method is to treat $dy$ and $dx$ as differentials, moving all $y$ factors with $dy$ and all $x$ factors with $dx$, then integrate both sides.
+
+<Definition term="Separable differential equation" symbol={String.raw`\frac{dy}{dx}=g(x)h(y)`}>
+A first-order equation $dy/dx=g(x)h(y)$ is separable. On any interval where $h(y)\neq 0$, its solutions satisfy $\int \frac{dy}{h(y)} = \int g(x)\,dx + C$. Any constant $y\equiv y_*$ with $h(y_*)=0$ is also a solution and must be checked separately because it is lost when dividing by $h(y)$.
+</Definition>
+
+As an example, solve $dy/dx = (3x^2+1)/(2y)$ with $y(0)=2$. Separating gives $2y\,dy = (3x^2+1)\,dx$. Integrating both sides yields $y^2 = x^3+x+C$. The initial condition gives $4 = 0+0+C$, so $C=4$. Near $x=0$ we have $y\gt 0$, so $y=\sqrt{x^3+x+4}$. Differentiating gives $y'=(3x^2+1)/(2\sqrt{x^3+x+4})=(3x^2+1)/(2y)$, which recovers the equation. The solution remains valid as long as the radicand is positive and the branch stays continuous; if the radicand reached zero the derivative would blow up.
+
+Separable equations also include the exponential and logistic models. For $dP/dt=kP$, the constant solution $P\equiv 0$ is lost when dividing by $P$; it is a genuine equilibrium solution. For the logistic equation, both $P\equiv 0$ and $P\equiv M$ are equilibrium solutions lost when dividing by $P(1-P/M)$. Orthogonal trajectories provide another application: if a family of curves satisfies $dy/dx=g(x,y)$, the curves that cross every member at right angles satisfy $dy/dx=-1/g(x,y)$. For the family $y=Cx^2$, the slope is $y'=2y/x$, so orthogonal trajectories satisfy $y'=-x/(2y)$, which separates to $2y\,dy=-x\,dx$ and gives the ellipses $x^2+2y^2=K$.
+
+## 4. Exponential and logistic growth
+
+Exponential growth assumes unlimited resources and a constant per capita rate. Real populations eventually face crowding, finite food, or space. The logistic model modifies the per capita rate by a factor that decreases linearly to zero as the population approaches a carrying capacity $M$.
+
+<Definition term="Exponential and logistic growth" symbol={String.raw`P'=kP,\qquad P'=kP(1-P/M)`}>
+Exponential growth satisfies $dP/dt=kP$ with solution $P(t)=P_0e^{kt}$. Logistic growth satisfies $dP/dt=kP(1-P/M)$ with carrying capacity $M\gt 0$ and growth constant $k\gt 0$. For $0\lt P_0\lt M$, its solution is $P(t)=\frac{M}{1+Ae^{-kt}}$ with $A=\frac{M-P_0}{P_0}$. The logistic curve increases from $P_0$ toward $M$, is steepest at $P=M/2$, and has horizontal asymptotes $P=0$ in the past and $P=M$ in the future.
+</Definition>
+
+<Derivation title="Solving the logistic equation by separation and partial fractions" steps={logisticSteps} />
+
+The logistic equation has two equilibria: $P=0$ and $P=M$. For an autonomous equation $P'=f(P)$, the sign of $f$ between equilibria determines stability. Here $f(P)=kP(1-P/M)$ is negative for $P\lt 0$, positive for $0\lt P\lt M$, and negative for $P\gt M$. Thus $P=M$ is stable: populations slightly below or above $M$ move toward it. The equilibrium $P=0$ is unstable: any positive population grows away from zero. The inflection point at $P=M/2$ is where the growth rate $P'$ is largest, since $P'=kP(1-P/M)$ is a downward-opening parabola in $P$ with vertex at $P=M/2$. The time to reach half the carrying capacity is found by setting $P(t)=M/2$: $1+Ae^{-kt}=2$, so $e^{-kt}=1/A$ and $t_{\text{half}}=\frac{\ln A}{k}$. For $M=1000$, $k=0.1$, and $P_0=100$, we have $A=9$, $t_{\text{half}}=\ln 9/0.1\approx 21.97$, and at $t=10$ the population is $1000/(1+9e^{-1})\approx 231.97$.
+
+<InteractiveEquation
+  title="Logistic population: solution, growth rate, and half-capacity time"
+  formula={String.raw`P(t)=\frac{M}{1+Ae^{-kt}},\qquad A=\frac{M-P_0}{P_0},\qquad \frac{dP}{dt}=kP\left(1-\frac{P}{M}\right)`}
+  symbols={[
+    { symbol: 'M', label: 'Carrying capacity', meaning: 'The stable equilibrium population that the logistic curve approaches as time grows.' },
+    { symbol: 'k', label: 'Growth constant', meaning: 'Controls how quickly the population rises; the per capita rate at small P is approximately k.' },
+    { symbol: 'P_0', label: 'Initial population', meaning: 'The population at t = 0. The slider keeps P_0 below M so the curve rises toward carrying capacity.' },
+    { symbol: 'A', label: 'Shape constant', meaning: 'Equals (M − P_0)/P_0; larger A means a longer lag before rapid growth and a later inflection time.' },
+    { symbol: 't', label: 'Time', meaning: 'The instant at which the population, growth rate, and fraction of capacity are reported.' },
+  ]}
+  controls={[
+    { key: 'k', label: 'Growth constant k', min: 0.05, max: 1, step: 0.05, defaultValue: 0.1 },
+    { key: 'M', label: 'Carrying capacity M', min: 200, max: 1000, step: 50, defaultValue: 1000 },
+    { key: 'p0', label: 'Initial population P₀', min: 10, max: 150, step: 5, defaultValue: 100 },
+    { key: 't', label: 'Time t', min: 0, max: 50, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const k = v.k;
+    const M = v.M;
+    const p0 = v.p0;
+    const t = v.t;
+    const A = (M - p0) / p0;
+    const P = M / (1 + A * Math.exp(-k * t));
+    const rate = k * P * (1 - P / M);
+    const halfTime = Math.log(A) / k;
+    return [
+      { label: 'Shape constant A', value: A.toFixed(3) },
+      { label: 'Population P(t)', value: P.toFixed(2), tone: 'accent' },
+      { label: 'Growth rate dP/dt', value: rate.toFixed(2), tone: 'green' },
+      { label: 'Time to M/2', value: halfTime.toFixed(2) },
+      { label: 'Fraction of capacity', value: ((P / M) * 100).toFixed(1) + '%' },
+      { label: 'Inflection level M/2', value: (M / 2).toFixed(0) },
+    ];
+  }}
+  note="With the default values, A = 9, P(10) ≈ 231.97, and dP/dt ≈ 17.82. The population reaches half of carrying capacity at t = ln 9 / 0.1 ≈ 21.97, where the growth rate peaks at kM/4 = 25. Raise k and the curve steepens and reaches M sooner; lower P₀ and the initial lag grows."
+/>
+
+## 5. First-order linear equations
+
+A first-order linear equation has the form $y' + P(x)y = Q(x)$. The term $P(x)y$ is linear in $y$, and there is no $y^2$, no $y y'$, and no nonlinear function of $y$. The equation is called homogeneous when $Q(x)=0$ and inhomogeneous otherwise. The integrating-factor method solves every such equation by turning the left side into the derivative of a single product.
+
+<Definition term="First-order linear equation and integrating factor" symbol={String.raw`y' + P(x)y = Q(x),\quad \mu(x)=e^{\int P(x)\,dx}`}>
+On an interval where $P$ and $Q$ are continuous, the general solution of $y'+P(x)y=Q(x)$ is $y(x)=\frac{1}{\mu(x)}\left(\int \mu(x)Q(x)\,dx + C\right)$ where $\mu(x)=e^{\int P(x)\,dx}$ is an integrating factor. The constant $C$ is fixed by an initial condition.
+</Definition>
+
+<Derivation title="Why the integrating factor works" steps={linearSteps} />
+
+As an example, solve $y'+2xy=4x$ with $y(0)=3$. Here $P(x)=2x$ and $Q(x)=4x$, so $\mu(x)=e^{\int 2x\,dx}=e^{x^2}$. Multiplying gives $\frac{d}{dx}(e^{x^2}y)=4x e^{x^2}$. Integrating both sides, with the substitution $u=x^2$, gives $e^{x^2}y=2e^{x^2}+C$, so $y=2+Ce^{-x^2}$. The initial condition $y(0)=3$ gives $3=2+C$, so $C=1$ and $y=2+e^{-x^2}$. Check: $y'=-2xe^{-x^2}$, and $y'+2xy=-2xe^{-x^2}+4x+2xe^{-x^2}=4x$.
+
+Mixing problems are a standard application. A tank contains $100\ \mathrm{L}$ of pure water. Brine containing $0.1\ \mathrm{kg/L}$ of salt enters at $5\ \mathrm{L/min}$, and the well-mixed solution leaves at the same rate, keeping the volume constant. Let $y(t)$ be the kilograms of salt in the tank at time $t$. Salt enters at rate $0.1\cdot 5=0.5\ \mathrm{kg/min}$ and leaves at rate $5\cdot(y/100)=0.05y\ \mathrm{kg/min}$, so $y'=0.5-0.05y$, or $y'+0.05y=0.5$. The integrating factor is $\mu=e^{0.05t}$, giving $(e^{0.05t}y)'=0.5e^{0.05t}$, so $e^{0.05t}y=10e^{0.05t}+C$ and $y=10+Ce^{-0.05t}$. Since $y(0)=0$, $C=-10$ and $y(t)=10(1-e^{-0.05t})$. The long-run salt amount is $10\ \mathrm{kg}$, which equals the inflow concentration times the tank volume $0.1\cdot 100$. The tank reaches $5\ \mathrm{kg}$ when $e^{-0.05t}=1/2$, or $t=\ln 2/0.05\approx 13.86\ \mathrm{min}$.
+
+## 6. Predator-prey systems
+
+Not every model reduces to a single separable or linear equation. When two species interact, the population of each depends on the other, producing a coupled system. The Lotka–Volterra model is the classical example: let $x(t)$ be the prey population and $y(t)$ the predator population. In the absence of predators, prey grow exponentially at rate $a$; predators eat prey at a rate proportional to the product $xy$, so prey lose $bxy$. In the absence of prey, predators decline exponentially at rate $c$; prey consumption fuels predator reproduction at rate $dxy$. The system is
+$$
+\frac{dx}{dt} = ax - bxy = x(a-by), \qquad \frac{dy}{dt} = -cy + dxy = y(-c+dx),
+$$
+with positive constants $a,b,c,d$. The equilibria are $(0,0)$ and the coexistence point $(c/d,a/b)$. The system is nonlinear and coupled, so it is not separable and not linear. Nevertheless it has a conserved quantity: dividing the two equations gives
+$$
+\frac{dy}{dx} = \frac{y(-c+dx)}{x(a-by)},
+$$
+which separates to $\frac{a-by}{y}\,dy = \frac{-c+dx}{x}\,dx$. Integrating yields
+$$
+a\ln y - by = -c\ln x + dx + K,
+$$
+or equivalently $H(x,y)=dx - c\ln x + by - a\ln y = \text{constant}$. The level curves of $H$ near the coexistence equilibrium are closed loops, so the populations oscillate periodically. Moving along a level curve, prey increase while predators are few, predators then rise, prey fall, predators follow, and the cycle repeats. The amplitude depends on the initial condition, a neutral centre rather than a stable spiral. Real predator-prey systems may add carrying capacities, saturating functional responses, or time delays, and then closed-form invariants usually disappear; direction fields and numerical integration become essential.
+
+## 7. Misconceptions, counterexamples, and limits of the theorems
+
+<Misconception belief="When solving a separable equation, dividing by a factor involving y never loses solutions, and Euler's method error is second order in h.">
+Division by a factor $h(y)$ is valid only where that factor is nonzero. Any constant $y\equiv y_*$ with $h(y_*)=0$ is a solution of the differential equation and disappears from the separated integral because of the division. For $y'=y(1-y)$, the constant functions $y\equiv 0$ and $y\equiv 1$ are solutions; the logistic formula with $P_0=0$ or $P_0=M$ has $A$ infinite or zero and degenerates to those constants, which is why the derivation assumed $0\lt P\lt M$. Separately, Euler's method has local truncation error $O(h^2)$ per step, but the global error on a fixed interval is $O(h)$, not $O(h^2)$. The example $y'=y$, $y(0)=1$ on $[0,1]$ makes this concrete: the error of $(1+1/n)^n$ is about $0.1245$ at $n=10$ and about $0.06498$ at $n=20$, halving when $n$ doubles. Second-order methods such as the midpoint or improved Euler method reduce global error to $O(h^2)$ by doing more work per step.
+</Misconception>
+
+<Counterexample title="An initial value problem with more than one solution">
+The initial value problem $y' = 3y^{2/3}$, $y(0)=0$ does not have a unique solution. The constant function $y(x)\equiv 0$ solves it. So does $y(x)=x^3$: differentiating gives $y'=3x^2$, while $3y^{2/3}=3(x^3)^{2/3}=3x^2$ for every real $x$, and $y(0)=0$. Both solutions pass through the same initial point and are defined for all real $x$, yet they differ everywhere except at the origin. The right-hand side $F(x,y)=3y^{2/3}$ is continuous everywhere, so existence is not the problem. Uniqueness fails because $\partial F/\partial y = 2y^{-1/3}$ is unbounded near $y=0$, so $F$ is not Lipschitz in $y$ there. The hypotheses of the existence-uniqueness theorem require both continuity and a Lipschitz condition in the dependent variable; without the second, a direction field can have solutions that meet and branch. A different failure occurs for $y'=y^2$, $y(0)=1$, whose solution $y=1/(1-x)$ exists only for $x\lt 1$ and blows up at $x=1$, showing that even unique solutions may have a finite interval of validity.
+</Counterexample>
+
+<Why question="Why can one differential equation be studied through direction fields, Euler's method, and closed-form solutions, and when does each approach fail?">
+  <WhyLevel title="Intuition" depth={1}>
+    A differential equation is a rule for slopes. The direction field draws the rule everywhere at once, so you can see the whole family of solution curves and their long-term destinies. Euler's method follows the rule from one starting point, taking short straight steps along the tangent. A closed-form solution gives an exact formula, which is the most informative when it exists. Each is a different window onto the same slope rule: global picture, local numerical path, and exact global formula.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    A solution curve is an integral curve of the vector field $(1,F(x,y))$, so it is tangent to the field at every point. Euler's method is the tangent-line approximation iterated; Taylor's theorem gives local error $O(h^2)$ and global error $O(h)$ on a finite interval when $F$ is Lipschitz. Closed forms arise for special structures. Separable equations factor so that variables separate and both sides integrate. First-order linear equations admit an integrating factor that makes the left side the derivative of a product. The logistic equation is both separable and a Bernoulli equation, and its partial-fraction integral produces the sigmoid. Direction fields and Euler's method apply to any continuous $F$, but they do not by themselves prove convergence, uniqueness, or accuracy.
+  </WhyLevel>
+  <WhyLevel title="Formal characterisation" depth={3}>
+    The Picard–Lindelöf theorem states that if $F$ is continuous near $(x_0,y_0)$ and Lipschitz continuous in $y$ there, then the initial value problem has a unique solution on some interval around $x_0$. The proof constructs solutions as fixed points of the integral operator $y(x)=y_0+\int_{x_0}^x F(s,y(s))\,ds$ and uses the contraction mapping principle. Existence without uniqueness is possible when the Lipschitz condition fails, as the counterexample shows. Solutions may fail to extend to all $x$ by blowing up in finite time, as $y'=y^2$ does. For numerics, convergent one-step methods have global error $O(h^p)$ where $p$ is the order, provided the method is stable; stiffness forces implicit or adaptive methods because explicit stability regions are too small. Direction fields are qualitative phase-plane geometry; for autonomous planar systems, equilibria and periodic orbits can be classified by linearization when the Jacobian has no eigenvalues on the imaginary axis, and neutral centres such as Lotka–Volterra require separate arguments, here a conserved first integral.
+  </WhyLevel>
+  <WhyLevel title="Computational and research connections" depth={4}>
+    Modern applications treat differential equations as the backbone of mechanistic modeling. Neural ordinary differential equations parameterize the vector field with a neural network, integrate it with an adaptive ODE solver, and compute gradients through the solver using the adjoint method or discretize-then-differentiate backpropagation. Epidemiology uses compartmental ODE systems such as SIR and SEIR to estimate transmission rates and evaluate interventions; pharmacology uses multi-compartment models for drug concentration; climate and power-grid models couple many stiff equations and require implicit solvers such as BDF or Radau. In chaotic systems such as Lorenz, tiny parameter or initial-condition changes grow exponentially, so long-range prediction is impossible in principle and data assimilation estimates distributions rather than single trajectories. Physics-informed neural networks add differential-equation residuals to a training loss, while stochastic differential equations add noise terms. The same trinity of local slope, numerical integration, and analytical structure persists across all of these methods.
+  </WhyLevel>
+</Why>
+
+<Research>
+Differential equations are one of the most widely used modeling languages in science and engineering. Numerical libraries implement adaptive Runge–Kutta pairs, extrapolation methods, and implicit multistep solvers; the choice depends on stiffness, accuracy targets, and whether the right-hand side is guaranteed smooth. Sensitivity analysis and adjoint methods compute how a solution changes with respect to parameters, enabling optimization and parameter estimation in systems biology, epidemiology, and engineering design. Neural ordinary differential equations and physics-informed neural networks embed differential equations inside machine learning models, with the continuous-depth view offering memory-efficient gradients and continuous-time generative models. In ecology and economics, predator-prey and resource models study cycles, tipping points, and chaos; in neuroscience, conductance-based models reproduce action potentials with coupled nonlinear ODEs. Across all of these, the qualitative tools of direction fields, equilibria, and stability analysis are as important as exact formulas, because most real systems have no closed-form solution and must be understood through a combination of analysis and computation.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="calc-ch9-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={1.2599}
+  tolerance={0.001}
+  unit=""
+  hints={[
+    String.raw`Multiply both sides by $3y^2$ to separate: $3y^2\,dy = 2x\,dx$.`,
+    String.raw`Integrate to get $y^3 = x^2 + C$, then use $y(0)=1$ to find $C=1$.`,
+    String.raw`Evaluate $y(1)=\sqrt[3]{1^2+1}$ and round to four decimal places.`,
+  ]}
+  solution={String.raw`The equation $dy/dx=2x/(3y^2)$ is separable. Multiplying by $3y^2$ gives $3y^2\,dy = 2x\,dx$. Integrating both sides yields $y^3 = x^2 + C$. The initial condition $y(0)=1$ gives $1^3 = 0 + C$, so $C=1$ and $y^3 = x^2+1$. Taking the real cube root that matches the initial condition gives $y=(x^2+1)^{1/3}$. At $x=1$, $y=2^{1/3}\approx 1.259921$, which rounds to $1.2599$. Differentiating back gives $y'=\frac{1}{3}(x^2+1)^{-2/3}(2x)=\frac{2x}{3y^2}$, confirming the solution.`}
+  wrongAnswers={[
+    { value: 1.4142, explanation: String.raw`This is $\sqrt{2}$, which comes from solving $y^2=x^2+1$ instead of $y^3=x^2+1$. The integrand requires multiplying by $3y^2$, not $2y$.` },
+    { value: 2, explanation: String.raw`This is $x^2+1$ at $x=1$ without taking the cube root. Remember $y^3=x^2+1$ means $y$ is the cube root of $2$.` },
+    { value: 1, explanation: String.raw`This keeps the initial value and ignores the evolution. The solution at $x=1$ is not the same as at $x=0$.` },
+  ]}
+>
+Solve the initial value problem $\dfrac{dy}{dx}=\dfrac{2x}{3y^2}$, $y(0)=1$, and give $y(1)$ to four decimal places.
+</Exercise>
+
+<Exercise
+  id="calc-ch9-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`For $0\lt P_0\lt M$ the curve has an inflection at $P=M/2$ and approaches $M$ as $t$ grows.`,
+    String.raw`For $0\lt P_0\lt M$ the curve grows without bound because the rate is proportional to $P$.`,
+    String.raw`The inflection point occurs at $P=M$, where growth is fastest.`,
+    String.raw`The carrying capacity is $M/2$ because the per capita rate vanishes halfway to $M$.`,
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The factor (1 − P/M) slows growth as P approaches M; this logistic saturation is what distinguishes it from exponential growth.',
+    2: 'The growth rate is kP(1 − P/M), a downward-opening parabola in P. Its maximum is at P = M/2, while at P = M the population stops changing.',
+    3: 'The per capita rate vanishes at P = M, not P = M/2. The carrying capacity is M, and the inflection occurs halfway there.',
+  }}
+  hints={[
+    'Write the rate as f(P) = kP(1 − P/M); this is a quadratic in P.',
+    'A quadratic opens downward, so its maximum is at the vertex, halfway between its zeros P = 0 and P = M.',
+  ]}
+  solution={String.raw`The logistic equation is $P'=kP(1-P/M)=kP-\frac{k}{M}P^2$. As a function of $P$, the right side is a downward-opening parabola with zeros at $P=0$ and $P=M$, so its maximum is at the vertex $P=M/2$. Therefore for $0\lt P_0\lt M$ the population increases most rapidly when it reaches half the carrying capacity, which is the inflection point of the S-shaped curve. The phrase proportional to P alone describes exponential growth; here the extra factor $(1-P/M)$ forces the rate to zero at $P=M$, making $M$ a stable equilibrium approached as $t\to\infty$.`}
+>
+Which statement about the logistic equation $\dfrac{dP}{dt}=kP\left(1-\dfrac{P}{M}\right)$ with $k\gt 0$ and $0\lt P_0\lt M$ is correct?
+</Exercise>
+
+<Exercise
+  id="calc-ch9-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Compute $\mu(x)=e^{\int 2x\,dx}=e^{x^2}$ and verify that $\frac{d}{dx}(e^{x^2}y)=e^{x^2}(y'+2xy)$.`,
+    String.raw`Multiply the equation by $e^{x^2}$ to get $\frac{d}{dx}(e^{x^2}y)=4x e^{x^2}$.`,
+    String.raw`Integrate using $u=x^2$ to obtain $e^{x^2}y=2e^{x^2}+C$, then apply $y(0)=3$.`,
+  ]}
+  solution={String.raw`Write the equation in standard form $y'+2xy=4x$ with $P(x)=2x$ and $Q(x)=4x$. An integrating factor is $\mu(x)=e^{\int 2x\,dx}=e^{x^2}$. Since $\mu'(x)=2xe^{x^2}$, the product rule gives $\frac{d}{dx}(\mu y)=\mu y' + \mu' y = e^{x^2}(y'+2xy)$. Multiplying the differential equation by $e^{x^2}$ therefore gives $\frac{d}{dx}(e^{x^2}y)=4x e^{x^2}$. Integrating both sides with respect to $x$, and using the substitution $u=x^2$ with $du=2x\,dx$, gives $e^{x^2}y=\int 4x e^{x^2}\,dx = 2e^{x^2}+C$. Dividing by $e^{x^2}$ yields $y=2+Ce^{-x^2}$. The initial condition $y(0)=3$ gives $3=2+C$, so $C=1$ and the solution is $y(x)=2+e^{-x^2}$. Verification: $y'=-2xe^{-x^2}$ and $y'+2xy=-2xe^{-x^2}+2x(2+e^{-x^2})=4x$, as required.`}
+>
+Using an integrating factor, solve the initial value problem $y'+2xy=4x$, $y(0)=3$.
+</Exercise>
+
+<Exercise
+  id="calc-ch9-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1.364}
+  tolerance={0.001}
+  unit=""
+  hints={[
+    String.raw`At each step use $y_{n+1}=y_n+0.1(2y_n-1)$ with $x_{n+1}=x_n+0.1$.`,
+    String.raw`Start at $(x_0,y_0)=(0,1)$: the first slope is $2(1)-1=1$, giving $y_1=1.1$ at $x_1=0.1$.`,
+    String.raw`Continue two more steps: at $x=0.1$ the slope is $2(1.1)-1=1.2$, and at $x=0.2$ it is $2(1.22)-1=1.44$.`,
+  ]}
+  solution={String.raw`Use Euler's method with $h=0.1$ and $F(x,y)=2y-1$. Step 1: at $(0,1)$, slope $=2(1)-1=1$, so $y_1=1+0.1(1)=1.1$ at $x=0.1$. Step 2: at $(0.1,1.1)$, slope $=2(1.1)-1=1.2$, so $y_2=1.1+0.1(1.2)=1.22$ at $x=0.2$. Step 3: at $(0.2,1.22)$, slope $=2(1.22)-1=1.44$, so $y_3=1.22+0.1(1.44)=1.364$ at $x=0.3$. Thus Euler's method estimates $y(0.3)\approx 1.364$. For comparison, the exact solution of $y'=2y-1$ with $y(0)=1$ is $y=\frac{1}{2}+\frac{1}{2}e^{2x}$, which at $x=0.3$ equals $0.5+0.5e^{0.6}\approx 1.4111$; the Euler estimate lies below it.`}
+  wrongAnswers={[
+    { value: 1.4111, explanation: String.raw`This is the exact solution $0.5+0.5e^{0.6}$, not the Euler approximation with three steps of size $0.1$.` },
+    { value: 1.22, explanation: String.raw`This is the Euler value after only two steps, at $x=0.2$. One more step is needed to reach $x=0.3$.` },
+    { value: 1.1, explanation: String.raw`This is the value after the first step at $x=0.1$, not at $x=0.3$.` },
+  ]}
+>
+Use Euler's method with step size $h=0.1$ to approximate $y(0.3)$ for $y'=2y-1$, $y(0)=1$.
+</Exercise>
+
+<Exercise
+  id="calc-ch9-5-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={13.86}
+  tolerance={0.05}
+  unit="min"
+  hints={[
+    String.raw`Let $y(t)$ be kilograms of salt. Salt enters at $0.1\cdot 5=0.5\ \mathrm{kg/min}$ and leaves at $5\cdot y/100=0.05y\ \mathrm{kg/min}$.`,
+    String.raw`Solve $y'+0.05y=0.5$ with integrating factor $e^{0.05t}$ and initial condition $y(0)=0$ to get $y(t)=10(1-e^{-0.05t})$.`,
+    String.raw`Set $10(1-e^{-0.05t})=5$, so $e^{-0.05t}=1/2$ and $t=\ln 2/0.05$.`,
+  ]}
+  solution={String.raw`Let $y(t)$ be the salt mass in kilograms. The inflow rate is $0.1\ \mathrm{kg/L}\times 5\ \mathrm{L/min}=0.5\ \mathrm{kg/min}$. The outflow concentration is $y/100\ \mathrm{kg/L}$, so the outflow rate is $5(y/100)=0.05y\ \mathrm{kg/min}$. Thus $y'=0.5-0.05y$, or $y'+0.05y=0.5$. The integrating factor is $\mu=e^{0.05t}$, giving $\frac{d}{dt}(e^{0.05t}y)=0.5e^{0.05t}$. Integrating gives $e^{0.05t}y=10e^{0.05t}+C$, so $y=10+Ce^{-0.05t}$. Since $y(0)=0$, $C=-10$ and $y(t)=10(1-e^{-0.05t})$. Setting $y=5$ gives $1-e^{-0.05t}=0.5$, so $e^{-0.05t}=0.5$ and $t=\ln 2/0.05=20\ln 2\approx 13.8629\ \mathrm{min}$.`}
+  wrongAnswers={[
+    { value: 6.9315, explanation: String.raw`This is $\ln 2/0.1$, using a rate constant of $0.1$ instead of $0.05$. The outflow rate is $5/100=0.05$ per minute.` },
+    { value: 20, explanation: String.raw`This is the time constant $1/0.05=20$ minutes, when the tank has reached $1-e^{-1}\approx 63.2\%$ of the final salt amount, not the half-way point of $5\ \mathrm{kg}$.` },
+    { value: 10, explanation: String.raw`This is the long-run salt mass in kilograms, not the time to reach five kilograms.` },
+  ]}
+>
+A tank initially holds $100\ \mathrm{L}$ of pure water. Brine with $0.1\ \mathrm{kg/L}$ of salt enters at $5\ \mathrm{L/min}$ and the well-mixed solution leaves at $5\ \mathrm{L/min}$. How many minutes does it take for the tank to contain $5\ \mathrm{kg}$ of salt? Round to two decimal places.
+</Exercise>
+
+## 9. Synthesis
+
+Differential equations turn rate statements into equations and then into functions. The geometric picture is the direction field: slope segments $F(x,y)$ at many points, with solution curves tangent to them and equilibria where the slope vanishes. The numerical picture is Euler's method: start at an initial point, follow the tangent for a step $h$, and repeat, with local error $O(h^2)$ and global error $O(h)$ when the right-hand side is Lipschitz. The analytic picture works for structured equations. Separable equations factor and integrate, but dividing by a function of $y$ may discard constant equilibrium solutions. First-order linear equations yield to an integrating factor $\mu=e^{\int P\,dx}$ that collapses the left side into $(\mu y)'$. The exponential and logistic models show how a single modification—adding a crowding factor $(1-P/M)$—changes unlimited growth into a sigmoid approach to a stable carrying capacity, with explicit solution $P(t)=M/(1+Ae^{-kt})$, inflection at $M/2$, and half-capacity time $\ln A/k$.
+
+<KeyEquation label="Core solution formulas" latex="P(t)=P_0 e^{kt},\qquad P(t)=\frac{M}{1+\frac{M-P_0}{P_0}e^{-kt}},\qquad y=\frac{1}{\mu}\left(\int \mu Q\,dx + C\right)" note="Exponential growth, logistic growth, and the general first-order linear equation after an integrating factor." />
+
+Coupled systems such as Lotka–Volterra show both the power and the limits of the analytic approach. The system is neither separable nor linear as a pair, yet it possesses a conserved quantity $H=dx-c\ln x+by-a\ln y$ whose level curves are the periodic orbits around the coexistence equilibrium $(c/d,a/b)$. When invariants are absent, direction fields and numerical integration remain available. The existence-uniqueness theorem explains what can go wrong: continuity alone guarantees local solutions but not uniqueness, as $y'=3y^{2/3}$ with $y(0)=0$ demonstrates; a Lipschitz condition in $y$ is needed for uniqueness, and finite-time blow-up such as $y'=y^2$ shows that solutions may not extend to all time. The next chapters move from first-order equations to parametric curves, polar coordinates, and infinite series, where the same interplay of exact formula, qualitative shape, and approximation continues.
+
+<Synthesis title="Chapter 9 at a glance">
+- **Models and solutions:** $y'=F(x,y)$ with $y(x_0)=y_0$; verify a solution by substituting $y$ and $y'$; exponential growth $P=P_0e^{kt}$ and Newton cooling $T=T_m+(T_0-T_m)e^{-kt}$ are the basic examples.
+- **Direction fields and Euler:** slope segments are $F(x,y)$; equilibria solve $F=0$; Euler updates $y_{n+1}=y_n+hF(x_n,y_n)$ with local error $O(h^2)$ and global error $O(h)$; for $y'=y$, $y_n=(1+1/n)^n\to e$.
+- **Separable equations:** $\int dy/h(y)=\int g(x)\,dx+C$; check lost solutions $h(y)=0$ separately; example $y^2=x^3+x+4$ for $y'=(3x^2+1)/(2y)$, $y(0)=2$.
+- **Growth models:** logistic $P'=kP(1-P/M)$ has $P(t)=M/(1+Ae^{-kt})$, $A=(M-P_0)/P_0$, stable carrying capacity $M$, inflection at $P=M/2$, half-capacity time $\ln A/k$.
+- **Linear equations:** $(y'+P(x)y=Q(x))$ solved by $\mu=e^{\int P\,dx}$; $(\mu y)'=\mu Q$; examples $y=2+e^{-x^2}$ and mixing tank $y=10(1-e^{-0.05t})$.
+- **Nonlinear systems and caveats:** Lotka–Volterra has centre-type oscillations and conserved $H=dx-c\ln x+by-a\ln y$; uniqueness can fail without Lipschitz continuity, and solutions can blow up in finite time.
+</Synthesis>

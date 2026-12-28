@@ -1,0 +1,147 @@
+{
+  "id": "applications-of-differentiation",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Applications of Differentiation: Extrema, Shape, Optimization, and Newton's Method",
+  "subtitle": "From critical points and the Mean Value Theorem to curve sketching, l'Hôpital's rule, optimization, Newton's method, and antiderivatives",
+  "chapterLabel": "Chapter 4 · Sections 4.1–4.9",
+  "pageRefs": "pp. 314–404 (ch. 4: §§4.1–4.9, Review p. 399)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "4"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Differentiation rules for polynomials, exponentials, trigonometric, and composite functions"
+    },
+    {
+      "label": "Limits, continuity, the Intermediate Value Theorem, and the shape of elementary graphs"
+    },
+    {
+      "label": "Solving equations and inequalities, and interpreting function values and derivatives as rates"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "extrema-and-critical-points",
+      "label": "Extrema and critical numbers",
+      "description": "Absolute and local maxima and minima on a domain; interior extrema can occur only where the derivative vanishes or fails to exist."
+    },
+    {
+      "id": "mean-value-theorem",
+      "label": "Rolle's theorem and the Mean Value Theorem",
+      "description": "A differentiable function on an interval realizes its average slope at some interior tangent, linking local derivative information to global change."
+    },
+    {
+      "id": "shape-and-concavity",
+      "label": "Monotonicity, concavity, and curve sketching",
+      "description": "Signs of the first and second derivatives determine intervals of increase and decrease, concavity, inflection points, and local extrema."
+    },
+    {
+      "id": "indeterminate-forms",
+      "label": "Indeterminate forms and l'Hôpital's rule",
+      "description": "Limits of quotients that produce 0/0 or infinity/infinity can be evaluated by differentiating numerator and denominator under stated hypotheses."
+    },
+    {
+      "id": "optimization",
+      "label": "Optimization",
+      "description": "Formulating an objective as a function of one variable, finding candidates on its domain, and verifying a global extremum; gradient descent as a computational counterpart."
+    },
+    {
+      "id": "newton-method",
+      "label": "Newton's method",
+      "description": "Repeatedly intersecting the tangent line with the x-axis to approximate a root of f(x) = 0, with quadratic local convergence when f'(root) is nonzero."
+    },
+    {
+      "id": "antiderivatives",
+      "label": "Antiderivatives",
+      "description": "Functions whose derivative is a given function; all antiderivatives on an interval differ by a constant, and an initial condition selects one."
+    }
+  ],
+  "objectives": [
+    "Find absolute and local extrema using the Extreme Value Theorem, critical numbers, and endpoint comparisons.",
+    "State and apply Rolle's theorem and the Mean Value Theorem, including their hypotheses, and use derivative signs to prove monotonicity.",
+    "Determine concavity and inflection points, sketch curves using first and second derivative information, and evaluate indeterminate limits with l'Hôpital's rule.",
+    "Set up and solve applied optimization problems and verify that a candidate is a global extremum on its feasible domain.",
+    "Apply Newton's method to approximate roots, recognize its failure modes, and compute antiderivatives subject to initial conditions."
+  ],
+  "definitions": [
+    {
+      "term": "Absolute and local extrema",
+      "symbol": "f(c)",
+      "meaning": "f has an absolute maximum at c in D when f(c) >= f(x) for all x in D; a local maximum requires this inequality only on an open interval around c. Minima reverse the inequalities."
+    },
+    {
+      "term": "Critical number",
+      "symbol": "f'(c)=0 \\text{ or } f'(c) \\text{ does not exist}",
+      "meaning": "An interior number c in the domain of f where the graph has a horizontal tangent or no tangent; every interior local extremum of a differentiable function occurs at such a point."
+    },
+    {
+      "term": "Mean Value Theorem",
+      "symbol": "f'(c) = \\frac{f(b)-f(a)}{b-a}",
+      "meaning": "If f is continuous on [a,b] and differentiable on (a,b), some c in (a,b) has instantaneous slope equal to the average slope over the interval."
+    },
+    {
+      "term": "Concavity and inflection point",
+      "symbol": "f''(x) > 0 \\text{ or } f''(x) < 0",
+      "meaning": "f is concave up where f' is increasing and concave down where f' is decreasing; an inflection point is a point on the graph where concavity changes."
+    },
+    {
+      "term": "Newton's method",
+      "symbol": "x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}",
+      "meaning": "An iterative root-finding scheme that replaces f near x_n by its tangent line and takes the x-intercept of that line as the next approximation."
+    },
+    {
+      "term": "Antiderivative",
+      "symbol": "F'(x) = f(x)",
+      "meaning": "A function F whose derivative equals f on an interval. Any two antiderivatives of f on an interval differ by an additive constant, so the general form is F(x) + C."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Fermat's theorem at a local extremum",
+      "latex": "f'(c) = 0 \\quad \\text{or} \\quad f'(c) \\text{ does not exist}",
+      "note": "Necessary condition for an interior local extremum; endpoints of the domain must be checked separately."
+    },
+    {
+      "label": "Mean Value Theorem",
+      "latex": "f(b) - f(a) = f'(c)(b - a), \\qquad c \\in (a,b)",
+      "note": "Connects total change over an interval to an instantaneous derivative at some interior point."
+    },
+    {
+      "label": "l'Hôpital's rule for 0/0 and infinity/infinity",
+      "latex": "\\lim_{x\\to a}\\frac{f(x)}{g(x)} = \\lim_{x\\to a}\\frac{f'(x)}{g'(x)}",
+      "note": "Requires differentiable numerator and denominator, g'(x) nonzero near a, and the limit on the right to exist or be infinite."
+    },
+    {
+      "label": "Newton's method",
+      "latex": "x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}",
+      "note": "The tangent line at x_n crosses the x-axis at x_{n+1}; quadratic convergence near a simple root."
+    },
+    {
+      "label": "Second derivative test",
+      "latex": "f'(c) = 0,\\ f''(c) > 0 \\implies \\text{local minimum}; \\quad f'(c) = 0,\\ f''(c) < 0 \\implies \\text{local maximum}",
+      "note": "Inconclusive when f''(c) = 0, as x^3 and x^4 at the origin show."
+    },
+    {
+      "label": "Family of antiderivatives",
+      "latex": "\\int f(x)\\,dx = F(x) + C, \\qquad F'(x) = f(x)",
+      "note": "On an interval, all antiderivatives differ by a constant; an initial value fixes C."
+    }
+  ],
+  "researchConnections": [
+    "Newton's method is the one-dimensional prototype of Newton and quasi-Newton solvers (BFGS, Gauss–Newton, Levenberg–Marquardt) used for nonlinear systems, computer vision, and parameter estimation; convergence depends on basins of attraction and conditioning of the derivative.",
+    "Gradient descent and its stochastic and adaptive variants are discrete optimization on possibly non-convex landscapes; first- and second-derivative tests explain local behavior, while saddle points, flat directions, and nonsmooth activations complicate large-scale training.",
+    "l'Hôpital's rule and Taylor expansions with Lagrange remainders are tools of asymptotic analysis and numerical error estimation, including the analysis of cancellation in floating-point evaluation."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "GradientDescentLab",
+    "Why"
+  ],
+  "narrationId": "applications-of-differentiation",
+  "status": "implemented"
+}

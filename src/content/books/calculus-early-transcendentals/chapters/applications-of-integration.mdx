@@ -1,0 +1,356 @@
+export const diskSteps = [
+  {
+    op: 'Slice the solid into thin slabs perpendicular to the axis',
+    from: String.raw`a = x_0 \lt x_1 \lt \cdots \lt x_n = b`,
+    to: String.raw`\Delta V_i \approx A(x_i)\,\Delta x_i`,
+    why: String.raw`Divide $[a,b]$ along the axis of revolution into subintervals of width $\Delta x_i$. Over a very thin slab, the cross section of the solid changes little, so the slab is nearly a cylinder with base area $A(x_i)$ and thickness $\Delta x_i$.`,
+    geometry: String.raw`Each slab is a thin coin cut perpendicular to the axis. Its volume is the area of its face times its thickness.`,
+  },
+  {
+    op: 'Identify the cross section for rotation about the x-axis',
+    from: String.raw`A(x_i)\,\Delta x_i`,
+    to: String.raw`A(x_i) = \pi f(x_i)^2`,
+    why: String.raw`When the region under $y = f(x)$ is rotated about the $x$-axis, the slice at $x_i$ sweeps out a disk whose radius is the distance from the axis to the curve, namely $f(x_i)$. The area of a disk of radius $r$ is $\pi r^2$.`,
+    identity: String.raw`A_{\text{disk}} = \pi r^2`,
+  },
+  {
+    op: 'Add the slab volumes to form a Riemann sum',
+    from: String.raw`\Delta V_i \approx \pi f(x_i)^2\,\Delta x_i`,
+    to: String.raw`V \approx \sum_{i=1}^{n} \pi f(x_i)^2\,\Delta x_i`,
+    why: String.raw`Adding the approximate slab volumes over the whole partition approximates the total volume. For a washer cross section, $f(x_i)^2$ is replaced by the difference of squares $R(x_i)^2 - r(x_i)^2$ of outer and inner radii.`,
+  },
+  {
+    op: 'Refine the partition and pass to the integral',
+    from: String.raw`V \approx \sum_{i=1}^{n} \pi f(x_i)^2\,\Delta x_i`,
+    to: String.raw`V = \lim_{\text{mesh}\to 0}\sum_{i=1}^{n} \pi f(x_i)^2\,\Delta x_i = \pi\int_a^b f(x)^2\,dx`,
+    why: String.raw`As the mesh of the partition tends to zero, the Riemann sums converge to the definite integral of the cross-sectional area, provided $A$ is continuous. This is the same limit definition of the integral developed in Chapter 5, now applied to the area of a slice of a solid.`,
+    geometry: String.raw`The volume is the integral of cross-sectional area along the axis: the continuous analogue of stacking infinitely many thin coins.`,
+  },
+];
+
+<PrereqNote>
+You need the definite integral, Riemann sums, and both parts of the Fundamental Theorem of Calculus from Chapter 5, along with substitution and the standard antiderivative formulas. You should also be comfortable with coordinate geometry of lines, circles, and parabolas, and with setting up a region from equations and intersection points. Every formula in this chapter comes from slicing a quantity into small pieces, approximating each piece, summing, and integrating.
+</PrereqNote>
+
+The definite integral was introduced to compute the area under a curve. Its reach extends much further. Whenever a quantity can be sliced into small pieces whose sizes are approximately a function value multiplied by a small width, the total quantity is an integral. This chapter applies that pattern to areas between curves, volumes of solids of revolution, work done by a variable force, the average value of a function, and the length of a curve. The pieces differ from problem to problem, but the rhythm is always the same: slice, approximate, sum, and take the limit.
+
+The geometric applications emphasize choosing a good slice. Vertical strips naturally produce integrals in $x$; horizontal strips produce integrals in $y$. For a solid of revolution, slicing perpendicular to the axis produces disks or washers, while slicing parallel to the axis produces cylindrical shells. The physical applications turn work into an integral of force along a path and average value into the height of a rectangle with the same area as the region under a graph. The interactive widgets compute disk sum approximations and pumping work live from their definitions, so the formulas can be tested numerically as well as derived.
+
+<SourceRef>Stewart, Clegg &amp; Watson, Calculus: Early Transcendentals, 9th Metric Edition (Cengage, 2021), ch. 6, pp. 470–516.</SourceRef>
+
+## 1. Slicing and areas between curves
+
+Suppose $f$ and $g$ are continuous on $[a,b]$ with $f(x) \ge g(x)$ throughout the interval. The region between the two graphs and the vertical lines $x = a$ and $x = b$ can be sliced into vertical strips of width $dx$. At position $x$, the strip runs from the lower curve $y = g(x)$ to the upper curve $y = f(x)$, so its height is $f(x) - g(x)$ and its area element is $dA = [f(x)-g(x)]\,dx$. Adding the strips and taking the limit gives the area as the integral of upper minus lower.
+
+<Definition term="Area between curves" symbol="A = \int_a^b [f(x) - g(x)]\,dx">
+If $f$ and $g$ are continuous on $[a,b]$ and $f(x) \ge g(x)$ for all $x \in [a,b]$, the area of the region bounded by $y = f(x)$, $y = g(x)$, $x = a$, and $x = b$ is $\int_a^b [f(x)-g(x)]\,dx$. If the curves cross inside the interval, split the integral at the intersection points and integrate the appropriate upper-minus-lower difference on each piece.
+</Definition>
+
+<Intuition>
+A vertical strip under a curve and a thin coin sliced from a solid are the same idea in different clothing: find the size of an infinitesimal piece, multiply by its thickness, then add all the pieces. The upper curve minus the lower curve is the height of a rectangle; the cross-sectional area is the face of a coin; the force is the height of a work strip; the chord is the length of a tiny slanted segment. In every case, refining the partition removes the approximation error, and the limit of the sums is a definite integral.
+</Intuition>
+
+For example, on $[0,1]$ the line $y = x$ lies above the parabola $y = x^2$ except at the endpoints $0$ and $1$, so the area between them is $\int_0^1 (x - x^2)\,dx = \left[\frac{x^2}{2} - \frac{x^3}{3}\right]_0^1 = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}$. Finding the limits is part of the problem: the intersection points solve $x = x^2$, namely $x = 0$ and $x = 1$. When the curves are given as $x = f(y)$ and $x = g(y)$, horizontal strips of height $dy$ lead to an integral in $y$ with right minus left; choosing the variable that avoids solving for an inverse function often simplifies the work.
+
+<Counterexample title="Integrating across a crossing gives cancellation, not area">
+Consider the region between $y = \cos x$ and $y = \sin x$ for $0 \le x \le \pi$. The curves cross at $x = \pi/4$. On $[0,\pi/4]$ cosine is larger, and on $[\pi/4,\pi]$ sine is larger. The signed integral of $\cos x - \sin x$ over the whole interval is $\left[\sin x + \cos x\right]_0^\pi = (0 - 1) - (0 + 1) = -2$, whose absolute value $2$ is not the geometric area. The true area is
+$$
+\int_0^{\pi/4}(\cos x - \sin x)\,dx + \int_{\pi/4}^{\pi}(\sin x - \cos x)\,dx = (\sqrt{2}-1) + (1+\sqrt{2}) = 2\sqrt{2} \approx 2.8284.
+$$
+The first piece is positive and the second is also positive after reversing the order of subtraction. Computing an area between curves therefore requires locating all intersections and integrating $|f(x)-g(x)|$.
+</Counterexample>
+
+## 2. Volumes by disks and washers
+
+A solid can be sliced by parallel planes, and each cross section has an area $A(x)$ that depends on the position $x$ along a chosen axis. Partitioning the axis into small intervals produces thin slabs whose volumes are approximately cross-sectional area times thickness. Summing and refining gives $V = \int_a^b A(x)\,dx$. This slicing principle applies far beyond solids of revolution, but the most common examples come from rotating a planar region about a line.
+
+If the region under $y = f(x) \ge 0$ on $[a,b]$ is rotated about the $x$-axis, the cross section perpendicular to the $x$-axis at $x$ is a disk of radius $f(x)$. Its area is $\pi f(x)^2$, so the volume is $\pi\int_a^b f(x)^2\,dx$. If the region is bounded between an outer curve $y = R(x)$ and an inner curve $y = r(x)$ with $R(x) \ge r(x) \ge 0$, rotating about the $x$-axis produces a washer with outer radius $R(x)$ and inner radius $r(x)$. Its area is $\pi R(x)^2 - \pi r(x)^2$, and the volume is $\pi\int_a^b [R(x)^2 - r(x)^2]\,dx$. The disk formula is the special case $r = 0$.
+
+<Definition term="Volumes by disks and washers" symbol="V = \pi\int_a^b [R(x)^2 - r(x)^2]\,dx">
+Let a solid be generated by rotating the region between $y = R(x)$ and $y = r(x)$ about the $x$-axis, where $R(x) \ge r(x) \ge 0$ on $[a,b]$. The cross section at $x$ is a washer with area $A(x) = \pi[R(x)^2 - r(x)^2]$, and the volume is $V = \pi\int_a^b [R(x)^2 - r(x)^2]\,dx$. For a solid rotated about the $y$-axis, either integrate with respect to $y$ using $x = R(y)$ or $x = r(y)$, or use cylindrical shells.
+</Definition>
+
+<Derivation title="From thin slabs to the disk formula" steps={diskSteps} />
+
+As a check, rotating the upper semicircle $y = \sqrt{R^2 - x^2}$ on $[-R,R]$ about the $x$-axis sweeps out a sphere. The disk formula gives $V = \pi\int_{-R}^{R}(R^2 - x^2)\,dx = \pi\left[R^2 x - \frac{x^3}{3}\right]_{-R}^{R} = \pi\left(\frac{2R^3}{3} + \frac{2R^3}{3}\right) = \frac{4}{3}\pi R^3$, the familiar sphere volume. For the region under $y = x^2$ on $[0,1]$ rotated about the $x$-axis, the volume is $\pi\int_0^1 x^4\,dx = \frac{\pi}{5}$. Rotating the same region about the $y$-axis would instead produce a solid whose cross sections perpendicular to the $y$-axis are washers with outer radius $1$ and inner radius $x = \sqrt{y}$ for $0 \le y \le 1$, giving $\pi\int_0^1 (1 - y)\,dy = \frac{\pi}{2}$.
+
+<InteractiveEquation
+  title="Disk method: rotating y = √x about the x-axis"
+  formula={String.raw`V = \pi\int_0^b \left(\sqrt{x}\right)^2 dx = \frac{\pi b^2}{2}, \qquad V_n = \sum_{i=1}^{n} \pi x_i\,\Delta x = \frac{\pi b^2(n+1)}{2n}`}
+  symbols={[
+    { symbol: 'b', label: 'Right endpoint', meaning: 'The region under y = √x on [0, b] is rotated about the x-axis.' },
+    { symbol: 'n', label: 'Number of disks', meaning: 'The interval [0, b] is split into n equal slices, each approximated by a disk of thickness Δx using the right endpoint radius.' },
+    { symbol: 'V_n', label: 'Disk sum', meaning: 'Sum of the volumes π f(x_i)² Δx of the n thin disks, using right endpoints x_i = i b/n.' },
+    { symbol: 'V', label: 'Exact volume', meaning: 'Limit of V_n as n grows; for this solid V = π b²/2.' },
+  ]}
+  controls={[
+    { key: 'b', label: 'Right endpoint b', min: 0.5, max: 4, step: 0.25, defaultValue: 4 },
+    { key: 'n', label: 'Number of disks n', min: 1, max: 100, step: 1, defaultValue: 10 },
+  ]}
+  readout={(v) => {
+    const b = v.b;
+    const n = Math.max(1, Math.round(v.n));
+    const dx = b / n;
+    const exact = Math.PI * b * b / 2;
+    const vn = exact * (n + 1) / n;
+    const gap = vn - exact;
+    const rel = (gap / exact) * 100;
+    return [
+      { label: 'Slice thickness Δx = b/n', value: dx.toFixed(4) },
+      { label: 'Disk sum V_n', value: vn.toFixed(4) + ' m³', tone: 'accent' },
+      { label: 'Exact volume π b²/2', value: exact.toFixed(4) + ' m³' },
+      { label: 'Gap V_n − V', value: gap.toFixed(4) + ' m³' },
+      { label: 'Relative gap', value: rel.toFixed(2) + '%' },
+      { label: 'Status', value: rel < 2 ? 'Within 2% of the exact volume' : 'Overestimate: right-endpoint disks bulge past the cone-like surface', tone: rel < 2 ? 'green' : 'accent' },
+    ];
+  }}
+  note="At b = 4 and n = 10 the readout gives V_10 ≈ 27.6460 against the exact 8π ≈ 25.1327, an overestimate of 10%. The gap is exactly π b²/(2n), so doubling n halves the error and n = 100 leaves a 1% overestimate. Each right-endpoint disk uses the radius at the right edge of its slice, which is the largest radius in that slice, so V_n always exceeds V."
+/>
+
+The widget displays the right-endpoint disk sum $V_n = \frac{\pi b^2(n+1)}{2n} = V\left(1 + \frac{1}{n}\right)$, so the relative error is exactly $1/n$. That clean result comes from the identity $\sum_{i=1}^{n} i = n(n+1)/2$, which turns the Riemann sum for the linear cross-sectional area $\pi x$ into a closed form. At $b = 4$ the exact volume is $8\pi \approx 25.1327$; the sum with $10$ disks is $8.8\pi \approx 27.6460$. As $n$ grows, the excess $\pi b^2/(2n)$ shrinks to zero.
+
+## 3. Volumes by cylindrical shells
+
+Disk and washer slices are perpendicular to the axis of revolution. Sometimes a region is described naturally as $y$ between two functions of $x$, but the rotation is about the $y$-axis. Slicing perpendicular to the $y$-axis then requires solving for $x$ as a function of $y$ and possibly splitting the region. The shell method slices parallel to the axis instead, keeping $x$ as the variable.
+
+Rotate the region under $y = f(x)$ on $[a,b]$, with $0 \le a$ and $f(x) \ge 0$, about the $y$-axis. A vertical strip at position $x$ of width $dx$ and height $f(x)$ sweeps out a thin cylindrical shell of radius $x$, height $f(x)$, and thickness $dx$. Cut the shell along a vertical line and unroll it: it becomes approximately a flat rectangular slab of length $2\pi x$, height $f(x)$, and thickness $dx$. Its volume element is therefore $dV = 2\pi x f(x)\,dx$.
+
+<Definition term="Cylindrical shell method" symbol="V = 2\pi\int_a^b x\,f(x)\,dx">
+For the region bounded by $y = f(x)$, $y = 0$, $x = a$, and $x = b$ with $0 \le a \lt b$ and $f(x) \ge 0$, the volume of the solid obtained by rotating the region about the $y$-axis is $V = 2\pi\int_a^b x f(x)\,dx$. More generally, if the region lies between heights $f(x)$ and $g(x)$ with $f(x) \ge g(x)$, the shell height is $f(x) - g(x)$ and radius is the distance from the axis of revolution to the strip.
+</Definition>
+
+Why does the shell formula not conflict with the earlier washer calculation for $y = x^2$ on $[0,1]$ rotated about the $y$-axis? Shells give $2\pi\int_0^1 x\cdot x^2\,dx = 2\pi\cdot\frac{1}{4} = \frac{\pi}{2}$, matching the washer result $\pi/2$ from the previous section. The two methods describe the same solid with slices in different directions, and agreement between them is a useful check.
+
+<WorkedExample title="A solid by cylindrical shells" difficulty="Intermediate">
+
+The region bounded by the parabola $y = 2x - x^2$ and the $x$-axis is rotated about the $y$-axis. Find the volume of the resulting solid.
+
+<Step n={1} title="Describe the region">
+The parabola factors as $y = x(2 - x)$, so it meets the $x$-axis at $x = 0$ and $x = 2$. It is positive on $(0,2)$ with vertex at $(1,1)$, so the region lies above the axis for $0 \le x \le 2$.
+</Step>
+
+<Step n={2} title="Set up a shell">
+A vertical strip at position $x$ has height $f(x) = 2x - x^2$ and radius $x$ from the $y$-axis. Unrolling the shell gives volume element $dV = 2\pi x(2x - x^2)\,dx = 2\pi(2x^2 - x^3)\,dx$.
+</Step>
+
+<Step n={3} title="Integrate over the region">
+The volume is $V = 2\pi\int_0^2 (2x^2 - x^3)\,dx = 2\pi\left[\frac{2x^3}{3} - \frac{x^4}{4}\right]_0^2$. At $x = 2$ the bracket equals $\frac{16}{3} - 4 = \frac{4}{3}$, and at $x = 0$ it is zero.
+</Step>
+
+<Step n={4} title="Finish and check">
+Thus $V = 2\pi\cdot\frac{4}{3} = \frac{8\pi}{3} \approx 8.3776$. The integrand $2x^2 - x^3$ is nonnegative on $[0,2]$ because $x^2(2-x) \ge 0$, so the volume is positive as required. The result is less than the volume of the cylinder of radius $2$ and height $1$ enclosing the solid, which is $4\pi \approx 12.566$, a reasonable sanity check.
+</Step>
+
+</WorkedExample>
+
+<Misconception belief="Rotating a region about the y-axis still gives pi times the integral of f(x) squared, and the area between two curves is always the integral of f minus g even when the curves cross.">
+The axis of revolution determines the radius of each slice. Rotating under $y = f(x)$ about the $x$-axis gives disks with radius $f(x)$ and volume $\pi\int f(x)^2\,dx$, but rotating the same region about the $y$-axis gives shells of radius $x$ and height $f(x)$ with volume $2\pi\int x f(x)\,dx$ (or washers in $y$ with radius an $x$-value). Using the disk formula for rotation about the $y$-axis treats the wrong quantity as the radius. Likewise, $\int_a^b [f(x)-g(x)]\,dx$ equals geometric area only when $f(x) \ge g(x)$ on the entire interval. If the curves cross, as $\cos x$ and $\sin x$ do at $\pi/4$ on $[0,\pi]$, the signed integral cancels positive and negative pieces; the area requires splitting at the intersections and integrating the upper minus the lower on each piece.
+</Misconception>
+
+## 4. Work and average value
+
+Work is force times distance when the force is constant. When a force $F(x)$ varies along a straight path from $x = a$ to $x = b$, slice the path into small displacements of width $\Delta x$. Over a short displacement the force is nearly constant, so the work done is approximately $F(x_i^*)\Delta x$. Summing and passing to the limit gives $W = \int_a^b F(x)\,dx$. For a spring obeying Hooke's law $F(x) = kx$, where $x$ is the stretch beyond natural length and $k$ is the spring constant, the work to stretch from $x_1$ to $x_2$ is $\int_{x_1}^{x_2} kx\,dx = \frac{k}{2}(x_2^2 - x_1^2)$. For $k = 200\ \text{N/m}$ stretched from $0.2$ m to $0.3$ m, the work is $100(0.09 - 0.04) = 5$ J.
+
+Pumping a liquid out of a tank adds one more multiplication by a distance. Consider a full cylindrical tank of radius $R$ and height $H$, with the rim at the top. Measure height $y$ upward from the bottom, so a horizontal slice at height $y$ has thickness $dy$, cross-sectional area $A(y)$, and volume $A(y)\,dy$. Its weight is $\rho g A(y)\,dy$, where $\rho$ is the fluid density and $g$ is gravitational acceleration, and every droplet in the slice must be lifted a distance $H - y$ to reach the rim. The work element is therefore $\rho g A(y)(H-y)\,dy$, and the total work is the integral from $y = 0$ to $y = H$. For a cylinder of radius $R$, $A(y) = \pi R^2$ is constant, and the work is $\rho g\pi R^2\int_0^H (H-y)\,dy = \frac{1}{2}\rho g\pi R^2 H^2$. With $R = 2$ m, $H = 3$ m, $\rho = 1000\ \text{kg/m}^3$, and $g = 9.8\ \text{m/s}^2$, this is $176400\pi\ \text{J} \approx 554.18\ \text{kJ}$.
+
+<InteractiveEquation
+  title="Pumping a full cylindrical tank: work as a slice integral"
+  formula={String.raw`W = \int_0^H \rho g \pi R^2 (H-y)\,dy = \frac{1}{2}\rho g \pi R^2 H^2`}
+  symbols={[
+    { symbol: 'R', label: 'Tank radius', meaning: 'Radius of the cylindrical tank in metres. The cross-sectional area of every horizontal slice is πR².' },
+    { symbol: 'H', label: 'Tank height', meaning: 'Height of the tank in metres and the distance from the bottom to the rim; a slice at height y is lifted H − y metres.' },
+    { symbol: 'y', label: 'Slice height', meaning: 'Height measured upward from the bottom of the tank. The integrating variable runs from 0 to H.' },
+    { symbol: '\\rho g', label: 'Weight density', meaning: 'Density times gravitational acceleration; here 1000 kg/m³ times 9.8 m/s² equals 9800 N/m³.' },
+  ]}
+  controls={[
+    { key: 'R', label: 'Radius R (m)', min: 0.5, max: 3, step: 0.1, defaultValue: 2 },
+    { key: 'H', label: 'Height H (m)', min: 1, max: 6, step: 0.25, defaultValue: 3 },
+    { key: 'n', label: 'Slabs n', min: 2, max: 100, step: 1, defaultValue: 40 },
+  ]}
+  readout={(v) => {
+    const R = v.R;
+    const H = v.H;
+    const n = Math.max(2, Math.round(v.n));
+    const area = Math.PI * R * R;
+    const volume = area * H;
+    const exactJ = 0.5 * 1000 * 9.8 * Math.PI * R * R * H * H;
+    const estimateJ = exactJ * (n - 1) / n;
+    const exactKJ = exactJ / 1000;
+    const estimateKJ = estimateJ / 1000;
+    const rel = 100 / n;
+    return [
+      { label: 'Cross-section area πR²', value: area.toFixed(2) + ' m²' },
+      { label: 'Water volume πR²H', value: volume.toFixed(2) + ' m³' },
+      { label: 'Exact work W', value: exactKJ.toFixed(2) + ' kJ', tone: 'accent' },
+      { label: 'Slab estimate (lift each slab from its top)', value: estimateKJ.toFixed(2) + ' kJ' },
+      { label: 'Gap from exact', value: rel.toFixed(2) + '%' },
+      { label: 'Status', value: rel < 3 ? 'Slab estimate within 3% of exact work' : 'Coarse slicing: increase n to close the gap', tone: rel < 3 ? 'green' : 'accent' },
+    ];
+  }}
+  note="Defaults use ρ = 1000 kg/m³ and g = 9.8 m/s². The exact work is ½ρgπR²H²; with R = 2 m and H = 3 m it is about 554.18 kJ. The slab estimate replaces the integral by n slabs lifted from their top faces, giving W_n = W(n−1)/n, which underestimates by 1/n. At n = 40 the gap is 2.5%; raise n and the estimate converges to the exact work."
+/>
+
+The average value of a function packages the idea of an integral as a total divided by a length. For a continuous function $f$ on $[a,b]$, the **average value** is $\frac{1}{b-a}\int_a^b f(x)\,dx$. It is the height of a rectangle of width $b-a$ whose area equals the signed area under the graph. The Mean Value Theorem for Integrals guarantees that a continuous function actually attains this average value somewhere in the interval: there exists $c \in [a,b]$ with $f(c) = \frac{1}{b-a}\int_a^b f(x)\,dx$. The proof applies the ordinary Mean Value Theorem to the accumulation function $A(x) = \int_a^x f(t)\,dt$ on $[a,b]$: some $c$ satisfies $A'(c) = \frac{A(b)-A(a)}{b-a} = \frac{1}{b-a}\int_a^b f(x)\,dx$, and $A'(c) = f(c)$ by the Fundamental Theorem.
+
+<Definition term="Average value and the Mean Value Theorem for Integrals" symbol="f_{\text{ave}} = \frac{1}{b-a}\int_a^b f(x)\,dx">
+For a continuous function $f$ on $[a,b]$, the **average value** of $f$ on $[a,b]$ is $f_{\text{ave}} = \frac{1}{b-a}\int_a^b f(x)\,dx$. If $f$ is continuous, there exists at least one $c$ in $[a,b]$ such that $f(c) = f_{\text{ave}}$.
+</Definition>
+
+For $f(x) = x^2$ on $[0,3]$, the average value is $\frac{1}{3}\int_0^3 x^2\,dx = \frac{1}{3}\cdot\frac{27}{3} = 3$. The equation $f(c) = c^2 = 3$ has the solution $c = \sqrt{3} \approx 1.732$ in $[0,3]$, which is the point guaranteed by the theorem. A zero average does not mean the function is zero; for instance $\sin x$ on $[0,2\pi]$ has average $0$ because the positive and negative lobes cancel.
+
+## 5. Arc length
+
+The length of a curved graph is not given by a simple coordinate difference, but it can be approximated by straight chords. Partition $[a,b]$ into small subintervals. Over the $i$-th subinterval of width $\Delta x_i$, the chord joining $(x_{i-1}, f(x_{i-1}))$ to $(x_i, f(x_i))$ has length $\sqrt{(\Delta x_i)^2 + (\Delta y_i)^2}$ by the Pythagorean theorem. If $f$ is differentiable, the Mean Value Theorem gives $\Delta y_i = f'(x_i^*)\Delta x_i$ for some point in the subinterval, so the chord length is $\sqrt{1 + f'(x_i^*)^2}\,\Delta x_i$. Summing and taking the limit as the mesh shrinks yields the arc length integral.
+
+<Definition term="Arc length of a graph" symbol="L = \int_a^b \sqrt{1 + (f'(x))^2}\,dx">
+If $f'$ is continuous on $[a,b]$, the length of the curve $y = f(x)$ from $x = a$ to $x = b$ is $L = \int_a^b \sqrt{1 + (f'(x))^2}\,dx$. The integrand is the length of the infinitesimal element $ds = \sqrt{dx^2 + dy^2} = \sqrt{1 + (f'(x))^2}\,dx$.
+</Definition>
+
+For $y = \frac{2}{3}x^{3/2}$ on $[0,3]$, the derivative is $f'(x) = x^{1/2}$, so $\sqrt{1 + (f'(x))^2} = \sqrt{1 + x}$. Therefore $L = \int_0^3 \sqrt{1+x}\,dx = \left[\frac{2}{3}(1+x)^{3/2}\right]_0^3 = \frac{2}{3}(8 - 1) = \frac{14}{3} \approx 4.6667$. The straight-line distance between the endpoints $(0,0)$ and $(3, 2\sqrt{3})$ is $\sqrt{9 + 12} = \sqrt{21} \approx 4.5826$, slightly shorter than the curve, which is consistent. Most arc length integrands have no elementary antiderivative; for example $\sqrt{1 + \cos^2 x}$ or the integrand for an ellipse requires numerical quadrature, which is why adaptive integration is standard in geometric software.
+
+<Rigor>
+Each application formula is a theorem with hypotheses. The area formula $\int_a^b [f(x)-g(x)]\,dx$ assumes $f$ and $g$ are continuous on $[a,b]$ and that $f(x) \ge g(x)$ throughout; if the curves cross, the interval must be divided at every intersection so that the inequality holds piecewise. The volume formula $V = \int_a^b A(x)\,dx$ defines volume as the limit of slab sums and requires the cross-sectional area function $A$ to be continuous on $[a,b]$; for solids of revolution with $f$ continuous and nonnegative, $A(x) = \pi f(x)^2$ or $\pi(R(x)^2 - r(x)^2)$ is continuous. The shell formula follows from the same Riemann sum argument applied to cylindrical slices of thickness $\Delta x$: each shell unrolls to a slab whose volume is $2\pi x_i f(x_i)\Delta x$ up to an error that vanishes as the mesh shrinks. The work formula assumes the force is continuous along the path so that the Riemann sums converge to the integral, and pumping applies the same argument to thin horizontal slabs weighted by lift distance. The Mean Value Theorem for Integrals follows from the ordinary Mean Value Theorem applied to $A(x) = \int_a^x f(t)\,dt$, which is differentiable with derivative $f$ when $f$ is continuous. Arc length is subtler: for $f'$ continuous, the chord sums converge to $\int_a^b \sqrt{1 + (f'(x))^2}\,dx$ because the Mean Value Theorem turns each chord into a Riemann sum. If $f$ is merely differentiable, the derivative may be unbounded or discontinuous and the integral formula can fail; continuous differentiability is the safe hypothesis for this chapter.
+</Rigor>
+
+<Research>
+The slice-approximate-sum-integrate pattern is the common core of computational geometry and physical modeling. Computer-aided design systems compute volumes, surface areas, centers of mass, and moments of inertia of parts by decomposing them into slabs, shells, or tetrahedral elements and integrating local contributions. In physics and engineering, work integrals govern elastic energy storage, pumping, and lifting, while arc length integrals appear in motion planning, cable and roadway design, and curvature analysis in computer graphics. Probability theory uses the same average-value construction: the expected value of a continuous random variable is an integral of $x$ against a probability density, and the normalization condition says the density integrates to one, the continuous analogue of an average over a sample space. Because closed-form antiderivatives exist only for special integrands, production software combines symbolic integration where possible with adaptive numerical quadrature and error estimates, and verifies formulas such as the disk, washer, and shell volume relations by comparing independent slicing directions.
+</Research>
+
+<Why question="Why do areas, volumes, work, average values, and arc lengths all reduce to the same definite integral?">
+  <WhyLevel title="Intuition" depth={1}>
+    Each quantity can be cut into many small pieces that are approximately simple: rectangles for area, disks, washers, or shells for volume, thin force-times-displacement strips for work, and short chords for arc length. In every case a piece is a local density or cross-sectional size multiplied by a small width. Adding the pieces gives a Riemann sum, and refining the partition takes the limit that defines the integral.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The shared formula is a limit of sums of the form $\sum q(x_i^*)\Delta x_i$. For area between curves, $q = f - g$ is the height of a vertical strip. For a solid with cross-sectional area $A(x)$, Cavalieri's slicing argument gives $q = A$. For work, $q = F(x)$ is force along the direction of motion. For average value, the integral of $f$ divided by the interval length is the constant height of a rectangle with equal area, and the Mean Value Theorem for Integrals shows a continuous function attains that height. For arc length, the chord length over a small interval is $\sqrt{1 + f'(x_i^*)^2}\,\Delta x_i$ by the Mean Value Theorem, so $q = \sqrt{1 + (f')^2}$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure and hypotheses" depth={3}>
+    The slicing principle for volume is itself a theorem about Riemann sums: if the cross-sectional area $A(x)$ is continuous on $[a,b]$, the solid has volume equal to $\int_a^b A(x)\,dx$ by definition of volume as the common limit of slab sums. For solids of revolution about the $x$-axis, continuity of $f$ makes $A(x) = \pi f(x)^2$ continuous; washers replace the square by a difference of squares. Arc length requires a supremum over inscribed polygonal paths; when $f'$ is continuous, the Mean Value Theorem turns the polygonal sum into a Riemann sum that converges to the integral formula, while for merely differentiable functions the formula can fail. The average value theorem follows from the Fundamental Theorem of Calculus and the ordinary Mean Value Theorem applied to the accumulation function, and requires continuity of $f$ on the closed interval.
+  </WhyLevel>
+  <WhyLevel title="Research and higher-dimensional connections" depth={4}>
+    The formula $V = \int A(x)\,dx$ generalizes to double and triple integrals and to the coarea formula, where the Jacobian of a change of variables replaces the single factor $\Delta x$. In differential geometry, arc length is the integral of the speed along a parametrized curve, $\int \|r'(t)\|\,dt$, and is invariant under reparametrization; surface area in Chapter 16 uses the same idea with a cross product of partial derivatives. In probability and statistics, averages become expectations, and the law of large numbers explains why Monte Carlo estimates of high-dimensional integrals converge. Numerical analysis studies which quadrature rule best captures a given slice integrand, with adaptive refinement where curvature or singularities concentrate the error, and automatic differentiation differentiates through integrals in inverse problems and machine learning.
+  </WhyLevel>
+</Why>
+
+## 6. Exercises
+
+<Exercise
+  id="calc-ch6-1"
+  kind="numeric"
+  difficulty={1}
+  answer={1.3333}
+  tolerance={0.001}
+  hints={[
+    'Find the intersection points of $y = 2x$ and $y = x^2$ by solving $2x = x^2$.',
+    'Between the intersection points, determine which curve is the upper boundary and integrate upper minus lower.',
+  ]}
+  solution={String.raw`Solve $2x = x^2$ to get $x(x-2) = 0$, so the curves meet at $x = 0$ and $x = 2$. On $(0,2)$, $2x \gt x^2$, so the line is the upper boundary and the parabola is the lower boundary. The area is $\int_0^2 (2x - x^2)\,dx = \left[x^2 - \frac{x^3}{3}\right]_0^2 = 4 - \frac{8}{3} = \frac{4}{3} \approx 1.3333$.`}
+  wrongAnswers={[
+    { value: 2.6667, explanation: 'This is ∫₀² x² dx, the area under the parabola alone. The region lies between the line and the parabola, so the line must be subtracted.' },
+  ]}
+>
+Find the area enclosed by the line $y = 2x$ and the parabola $y = x^2$.
+</Exercise>
+
+<Exercise
+  id="calc-ch6-2"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    '$\\frac{\\pi}{2}$',
+    '$\\frac{\\pi}{5}$',
+    '$\\frac{2\\pi}{3}$',
+    '$\\frac{\\pi}{3}$',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'This is the volume obtained by rotating the region about the x-axis, using disks: π∫₀¹ (x²)² dx = π/5. The question rotates about the y-axis.',
+    2: 'This comes from using the shell formula with radius replaced by 1 and height x², giving 2π∫₀¹ x² dx = 2π/3. The radius of a shell at position x is x, not 1.',
+    3: 'This comes from computing π∫₀¹ x² dx, which neither uses the square of the radius for disks about the x-axis nor the factor 2πx for shells about the y-axis.',
+  }}
+  hints={[
+    'The region is bounded by y = x², y = 0, and x = 1, and it rotates about the y-axis.',
+    'Use vertical slices: a shell at position x has radius x and height x², so its volume element is 2π x · x² dx.',
+  ]}
+  solution={String.raw`With vertical shells, a slice at position $x \in [0,1]$ has radius $x$ from the y-axis and height $y = x^2$. The shell volume element is $2\pi x\cdot x^2\,dx = 2\pi x^3\,dx$. Integrating gives $V = 2\pi\int_0^1 x^3\,dx = 2\pi\cdot\frac{1}{4} = \frac{\pi}{2}$. As a check, washers perpendicular to the y-axis have outer radius $1$ and inner radius $\sqrt{y}$ for $0 \le y \le 1$, so $V = \pi\int_0^1 (1 - y)\,dy = \pi/2$.`}
+>
+The region bounded by $y = x^2$, the $x$-axis, and $x = 1$ is rotated about the $y$-axis. What is the volume of the solid?
+</Exercise>
+
+<Exercise
+  id="calc-ch6-3"
+  kind="numeric"
+  difficulty={1}
+  answer={3}
+  tolerance={0.001}
+  hints={[
+    'Use the average value formula $\frac{1}{b-a}\int_a^b f(x)\,dx$ with $a = 0$ and $b = 3$.',
+    'An antiderivative of $x^2$ is $x^3/3$; evaluate it from $0$ to $3$ and divide by $3$.',
+  ]}
+  solution={String.raw`The average value of $f(x) = x^2$ on $[0,3]$ is $\frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\left[\frac{x^3}{3}\right]_0^3 = \frac{1}{3}\cdot\frac{27}{3} = 3$. The Mean Value Theorem for Integrals is satisfied at $c = \sqrt{3} \approx 1.732$, since $f(c) = c^2 = 3$ and $c$ lies in $[0,3]$.`}
+>
+Find the average value of $f(x) = x^2$ on the interval $[0,3]$.
+</Exercise>
+
+<Exercise
+  id="calc-ch6-4"
+  kind="numeric"
+  difficulty={1}
+  answer={5}
+  tolerance={0.001}
+  unit="J"
+  hints={[
+    'Hooke\'s law gives the force $F(x) = kx$ with $k = 200$ N/m, where $x$ is the stretch in metres.',
+    'Compute $\int_{0.2}^{0.3} 200x\,dx$.',
+  ]}
+  solution={String.raw`The force required to hold the spring stretched $x$ metres is $F(x) = 200x$ newtons. The work to stretch from $x = 0.2$ m to $x = 0.3$ m is $W = \int_{0.2}^{0.3} 200x\,dx = \left[100x^2\right]_{0.2}^{0.3} = 100(0.09 - 0.04) = 5$ joules. The units are newton-metres, which equal joules.`}
+  wrongAnswers={[
+    { value: 10, explanation: 'This comes from integrating 200x as 200x² instead of 100x², forgetting the factor 1/2 from the power rule; that mistake gives 200(0.09 − 0.04) = 10 J.' },
+  ]}
+>
+A spring has spring constant $k = 200$ N/m. Find the work required to stretch it from $0.2$ m to $0.3$ m beyond its natural length, in joules.
+</Exercise>
+
+<Exercise
+  id="calc-ch6-5"
+  kind="numeric"
+  difficulty={2}
+  answer={4.6667}
+  tolerance={0.001}
+  hints={[
+    'For $y = \frac{2}{3}x^{3/2}$, compute $f\'(x)$ and then $1 + (f\'(x))^2$.',
+    'Use the arc length formula $L = \int_0^3 \sqrt{1 + (f\'(x))^2}\,dx$ and integrate $\sqrt{1+x}$.',
+  ]}
+  solution={String.raw`Here $f(x) = \frac{2}{3}x^{3/2}$, so $f'(x) = \frac{2}{3}\cdot\frac{3}{2}x^{1/2} = x^{1/2}$. Then $1 + (f'(x))^2 = 1 + x$, and the arc length is $L = \int_0^3 \sqrt{1+x}\,dx = \left[\frac{2}{3}(1+x)^{3/2}\right]_0^3 = \frac{2}{3}(4^{3/2} - 1^{3/2}) = \frac{2}{3}(8 - 1) = \frac{14}{3} \approx 4.6667$.`}
+>
+Find the arc length of $y = \frac{2}{3}x^{3/2}$ from $x = 0$ to $x = 3$.
+</Exercise>
+
+<Exercise
+  id="calc-ch6-6"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write $f(x) = mx + b$ and compute $\frac{1}{b-a}\int_a^b (mx+b)\,dx$.',
+    'Simplify the result and compare it with $f\left(\frac{a+b}{2}\right)$.',
+  ]}
+  solution={String.raw`Let $f(x) = mx + b$ with $m$ and $b$ constant and $a \lt b$. The average value on $[a,b]$ is $f_{\text{ave}} = \frac{1}{b-a}\int_a^b (mx+b)\,dx = \frac{1}{b-a}\left[\frac{m}{2}x^2 + bx\right]_a^b$. Evaluate: $\frac{1}{b-a}\left(\frac{m}{2}(b^2-a^2) + b(b-a)\right)$. Since $b^2-a^2 = (b-a)(b+a)$, this simplifies to $\frac{m}{2}(a+b) + b = m\cdot\frac{a+b}{2} + b = f\left(\frac{a+b}{2}\right)$. Thus the average value of a linear function over an interval equals its value at the midpoint, which also identifies the point guaranteed by the Mean Value Theorem for Integrals (for a nonconstant linear function, it is the unique such point).`}
+>
+Prove that the average value of any linear function $f(x) = mx + b$ on an interval $[a,b]$ equals $f\left(\frac{a+b}{2}\right)$.
+</Exercise>
+
+## 7. Synthesis
+
+The chapter developed a single method across several geometric and physical quantities. Slice the target into small pieces, approximate each piece by a simple product of a local size and a small width, add them into a Riemann sum, and take the limit to obtain a definite integral. For area between curves, the local size is upper minus lower; intersections must be found and the interval split if the curves cross. For volumes, the local size is the cross-sectional area, giving disks $\pi f(x)^2$, washers $\pi(R^2 - r^2)$, or cylindrical shells $2\pi x f(x)$, with the choice depending on the axis of revolution and the direction of the slices.
+
+Work integrates force along a path; for springs the force is $kx$, and for pumping a tank each slice contributes weight times lift distance, producing $\int \rho g A(y)(H-y)\,dy$. Average value is the integral divided by the interval length, and for continuous functions the Mean Value Theorem for Integrals says the function attains that average. Arc length sums chord lengths and becomes $\int_a^b \sqrt{1 + f'(x)^2}\,dx$ for a graph with continuous derivative. Each formula is a Riemann sum in disguise, which is why the same integral machinery solves all of them.
+
+<Synthesis title="Applications of integration at a glance">
+- **Area between curves:** $A = \int_a^b [f(x)-g(x)]\,dx$ when $f \ge g$; split at intersections. For $y = 2x$ and $y = x^2$, $A = 4/3$; for $\cos x$ and $\sin x$ on $[0,\pi]$, the area is $2\sqrt{2}$, not the signed integral $|-2|$.
+- **Disks and washers:** $V = \pi\int_a^b [R(x)^2 - r(x)^2]\,dx$ about the $x$-axis; rotating $y = \sqrt{x}$ on $[0,b]$ gives $V = \pi b^2/2$, with right-endpoint disk sum $V_n = V(n+1)/n$. Rotating the semicircle gives $4\pi R^3/3$.
+- **Shells:** $V = 2\pi\int_a^b x f(x)\,dx$ for rotation about the $y$-axis. For $y = 2x - x^2$ on $[0,2]$, $V = 8\pi/3 \approx 8.3776$; for $y = x^2$ on $[0,1]$, shells and washers both give $\pi/2$.
+- **Work:** $W = \int_a^b F(x)\,dx$; spring $k = 200$ N/m from $0.2$ to $0.3$ m gives $5$ J; pumping a full cylinder gives $W = \frac{1}{2}\rho g\pi R^2 H^2$, which is about $554.18$ kJ for $R = 2$ m, $H = 3$ m.
+- **Average value:** $f_{\text{ave}} = \frac{1}{b-a}\int_a^b f(x)\,dx$; for $x^2$ on $[0,3]$, $f_{\text{ave}} = 3 = f(\sqrt{3})$.
+- **Arc length:** $L = \int_a^b \sqrt{1 + (f'(x))^2}\,dx$; for $y = \frac{2}{3}x^{3/2}$ on $[0,3]$, $L = 14/3 \approx 4.6667$.
+</Synthesis>
+
+The next chapters move beyond basic antiderivatives to systematic techniques of integration: integration by parts, trigonometric integrals, trigonometric substitution, partial fractions, numerical approximation, and improper integrals. The slicing and modeling skills from this chapter remain the same; the new material expands the class of integrals that can be evaluated exactly or approximated reliably.

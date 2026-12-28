@@ -1,0 +1,138 @@
+{
+  "id": "preview-of-calculus",
+  "bookId": "calculus-early-transcendentals",
+  "title": "A Preview of Calculus: Areas, Tangents, and the Two Great Problems",
+  "subtitle": "How the area under a curve and the tangent to a curve become one subject through the idea of a limit",
+  "chapterLabel": "Preview · A Preview of Calculus",
+  "pageRefs": "pp. 36–40 (A Preview of Calculus)",
+  "estimatedMinutes": 35,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "A Preview of Calculus"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Algebra of lines, slopes, and function notation"
+    },
+    {
+      "label": "Areas of rectangles, triangles, and simple plane regions"
+    },
+    {
+      "label": "Comfort with the idea of a sequence of approximations"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "area-problem",
+      "label": "The area problem",
+      "description": "Approximating the area of a region with curved boundary by sums of rectangle areas and passing to a limit as the number of rectangles grows."
+    },
+    {
+      "id": "tangent-problem",
+      "label": "The tangent problem",
+      "description": "Approximating the slope of a curve at a point by slopes of secant lines through nearby points and passing to a limit."
+    },
+    {
+      "id": "limiting-process",
+      "label": "The limiting process",
+      "description": "The idea that a sequence of finite approximations can approach one exact target value, which is then defined to be the answer."
+    },
+    {
+      "id": "differential-calculus",
+      "label": "Differential calculus",
+      "description": "The branch of calculus concerned with instantaneous rates of change, tangent lines, and derivatives."
+    },
+    {
+      "id": "integral-calculus",
+      "label": "Integral calculus",
+      "description": "The branch of calculus concerned with accumulation, areas, totals, and integrals built from infinitely many small pieces."
+    },
+    {
+      "id": "area-tangent-connection",
+      "label": "Area and tangent connection",
+      "description": "Differentiating an accumulation function returns the height of the original curve, so the two great problems are inverse to each other."
+    }
+  ],
+  "objectives": [
+    "Explain what differential calculus and integral calculus study and what unites them.",
+    "Approximate the area under a curve with right-endpoint rectangles and evaluate the limit of the approximation for a power function.",
+    "Approximate the slope of a tangent line with secant slopes and explain the limiting step.",
+    "Compute explicit rectangle sums and difference quotients for simple curves such as y = x² and y = x³.",
+    "Explain why the rate of change of an area function equals the height of the curve that bounds the region.",
+    "Recognize when a limiting process fails to produce a finite tangent slope, as at a corner."
+  ],
+  "definitions": [
+    {
+      "term": "Secant line and secant slope",
+      "symbol": "m_{\\sec} = \\frac{f(a+h)-f(a)}{h}",
+      "meaning": "The line through two points P(a, f(a)) and Q(a+h, f(a+h)) on a curve, with slope equal to the difference quotient for h ≠ 0."
+    },
+    {
+      "term": "Tangent line",
+      "symbol": "m_{\\tan} = \\lim_{h\\to 0} \\frac{f(a+h)-f(a)}{h}",
+      "meaning": "The line through P(a, f(a)) whose slope is the limit of secant slopes as the second point approaches P; the limit must exist as a finite number."
+    },
+    {
+      "term": "Right-endpoint rectangle sum",
+      "symbol": "R_n = \\sum_{i=1}^{n} f(x_i)\\,\\Delta x",
+      "meaning": "For n equal subintervals of [a,b], Δx = (b-a)/n and x_i = a + iΔx; R_n adds the areas of rectangles whose heights are sampled at the right endpoints."
+    },
+    {
+      "term": "Area under a curve",
+      "symbol": "A = \\lim_{n\\to\\infty} R_n",
+      "meaning": "The exact area of the region below the graph of a nonnegative function on [a,b], defined as the limit of rectangle sums as the partition becomes finer."
+    },
+    {
+      "term": "Area function",
+      "symbol": "A(x) = \\text{area under } f \\text{ from } a \\text{ to } x",
+      "meaning": "A function that records accumulated area as the right endpoint moves; for f(t) = t² starting at 0, A(x) = x³/3."
+    },
+    {
+      "term": "Differential and integral calculus",
+      "symbol": "m_{\\tan} \\leftrightarrow A",
+      "meaning": "Differential calculus studies instantaneous change and tangent slopes; integral calculus studies accumulation and area. Each process reverses the other."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Right-endpoint rectangle sum",
+      "latex": "R_n = \\sum_{i=1}^{n} f(x_i)\\,\\Delta x, \\qquad \\Delta x = \\frac{b-a}{n}, \\quad x_i = a + i\\Delta x",
+      "note": "A finite approximation to the area under a curve; the height on each subinterval is sampled at its right endpoint."
+    },
+    {
+      "label": "Area as a limit of sums",
+      "latex": "A = \\lim_{n\\to\\infty} R_n",
+      "note": "The exact area is defined by the target of the rectangle sums as the number of rectangles grows without bound."
+    },
+    {
+      "label": "Exact right sum for y = x² on [0,b]",
+      "latex": "R_n = b^3\\left(\\frac{1}{3} + \\frac{1}{2n} + \\frac{1}{6n^2}\\right) \\longrightarrow \\frac{b^3}{3}",
+      "note": "The gap R_n - b³/3 equals b³(1/(2n) + 1/(6n²)), which tends to zero."
+    },
+    {
+      "label": "Secant slope and tangent slope",
+      "latex": "m_{\\sec} = \\frac{f(a+h)-f(a)}{h}, \\qquad m_{\\tan} = \\lim_{h\\to 0} \\frac{f(a+h)-f(a)}{h}",
+      "note": "The secant uses two distinct points; the tangent slope is the target of the secant slopes as the two points coalesce."
+    },
+    {
+      "label": "Area function for f(t) = t²",
+      "latex": "A(x) = \\frac{x^3}{3}, \\qquad \\frac{A(x+h)-A(x)}{h} = x^2 + xh + \\frac{h^2}{3} \\longrightarrow x^2 = f(x)",
+      "note": "The slope of the tangent to the area function at x equals the height of the original curve at x."
+    }
+  ],
+  "researchConnections": [
+    "Numerical quadrature methods such as the trapezoidal rule, Simpson's rule, and Gaussian quadrature are engineered refinements of the rectangle sums previewed here and estimate integrals of functions that have no elementary antiderivative.",
+    "Automatic differentiation propagates exact tangent slopes through computer programs by applying the chain rule to elementary operations, and its forward mode is dual to the accumulation view behind area functions.",
+    "Physics engines and control systems combine numerical integrators, which accumulate quantities such as position and charge, with differentiators or observers that recover rates such as velocity and current.",
+    "Physics-informed neural networks and differentiable simulators treat differentiation and integration as paired operations inside optimization loops, making the area-tangent duality a practical computational design principle."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "preview-of-calculus",
+  "status": "implemented"
+}

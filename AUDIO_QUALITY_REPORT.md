@@ -1,14 +1,14 @@
 # Audio Quality Report
 
-Generated: 2026-12-27T20:29:30.395116+00:00 by `scripts/validate_audiobooks.py`
+Generated: 2026-12-28T07:35:00.276306+00:00 by `scripts/validate_audiobooks.py`
 
 ## Summary
 
-- Implemented chapters: **74**
-- Lectures with narration scripts: **74**
+- Implemented chapters: **91**
+- Lectures with narration scripts: **91**
 - Lectures with generated audio: **14** (185.05 min, 3.084 h, 63.54 MB at 48 kbps mono MP3)
-- Narration-ready (browser voice fallback): **60**
-- Narration words: **159,278** (estimated 1061.9 min at 150 wpm)
+- Narration-ready (browser voice fallback): **77**
+- Narration words: **209,829** (estimated 1398.9 min at 150 wpm)
 - Validation errors: **0** · warnings: **0**
 
 ## Automated checks
@@ -23,7 +23,24 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 | avicenna-infinity · Avicenna's Mapping Argument and the Logic of Infinite Collections | 13 | 1679 | 11.2 | audio-generated | 742.71 s | piper / en_US-ryan-medium | -18.4 / -2.0 | OK | OK |
 | avicenna-physics-healing · Avicenna on Motion and the Categories | 16 | 2582 | 17.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | avicenna-theology · Avicenna on the Nature of God: Necessity, Unity, and Knowledge | 16 | 3292 | 21.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Applications of Differentiation: Extrema, Shape, Optimization, and Newton's Method | 18 | 2773 | 18.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Applications of Integration: Slicing, Accumulating, and Measuring | 17 | 3521 | 23.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Calculus Appendixes: A Verified Toolkit of Formulas and Identities | 18 | 3518 | 23.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Differential Equations: Modeling Change with Direction Fields and Exact Solutions | 14 | 3631 | 24.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Differentiation Rules: Shortcuts, Chains, and Rates of Change | 13 | 2655 | 17.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Functions and Models: Representations, Transformations, and Exponential Inverses | 12 | 2013 | 13.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Further Applications of Integration: Length, Surface, Work, and Probability | 14 | 3310 | 22.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Integrals: Riemann Sums, the Fundamental Theorem, and Substitution | 16 | 2608 | 17.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | calculus-early-transcendentals · Limits and Derivatives: From Secant Lines to Instantaneous Change | 14 | 2459 | 16.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Multiple Integrals: From Riemann Sums to Coordinate Changes | 18 | 4054 | 27.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Parametric Equations and Polar Coordinates: Curves with a Hidden Parameter | 13 | 2195 | 14.6 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Partial Derivatives: Gradients, Optimization and the Geometry of Surfaces | 17 | 3913 | 26.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · A Preview of Calculus: Areas, Tangents, and the Two Great Problems | 13 | 2021 | 13.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Sequences, Series, and Power Series: From Partial Sums to Functions | 13 | 2214 | 14.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Techniques of Integration: Reversing Derivatives with Strategy and Precision | 14 | 3317 | 22.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Vector Calculus: Fields, Circulation, Flux, and the Great Integral Theorems | 17 | 3457 | 23.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Vector Functions: Space Curves, Curvature and Torsion | 16 | 2755 | 18.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| calculus-early-transcendentals · Vectors and the Geometry of Space: Dot Products, Cross Products, and Surfaces | 14 | 2596 | 17.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | calkin-solutions · Lagrangian and Hamiltonian Mechanics: A Solutions Companion | 16 | 2730 | 18.2 | audio-generated | 1205.34 s | piper / en_US-ryan-medium | -18.2 / -1.8 | OK | OK |
 | cambridge-history-iran-vol1 · The Land of Iran: Physical Geography and Environment | 15 | 2284 | 15.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | cambridge-history-iran-vol2 · The Rise of the Achaemenids and the Establishment of Their Empire | 16 | 2715 | 18.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |

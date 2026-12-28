@@ -368,4 +368,37 @@ test.describe('interactive mathematical widgets', () => {
     expect(trial).toMatch(/s$/);
     expect(errors, errors.join('\n')).toEqual([]);
   });
+
+  test('MultivariableExplorer: vectors, space curves, gradients and double integrals recompute live', async ({ page }) => {
+    const errors = trackErrors(page);
+    await gotoHash(page, '/read/calculus-early-transcendentals/vectors-and-geometry-of-space');
+    const w = await widget(page, 'MultivariableExplorer');
+    await w.scrollIntoViewIfNeeded();
+    expect(await statValue(w, /u · v/)).toBe('0.640');
+    await setRange(w.getByLabel(/^uₓ/), 0);
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /u · v/)).toBe('1.600');
+    expect(await w.locator('svg').first().isVisible()).toBe(true);
+
+    await w.getByRole('button', { name: 'Space curve' }).click();
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /Curvature κ/)).toBe('0.8909');
+
+    await w.getByRole('button', { name: 'Gradient' }).click();
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /^f\(x, y\)/)).toBe('0.360');
+    await setRange(w.getByLabel(/Direction angle/), 0);
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /Directional derivative/)).toBe('1.100');
+
+    await w.getByRole('button', { name: 'Double integral' }).click();
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /Exact double integral/)).toBe('6.2500');
+    const errBefore = Math.abs(parseFloat(await statValue(w, /Error/)));
+    await setRange(w.getByLabel(/Subdivisions/), 12);
+    await page.waitForTimeout(100);
+    const errAfter = Math.abs(parseFloat(await statValue(w, /Error/)));
+    expect(errAfter).toBeLessThan(errBefore);
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
 });

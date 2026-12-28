@@ -1,0 +1,142 @@
+{
+  "id": "techniques-of-integration",
+  "bookId": "calculus-early-transcendentals",
+  "title": "Techniques of Integration: Reversing Derivatives with Strategy and Precision",
+  "subtitle": "A guided tour of integration by parts, trigonometric methods, partial fractions, numerical quadrature, and improper integrals",
+  "chapterLabel": "Chapter 7 · Sections 7.1–7.8",
+  "pageRefs": "pp. 520–591 (ch. 7: §§7.1–7.8, Review p. 587)",
+  "estimatedMinutes": 55,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "7"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Antiderivatives, the Fundamental Theorem of Calculus, and u-substitution"
+    },
+    {
+      "label": "Differentiation rules: product rule, chain rule, and derivatives of trigonometric, exponential, and logarithmic functions"
+    },
+    {
+      "label": "Algebra with rational expressions, factoring, polynomial division, and trigonometric identities"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "integration-by-parts",
+      "label": "Integration by parts",
+      "description": "Reversing the product rule turns an integral of a product into a boundary term minus a hopefully simpler integral."
+    },
+    {
+      "id": "trigonometric-techniques",
+      "label": "Trigonometric integrals and substitution",
+      "description": "Identities reduce powers of sine and cosine, while substitutions involving sine, tangent, or secant remove square roots of quadratic expressions."
+    },
+    {
+      "id": "partial-fractions",
+      "label": "Partial fractions",
+      "description": "Every proper rational function decomposes into polynomial terms and simple fractions over linear and irreducible quadratic factors, each integrable in closed form."
+    },
+    {
+      "id": "numerical-integration",
+      "label": "Numerical integration and error",
+      "description": "Midpoint, trapezoid, and Simpson rules approximate definite integrals when antiderivatives are unavailable or costly, with error orders two, two, and four respectively."
+    },
+    {
+      "id": "improper-integrals",
+      "label": "Improper integrals and convergence",
+      "description": "Integrals over unbounded intervals or with unbounded integrands are defined by limits; the p-test and comparison tests decide convergence."
+    },
+    {
+      "id": "integration-strategy",
+      "label": "Integration strategy",
+      "description": "A decision process that simplifies the integrand, matches a substitution or algebraic identity, and escalates to tables, technology, or numerical methods when no elementary antiderivative exists."
+    }
+  ],
+  "objectives": [
+    "Apply integration by parts, choose factors wisely, and handle repeated or cyclic applications and definite-integral boundary terms.",
+    "Evaluate trigonometric integrals using identities and trigonometric substitution using an appropriate reference triangle.",
+    "Decompose rational functions into partial fractions and integrate each resulting term.",
+    "Approximate definite integrals with the trapezoidal and Simpson rules and explain their error scaling with step size.",
+    "Decide whether an improper integral converges using limits, the p-test, and comparison.",
+    "Recognize when an antiderivative is not elementary and select a defensible combination of symbolic and numerical methods."
+  ],
+  "definitions": [
+    {
+      "term": "Integration by parts",
+      "symbol": "\\int u\\,dv = uv - \\int v\\,du",
+      "meaning": "For differentiable u and v on an interval, the product rule integrated over that interval gives this identity; the definite form has boundary term [uv]_a^b."
+    },
+    {
+      "term": "Trigonometric substitution",
+      "symbol": "x = a\\sin\\theta,\\ x = a\\tan\\theta,\\ x = a\\sec\\theta",
+      "meaning": "Substitutions chosen so that a^2 - x^2, a^2 + x^2, or x^2 - a^2 becomes a single square via a Pythagorean identity, removing the square root."
+    },
+    {
+      "term": "Partial fraction decomposition",
+      "symbol": "\\frac{P(x)}{Q(x)} = S(x) + \\sum \\frac{A_k}{(x-r)^k} + \\sum \\frac{B_j x + C_j}{(x^2 + px + q)^j}",
+      "meaning": "The decomposition of a rational function into a polynomial plus simple fractions over the linear and irreducible quadratic factors of Q, with numerator degree below the denominator degree in each fraction."
+    },
+    {
+      "term": "Trapezoidal and Simpson rules",
+      "symbol": "T_n,\\ S_n",
+      "meaning": "Composite quadrature rules on n equal subintervals of width h: T_n uses trapezoids, S_n uses quadratic interpolation on pairs of subintervals and is exact for cubics."
+    },
+    {
+      "term": "Improper integral",
+      "symbol": "\\int_a^{\\infty} f(x)\\,dx,\\ \\int_a^b f(x)\\,dx\\ (f\\text{ unbounded near }a\\text{ or }b)",
+      "meaning": "An integral defined as a limit of proper integrals as an endpoint approaches infinity or a singularity; it converges when the finitely many relevant limits exist independently."
+    },
+    {
+      "term": "Elementary antiderivative",
+      "symbol": "F' = f",
+      "meaning": "An antiderivative expressible as a finite combination of polynomials, rational functions, exponentials, logarithms, trigonometric functions, inverse trigonometric functions, and roots."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Integration by parts",
+      "latex": "\\int u\\,dv = uv - \\int v\\,du, \\qquad \\int_a^b u\\,dv = [uv]_a^b - \\int_a^b v\\,du",
+      "note": "The definite version keeps the boundary term; cyclic integrals move the unknown integral to the left and solve algebraically."
+    },
+    {
+      "label": "Reference triangle substitutions",
+      "latex": "\\sqrt{a^2-x^2}: x=a\\sin\\theta,\\quad \\sqrt{a^2+x^2}: x=a\\tan\\theta,\\quad \\sqrt{x^2-a^2}: x=a\\sec\\theta",
+      "note": "Restrict theta so the substitution is one-to-one and the square root returns with the correct sign."
+    },
+    {
+      "label": "Simpson's rule",
+      "latex": "S_n = \\frac{h}{3}\\left[f(x_0)+4\\sum_{i\\text{ odd}} f(x_i)+2\\sum_{i\\text{ even}} f(x_i)+f(x_n)\\right], \\quad h=\\frac{b-a}{n}",
+      "note": "n must be even; the error is O(h^4) when the fourth derivative is bounded."
+    },
+    {
+      "label": "Improper integral by limit",
+      "latex": "\\int_a^{\\infty} f(x)\\,dx = \\lim_{t\\to\\infty}\\int_a^t f(x)\\,dx",
+      "note": "The integral converges only if the limit exists as a finite number."
+    },
+    {
+      "label": "p-test on the infinite tail",
+      "latex": "\\int_1^{\\infty} \\frac{dx}{x^p}\\ \\text{converges} \\iff p \\gt 1",
+      "note": "At p = 1 the antiderivative is ln x and the limit is infinite."
+    },
+    {
+      "label": "Gaussian integral",
+      "latex": "\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}",
+      "note": "The integrand has no elementary antiderivative, yet the improper integral has a closed value found by squaring in polar coordinates."
+    }
+  ],
+  "researchConnections": [
+    "Symbolic integration is an algorithmic problem: the Risch algorithm decides whether an elementary antiderivative exists for a class of expressions and constructs it when possible, while computer algebra systems fall back on special functions and numerical quadrature when it does not.",
+    "Adaptive quadrature in scientific computing uses paired rules such as Gauss–Kronrod to estimate error locally and refine only where the integrand demands it.",
+    "Improper integrals and convergence tests underpin probability densities, Laplace and Fourier transforms, and the definition of expectation in statistics and machine learning."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "techniques-of-integration",
+  "status": "implemented"
+}
