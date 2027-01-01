@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last verified: **2027-01-01** · Build: passing · Tests: **44/44 Vitest + 31/31 Playwright** · Modules: **116 modules across 75/75 works** (14 `complete` with generated audio, 102 `implemented` narration-ready; Stewart Calculus 179/179 nodes and Anderson's *Fundamentals of Aerodynamics* 20 chapters + Appendices A–E fully linked) · Audio: **14 generated MP3s, 185.05 min, 0 errors, 0 warnings**
+Last verified: **2027-01-01** · Build: passing · Tests: **44/44 Vitest + 32/32 Playwright** · Modules: **116 modules across 75/75 works** (14 `complete` with generated audio, 102 `implemented` narration-ready; Stewart Calculus 179/179 nodes and Anderson's *Fundamentals of Aerodynamics* 20 chapters + Appendices A–E fully linked) · Audio: **14 generated MP3s, 185.05 min, 0 errors, 0 warnings**
 
 This file states plainly what is finished, what is partial, and what is not started. A status is only advanced when its evidence exists (see `AGENTS.md`). Generated numbers live in `CONTENT_PROGRESS.json`, `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json` and `AUDIO_QUALITY_REPORT.md`; do not hand-edit those files.
 
@@ -37,7 +37,7 @@ The generator (`scripts/sync_progress.mjs`) uses the module `.meta.json` status 
 | Computation | 15 | 15 | Feynman Computation, Nielsen & Chuang, Computer Architecture, Inside the Machine, CLRS, How to Think about Algorithms, TCP/IP Illustrated, PRML, Understanding Machine Learning, GPML, Introduction to Deep Learning, Deep RL in Action, Art of Memory Forensics, Social Engineering, Secure Coding (Chapter 2 excerpt) |
 | Philosophy | 16 | 16 | Hegel, four Heidegger works/collection, Deleuze & Guattari, CCRU, Lévi, Girard, Jeffrey, Avicenna on Theology, Afnan, Caminada, Physics of the Healing, Canon of Medicine, Introduction to Memeticism |
 | Mathematics & Philosophy | 4 | 21 | Avicenna on Mathematical Infinity (complete); **Stewart Calculus fully linked: 18 modules / 18 TOC units / 179 nodes** (Preview, Ch. 1–16, Appendixes) with `MultivariableExplorer` (vectors, space curves, gradients, double integrals), `GradientDescentLab`, `VectorFieldExplorer`, `CalculatorWorkbench`; Tourlakis Mathematical Logic; Jackson Social and Economic Networks |
-| Engineering | 6 | 30 | **Anderson *Fundamentals of Aerodynamics*: 25 modules / 20 chapters + Appendices A–E / 326 of 330 nodes** (the four Part headings are grouping rows) with `AerodynamicsExplorer` (isentropic, normal shock, thin airfoil, boundary layer, atmosphere), `VectorFieldExplorer`; plus RF Stealth, Fourier Transform (Salih), Python for Signal Processing, Series I milling machines manual, AFRL Generic Hypersonic Vehicles |
+| Engineering | 6 | 30 | **Anderson *Fundamentals of Aerodynamics*: 25 modules / 20 chapters + Appendices A–E / 326 of 330 nodes** (the four Part headings are grouping rows) with `AerodynamicsExplorer` (isentropic, normal shock, thin airfoil, boundary layer, atmosphere), `NormalShockLab` (shock jump, moving shock tube, pitot probe, entropy admissibility), `VectorFieldExplorer`; plus RF Stealth, Fourier Transform (Salih), Python for Signal Processing, Series I milling machines manual, AFRL Generic Hypersonic Vehicles |
 | History | 6 | 6 | Cambridge History of Iran Vols 1, 2, 3(1), 4, 6 and 7 |
 | Professional Reading | 7 | 7 | CanadaCOIN, LandOps, Canadian Arctic Operations, MCWP 3-40.5, FM 3-36, FPV drone tactics handbook, MrBeast production handbook |
 | Life Sciences | 2 | 2 | Vernadsky *The Biosphere* and *The Biosphere and the Noösphere* |
@@ -78,7 +78,7 @@ Each chapter contains several thousand words of original explanation (no copyrig
 | Reader: objectives, key equations, outline tracking, notes, bookmarks, completion, reading progress, resume scroll, lesson navigation | ✅ Done | `reading.spec.ts` › notes, bookmarks, completion and reading progress persist across reloads; markdown structure spec |
 | MDX content pipeline with KaTeX, heading anchors, GFM tables, source alignment, footnotes | ✅ Done | All 116 chapters render with 0 KaTeX errors and 0 console errors in the reading spec; existing chapters tested at 390 px for overflow |
 | Interactive equation + symbol glossary | ✅ Done | 221 instances; all new modules recompute live equations; tested |
-| Widget registry: 21 visualizations + interactive equations + why ladders + derivation players + exercise engine + code playground | ✅ Done | `widgets.spec.ts` drives every built-in widget with real assertions, including `MultivariableExplorer` (vectors, space curve, gradient, double integral) and `AerodynamicsExplorer` (isentropic, shock, airfoil, boundary layer, atmosphere) |
+| Widget registry: 22 visualizations + interactive equations + why ladders + derivation players + exercise engine + code playground | ✅ Done | `widgets.spec.ts` drives every built-in widget with real assertions, including `MultivariableExplorer` (vectors, space curve, gradient, double integral), `AerodynamicsExplorer` (isentropic, shock, airfoil, boundary layer, atmosphere), and `NormalShockLab` (jump, moving shock, pitot, second law) |
 | Exercise engine: numeric (tolerance/units), multiple-choice, matrix validator (engine-tested), proof self-assessment with model answers, hints, diagnostics, local mastery persistence | ✅ Done | 452 exercises; `reading.spec.ts`; matrix validator covered by engine tests (no chapter currently uses a matrix-kind exercise) |
 | Command palette full-text search across TOC and prose | ✅ Done | `navigation.spec.ts` |
 | Concept graph (d3-force, 57 concepts, domain filter, prerequisites, chapter deep links) | ✅ Done | `navigation.spec.ts`; screenshot 10 |
@@ -94,7 +94,7 @@ Each chapter contains several thousand words of original explanation (no copyrig
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Dedicated narration scripts (spoken language, no raw LaTeX) | ✅ Done | 116 scripts, 1,700 segments, 279,776 words (~1,865.2 min estimated at 150 wpm); `generate_narration.py --validate` 0 errors |
+| Dedicated narration scripts (spoken language, no raw LaTeX) | ✅ Done | 116 scripts, 1,700 segments, 279,827 words (~1,865.5 min estimated at 150 wpm); `generate_narration.py --validate` 0 errors |
 | 14 generated MP3 lectures | ✅ Done | 185.05 min (3.08 h), 63.54 MB, 48 kbps mono, Piper `en_US-ryan-medium`, loudness-normalised to −18 LUFS (±0.5), peaks ≤ −1.4 dBFS; 14/116 lectures have MP3s |
 | 102 narration-ready lectures (browser voice) | ✅ Script complete; audio not generated | Chapters, exercises and scripts exist and are validated; `AUDIOBOOK_PROGRESS.json` lists them as `narration-ready`; generate MP3s with `npm run audio:generate` when ready |
 | Segment timestamps (`.json`) consistent with files | ✅ Done | `validate_audiobooks.py` checks count/IDs, monotonicity, range, gaps, decode (`ffmpeg -f null`): 0 errors, 0 warnings |

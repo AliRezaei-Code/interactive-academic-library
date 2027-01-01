@@ -45,8 +45,8 @@
 .prose td { padding: 8px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .prose tr:last-child td { border-bottom: 0; }
 .prose hr { margin: 2.4em 0; border: 0; border-top: 1px solid var(--line); }
-.prose .katex-display { margin: 1.15em 0; padding: 2px 0; overflow-x: auto; overflow-y: hidden; }
-.prose .katex { font-size: 1.06em; display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: baseline; padding-bottom: 1px; }
+.prose .katex-display { margin: 1.15em 0; padding: 4px 2px 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.prose .katex { font-size: 1.06em; display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: baseline; padding-bottom: 1px; scrollbar-width: thin; }
 .prose .katex-display > .katex { font-size: 1.12em; display: block; overflow: visible; padding-bottom: 0; }
 .prose img { border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .prose .footnotes { font-size: 13px; color: var(--muted); }
@@ -72,12 +72,13 @@
 .callout .callout-body ul, .callout .callout-body ol { margin: 0.5em 0; padding-left: 1.3em; }
 .callout .callout-body .katex-display { margin: 0.7em 0; }
 
-.definition-block { border-left: 3px solid var(--ink); background: var(--surface); padding: 16px 18px; margin: 1.8em 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
+.definition-block { border-left: 3px solid var(--ink); background: var(--surface); padding: 15px 18px 16px; margin: 1.8em 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
 .definition-block .def-label { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }
-.definition-block .def-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 5px 0 6px; }
-.definition-block .def-term { font-family: var(--font-serif); font-size: 19px; font-weight: 650; line-height: 1.25; }
-.definition-block .def-sym { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 6px; border-radius: 2px; }
-.definition-block .callout-body { font-size: 16.5px; }
+.definition-block .def-head { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 5px 0 8px; }
+.definition-block .def-term { font-family: var(--font-serif); font-size: 19.5px; font-weight: 650; line-height: 1.22; }
+.definition-block .def-sym { display: inline-block; max-width: 100%; font-size: 12.5px; line-height: 1.35; color: var(--accent-ink); background: var(--accent-soft); padding: 4px 9px; border-radius: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.definition-block .def-sym .katex { font-size: 1em; }
+.definition-block .callout-body { font-size: 16.2px; line-height: 1.62; }
 
 .theorem-block { border: 1px solid var(--line-strong); background: var(--surface); padding: 15px 18px; margin: 1.8em 0; border-radius: var(--radius-xs); }
 .theorem-block .thm-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
@@ -163,7 +164,26 @@
 .synthesis-block { margin: 2.4em 0 1.4em; padding: 20px 22px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--radius-xs); }
 .synthesis-block .syn-label { display: flex; align-items: center; gap: 8px; color: var(--ink); margin-bottom: 8px; }
 .synthesis-block .syn-title { font-family: var(--font-serif); font-size: 22px; font-weight: 600; margin-bottom: 6px; }
-.source-ref { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-bottom-style: dashed; border-radius: 2px; padding: 1px 6px; margin: 0 2px; white-space: nowrap; vertical-align: 1px; }
+.source-ref { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; max-width: 100%; font-family: var(--font-mono); font-size: 10px; line-height: 1.5; color: var(--muted); border: 1px solid var(--line); border-bottom-style: dashed; border-radius: 2px; padding: 2px 6px; margin: 2px 2px; white-space: normal; overflow-wrap: anywhere; vertical-align: 1px; }
+@media (max-width: 720px) {
+  .prose { font-size: 17px; line-height: 1.66; }
+  .prose h2 { font-size: 25px; margin-top: 1.95em; padding-top: 0.65em; }
+  .prose h3 { font-size: 19.5px; margin-top: 1.6em; }
+  .prose h2 .heading-anchor, .prose h3 .heading-anchor { display: none; }
+  .prose .katex-display { margin: 1em -4px; padding: 5px 4px 7px; }
+  .widget-embed { margin-top: 1.5em; margin-bottom: 1.5em; }
+  .widget-head { padding: 11px 13px 10px; }
+  .widget-head h3 { font-size: 17px; }
+  .widget-head .sub { font-size: 11.5px; }
+  .widget-body { padding: 12px 12px 13px; }
+  .definition-block { padding: 13px 14px 14px; }
+  .definition-block .def-term { font-size: 18px; }
+  .definition-block .callout-body { font-size: 15.5px; }
+  .callout { padding: 13px 14px; }
+  .why-head, .derivation-head { padding-left: 12px; padding-right: 12px; }
+  .why-body, .derivation-stage, .derivation-notes { padding-left: 13px; padding-right: 13px; }
+}
+.source-ref svg { flex: none; margin-top: 1px; }
 .prereq-note { font-family: var(--font-ui); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 1em 0 1.5em; }
 .widget-embed { margin: 1.8em -10px; }
 @media (max-width: 720px) { .widget-embed { margin-left: 0; margin-right: 0; } }

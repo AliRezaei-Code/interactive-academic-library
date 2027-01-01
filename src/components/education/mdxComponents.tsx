@@ -20,6 +20,7 @@ import { ActionExplorer } from '../visualizations/ActionExplorer';
 import { VariationalExplorer } from '../visualizations/VariationalExplorer';
 import { MultivariableExplorer } from '../visualizations/MultivariableExplorer';
 import { AerodynamicsExplorer } from '../visualizations/AerodynamicsExplorer';
+import { NormalShockLab } from '../visualizations/NormalShockLab';
 import { LorentzExplorer } from '../visualizations/LorentzExplorer';
 import { EnergyLab } from '../visualizations/EnergyLab';
 import { VectorFieldExplorer } from '../visualizations/VectorFieldExplorer';
@@ -138,6 +139,7 @@ export const mdxComponents: Record<string, unknown> = {
   VariationalExplorer: embed(VariationalExplorer, 'VariationalExplorer'),
   MultivariableExplorer: embed(MultivariableExplorer, 'MultivariableExplorer'),
   AerodynamicsExplorer: embed(AerodynamicsExplorer, 'AerodynamicsExplorer'),
+  NormalShockLab: embed(NormalShockLab, 'NormalShockLab'),
   LorentzExplorer: embed(LorentzExplorer, 'LorentzExplorer'),
   EnergyLab: embed(EnergyLab, 'EnergyLab'),
   VectorFieldExplorer: embed(VectorFieldExplorer, 'VectorFieldExplorer'),

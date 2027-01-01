@@ -139,7 +139,13 @@ export function LecturePage() {
         <div>
           {seg.equation ? <div style={{ marginBottom: 8 }}><Tex display>{seg.equation}</Tex></div> : null}
           {mod.definitions.slice(0, 4).map((d) => (
-            <div key={d.term} style={{ marginBottom: 6 }}><strong>{d.term}</strong>{d.symbol ? <span className="mono" style={{ marginLeft: 6, fontSize: 11, color: 'var(--accent-ink)' }}>{d.symbol}</span> : null} — {d.meaning}</div>
+            <div key={d.term} className="lecture-def">
+              <div className="lecture-def-head">
+                <strong>{d.term}</strong>
+                {d.symbol ? <span className="lecture-def-sym"><Tex>{d.symbol}</Tex></span> : null}
+              </div>
+              <RichText text={d.meaning} />
+            </div>
           ))}
         </div>
       );

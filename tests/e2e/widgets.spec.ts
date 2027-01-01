@@ -402,9 +402,61 @@ test.describe('interactive mathematical widgets', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('AerodynamicsExplorer: isentropic, shock, airfoil, boundary-layer and atmosphere modes recompute live', async ({ page }) => {
+  test('NormalShockLab: shock jump, moving shock, pitot and second-law labs recompute live', async ({ page }) => {
     const errors = trackErrors(page);
     await gotoHash(page, '/read/fundamentals-aerodynamics/normal-shock-waves');
+    const labs = page.locator('.prose [data-widget="NormalShockLab"]');
+    await expect(labs).toHaveCount(4);
+
+    const jump = labs.filter({ hasText: 'Inside a normal shock' });
+    await jump.scrollIntoViewIfNeeded();
+    expect(await statValue(jump, /^p₂ \/ p₁$/)).toBe('4.5000');
+    expect(await statValue(jump, /M₂ downstream/)).toBe('0.5774');
+    await setRange(jump.getByLabel(/Upstream Mach number/), 3);
+    await page.waitForTimeout(120);
+    expect(await statValue(jump, /^p₂ \/ p₁$/)).toBe('10.3333');
+    expect(await statValue(jump, /^p₀₂ \/ p₀₁$/)).toBe('0.3283');
+    await jump.getByRole('button', { name: 'Mach 2' }).click();
+    expect(await statValue(jump, /^Δs \/ R$/)).toBe('0.3273');
+
+    const moving = labs.filter({ hasText: 'Shock tube' });
+    await moving.scrollIntoViewIfNeeded();
+    expect(await statValue(moving, /Uₛ shock speed/)).toMatch(/^680\./);
+    expect(await statValue(moving, /^p₂ \/ p₁$/)).toBe('4.5000');
+    await setRange(moving.getByLabel(/Upstream temperature/), 220);
+    await page.waitForTimeout(120);
+    expect(await statValue(moving, /Uₛ shock speed/)).toMatch(/^594\./);
+    expect(await statValue(moving, /^p₂ \/ p₁$/)).toBe('4.5000');
+    await moving.getByRole('button', { name: 'Ms 3' }).click();
+    await page.waitForTimeout(120);
+    expect(await statValue(moving, /^p₂ \/ p₁$/)).toBe('10.3333');
+
+    const pitot = labs.filter({ hasText: 'Pitot probe' });
+    await pitot.scrollIntoViewIfNeeded();
+    expect(await statValue(pitot, /^Probe reading p₀ \/ p₁$/)).toBe('5.6404');
+    expect(await statValue(pitot, /Mach from subsonic formula/)).toBe('1.7879');
+    expect(await statValue(pitot, /^Mach error$/)).toBe('-10.6%');
+    await pitot.getByRole('button', { name: 'Subsonic 0.8' }).click();
+    await page.waitForTimeout(120);
+    expect(await statValue(pitot, /^Probe reading p₀ \/ p₁$/)).toBe('1.5243');
+    expect(await statValue(pitot, /^Mach error$/)).toBe('0.0%');
+
+    const secondLaw = labs.filter({ hasText: 'Second law on trial' });
+    await secondLaw.scrollIntoViewIfNeeded();
+    expect(await statValue(secondLaw, /Second-law verdict/)).toBe('Physical compression');
+    expect(await statValue(secondLaw, /^Δs \/ R$/)).toBe('0.3273');
+    await secondLaw.getByRole('button', { name: 'Expansion 0.5' }).click();
+    await page.waitForTimeout(120);
+    expect(await statValue(secondLaw, /Second-law verdict/)).toBe('Unphysical expansion');
+    expect(await statValue(secondLaw, /^Δs \/ R$/)).toBe('-0.8139');
+    await secondLaw.getByRole('button', { name: 'Physical 2' }).click();
+    expect(await statValue(secondLaw, /Second-law verdict/)).toBe('Physical compression');
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('AerodynamicsExplorer: isentropic, shock, airfoil, boundary-layer and atmosphere modes recompute live', async ({ page }) => {
+    const errors = trackErrors(page);
+    await gotoHash(page, '/read/fundamentals-aerodynamics/appendix-b-normal-shock-properties');
     const w = await widget(page, 'AerodynamicsExplorer');
     await w.scrollIntoViewIfNeeded();
     expect(await statValue(w, /p₂ \/ p₁/)).toBe('4.5000');

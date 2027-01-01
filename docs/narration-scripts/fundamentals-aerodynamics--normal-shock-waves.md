@@ -4,7 +4,7 @@
 **Lecture:** `normal-shock-waves`  
 **Chapter:** `normal-shock-waves`  
 **Voice:** `en_US-ryan-medium`  
-**Segments:** 14 · **Words:** 2621 · **Estimated narration time:** 17 min at 150 wpm
+**Segments:** 14 · **Words:** 2672 · **Estimated narration time:** 18 min at 150 wpm
 
 > A lecture on normal shock waves: conservation jump conditions, downstream property ratios, total-pressure loss and entropy rise, moving shocks and shock tubes, supersonic pitot measurement, and the entropy condition.
 
@@ -13,16 +13,16 @@ This is the dedicated listening script — written for the ear, not copied from 
 ---
 
 ## [00:00] A discontinuity that slows supersonic flow  
-`opening` · 202 words · est. 81 s
+`opening` · 208 words · est. 83 s
 *Concepts:* normal-shock-structure, normal-shock-relations
-*Interactive visual:* `AerodynamicsExplorer`
+*Interactive visual:* `NormalShockLab`
 
-In chapter seven we learned that pressure disturbances travel at the speed of sound relative to the gas. In a supersonic stream the gas moves faster than that, so a compression created at an obstacle cannot run upstream to warn the oncoming flow. The gas piles up instead in a layer only a few molecular mean free paths thick, and across that layer pressure, temperature, and density jump almost discontinuously. We call this front a normal shock wave when it is perpendicular to the flow. In dense air the layer is far too thin to resolve for aircraft-scale problems, so we treat it as a surface and apply conservation of mass, momentum, and energy across it. The result is one of the cleanest calculations in aerodynamics. A Mach two stream leaves the shock at Mach zero point five seven seven, static pressure rises by a factor of four point five, and yet nearly twenty eight percent of the stagnation pressure is destroyed. This chapter explains where those numbers come from and why the shock is adiabatic but not isentropic. We will use the normal shock tab of the aerodynamics explorer to watch all the ratios change as the upstream Mach slider moves.
+In chapter seven we learned that pressure disturbances travel at the speed of sound relative to the gas. In a supersonic stream the gas moves faster than that, so a compression created at an obstacle cannot run upstream to warn the oncoming flow. The gas piles up instead in a layer only a few molecular mean free paths thick, and across that layer pressure, temperature, and density jump almost discontinuously. We call this front a normal shock wave when it is perpendicular to the flow. In dense air the layer is far too thin to resolve for aircraft-scale problems, so we treat it as a surface and apply conservation of mass, momentum, and energy across it. The result is one of the cleanest calculations in aerodynamics. A Mach two stream leaves the shock at Mach zero point five seven seven, static pressure rises by a factor of four point five, and yet nearly twenty eight percent of the stagnation pressure is destroyed. This chapter explains where those numbers come from and why the shock is adiabatic but not isentropic. We will use the normal shock smart lab to watch the flow cross-section, the property bars, and all the exact ratios change together as the upstream Mach slider moves.
 
 - **Notation:** Subscript one denotes upstream of the shock and subscript two downstream. M one is the upstream Mach number, and p zero one and p zero two are stagnation pressures.
 - **Why does this work?:** A supersonic stream cannot send pressure warnings upstream. Compression collects in a very thin front, so the flow jumps from supersonic to subsonic across a mathematical surface.
 
-## [01:20] A traffic jam on a highway  
+## [01:23] A traffic jam on a highway  
 `intuition` · 186 words · est. 74 s
 *Concepts:* normal-shock-structure, total-pressure-loss
 
@@ -31,7 +31,7 @@ Picture a crowded highway where the cars ahead slow suddenly. Drivers behind can
 - **Example:** At Mach two across a normal shock, static pressure rises by a factor of four point five while total pressure falls to zero point seven two zero nine of its upstream value.
 - **Why does this work?:** The shock converts ordered kinetic energy into thermal energy quickly and irreversibly. Total energy is conserved, so total temperature stays fixed, but recoverable stagnation pressure falls.
 
-## [02:35] Conservation laws across a stationary shock  
+## [02:37] Conservation laws across a stationary shock  
 `rigor` · 165 words · est. 66 s
 *Concepts:* normal-shock-structure, normal-shock-relations
 *Visual equation:* `\rho_1 u_1=\rho_2 u_2,\qquad p_1+\rho_1 u_1^2=p_2+\rho_2 u_2^2,\qquad h_1+\frac{u_1^2}{2}=h_2+\frac{u_2^2}{2}`
@@ -41,7 +41,7 @@ Choose coordinates fixed to the shock and draw a control volume around it. The f
 - **Notation:** The shock is steady and planar in its own frame. Mass flux, momentum flux, and total enthalpy are equal on the two faces of a control volume enclosing the shock.
 - **Proof:** Continuity gives u two over u one equals rho one over rho two. Momentum gives p two minus p one equals rho one u one squared times one minus rho one over rho two. Energy gives h plus u squared over two constant. Combining these with p equals rho R T and h equals c p T yields all the shock ratios.
 
-## [03:41] The normal shock ratios and entropy rise  
+## [03:43] The normal shock ratios and entropy rise  
 `rigor` · 340 words · est. 136 s
 *Concepts:* normal-shock-relations, total-pressure-loss, entropy-admissibility
 *Visual equation:* `\frac{p_2}{p_1}=1+\frac{2\gamma}{\gamma+1}(M_1^2-1),\qquad \frac{\rho_2}{\rho_1}=\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2},\qquad M_2^2=\frac{1+\frac{\gamma-1}{2}M_1^2}{\gamma M_1^2-\frac{\gamma-1}{2}}`
@@ -51,28 +51,28 @@ Eliminating the velocity between the conservation equations gives closed formula
 - **Notation:** Gamma is the ratio of specific heats, equal to one point four for air. M one must be greater than one for a physical normal shock, and M two is then less than one.
 - **Why does this work?:** The density ratio approaches gamma plus one over gamma minus one, which is six for air, as the upstream Mach number becomes very large. The pressure ratio grows without limit.
 
-## [05:57] Inside the normal shock lab  
-`example` · 216 words · est. 86 s
+## [05:59] Inside the normal shock lab  
+`example` · 238 words · est. 95 s
 *Concepts:* normal-shock-relations, total-pressure-loss
 *Visual equation:* `\frac{p_2}{p_1}=4.5,\qquad M_2=0.5774,\qquad \frac{p_{02}}{p_{01}}=0.7209`
-*Interactive visual:* `AerodynamicsExplorer`
+*Interactive visual:* `NormalShockLab`
 
-Let us use the normal shock tab of the aerodynamics explorer. The single slider sets the upstream Mach number from one point zero two to four. At the default Mach two, the readouts are pressure ratio four point five, temperature ratio one point six eight eight, density ratio two point six six seven, downstream Mach zero point five seven seven, total pressure ratio zero point seven two zero nine, and a static pressure rise of three hundred fifty percent. The red curve plots pressure ratio against upstream Mach number, and the dot marks the current state. Drag the slider down toward one point zero two. The pressure ratio approaches one point zero four seven, the downstream Mach approaches zero point nine eight one, and the jump becomes weak. Now drag the slider up to Mach three. Pressure ratio reaches ten point three three three, temperature ratio is two point six seven nine, density ratio is three point eight five seven, downstream Mach is zero point four seven five, total pressure ratio drops to zero point three two eight three, and the static pressure rise is nine hundred thirty three percent. Notice how the pressure curve bends upward while the downstream Mach number changes more and more slowly. Press the reset button to return to Mach two.
+Let us use the normal shock smart lab. The single slider sets the upstream Mach number from one point zero two to four. The cross-section shows fast supersonic flow on the left turning into dense, slow subsonic flow on the right, while the property bars show which quantities jump and which are lost. At the default Mach two, the readouts are pressure ratio four point five, temperature ratio one point six eight eight, density ratio two point six six seven, downstream Mach zero point five seven seven, total pressure ratio zero point seven two zero nine, and entropy rise divided by R zero point three two seven three. Drag the slider down toward one point zero two. The pressure ratio approaches one point zero four seven, the downstream Mach approaches zero point nine eight one, and the jump becomes weak. Now drag the slider up to Mach three. Pressure ratio reaches ten point three three three, temperature ratio is two point six seven nine, density ratio is three point eight five seven, downstream Mach is zero point four seven five, total pressure ratio drops to zero point three two eight three, and only about thirty three percent of the total pressure survives. Notice how pressure and temperature climb steeply while the density ratio heads toward its ceiling of six, and the downstream Mach number changes more and more slowly. Press the reset button to return to Mach two.
 
 - **Example:** At Mach two the lab shows pressure ratio four point five, temperature ratio one point six eight eight, density ratio two point six six seven, downstream Mach zero point five seven seven, total pressure ratio zero point seven two zero nine, and static pressure rise three hundred fifty percent.
-- **Why does this work?:** The red curve plots pressure ratio against upstream Mach number. Slide down toward one point zero two for a weak shock and up to three for a strong shock, then use reset.
+- **Why does this work?:** The cross-section shows fast, slender upstream arrows turning into dense, short downstream arrows; the property bars compare pressure, density, temperature, speed, and total pressure, and the readout grid gives exact values. Slide down toward one point zero two for a weak shock and up to three for a strong shock, then use reset.
 
-## [07:23] Worked example: Mach two shock in sea-level air  
-`example` · 205 words · est. 82 s
+## [07:34] Worked example: Mach two shock in sea-level air  
+`example` · 228 words · est. 91 s
 *Concepts:* normal-shock-relations, total-pressure-loss
-*Visual equation:* `p_2=455.96\ \mathrm{kPa},\qquad T_2=486.25\ \mathrm{K},\qquad T_{01}=T_{02}=518.67\ \mathrm{K},\qquad p_{02}=73.04\ \mathrm{kPa}`
+*Visual equation:* `p_2=455.96\ \mathrm{kPa},\qquad T_2=486.25\ \mathrm{K},\qquad T_{01}=T_{02}=518.67\ \mathrm{K},\qquad p_{02}=571.5\ \mathrm{kPa}`
 
-Here is a complete worked example. Upstream air has Mach number two, static temperature 288.15 kelvin, and static pressure 101.325 kilopascals. The downstream Mach number squared is one point eight divided by five point four, which is one third, so downstream Mach is zero point five seven seven four. Static pressure rises by four point five, giving 455.96 kilopascals. Density rises by two point six six seven, so static temperature rises by four point five divided by two point six six seven, which is one point six eight seven five, giving 486.25 kelvin. The upstream stagnation temperature is 288.15 times one plus zero point two times four, which is 518.67 kelvin. Check the downstream stagnation temperature: 486.25 times one plus zero point two times one third gives 518.67 kelvin again. Total temperature is conserved, exactly as an adiabatic shock requires. The total pressure ratio is zero point seven two zero nine, so downstream stagnation pressure is 73.04 kilopascals, compared with 101.325 upstream. The entropy rise divided by R is minus the natural logarithm of zero point seven two zero nine, which is positive zero point three two seven three. The second law is satisfied even though nearly twenty eight percent of stagnation pressure is gone.
+Here is a complete worked example. Upstream air has Mach number two, static temperature 288.15 kelvin, and static pressure 101.325 kilopascals. The downstream Mach number squared is one point eight divided by five point four, which is one third, so downstream Mach is zero point five seven seven four. Static pressure rises by four point five, giving 455.96 kilopascals. Density rises by two point six six seven, so static temperature rises by four point five divided by two point six six seven, which is one point six eight seven five, giving 486.25 kelvin. The upstream stagnation temperature is 288.15 times one plus zero point two times four, which is 518.67 kelvin. Check the downstream stagnation temperature: 486.25 times one plus zero point two times one third gives 518.67 kelvin again. Total temperature is conserved, exactly as an adiabatic shock requires. The upstream isentropic stagnation pressure is 101.325 times one point eight raised to the three point five power, which is 792.8 kilopascals. The total pressure ratio is zero point seven two zero nine, so downstream stagnation pressure is 571.5 kilopascals, compared with 792.8 kilopascals upstream. The entropy rise divided by R is minus the natural logarithm of zero point seven two zero nine, which is positive zero point three two seven three. The second law is satisfied even though nearly twenty eight percent of stagnation pressure is gone.
 
-- **Example:** Upstream air at Mach two, 288.15 kelvin, and 101.325 kilopascals leaves the shock at Mach zero point five seven seven, 455.96 kilopascals, and 486.25 kelvin. Stagnation pressure drops from 101.325 to 73.04 kilopascals.
+- **Example:** Upstream air at Mach two, 288.15 kelvin, and 101.325 kilopascals leaves the shock at Mach zero point five seven seven, 455.96 kilopascals, and 486.25 kelvin. Stagnation pressure drops from 792.8 kilopascals upstream to 571.5 kilopascals behind the shock.
 - **Proof:** Stagnation temperature is 288.15 times one point eight, which is 518.67 kelvin. Downstream stagnation temperature is 486.25 times one plus zero point two over three, which is the same 518.67 kelvin.
 
-## [08:45] Moving shocks and shock tubes  
+## [09:06] Moving shocks and shock tubes  
 `rigor` · 242 words · est. 97 s
 *Concepts:* moving-shock
 *Visual equation:* `M_s=\frac{U_s}{a_1},\qquad V_2=\frac{2}{\gamma+1}U_s\left(1-\frac{1}{M_s^2}\right)`
@@ -83,7 +83,7 @@ Many shocks are not stationary. In a shock tube a shock wave runs into gas that 
 - **Notation:** U s is the shock speed through still air, a one is the upstream speed of sound, and M s is their ratio. V two is the velocity imparted to the gas behind the moving shock.
 - **Example:** For shock Mach two in air at 288.15 kelvin, the sound speed is 340.3 metres per second, the shock speed is 680.6 metres per second, and the induced velocity is 425.4 metres per second.
 
-## [10:22] Adiabatic does not mean isentropic  
+## [10:42] Adiabatic does not mean isentropic  
 `misconception` · 207 words · est. 83 s
 *Concepts:* total-pressure-loss, entropy-admissibility
 
@@ -92,7 +92,7 @@ The most common misconception about normal shocks is to assume that an adiabatic
 - **Why does this work?:** A shock is adiabatic and does no shaft work, so total temperature is conserved. It is irreversible, so entropy rises and total pressure falls. An expansion shock at Mach zero point five would reduce entropy and is unphysical.
 - **Example:** At Mach zero point five the jump formulas give pressure ratio zero point one two five and total pressure ratio two point two five seven, which would mean entropy decreases.
 
-## [11:45] Shock waves in computation, experiments, and space  
+## [12:05] Shock waves in computation, experiments, and space  
 `research` · 193 words · est. 77 s
 *Concepts:* normal-shock-structure, moving-shock, shock-measurement
 
@@ -101,7 +101,7 @@ Normal shock theory is a bridge to modern computational and experimental work. A
 - **applications:** Density-based solvers capture shocks with approximate Riemann solvers and limiters while enforcing entropy admissibility. Shock tubes use moving shock relations to heat gases for kinetics and combustion experiments.
 - **Why does this work?:** The same Rankine-Hugoniot jump conditions describe supernova remnants, stellar winds, supersonic inlets, and reentry flows, extended with thermochemistry when temperatures become extreme.
 
-## [13:02] Active recall: normal shock relations  
+## [13:22] Active recall: normal shock relations  
 `recall` · 33 words · est. 13 s
 *Concepts:* normal-shock-relations, total-pressure-loss
 
@@ -109,13 +109,13 @@ Normal shock theory is a bridge to modern computational and experimental work. A
 
 *Model answer (revealed after the thinking pause):* Pressure ratio equals one plus two gamma over gamma plus one times M one squared minus one. Density ratio equals gamma plus one times M one squared divided by two plus gamma minus one times M one squared. Downstream Mach squared equals one plus gamma minus one over two times M one squared divided by gamma M one squared minus gamma minus one over two. Total temperature is constant and total pressure decreases.
 
-## [13:15] Answer: jumps fixed by upstream Mach number  
+## [13:36] Answer: jumps fixed by upstream Mach number  
 `recall` · 164 words · est. 66 s
 *Concepts:* normal-shock-relations, total-pressure-loss
 
 Across a stationary normal shock in a calorically perfect gas, the static pressure ratio is one plus two gamma over gamma plus one times M one squared minus one. For air the coefficient is seven sixths. The density ratio is gamma plus one times M one squared divided by two plus gamma minus one times M one squared, which is two point four M one squared divided by two plus zero point four M one squared for air. The static temperature ratio is pressure ratio divided by density ratio. The downstream Mach number squared is one plus gamma minus one over two times M one squared divided by gamma M one squared minus gamma minus one over two. For upstream Mach above one, downstream Mach is always below one. Total temperature is conserved because the shock is adiabatic and does no work. Total pressure decreases because entropy rises, and the entropy rise is minus R times the natural logarithm of the total pressure ratio.
 
-## [14:21] Active recall: moving shocks and pitot measurement  
+## [14:41] Active recall: moving shocks and pitot measurement  
 `recall` · 32 words · est. 13 s
 *Concepts:* moving-shock, shock-measurement
 
@@ -123,13 +123,13 @@ Across a stationary normal shock in a calorically perfect gas, the static pressu
 
 *Model answer (revealed after the thinking pause):* Transform to the shock-fixed frame, where the upstream Mach number is the shock Mach number U s over a one. The induced velocity is two over gamma plus one times U s times one minus one over M s squared. A supersonic pitot tube has a normal shock ahead of its opening, so it measures stagnation pressure behind the shock and requires the Rayleigh pitot relation.
 
-## [14:33] Answer: transform to the shock frame  
+## [14:54] Answer: transform to the shock frame  
 `recall` · 196 words · est. 78 s
 *Concepts:* moving-shock, shock-measurement
 
 For a moving shock, change to a frame moving with the front. The undisturbed gas approaches that frame at the shock speed U s, so the upstream Mach number is the shock Mach number M s equals U s divided by the upstream sound speed a one. The stationary shock relations apply with M one replaced by M s. To find the gas velocity in the laboratory frame, note that continuity in the shock frame gives rho one U s equals rho two times U s minus V two. Solving gives V two equals U s times one minus rho one over rho two, which simplifies to two over gamma plus one times U s times one minus one over M s squared. For a pitot tube, subsonic flow decelerates smoothly and isentropically to rest, so the measured pressure is upstream stagnation pressure and the isentropic relation gives Mach number. In supersonic flow a normal shock stands ahead of the tube, so the measured pressure is stagnation pressure behind the shock. The Rayleigh pitot relation connects that pressure to upstream static pressure and upstream Mach number; using the subsonic formula would give the wrong Mach number.
 
-## [15:52] Synthesis: from jump conditions to the oblique shock  
+## [16:12] Synthesis: from jump conditions to the oblique shock  
 `synthesis` · 240 words · est. 96 s
 *Concepts:* normal-shock-structure, normal-shock-relations, total-pressure-loss, moving-shock, shock-measurement, entropy-admissibility
 *Visual equation:* `\frac{p_2}{p_1}=1+\frac{2\gamma}{\gamma+1}(M_1^2-1),\qquad \frac{p_{02}}{p_{01}}=0.7209\ \text{at}\ M_1=2,\qquad \Delta s=-R\ln\frac{p_{02}}{p_{01}}`

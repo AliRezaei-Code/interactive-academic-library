@@ -1,6 +1,6 @@
 # Audio Quality Report
 
-Generated: 2027-01-01T14:53:02.949772+00:00 by `scripts/validate_audiobooks.py`
+Generated: 2027-01-01T15:30:32.888332+00:00 by `scripts/validate_audiobooks.py`
 
 ## Summary
 
@@ -8,7 +8,7 @@ Generated: 2027-01-01T14:53:02.949772+00:00 by `scripts/validate_audiobooks.py`
 - Lectures with narration scripts: **116**
 - Lectures with generated audio: **14** (185.05 min, 3.084 h, 63.54 MB at 48 kbps mono MP3)
 - Narration-ready (browser voice fallback): **102**
-- Narration words: **279,776** (estimated 1865.2 min at 150 wpm)
+- Narration words: **279,827** (estimated 1865.5 min at 150 wpm)
 - Validation errors: **0** · warnings: **0**
 
 ## Automated checks
@@ -83,7 +83,7 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 | fundamentals-aerodynamics · Linearized Supersonic Flow: Mach Waves, Ackeret Theory, and Wave Drag | 15 | 3174 | 21.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Navier-Stokes Solutions: Channel, Pipe, Stagnation Point, and Complex Flows | 14 | 2446 | 16.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Nonlinear Supersonic Flow: Characteristics, Compatibility, and Shock-Expansion Marching | 15 | 2309 | 15.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
-| fundamentals-aerodynamics · Normal Shock Waves and Related Topics | 14 | 2621 | 17.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Normal Shock Waves and Related Topics | 14 | 2672 | 17.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Oblique Shock and Expansion Waves | 15 | 2977 | 19.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Subsonic Compressible Flow over Airfoils: Linear Theory and Compressibility Corrections | 15 | 3278 | 21.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Three-Dimensional Incompressible Flow: Sources, Spheres, Vorticity, and Biot–Savart | 17 | 3783 | 25.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |

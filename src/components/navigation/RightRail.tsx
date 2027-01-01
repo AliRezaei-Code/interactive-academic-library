@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, BookmarkPlus, Check, ExternalLink, StickyNote, X } from 'lucide-react';
 import type { ModuleRecord } from '../../engine/content/types';
 import { Tex } from '../mathematics/Tex';
+import { RichText } from '../mathematics/RichText';
 import { useLibraryStore } from '../../stores/useLibraryStore';
 import { getModule } from '../../engine/content/library';
 
@@ -55,8 +56,11 @@ export function RightRail({ module, outline, activeHeading, onHeadingClick, note
         <h3 className="eyebrow">Definitions</h3>
         {module.definitions.map((d) => (
           <div className="rail-def" key={d.term}>
-            <div className="term">{d.term}{d.symbol ? <span className="sym">{d.symbol}</span> : null}</div>
-            <div className="meaning">{d.meaning}</div>
+            <div className="term">
+              <span className="term-name">{d.term}</span>
+              {d.symbol ? <span className="sym"><Tex>{d.symbol}</Tex></span> : null}
+            </div>
+            <div className="meaning"><RichText text={d.meaning} /></div>
           </div>
         ))}
       </div>
@@ -67,7 +71,7 @@ export function RightRail({ module, outline, activeHeading, onHeadingClick, note
           <div className="rail-eq" key={eq.label}>
             <div className="label">{eq.label}</div>
             <div className="math"><Tex>{eq.latex}</Tex></div>
-            {eq.note ? <div className="note">{eq.note}</div> : null}
+            {eq.note ? <div className="note"><RichText text={eq.note} /></div> : null}
           </div>
         ))}
       </div>

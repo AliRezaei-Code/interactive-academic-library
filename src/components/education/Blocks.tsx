@@ -13,7 +13,7 @@ export function Definition({ term, symbol, label = 'Definition', children, id }:
       <div className="def-label">{label}</div>
       <div className="def-head">
         <span className="def-term">{term}</span>
-        {symbol ? <span className="def-sym">{symbol}</span> : null}
+        {symbol ? <span className="def-sym"><Tex>{symbol}</Tex></span> : null}
       </div>
       <div className="callout-body">{children}</div>
     </div>
@@ -264,7 +264,7 @@ export function KeyEquation({ label, latex, note }: { label: string; latex: stri
     <div className="formula-line" style={{ margin: '1.4em 0' }}>
       <div className="eyebrow" style={{ marginBottom: 4 }}>{label}</div>
       <Tex display>{latex}</Tex>
-      {note ? <div className="note-line" style={{ marginTop: 4 }}>{note}</div> : null}
+      {note ? <div className="note-line" style={{ marginTop: 4 }}><RichText text={note} /></div> : null}
     </div>
   );
 }

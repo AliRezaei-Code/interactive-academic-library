@@ -61,7 +61,7 @@ function countDescendants(nodes: { children?: unknown[] }[]): number {
 describe('chapter metadata and MDX', () => {
   it('every module has the required metadata, narration and deep chapter sections', () => {
     const exerciseIds = new Set<string>();
-    const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'AerodynamicsExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
+    const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'AerodynamicsExplorer', 'NormalShockLab', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
     for (const mod of library.modules) {
       // meta completeness
       expect(mod.title.length).toBeGreaterThan(5);

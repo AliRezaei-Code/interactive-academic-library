@@ -68,74 +68,74 @@
     {
       "term": "Normal shock wave",
       "symbol": "M_1 \\gt 1,\\quad M_2 \\lt 1",
-      "meaning": "A thin compression discontinuity perpendicular to the flow direction. Upstream flow is supersonic, downstream flow is subsonic, static pressure, density, and temperature rise across it, and entropy increases. Its thickness is negligible for engineering flow fields compared with body dimensions."
+      "meaning": "A thin compression front standing perpendicular to the flow. In the shock-fixed frame the gas enters supersonic ($M_1 \\gt 1$) and leaves subsonic ($M_2 \\lt 1$): static pressure, density, and temperature rise, while entropy increases. For engineering flow fields the front is so thin — a few molecular mean free paths — that it is treated as a surface carrying jump conditions rather than resolved as a layer."
     },
     {
       "term": "Normal-shock relations",
       "symbol": "p_2/p_1,\\ \\rho_2/\\rho_1,\\ T_2/T_1,\\ M_2",
-      "meaning": "Algebraic expressions giving downstream properties in terms of upstream Mach number M1 and the specific-heat ratio gamma. They follow from continuity, momentum, energy, and the calorically perfect equation of state for a stationary shock."
+      "meaning": "Closed-form ratios for downstream pressure, density, temperature, and Mach number as functions of the upstream Mach number $M_1$ and specific-heat ratio $\\gamma$. They follow from steady conservation of mass, momentum, and energy plus the calorically perfect equation of state $p=\\rho R T$; the trivial no-change root is discarded."
     },
     {
       "term": "Total-pressure loss across a shock",
       "symbol": "p_{02}/p_{01}\\lt 1",
-      "meaning": "The ratio of downstream to upstream stagnation pressure. Because the shock is adiabatic and does no work, total temperature is unchanged; because it is irreversible, stagnation pressure falls and entropy rises by Delta s = -R ln(p02/p01)."
+      "meaning": "Stagnation pressure after the shock divided by stagnation pressure before it. The shock is adiabatic and does no work, so total temperature is unchanged ($T_{01}=T_{02}$). It is irreversible, so stagnation pressure falls and entropy rises by $\\Delta s=-R\\ln(p_{02}/p_{01})$."
     },
     {
       "term": "Shock Mach number and moving shock",
       "symbol": "M_s=U_s/a_1",
-      "meaning": "The speed of a shock propagating into still gas divided by the upstream speed of sound. In the shock-fixed frame the upstream Mach number equals Ms, and the gas behind the moving shock acquires an induced velocity V2 = (2/(gamma+1)) Us (1 - 1/Ms^2)."
+      "meaning": "Speed of a shock moving into still gas divided by the upstream speed of sound. In the frame moving with the shock the upstream Mach number equals $M_s$, so the stationary-shock relations apply with $M_1$ replaced by $M_s$. The gas left behind in the laboratory frame moves at $V_2=\\frac{2}{\\gamma+1}U_s(1-1/M_s^2)$."
     },
     {
       "term": "Rayleigh pitot relation",
       "symbol": "p_{02}/p_1=f(M_1)",
-      "meaning": "The ratio of stagnation pressure measured behind a normal shock to the upstream static pressure in supersonic flow. In subsonic flow a pitot tube measures the upstream isentropic stagnation pressure p01 instead; the shock ahead of a supersonic probe changes the interpretation."
+      "meaning": "Measured port pressure behind a normal shock divided by upstream static pressure in supersonic flow. It equals the shock total-pressure ratio $p_{02}/p_{01}$ multiplied by the upstream isentropic ratio $p_{01}/p_1$. In subsonic flow there is no shock, so the port simply measures the upstream isentropic stagnation pressure $p_{01}$."
     },
     {
       "term": "Entropy admissibility condition",
       "symbol": "\\Delta s\\ge 0",
-      "meaning": "The second law requires entropy not to decrease across a discontinuity. Applying the jump equations to M1 below one yields an expansion discontinuity with total pressure rising, which cannot occur as a steady shock; physical normal shocks therefore satisfy M1 above one and M2 below one."
+      "meaning": "The second law requires entropy not to decrease across a discontinuity. Substituting $M_1\\lt 1$ into the jump algebra gives $M_2\\gt 1$, $p_{02}/p_{01}\\gt 1$, and $\\Delta s\\lt 0$ — an unphysical expansion shock. A steady normal shock is admissible only for $M_1\\gt 1$, which automatically gives $M_2\\lt 1$ and $\\Delta s\\ge 0$."
     }
   ],
   "keyEquations": [
     {
       "label": "Conservation laws across a stationary normal shock",
       "latex": "\\rho_1 u_1=\\rho_2 u_2,\\qquad p_1+\\rho_1 u_1^2=p_2+\\rho_2 u_2^2,\\qquad h_1+\\frac{u_1^2}{2}=h_2+\\frac{u_2^2}{2}",
-      "note": "Steady, one-dimensional, adiabatic, no shaft work, inviscid outside the thin shock layer, constant gamma."
+      "note": "Steady, one-dimensional, adiabatic flow with no shaft work; viscosity and heat conduction are confined to the thin shock layer, and $\\gamma$ is constant."
     },
     {
       "label": "Normal-shock pressure ratio",
       "latex": "\\frac{p_2}{p_1}=1+\\frac{2\\gamma}{\\gamma+1}\\left(M_1^2-1\\right)",
-      "note": "For air with gamma = 1.4, the coefficient is 7/6 and p2/p1 = 1 + 1.1667(M1² - 1)."
+      "note": "For air ($\\gamma=1.4$), this becomes $p_2/p_1=1+\\frac{7}{6}(M_1^2-1)$. Pressure grows without bound as $M_1$ rises."
     },
     {
       "label": "Normal-shock density and temperature ratios",
       "latex": "\\frac{\\rho_2}{\\rho_1}=\\frac{(\\gamma+1)M_1^2}{2+(\\gamma-1)M_1^2},\\qquad \\frac{T_2}{T_1}=\\frac{p_2/p_1}{\\rho_2/\\rho_1}",
-      "note": "As M1 tends to infinity the density ratio approaches (gamma+1)/(gamma-1) = 6 for air, while the pressure ratio grows without bound."
+      "note": "The density ratio approaches the ceiling $(\\gamma+1)/(\\gamma-1)=6$ for air as $M_1\\to\\infty$. Temperature is the quotient of the pressure and density ratios, so it keeps rising without bound."
     },
     {
       "label": "Downstream Mach number",
       "latex": "M_2^2=\\frac{1+\\frac{\\gamma-1}{2}M_1^2}{\\gamma M_1^2-\\frac{\\gamma-1}{2}}",
-      "note": "For M1 above one the downstream Mach number is always below one; it tends to sqrt((gamma-1)/(2 gamma)) = 0.3780 as M1 tends to infinity."
+      "note": "For $M_1\\gt 1$ the downstream Mach number is always below one. It approaches $\\sqrt{(\\gamma-1)/(2\\gamma)}=0.3780$ in the strong-shock limit."
     },
     {
       "label": "Total-pressure ratio across a normal shock",
       "latex": "\\frac{p_{02}}{p_{01}}=\\left[\\frac{(\\gamma+1)M_1^2}{(\\gamma-1)M_1^2+2}\\right]^{\\gamma/(\\gamma-1)}\\left[\\frac{\\gamma+1}{2\\gamma M_1^2-(\\gamma-1)}\\right]^{1/(\\gamma-1)}",
-      "note": "At M1 = 2 with gamma = 1.4, p02/p01 = 0.7209, a loss of 27.9 percent. Total temperature T0 is unchanged."
+      "note": "At $M_1=2$ with $\\gamma=1.4$, $p_{02}/p_{01}=0.7209$: a 27.9% loss of stagnation pressure even though total temperature is unchanged."
     },
     {
       "label": "Entropy rise across a normal shock",
       "latex": "\\Delta s=-R\\ln\\frac{p_{02}}{p_{01}}",
-      "note": "Because total temperature is unchanged, the entropy rise comes entirely from the drop in stagnation pressure."
+      "note": "Because total temperature is fixed, the entire entropy rise comes from the drop in stagnation pressure. At $M_1=2$, $\\Delta s/R=-\\ln(0.7209)=0.3273$."
     },
     {
       "label": "Moving shock induced velocity",
       "latex": "V_2=U_s\\left(1-\\frac{\\rho_1}{\\rho_2}\\right)=\\frac{2}{\\gamma+1}U_s\\left(1-\\frac{1}{M_s^2}\\right),\\qquad U_s=M_s a_1",
-      "note": "Upstream gas is at rest in the laboratory frame; in the shock frame the upstream Mach number is Ms and all stationary-shock ratios apply with M1 replaced by Ms."
+      "note": "Upstream gas is at rest in the laboratory frame; in the shock-fixed frame the upstream Mach number is $M_s$. Dimensional speeds scale with $a_1=\\sqrt{\\gamma R T_1}$, while ratios depend only on $M_s$."
     },
     {
       "label": "Rayleigh pitot relation",
       "latex": "\\frac{p_{02}}{p_1}=\\left[\\frac{\\gamma+1}{2}M_1^2\\right]^{\\gamma/(\\gamma-1)}\\left[\\frac{\\gamma+1}{2\\gamma M_1^2-(\\gamma-1)}\\right]^{1/(\\gamma-1)}",
-      "note": "Supersonic pitot measurement; at M1 = 2 with gamma = 1.4, p02/p1 = 5.6404."
+      "note": "Supersonic pitot measurement. At $M_1=2$, $p_{02}/p_1=5.6404$, whereas applying the subsonic isentropic formula would infer only $M\\approx1.788$."
     }
   ],
   "researchConnections": [
@@ -146,7 +146,7 @@
   ],
   "widgets": [
     "InteractiveEquation",
-    "AerodynamicsExplorer",
+    "NormalShockLab",
     "Why"
   ],
   "narrationId": "normal-shock-waves",

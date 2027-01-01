@@ -4,7 +4,7 @@
 
 Every implemented chapter has a **dedicated spoken lecture** — not a text-to-speech rendering of the written chapter. Narration scripts teach conversationally for a listener away from the screen, then synchronise with equations, transcripts and live widgets when the learner is at a computer.
 
-Current totals: **116 lectures · 1,700 segments · 279,776 words · ~1,865.2 min estimated at 150 wpm**. Of these, **14 have generated MP3s** with verified timestamps totaling 185.05 min and 63.54 MB (all 14 original reference modules); the **102 newer lectures are narration-ready** and play through the browser SpeechSynthesis voice until audio is generated (see `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json`, `AUDIO_QUALITY_REPORT.md`).
+Current totals: **116 lectures · 1,700 segments · 279,827 words · ~1,865.5 min estimated at 150 wpm**. Of these, **14 have generated MP3s** with verified timestamps totaling 185.05 min and 63.54 MB (all 14 original reference modules); the **102 newer lectures are narration-ready** and play through the browser SpeechSynthesis voice until audio is generated (see `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json`, `AUDIO_QUALITY_REPORT.md`).
 
 ## 1. Structured narration (`src/content/books/<book>/narration/<lecture>.json`)
 
