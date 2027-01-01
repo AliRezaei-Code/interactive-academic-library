@@ -13,12 +13,13 @@ Theoria turns a curated shelf of 75 classic and applied works into one research 
 ## Highlights
 
 - **Read three ways** — *Complete* for the full treatment, *Intuition first* for physical pictures and analogies, *Rigor first* for definitions, derivations and proofs. Layer blocks (`Intuition`, `Rigor`, `Research`) collapse or expand without losing your scroll position.
+- **High-contrast light and dark themes** — every text and visualization colour token clears WCAG AA contrast (4.5:1) in both themes, with stronger borders, larger body and widget type, clearer muted labels, and a dedicated contrast test in the test suite.
 - **Manipulate real mathematics** — dedicated interactive visualizations built on a pure TypeScript math engine: least-action path deformer, Lorentz boost explorer, vector-field divergence/curl quadrature, double-slit electron detector, Landauer erasure cost + reversible gate lab, wave-function and uncertainty explorer, Three.js Bloch sphere, quantum circuit simulator (Bell/GHZ), Avicennan correspondence explorer, brachistochrone variational lab, the **`MultivariableExplorer` smart lab** (3-D vectors/cross product, space-curve curvature and torsion, gradient/directional-derivative heat map, double-integral Riemann partitions), the **`AerodynamicsExplorer` smart lab** (isentropic flow, normal-shock jumps, thin-airfoil lift, laminar/turbulent boundary layers, standard atmosphere), and the **`NormalShockLab` smart lab** (stationary shock cross-section and property bars, moving shock tube, supersonic pitot probe comparison, entropy-admissibility plot), plus interactive equation sliders with live readouts on every chapter.
 - **Dismiss the player and zoom the graph** — the persistent audiobook bar now has a close button that stops playback, saves the current position, and can be reopened from any lecture or audiobook card; the concept graph has +/−/reset zoom controls, wheel zoom, and drag-to-pan.
 - **Learn actively** — 466 exercises with hints, worked solutions, wrong-answer diagnostics and local mastery tracking; interactive equations with symbol glossaries; derivation players with revealed steps; "why" ladders; misconception/counterexample boxes; a JavaScript notebook (and optional lazy Python/Pyodide lab).
 - **Listen like a course** — 120 dedicated lecture scripts (not text read aloud; 289,451 words), 14 generated MP3 lectures (3 h 5 min) plus 106 browser-voice lectures, a persistent global player, six listening modes, active-recall pauses, synchronized transcript-to-visual pinning, sleep timer, queue, bookmarks and Media Session support.
 - **Works offline, no keys** — static HashRouter build, no backend required. An optional server-side AI tutor proxy supports DeepSeek or any OpenAI-compatible API without ever exposing keys to the browser.
-- **Honest progress** — generated coverage manifests, evidence-gated module statuses, 44 unit/content tests and 32 real-browser integration tests.
+- **Honest progress** — generated coverage manifests, evidence-gated module statuses, 45 unit/content tests and 33 real-browser integration tests.
 
 | Reader with live widget | Lecture page with player + synchronized visual |
 |---|---|
@@ -147,7 +148,7 @@ src/
   styles/                   hand-written design tokens + CSS (no UI framework)
 scripts/                    ingest_pdfs · curated_tocs · sync_progress · tts_providers · generate_audio · generate_narration · validate_audiobooks · capture_screenshots
 server/tutor-server.mjs     optional OpenAI-compatible proxy
-tests/engine/               Vitest: 44 tests
+tests/engine/               Vitest: 45 tests
 tests/e2e/                  Playwright: 29 tests in real Chrome
 public/audio/               generated MP3s + timestamp JSON
 ```
@@ -161,7 +162,7 @@ Stack: Vite 8, React 19, TypeScript 5.9, MDX 3 + KaTeX, Zustand 5, raw Three.js 
 | `npm run dev` | Vite dev server on `127.0.0.1:5173` |
 | `npm run build` | Sync generated data → `tsc --noEmit` → production bundle in `dist/` |
 | `npm run preview` | Serve `dist/` on `127.0.0.1:4173` |
-| `npm test` | 44 Vitest engine + content integrity tests |
+| `npm test` | 45 Vitest engine, contrast and content integrity tests |
 | `npm run test:e2e` | 29 Playwright browser tests (uses system Chrome if found, otherwise bundled Chromium) |
 | `npm run ingest` | Re-extract TOC manifests from the source PDFs |
 | `npm run sync` | Rebuild `library.json`, `search-index.json`, `CONTENT_PROGRESS.json` |
@@ -178,7 +179,7 @@ Stack: Vite 8, React 19, TypeScript 5.9, MDX 3 + KaTeX, Zustand 5, raw Three.js 
 
 ## Testing & validation
 
-- **44 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 75 manifests, 120 modules mapped to real TOC nodes, three fully covered complete books, required chapter blocks, 466 unique exercises, narration schema, connected concept graph).
+- **45 Vitest tests** cover every mathematical function (exact values, edge cases, invalid inputs), content integrity (all 75 manifests, 120 modules mapped to real TOC nodes, three fully covered complete books, required chapter blocks, 466 unique exercises, narration schema, connected concept graph), and WCAG AA contrast for every text, visualization and on-accent token in both light and dark themes.
 - **33 Playwright tests** in real Chrome drive every embedded widget and lab with assertions against independently known values — including the `MultivariableExplorer` vectors/curve/gradient/double-integral lab, the `AerodynamicsExplorer` isentropic/shock/airfoil/boundary/atmosphere lab, the `NormalShockLab` jump/moving-shock/pitot/entropy labs, concept-graph zoom controls, and closing/reopening the audiobook player — all 120 chapters for zero KaTeX/console/page errors, reading modes, exercises, notes/bookmarks persistence, command palette, concept graph, mobile layout, and the complete audiobook lifecycle (playback, seeking, speed, volume, queue, sleep timer, bookmarks, transcript sync, listening modes, contextual controls, visual pinning, recall pause, MP3 download).
 - Full details, per-module math review and explicit caveats: [`MATHEMATICAL_VALIDATION.md`](MATHEMATICAL_VALIDATION.md).
 - Audio: [`AUDIO_QUALITY_REPORT.md`](AUDIO_QUALITY_REPORT.md).

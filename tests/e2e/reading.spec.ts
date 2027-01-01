@@ -12,6 +12,7 @@ test.describe('reading experience', () => {
       allErrors.length = 0;
       await gotoHash(page, `/read/${mod.bookId}/${mod.id}`);
       await expect(page.locator('.reader-title')).toBeVisible();
+      await expect.poll(async () => page.locator('.prose h2').count(), { timeout: 15000 }).toBeGreaterThanOrEqual(4);
       const h2 = await page.locator('.prose h2').count();
       expect(h2, `${mod.id} should have chapter sections`).toBeGreaterThanOrEqual(4);
       await expectNoKaTeXErrors(page);

@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last verified: **2027-01-01** · Build: passing · Tests: **44/44 Vitest + 33/33 Playwright** · Modules: **120 modules across 75/75 works** (14 `complete` with generated audio, 106 `implemented` narration-ready; Stewart Calculus 179/179 nodes, Anderson's *Fundamentals of Aerodynamics* 20 chapters + Appendices A–E, and the English FPV Drone Tactics Handbook 24/24 nodes fully linked) · Audio: **14 generated MP3s, 185.05 min, 0 errors, 0 warnings**
+Last verified: **2027-01-01** · Build: passing · Tests: **45/45 Vitest + 33/33 Playwright** · Modules: **120 modules across 75/75 works** (14 `complete` with generated audio, 106 `implemented` narration-ready; Stewart Calculus 179/179 nodes, Anderson's *Fundamentals of Aerodynamics* 20 chapters + Appendices A–E, and the English FPV Drone Tactics Handbook 24/24 nodes fully linked) · Audio: **14 generated MP3s, 185.05 min, 0 errors, 0 warnings**
 
 This file states plainly what is finished, what is partial, and what is not started. A status is only advanced when its evidence exists (see `AGENTS.md`). Generated numbers live in `CONTENT_PROGRESS.json`, `AUDIOBOOK_MANIFEST.json`, `AUDIOBOOK_PROGRESS.json` and `AUDIO_QUALITY_REPORT.md`; do not hand-edit those files.
 
@@ -76,6 +76,7 @@ Each chapter contains several thousand words of original explanation (no copyrig
 | Three-pane research shell (topbar, left library sidebar, right outline/definitions rail) with collapsible drawers | ✅ Done | `navigation.spec.ts`; screenshots 01–03 |
 | Three reading modes (Complete / Intuition first / Rigor first) + mode layers (`<Intuition>`, `<Rigor>`, `<Research>`) | ✅ Done | `reading.spec.ts` › reading modes reveal/collapse layers while preserving scroll position |
 | Reader: objectives, key equations, outline tracking, notes, bookmarks, completion, reading progress, resume scroll, lesson navigation | ✅ Done | `reading.spec.ts` › notes, bookmarks, completion and reading progress persist across reloads; markdown structure spec |
+| High-contrast light and dark themes | ✅ Done | All text, visualization, on-accent, border and focus tokens meet WCAG AA (4.5:1 text, 3:1 boundaries/focus) in both themes; `tests/engine/contrast.test.ts` + rendered-page contrast audit |
 | MDX content pipeline with KaTeX, heading anchors, GFM tables, source alignment, footnotes | ✅ Done | All 120 chapters render with 0 KaTeX errors and 0 console errors in the reading spec; existing chapters tested at 390 px for overflow |
 | Interactive equation + symbol glossary | ✅ Done | 221 instances; all new modules recompute live equations; tested |
 | Persistent audiobook player can be dismissed | ✅ Done | Close button stops audio/browser voice, saves position, clears active lecture, removes player spacing; reopen from audiobook card or lecture; `audiobook.spec.ts` |
@@ -131,7 +132,7 @@ Prioritised, in the order a contributor should pick it up. Each follows the work
 2. **Review and complete the 106 newer modules.** Give each a line-by-line mathematical/scholarly review, advance status to `mathematically-reviewed`/`browser-tested`, then generate and validate MP3 audio (`npm run audio:generate`) to reach `complete`.
 3. **Expand shared widgets where a topic needs it** (e.g. tensor/field visualisations for Landau Vol. 2, partition-function explorer for Statistical Physics, a circuit/network simulation for the engineering works).
 4. **Human audio review** and optional regeneration of awkward segments; consider offering a high-quality voice build (`en_US-ryan-high`) as an opt-in download.
-4. **Formal accessibility pass** (axe-core audit, screen-reader walkthrough, contrast verification in both themes).
+4. **Formal accessibility pass** (axe-core audit and screen-reader walkthrough); automated WCAG AA colour-contrast checks for both themes are now in the Vitest suite.
 5. **Choose a license** (none has been selected yet) before inviting external contributions.
 6. **Tutor hardening for public use**: authentication, per-user rate limiting and cost caps before exposing the optional proxy beyond localhost.
 7. **Local-only option for the Python lab** (bundling Pyodide assets) if fully offline Python execution is required.

@@ -12,7 +12,7 @@ Validation has four independent layers:
 Run everything locally:
 
 ```bash
-npm test                              # 44 Vitest tests
+npm test                              # 45 Vitest tests
 npm run build && npm run preview &    # production build on :4173
 npm run test:e2e                      # 33 Playwright tests
 npm run narration:validate            # narration schema + spoken-language checks
@@ -20,7 +20,7 @@ npm run audio:validate                # 14/74 generated MP3s + 60 narration-read
 # npm run audio:validate -- --require-all-audio   # strict gate: currently fails until the 60 newer lectures get MP3s
 ```
 
-**Result (last run, 2027-01-01):** 44/44 unit & content tests pass · 33/33 browser tests pass (all 120 chapters render with 0 KaTeX/console errors; `MultivariableExplorer`, `AerodynamicsExplorer` and `NormalShockLab` driven through all their modes, concept-graph zoom controls exercised, and the audiobook player close/reopen flow verified) · 120/120 narration scripts valid (1,765 segments, 289,451 words) · 14/14 generated MP3s decode cleanly with 0 errors and 0 warnings · 106 further lectures are narration-ready for browser voice. The 14 modules marked `complete` were advanced only after review, browser checks and audio validation; the 106 newer modules stay `implemented`. **Stewart Calculus is fully linked (179/179 TOC nodes, 18 modules), Anderson's *Fundamentals of Aerodynamics* has all 20 chapters + Appendices A–E linked (25 modules; 326/330 nodes — the four Part headings are non-linkable group rows), and the English FPV Drone Tactics Handbook has all 24 nodes linked across 5 modules.**
+**Result (last run, 2027-01-01):** 45/45 unit & content tests pass (including WCAG AA contrast checks for light and dark themes) · 33/33 browser tests pass (all 120 chapters render with 0 KaTeX/console errors; `MultivariableExplorer`, `AerodynamicsExplorer` and `NormalShockLab` driven through all their modes, concept-graph zoom controls exercised, and the audiobook player close/reopen flow verified) · 120/120 narration scripts valid (1,765 segments, 289,451 words) · 14/14 generated MP3s decode cleanly with 0 errors and 0 warnings · 106 further lectures are narration-ready for browser voice. The 14 modules marked `complete` were advanced only after review, browser checks and audio validation; the 106 newer modules stay `implemented`. **Stewart Calculus is fully linked (179/179 TOC nodes, 18 modules), Anderson's *Fundamentals of Aerodynamics* has all 20 chapters + Appendices A–E linked (25 modules; 326/330 nodes — the four Part headings are non-linkable group rows), and the English FPV Drone Tactics Handbook has all 24 nodes linked across 5 modules.**
 
 NormalShockLab checks now assert p₂/p₁ = 4.5000 → 10.3333 and M₂ = 0.5774 at M₁ = 2 → 3, shock-tube speed scaling with T₁ at fixed pressure ratio, pitot reading 5.6404 at M₁ = 2 with the subsonic-formula Mach error −10.6%, and the entropy verdict flipping from +0.3273 (physical) to −0.8139 (unphysical) at M₁ = 0.5. The normal-shock worked example was corrected during this pass: upstream stagnation pressure at M₁ = 2 is 792.8 kPa, so p₀₂ = 0.7209 × 792.8 = 571.5 kPa (not 73.04 kPa), and a naive subsonic pitot inversion underestimates Mach (1.788 instead of 2.000).
 
@@ -168,4 +168,5 @@ Each row below records the line-by-line reviewed reference modules (sections 1�
 | 2026-12-27 | Calkin and Griffiths solutions companions audit | Line-by-line mathematical audit fixed the listed derivations and artifacts; 14 new exercises verified; both chapters build and render in Chrome with 0 errors |
 | 2026-12-27 | Visual inspection of real screenshots (`docs/screenshots/`) | Light/dark reader, widgets, lecture page, concept graph, mobile verified; sidebar overlay bug found and fixed (`.overlay` class collision renamed to `.modal-overlay`), glass opacity/overflow adjusted |
 
+| 2027-01-01 | Accessibility contrast + readability pass | Reworked light/dark tokens for WCAG AA text contrast on all page surfaces and visualizations, added on-accent contrast tokens, strengthened borders/focus, enlarged reading and widget typography, raised dim-state opacity; added `tests/engine/contrast.test.ts` and rendered-page audit; 45/45 Vitest, 33/33 Playwright, build clean |
 | 2027-01-01 | FPV handbook English translation + player/graph UX | Translated title/TOC and implemented all 24 nodes across 5 modules (19 tactical patterns in Chapter III, basics, countermeasures, introduction, conclusion) with 4 new narration scripts; added dismissible audiobook player and concept-graph zoom/pan; 120 modules / 466 exercises / 913 of 7,342 nodes; 44/44 Vitest, 33/33 Playwright, 120/120 narration valid, build clean |
