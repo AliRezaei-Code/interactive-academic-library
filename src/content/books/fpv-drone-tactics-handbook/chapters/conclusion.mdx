@@ -1,0 +1,320 @@
+export const pipelineSteps = [
+  {
+    op: 'Start with the sortie capacity of one crew',
+    from: String.raw`\text{capacity} = \frac{60}{T_c}`,
+    to: String.raw`\text{capacity per crew} = \frac{60}{T_c}\ \text{sorties/hour}`,
+    why: String.raw`If one crew completes a launch cycle every $T_c$ minutes, it can complete $60/T_c$ cycles in one hour. With the handbook's illustrative 2 minutes preparation, 10 minutes flight, and 8 minutes reload, $T_c=20$ minutes, so one crew sustains three sorties per hour.`,
+  },
+  {
+    op: 'Scale to the required sortie rate',
+    from: String.raw`F \le N_{\text{crews}}\,\frac{60}{T_c}`,
+    to: String.raw`N_{\text{crews}} \ge \frac{F\,T_c}{60}`,
+    why: String.raw`Here $F$ is the desired sorties per hour. If $F$ exceeds the capacity of one crew, several crews must work in parallel. Because crews are whole units, round up to the next integer: $N_{\text{crews}}=\lceil F T_c/60\rceil$.`,
+    geometry: String.raw`At $F=10$ sorties per hour and $T_c=30$ minutes, $N_{\text{crews}}=\lceil 10\times30/60\rceil=\lceil5\rceil=5$ crews. If the cycle shortens to 20 minutes, only four crews are needed.`,
+  },
+  {
+    op: 'Write the training pipeline throughput',
+    from: String.raw`\text{graduates} = n_{\text{trainees}}\,p_{\text{pass}}`,
+    to: String.raw`G_{\text{week}} = \frac{n_{\text{trainees}}\,p_{\text{pass}}}{L_{\text{weeks}}}`,
+    why: String.raw`A class of $n_{\text{trainees}}$ students produces $n_{\text{trainees}}p_{\text{pass}}$ qualified graduates if the pass rate is $p_{\text{pass}}$. A course lasting $L_{\text{weeks}}$ weeks produces that many graduates per cohort, so the steady weekly flow is the qualified cohort divided by the course length.`,
+    identity: String.raw`G_{\text{month}} \approx 4.33\,G_{\text{week}}`,
+  },
+  {
+    op: 'Compute how long it takes to fill the requirement',
+    from: String.raw`t_{\text{fill}} = \frac{N_{\text{crews}}}{G_{\text{week}}}`,
+    to: String.raw`t_{\text{fill}} = \frac{N_{\text{crews}}\,L_{\text{weeks}}}{n_{\text{trainees}}\,p_{\text{pass}}}`,
+    why: String.raw`Dividing the number of crews needed by the weekly production rate gives the weeks required to fill the pipeline in steady flow. If the result is larger than the time available before a deployment or before crews rotate out, the bottleneck is training rather than airframes.`,
+  },
+];
+
+<PrereqNote>
+You need the turnaround ideas from Chapter II, the complement and independence rules for probability, and basic exponential notation. The interactive equations only use division and powers of two; a calculator or the sliders are enough.
+</PrereqNote>
+
+The handbook's conclusion is short, but it states the book's central argument clearly. A technological leap in the use and adaptation of FPV drones to the modern battlefield has significantly expanded the range of combat tasks they perform. Demand from combat units for trained and equipped kamikaze-drone crews exceeds the supply available in the "market of war." Innovation in this type of weapon will undoubtedly drive the search for and adoption of new technical solutions and new methods of counteraction — electronic, optical, mechanical, and others — and will lead to the creation of separate structural units and crews both for employing drones and for fighting them. At the same time, the conclusion predicts that in the near future individual elements of counter-drone protection will concern every service member in combat units. The competition in the "drone versus anti-drone" category, the source says, is only beginning. The handbook's closing line is a play on a proverb: "Without effort, you cannot catch even an enemy drone."
+
+<SourceRef>Handbook: Enemy FPV Drone Tactics (Illustrated) and Countermeasures, English edition, 2024, Ch. V, p. 31.</SourceRef>
+
+<Intuition>
+The handbook's ending is not a victory speech for either side. It is a warning that the problem is still moving. New airframes, radios, cameras, batteries, and tactics appear; new jammers, sensors, interceptor drones, barriers, and training methods appear in response. The side that treats the competition as finished will be surprised. The conclusion also explains why the earlier chapters spend so much time on crews and basic discipline. A cheap drone is only a weapon when someone trained can prepare it, fly it, and coordinate with reconnaissance and supporting fires. And a defense is only real when every person in the unit practises concealment, warning, cover, and dispersion, because there are too many cheap attackers for a small specialist team to protect everyone alone.
+</Intuition>
+
+## 1. What the conclusion actually says
+
+The conclusion makes four claims that are worth separating.
+
+1. **Combat tasks expanded.** FPV drones moved from a narrow strike role to a broad family of tasks, including reconnaissance support, strike, air defense, mining, logistics, and influence operations. The earlier chapters document this breadth.
+2. **Demand for crews exceeds supply.** The handbook says demand from combat units for trained and equipped kamikaze-drone crews exceeds what the war economy can provide. This is a human-capital and production statement, not only a technical one.
+3. **Innovation drives new countermeasures and new institutions.** The source expects new electronic, optical, mechanical, and other countermeasures, and the creation of separate structural units for drone employment and counter-drone warfare.
+4. **Counter-drone protection becomes universal.** In the near future, individual elements of protection will touch every service member in combat units. The competition between drones and anti-drones is only beginning.
+
+These claims connect the whole book. Chapter II explained why hardware is cheap but endurance and training are limits. Chapter III described nineteen employment patterns that span strike, reconnaissance, traps, air defense, range extension, and influence. Chapter IV described active and passive countermeasures that only work when combined and practised by everyone. The conclusion draws the institutional consequence: the competition is a system-level adaptation race.
+
+<Definition term="Adaptation race">
+An adaptation race occurs when two sides repeatedly improve their capabilities in response to each other. The attacker changes airframes, links, payloads, and tactics; the defender changes sensors, jamming, barriers, interceptors, and training. Relative advantage at any moment is a snapshot, not a permanent outcome.
+</Definition>
+
+## 2. The trained-crew bottleneck
+
+The handbook says demand for trained and equipped crews exceeds supply. We can quantify what that means with a simple pipeline model. Suppose a force wants to sustain a rate of $F$ FPV sorties per hour. A crew working alone can complete one launch cycle every $T_c$ minutes, where $T_c$ is preparation plus flight plus reload or reset time, so its capacity is $60/T_c$ sorties per hour. The minimum number of crews needed is therefore
+
+$$
+N_{\text{crews}} = \left\lceil \frac{F\,T_c}{60} \right\rceil,
+$$
+
+where the ceiling function rounds up to the next whole crew.
+
+Producing those crews requires a training pipeline. If a class has $n_{\text{trainees}}$ students, the pass rate is $p_{\text{pass}}$, and the course lasts $L_{\text{weeks}}$ weeks, then steady weekly output is
+
+$$
+G_{\text{week}} = \frac{n_{\text{trainees}}\,p_{\text{pass}}}{L_{\text{weeks}}}.
+$$
+
+The time needed to produce $N_{\text{crews}}$ crews at that rate is
+
+$$
+t_{\text{fill}} = \frac{N_{\text{crews}}}{G_{\text{week}}}.
+$$
+
+<Derivation title="From sortie rate to crew and training requirements" steps={pipelineSteps} />
+
+<InteractiveEquation
+  title="Crew requirement and training pipeline"
+  formula={String.raw`N_{\text{crews}}=\left\lceil\frac{F\,T_c}{60}\right\rceil,\qquad G_{\text{week}}=\frac{n_{\text{trainees}}\,p_{\text{pass}}}{L_{\text{weeks}}},\qquad t_{\text{fill}}=\frac{N_{\text{crews}}}{G_{\text{week}}}`}
+  symbols={[
+    { symbol: 'F', label: 'target sortie rate', meaning: 'Sustained FPV sorties per hour the force wants to launch.' },
+    { symbol: 'T_c', label: 'crew cycle time', meaning: 'Minutes per launch cycle for one crew: preparation plus flight plus reload or reset.' },
+    { symbol: 'N_{\\text{crews}}', label: 'crews required', meaning: 'Minimum number of crew teams needed to sustain F, rounded up to a whole number.' },
+    { symbol: 'n_{\\text{trainees}}', label: 'trainees per class', meaning: 'Students entering the training pipeline in one cohort.' },
+    { symbol: 'p_{\\text{pass}}', label: 'pass rate', meaning: 'Fraction of trainees who qualify as crew members.' },
+    { symbol: 'L_{\\text{weeks}}', label: 'course length', meaning: 'Duration of the training course in weeks; the handbook says operator training takes at least a month.' },
+    { symbol: 'G_{\\text{week}}', label: 'weekly graduates', meaning: 'Qualified crew members produced per week in steady flow.' },
+    { symbol: 't_{\\text{fill}}', label: 'weeks to fill requirement', meaning: 'Weeks needed to produce the required number of crews at the pipeline rate.' },
+  ]}
+  controls={[
+    { key: 'F', label: 'Target sorties per hour F', min: 2, max: 20, step: 1, defaultValue: 10 },
+    { key: 'Tc', label: 'Cycle time T_c', min: 10, max: 45, step: 1, defaultValue: 30, unit: 'min' },
+    { key: 'trainees', label: 'Trainees per class', min: 4, max: 40, step: 1, defaultValue: 10 },
+    { key: 'pass', label: 'Pass rate p_pass', min: 0.4, max: 0.95, step: 0.01, defaultValue: 0.65, format: (v) => `${Math.round(v * 100)}%` },
+    { key: 'weeks', label: 'Course length', min: 2, max: 16, step: 1, defaultValue: 8, unit: 'weeks' },
+  ]}
+  readout={(v) => {
+    const crews = Math.ceil((v.F * v.Tc) / 60);
+    const weekly = (v.trainees * v.pass) / v.weeks;
+    const fill = crews / weekly;
+    return [
+      { label: 'Crews required', value: `${crews}`, tone: 'accent' },
+      { label: 'Weekly graduates', value: weekly.toFixed(2) },
+      { label: 'Monthly graduates', value: (weekly * 4.33).toFixed(1) },
+      { label: 'Weeks to fill requirement', value: `${fill.toFixed(1)} weeks`, tone: fill <= 8 ? 'green' : fill <= 16 ? 'accent' : 'red' },
+      { label: 'Single-crew capacity', value: `${(60 / v.Tc).toFixed(1)} sorties/hr`, small: true },
+    ];
+  }}
+  note="At the defaults, 10 sorties per hour with a 30-minute cycle requires 5 crews. A class of 10 with a 65 percent pass rate over 8 weeks produces 0.81 qualified crew members per week, about 3.5 per month, so filling 5 crews takes about 6.2 weeks. If the target doubles to 20 sorties per hour, 10 crews are needed and the fill time doubles unless class size or course length changes."
+/>
+
+<WorkedExample title="How long does it take to grow an FPV crew cadre?" difficulty="Standard">
+
+A unit wants to sustain $F=10$ FPV sorties per hour. Each crew has a cycle time of $T_c=30$ minutes. The training centre runs a class of 10 trainees with a 65 percent pass rate over an 8-week course. Find the number of crews required, weekly and monthly graduate output, and the time needed to fill the requirement.
+
+<Step n={1} title="Compute crews required">
+$N_{\\text{crews}}=\\lceil F T_c/60\\rceil=\\lceil 10\\times30/60\\rceil=\\lceil5\\rceil=5$ crews.
+</Step>
+
+<Step n={2} title="Compute weekly graduate output">
+$G_{\\text{week}}=n_{\\text{trainees}}p_{\\text{pass}}/L_{\\text{weeks}}=10\\times0.65/8=0.8125$ qualified crew members per week.
+</Step>
+
+<Step n={3} title="Convert to monthly output">
+$G_{\\text{month}}\\approx4.33\\times0.8125=3.52$ qualified crew members per month.
+</Step>
+
+<Step n={4} title="Compute fill time">
+$t_{\\text{fill}}=5/0.8125=6.15$ weeks, about 1.4 months, assuming steady flow and no instructor or equipment limits.
+</Step>
+
+<Step n={5} title="Interpret the bottleneck">
+If the target rises to 20 sorties per hour, 10 crews are required and the fill time doubles to 12.3 weeks unless class size rises, pass rate improves, or the course shortens. Training capacity, not airframe production, can therefore be the limiting factor.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A larger budget for airframes does not fix a training bottleneck">
+Suppose a procurement surge doubles the number of FPV airframes available in three months. If the training pipeline still produces 0.81 qualified crew members per week, the extra airframes sit unused or are flown by inexperienced operators. Doubling class size to 20 or hiring more instructors would double output, but only after the new instructors are trained and the course is resourced. This is the concrete meaning of the handbook's claim that demand for trained and equipped crews exceeds supply: hardware and human capital scale on different timescales.
+</Counterexample>
+
+## 3. The innovation race
+
+The conclusion also predicts continuing innovation in electronic, optical, mechanical, and other countermeasures and the creation of separate units for drone warfare and counter-drone defense. That is an adaptation race. We can illustrate it with a simple relative capability model. Let $R_0$ be the initial ratio of attacker capability to defender capability, let $T_A$ be the time for attacker capability to double, and let $T_D$ be the time for defender capability to double, with $t$ measured in the same time units. Then
+
+$$
+R(t) = R_0\,2^{\,t/T_A - t/T_D}.
+$$
+
+If the attacker improves faster, $T_A\lt T_D$, the exponent is positive and the ratio grows. If the defender improves faster, $T_D\lt T_A$, the exponent is negative and the ratio shrinks. If both improve at similar rates, the ratio remains near its initial value even though both sides are spending heavily. A single wonder weapon changes $R_0$ once; only sustained faster adaptation changes the trend.
+
+<InteractiveEquation
+  title="Adaptation race: relative capability over time"
+  formula={String.raw`R(t)=R_0\,2^{\,t/T_A - t/T_D}`}
+  symbols={[
+    { symbol: 'R_0', label: 'initial capability ratio', meaning: 'Attacker capability divided by defender capability at time zero. Values above one favour the attacker initially.' },
+    { symbol: 'T_A', label: 'attacker doubling time', meaning: 'Months required for the attacker to double effective FPV capability through hardware, tactics, production, or training.' },
+    { symbol: 'T_D', label: 'defender doubling time', meaning: 'Months required for the defender to double effective counter-drone capability through sensors, jammers, interceptors, barriers, or training.' },
+    { symbol: 't', label: 'elapsed time', meaning: 'Time horizon for the projection, in months.' },
+    { symbol: 'R(t)', label: 'relative capability at t', meaning: 'Projected attacker-to-defender capability ratio under constant doubling periods. Values above one favour the attacker.' },
+  ]}
+  controls={[
+    { key: 'R0', label: 'Initial ratio R₀', min: 0.25, max: 2, step: 0.05, defaultValue: 1, format: (v) => v.toFixed(2) },
+    { key: 'TA', label: 'Attacker doubling time T_A', min: 4, max: 24, step: 1, defaultValue: 12, unit: 'months' },
+    { key: 'TD', label: 'Defender doubling time T_D', min: 4, max: 24, step: 1, defaultValue: 9, unit: 'months' },
+    { key: 't', label: 'Time horizon t', min: 6, max: 36, step: 2, defaultValue: 24, unit: 'months' },
+  ]}
+  readout={(v) => {
+    const exponent = v.t / v.TA - v.t / v.TD;
+    const ratio = v.R0 * Math.pow(2, exponent);
+    const ratio12 = v.R0 * Math.pow(2, 12 / v.TA - 12 / v.TD);
+    return [
+      { label: 'Capability ratio at horizon', value: ratio.toFixed(2), tone: ratio <= 0.9 ? 'green' : ratio >= 1.1 ? 'red' : 'accent' },
+      { label: 'Ratio at 12 months', value: ratio12.toFixed(2) },
+      { label: 'Log₂ change over horizon', value: `${exponent >= 0 ? '+' : ''}${exponent.toFixed(2)} doublings` },
+      { label: 'Trend', value: ratio < v.R0 ? 'Defender improving relative position' : ratio > v.R0 ? 'Attacker improving relative position' : 'Stable ratio', small: true },
+    ];
+  }}
+  note="At the defaults, the defender doubles every 9 months while the attacker doubles every 12 months. Over 24 months the exponent is 24/12 minus 24/9, which is minus 0.67, so the ratio falls from 1.00 to 0.63. If the attacker instead doubles every 8 months, the ratio rises to 2.44 over the same horizon. Small differences in doubling time compound."
+/>
+
+<Rigor>
+The pipeline and adaptation models are first-order planning tools. They assume steady flow, constant pass rates, and constant doubling periods, none of which hold exactly in war. Their purpose is to expose the difference between stock and flow: a stock of airframes or jammers can be purchased quickly, while a flow of trained crews or improved tactics takes time to build. The conclusion's prediction that counter-drone protection will involve every service member follows from the same logic: with cheap, numerous attackers, specialist capacity cannot cover every target, so basic protective behavior must be distributed across the force. The closing proverb — without effort, you cannot catch even an enemy drone — is a reminder that institutions, training, and discipline are not automatic. They are built deliberately and maintained continuously.
+</Rigor>
+
+## 4. What every reader should take away
+
+The handbook ends with a proverb, and it is a good summary of the whole book. Technology matters: FPV drones are cheap, modular, precise, and adaptable. But technology alone is not enough. The side that trains crews, organizes reconnaissance and strike into a system, tests and adapts equipment, and teaches every service member basic counter-drone discipline will do better than the side that simply buys hardware. The competition between the drone and the anti-drone is not a problem to be solved once; it is a condition to be managed.
+
+<Why question="Why is the drone–counter-drone competition unlikely to end with a single decisive weapon?">
+  <WhyLevel title="Intuition" depth={1}>
+    Every new attack creates a reason to build a new defense, and every new defense creates a reason to adapt the attack. Cheap components mean many people can try new variants quickly. A wonder weapon may win one round, but the other side observes it, copies or counters it, and the race continues.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    If attacker capability doubles every $T_A$ months and defender capability doubles every $T_D$ months, relative capability follows $R(t)=R_0 2^{t/T_A-t/T_D}$. A one-time advantage changes $R_0$; only a sustained difference in doubling times changes the exponent. Meanwhile, crew requirements $N_{\text{crews}}=\lceil F T_c/60\rceil$ and training throughput $G_{\text{week}}=n_{\text{trainees}}p_{\text{pass}}/L_{\text{weeks}}$ limit how fast either side can convert money or hardware into effective units.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    The competition is a coupled feedback system with delays. Attack innovation increases the threat; defensive innovation reduces it; observed effectiveness feeds back into both sides' procurement and tactics. Delays in training, production, and doctrine create oscillations and temporary advantages. Because the threat is cheap and numerous, defense also depends on distributed capacity and passive measures, not only on centralized specialist systems. A complete model would track stocks of equipment, flows of trained crews, rates of adaptation, and the fraction of targets protected by each layer.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Research on defense innovation, organizational learning, and procurement studies how quickly militaries absorb field feedback. Test centres, rapid modification teams, and operator training pipelines shorten adaptation loops. In counter-UAS engineering, the same logic applies to sensors, links, interceptors, electronic attack, and passive protection: architectures must be modular enough to update as threats change. The handbook's conclusion is a field-level statement of that broader research problem.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Counter-drone defense is a specialist job, so ordinary service members do not need to understand it.">
+Correction: the handbook's conclusion says the opposite. While specialized units and crews will be created, individual elements of counter-drone protection will affect every service member in combat units. Basic masking, light discipline, overhead cover, dispersion, route choice, warning, and knowing how to react to a drone are universal skills in the environment the handbook describes.
+</Misconception>
+
+<Research>
+<ResearchConnection title="From field handbook to adaptation institutions">
+The handbook ends by predicting new structural units and a continuing contest between drones and anti-drones. Open-source analysis of recent conflicts echoes that prediction: dedicated drone units, counter-drone schools, test centres, and rapid field-modification teams have appeared alongside the hardware. Research on military innovation emphasizes that adaptation is not only a technical problem; it depends on training pipelines, feedback from operators, maintenance, and command structures that can change tactics quickly. The quantitative models in this chapter — crew requirements from sortie rate, training throughput from class size and course length, and relative capability from doubling times — are simple ways to make those institutional constraints visible in planning discussions.
+</ResearchConnection>
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="fpv-conclusion-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={5}
+  tolerance={0.05}
+  unit="crews"
+  hints={[
+    'Use N_crews = ceil(F * T_c / 60).',
+    'Here F = 12 sorties per hour and T_c = 25 minutes.',
+    'Compute 12 times 25 divided by 60 and round up if needed.',
+  ]}
+  solution={'The required number of crews is $N_{\\text{crews}}=\\lceil 12\\times25/60\\rceil=\\lceil300/60\\rceil=5$ crews. One crew can sustain $60/25=2.4$ sorties per hour, and five crews cover 12 sorties per hour.'}
+  wrongAnswers={[
+    { value: 4, explanation: 'Four crews can sustain only 4 times 2.4, which is 9.6 sorties per hour, short of 12. The ceiling gives 5.' },
+    { value: 12, explanation: 'This uses the sortie rate itself as the crew count, ignoring the cycle time.' },
+  ]}
+>
+A force wants to sustain 12 FPV sorties per hour, and one crew has a 25-minute launch cycle. What is the minimum number of crews required?
+</Exercise>
+
+<Exercise
+  id="fpv-conclusion-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={1.5}
+  tolerance={0.05}
+  unit="qualified crew members per week"
+  hints={[
+    'Weekly graduates equal class size times pass rate divided by course length in weeks.',
+    'Use 12 trainees, pass rate 0.75, and a 6-week course.',
+  ]}
+  solution={'The weekly graduate rate is $G_{\\text{week}}=12\\times0.75/6=9/6=1.5$ qualified crew members per week.'}
+  wrongAnswers={[
+    { value: 9, explanation: 'That is the qualified graduates per cohort, not per week. Divide by the 6-week course length.' },
+    { value: 0.67, explanation: 'That inverts the ratio; multiply class size by pass rate, then divide by weeks.' },
+  ]}
+>
+A training class has 12 trainees, a 75 percent pass rate, and a 6-week course. What is the steady weekly output of qualified crew members?
+</Exercise>
+
+<Exercise
+  id="fpv-conclusion-3-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1.414}
+  tolerance={0.02}
+  unit="dimensionless"
+  hints={[
+    'Use R(t) = R_0 * 2^(t/T_A - t/T_D).',
+    'Here R_0 = 1, t = 30 months, T_A = 10 months, and T_D = 12 months.',
+    'The exponent is 30/10 - 30/12 = 3 - 2.5 = 0.5, so the ratio is 2^0.5.',
+  ]}
+  solution={'The exponent is $t/T_A-t/T_D=30/10-30/12=3-2.5=0.5$. Therefore $R(30)=1\\times2^{0.5}=\\sqrt{2}\\approx1.414$. The attacker improves faster over this horizon, so the relative capability ratio rises from 1.00 to about 1.41.'}
+  wrongAnswers={[
+    { value: 2, explanation: 'That would be 2^1, using an exponent of 1 instead of 0.5. Check 30/10 = 3 and 30/12 = 2.5.' },
+    { value: 0.707, explanation: 'That is 2^(-0.5), which would apply if the defender were improving faster (T_D smaller than T_A). Here T_A is 10 months and T_D is 12 months.' },
+  ]}
+>
+An attacker's capability doubles every 10 months and a defender's doubles every 12 months. Starting from an equal ratio, what is the projected relative capability ratio after 30 months?
+</Exercise>
+
+<Exercise
+  id="fpv-conclusion-4-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The competition is finished because one side has found a permanent countermeasure.',
+    'Technology alone determines the outcome, so training and organization no longer matter.',
+    'Innovation will keep producing new technical solutions and countermeasures, specialized units will grow, and basic counter-drone protection will concern every service member; the competition is only beginning.',
+    'FPV drones will disappear from the battlefield because they are too cheap to be effective.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'The handbook explicitly says the drone versus anti-drone competition is only beginning and expects continuing innovation.',
+    1: 'The conclusion emphasizes demand for trained and equipped crews and predicts new units; training and organization are central, not obsolete.',
+    3: 'The handbook describes expanding combat tasks and predicts continued innovation in employment and countermeasures, not disappearance.',
+  }}
+  hints={[
+    'Recall the four claims of the conclusion: expanded tasks, crew demand exceeding supply, continued innovation and new units, and protection concerning every service member.',
+  ]}
+  solution={'The conclusion argues that FPV technology expanded combat tasks, demand for trained crews exceeds supply, innovation will continue in electronic, optical, mechanical, and other countermeasures, specialized units will be created, and basic counter-drone protection will concern every service member. It ends by saying the drone versus anti-drone competition is only beginning.'}
+>
+Which statement best summarizes the handbook's conclusion?
+</Exercise>
+
+## 6. Synthesis
+
+The handbook closes with a warning and a proverb. The warning is that the FPV revolution has expanded the tasks and demand for drones faster than trained crews can be supplied, that innovation will keep generating new solutions and countermeasures, and that specialist units will grow while basic counter-drone protection reaches every service member. The competition between the drone and the anti-drone is only beginning. Quantitatively, the conclusion turns into three planning questions. How many crews does a sustained sortie rate require? From sortie rate $F$ and cycle time $T_c$, $N_{\\text{crews}}=\\lceil F T_c/60\\rceil$. How fast can training produce them? From class size, pass rate, and course length, $G_{\\text{week}}=n_{\\text{trainees}}p_{\\text{pass}}/L_{\\text{weeks}}$. And who is adapting faster? With initial ratio $R_0$ and doubling times $T_A$ and $T_D$, $R(t)=R_0 2^{t/T_A-t/T_D}$. These models are simple, but they capture the handbook's main institutional insight: cheap hardware does not win by itself. Trained people, adaptive organizations, and disciplined individual protection are what convert technology into real capability. "Without effort, you cannot catch even an enemy drone."
+
+<Synthesis title="Conclusion at a glance">
+- **Expanded tasks:** FPV drones span strike, reconnaissance, air defense, mining, logistics, and influence operations.
+- **Crew bottleneck:** demand for trained and equipped crews exceeds supply; crews required $N_{\\text{crews}}=\\lceil F T_c/60\\rceil$.
+- **Training pipeline:** weekly graduates $G_{\\text{week}}=n_{\\text{trainees}}p_{\\text{pass}}/L_{\\text{weeks}}$; fill time $t_{\\text{fill}}=N_{\\text{crews}}/G_{\\text{week}}$.
+- **Innovation race:** relative capability $R(t)=R_0 2^{t/T_A-t/T_D}$; faster adaptation changes the trend, a single wonder weapon only changes the starting point.
+- **Institutions:** expect dedicated units and test/training structures for both drone employment and counter-drone defense.
+- **Universal protection:** basic masking, cover, dispersion, warning, and reaction concern every service member; the competition is only beginning.
+
+Return to the <Link to="/graph">concept graph</Link> to connect these conclusions to probability, reliability, and systems thinking, or review the crew and adaptation equations above.
+</Synthesis>

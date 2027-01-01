@@ -188,6 +188,15 @@ export function GlobalAudioPlayer() {
           <button type="button" className={`player-btn${panel === 'sleep' ? ' on' : ''}`} onClick={() => setPanel(panel === 'sleep' ? null : 'sleep')} title="Sleep timer" aria-label="Sleep timer"><Clock size={15} /></button>
           <button type="button" className={`player-btn player-queue-btn${panel === 'queue' ? ' on' : ''}`} onClick={() => setPanel(panel === 'queue' ? null : 'queue')} title="Lecture queue" aria-label="Lecture queue"><ListMusic size={15} /></button>
         </div>
+        <button
+          type="button"
+          className="player-btn player-close"
+          onClick={player.closePlayer}
+          title="Close player (stops playback and saves your place)"
+          aria-label="Close audiobook player"
+        >
+          <X size={16} />
+        </button>
       </div>
       {player.error ? (
         <div className="player-panel" style={{ padding: '9px 12px', width: 'auto', maxWidth: 360, right: 14, bottom: 'calc(var(--player-h) + 72px)' }} role="alert">

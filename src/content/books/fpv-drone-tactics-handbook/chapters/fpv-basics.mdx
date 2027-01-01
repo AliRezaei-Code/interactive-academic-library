@@ -1,0 +1,291 @@
+export const reachSteps = [
+  {
+    op: 'Start from speed multiplied by time',
+    from: String.raw`R = v\,E`,
+    to: String.raw`R_{\max} = v\,E`,
+    why: String.raw`If the drone flies at constant speed $v$ for its full endurance $E$, distance equals speed times time. In tactical use $v$ is in km/h and $E$ is in hours, so a 10-minute flight is $10/60=0.1667$ hours.`,
+  },
+  {
+    op: 'Hold back a reserve fraction',
+    from: String.raw`R_{\text{usable}} = v\,(1-r)E`,
+    to: String.raw`R_{\text{eff}} = v\,E(1-r)`,
+    why: String.raw`A drone cannot spend its entire battery on the outbound leg: it needs time to search, manoeuvre, fight wind, or return and be recovered. If a fraction $r$ of the endurance is reserved, only $1-r$ is available for the outbound distance.`,
+    geometry: String.raw`At $v=100$ km/h and $E=10$ min, full-range distance is $16.7$ km. A 25 percent reserve reduces the effective outbound range to $12.5$ km, close to the handbook's 10–12 km figure for a loaded 7-inch drone.`,
+  },
+  {
+    op: 'Convert the endurance to hours',
+    from: String.raw`E = 10\ \text{min}`,
+    to: String.raw`E = \frac{10}{60}\ \text{h} = 0.1667\ \text{h}`,
+    why: String.raw`Speed is quoted in kilometres per hour, so time must be in hours. Keeping minutes without conversion inflates range by a factor of 60, which is a common unit error in back-of-envelope estimates.`,
+    identity: String.raw`1\ \text{h} = 60\ \text{min}, \qquad 1\ \text{m/s} = 3.6\ \text{km/h}`,
+  },
+  {
+    op: 'Add wind or speed changes through ground speed',
+    from: String.raw`R_{\text{eff}} = v_{\text{ground}}E(1-r)`,
+    to: String.raw`v_{\text{ground}} = v_{\text{air}} - v_{\text{headwind}}`,
+    why: String.raw`The handbook's speed is airspeed relative to the air. A headwind reduces ground speed and therefore range; a tailwind increases it outbound but makes return harder. The reserve fraction is what absorbs this uncertainty.`,
+  },
+];
+
+<PrereqNote>
+You need distance equals speed times time, the idea that energy is power multiplied by time, and the ability to convert minutes to hours and km/h to m/s. The interactive equations below do the arithmetic for you, but you should be able to reproduce the default numbers with a calculator.
+</PrereqNote>
+
+The handbook's second chapter answers a basic question: what exactly is an FPV drone, and what can it do? FPV stands for first person view. The aircraft carries a video camera and transmits its picture in real time to goggles or a helmet worn by the pilot, who controls the aircraft from a first-person perspective. Compared with an ordinary camera quadcopter, the handbook lists several advantages: first-person control, immediate response and maximum control, high manoeuvrability and speed up to about 120 km/h, modular construction that allows rapid changes of configuration and settings, and low cost — an average of about 40–50 thousand rubles in the source's market. It also lists the main disadvantages: average flight duration of only 7–10 minutes, range up to about 10 km without a relay, and the need to select and train pilots, with operator training taking at least a month.
+
+<SourceRef>Handbook: Enemy FPV Drone Tactics (Illustrated) and Countermeasures, English edition, 2024, Ch. II, pp. 4–5.</SourceRef>
+
+<Intuition>
+An FPV drone is a flying battery with a camera and a radio link. Almost every design choice follows from that. The battery has to be light enough to lift, so flight time is short — minutes, not hours. The camera and video transmitter have to send a picture fast enough for a human pilot to react, so the link is a critical part of the weapon. The frame and motors have to lift a payload while remaining cheap enough to lose, so the airframe is light and modular rather than armoured. Think of the crew as part of the system too: the operator is the guidance computer, and the crew's preparation speed sets how many sorties the drone can fly.
+</Intuition>
+
+## 1. What is inside an FPV drone
+
+The handbook's component diagram shows a typical multirotor layout. The **frame** carries the motors, battery, electronics, camera, and payload. Each **motor** turns a **propeller**; the **electronic speed controllers**, or ESCs, convert battery power into the timed currents that spin each motor at the commanded speed. The **flight controller** reads gyroscopes and accelerometers and continuously adjusts the motors to hold the attitude the pilot requests. A **video camera** feeds the **video transmitter**, whose **antenna** sends the picture to the operator's goggles or screen. A separate **command receiver** and its **antenna** receive stick inputs from the operator's transmitter. The **battery** powers the whole system.
+
+<Definition term="Electronic speed controller (ESC)">
+An ESC is the power-electronic stage between the battery and one brushless motor. It switches battery voltage into three phases at the right timing and frequency to produce the torque the flight controller asks for. Four motors mean four ESCs, often combined on a single board.
+</Definition>
+
+<Definition term="Video transmitter (VTX)">
+The VTX modulates the camera picture onto a radio-frequency carrier and sends it through the video antenna. The operator's goggles or monitor receive that channel. Video range and clarity depend on transmit power, antenna placement, terrain, interference, and the receiver.
+</Definition>
+
+The handbook also identifies the complete set needed to fly: **video goggles**, a **battery**, a **control transmitter**, and the **FPV drone** itself. The crew is listed separately because an FPV drone is not a fire-and-forget munition in the way a shell is. Someone must prepare it, check the battery and link, choose and mount the payload, fly it, and record or assess the result.
+
+## 2. Representative technical characteristics
+
+The handbook gives a typical set of characteristics for a 7-inch FPV drone. These are representative bands from the source, not universal constants; different airframes, payloads, batteries, and conditions change them significantly.
+
+| Characteristic | Handbook value for a typical FPV drone |
+| --- | --- |
+| Drone size | 7 inches (propeller class) |
+| Payload capacity | up to 2.5 kg |
+| Maximum speed with payload | up to 120 km/h |
+| Flight time with payload | up to 10 minutes |
+| Range with payload, no relay | 10–12 km |
+| Preparation time for launch | about 2 minutes |
+
+A 7-inch class airframe sits in the middle of the small-multirotor range: large enough to carry a useful payload and penetrate wind, small enough to be built cheaply and flown from a backpack. The payload figure, up to 2.5 kg, explains why the same class can carry a warhead, a mine, a loudspeaker, leaflets, or supplies. The speed and endurance figures explain the tactical rhythm: a launch can be ready in about two minutes, the flight lasts minutes, and the target must be within roughly 10–12 km without a relay.
+
+<InteractiveEquation
+  title="Endurance, speed, and reserve-adjusted reach"
+  formula={String.raw`R_{\max}=vE,\qquad R_{\text{eff}}=vE(1-r),\qquad t_{\text{eff}}=60\,E(1-r)`}
+  symbols={[
+    { symbol: 'v', label: 'flight speed', meaning: 'Average ground speed in km/h; the handbook quotes up to 120 km/h with payload, and 100 km/h is a useful planning value.' },
+    { symbol: 'E', label: 'endurance', meaning: 'Total flight time in minutes; the handbook quotes 7–10 minutes average and up to 10 minutes with payload.' },
+    { symbol: 'r', label: 'reserve fraction', meaning: 'Share of endurance held back for search, manoeuvre, wind, or recovery. A 25 percent reserve is a reasonable planning allowance.' },
+    { symbol: 'R_{\\max}', label: 'maximum kinematic range', meaning: 'Distance covered if the full endurance were spent flying straight at speed v in still air.' },
+    { symbol: 'R_{\\text{eff}}', label: 'effective outbound range', meaning: 'Distance reachable while preserving the chosen reserve fraction; this is the planning range for a one-way mission.' },
+  ]}
+  controls={[
+    { key: 'speed', label: 'Speed v', min: 60, max: 140, step: 1, defaultValue: 100, unit: 'km/h' },
+    { key: 'endurance', label: 'Endurance E', min: 5, max: 15, step: 0.5, defaultValue: 10, unit: 'min', format: (v) => v.toFixed(1) },
+    { key: 'reserve', label: 'Reserve fraction r', min: 0, max: 0.5, step: 0.05, defaultValue: 0.25, format: (v) => `${Math.round(v * 100)}%` },
+  ]}
+  readout={(v) => {
+    const hours = v.endurance / 60;
+    const maxRange = v.speed * hours;
+    const effRange = maxRange * (1 - v.reserve);
+    return [
+      { label: 'Maximum kinematic range', value: `${maxRange.toFixed(1)} km` },
+      { label: 'Effective range with reserve', value: `${effRange.toFixed(1)} km`, tone: 'accent' },
+      { label: 'Usable flight time', value: `${(v.endurance * (1 - v.reserve)).toFixed(1)} min` },
+      { label: 'Time to fly 10 km', value: `${((10 / v.speed) * 60).toFixed(1)} min`, tone: effRange >= 10 ? 'green' : 'red' },
+      { label: 'Speed in m/s', value: `${(v.speed / 3.6).toFixed(1)} m/s` },
+    ];
+  }}
+  note="At 100 km/h and 10 minutes endurance, full-range distance is 16.7 km; a 25 percent reserve reduces effective range to 12.5 km. At 120 km/h the same 10 minutes covers 20 km in theory, but real loaded aircraft fly shorter and slower because drag and payload reduce endurance."
+/>
+
+The reserve fraction is not a bureaucratic detail. A drone that uses its whole battery flying outbound has no margin to search, correct for wind, or handle a late target. In the handbook's loaded 7-inch example, 10–12 km range at roughly 100 km/h corresponds to 6–7 minutes of flight, leaving little time for anything except a fairly direct mission. Defensively, this means the launch area must be within that radius of the target, and the attacker must know approximately where the target is before launch. That is why reconnaissance and target cueing appear repeatedly in the tactical patterns.
+
+<Definition term="Payload fraction">
+Payload fraction is payload mass divided by total launch mass. As payload grows, the motors must produce more thrust and the battery drains faster, so endurance falls. The handbook's payload capacity of up to 2.5 kg therefore describes a maximum load, not a load that can always be carried for the full 10 minutes.
+</Definition>
+
+<Derivation title="From speed, endurance, and reserve to planning range" steps={reachSteps} />
+
+<WorkedExample title="How far can a 7-inch FPV drone reach with a reserve?" difficulty="Basic">
+
+A 7-inch FPV drone flies at an average ground speed of 100 km/h and has a stated endurance of 10 minutes with payload. The crew keeps a 25 percent reserve for wind and terminal manoeuvre. Find the maximum kinematic range, the effective outbound range, and the usable flight time.
+
+<Step n={1} title="Convert endurance to hours">
+Ten minutes is $10/60=0.1667$ hours.
+</Step>
+
+<Step n={2} title="Compute maximum kinematic range">
+$R_{\\max}=vE=100\\times0.1667=16.67$ km.
+</Step>
+
+<Step n={3} title="Apply the reserve fraction">
+With $r=0.25$, usable time is $0.75\\times10=7.5$ minutes, so $R_{\\text{eff}}=16.67\\times0.75=12.5$ km.
+</Step>
+
+<Step n={4} title="Compare with the handbook estimate">
+The handbook quotes 10–12 km with payload and no relay. The calculation gives 12.5 km under ideal still-air conditions; wind, climb, manoeuvring, and a heavier payload easily reduce it into the quoted band.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A single specification cannot hold all the others fixed">
+The handout lists a maximum speed of up to 120 km/h and a flight time of up to 10 minutes with payload. If a crew assumed both maxima at once, they would predict 20 km range: 120 km/h for 10 minutes. But those maxima are measured under different conditions. Flying at high speed increases drag and power draw, which shortens endurance; carrying a heavy payload also shortens endurance. With a 25 percent reserve, the 120 km/h case drops to 15 km, and strong wind or aggressive manoeuvring can reduce it well below the handbook's 10–12 km planning figure. Treat each quoted maximum as a bound on its own axis, not as a simultaneous promise.
+</Counterexample>
+
+## 3. A trained crew is part of the system
+
+The handbook's crew diagram lists four roles: a **senior crew member**, an **FPV drone operator**, a **munitions specialist**, and a **reconnaissance drone operator**. That division of labour explains how a drone can be prepared in about two minutes. While one person flies the strike aircraft, another manages the reconnaissance feed or target cueing, another prepares and mounts the payload, and a senior crew member coordinates with the unit. Training takes at least a month precisely because the roles have to become automatic under stress.
+
+<Definition term="Crew turnaround time">
+Crew turnaround time is the interval between one launch and the next launch by the same crew. It is the sum of preparation time, flight time (if the crew waits for the result or for return), and reload or re-launch preparation. Shorter turnaround means more sorties per hour from the same people and equipment.
+</Definition>
+
+<InteractiveEquation
+  title="Crew turnaround and sustained sortie rate"
+  formula={String.raw`T_c=t_{\text{prep}}+t_{\text{fly}}+t_{\text{reload}},\qquad S=\frac{60}{T_c},\qquad u_{\text{fly}}=\frac{t_{\text{fly}}}{T_c}`}
+  symbols={[
+    { symbol: 't_{\\text{prep}}', label: 'pre-launch preparation', meaning: 'Time to check the airframe, battery, links, and payload and launch the drone; the handbook quotes about 2 minutes for a prepared crew.' },
+    { symbol: 't_{\\text{fly}}', label: 'flight and mission time', meaning: 'Time between launch and completion of the sortie, including transit and terminal manoeuvre.' },
+    { symbol: 't_{\\text{reload}}', label: 'reload and reset', meaning: 'Time to bring a fresh battery, airframe, or payload into use and return the crew to ready state.' },
+    { symbol: 'T_c', label: 'cycle time', meaning: 'Total time between one launch and the next by the same crew.' },
+    { symbol: 'S', label: 'sorties per hour', meaning: 'Sustained launch rate for one crew if the cycle repeats without overlap.' },
+    { symbol: 'u_{\\text{fly}}', label: 'flight share', meaning: 'Fraction of wall-clock time the crew has an aircraft in the air; the remainder is preparation and reload.' },
+  ]}
+  controls={[
+    { key: 'prep', label: 'Preparation t_prep', min: 1, max: 10, step: 0.5, defaultValue: 2, unit: 'min', format: (v) => v.toFixed(1) },
+    { key: 'fly', label: 'Flight t_fly', min: 4, max: 20, step: 0.5, defaultValue: 10, unit: 'min', format: (v) => v.toFixed(1) },
+    { key: 'reload', label: 'Reload t_reload', min: 2, max: 20, step: 0.5, defaultValue: 8, unit: 'min', format: (v) => v.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const cycle = v.prep + v.fly + v.reload;
+    const sorties = 60 / cycle;
+    return [
+      { label: 'Cycle time', value: `${cycle.toFixed(1)} min`, tone: 'accent' },
+      { label: 'Sorties per hour', value: sorties.toFixed(2) },
+      { label: 'Sorties in an 8-hour shift', value: (sorties * 8).toFixed(1) },
+      { label: 'Flight share of cycle', value: `${((v.fly / cycle) * 100).toFixed(1)}%`, tone: v.fly / cycle >= 0.5 ? 'green' : 'red' },
+      { label: 'Preparation share', value: `${((v.prep / cycle) * 100).toFixed(1)}%` },
+    ];
+  }}
+  note="At the default cycle of 2 minutes preparation, 10 minutes flight, and 8 minutes reload, one crew can sustain 3 sorties per hour, with only 50 percent of wall-clock time spent in flight. Adding a second crew can overlap preparation with flight, but people, batteries, and airframes must still be available."
+/>
+
+<Definition term="Reconnaissance drone operator">
+A crew member who flies a separate observation drone to find targets, guide the strike aircraft, relay video or commands, or record battle damage. The handbook's tactical patterns repeatedly rely on this role, which is why it appears in the basic crew organization.
+</Definition>
+
+<Rigor>
+The performance figures in Chapter II are engineering estimates bounded by energy, mass, and link budgets. Endurance is set primarily by battery energy divided by average electrical power: heavier payloads and higher speeds increase required thrust and power, reducing endurance. Range in still air is speed times endurance, modified by wind and reserve. Radio link range depends on transmit power, antenna gain, frequency, terrain, and interference; the handbook's 10 km figure is a line-of-sight planning value without a relay. A relay drone can extend the link, and fiber-optic variants replace the radio link with a physical cable. The crew model adds a human performance layer: preparation, target handoff, and coordination take time, and training reduces that time. All of these variables are uncertain in the field, which is why the handbook presents bands and typical values rather than a single universal specification.
+</Rigor>
+
+<Why question="Why are FPV drones limited to short flights, and what does that imply for tactics?">
+  <WhyLevel title="Intuition" depth={1}>
+    A drone has to carry its own energy source. Batteries are heavy, and every extra kilogram of battery or payload means the motors must work harder. The result is a machine that can sprint for minutes, not loiter for hours. That short window means the launch point must be close to the target, the target must be found quickly, and the crew must be ready to launch on short notice.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    If battery energy is $E_b$ and average electrical power is $P$, flight time is approximately $t=E_b/P$, or $E_b/P$ with a reserve factor. Power grows with thrust and speed; carrying payload increases thrust requirement. Range is speed times time, so a speed increase helps only if it does not reduce endurance more than proportionally. The reserve fraction reduces usable range by $(1-r)$ and absorbs wind and manoeuvre uncertainty.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    A complete endurance model would include battery mass fraction, specific energy of the cells, motor and propeller efficiency, hover power, translational lift, drag, wind, and payload. For planning, it is enough to know that range is bounded by $R\le vE(1-r)$ and that $E$ falls as payload or speed rises. At the crew level, sustained sortie rate is bounded by cycle time $T_c=t_{\text{prep}}+t_{\text{fly}}+t_{\text{reload}}$. Both constraints interact with tactics: a short-endurance drone requires a nearby launch site and a trained crew that can turn aircraft around quickly.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    Improvements in lithium-ion and lithium-polymer energy density, high-efficiency brushless motors, lightweight carbon frames, and propeller design directly extend endurance. Radio link research studies latency, antenna diversity, and relay placement; fiber-optic control trades radio vulnerability for tether length and handling limits. Human-factors research on pilot workload and training feeds into crew organization. The handbook's basic specifications are therefore a snapshot of several evolving technologies, not a permanent ceiling.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="Because FPV drones are cheap and expendable, operator training and crew organization matter less than the hardware.">
+Correction: the handbook lists the need to select and train pilots as a disadvantage and states that training takes at least a month. Its crew diagram has four distinct roles, and its launch-preparation time of about two minutes only makes sense for a practised team. A cheap airframe flown by an untrained operator is ineffective; a practised crew with a modest airframe can generate sorties, adapt to electronic warfare, and coordinate with reconnaissance. Training and organization are force multipliers, not optional extras.
+</Misconception>
+
+<Counterexample title="Adding a relay does not remove the endurance limit">
+A relay drone can extend the radio link to 20 or 30 km, but the strike drone still has only minutes of battery. If the target is 25 km away and the strike drone flies at 100 km/h, one way takes 15 minutes, longer than the handbook's 10-minute flight time. A relay extends communications, not the battery. Longer reach requires a mother ship that carries the strike drone closer, a faster airframe, or a one-way mission profile with a shorter flight time. This is why the handbook's mother-ship pattern exists and why range figures must always be read together with endurance.
+</Counterexample>
+
+<Research>
+<ResearchConnection title="Modularity as a double-edged advantage">
+The handbook lists modularity as an FPV advantage because it lets crews change configuration and settings quickly and resist electronic warfare. The same modularity is a research problem for defenders: antennas, video transmitters, receivers, cameras, and flight controllers can be swapped as countermeasures evolve. Open-source tracking of FPV components therefore looks at production and adaptation rates, not only at finished airframes. For engineers, the key questions are how link resilience, latency, endurance, and payload interact; for defenders, the key questions are how quickly a new variant can appear and how detection and protection can adapt without relying on a single signature.
+</ResearchConnection>
+</Research>
+
+## 4. Exercises
+
+<Exercise
+  id="fpv-basics-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={9}
+  tolerance={0.1}
+  unit="km"
+  hints={[
+    'First convert 8 minutes to hours: 8/60 = 0.1333 hours.',
+    'Maximum range is speed times endurance. Then multiply by (1 - reserve fraction).',
+    'Use 90 km/h, 8/60 hours, and reserve 0.25.',
+  ]}
+  solution={'The maximum kinematic range is $R_{\\max}=90\\times(8/60)=12$ km. With a 25 percent reserve, the effective range is $12\\times(1-0.25)=9$ km. The usable flight time is 6 minutes.'}
+  wrongAnswers={[
+    { value: 12, explanation: 'That is the maximum range with zero reserve. The question asks for effective range with 25 percent of endurance held back.' },
+    { value: 6, explanation: 'That is the usable flight time in minutes, not the range in kilometres. Multiply the effective time by speed.' },
+  ]}
+>
+An FPV drone flies at 90 km/h and has an endurance of 8 minutes. The crew keeps a 25 percent reserve. What is its effective reserve-adjusted outbound range in kilometres?
+</Exercise>
+
+<Exercise
+  id="fpv-basics-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={3}
+  tolerance={0.05}
+  unit="sorties per hour"
+  hints={[
+    'Add preparation time, flight time, and reload time to get the cycle time.',
+    'Sorties per hour is 60 divided by the cycle time in minutes.',
+  ]}
+  solution={'The cycle time is $t_{\\text{prep}}+t_{\\text{fly}}+t_{\\text{reload}}=3+12+5=20$ minutes. The sustained sortie rate is $S=60/20=3$ sorties per hour.'}
+  wrongAnswers={[
+    { value: 5, explanation: 'That is 60 divided by 12, using only flight time. You must include preparation and reload time in the cycle.' },
+    { value: 20, explanation: 'That is the cycle time in minutes, not the sorties per hour.' },
+  ]}
+>
+A crew spends 3 minutes preparing a launch, 12 minutes on the flight, and 5 minutes reloading and resetting. What sustained sortie rate does one crew achieve in sorties per hour?
+</Exercise>
+
+<Exercise
+  id="fpv-basics-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The flight controller, which stabilizes the airframe and adjusts motor commands.',
+    'The electronic speed controllers, which convert battery power into timed motor currents.',
+    'The video transmitter, which sends the camera picture to the goggles.',
+    'The command receiver, which decodes stick inputs from the transmitter.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The flight controller decides how fast each motor should spin, but it sends control signals to the ESCs; the ESCs deliver the power.',
+    2: 'The video transmitter carries the camera image to the operator; it does not drive the motors.',
+    3: 'The command receiver receives stick inputs; it does not convert battery power into motor phase currents.',
+  }}
+  hints={[
+    'Which component sits between the battery and each brushless motor?',
+    'Think about the component whose name includes "speed controller".',
+  ]}
+  solution={'The electronic speed controllers, or ESCs, sit between the battery and the brushless motors. They switch battery power into the timed three-phase currents that spin the motors at the speed commanded by the flight controller. The flight controller stabilizes the aircraft but does not carry the motor current itself.'}
+>
+Which component converts battery power into the timed currents that spin the brushless motors of an FPV drone?
+</Exercise>
+
+## 5. Synthesis
+
+Chapter II describes the FPV drone as an integrated system: a light modular airframe, battery, motors, flight controller, electronic speed controllers, camera, video transmitter, command receiver, and antennas. Its performance is bounded by energy and mass. The handbook's representative 7-inch drone carries up to 2.5 kg, flies up to about 120 km/h, stays aloft up to about 10 minutes, reaches 10–12 km without a relay, and can be prepared for launch in about 2 minutes by a practised crew. Range is speed times endurance minus reserve; turnaround time is preparation plus flight plus reload; the sustained sortie rate is 60 divided by turnaround time. The crew has four roles, and pilot training takes at least a month. These basics explain both the tactical strengths and the limits of every pattern in Chapter III: cheap, precise, adaptable, but short-legged and dependent on a trained team.
+
+<Synthesis title="FPV basics at a glance">
+- **Core components:** frame, motors, propellers, ESCs, flight controller, camera, video transmitter and antenna, command receiver and antenna, battery, payload.
+- **Handbook advantages:** first-person control, instant response, high manoeuvrability and speed up to about 120 km/h, modularity, easy reconfiguration, low cost.
+- **Handbook limits:** 7–10 minutes average flight, about 10 km range without relay, at least a month of pilot training.
+- **Typical 7-inch figures:** payload up to 2.5 kg, speed with payload up to 120 km/h, flight time up to 10 minutes, range with payload 10–12 km without relay, launch preparation about 2 minutes.
+- **Range model:** $R_{\\max}=vE$, $R_{\\text{eff}}=vE(1-r)$ with $E$ in hours; reserve is essential.
+- **Crew model:** senior crew member, FPV operator, munitions specialist, reconnaissance-drone operator; turnaround time sets sortie rate.
+
+Continue to Chapter III for the nineteen employment patterns, or review the interactive equations to see how speed, endurance, reserve, and crew cycle time change the numbers.
+</Synthesis>

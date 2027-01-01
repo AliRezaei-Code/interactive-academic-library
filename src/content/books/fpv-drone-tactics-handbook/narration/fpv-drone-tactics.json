@@ -2,8 +2,8 @@
   "lectureId": "fpv-drone-tactics",
   "bookId": "fpv-drone-tactics-handbook",
   "chapterId": "fpv-drone-tactics",
-  "title": "FPV Drone Tactics: Classic Strikes, Free Hunt, and Swarms",
-  "description": "A defensive analytical reading of an FPV tactics handbook: airframe characteristics, engagement timing, the Classic strike, Free Hunt as a random-search problem, swarm saturation, and layered countermeasures including electronic warfare.",
+  "title": "FPV Tactical Techniques: All Nineteen Employment Patterns",
+  "description": "A defensive analytical reading of the full FPV tactics handbook: airframe characteristics, engagement timing, the Classic strike, Free Hunt as a random-search problem, swarm saturation, the remaining sixteen employment patterns, and layered countermeasures including electronic warfare.",
   "voice": "en_US-ryan-medium",
   "voiceSettings": {
     "lengthScale": 1.42,
@@ -24,7 +24,7 @@
         "notation": "FPV means first person view: the pilot flies through a live camera feed from the aircraft. The handbook catalogues nineteen tactical patterns and a chapter of countermeasures.",
         "prerequisites": "Distance equals speed times time, complementary probability, and the natural logarithm are enough for every calculation in this lecture."
       },
-      "text": "The source handbook is written from the attacker's point of view. It describes the basic characteristics of first-person-view drones, nineteen tactical employment patterns, and a final chapter of countermeasures. In this lecture we read the first three tactical patterns defensively, as threat archetypes rather than as instructions. Those three patterns are the direct Classic strike, Free Hunt, and the FPV swarm. For each one we ask a simple question: what does this pattern demand from the attacker, and where are its timing, information, and capacity bottlenecks? That reframing turns a tactical catalogue into applied probability and systems analysis. We will build a warning-time model, a random-search detection curve, a jamming margin, and a swarm saturation formula. None of these is a recipe for harm. Each is a planning model that helps a defender see which lever a proposed countermeasure actually moves."
+      "text": "The source handbook is written from the attacker's point of view. It describes the basic characteristics of first-person-view drones, nineteen tactical employment patterns, and a final chapter of countermeasures. This lecture reads the handbook defensively. The first three patterns, the Classic strike, Free Hunt, and the FPV swarm, are the backbone and they reward quantitative modelling because they expose timing, search, and saturation bottlenecks. We then walk through the remaining sixteen patterns as a field guide: assault escort, ambush, combined and double strikes, booby traps, minelaying and mine clearing, aerial drops, incendiary drones, air defense, saboteur teams, mother ships, fiber-optic control, indoor inspection, loudspeakers, and leaflet drops. For each one we ask what it depends on and which layer of defense interrupts it. Nothing here is a recipe for harm. It is a structured way for a defender to read a threat catalogue and decide where to invest scarce protection."
     },
     {
       "id": "s02-characteristics",
@@ -126,6 +126,45 @@
       "text": "The third pattern, the FPV swarm, uses several drones together, often from different directions or in timed waves, to overload detection, decision, and engagement capacity. The probability model is stark. Suppose n attackers approach independently and the defense stops any given one with probability p, with unlimited capacity and independent engagements. Each attacker leaks through with probability one minus p. All n are stopped only if every independent interception succeeds, which has probability p to the n. The probability that at least one gets through is therefore one minus p to the n. With p equal to zero point ninety-five and six attackers, the breach probability is one minus zero point ninety-five to the sixth, about twenty-six point five percent. With p equal to zero point eighty and six attackers, it is about seventy-four percent. The expected number of leakers is n times one minus p, which grows linearly with the number of attackers. Now add capacity limits. If the defense can make only k engagements against n attackers, at least n minus k attackers survive no matter how good each shot is, and with k independent shots each succeeding with probability p the expected number of survivors is n minus k p. Capacity, not accuracy, becomes the binding constraint once the swarm outnumbers the available engagements."
     },
     {
+      "id": "s08b-patterns-manoeuvre",
+      "title": "Patterns 4 to 7: escort, ambush, and sequenced strikes",
+      "track": "intuition",
+      "concepts": [
+        "fpv-pattern-taxonomy",
+        "kill-chain-timing"
+      ],
+      "controls": {
+        "example": "An assault group advances while a reconnaissance drone coordinates three to five FPV operators; a separate pattern parks a drone in ambush near a road for up to six hours."
+      },
+      "text": "Patterns four to seven add timing and sequencing. In Assault Group Escort, three to five FPV operators work with a reconnaissance drone to strike positions in sequence as the assault group advances, and artillery or mortar fire can be combined with the strikes. The defensive problem is continuous observation while the group moves, so dispersion, covered routes, and smoke matter. In FPV Drone in Ambush, a landed drone waits near a road or crossroads for up to six hours with only its command receiver on, paired with a relay or reconnaissance drone at more than five kilometres; at night it can use headlights or a thermal camera. Combined Strike pairs an FPV hit on armour with a bomber drone dropping on personnel as they evacuate, or reverses the order. Double Strike uses two or more drones against a shelter: a cumulative charge breaches the wall or roof, then a thermobaric or fragmentation warhead attacks the interior. In each case the second effect targets the people who respond to the first."
+    },
+    {
+      "id": "s08c-patterns-special",
+      "title": "Patterns 8 to 13: traps, mines, incendiaries, and air defense",
+      "track": "intuition",
+      "concepts": [
+        "fpv-pattern-taxonomy",
+        "layered-countermeasures"
+      ],
+      "controls": {
+        "why": "The same airframe can carry a warhead, a mine, a beacon, an incendiary charge, or an interceptor warhead. Recognizing the payload and delivery method tells the defender which layer matters."
+      },
+      "text": "Patterns eight to thirteen show how far the same airframe can be adapted. The FPV Trap is a landed drone that may beep to attract attention, then detonate remotely, by motion or magnetic trigger, or during dismantling; the handbook also lists GPS beacons and chemically contaminated casings. The rule is not to touch it, not to approach from the camera side, to mark it from cover, and to report it. FPV Miner delivers anti-personnel or anti-tank mines and camouflaged explosive devices onto routes and near positions. FPV Sapper does the reverse, dropping a munition or placing a shaped charge on exposed mines to clear a road. FPV Drop releases a munition over personnel in the open or in shallow cover, with the handbook noting recorded chemical use and the same method carrying friendly supplies. FPV Dragon disperses a thermite incendiary mixture from twenty to fifty metres, burning for up to two minutes above twenty-three hundred degrees Celsius. FPV Air Defense sends interceptor drones against reconnaissance aircraft and hexacopters, using radar cueing and a fragmentation warhead or ramming."
+    },
+    {
+      "id": "s08d-patterns-enablers",
+      "title": "Patterns 14 to 19: infiltration, reach, fiber, and influence",
+      "track": "rigor",
+      "concepts": [
+        "fpv-pattern-taxonomy",
+        "dual-use-drone-threat"
+      ],
+      "controls": {
+        "notation": "Tiny whoop means a guarded microcopter small enough to fly indoors; fiber-optic FPV means radio control replaced by a paid-out optical cable."
+      },
+      "text": "Patterns fourteen to nineteen extend reach and add non-kinetic effects. FPV Saboteur places four to six kamikaze drones in standby two to three kilometres from a rear-area target and activates them remotely over a GSM signal with preloaded coordinates. FPV Mother Ship uses a fixed-wing or multirotor carrier, or an unmanned surface vessel, to carry two or three FPV drones and relay their link, reaching sixty to seventy kilometres. FPV on Fiber-Optic Wire replaces radio with an optical cable, resisting jamming and giving clear video up to ten kilometres, or twenty-five in some models, but limiting manoeuvre and avoiding fires along the route. Building Inspection uses tiny whoop microcopters under one hundred millimetres across and fifty grams to look into rooms during an assault. FPV Loudspeaker broadcasts messages from up to fifty metres above positions, and Leaflet Drop scatters about two hundred sheets from a two kilogram payload. These last patterns are reminders that not every drone contact is a strike, and that the same small aircraft serves strike, reconnaissance, logistics, and influence."
+    },
+    {
       "id": "s09-ew-misconception",
       "title": "Why jamming is a layer, not an off switch",
       "track": "misconception",
@@ -212,7 +251,7 @@
       "controls": {
         "prerequisites": "Make sure you can explain why warning time scales linearly with detection range and why the breach probability rises so quickly with the number of attackers. Then the policy conclusions follow from the formulas."
       },
-      "text": "Let us bring the lecture together. The first three handbook patterns exploit three different bottlenecks. The Classic strike compresses the engagement window, so warning time and target exposure are the defender's levers. Free Hunt turns patrol time into detection probability, and the exponential search curve shows why camouflage, cover, dispersal, and decoys can matter more than another weapon at the target. The FPV swarm attacks probability and capacity together: the breach probability one minus p to the n rises quickly with the number of attackers, and a fixed number of engagements imposes a hard floor of n minus k leakers. Countermeasures mirror this structure. Detection buys warning time. Electronic warfare attacks a radio link, with a margin set by power, antenna gain, and geometry, but it does nothing to a fibre-optic drone and may do little to an autonomous seeker. Passive protection reduces the value of a hit, and interception provides the last layer. When you evaluate any proposed countermeasure, ask which term it changes, detection range, speed, swath, area, interception probability, or engagement capacity, and by how much."
+      "text": "Let us bring the lecture together. The handbook's nineteen patterns exploit a small set of defender constraints. The Classic strike compresses the engagement window, so warning time and target exposure are the defender's levers. Free Hunt turns patrol time into detection probability, and the exponential search curve shows why camouflage, cover, dispersal, and decoys can matter more than another weapon at the target. The FPV swarm attacks probability and capacity together: the breach probability one minus p to the n rises quickly with the number of attackers, and a fixed number of engagements imposes a hard floor of n minus k leakers. The remaining patterns add persistence and surprise, sequencing, area denial, special payloads, range extension, indoor observation, and influence operations. Countermeasures mirror this structure. Detection buys warning time. Electronic warfare attacks a radio link, with a margin set by power, antenna gain, and geometry, but it does nothing to a fiber-optic drone and may do little to an autonomous seeker. Passive protection and discipline reduce the value of a hit, and interception provides the last layer. When you evaluate any proposed countermeasure, ask which term it changes, detection range, speed, swath, area, interception probability, or engagement capacity, and by how much."
     },
     {
       "id": "s16-revision",
@@ -224,7 +263,7 @@
         "swarm-saturation",
         "layered-countermeasures"
       ],
-      "text": "Revision. First, warning time is detection range divided by closing speed, and a reaction chain needs detection at speed times reaction time. Second, the Classic strike is a kill chain whose links are observation, launch, reacquisition, guidance, and effect. Third, Free Hunt follows an exponential detection curve, with ninety percent detection taking about two point three time constants. Fourth, swarm breach probability is one minus p to the n, and limited engagement capacity leaves at least n minus k leakers. Fifth, electronic warfare is geometry-dependent and link-specific, so effective defense layers detection, passive protection, electronic attack, and physical or kinetic defeat."
+      "text": "Revision. First, warning time is detection range divided by closing speed, and a reaction chain needs detection at speed times reaction time. Second, the Classic strike is a kill chain whose links are observation, launch, reacquisition, guidance, and effect. Third, Free Hunt follows an exponential detection curve, with ninety percent detection taking about two point three time constants. Fourth, swarm breach probability is one minus p to the n, and limited engagement capacity leaves at least n minus k leakers. Fifth, the full handbook catalogue runs from strike and swarm to traps, mining, air defense, mother ships, fiber-optic control, indoor reconnaissance, and loudspeaker and leaflet operations. Sixth, electronic warfare is geometry-dependent and link-specific, so effective defense layers detection, passive protection, electronic attack, and physical or kinetic defeat."
     }
   ]
 }

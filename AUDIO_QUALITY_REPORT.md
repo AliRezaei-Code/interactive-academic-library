@@ -1,14 +1,14 @@
 # Audio Quality Report
 
-Generated: 2027-01-01T15:30:32.888332+00:00 by `scripts/validate_audiobooks.py`
+Generated: 2027-01-01T16:33:48.826390+00:00 by `scripts/validate_audiobooks.py`
 
 ## Summary
 
-- Implemented chapters: **116**
-- Lectures with narration scripts: **116**
+- Implemented chapters: **120**
+- Lectures with narration scripts: **120**
 - Lectures with generated audio: **14** (185.05 min, 3.084 h, 63.54 MB at 48 kbps mono MP3)
-- Narration-ready (browser voice fallback): **102**
-- Narration words: **279,827** (estimated 1865.5 min at 150 wpm)
+- Narration-ready (browser voice fallback): **106**
+- Narration words: **289,451** (estimated 1929.7 min at 150 wpm)
 - Validation errors: **0** · warnings: **0**
 
 ## Automated checks
@@ -63,7 +63,11 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 | feynman-lectures-vol3 · Quantum Behavior | 13 | 1516 | 10.1 | audio-generated | 673.36 s | piper / en_US-ryan-medium | -18.4 / -1.6 | OK | OK |
 | fm-3-36-electronic-warfare · Electronic Warfare in the Army: Three Divisions and the Logic of Spectrum Control | 14 | 1787 | 11.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fourier-transform-signal-processing · Jacket Matrices and Recursive Fast Fourier Analysis | 13 | 2251 | 15.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
-| fpv-drone-tactics-handbook · FPV Drone Tactics: Classic Strikes, Free Hunt, and Swarms | 16 | 2260 | 15.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fpv-drone-tactics-handbook · Conclusion: The Drone–Counter-Drone Competition | 15 | 2129 | 14.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fpv-drone-tactics-handbook · Countermeasures Against FPV Drones: Active, Passive, and Individual Protection | 17 | 2934 | 19.6 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fpv-drone-tactics-handbook · FPV Drone Basics: Airframe, Links, Performance, and Crew | 16 | 2084 | 13.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fpv-drone-tactics-handbook · FPV Tactical Techniques: All Nineteen Employment Patterns | 19 | 2838 | 18.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fpv-drone-tactics-handbook · Introduction: Why FPV Drones Reshaped the Tactical Fight | 14 | 1899 | 12.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Appendix A Isentropic Flow Properties: Reading and Deriving the Tables | 14 | 2134 | 14.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Normal Shock Properties: Reading and Deriving the Appendix B Tables | 14 | 2373 | 15.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fundamentals-aerodynamics · Prandtl–Meyer Function and Mach Angle: Turning Supersonic Flow | 14 | 2583 | 17.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |

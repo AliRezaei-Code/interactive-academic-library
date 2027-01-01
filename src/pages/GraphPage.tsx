@@ -21,7 +21,7 @@ export function GraphPage() {
       <ConceptGraph key={concept ?? 'all'} initialSelected={concept} />
       <div className="footer-note">
         <span>57 concepts across mathematics, physics, computation and philosophy of mathematics. Edges encode prerequisite → dependent relations.</span>
-        <span className="mono">Drag nodes · click to inspect prerequisites and dependents</span>
+        <span className="mono">Drag nodes · scroll or +/− to zoom · drag background to pan · click to inspect</span>
       </div>
     </div>
   );

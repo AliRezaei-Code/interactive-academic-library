@@ -1,0 +1,355 @@
+export const exposureSteps = [
+  {
+    op: 'Start from the defining relation for uniform motion',
+    from: String.raw`t = \frac{d}{v}`,
+    to: String.raw`t_{\text{exposure}} = \frac{d}{v}`,
+    why: String.raw`A vehicle moving distance $d$ at average speed $v$ spends time $d/v$ in the zone. If the zone is exposed to drone observation or attack for its whole length, that time is the exposure window.`,
+  },
+  {
+    op: 'Convert speed to metres per second if distance is in metres',
+    from: String.raw`v_{\mathrm{m/s}} = \frac{v_{\mathrm{km/h}}}{3.6}`,
+    to: String.raw`t = \frac{d_{\mathrm{m}}}{v_{\mathrm{m/s}}}`,
+    why: String.raw`Mixing kilometres per hour with metres gives a result off by a factor of 3.6. Either convert speed to metres per second or keep distance in kilometres and convert time to hours. The handbook's example uses 5 km and about 80 km/h.`,
+    identity: String.raw`1\ \mathrm{km/h} = \frac{1}{3.6}\ \mathrm{m/s}`,
+  },
+  {
+    op: 'Evaluate the motorcycle example',
+    from: String.raw`d = 5\ \mathrm{km},\qquad v = 80\ \mathrm{km/h}`,
+    to: String.raw`t = \frac{5}{80}\ \mathrm{h} = 0.0625\ \mathrm{h} = 3.75\ \mathrm{min}`,
+    why: String.raw`The handbook notes that an enduro-type motorcycle at about 80 km/h crosses 5 km in about 4 minutes. The exact calculation gives 3.75 minutes. Compare this with a convoy moving at 20 km/h, which would take 15 minutes, four times as long.`,
+    geometry: String.raw`On the same road, the faster vehicle spends one quarter of the time inside the drone's reachable radius. Reducing exposure time is itself a form of protection, because it shrinks the interval in which a drone must detect, decide, and strike.`,
+  },
+  {
+    op: 'Compare exposure time with warning and reaction time',
+    from: String.raw`t_{\text{exposure}}\ \text{vs.}\ t_{\text{warn}}+t_{\text{react}}`,
+    to: String.raw`\text{margin} = t_{\text{exposure}} - \left(t_{\text{warn}}+t_{\text{react}}\right)`,
+    why: String.raw`Exposure time is not the same as warning time. Warning time is how long the defender has after detecting a drone; reaction time is how long the response takes. A vehicle that crosses the dangerous zone faster spends less time as a target, but it still needs warning and a protected destination. Speed buys exposure reduction; dispersion and cover handle the remaining risk.`,
+  },
+];
+
+<PrereqNote>
+You need distance equals speed times time, basic geometry for spacing and area, and the complement rule for probability. Unit conversion matters: convert minutes to hours when speed is in kilometres per hour. No specialist military knowledge is assumed; the chapter is a translation and explanation of the handbook's countermeasure chapter.
+</PrereqNote>
+
+The handbook's final substantive chapter begins with a general principle: fighting FPV drones requires a comprehensive approach to protection from unmanned aircraft, combining active and passive measures. Those measures must be implemented both at the unit level and as individual elements by every service member. The rest of the chapter is divided into active measures, passive measures, and a long list of general recommendations based on experience. This chapter presents the full content in English and adds simple planning calculations for exposure time and barrier materials.
+
+<SourceRef>Handbook: Enemy FPV Drone Tactics (Illustrated) and Countermeasures, English edition, 2024, Ch. IV, pp. 25–30.</SourceRef>
+
+<Definition term="Active countermeasure">
+An active countermeasure detects, disrupts, or destroys the drone threat or its supporting crew. Examples in the handbook include locating and destroying drone-operator teams, early detection and warning, electronic suppression of control and video links, small-arms and shotgun fire, net capture devices, tactical manoeuvre, and faster logistics to reduce exposure.
+</Definition>
+
+<Definition term="Passive countermeasure">
+A passive countermeasure reduces the probability or consequences of a strike without directly attacking the drone. Examples include fortification, overhead cover, camouflage, false positions, protective nets over routes, vehicle add-on protection, smoke screens, light discipline, and dispersion.
+</Definition>
+
+<Derivation title="From speed and distance to exposure time" steps={exposureSteps} />
+
+<Intuition>
+The handbook's countermeasure logic is simple to remember: hide, warn, harden, disrupt, and move. Hide so the drone cannot find you. Warn early so people have time to react. Harden positions and vehicles so a hit causes less harm. Disrupt the drone's link or navigation when possible. Move quickly and unpredictably so you spend less time as a target. Active measures buy warning and destroy attackers; passive measures reduce the number of targets that present themselves and the damage a hit can do. The final list of recommendations applies these ideas at the level of an individual soldier, because a single uncovered fire, bright phone screen, or cluster of people can defeat a unit's whole plan.
+</Intuition>
+
+## 1. Active measures
+
+The handbook lists the following active measures.
+
+**Find and destroy drone-operator crews.** The probable signs include launch sites, antennas, specially prepared launch pads for FPV drones, traces of ammunition disassembly, packaging and boxes, unremarkable passenger cars, and relay devices on tall buildings or infrastructure. Attacking the crew or its launch position removes the threat at its source, but it requires intelligence, surveillance, and targeting.
+
+**Early detection and warning.** Drones can be detected visually, by sound, by a detector or spectrum analyzer, or by a report from higher headquarters, an observation post, or neighbouring units. Warning must reach people quickly enough to act. The handbook treats detection and warning as one measure because a sensor that does not tell anyone is useless.
+
+**Electronic suppression.** Electronic warfare means can suppress radio frequencies used for control, video transmission, and satellite navigation. The effectiveness depends on the drone variant, frequency, power, geometry, and whether the drone has a fiber-optic tether or autonomous terminal guidance.
+
+**Reduce time in the likely strike zone.** Speed shortens exposure. The handbook's example is an enduro-type motorcycle at about 80 km/h, which crosses 5 km in about 4 minutes. The same distance at 20 km/h takes 15 minutes. Faster movement does not make a vehicle invisible, but it reduces the time a drone operator has to detect, decide, and strike.
+
+**Fire.** Small arms can engage drones, but the handbook gives priority to smoothbore shotguns at ranges up to about 50 m. Later recommendations warn that rifle fire is inefficient because the target is small, fast, and the shooter becomes static while firing.
+
+**Mechanical capture.** Special net-launching devices can capture drones at close range, about 20–30 m.
+
+**Manoeuvre.** Personnel should know how to evade a strike: disperse, take cover, and move actively in the open when a drone is threatening them. Freezing in place is often the worst choice at close range.
+
+**Logistics with heavy drones and ground robots.** Using heavy multirotors and ground robotic delivery platforms for ammunition, water, food, and casualty evacuation reduces the number of people and vehicles exposed to FPV attack.
+
+**Prospective optical measures.** The handbook mentions development work on laser devices with a wide beam to dazzle or saturate a drone's camera.
+
+<InteractiveEquation
+  title="Exposure time in a drone-threatened zone"
+  formula={String.raw`t=\frac{d}{v},\qquad v_{\mathrm{m/s}}=\frac{v_{\mathrm{km/h}}}{3.6},\qquad d_{20\mathrm{s}}=v\,(20\,\mathrm{s})`}
+  symbols={[
+    { symbol: 'd', label: 'distance across the zone', meaning: 'Length of the road or route segment exposed to drone observation or attack, in kilometres.' },
+    { symbol: 'v', label: 'vehicle speed', meaning: 'Average speed across the zone; the handbook gives about 80 km/h for an enduro motorcycle and notes slower convoy speeds as a contrast.' },
+    { symbol: 't', label: 'exposure time', meaning: 'Time spent crossing the zone at speed v, reported in minutes and seconds.' },
+    { symbol: 'd_{20\\mathrm{s}}', label: 'distance covered in 20 seconds', meaning: 'How far the vehicle travels during a 20-second warning or reaction window, shown to compare speed with reaction time.' },
+  ]}
+  controls={[
+    { key: 'd', label: 'Exposed distance d', min: 1, max: 10, step: 0.5, defaultValue: 5, unit: 'km', format: (v) => v.toFixed(1) },
+    { key: 'v', label: 'Speed v', min: 20, max: 100, step: 1, defaultValue: 80, unit: 'km/h' },
+  ]}
+  readout={(v) => {
+    const seconds = (v.d / v.v) * 3600;
+    const speedMs = v.v / 3.6;
+    return [
+      { label: 'Exposure time', value: `${(seconds / 60).toFixed(2)} min`, tone: seconds <= 300 ? 'green' : 'red' },
+      { label: 'Exposure time in seconds', value: `${seconds.toFixed(0)} s` },
+      { label: 'Speed in m/s', value: `${speedMs.toFixed(1)} m/s` },
+      { label: 'Distance covered in 20 s', value: `${((speedMs * 20) / 1000).toFixed(2)} km` },
+      { label: 'Distance covered in 60 s', value: `${((speedMs * 60) / 1000).toFixed(2)} km`, small: true },
+    ];
+  }}
+  note="At the handbook's values of 5 km at 80 km/h, exposure time is 3.75 minutes (225 seconds). At 20 km/h the same route takes 15 minutes, four times as long. High speed reduces exposure but does not replace warning, cover, or route discipline."
+/>
+
+## 2. Passive measures
+
+The handbook's passive list covers fortification, camouflage, deception, barriers, and smoke.
+
+**Additional fortification.** Positions should have anti-drone niches and small covered recesses, including exits with bends or L-shaped turns, hanging protective blankets at entrances, and a second exit in case the first is blocked. Rope anti-drone curtains are made from 4–5 mm cord, about 6 m long, up to 4 m high, with hanging ropes spaced about 20 cm apart. Cheap fishing nets can be used as screens along routes; the handbook gives dimensions up to 80 m long and 4 m high and a cost of about 1,000 rubles. Additional canopies and overhangs protect entrances and trenches.
+
+<Definition term="Anti-drone rope curtain">
+A barrier made of hanging ropes or cords across a route or position to snag or disrupt an FPV drone. The handbook specifies rope thickness 4–5 mm, length about 6 m, height up to 4 m, and spacing between hanging ropes of about 20 cm.
+</Definition>
+
+**Camouflage of positions and vehicles.** Use camouflage nets with irregular geometric shapes rather than rectangular covers, placed about 0.3–0.5 m from vehicles in the shade of trees and bushes or inside ruined buildings. Thermal coverings reduce infrared signatures. Control every revealing sign visible from a drone: polyethylene film, white bags, household trash, fresh soil, shiny glass, and movement.
+
+**False positions.** Prepare decoy positions equipped with heat and light sources, mock-ups of military vehicles or transport, including vehicles that are not serviceable, and simulated activity. At night, light fires in empty shelters and place trench candles. Decoys absorb observation and strikes and complicate target selection.
+
+**Protective screens on routes.** Place fishing-net screens over rotation, evacuation, supply, and casualty routes. The handbook notes that they are hard for an operator to see.
+
+**Vehicle protection.** Add overhead elements such as canopies, roofs, cages, shields, nets, chains, and fragmentation protection such as 1 cm rubber pieces fixed with self-tapping screws. The handbook's advice is to add protection without overloading the vehicle.
+
+**Weather, terrain, and time planning.** Account for weather, terrain features, and time of day when planning movement and active operations. Fog, rain, dusk, night, and shadows reduce observation.
+
+**Smoke and aerosol screens.** Use smoke to conceal positions, objects, and routes, and create both real and false smoke pockets. Smoke can hide movement, but poorly placed smoke can also reveal that something important is there.
+
+<InteractiveEquation
+  title="Barrier material estimate for a rope curtain"
+  formula={String.raw`N=\left\lceil\frac{w}{s}\right\rceil+1,\qquad L=N\,h,\qquad A=w\,h`}
+  symbols={[
+    { symbol: 'w', label: 'curtain width', meaning: 'Length of the route or position front to be spanned, in metres.' },
+    { symbol: 's', label: 'rope spacing', meaning: 'Horizontal spacing between hanging ropes; the handbook uses about 20 cm.' },
+    { symbol: 'h', label: 'curtain height', meaning: 'Hanging height of each rope, up to 4 m in the handbook.' },
+    { symbol: 'N', label: 'number of ropes', meaning: 'Ropes needed to cover the width with the chosen spacing, plus one for the far edge.' },
+    { symbol: 'L', label: 'total rope length', meaning: 'Number of ropes multiplied by height, the total cord to prepare before cutting.' },
+    { symbol: 'A', label: 'curtain area', meaning: 'Geometric area covered by the barrier, useful for comparing with fishing-net screens.' },
+  ]}
+  controls={[
+    { key: 'w', label: 'Width w', min: 10, max: 160, step: 5, defaultValue: 60, unit: 'm' },
+    { key: 's', label: 'Spacing s', min: 0.1, max: 0.4, step: 0.05, defaultValue: 0.2, unit: 'm', format: (v) => v.toFixed(2) },
+    { key: 'h', label: 'Height h', min: 2, max: 4, step: 0.5, defaultValue: 4, unit: 'm', format: (v) => v.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const ropes = Math.ceil(v.w / v.s) + 1;
+    const total = ropes * v.h;
+    return [
+      { label: 'Number of ropes', value: `${ropes}`, tone: 'accent' },
+      { label: 'Total rope length', value: `${total.toFixed(0)} m`, tone: 'green' },
+      { label: 'Curtain area', value: `${(v.w * v.h).toFixed(0)} m²` },
+      { label: 'Ropes per metre of frontage', value: `${(ropes / v.w).toFixed(1)} /m` },
+      { label: '80 m fishing-net screens needed', value: `${Math.ceil(v.w / 80)}`, small: true },
+    ];
+  }}
+  note="At 60 m width, 0.20 m spacing, and 4 m height, the curtain needs 301 ropes and 1,204 m of cord, with an area of 240 m². Tighter spacing raises rope count proportionally; greater height raises total rope length proportionally."
+/>
+
+<Definition term="False position">
+A decoy position built with heat or light sources, vehicle mock-ups, or simulated activity. Its purpose is to absorb drone observation and strikes. False positions work best when they look plausible from the air and are maintained over time.
+</Definition>
+
+## 3. The handbook's 35 individual recommendations
+
+The handbook closes Chapter IV with general recommendations for personnel, based on experience. They are translated and grouped here by theme. Some are direct tactical habits; others are observations about how drone-saturated battlefields have changed movement and organisation.
+
+### Masking and concealment (recommendations 1–9)
+
+1. Hide from air observation. Use canopies, cloth nets, branches, grass, and leaves. Polyethylene film, white sacks, household trash, fresh soil, and visible movement reveal a position.
+2. You are less visible from the air when you do not move, stay in the shade of buildings or objects, sit rather than lie so your silhouette is smaller, and match your uniform to the terrain. Do not fuss or shine.
+3. Move and hide in the shade of trees and slopes. Avoid sudden movements and running. Dusk, night, fog, and rain are relatively safer times; thermal covers help against thermal cameras.
+4. Place and camouflage vehicles in tree lines, along or inside buildings and hangars, and change their positions. Build simple camouflaged canopies. Cover vehicle glass to prevent glare. If the enemy is north, park vehicles on the south side of a building.
+5. Do not leave transport next to positions. Keep vehicles in a hidden spot ready for quick departure. Collect all trash in bags and a separate pit; scattered ration packaging, cans, bottles, and plastic reveal positions. Check your own camouflage by sending up a friendly drone to look for revealing signs.
+6. Camouflage nets are always needed in large quantities. When setting them, break up their shape; a vague, irregular silhouette is harder to recognise. Satellite dishes heat up, so hide them in a pit and camouflage them against both daylight and thermal cameras.
+7. Create false positions with visible signs. Use mock-ups of military vehicles or disabled transport and simulate activity. At night, light fires in empty shelters and place trench candles.
+8. Observe blackout discipline at night. A cigarette ember, campfire, flashlight, headlights, or phone screen attracts drones.
+9. Keep conversations inside cover. Do not cluster in groups to smoke, do not wander around positions without reason, and warn others when called. Movement by day and heat signatures at night are primary detection cues. Keep quiet, whisper or use gestures, and listen.
+
+### Fortification, barriers, and transport (recommendations 10–19)
+
+10. When digging a trench, make a side niche at the bottom to protect against fragments from shelling, FPV strikes, and dropped munitions. Bunker exits should have a bend or L-shape. Hang a protective blanket at the entrance, and prepare a second exit in case the first is blocked.
+11. Prepare rope anti-drone curtains in front of positions: 4–5 mm rope or cord, about 6 m long, up to 4 m high, with hanging ropes about 20 cm apart.
+12. Use cheap fishing-net screens, up to 80 m long and 4 m high, costing around 1,000 rubles. The handbook notes they are hard for an operator to see. Add canopies and overhangs.
+13. Prepare smoke grenades in advance 20–30 m from positions so they can be triggered when a kamikaze drone threatens. Each person should have instant smoke grenades.
+14. Add protective elements to vehicles: canopies, cages, shields, nets, chains, and anti-fragmentation protection such as 1 cm rubber pieces fixed with screws. This improves crew and passenger survival, but do not overload the vehicle.
+15. An ideal electronic-warfare fit for a platoon position includes a spectrum analyzer and drone detector, a device to intercept video from FPV drones, a portable broadband dome suppression system, and individual mobile suppressors; vehicles should carry a dome system where possible.
+16. Do not cover the vehicle's electronic-warfare suppressor with a camouflage net. Check its battery charge; a jammer that stops working or accidentally jams a friendly vehicle can leave the crew without protection.
+17. Aircraft and larger drones can carry onboard electronic-warfare equipment for protection against drone hunters.
+18. The handbook describes using an FPV monitor or goggles to search for an enemy drone's video channel, commonly around 5.8 GHz, then setting a friendly video transmitter to the same channel and maximum power to create interference, because the drones operate on the same frequency. This is presented as an improvised electronic measure; it depends on the specific link and must be coordinated to avoid interfering with friendly systems.
+19. Heavy robotic platforms and heavy drones for ammunition, water, food, and casualty evacuation substantially reduce personnel losses from FPV drones.
+
+### Reaction when a drone is detected (recommendations 20–35)
+
+20. Always listen to sounds and watch the sky. Sound is often the first warning, especially at night, followed by visual contact. Give timely warning to others. Treat all unmanned aircraft as hostile.
+21. Learn to distinguish a reconnaissance fixed-wing drone from an FPV drone by sound. The first is quieter and steadier; the second is shriller and changes pitch sharply under acceleration.
+22. Plan movement in time and place based on analysis of enemy drone activity in the specific area. The handbook refers to "grey time", when the enemy's activity pattern is known.
+23. Avoid open "postcard" routes. Move along tree lines, and in built-up areas move from building to building. In a group of three, keep at least 5 m between people. Move in small groups to a control point or cover.
+24. A reconnaissance drone is often a precursor to an FPV strike. If you detect an enemy drone while moving, including in a vehicle, do not lead it to your own positions. Take cover, wait, observe, and do not reveal your unit's location. In woodland, stand against a tree trunk and do not move.
+25. While moving, scan the sky by sectors. Keep distance, and note the nearest cover for a dash when a drone threatens: ruined buildings, niches, tree lines, bushes. A shell crater is not a safe place; it can become a grave. Do not bunch up. Disperse, manoeuvre, and keep moving.
+26. If you hear an FPV drone, get to cover immediately. If you are in the open, make sudden sharp movements, leave the operator's observation sector, and fall or dive sideways during an attack. The handbook says "shuttle" running and practice improve the chances.
+27. If a drone is 20–30 m away, do not freeze and hope it misses you. Move! Reaction and movement are the way out.
+28. Rifle fire is of limited effectiveness because the target is small and fast, and standing still to shoot helps the operator aim. At close range, up to about 50 m, a shooter with a hunting or pump-action shotgun has a chance, and the handbook suggests two shooters and clay-pigeon practice.
+29. The handbook reports cases of operators playing with a victim. If you are quick, dodge skilfully, use cover including a 40 cm tree trunk, and can throw a stick or other object at the drone, your chances improve; this has reportedly been observed in practice.
+30. In a vehicle, watch the sky behind and on the flanks: the handbook says up to 80 percent of FPV attacks on vehicles come from the rear or sides.
+31. On dangerous stretches, drive at the highest safe speed and avoid long routes. If a kamikaze drone is detected, pull off the road, preferably toward a tree line or buildings, stop, and disperse quickly. Trying to outrun an FPV drone along a road has very little chance of success.
+32. When a vehicle stops, everyone should exit quickly and nobody should cluster or argue about who unloads. Clustering raises the target's priority; time works against you.
+33. High-speed enduro motorcycles, buggies, and quad bikes with trained drivers improve survivability and logistics near the forward line. Electric vehicles are quieter, and drivers and passengers hear approaching drones earlier.
+34. Extreme driving requires serious training day and night. Learn to recognise and remember landmarks in daylight and find them again at night.
+35. If you find an FPV drone on the ground, especially if it is beeping near positions, do not run to it hoping for a trophy. It may be a trap. Do not approach from the camera side, do not touch it, mark it with a pole or object from a distance, and report it to your commander; a specialist will deal with it.
+
+<Counterexample title="Shooting at every drone is not the best default">
+The handbook notes that rifle fire against small, fast FPV drones is of limited effectiveness. Worse, a soldier who stops to aim becomes static, making the operator's job easier. Even a shotgun, which the source considers useful up to about 50 m, works best with two shooters and practice. The counterexample is a defender who stands in the open firing at a distant drone instead of taking cover or moving out of the operator's view. The active measure (fire) has a place, but it is a last layer at close range, not a substitute for warning, concealment, and cover.
+</Counterexample>
+
+<Misconception belief="A powerful electronic-warfare jammer on the vehicle makes the vehicle immune to FPV drones.">
+Correction: the handbook warns that a vehicle's jammer must not be covered by camouflage netting and must have a charged battery, and it repeatedly emphasizes that electronic suppression depends on geometry, frequency, power, and drone type. A fiber-optic FPV drone ignores radio jamming, and a drone with autonomous terminal guidance may continue after losing the link. Jamming is one layer that must be backed up by detection, camouflage, dispersion, overhead protection, and rapid reaction.
+</Misconception>
+
+<Why question="Why does the handbook insist on combining active measures, passive protection, and individual discipline?">
+  <WhyLevel title="Intuition" depth={1}>
+    No single measure works against every drone. Camouflage hides you from a camera but does not stop a drone already overhead. A shotgun can stop a drone at close range but not at 2 km. Jamming breaks a radio link but not a fiber-optic cable. Each layer covers a different failure mode, so the defender stacks them.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    If independent layers have probabilities $q_1,\ldots,q_m$ of stopping or reducing a threat, the probability that at least one works is $1-\prod_i(1-q_i)$. For example, two layers each with success probability 0.5 give $1-0.5^2=0.75$, not 0.5. Layering raises reliability, but the layers must actually be independent and available under stress. Passive measures also change exposure: faster movement reduces $t=d/v$, while concealment lowers the probability of detection before the drone arrives.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Model the defense as a chain of conditional probabilities: the attacker must detect the target, recognise it, decide to attack, arrive, and achieve effect. Passive measures reduce each probability in the chain. Active measures impose attrition or delay on the drone or its crew. Warning time is bounded by distance divided by closing speed, and a defender's reaction chain must fit inside it. Because the attacker only needs one successful drone among $n$, even high single-shot performance yields leak probability $1-p^n$, so capacity and multiple layers matter more than a single perfect countermeasure.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    This layered logic is standard in reliability engineering, security, and defense analysis. Counter-UAS research combines sensing and fusion, electronic attack, interceptors, passive barriers, and deception, then evaluates the architecture by detection probability, engagement capacity, cost per stop, and risk to protected assets. The handbook's recommendations are practical field heuristics that map onto those variables; a rigorous assessment would measure detection ranges, false-alarm rates, jammer effectiveness by link type, and the probability that barriers or concealment survive real terrain and weather.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The handbook's countermeasure chapter is a field guide, not a controlled experiment. Its claims about effectiveness — for example, that up to 80 percent of vehicle attacks come from the rear or flanks, that a shotgun has a chance up to 50 m, or that fishing nets are hard for an operator to see — are experience-based rules of thumb from one conflict. They should be treated as hypotheses to test against local conditions, available sensors, and the specific drone variants in use. The calculations in this chapter are exact within their simple models: $t=d/v$ is kinematics, $N=\lceil w/s\rceil+1$ is counting, and $1-\prod(1-q_i)$ assumes independent layers. The value of the models is to make assumptions explicit and comparable: a faster route reduces exposure, tighter rope spacing costs more material, and adding a layer only helps if that layer actually works in the scenario.
+</Rigor>
+
+<Research>
+<ResearchConnection title="Detection, obscuration, and barriers as research problems">
+Modern counter-UAS work studies the same layers the handbook describes. Passive radio-frequency sensors look for control and video emissions; acoustic arrays detect motor and propeller tones; radar exploits micro-Doppler signatures; optical and thermal cameras provide local confirmation. Smoke and aerosol obscuration research asks how particle size, wind, and duration affect visibility and thermal contrast. Barrier work studies how nets, ropes, and overhead covers interact with small airframes and shaped-charge fuzes. Electronic warfare research studies adaptable waveforms, home-on-jam receivers, and fiber-optic control. The handbook's suggestions such as rope curtains, fishing nets, thermal covers, and improvised video interference are practical starting points; engineering research tests which ones work reliably and at what cost.
+</ResearchConnection>
+</Research>
+
+## 4. Worked example: exposure and barrier materials
+
+A unit must move along 5 km of road that a drone can observe, then prepare a rope curtain 60 m wide and 4 m high with 0.20 m spacing between hanging ropes. The vehicle can travel at 80 km/h or at 20 km/h. Find the exposure time at each speed and the rope count and total rope length for the curtain.
+
+<WorkedExample title="Exposure time and rope-curtain material" difficulty="Basic">
+
+<Step n={1} title="Compute exposure time at 80 km/h">
+At $v=80$ km/h, $t=d/v=5/80=0.0625$ h. Multiplying by 60 gives 3.75 minutes, or 225 seconds.
+</Step>
+
+<Step n={2} title="Compute exposure time at 20 km/h">
+At $v=20$ km/h, $t=5/20=0.25$ h, which is 15 minutes. The slower convoy is exposed four times as long.
+</Step>
+
+<Step n={3} title="Count the ropes">
+The number of spaces across the width is $w/s=60/0.20=300$. Adding one for the far edge gives $N=301$ ropes.
+</Step>
+
+<Step n={4} title="Compute total rope length">
+Each rope hangs 4 m, so $L=Nh=301\times4=1{,}204$ m of rope. The curtain covers an area $A=wh=60\times4=240$ m².
+</Step>
+
+<Step n={5} title="Compare with fishing nets">
+The handbook's cheap fishing-net screens are up to 80 m long and 4 m high, about 320 m² each. One 80 m net would span the 60 m frontage with less cord to prepare, but it has different detection and snagging properties; the rope curtain is a complementary barrier, not an automatic replacement.
+</Step>
+
+</WorkedExample>
+
+<Rigor>
+The handbook's chapter contains two kinds of statements that should be kept distinct. The first are engineering or counting facts: speed equals distance over time, rope count from spacing, area from width and height, and the fact that radio jamming cannot affect a fiber-optic link. The second are tactical heuristics whose value depends on context: at what range a shotgun is useful, which side of a vehicle is most often attacked, whether a net is hard for an operator to see, and how much a given thermal cover reduces contrast. The first group can be checked by calculation; the second should be tested locally and updated as drones and sensors change.
+</Rigor>
+
+<Definition term="Layered defense">
+Layered defense combines independent measures — warning, concealment, electronic attack, physical barriers, overhead protection, dispersion, and direct fire — so that the failure of one layer does not mean failure of the whole system. Its probability logic is $1-\prod_i(1-q_i)$ for independent layers with success probabilities $q_i$, and its practical logic is redundancy.
+</Definition>
+
+## 5. Exercises
+
+<Exercise
+  id="fpv-counter-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={3.75}
+  tolerance={0.05}
+  unit="minutes"
+  hints={[
+    'Exposure time is distance divided by speed.',
+    'Use 5 km and 80 km/h: 5/80 hours, then multiply by 60 to get minutes.',
+  ]}
+  solution={'The exposure time is $t=d/v=5/80=0.0625$ hours. Multiplying by 60 gives 3.75 minutes, which the handbook rounds to about 4 minutes.'}
+  wrongAnswers={[
+    { value: 4, explanation: 'That is the handbook rounded value, but the question asks for the exact calculation to two decimals from 5 km and 80 km/h: 3.75 minutes.' },
+    { value: 15, explanation: 'That is the exposure time at 20 km/h, not 80 km/h.' },
+  ]}
+>
+A vehicle crosses 5 km of exposed road at 80 km/h. What is its exposure time in minutes?
+</Exercise>
+
+<Exercise
+  id="fpv-counter-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1204}
+  tolerance={2}
+  unit="m"
+  hints={[
+    'First count the ropes: N = ceil(width / spacing) + 1.',
+    'For 60 m width and 0.20 m spacing, 60 / 0.20 = 300 spaces, so N = 301 ropes.',
+    'Each rope is 4 m high, so multiply 301 by 4.',
+  ]}
+  solution={'The number of ropes is $N=\\lceil 60/0.20\\rceil+1=301$. Each rope is 4 m high, so total rope length is $L=301\\times4=1{,}204$ m.'}
+  wrongAnswers={[
+    { value: 1200, explanation: 'That uses 300 ropes, forgetting to add one for the far edge. The formula is ceil(w/s) + 1.' },
+    { value: 300, explanation: 'That is the number of spaces, not the total rope length in metres.' },
+  ]}
+>
+A rope anti-drone curtain must span 60 m with hanging ropes spaced 0.20 m apart and 4 m high. What total rope length is required, in metres?
+</Exercise>
+
+<Exercise
+  id="fpv-counter-3-mc"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Stand still in the open and fire rifle rounds at the drone so it is destroyed before arrival.',
+    'Immediately move to cover, break the operator’s line of sight, and warn others; if caught in the open, make sharp unpredictable movements instead of freezing.',
+    'Remove the vehicle camouflage net and climb on the roof to get a better view of the drone.',
+    'Run directly toward the downed or hovering drone to capture it as a trophy before it can arm.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The handbook warns that rifle fire is inefficient and makes you static, which helps the operator aim. Shotguns are a close-range last resort, not a default response to every drone.',
+    2: 'Removing camouflage and climbing up increases exposure. The handbook emphasizes cover, concealment, and quick warning.',
+    3: 'Approaching a landed or hovering drone risks triggering a trap; booby-trapped drones are explicitly described in the tactical chapter.',
+  }}
+  hints={[
+    'Recall recommendations 20–27: warning, cover, breaking line of sight, and sharp movement if caught in the open.',
+    'The wrong answers all increase exposure or assume the drone is harmless.',
+  ]}
+  solution={'The handbook prioritizes warning and cover. When a drone is heard or seen, warn others and get to cover or break the operator’s line of sight. If caught in the open at close range, do not freeze: make sharp, unpredictable movements and move out of the observation sector. Direct fire is a last layer at close range, and a landed or hovering drone may be a trap.'}
+>
+You hear a small FPV drone while crossing an open area. According to the handbook's reaction recommendations, what is the best immediate action?
+</Exercise>
+
+## 6. Synthesis
+
+Chapter IV presents countermeasures as a system rather than a single trick. Active measures detect and warn, suppress links, attack launch crews, capture or shoot down drones at close range, and shorten exposure through speed and better logistics. Passive measures harden positions, hide signatures, create false targets, screen routes, add vehicle protection, and obscure movement with smoke. The individual recommendations translate those ideas into daily discipline: no lights at night, no trash or movement that reveals a position, overhead cover and second exits, rope and net barriers, electronic-warfare maintenance, sky scanning, immediate dispersion when a drone appears, careful vehicle drills, and treating downed drones as traps. The simple calculations — exposure time $t=d/v$, rope count $N=\lceil w/s\rceil+1$, total length $L=Nh$, and layered probability $1-\prod(1-q_i)$ — help turn those habits into quantitative planning. The handbook's closing point is that the drone–anti-drone contest is just beginning and that counter-drone protection now concerns every service member.
+
+<Synthesis title="Countermeasures at a glance">
+- **Active measures:** find and destroy launch crews, detect early and warn, suppress radio links, fire at close range, use net capture, manoeuvre, speed movement, and use robotic or heavy-drone logistics.
+- **Passive measures:** fortify with niches, bends, second exits, rope curtains, and fishing nets; camouflage positions and vehicles; build false positions; screen routes; add vehicle protection; plan around weather and terrain; use smoke.
+- **Exposure arithmetic:** $t=d/v$; 5 km at 80 km/h takes 3.75 minutes, versus 15 minutes at 20 km/h.
+- **Barrier arithmetic:** $N=\lceil w/s\rceil+1$ ropes, total length $L=Nh$; 60 m width at 0.20 m spacing and 4 m height needs 301 ropes and 1,204 m of cord.
+- **Individual discipline:** hide from the air, control light and trash, cover vehicle glass, stay off open routes, scan the sky by sectors, move in dispersed small groups, take cover immediately when a drone is heard, do not freeze at close range, watch rear and flanks in vehicles, and never touch a downed or beeping drone.
+- **Layering:** no single measure defeats every variant; radio jamming, fiber-optic drones, thermal imaging, and swarm mass each defeat a different shortcut.
+
+Return to the <Link to="/graph">concept graph</Link> to connect these ideas to probability, reliability, and search theory, or review the exposure and barrier equations above before the exercises.
+</Synthesis>

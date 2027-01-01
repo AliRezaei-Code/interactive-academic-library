@@ -1,0 +1,123 @@
+{
+  "id": "introduction",
+  "bookId": "fpv-drone-tactics-handbook",
+  "title": "Introduction: Why FPV Drones Reshaped the Tactical Fight",
+  "subtitle": "From cheap camera drones to a battlefield-wide strike system, and why defense is now everyone's job",
+  "chapterLabel": "Chapter I · Introduction",
+  "pageRefs": "Ch. I, p. 3",
+  "estimatedMinutes": 26,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "I"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Distance, speed, and time relationships"
+    },
+    {
+      "label": "Elementary probability: independent events and complementary probability"
+    },
+    {
+      "label": "Basic familiarity with percentages and unit costs"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "fpv-mass-adoption",
+      "label": "Mass adoption of FPV strike drones",
+      "description": "First-person-view drones moved from niche hobby aircraft to a leading tactical strike system because they combine precision, short reaction time, low unit cost, and rapid adaptation."
+    },
+    {
+      "id": "attritable-mass",
+      "label": "Attritable mass",
+      "description": "When an airframe costs hundreds to a few thousand dollars, it can be treated as an expendable munition; numbers and coordination then become tactical variables."
+    },
+    {
+      "id": "cost-exchange",
+      "label": "Cost-exchange ratio",
+      "description": "The cost to stop one attacker is the engagement cost divided by intercept probability. Comparing that with the attacker's airframe cost reveals who pays more in a sustained contest."
+    },
+    {
+      "id": "kill-chain-compression",
+      "label": "Kill-chain compression",
+      "description": "A live video link lets a human pilot find, identify, and guide a small airframe onto a point target in seconds, compressing a process that once required many platforms or unguided rounds."
+    },
+    {
+      "id": "every-soldier-defense",
+      "label": "Defense as a universal task",
+      "description": "The handbook's conclusion is that counter-drone measures cannot stay only in specialist units: warning, concealment, dispersal, and basic protective habits concern every service member."
+    }
+  ],
+  "objectives": [
+    "Explain why the source handbook treats FPV drones as a major tactical threat rather than a niche hobby aircraft.",
+    "Describe the handbook's claim that kamikaze drones account for a leading share of tactical-depth losses, and explain the mechanisms behind that trend.",
+    "Compute payload and transit-time values from airframe mass, payload ratio, speed, and distance.",
+    "Derive the expected cost to stop one attacker and interpret the cost-exchange ratio.",
+    "Explain why low unit cost plus precision compresses the defender's decision time and shifts defense toward mass, dispersion, and layered countermeasures."
+  ],
+  "definitions": [
+    {
+      "term": "FPV drone",
+      "symbol": "\\text{First Person View}",
+      "meaning": "An unmanned aerial vehicle fitted with a camera that streams live video to goggles or a screen, allowing an operator to control the aircraft from a first-person viewpoint."
+    },
+    {
+      "term": "Kamikaze drone",
+      "meaning": "A one-way attack drone flown into its target with an explosive payload rather than recovered after the mission."
+    },
+    {
+      "term": "Attritable airframe",
+      "meaning": "A platform cheap enough that losing it in a single mission is acceptable, so commanders can use several airframes together or accept attrition."
+    },
+    {
+      "term": "Cost-exchange ratio",
+      "symbol": "X = C_{\\text{stop}}/c_a",
+      "meaning": "Defender cost per stopped attacker divided by attacker cost per airframe. Values above one mean the defender spends more per stop than the attacker spends per drone."
+    },
+    {
+      "term": "Tactical depth",
+      "meaning": "The area behind the forward line where artillery, reserves, command posts, vehicles, and supply routes are organized; FPV drones bring precision strike into this layer."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Payload delivered",
+      "latex": "m_p = r\\,m_{\\text{airframe}}",
+      "note": "The handbook notes that a small FPV airframe can lift a payload several times its own mass; r is the payload-to-airframe ratio."
+    },
+    {
+      "label": "Transit time",
+      "latex": "t = \\frac{d}{v}",
+      "note": "Time to fly a distance d at speed v. At 100 km/h, 10 km takes 6 minutes in still air, ignoring climb and terminal manoeuvre."
+    },
+    {
+      "label": "Expected engagements per stopped attacker",
+      "latex": "\\mathbb{E}[N] = \\frac{1}{p}",
+      "note": "With independent interception attempts each succeeding with probability p, the expected number of engagements to obtain one stop is the reciprocal of p."
+    },
+    {
+      "label": "Cost per stopped attacker",
+      "latex": "C_{\\text{stop}} = \\frac{c_d}{p}",
+      "note": "Multiplying expected engagements by defender cost c_d per engagement gives the average cost to stop one attacker."
+    },
+    {
+      "label": "Cost-exchange ratio",
+      "latex": "X = \\frac{C_{\\text{stop}}}{c_a} = \\frac{c_d}{p\\,c_a}",
+      "note": "A ratio above one means the defense spends more to stop a drone than the attacker spends to launch it."
+    }
+  ],
+  "researchConnections": [
+    "Open-source defense analysis tracks FPV production in commercial and improvised workshops, where airframes, motors, batteries, cameras, and radios are assembled from consumer supply chains rather than specialized factories.",
+    "Counter-UAS research studies how cheap mass interacts with detection, electronic warfare, interceptors, and passive protection; cost-exchange and capacity models connect tactical observations with operations research and reliability theory.",
+    "The handbook's emphasis on trained crews and rapid adaptation reflects a broader lesson from recent conflicts: field feedback loops and operator training can matter as much as the hardware itself."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "introduction",
+  "status": "implemented"
+}

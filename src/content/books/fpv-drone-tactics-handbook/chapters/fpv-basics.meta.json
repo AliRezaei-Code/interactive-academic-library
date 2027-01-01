@@ -1,0 +1,129 @@
+{
+  "id": "fpv-basics",
+  "bookId": "fpv-drone-tactics-handbook",
+  "title": "FPV Drone Basics: Airframe, Links, Performance, and Crew",
+  "subtitle": "What is inside a tactical FPV drone, how its components set the performance envelope, and why a trained crew is part of the weapon system",
+  "chapterLabel": "Chapter II · FPV Drone Basics",
+  "pageRefs": "Ch. II, pp. 4–5",
+  "estimatedMinutes": 28,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "II"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Distance, speed, and time relationships"
+    },
+    {
+      "label": "Energy and power: energy equals power multiplied by time"
+    },
+    {
+      "label": "Percentages and basic unit conversion between km/h and m/s"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "fpv-airframe-components",
+      "label": "FPV airframe and components",
+      "description": "Frame, motors, propellers, flight controller, electronic speed controllers, camera, video transmitter, command receiver, battery, and antenna set that together make a flyable FPV aircraft."
+    },
+    {
+      "id": "live-video-loop",
+      "label": "Live video and control links",
+      "description": "The operator sees a real-time camera feed and sends control commands; latency and link quality sit directly inside the guidance loop."
+    },
+    {
+      "id": "endurance-payload-tradeoff",
+      "label": "Endurance and payload trade-off",
+      "description": "Battery energy limits flight time. Carrying a larger payload or flying faster draws more power and shortens endurance, which is why representative FPV figures cluster around 7–10 minutes."
+    },
+    {
+      "id": "modularity-adaptation",
+      "label": "Modularity and rapid adaptation",
+      "description": "Because FPV airframes use interchangeable commercial components, crews can reconfigure antennas, radios, cameras, motors, batteries, and payloads quickly to adapt to electronic warfare and mission needs."
+    },
+    {
+      "id": "fpv-crew-roles",
+      "label": "FPV crew roles",
+      "description": "A typical crew pairs a senior crew member with an FPV operator, a munitions specialist, and a reconnaissance-drone operator; preparation speed and coordination depend on trained roles."
+    }
+  ],
+  "objectives": [
+    "List the main components of a typical FPV drone and explain the function of each.",
+    "State the handbook's listed advantages and disadvantages of FPV drones compared with ordinary quadcopters.",
+    "Recall the handbook's representative technical characteristics for a typical 7-inch FPV drone.",
+    "Compute maximum and reserve-adjusted range from speed, endurance, and reserve fraction.",
+    "Compute turnaround time and sustained sortie rate for an FPV crew, and explain why crew training and roles matter."
+  ],
+  "definitions": [
+    {
+      "term": "First-person-view (FPV) drone",
+      "symbol": "\\text{FPV}",
+      "meaning": "An unmanned aerial vehicle equipped with a video camera that transmits a real-time image to goggles or a helmet, so the operator controls the aircraft from a first-person perspective."
+    },
+    {
+      "term": "Flight controller",
+      "meaning": "The onboard computer that reads gyroscopes and accelerometers and stabilizes the airframe by adjusting motor commands many times per second."
+    },
+    {
+      "term": "Electronic speed controller (ESC)",
+      "meaning": "The power electronics that convert battery voltage into the timed three-phase currents that spin each brushless motor at the commanded speed."
+    },
+    {
+      "term": "Video transmitter and antenna",
+      "symbol": "VTX",
+      "meaning": "The transmitter and antenna that send the camera picture from the drone to the operator's goggles or monitor; the command receiver and its antenna carry stick inputs in the opposite direction."
+    },
+    {
+      "term": "Effective range with reserve",
+      "symbol": "R_{\\text{eff}} = v E (1-r)",
+      "meaning": "Distance the drone can cover outbound when speed is v, endurance is E, and a fraction r of the flight time is held back as reserve for wind, search, or recovery."
+    },
+    {
+      "term": "Turnaround time",
+      "symbol": "T_c = t_{\\text{prep}} + t_{\\text{fly}} + t_{\\text{reload}}",
+      "meaning": "Time from one launch to the next launch by the same crew: preparation, flight, and reloading or reanimating a fresh airframe."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Maximum kinematic range",
+      "latex": "R_{\\max} = v E",
+      "note": "Distance covered if the drone flies at speed v for its entire endurance E in still air, with no reserve or manoeuvre allowance."
+    },
+    {
+      "label": "Reserve-adjusted effective range",
+      "latex": "R_{\\text{eff}} = v E (1-r)",
+      "note": "Hold back a fraction r of the endurance as reserve. For a 10-minute flight at 100 km/h, a 25 percent reserve cuts maximum range from 16.7 km to 12.5 km."
+    },
+    {
+      "label": "Sustained sortie rate for one crew",
+      "latex": "S = \\frac{60}{t_{\\text{prep}} + t_{\\text{fly}} + t_{\\text{reload}}}",
+      "note": "Sorties per hour for one crew assuming the process repeats without overlap. Times are in minutes."
+    },
+    {
+      "label": "Flight share of the cycle",
+      "latex": "u_{\\text{fly}} = \\frac{t_{\\text{fly}}}{T_c}",
+      "note": "Fraction of wall-clock time the crew spends with a drone in the air; the rest is preparation and reloading."
+    },
+    {
+      "label": "Speed conversion",
+      "latex": "v_{\\mathrm{m/s}} = \\frac{v_{\\mathrm{km/h}}}{3.6}",
+      "note": "100 km/h equals 27.78 m/s and 120 km/h equals 33.33 m/s, the speed band most often quoted in the handbook."
+    }
+  ],
+  "researchConnections": [
+    "Battery energy density, motor and propeller efficiency, and airframe mass determine endurance; improvements in lithium-ion or lithium-polymer cells and efficient propulsion directly affect tactical reach.",
+    "Radio link research covers antenna placement, video latency, frequency agility, and relay drones; fiber-optic control replaces the radio link with a physical fibre at the cost of tether handling and range constraints.",
+    "Human-factors work studies operator workload, training time, and crew coordination, because an FPV drone is a pilot-in-the-loop system whose performance depends on perception, reaction time, and practice."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "fpv-basics",
+  "status": "implemented"
+}

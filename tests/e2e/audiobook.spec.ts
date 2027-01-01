@@ -18,11 +18,11 @@ async function getAudioState(page: Page) {
 }
 
 test.describe('audiobook & lecture mode', () => {
-  test('audiobook library lists all 116 lectures and plays generated audio in the persistent player', async ({ page }) => {
+  test('audiobook library lists all 120 lectures and plays generated audio in the persistent player', async ({ page }) => {
     const errors = trackErrors(page);
     await gotoHash(page, '/audiobook');
     await expect(page.locator('.audio-hero h1')).toContainText('University lectures');
-    await expect(page.locator('.lecture-card')).toHaveCount(116);
+    await expect(page.locator('.lecture-card')).toHaveCount(120);
     await expect(page.getByText('Generated MP3').first()).toBeVisible();
     const playBtn = page.locator('.lecture-card').filter({ hasText: 'The Principle of Least Action' }).getByRole('button', { name: /Play The Principle of Least Action/ }).first();
     await playBtn.click();
@@ -194,6 +194,45 @@ test.describe('audiobook & lecture mode', () => {
     await expect(page.getByText(/Audio-only mode is designed to be understood/)).toBeVisible();
     await page.locator('.seg-control').getByRole('button', { name: 'Transcript + visuals' }).click();
     await expect(page.locator('.transcript')).toBeVisible();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('closing the audiobook player stops playback, saves position, and can be reopened', async ({ page }) => {
+    const errors = trackErrors(page);
+    await gotoHash(page, `/lecture/${BOOK}/${LECTURE}`);
+    await waitForAudioReady(page);
+    await expect(page.locator('.player')).toBeVisible();
+    await expect(page.locator('.app-main.has-player')).toHaveCount(1);
+    await page.locator('.player').getByRole('button', { name: 'Play', exact: true }).click();
+    await page.waitForFunction(() => {
+      const a = document.querySelector('audio') as HTMLAudioElement;
+      return a && !a.paused && a.currentTime > 0.15;
+    });
+    await setRange(page.locator('.player input.seek'), 60);
+    await page.waitForTimeout(250);
+    const beforeClose = await getAudioState(page);
+    expect(beforeClose.currentTime).toBeGreaterThan(55);
+    await page.locator('.player').getByRole('button', { name: 'Close audiobook player' }).click();
+    await expect(page.locator('.player')).toHaveCount(0);
+    await expect(page.locator('.app-main.has-player')).toHaveCount(0);
+    await page.waitForFunction(() => Boolean((document.querySelector('audio') as HTMLAudioElement)?.paused));
+    // Position is saved and the lecture can be resumed from the audiobook page.
+    await gotoHash(page, '/audiobook');
+    const card = page.locator('.book-card').filter({ hasText: 'The Principle of Least Action' }).first();
+    await expect(card).toContainText(/Resume at 1:0/);
+    await card.getByRole('button', { name: 'Resume' }).click();
+    await expect(page.locator('.player')).toBeVisible();
+    await waitForAudioReady(page);
+    const reopened = await getAudioState(page);
+    expect(reopened.paused).toBe(false);
+    expect(reopened.currentTime).toBeGreaterThan(40);
+    // Close is available and works at mobile width too.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const closeBtn = page.locator('.player').getByRole('button', { name: 'Close audiobook player' });
+    await expect(closeBtn).toBeVisible();
+    await closeBtn.click();
+    await expect(page.locator('.player')).toHaveCount(0);
+    await page.waitForFunction(() => Boolean((document.querySelector('audio') as HTMLAudioElement)?.paused));
     expect(errors, errors.join('\n')).toEqual([]);
   });
 

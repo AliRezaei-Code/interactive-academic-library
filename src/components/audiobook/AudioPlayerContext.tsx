@@ -33,6 +33,7 @@ interface AudioPlayerContextValue {
   prevLecture: () => void;
   cycleRepeat: () => void;
   retryAudio: () => void;
+  closePlayer: () => void;
 }
 
 const AudioPlayerContext = createContext<AudioPlayerContextValue | null>(null);
@@ -811,6 +812,22 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     audio.load();
   }
 
+  const closePlayer = useCallback(() => {
+    const st = useAudioStore.getState();
+    const audio = audioRef.current;
+    const savedTime = live.current.hasAudio && audio ? audio.currentTime : st.currentTime;
+    if (audio && !audio.paused) audio.pause();
+    stopSynthRef.current();
+    clearRecallTimer();
+    if (st.current) persistPosition(savedTime, st.segmentId ?? undefined);
+    pendingSeekRef.current = null;
+    autoplayRef.current = false;
+    st.clearSleepTimer();
+    setPlaying(false);
+    setError(null);
+    st.clearCurrent();
+  }, [clearRecallTimer, persistPosition]);
+
   // Keyboard shortcuts (ignore while typing or when overlays are open)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -876,7 +893,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
 
   const value: AudioPlayerContextValue = {
     audioRef, lecture, narration, fullSegments, queueSegments, activeSegment, activeQueueIndex, playing, synthMode, hasAudio, error,
-    recallPauseUntil, sleepRemainingMs, playLecture, playSegment, togglePlay, pause, play, seekTo, skip, nextLecture, prevLecture, cycleRepeat, retryAudio,
+    recallPauseUntil, sleepRemainingMs, playLecture, playSegment, togglePlay, pause, play, seekTo, skip, nextLecture, prevLecture, cycleRepeat, retryAudio, closePlayer,
   };
 
   return (

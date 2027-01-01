@@ -26,8 +26,8 @@ describe('curriculum manifests', () => {
     expect(curriculum.totals.pages).toBe(41928);
   });
 
-  it('has 116 implemented modules mapped to real TOC nodes', () => {
-    expect(library.modules).toHaveLength(116);
+  it('has 120 implemented modules mapped to real TOC nodes', () => {
+    expect(library.modules).toHaveLength(120);
     const implementedBooks = new Set(library.modules.map((m: { bookId: string }) => m.bookId));
     expect(implementedBooks.size).toBe(75);
     for (const mod of library.modules) {
@@ -114,7 +114,7 @@ describe('chapter metadata and MDX', () => {
       // Why levels: 4 depth levels
       expect((mdx.match(/<WhyLevel\b/g) ?? []).length).toBeGreaterThanOrEqual(4);
     }
-    expect(exerciseIds.size).toBe(452);
+    expect(exerciseIds.size).toBe(466);
   });
 
   it('every narration script is complete, spoken-language, and has active recall + controls', () => {

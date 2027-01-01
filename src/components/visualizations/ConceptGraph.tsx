@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, RotateCcw, ZoomIn } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force';
 import conceptsData from '../../content/concepts.json';
 import type { ConceptNode } from '../../engine/content/types';
@@ -29,6 +29,27 @@ interface GLink extends SimulationLinkDatum<GNode> {
 const CONCEPTS = conceptsData as unknown as Concept[];
 const W = 1000;
 const H = 640;
+const MIN_ZOOM = 0.7;
+const MAX_ZOOM = 4;
+const ZOOM_STEP = 1.25;
+
+interface GraphView {
+  zoom: number;
+  x: number;
+  y: number;
+}
+
+function clampView(next: GraphView): GraphView {
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next.zoom));
+  const width = W / zoom;
+  const height = H / zoom;
+  if (zoom <= 1) return { zoom, x: (W - width) / 2, y: (H - height) / 2 };
+  return {
+    zoom,
+    x: Math.max(0, Math.min(W - width, next.x)),
+    y: Math.max(0, Math.min(H - height, next.y)),
+  };
+}
 
 export const DOMAIN_COLORS: Record<string, string> = {
   mathematics: 'var(--viz-blue)',
@@ -52,6 +73,11 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
   const nodesRef = useRef<GNode[]>([]);
   const linksRef = useRef<GLink[]>([]);
   const dragRef = useRef<string | null>(null);
+  const panRef = useRef<{ pointerId: number; startX: number; startY: number; viewX: number; viewY: number; moved: boolean } | null>(null);
+  const [panning, setPanning] = useState(false);
+  const [view, setView] = useState<GraphView>({ zoom: 1, x: 0, y: 0 });
+  const viewRef = useRef(view);
+  viewRef.current = view;
   const [layoutSeed, setLayoutSeed] = useState(0);
 
   const byId = useMemo(() => new Map(CONCEPTS.map((c) => [c.id, c])), []);
@@ -134,6 +160,50 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
     return [p.x, p.y];
   };
 
+  const applyZoom = (targetZoom: number, anchor?: [number, number]) => {
+    setView((prev) => {
+      const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom));
+      if (Math.abs(zoom - prev.zoom) < 1e-5) return prev;
+      const oldW = W / prev.zoom;
+      const oldH = H / prev.zoom;
+      const newW = W / zoom;
+      const newH = H / zoom;
+      const ax = anchor ? anchor[0] : prev.x + oldW / 2;
+      const ay = anchor ? anchor[1] : prev.y + oldH / 2;
+      const fx = (ax - prev.x) / oldW;
+      const fy = (ay - prev.y) / oldH;
+      return clampView({ zoom, x: ax - fx * newW, y: ay - fy * newH });
+    });
+  };
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const prev = viewRef.current;
+      const oldW = W / prev.zoom;
+      const oldH = H / prev.zoom;
+      const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const anchorX = prev.x + fx * oldW;
+      const anchorY = prev.y + fy * oldH;
+      const zoomTarget = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      if (Math.abs(zoomTarget - prev.zoom) < 1e-5) return;
+      const newW = W / zoomTarget;
+      const newH = H / zoomTarget;
+      setView(clampView({
+        zoom: zoomTarget,
+        x: anchorX - fx * newW,
+        y: anchorY - fy * newH,
+      }));
+    };
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }, []);
+
   const onNodeDown = (node: GNode) => (e: React.PointerEvent) => {
     e.stopPropagation();
     e.preventDefault();
@@ -144,7 +214,36 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
     simRef.current?.alphaTarget(0.25).restart();
     svgRef.current?.setPointerCapture(e.pointerId);
   };
+  const onBackgroundDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (dragRef.current) return;
+    panRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      viewX: viewRef.current.x,
+      viewY: viewRef.current.y,
+      moved: false,
+    };
+    setPanning(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
   const onMove = (e: React.PointerEvent) => {
+    const pan = panRef.current;
+    if (pan && pan.pointerId === e.pointerId) {
+      const dxPx = e.clientX - pan.startX;
+      const dyPx = e.clientY - pan.startY;
+      if (Math.hypot(dxPx, dyPx) > 3) pan.moved = true;
+      if (!pan.moved) return;
+      const svg = svgRef.current;
+      const curView = viewRef.current;
+      if (!svg || curView.zoom <= 1) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dxWorld = dxPx * (W / curView.zoom) / rect.width;
+      const dyWorld = dyPx * (H / curView.zoom) / rect.height;
+      setView(clampView({ zoom: curView.zoom, x: pan.viewX - dxWorld, y: pan.viewY - dyWorld }));
+      return;
+    }
     const id = dragRef.current;
     if (!id) return;
     const node = nodesRef.current.find((n) => n.id === id);
@@ -153,7 +252,13 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
     node.fx = Math.max(20, Math.min(W - 20, x));
     node.fy = Math.max(20, Math.min(H - 20, y));
   };
-  const onUp = () => {
+  const onUp = (e?: React.PointerEvent) => {
+    const pan = panRef.current;
+    if (pan) {
+      if (!pan.moved) setSelectedId(null);
+      panRef.current = null;
+      setPanning(false);
+    }
     const id = dragRef.current;
     if (id) {
       const node = nodesRef.current.find((n) => n.id === id);
@@ -161,6 +266,9 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
     }
     dragRef.current = null;
     simRef.current?.alphaTarget(0);
+    if (e && e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
   };
 
   const nodes = nodesRef.current;
@@ -185,8 +293,17 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
           </div>
           <button type="button" className="preset-btn" onClick={() => { setSelectedId(null); setLayoutSeed((s) => s + 1); }} style={{ height: 28 }}><RotateCcw size={11} style={{ display: 'inline', verticalAlign: -1, marginRight: 4 }} />Re-layout</button>
         </div>
-        <div className="graph-canvas">
-          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Interactive concept dependency graph" onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerDown={() => { if (!dragRef.current) setSelectedId(null); }}>
+        <div className={`graph-canvas${panning ? ' panning' : ''}`}>
+          <svg
+            ref={svgRef}
+            viewBox={`${view.x} ${view.y} ${W / view.zoom} ${H / view.zoom}`}
+            role="img"
+            aria-label="Interactive concept dependency graph"
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            onPointerDown={onBackgroundDown}
+          >
             {links.map((l, i) => {
               const ends = linkEnds(l);
               if (!ends) return null;
@@ -224,13 +341,19 @@ export function ConceptGraph({ initialSelected }: { initialSelected?: string }) 
               );
             })}
           </svg>
+          <div className="graph-zoom" role="group" aria-label="Graph zoom controls">
+            <button type="button" onClick={() => applyZoom(view.zoom / ZOOM_STEP)} disabled={view.zoom <= MIN_ZOOM + 1e-5} aria-label="Zoom out" title="Zoom out"><ZoomOut size={14} /></button>
+            <span className="graph-zoom-level" aria-live="polite">{Math.round(view.zoom * 100)}%</span>
+            <button type="button" onClick={() => applyZoom(view.zoom * ZOOM_STEP)} disabled={view.zoom >= MAX_ZOOM - 1e-5} aria-label="Zoom in" title="Zoom in"><ZoomIn size={14} /></button>
+            <button type="button" onClick={() => setView({ zoom: 1, x: 0, y: 0 })} disabled={view.zoom === 1 && view.x === 0 && view.y === 0} aria-label="Reset zoom" title="Reset zoom"><RotateCcw size={13} /></button>
+          </div>
           <div className="graph-legend">
             {Object.keys(DOMAIN_LABELS).map((d) => <span key={d}><i style={{ background: DOMAIN_COLORS[d] }} /> {DOMAIN_LABELS[d]}</span>)}
-            <span style={{ marginLeft: 4 }}>drag nodes · click to inspect</span>
+            <span style={{ marginLeft: 4 }}>drag nodes · scroll or use +/− to zoom · drag background to pan</span>
           </div>
         </div>
         <div className="note-line" style={{ marginTop: 8 }}>
-          Edges point from prerequisite to dependent concept. Node size grows with the number of direct dependencies; click a node to trace its prerequisites and what depends on it.
+          Edges point from prerequisite to dependent concept. Node size grows with the number of direct dependencies; click a node to trace its prerequisites and what depends on it. Zoom in to separate crowded labels, then drag the background to move around.
         </div>
       </div>
 

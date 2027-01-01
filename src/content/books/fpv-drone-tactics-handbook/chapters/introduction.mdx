@@ -1,0 +1,283 @@
+export const costSteps = [
+  {
+    op: 'Count the expected number of attempts until one succeeds',
+    from: String.raw`N \sim \text{geometric}(p)`,
+    to: String.raw`\mathbb{E}[N] = \sum_{k=1}^{\infty} k(1-p)^{k-1}p = \frac{1}{p}`,
+    why: String.raw`Each interception attempt is an independent trial with success probability $p$. The probability that the first success happens on attempt $k$ is $(1-p)^{k-1}p$. Summing $k$ times that probability over all $k$ gives the mean number of attempts, which simplifies to $1/p$. A reliable interceptor with $p=0.8$ therefore needs $1.25$ engagements on average, while $p=0.5$ needs two.`,
+  },
+  {
+    op: 'Multiply expected engagements by the cost of one engagement',
+    from: String.raw`C_{\text{stop}} = \mathbb{E}[N]\,c_d`,
+    to: String.raw`C_{\text{stop}} = \frac{c_d}{p}`,
+    why: String.raw`Here $c_d$ is the full defender cost of one engagement: interceptor, fire-control time, crew, and any consumable. Substituting the expected count gives the average cost to obtain one stop. The relation is linear in cost and reciprocal in success probability, so a 20 percent drop in $p$ is a 25 percent rise in cost per stop.`,
+    identity: String.raw`\mathbb{E}[N] = \frac{1}{p}`,
+  },
+  {
+    op: 'Compare defense cost with attacker airframe cost',
+    from: String.raw`X = \frac{C_{\text{stop}}}{c_a}`,
+    to: String.raw`X = \frac{c_d}{p\,c_a}`,
+    why: String.raw`If an attacker's FPV drone costs $c_a$, then $X$ measures how many attacker airframes equal the defender's average spending per stop. When $X$ is much larger than one, a budget-limited defender pays heavily for every interception while the attacker can replace losses cheaply. The ratio is a planning indicator, not a verdict: the defender is protecting people and assets that have value beyond the drone's price.`,
+    geometry: String.raw`Suppose $c_d=12{,}000$ dollars, $p=0.75$, and $c_a=800$ dollars. Then $C_{\text{stop}}=16{,}000$ dollars and $X=20$: one stop costs about the price of twenty airframes.`,
+  },
+  {
+    op: 'Add the effect of simultaneous attackers',
+    from: String.raw`P_{\text{leak}} = 1-p^n`,
+    to: String.raw`P_{\text{leak}} = 1-(1-q)^n`,
+    why: String.raw`If $n$ attackers arrive together and each is stopped independently with probability $p$, the chance that at least one leaks is $1-p^n$. Writing the single-drone survival probability as $q=1-p$ makes the same point from the attacker's side. Cost-exchange alone is incomplete because cheap mass also multiplies the number of simultaneous choices the defender must make.`,
+  },
+];
+
+<PrereqNote>
+This chapter uses only distance equals speed times time, percentages, and the complement rule for independent events. If the geometric-series step in the derivation looks unfamiliar, read it as a weighted average: the expected number of attempts is the sum of each possible attempt count multiplied by its probability. A calculator is enough for every exercise.
+</PrereqNote>
+
+The source handbook opens with a clear claim: analysis of large-scale use of FPV drones shows that their role in combat has grown substantially as an effective means of precision fire. A small airframe, in the handbook's example, can lift a load several times its own weight and carry it to a target at about 100 km/h over a distance of up to 10 km. In percentage terms, kamikaze drones gradually took a leading place — the source quotes up to 70 percent — in causing losses of personnel and equipment in the tactical depth. The source stresses that this pattern is characteristic of all sides of the armed conflict, not one side only.
+
+The handbook then lists the technological developments that widened the repertoire of FPV missions: greater range and flight time, larger carried payloads, improved resistance to electronic warfare, operation in limited visibility, a wider assortment of ammunition types, intelligent target acquisition and tracking, and specialized unmanned-systems test centres and operator training. Those changes turned a single improvised weapon into a family of tactical systems. It is this combination of cheap mass, precision, and rapid iteration — not any one specification — that makes FPV drones a defensive problem worth studying carefully.
+
+<SourceRef>Handbook: Enemy FPV Drone Tactics (Illustrated) and Countermeasures, English edition, 2024, Ch. I, p. 3.</SourceRef>
+
+<Intuition>
+Imagine a weapon that costs less than a used car, can be assembled from consumer electronics, and lets a remote pilot see exactly what it sees. That combination changes more than the price of a missile. It changes how many attempts are affordable, how fast a target can be engaged once it is seen, and how many directions a defender must watch at once. The handbook's introduction is describing a shift from scarce precision weapons to abundant, attritable ones. When precision becomes cheap, the defender can no longer assume that only a few high-value targets are at risk. Every vehicle, shelter, trench, and group of people within reach becomes a potential target, and every service member has to understand the basic countermeasures.
+</Intuition>
+
+The first quantitative surprise in the handbook is the payload-to-mass ratio. A typical 7-inch airframe weighs a few kilograms, yet the source gives a payload capacity of up to 2.5 kg and notes that some designs lift several times their own mass. That is possible because the airframe is mostly battery, motors, and a light frame; it does not need armour, life support, or a return flight. The trade-off appears immediately in endurance: carrying more mass draws more power and shortens flight time. The FPV lab below makes that envelope concrete. Change the airframe mass, payload ratio, speed, and distance, and watch the payload mass and transit time update live.
+
+<InteractiveEquation
+  title="FPV payload and transit envelope"
+  formula={String.raw`m_p = r\,m_{\text{airframe}}, \qquad t = \frac{d}{v}`}
+  symbols={[
+    { symbol: 'm_{\text{airframe}}', label: 'airframe mass', meaning: 'Mass of the drone without its payload, in kilograms.' },
+    { symbol: 'r', label: 'payload ratio', meaning: 'Payload mass divided by airframe mass. The handbook notes that an FPV drone can lift several times its own weight, though endurance falls as payload rises.' },
+    { symbol: 'm_p', label: 'payload mass', meaning: 'Computed payload capacity or carried mass in kilograms.' },
+    { symbol: 'v', label: 'flight speed', meaning: 'Average speed toward the target; the source quotes up to about 120 km/h and uses 100 km/h in its introduction.' },
+    { symbol: 'd', label: 'distance', meaning: 'Distance from launch to target; the handbook quotes a representative range up to 10 km without a relay.' },
+    { symbol: 't', label: 'transit time', meaning: 'Time to cover distance d at speed v, ignoring climb and terminal manoeuvre.' },
+  ]}
+  controls={[
+    { key: 'mass', label: 'Airframe mass', min: 0.5, max: 4, step: 0.1, defaultValue: 1.5, unit: 'kg', format: (v) => v.toFixed(1) },
+    { key: 'ratio', label: 'Payload ratio r', min: 0.5, max: 3, step: 0.1, defaultValue: 1.5, format: (v) => v.toFixed(1) },
+    { key: 'speed', label: 'Flight speed v', min: 60, max: 140, step: 1, defaultValue: 100, unit: 'km/h' },
+    { key: 'distance', label: 'Distance d', min: 1, max: 15, step: 0.5, defaultValue: 10, unit: 'km', format: (v) => v.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const payload = v.mass * v.ratio;
+    const speedMs = v.speed / 3.6;
+    const minutes = (v.distance / v.speed) * 60;
+    return [
+      { label: 'Payload mass', value: `${payload.toFixed(2)} kg`, tone: 'accent' },
+      { label: 'Payload as share of total', value: `${((payload / (payload + v.mass)) * 100).toFixed(1)}%` },
+      { label: 'Speed in SI units', value: `${speedMs.toFixed(1)} m/s` },
+      { label: 'Transit time', value: `${minutes.toFixed(1)} min`, tone: minutes <= 8 ? 'green' : 'red' },
+      { label: 'Total mass at launch', value: `${(payload + v.mass).toFixed(2)} kg` },
+    ];
+  }}
+  note="At the default settings, a 1.5 kg airframe carries 2.25 kg at 100 km/h and reaches a target 10 km away in 6.0 minutes. These are kinematic estimates: real endurance is limited by battery energy and falls as payload increases."
+/>
+
+The second surprise is economic. The handbook notes that FPV drones are cheap relative to the targets and munitions they replace. It quotes an average unit price of 40–50 thousand rubles for the basic airframe in its own market context, but the exact number matters less than the ratio: a defender's radar, interceptor, or guided missile may cost dozens or hundreds of times more than the attacker's airframe. That asymmetry does not mean defense is impossible. It means defense must be judged by how much capability it buys per unit cost, how many simultaneous attackers it can handle, and whether it protects something whose value exceeds the exchange cost.
+
+<InteractiveEquation
+  title="Cost exchange and salvo leakage"
+  formula={String.raw`C_{\text{stop}}=\frac{c_d}{p}, \qquad X=\frac{c_d}{p\,c_a}, \qquad P_{\text{leak}}=1-p^n`}
+  symbols={[
+    { symbol: 'c_a', label: 'attacker airframe cost', meaning: 'Cost of one FPV drone, including airframe and basic payload, to the attacker.' },
+    { symbol: 'c_d', label: 'defender engagement cost', meaning: 'Full cost to the defender of one engagement attempt: interceptor, crew time, sensors, or consumed consumables.' },
+    { symbol: 'p', label: 'interception probability', meaning: 'Probability that one engagement stops one attacker, assumed independent between attempts and attackers.' },
+    { symbol: 'C_{\text{stop}}', label: 'cost per stopped attacker', meaning: 'Average defender spending required to obtain one interception success.' },
+    { symbol: 'X', label: 'cost-exchange ratio', meaning: 'Defender cost per stop divided by attacker airframe cost. Values much larger than one favour the attacker on pure cost.' },
+    { symbol: 'n', label: 'attackers in one salvo', meaning: 'Number of independent attackers arriving in the same engagement window.' },
+    { symbol: 'P_{\text{leak}}', label: 'breach probability', meaning: 'Probability that at least one of n attackers is not stopped.' },
+  ]}
+  controls={[
+    { key: 'ca', label: 'FPV cost cₐ', min: 300, max: 3000, step: 50, defaultValue: 800, unit: 'USD' },
+    { key: 'cd', label: 'Defender cost per engagement c_d', min: 2000, max: 50000, step: 500, defaultValue: 12000, unit: 'USD' },
+    { key: 'p', label: 'Interception probability p', min: 0.3, max: 0.98, step: 0.01, defaultValue: 0.75, format: (v) => v.toFixed(2) },
+    { key: 'n', label: 'Attackers in salvo n', min: 1, max: 12, step: 1, defaultValue: 6 },
+  ]}
+  readout={(v) => {
+    const expectedEngagements = 1 / v.p;
+    const costPerStop = v.cd / v.p;
+    const ratio = costPerStop / v.ca;
+    const leak = 1 - Math.pow(v.p, v.n);
+    return [
+      { label: 'Expected engagements per stop', value: expectedEngagements.toFixed(2) },
+      { label: 'Cost per stopped attacker', value: `$${Math.round(costPerStop).toLocaleString('en-US')}`, tone: 'accent' },
+      { label: 'Cost-exchange ratio X', value: `${ratio.toFixed(1)}× airframe cost`, tone: ratio > 10 ? 'red' : 'green' },
+      { label: 'Salvo breach probability', value: `${(leak * 100).toFixed(1)}%`, tone: leak > 0.3 ? 'red' : 'green' },
+      { label: 'Expected leakers', value: `${(v.n * (1 - v.p)).toFixed(2)} of ${v.n}`, small: true },
+    ];
+  }}
+  note="At the defaults, one stop takes 1.33 engagements and $16,000 of defender effort — 20 times the $800 airframe cost — while a six-drone salvo still has an 82.2 percent chance that at least one gets through. Raising p lowers both cost per stop and leakage; lowering engagement cost improves the exchange ratio."
+/>
+
+<Derivation title="From interception attempts to cost per stop" steps={costSteps} />
+
+The worked example below shows how to use the formulas in a planning discussion. The point is not to produce a precise budget number, because real interceptor costs and success probabilities depend on sensors, geometry, rules of engagement, and the type of target. The point is to compare two proposed defenses on the same footing: what probability do they achieve, what do they cost per success, and how do they behave when the attacker sends several drones at once?
+
+<WorkedExample title="Cost per stop and salvo leakage for a hypothetical interceptor" difficulty="Basic">
+
+A defender fields an interceptor that costs $9,000 per engagement and stops a given FPV drone with probability $p=0.80$. The attacker's airframe costs $600. Find the expected number of engagements per stop, the average defender cost per stopped drone, the cost-exchange ratio, and the probability that at least one of six independent attackers gets through.
+
+<Step n={1} title="Compute expected engagements">
+For independent attempts with success probability $p=0.80$, the expected number of engagements is $\mathbb{E}[N]=1/p=1/0.80=1.25$.
+</Step>
+
+<Step n={2} title="Compute cost per stopped attacker">
+Multiplying by the engagement cost gives $C_{\text{stop}}=c_d/p=9000/0.8=11{,}250$ dollars per stop.
+</Step>
+
+<Step n={3} title="Compare with the attacker's airframe cost">
+The exchange ratio is $X=11{,}250/600=18.75$. On pure cost, the defender spends roughly nineteen airframes' worth of effort for each stop.
+</Step>
+
+<Step n={4} title="Evaluate a six-drone salvo">
+With $n=6$ independent attackers, the probability that all six are stopped is $p^6=0.8^6=0.2621$. The breach probability is $1-0.2621=0.7379$, or 73.8 percent.
+</Step>
+
+<Step n={5} title="Interpret the result">
+The interceptor works well against one drone, yet the exchange ratio and salvo leakage both favour a cheaper, more distributed defense. This is why the handbook stresses layered protection, concealment, dispersal, and warning rather than relying on a single expensive interceptor.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="A high intercept probability can still be a poor exchange">
+Suppose a defender has a superb interceptor with $p=0.95$, but each engagement costs $50,000, while the attacker's FPV drone costs $500. The cost per stop is $C_{\text{stop}}=50{,}000/0.95=52{,}631$ dollars, so $X=105.3$. Stopping ten drones in expectation costs over half a million dollars of interceptor effort, while the attacker's ten airframes cost only $5,000. If the defender cannot afford many such engagements, the attacker can win by saturating the budget even when most individual drones are shot down. The counterexample does not say the interceptor is useless; it says that cost per stop and capacity, not hit probability alone, determine whether a defense scales.
+</Counterexample>
+
+<Definition term="Attritable mass">
+Attritable mass is the ability to field enough cheap platforms that losing several is acceptable. The handbook's introduction describes how FPV drones achieved this status through low cost, simple production, modular components, and tolerance for one-way missions. Attritable mass changes the defender's problem from stopping a rare precision weapon to handling many simultaneous, individually inexpensive threats.
+</Definition>
+
+The handbook's closing chapter returns to this theme. It argues that the demand for trained and equipped kamikaze-drone crews exceeds the supply available, that innovation will keep producing new technical solutions and new countermeasures — electronic, optical, mechanical, and others — and that separate structural units will emerge for both employing drones and fighting them. It predicts that in the near term, elements of counter-drone protection will concern every service member in combat units. The competition between the drone and the anti-drone, in the source's words, is only beginning.
+
+<Definition term="Tactical depth">
+Tactical depth is the zone behind the forward edge of battle where units organize fires, move reserves, evacuate casualties, and stage supplies. The introduction's claim that kamikaze drones account for up to 70 percent of losses in this zone is significant because it means FPV threats reach well beyond the immediate front line and affect logistics, command, and rear-area movement.
+</Definition>
+
+<Rigor>
+The handbook's introduction mixes quantitative and qualitative claims. The numerical statements — a payload several times the airframe mass, speeds around 100–120 km/h, ranges up to 10 km, average unit prices around 40–50 thousand rubles in the source's market, and up to 70 percent of tactical-depth losses — are illustrative figures from one conflict and one supply base, not universal constants. The qualitative claim is more durable: commercial components, modular assembly, and one-way missions lower the cost of precision enough to support mass employment. From a systems perspective, the relevant state variables are the attacker's production rate and unit cost, the defender's detection and interception capacity, the engagement probability under geometry and electronic warfare, and the time available in each attack window. The simple relations in this chapter are first-order planning tools for reasoning about those variables; measured data and field validation are required before applying them to real procurement.
+</Rigor>
+
+## 2. From cheap components to tactical change
+
+Why did a technology built from hobby parts become strategically important? The handbook's answer is a list of practical developments: longer range and flight time, larger payloads, better resistance to electronic warfare, operation in poor visibility, more ammunition types, automatic target tracking, and dedicated test and training centres. Each item attacks a different limit. Longer range pushes the threat deeper behind the front. Larger payloads make a single hit more destructive. Electronic-warfare resistance keeps the pilot connected when jamming is present. Better sensors and tracking allow strikes at night and in smoke or bad weather. More ammunition types let crews match the effect to the target — armour, personnel in cover, shelters, vehicles, or supplies.
+
+The same list also explains why the threat evolves quickly. FPV airframes are built from components that improve on commercial timescales: motors, batteries, cameras, video transmitters, flight controllers, and carbon fibre. When one component improves, crews can integrate it without redesigning an entire factory. The handbook emphasizes modularity as an advantage over conventional quadcopters, because it lets operators change configuration and settings quickly. That short iteration loop is difficult for a defender to match with long procurement cycles.
+
+## 3. Why defense becomes everyone's job
+
+If precision strike is scarce, a defender can concentrate protection around a few high-value assets and leave the rest to chance. If precision strike is cheap and ubiquitous, that strategy breaks down. The handbook's conclusion is explicit: while specialist units will be created to employ drones and to fight them, individual elements of counter-drone protection will touch every service member. That is a statement about probability and exposure. When many cheap attackers are available, every vehicle, trench, shelter, and movement route has a non-zero chance of being observed or struck.
+
+The practical consequences are not exotic. They are the habits that appear throughout the handbook's final chapter: camouflage and concealment, emissions and light discipline, overhead cover, dispersion, route variation, early warning, and knowing what to do when a drone is heard or seen. These measures are inexpensive, but they only work if they are practised routinely by everyone. A single uncovered vehicle, a column of smoke from a cooking fire, a bright phone screen at night, or a group standing in the open can defeat an otherwise well-designed defensive plan.
+
+<Why question="Why did cheap FPV drones change the economics of defense more than a single expensive precision weapon?">
+  <WhyLevel title="Intuition" depth={1}>
+    A single expensive weapon can be tracked, protected against, and reserved for a few important targets. Ten thousand cheap weapons cannot all be tracked or treated with the same urgency. When each airframe costs a small fraction of what it attacks, the attacker can accept losses and keep coming, while the defender has to protect many places at once.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The cost to stop one attacker is $c_d/p$, so the exchange ratio is $c_d/(p c_a)$. If $c_d$ is large and $c_a$ is small, the ratio becomes huge even when $p$ is high. At the same time, the probability that at least one of $n$ independent attackers leaks is $1-p^n$, which grows rapidly with $n$. Cheap mass therefore hurts the defender twice: through cost per stop and through simultaneous capacity.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Model a defending system with $k$ available engagements in a window and per-engagement success $p$ against $n$ arriving attackers. If $k \le n$ and each engagement is assigned to a distinct attacker, at least $n-k$ attackers survive regardless of $p$, and the expected number of kills is at most $kp$. Raising $p$ improves each shot, but raising capacity $k$ is essential once $n$ exceeds $k$. Cheap attacker mass increases $n$; distributed defense increases $k$; layered passive measures reduce the number of attackers that reach the defended asset; and early warning increases the time window in which $k$ can be applied.
+  </WhyLevel>
+  <WhyLevel title="Research connections" depth={4}>
+    These relationships appear across operations research, reliability theory, and security economics. Reliability models study systems with redundant layers and shared capacity; queueing theory describes how arrival bursts exceed service capacity; and cost-exchange analysis compares defense architectures under budget constraints. Modern counter-UAS research adds sensing and electronic warfare to the picture: passive radio-frequency detection, acoustic arrays, radar micro-Doppler classification, and sensor fusion aim to increase warning time, while electronic attack, interceptors, and passive protection provide different layers of effect.
+  </WhyLevel>
+</Why>
+
+<Misconception belief="FPV drones are just cheap hobby aircraft, so their tactical effect is exaggerated.">
+Correction: the airframe uses commercial components, but its tactical role is not a hobby role. The handbook describes one-way missions, military payloads, modular video and control links, dedicated crews, test centres, and a widening set of employment patterns. Low component cost is precisely what enables mass use and rapid iteration; that is a military-industrial advantage, not evidence that the system is trivial.
+</Misconception>
+
+<Research>
+<ResearchConnection title="Why cost-exchange models need real operational data">
+Cost-exchange calculations are a starting point for defense planning, not a complete theory. They ignore the value of what is protected, the uncertainty in detection and interception, the effect of electronic warfare, the risk to crews, and the difference between one interceptor and a distributed network of sensors and soft-kill systems. Recent open-source work therefore treats counter-UAS as a multi-layer problem: passive sensing and warning, electronic attack, physical hardening, decoys and concealment, interception, and rapid adaptation of tactics. The handbook's contribution is a field-level taxonomy of how cheap FPV drones are actually used; the analytical contribution of this chapter is to translate that taxonomy into a few testable quantities — warning time, leak probability, exchange ratio, and capacity — that can guide further measurement.
+</ResearchConnection>
+</Research>
+
+## 4. Exercises
+
+<Exercise
+  id="fpv-intro-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={16000}
+  tolerance={50}
+  unit="USD"
+  hints={[
+    'Use the cost per stopped attacker formula C_stop = c_d / p.',
+    'The defender cost per engagement is $12,000 and p is 0.75.',
+    'Divide 12,000 by 0.75.',
+  ]}
+  solution={'The cost per stopped attacker is $C_{\\text{stop}}=c_d/p=12{,}000/0.75=16{,}000$ dollars. This is the average defender spending per intercepted drone when each engagement costs $12,000 and succeeds with probability 0.75.'}
+  wrongAnswers={[
+    { value: 12000, explanation: 'That is the cost of a single engagement attempt, not the average cost per successful stop. Because only 75 percent of attempts succeed, the average cost is higher.' },
+    { value: 9000, explanation: 'This multiplies the engagement cost by p instead of dividing. If each attempt succeeds with probability p, you need more than one attempt on average, so divide by p.' },
+  ]}
+>
+A defender's interceptor engagement costs $12,000 and stops a given FPV drone with probability $p=0.75$. What is the average defender cost per stopped attacker in dollars?
+</Exercise>
+
+<Exercise
+  id="fpv-intro-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.5695}
+  tolerance={0.01}
+  unit="dimensionless"
+  hints={[
+    'The breach probability for n independent attackers is 1 - p^n.',
+    'Here n = 8 and p = 0.90. Compute 0.90^8 first.',
+  ]}
+  solution={'For $n=8$ and $p=0.90$, the probability that all eight attackers are stopped is $0.90^8=0.430467$. The breach probability is $1-0.430467=0.569533$, or about 56.95 percent.'}
+  wrongAnswers={[
+    { value: 0.4305, explanation: 'That is p^8, the probability that all eight attackers are stopped. The question asks for the probability that at least one gets through, which is the complement.' },
+    { value: 0.8, explanation: 'That would leave 0.8 as a probability of a breach; 0.8 is not a probability. The breach probability is 1 - p^n.' },
+    { value: 0.1, explanation: 'That is the single-attacker leakage probability 1 - p. With eight independent attackers the probability that at least one leaks is much larger.' },
+  ]}
+>
+Eight independent FPV drones attack a position. If each is intercepted independently with probability $p=0.90$ and engagement capacity is unlimited, what is the probability that at least one gets through? Give a decimal to four places.
+</Exercise>
+
+<Exercise
+  id="fpv-intro-3-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Their airframes are heavier and more expensive than conventional precision munitions.',
+    'They combine low unit cost and consumer-component production with precision video guidance, enabling mass employment and rapid iteration.',
+    'They can only be used against a single type of target and therefore simplify defense.',
+    'They require no operator training, so any untrained person can employ them effectively.',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'The handbook emphasizes low cost, around 40–50 thousand rubles in its market, as a key advantage. Low cost enables mass use.',
+    2: 'The source lists nineteen patterns ranging from strikes and swarms to air defense, mining, reconnaissance, and influence operations — not a single target type.',
+    3: 'The handbook lists the need to select and train operators, with training lasting at least a month, as a disadvantage/constraint.',
+  }}
+  hints={[
+    'Recall the introduction and Chapter II: cheap components, payload several times the airframe mass, video guidance, and modular design.',
+    'Which option explains both mass and precision?',
+  ]}
+  solution={'The handbook argues that FPV drones became important because they combine low cost and modular commercial components with live video guidance and adequate payload, allowing precision strikes in large numbers and rapid adaptation. Training time and short endurance are listed as limitations, not as reasons for their importance.'}
+>
+According to the handbook's introduction and basic-characteristics chapter, which combination best explains why FPV drones became tactically significant?
+</Exercise>
+
+## 5. Synthesis
+
+The handbook's introduction is a compressed argument about a shift in the economics and tempo of tactical strike. FPV drones are cheap, modular, and precise enough to attack point targets in large numbers. Their payload can exceed their own mass, their speed compresses transit time to minutes, and their crews can adapt configurations quickly. The source reports that kamikaze drones rose to a leading share of losses in the tactical depth and expects that trend to continue as range, payload, electronic-warfare resistance, sensors, and training improve.
+
+For a defender, the important consequence is not a single specification but a set of interacting quantities. Warning time depends on detection range and closing speed. Cost per stop depends on engagement cost and interception probability, and the exchange ratio compares that cost with the attacker's airframe price. Salvo leakage depends on the number of simultaneous attackers, so capacity matters alongside accuracy. Because the threat is cheap and numerous, protection cannot be confined to a few specialists or a single expensive system. The rest of this book examines the hardware, the nineteen employment patterns, and the active, passive, and individual countermeasures that make up a layered defense.
+
+<Synthesis title="Introduction at a glance">
+- **Why FPV matters:** low-cost, modular airframes with live video guidance enable precision strike at mass scale.
+- **Representative handbook figures:** payload several times airframe mass, speeds around 100–120 km/h, range up to about 10 km, and up to 70 percent of tactical-depth losses attributed to kamikaze drones in the source's account.
+- **Cost per stop:** $C_{\text{stop}}=c_d/p$; expect more than one engagement when $p\lt 1$.
+- **Exchange ratio:** $X=c_d/(p c_a)$; cheap attacker airframes make pure cost-exchange attrition difficult for the defender.
+- **Salvo effect:** for independent attackers, $P_{\text{leak}}=1-p^n$; cheap mass creates simultaneous capacity pressure.
+- **Defensive implication:** warning, concealment, dispersion, protection, electronic warfare, and interception must be layered across the whole force.
+
+Continue to Chapter II for the airframe components, performance bands, and crew roles, or open the concept graph to connect these ideas to probability, systems engineering, and security economics.
+</Synthesis>

@@ -102,11 +102,11 @@ export const jammingSteps = [
 You need only distance equals speed times time, the complement rule $P(\text{not }A)=1-P(A)$ for independent events, and the natural logarithm. If integration is rusty, read the search derivation as a differential equation whose solution you can verify by differentiating $1-e^{-rt}$. No electronics background is assumed; the jamming section derives every factor it uses.
 </PrereqNote>
 
-The source handbook is organised from the attacker's point of view: it lists basic FPV characteristics, nineteen tactical employment patterns, and a final chapter of countermeasures. This chapter takes the defensive reading. It concentrates on the first three patterns of Chapter III — the direct **Classic** strike, **Free Hunt**, and the **FPV swarm** — and asks what each pattern requires from the attacker, where its timing and information bottlenecks lie, and which countermeasures act on those bottlenecks. The treatment stays at the conceptual and analytical level: patterns are treated as threat archetypes and planning models, not as operational instructions.
+The source handbook is organised from the attacker's point of view: it lists basic FPV characteristics, nineteen tactical employment patterns, and a final chapter of countermeasures. This English edition keeps the full catalogue in view. Sections 1–3 of the tactical chapter — the direct **Classic Strike**, **Free Hunt**, and the **FPV Swarm** — are the backbone of the handbook and repay a quantitative, defensive reading: what does each pattern demand from the attacker, where are its timing and information bottlenecks, and which countermeasures act on those bottlenecks? Sections 4–19 are translated and summarised in Section 6 below as a defensive field guide: each uses the same small airframe in a different role, from assault escort and ambush to booby traps, minelaying, air defense, mother ships, fiber-optic control, indoor reconnaissance, and loudspeaker or leaflet operations. The treatment stays at the conceptual and analytical level: patterns are threat archetypes and planning models, not operational instructions.
 
-Numbers for FPV range, speed, payload, and endurance vary widely between airframes, conflicts, and sources; the figures quoted here are illustrative bands meant to build intuition. Every quantitative result below is a simplified planning model: time-to-impact kinematics, an idealised random-search curve, a jamming margin, and an independent-interception model for saturation. These formulas describe the structure of the problem and help compare defenses; real systems require measured parameters and field validation.
+Numbers for FPV range, speed, payload, and endurance vary widely between airframes, conflicts, and sources; the figures quoted here are illustrative bands from the handbook meant to build intuition. Every quantitative result below is a simplified planning model: time-to-impact kinematics, an idealised random-search curve, a jamming margin, and an independent-interception model for saturation. These formulas describe the structure of the problem and help compare defenses; real systems require measured parameters and field validation.
 
-<SourceRef>Справочник: Тактика применения противником FPV-дронов (в схемах) и способы противодействия, 2024, Ch. II–IV, pp. 4–5, 6–8, 25–31</SourceRef>
+<SourceRef>Handbook: Enemy FPV Drone Tactics (Illustrated) and Countermeasures, English edition, 2024, Ch. II–IV, pp. 4–5, 6–24, 25–31</SourceRef>
 
 ## 1. What an FPV drone is, and what makes it fragile
 
@@ -186,7 +186,7 @@ The widget shows why early detection dominates all later heroics. Doubling detec
 
 ## 3. The Classic pattern: one observer, one vector, one target
 
-In the handbook's first section, «Классика» is the baseline employment pattern: reconnaissance detects a target, an FPV drone is launched, and the pilot flies it to that target, usually with a relatively direct terminal leg and often with a second drone observing or recording. The target is typically fixed or temporarily stopped — a vehicle under cover, a shelter, a firing position, a dugout, or equipment. The strength of the pattern is precision at short reaction time: a cheap airframe can strike a point target that would require many unguided rounds, and the pilot can correct the final approach against a live picture.
+In the handbook's first section, **Classic Strike** is the baseline employment pattern: a reconnaissance drone detects a target and passes its coordinates to an FPV operator, an FPV drone is launched, and the pilot flies it to that target, usually with a relatively direct terminal leg, while the reconnaissance drone records the strike. The target is typically fixed or temporarily stopped — a vehicle under cover, a shelter, a firing position, a dugout, or equipment. The strength of the pattern is precision at short reaction time: a cheap airframe can strike a point target that would require many unguided rounds, and the pilot can correct the final approach against a live picture.
 
 Analytically, the Classic pattern is a chain with five links: find the target, communicate its location to the launch crew, launch and fly to the area, reacquire the target visually, and guide to impact. Each link has a failure mode a defender can exploit. Finding can be defeated by camouflage, concealment, decoys, and light, heat, and radio discipline. Communication and launch can be disrupted by attacking the observer or the launch team, but that is a targeting problem rather than a purely defensive one. Reacquisition can be degraded by smoke, obscuration, movement, and decoys. Terminal guidance can be affected by electronic warfare if the link is radio-controlled, and by physical protection such as overhead netting, cages, berms, and hardened roofs.
 
@@ -194,7 +194,7 @@ The pattern also has a predictable geometry. Because a single drone carries one 
 
 ## 4. Free hunt as a search problem
 
-The handbook's second section, «Свободная охота» or Free Hunt, describes a drone that does not fly to a pre-selected target. It patrols a route, loiters near a road junction or tree line, or searches an area for a target of opportunity. This is a search problem rather than a guidance problem. The defender wants to know how long a patrolling drone must search before it is likely to find something, and which defensive measures change that probability most.
+The handbook's second section, **Free Hunt**, describes independent FPV strikes against enemy objects and positions that have been identified in advance. That is the literal caption in the source: the crew receives a target picture and attacks it without waiting for a reconnaissance drone to guide the final leg. In open-source usage the same label is also applied to patrol-and-lofting variants in which a drone searches for a target of opportunity, so the analytical model below treats the broader search version as a defensive planning idealisation. The defender wants to know how long a patrolling drone must search before it is likely to find something, and which defensive measures change that probability most.
 
 Model a drone searching an area $A$ with an effective sensor swath of width $W$ at speed $v$. The area swept per unit time is $Wv$. If the target's position is unknown and roughly uniform over the area, and if each pass over new ground has the same chance of revealing the target, the detection probability obeys the random-search law.
 
@@ -258,7 +258,7 @@ For the defender, the random-search model turns passive measures into quantitati
 
 ## 5. The FPV swarm: mass and saturation
 
-The handbook's third pattern, «FPV-рой» or the FPV swarm, employs several drones together, often from different directions or in timed waves. The intent is not merely to add warheads. It is to overload the defender's detection, decision, and engagement capacity, to force simultaneous choices, and to make it more likely that at least one airframe gets through. Some drones may be decoys or carry different effects; some may be observed or relayed by a reconnaissance drone.
+The handbook's third pattern, the **FPV Swarm**, employs several drones together against selected targets, often after a reconnaissance drone identifies them and typically using five to twelve airframes in the source's example; some variants combine the strikes with artillery and mortar fire. The intent is not merely to add warheads. It is to overload the defender's detection, decision, and engagement capacity, to force simultaneous choices, and to make it more likely that at least one airframe gets through. Some drones may be decoys or carry different effects; some may be observed or relayed by a reconnaissance drone.
 
 The simplest probabilistic model isolates the core mechanism. Suppose $n$ attackers each approach independently and the defense intercepts any given attacker with probability $p$, with unlimited capacity and independent engagements. Each attacker leaks through with probability $1-p$. The event that no attacker leaks is the intersection of $n$ independent events, each of probability $p$, so it has probability $p^n$. Taking the complement gives the breach probability
 
@@ -276,7 +276,87 @@ In reality, defenders do not have unlimited capacity. A fire team, interceptor b
 A swarm attack is saturating when the number of simultaneous or near-simultaneous attackers exceeds the defender's number of available engagements in the window, or when the product of independent survival probabilities makes at least one leaker likely. Countering saturation means raising effective $p$ through layers, increasing $k$ through distributed defense, and reducing the number of attackers that arrive together by disrupting coordination, timing, or launch.
 </Definition>
 
-## 6. Countermeasures as a layered system
+## 6. The remaining sixteen patterns: a defensive field guide
+
+Sections 1–3 above are the quantitative backbone. Sections 4–19 of the handbook are shorter variations: each adds a timing trick, a different basing method, a different payload, or an influence effect. Read as a set, they show that the threat is modular. The same airframe, camera, and crew can support reconnaissance, direct strike, obstacle emplacement, air defense, or psychological operations. Each summary below translates the handbook's account into English and keeps the defensive question in view: what does the pattern depend on, and which layer of protection interrupts it?
+
+### 4. Assault Group Escort
+
+The handbook describes FPV crews supporting an assault group as it advances. FPV drones attack positions in sequence during the movement and assault rather than in one mass wave. A reconnaissance drone coordinates the assault group and the FPV operators, and the source cites a group of three to five FPV operators. Artillery and mortar fire can be combined with the strikes. Defensively, the pattern depends on continuous observation, communication with the assault group, and keeping drones overhead while the group moves. It compresses the time available to reposition between strikes, so dispersion, covered routes, and smoke or obscuration during movement matter more than a single engagement.
+
+### 5. FPV Drone in Ambush
+
+A landed FPV drone waits in a concealed position near a busy road, crossroads, or likely concentration of vehicles and personnel, then launches a sudden short-range attack. Paired with a reconnaissance or relay drone, the handbook gives an operating depth beyond 5 km and a waiting time of up to 6 hours, with only the command receiver powered while waiting. At night the pattern can target the headlights of moving vehicles or use a thermal camera. This is a persistence and surprise threat: the airframe is hard to spot before launch, and the relay extends the operator's reach. Patrols, route variation, light discipline, thermal camouflage, and checking likely hiding places are the direct counters.
+
+### 6. Combined Strike
+
+An FPV drone and a bomber drone work the same target in sequence. After an FPV strike disables armored vehicles or an object, the bomber drops munitions on personnel as they evacuate or attempt recovery. The order can be reversed: the bomber first immobilises personnel or unarmored vehicles, and FPV drones finish the target. The defensive point is that the first strike can be bait for a second: evacuation routes, recovery teams, and first responders can themselves be targeted. Dispersal after a hit, avoiding crowds around damaged equipment, and covering evacuation routes are essential.
+
+### 7. Double Strike
+
+To attack personnel inside protected shelters, the handbook describes two or more FPV drones with different warheads used in sequence. The first carries a cumulative charge to breach the shelter wall or roof; a second, usually thermobaric or fragmentation, attacks the interior. The novelty is not the individual drone but the pairing of effects against a hardened target. Overhead protection, compartmentation, covered exits, and keeping people away from a breached shelter reduce the chance that one breach becomes a mass-casualty event.
+
+<Definition term="FPV trap">
+An apparently abandoned or landed FPV drone that is rigged to explode when approached, moved, or dismantled, or that carries a beacon for a follow-up strike. The handbook lists acoustic lures, motion or magnetic triggers, anti-tamper charges, GPS beacons, and contaminated casings. Treat any suspicious drone as an explosive and chemical hazard.
+</Definition>
+
+### 8. FPV Trap
+
+The handbook lists several variants of a booby-trapped FPV drone left where it can be found. A landed drone may emit a sound, and when an operator approaches or picks it up, a remote command relayed through a reconnaissance or relay drone detonates it. A motion-sensitive device or magnetic target sensor can trigger the charge when the drone is moved or brought near metal. A small charge of 20–50 g placed inside the airframe can be set to function during dismantling; a GPS beacon can reveal the location for a follow-up strike; and the source warns that shells have been treated with blister agents. The defensive rule is simple: do not touch, do not approach from the camera side, mark the location from a distance, and report it to a specialist. A drone that seems abandoned is treated as a hazard until proven otherwise.
+
+### 9. FPV Miner
+
+FPV drones deliver and emplace anti-personnel mines such as POM-2 and PMN-4, anti-tank mines such as PTM-3, or camouflaged improvised explosive devices on rotation, evacuation, and supply routes and near positions. The pattern turns a remote-controlled aircraft into a precision minelaying tool, putting obstacles exactly where vehicles and people are likely to slow down or leave the road. Route checks before use, track discipline, avoiding repeated use of the same path, and marking suspected spots are the defensive responses.
+
+### 10. FPV Sapper
+
+The reverse of the miner: an FPV drone drops a munition or places a shaped charge on openly located, unmasked mines to clear a road, trail, or passage. The handbook presents this as a way to disarm a mined area from a distance, usually on roads and footpaths. For a defender, the lesson is that minefields and obstacles are not permanent: an adversary with drones can attempt to breach or clear them, so mine records and remote monitoring remain important.
+
+### 11. FPV Drop
+
+A multirotor FPV drone releases a munition over personnel in the open or in lightly protected cover such as a shallow hole. A reconnaissance drone designates the target. The handbook notes recorded cases involving chemical agents and adds that the same delivery method is often used to bring useful supplies to friendly troops. Defensively, overhead cover and dispersion address the munition; chemical detection and protective equipment address the worst case; and the dual-use cargo role is a reminder that an apparently benign multirotor can be a threat or a logistic platform.
+
+### 12. FPV Dragon
+
+An FPV drone carries a thermite incendiary charge, in one described variant based on a 120 mm artillery incendiary round, and disperses burning mixture over positions. The handbook gives an average release height of 20–50 m, a burn time up to 2 minutes, and temperatures above 2300 °C. The target set includes personnel, equipment, openly stored ammunition, and supplies. Defensive measures include overhead cover, removing combustible material and ammunition from open storage, firebreaks, and dispersion. Against a thermal incendiary, ordinary camouflage nets can themselves become fuel if they are not fire-retardant.
+
+### 13. FPV Air Defense
+
+FPV drones are also used against reconnaissance drones. The handbook describes radar detection of fixed-wing reconnaissance UAVs and hexacopters at altitudes up to about 3 km and speeds up to about 110 km/h, followed by launch of an FPV interceptor. The interception uses a fragmentation warhead triggered on proximity or direct ramming, with target cueing from the radar operator. The same cheap airframe can therefore serve as a counter-reconnaissance layer, and drone-on-drone combat is becoming a normal part of airspace control.
+
+### 14. FPV Saboteur
+
+A sabotage or reconnaissance group covertly positions four to six kamikaze FPV drones near a rear-area target, such as a military airfield, at a distance of 2–3 km, and leaves them in standby. A remote signal sent over a GSM network activates them against preloaded coordinates. The pattern combines infiltration, concealment, and remote activation, so a threat can appear without a launch crew nearby at the moment of attack. Perimeter security, inspection of likely hiding places, and control of communications and coordinates are the defensive concerns.
+
+<Definition term="Mother ship">
+A larger fixed-wing or multirotor drone, or an unmanned surface vessel, that carries several FPV drones and often acts as a radio relay. The handbook gives a reach of up to 60–70 km depending on the mother platform.
+</Definition>
+
+### 15. FPV Mother Ship
+
+To extend the radius of FPV operations, a fixed-wing or multirotor mother drone acts as carrier and relay, carrying two or three FPV drones. Depending on the mother platform, the handbook gives a reach of up to 60–70 km. Unmanned surface vessels can also serve as mother platforms. The pattern separates the launch platform from the strike platform and makes the relay a critical node; disrupting the relay or the mother craft can eliminate the whole group.
+
+<Definition term="Fiber-optic FPV">
+An FPV drone that replaces radio control and video with a thin optical fibre paid out from a spool, giving jam-resistant control and clear video at the cost of tether range, handling constraints, and vulnerability to fire along the route.
+</Definition>
+
+### 16. FPV on Fiber-Optic Wire
+
+Fiber-optic FPV drones play out a thin optical cable, replacing radio control and video with a physical link. The handbook describes stable control that is immune to radio-electronic warfare and guaranteed strikes at ranges up to 10 km, with some models reaching up to 25 km, plus clear video all the way to the endpoint. The limits are physical: the drone must avoid sharp maneuvers, and the route must avoid fires that can damage the fiber. For the defender, jamming does not break the link; detection, physical obstacles, interception, and attacking the operator or launch area matter instead. The fiber spool also constrains where the drone can go.
+
+### 17. Building Inspection
+
+Small “tiny whoop” microcopters with propeller guards are used for close reconnaissance indoors during assaults. The handbook gives a diameter up to about 100 mm, a mass up to about 50 g, a flight time up to about 4 minutes, and an indoor communication range up to about 500 m. They let an operator look into rooms and corridors before people enter. Defensive planning should assume that interior spaces are observable; doors, stairwells, and windows are not secure merely because the exterior is covered.
+
+### 18. FPV Loudspeaker
+
+FPV drones carrying loudspeakers are used for information and psychological operations, broadcasting messages intended to lower morale and encourage surrender. The handbook gives a hover altitude of up to about 50 m. The payload is non-lethal, but the pattern is part of the same toolkit and can be used to locate or influence defenders. An acoustic signature may therefore be a drone with a non-kinetic payload.
+
+### 19. Leaflet Drop
+
+FPV drones are used to drop leaflets over positions and populated areas as another form of information and psychological influence. The handbook gives a payload of up to about 2 kg, or roughly 200 leaflets. Like the loudspeaker pattern, it shows how multirotors are used across the spectrum from strike to influence, and why the tactical picture must include non-kinetic and dual-use activity.
+
+## 7. Countermeasures as a layered system
 
 The handbook's final chapter surveys countermeasures. Analytically, they act on different links of the threat chain, which is why no single measure is sufficient.
 
@@ -298,7 +378,7 @@ Passive protection changes the target rather than the drone. Camouflage and conc
 Correction: electronic warfare only works through a susceptible channel. It cannot sever a fibre-optic tether, and it may not stop a drone using inertial or visual terminal guidance once the link is lost. Radio-controlled drones themselves vary in frequency agility, receiver robustness, and home-on-jam behaviour, and jamming geometry changes from minute to minute. Effective counter-UAS defense layers detection, electronic attack, passive protection, physical hardening, and kinetic or soft-kill options; each layer covers failure modes of the others.
 </Misconception>
 
-## 7. Why cheap mass changes the defense problem
+## 8. Why cheap mass changes the defense problem
 
 <Why question="Why do low-cost FPV drones and swarms change the economics of defending a position?">
   <WhyLevel title="Intuition" depth={1}>
@@ -321,7 +401,7 @@ Open analyses of recent conflicts converge on a layered picture: cheap FPV airfr
 </ResearchConnection>
 </Research>
 
-## 8. Exercises
+## 9. Exercises
 
 <Exercise
   id="fpv-tactics-1-numeric"
@@ -402,16 +482,41 @@ Now suppose the defense can make at most $k$ engagements during the attack windo
 Derive the independent-interception breach probability $P_{\text{breach}}=1-p^n$ for $n$ attackers and per-attacker interception probability $p$. Then explain what changes when the defense can make only $k$ engagements in the attack window, including the minimum number of leakers and the expected number of leakers when $k\le n$ shots are each assigned to a distinct attacker and succeed with probability $p$.
 </Exercise>
 
-## 9. Synthesis
+<Exercise
+  id="fpv-tactics-5-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Approach it from the camera side, pick it up quickly, and remove the battery.',
+    'Kick it into a ditch or cover it with a tarpaulin and continue the mission.',
+    'Do not touch it, avoid approaching from the camera side, mark the location from a distance, and report it to a specialist.',
+    'Ignore it because any landed drone is inert and has already expended its battery.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Approaching from the camera side exposes you to the operator and may trigger a remote or motion-initiated charge. The handbook lists anti-tamper and magnetic triggers specifically.',
+    1: 'Moving or covering the drone can trigger a motion-sensitive device, and an unmarked hazard remains a danger to others.',
+    3: 'A landed drone may be a trap with a motion sensor, anti-tamper charge, beacon, or contaminated casing; it is not safe because it is on the ground.',
+  }}
+  hints={[
+    'Recall the FPV trap section: acoustic lures, motion and magnetic triggers, anti-tamper charges, GPS beacons, and contaminated casings.',
+    'What is the safest action for an individual who finds a suspicious landed drone?',
+  ]}
+  solution={'The handbook warns that a landed FPV drone can be a trap. Variants include a drone that makes a sound to attract attention and detonates remotely when picked up, motion or magnetic triggers, a small charge that functions during dismantling, a GPS beacon for a follow-up strike, and chemically contaminated casings. The safe response is to leave it untouched, avoid the camera side, mark the spot from cover, and report it so a specialist can deal with it.'}
+>
+You find an apparently abandoned FPV drone beeping beside a position. According to the handbook's FPV trap warning, what is the correct response?
+</Exercise>
 
-The first three patterns of the handbook are not three unrelated tricks; they are three ways of exploiting the same defender constraints. The Classic pattern compresses the engagement window by pairing reconnaissance with a fast, precise one-way strike, so warning time and target exposure are the defender's main levers. Free Hunt turns time into detection probability: the random-search law $P_d=1-e^{-Wvt/A}$ shows why camouflage, cover, decoys, and movement discipline can be worth more than another weapon at the target. The FPV swarm attacks capacity and probability together: even a strong single-shot defense leaks with probability $1-p^n$ against several independent attackers, and a fixed number of engagements imposes a hard floor of $n-k$ leakers.
+## 10. Synthesis
+
+The nineteen patterns of the handbook are not nineteen unrelated tricks; they are variations on a small number of defender constraints. The Classic Strike compresses the engagement window by pairing reconnaissance with a fast, precise one-way strike, so warning time and target exposure are the defender's main levers. Free Hunt turns time into detection probability: the random-search law $P_d=1-e^{-Wvt/A}$ shows why camouflage, cover, decoys, and movement discipline can be worth more than another weapon at the target. The FPV Swarm attacks capacity and probability together: even a strong single-shot defense leaks with probability $1-p^n$ against several independent attackers, and a fixed number of engagements imposes a hard floor of $n-k$ leakers. The remaining patterns add persistence and surprise (ambush, saboteur), sequencing (assault escort, combined and double strikes), area denial and counter-obstacle work (miner, sapper), special payloads (incendiary, air defense), range extension (mother ship, fiber-optic wire), close reconnaissance (building inspection), and influence (loudspeaker, leaflets). A trap is a reminder that the airframe itself can become the hazard after landing.
 
 Countermeasures mirror the chain. Detection and warning buy time; understanding the geometry of radio links determines when electronic warfare can break the operator's loop; passive protection and physical hardening reduce the value of a hit; and interception or directed energy provides the last layer. Because radio-controlled, fibre-optic, and autonomous variants fail in different ways, a single countermeasure is always fragile. The quantitative habit to keep is to ask which term in the model a proposed measure changes — detection range $R_d$, speed $v$, swath $W$, area $A$, interception probability $p$, or capacity $k$ — and by how much.
 
 <Synthesis title="FPV tactics and countermeasures at a glance">
 - **Character of the threat:** small, cheap, pilot-in-the-loop airframes with short endurance, modest warheads, and a jammable radio link unless fibre-optic or autonomous.
 - **Timing:** warning time is $T_w=R_d/v$; a reaction chain needing $t_{\text{react}}$ requires detection at $R_{\min}=v\,t_{\text{react}}$.
-- **Classic strike:** observation plus a fast terminal leg; counter by denying observation, moving, hardening, and forward detection.
+- **Full taxonomy:** nineteen patterns cover strike, reconnaissance, ambush, sequencing, traps, mining, air defense, infiltration, range extension, indoor inspection, and influence operations; assume dual-use activity.\n- **Classic strike:** observation plus a fast terminal leg; counter by denying observation, moving, hardening, and forward detection.
 - **Free Hunt:** random-search detection $P_d=1-e^{-Wvt/A}$; counter by shrinking effective swath, adding decoys, dispersing, and shortening loiter time.
 - **Swarm:** breach probability $1-p^n$ and capacity floor $\max(0,n-k)$; counter by layered defense that raises effective $p$ and distributed capacity that raises $k$.
 - **Electronic warfare:** the jamming margin $J/S=(P_JG_J/P_SG_S)(d_S/d_J)^2$ is geometry- and link-specific; fibre-optic and autonomous variants require different layers.

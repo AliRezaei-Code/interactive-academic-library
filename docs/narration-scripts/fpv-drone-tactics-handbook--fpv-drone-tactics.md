@@ -1,28 +1,28 @@
-# FPV Drone Tactics: Classic Strikes, Free Hunt, and Swarms
+# FPV Tactical Techniques: All Nineteen Employment Patterns
 
 **Book:** `fpv-drone-tactics-handbook`  
 **Lecture:** `fpv-drone-tactics`  
 **Chapter:** `fpv-drone-tactics`  
 **Voice:** `en_US-ryan-medium`  
-**Segments:** 16 · **Words:** 2260 · **Estimated narration time:** 15 min at 150 wpm
+**Segments:** 19 · **Words:** 2838 · **Estimated narration time:** 19 min at 150 wpm
 
-> A defensive analytical reading of an FPV tactics handbook: airframe characteristics, engagement timing, the Classic strike, Free Hunt as a random-search problem, swarm saturation, and layered countermeasures including electronic warfare.
+> A defensive analytical reading of the full FPV tactics handbook: airframe characteristics, engagement timing, the Classic strike, Free Hunt as a random-search problem, swarm saturation, the remaining sixteen employment patterns, and layered countermeasures including electronic warfare.
 
 This is the dedicated listening script — written for the ear, not copied from the textbook. Spoken equations are in words; synchronized visual equations and widget names are listed for the player.
 
 ---
 
 ## [00:00] Why study a tactical handbook defensively?  
-`opening` · 141 words · est. 56 s
+`opening` · 150 words · est. 60 s
 *Concepts:* fpv-architecture, kill-chain-timing
 *Interactive visual:* `InteractiveEquation`
 
-The source handbook is written from the attacker's point of view. It describes the basic characteristics of first-person-view drones, nineteen tactical employment patterns, and a final chapter of countermeasures. In this lecture we read the first three tactical patterns defensively, as threat archetypes rather than as instructions. Those three patterns are the direct Classic strike, Free Hunt, and the FPV swarm. For each one we ask a simple question: what does this pattern demand from the attacker, and where are its timing, information, and capacity bottlenecks? That reframing turns a tactical catalogue into applied probability and systems analysis. We will build a warning-time model, a random-search detection curve, a jamming margin, and a swarm saturation formula. None of these is a recipe for harm. Each is a planning model that helps a defender see which lever a proposed countermeasure actually moves.
+The source handbook is written from the attacker's point of view. It describes the basic characteristics of first-person-view drones, nineteen tactical employment patterns, and a final chapter of countermeasures. This lecture reads the handbook defensively. The first three patterns, the Classic strike, Free Hunt, and the FPV swarm, are the backbone and they reward quantitative modelling because they expose timing, search, and saturation bottlenecks. We then walk through the remaining sixteen patterns as a field guide: assault escort, ambush, combined and double strikes, booby traps, minelaying and mine clearing, aerial drops, incendiary drones, air defense, saboteur teams, mother ships, fiber-optic control, indoor inspection, loudspeakers, and leaflet drops. For each one we ask what it depends on and which layer of defense interrupts it. Nothing here is a recipe for harm. It is a structured way for a defender to read a threat catalogue and decide where to invest scarce protection.
 
 - **Notation:** FPV means first person view: the pilot flies through a live camera feed from the aircraft. The handbook catalogues nineteen tactical patterns and a chapter of countermeasures.
 - **Prerequisites:** Distance equals speed times time, complementary probability, and the natural logarithm are enough for every calculation in this lecture.
 
-## [00:56] What an FPV drone is made of  
+## [01:00] What an FPV drone is made of  
 `intuition` · 162 words · est. 65 s
 *Concepts:* fpv-architecture, pilot-in-the-loop
 
@@ -31,7 +31,7 @@ Picture an FPV drone as a cheap airframe wrapped around two things: a camera and
 - **Example:** A typical tactical quadcopter might weigh one to three kilograms, carry a warhead of similar order, fly at tens of metres per second, and stay aloft for ten to thirty minutes.
 - **Notation:** The airframe is stabilised by a flight controller, while the operator closes the guidance loop through a video link and a command link.
 
-## [02:01] The defensive time budget  
+## [02:04] The defensive time budget  
 `rigor` · 151 words · est. 60 s
 *Concepts:* kill-chain-timing
 *Visual equation:* `T_w = \frac{R_d}{v}, \qquad R_{\min} = v\,t_{\text{react}}`
@@ -42,7 +42,7 @@ Air defence is a chain: detect, identify, decide, and engage. Suppose a drone is
 - **Why does this work?:** Warning time is just distance divided by closing speed. The required detection range grows linearly with both closing speed and the length of the defender's reaction chain.
 - **Example:** At forty metres per second, a drone detected at one and a half kilometres gives thirty-seven and a half seconds. Once it is two hundred metres away, only five seconds remain.
 
-## [03:01] The Classic pattern as a kill chain  
+## [03:05] The Classic pattern as a kill chain  
 `rigor` · 164 words · est. 66 s
 *Concepts:* fpv-architecture, kill-chain-timing
 
@@ -51,7 +51,7 @@ The handbook's first pattern, the Classic strike, is the baseline employment met
 - **Example:** Reconnaissance finds a vehicle under a tree line; a drone is launched from a concealed point; the pilot reacquires the vehicle visually and dives on it while a second drone observes.
 - **Why does this work?:** Each link is a place to intervene: observation, launch, reacquisition, and terminal guidance.
 
-## [04:07] Free Hunt is a search problem  
+## [04:10] Free Hunt is a search problem  
 `rigor` · 208 words · est. 83 s
 *Concepts:* free-hunt-search
 *Visual equation:* `P_d(t) = 1 - e^{-Wvt/A}`
@@ -62,7 +62,7 @@ The second pattern, Free Hunt, does not fly to a preselected target. The drone p
 - **Notation:** W is the effective sensor swath width, v is search speed, A is the area containing the target, and t is elapsed search time.
 - **Proof:** The detection probability follows from a constant hazard proportional to the fraction of the area not yet searched, which gives an exponential curve.
 
-## [05:30] How long to reach ninety percent detection?  
+## [05:34] How long to reach ninety percent detection?  
 `rigor` · 154 words · est. 62 s
 *Concepts:* free-hunt-search
 *Visual equation:* `t_{90} = \frac{A\ln 10}{Wv}`
@@ -71,7 +71,7 @@ Solving the detection curve for ninety percent gives one minus e to the minus r 
 
 - **Why does this work?:** Because the detection curve is exponential, the last few percent of detection probability cost a great deal of search time. The time for ninety percent is about 2.3 time constants.
 
-## [06:32] Worked example: searching a two square kilometre sector  
+## [06:35] Worked example: searching a two square kilometre sector  
 `example` · 191 words · est. 76 s
 *Concepts:* free-hunt-search
 *Visual equation:* `P_d(5\,\mathrm{min}) = 1 - e^{-0.45} \approx 0.362`
@@ -80,7 +80,7 @@ Let us put numbers on the model. A drone searches a sector of area two square ki
 
 - **Example:** Area two square kilometres, swath one hundred twenty metres, speed twenty-five metres per second. Sweep rate is three thousand square metres per second and the dimensionless rate is zero point zero zero one five per second.
 
-## [07:48] Swarm saturation: one minus p to the n  
+## [07:52] Swarm saturation: one minus p to the n  
 `rigor` · 217 words · est. 87 s
 *Concepts:* swarm-saturation
 *Visual equation:* `P_{\text{breach}} = 1 - p^n`
@@ -91,7 +91,31 @@ The third pattern, the FPV swarm, uses several drones together, often from diffe
 - **Proof:** If every attacker is stopped independently with probability p, the probability that all n are stopped is p to the n. The complement is the probability that at least one survives.
 - **Example:** With interception probability zero point eight and six attackers, the breach probability is one minus zero point eight to the sixth, about seventy-four percent.
 
-## [09:15] Why jamming is a layer, not an off switch  
+## [09:18] Patterns 4 to 7: escort, ambush, and sequenced strikes  
+`intuition` · 170 words · est. 68 s
+*Concepts:* fpv-pattern-taxonomy, kill-chain-timing
+
+Patterns four to seven add timing and sequencing. In Assault Group Escort, three to five FPV operators work with a reconnaissance drone to strike positions in sequence as the assault group advances, and artillery or mortar fire can be combined with the strikes. The defensive problem is continuous observation while the group moves, so dispersion, covered routes, and smoke matter. In FPV Drone in Ambush, a landed drone waits near a road or crossroads for up to six hours with only its command receiver on, paired with a relay or reconnaissance drone at more than five kilometres; at night it can use headlights or a thermal camera. Combined Strike pairs an FPV hit on armour with a bomber drone dropping on personnel as they evacuate, or reverses the order. Double Strike uses two or more drones against a shelter: a cumulative charge breaches the wall or roof, then a thermobaric or fragmentation warhead attacks the interior. In each case the second effect targets the people who respond to the first.
+
+- **Example:** An assault group advances while a reconnaissance drone coordinates three to five FPV operators; a separate pattern parks a drone in ambush near a road for up to six hours.
+
+## [10:26] Patterns 8 to 13: traps, mines, incendiaries, and air defense  
+`intuition` · 177 words · est. 71 s
+*Concepts:* fpv-pattern-taxonomy, layered-countermeasures
+
+Patterns eight to thirteen show how far the same airframe can be adapted. The FPV Trap is a landed drone that may beep to attract attention, then detonate remotely, by motion or magnetic trigger, or during dismantling; the handbook also lists GPS beacons and chemically contaminated casings. The rule is not to touch it, not to approach from the camera side, to mark it from cover, and to report it. FPV Miner delivers anti-personnel or anti-tank mines and camouflaged explosive devices onto routes and near positions. FPV Sapper does the reverse, dropping a munition or placing a shaped charge on exposed mines to clear a road. FPV Drop releases a munition over personnel in the open or in shallow cover, with the handbook noting recorded chemical use and the same method carrying friendly supplies. FPV Dragon disperses a thermite incendiary mixture from twenty to fifty metres, burning for up to two minutes above twenty-three hundred degrees Celsius. FPV Air Defense sends interceptor drones against reconnaissance aircraft and hexacopters, using radar cueing and a fragmentation warhead or ramming.
+
+- **Why does this work?:** The same airframe can carry a warhead, a mine, a beacon, an incendiary charge, or an interceptor warhead. Recognizing the payload and delivery method tells the defender which layer matters.
+
+## [11:37] Patterns 14 to 19: infiltration, reach, fiber, and influence  
+`rigor` · 173 words · est. 69 s
+*Concepts:* fpv-pattern-taxonomy, dual-use-drone-threat
+
+Patterns fourteen to nineteen extend reach and add non-kinetic effects. FPV Saboteur places four to six kamikaze drones in standby two to three kilometres from a rear-area target and activates them remotely over a GSM signal with preloaded coordinates. FPV Mother Ship uses a fixed-wing or multirotor carrier, or an unmanned surface vessel, to carry two or three FPV drones and relay their link, reaching sixty to seventy kilometres. FPV on Fiber-Optic Wire replaces radio with an optical cable, resisting jamming and giving clear video up to ten kilometres, or twenty-five in some models, but limiting manoeuvre and avoiding fires along the route. Building Inspection uses tiny whoop microcopters under one hundred millimetres across and fifty grams to look into rooms during an assault. FPV Loudspeaker broadcasts messages from up to fifty metres above positions, and Leaflet Drop scatters about two hundred sheets from a two kilogram payload. These last patterns are reminders that not every drone contact is a strike, and that the same small aircraft serves strike, reconnaissance, logistics, and influence.
+
+- **Notation:** Tiny whoop means a guarded microcopter small enough to fly indoors; fiber-optic FPV means radio control replaced by a paid-out optical cable.
+
+## [12:46] Why jamming is a layer, not an off switch  
 `misconception` · 193 words · est. 77 s
 *Concepts:* layered-countermeasures
 *Visual equation:* `\frac{J}{S} = \frac{P_J G_J}{P_S G_S}\left(\frac{d_S}{d_J}\right)^2`
@@ -101,7 +125,7 @@ A common misconception is that electronic warfare is a universal off switch for 
 - **Why does this work?:** Jamming works only through a susceptible link. A fibre-optic drone has no radio link to jam, and an autonomous terminal seeker may ignore jamming after lock-on.
 - **Example:** With equal power-gain products, a controller five kilometres away and a jammer one kilometre away give a jamming-to-signal ratio of twenty-five, about fourteen decibels.
 
-## [10:32] From handbook taxonomy to counter-UAS systems  
+## [14:04] From handbook taxonomy to counter-UAS systems  
 `research` · 167 words · est. 67 s
 *Concepts:* layered-countermeasures, swarm-saturation
 *Interactive visual:* `Why`
@@ -110,7 +134,7 @@ Why should an engineer or applied mathematician care about a tactical handbook? 
 
 - **AI / research connection:** Counter-UAS research fuses passive radio sensing, acoustic arrays, radar micro-Doppler signatures, and computer vision. Operations research models use search theory, queuing, reliability, and cost-exchange analysis to allocate sensors and interceptors under uncertainty.
 
-## [11:39] Active recall: warning time and reaction range  
+## [15:10] Active recall: warning time and reaction range  
 `recall` · 37 words · est. 15 s
 *Concepts:* kill-chain-timing
 
@@ -118,13 +142,13 @@ Why should an engineer or applied mathematician care about a tactical handbook? 
 
 *Model answer (revealed after the thinking pause):* Warning time is twelve hundred divided by thirty, which is forty seconds. The required detection range for a twenty-second reaction chain is thirty times twenty, which is six hundred metres.
 
-## [11:54] Answer: forty seconds and six hundred metres  
+## [15:25] Answer: forty seconds and six hundred metres  
 `recall` · 79 words · est. 32 s
 *Concepts:* kill-chain-timing
 
 Answer. One point two kilometres is twelve hundred metres. Dividing by thirty metres per second gives forty seconds of warning time. For a twenty-second reaction chain, the detection range must be at least thirty metres per second times twenty seconds, which is six hundred metres. If detection happens closer than that, the defender cannot finish the detect, identify, decide, and engage sequence before the drone arrives, unless part of the chain is automated or the drone slows or diverts.
 
-## [12:25] Active recall: the Free Hunt detection formula  
+## [15:57] Active recall: the Free Hunt detection formula  
 `recall` · 27 words · est. 11 s
 *Concepts:* free-hunt-search
 
@@ -132,23 +156,23 @@ Answer. One point two kilometres is twelve hundred metres. Dividing by thirty me
 
 *Model answer (revealed after the thinking pause):* Detection probability is one minus e to the minus W times v times t divided by A. Because t ninety equals A times natural log of ten divided by W times v, halving the effective swath doubles the time needed to reach ninety percent detection.
 
-## [12:36] Answer: exponential detection and doubled search time  
+## [16:07] Answer: exponential detection and doubled search time  
 `recall` · 89 words · est. 36 s
 *Concepts:* free-hunt-search
 
 Answer. Detection probability equals one minus e to the minus W times v times t divided by A, where W is the effective swath width, v is search speed, t is time, and A is the search area. The time for ninety percent detection equals A times natural log of ten divided by W times v. The swath W sits in the denominator, so halving it doubles that time. The same reasoning applies to any change in speed or area that halves the product W times v over A.
 
-## [13:12] Synthesis: bottlenecks, layers, and numbers  
-`synthesis` · 179 words · est. 72 s
+## [16:43] Synthesis: bottlenecks, layers, and numbers  
+`synthesis` · 202 words · est. 81 s
 *Concepts:* fpv-architecture, kill-chain-timing, free-hunt-search, swarm-saturation, layered-countermeasures
 *Visual equation:* `T_w = \frac{R_d}{v}, \qquad P_d = 1 - e^{-Wvt/A}, \qquad P_{\text{breach}} = 1 - p^n`
 
-Let us bring the lecture together. The first three handbook patterns exploit three different bottlenecks. The Classic strike compresses the engagement window, so warning time and target exposure are the defender's levers. Free Hunt turns patrol time into detection probability, and the exponential search curve shows why camouflage, cover, dispersal, and decoys can matter more than another weapon at the target. The FPV swarm attacks probability and capacity together: the breach probability one minus p to the n rises quickly with the number of attackers, and a fixed number of engagements imposes a hard floor of n minus k leakers. Countermeasures mirror this structure. Detection buys warning time. Electronic warfare attacks a radio link, with a margin set by power, antenna gain, and geometry, but it does nothing to a fibre-optic drone and may do little to an autonomous seeker. Passive protection reduces the value of a hit, and interception provides the last layer. When you evaluate any proposed countermeasure, ask which term it changes, detection range, speed, swath, area, interception probability, or engagement capacity, and by how much.
+Let us bring the lecture together. The handbook's nineteen patterns exploit a small set of defender constraints. The Classic strike compresses the engagement window, so warning time and target exposure are the defender's levers. Free Hunt turns patrol time into detection probability, and the exponential search curve shows why camouflage, cover, dispersal, and decoys can matter more than another weapon at the target. The FPV swarm attacks probability and capacity together: the breach probability one minus p to the n rises quickly with the number of attackers, and a fixed number of engagements imposes a hard floor of n minus k leakers. The remaining patterns add persistence and surprise, sequencing, area denial, special payloads, range extension, indoor observation, and influence operations. Countermeasures mirror this structure. Detection buys warning time. Electronic warfare attacks a radio link, with a margin set by power, antenna gain, and geometry, but it does nothing to a fiber-optic drone and may do little to an autonomous seeker. Passive protection and discipline reduce the value of a hit, and interception provides the last layer. When you evaluate any proposed countermeasure, ask which term it changes, detection range, speed, swath, area, interception probability, or engagement capacity, and by how much.
 
 - **Prerequisites:** Make sure you can explain why warning time scales linearly with detection range and why the breach probability rises so quickly with the number of attackers. Then the policy conclusions follow from the formulas.
 
-## [14:23] Revision: five takeaway sentences  
-`revision` · 101 words · est. 40 s
+## [18:04] Revision: five takeaway sentences  
+`revision` · 127 words · est. 51 s
 *Concepts:* kill-chain-timing, free-hunt-search, swarm-saturation, layered-countermeasures
 
-Revision. First, warning time is detection range divided by closing speed, and a reaction chain needs detection at speed times reaction time. Second, the Classic strike is a kill chain whose links are observation, launch, reacquisition, guidance, and effect. Third, Free Hunt follows an exponential detection curve, with ninety percent detection taking about two point three time constants. Fourth, swarm breach probability is one minus p to the n, and limited engagement capacity leaves at least n minus k leakers. Fifth, electronic warfare is geometry-dependent and link-specific, so effective defense layers detection, passive protection, electronic attack, and physical or kinetic defeat.
+Revision. First, warning time is detection range divided by closing speed, and a reaction chain needs detection at speed times reaction time. Second, the Classic strike is a kill chain whose links are observation, launch, reacquisition, guidance, and effect. Third, Free Hunt follows an exponential detection curve, with ninety percent detection taking about two point three time constants. Fourth, swarm breach probability is one minus p to the n, and limited engagement capacity leaves at least n minus k leakers. Fifth, the full handbook catalogue runs from strike and swarm to traps, mining, air defense, mother ships, fiber-optic control, indoor reconnaissance, and loudspeaker and leaflet operations. Sixth, electronic warfare is geometry-dependent and link-specific, so effective defense layers detection, passive protection, electronic attack, and physical or kinetic defeat.

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:30:24.942Z",
+  "generatedAt": "2027-01-01T16:33:39.072Z",
   "books": [
     {
       "id": "afnan-avicenna",
@@ -20157,20 +20157,21 @@
     {
       "id": "fpv-drone-tactics-handbook",
       "code": "TH-PRO-06",
-      "title": "Справочник: Тактика применения противником FPV-дронов (в схемах) и способы противодействия",
-      "shortTitle": "FPV Drone Tactics Handbook (RU)",
-      "author": "ЛДВ (составитель)",
-      "edition": "Russian-language tactical handbook",
+      "title": "Handbook: Enemy FPV Drone Tactics (Illustrated) and Countermeasures",
+      "shortTitle": "FPV Drone Tactics Handbook",
+      "author": "LDV (compiler)",
+      "edition": "English edition of the Russian-language tactical handbook",
       "year": 2024,
       "group": "Professional Reading",
       "category": "Unmanned Systems & Tactics",
-      "description": "A Russian-language handbook illustrating nineteen FPV-drone employment techniques and recommended countermeasures at the line of contact, with basic FPV characteristics, crew roles, and technical specifications.",
+      "description": "An English-language illustrated handbook cataloguing nineteen FPV-drone employment techniques and recommended countermeasures at the line of contact, with basic FPV characteristics, crew roles, and technical specifications.",
       "source": {
-        "file": "Справочник - Тактика FPV.pdf",
+        "file": "FPV Drone Tactics Handbook (English edition).pdf",
         "dir": "telegram",
         "pages": 32,
         "sha256": "c5d060e43ab7",
-        "actualPages": 32
+        "actualPages": 32,
+        "originalFile": "Справочник - Тактика FPV.pdf"
       },
       "concepts": [
         "fpv-drones",
@@ -20180,7 +20181,11 @@
       ],
       "status": "in-progress",
       "implementedModules": [
-        "fpv-drone-tactics"
+        "conclusion",
+        "countermeasures-fpv",
+        "fpv-basics",
+        "fpv-drone-tactics",
+        "introduction"
       ],
       "stats": {
         "pages": 32,
@@ -20193,30 +20198,32 @@
         {
           "id": "n-I",
           "number": "I",
-          "title": "Введение",
+          "title": "Introduction",
           "page": 3,
           "depth": 1,
-          "children": []
+          "children": [],
+          "moduleId": "introduction"
         },
         {
           "id": "n-II",
           "number": "II",
-          "title": "Общие сведения об FPV-дронах",
+          "title": "FPV Drone Basics",
           "page": 4,
           "depth": 1,
-          "children": []
+          "children": [],
+          "moduleId": "fpv-basics"
         },
         {
           "id": "n-III",
           "number": "III",
-          "title": "Тактические приёмы использования FPV-дронов",
+          "title": "Tactical Employment of FPV Drones",
           "page": 6,
           "depth": 1,
           "children": [
             {
               "id": "n-1",
               "number": "1",
-              "title": "«Классика»",
+              "title": "Classic Strike",
               "page": 6,
               "depth": 2,
               "children": [],
@@ -20225,7 +20232,7 @@
             {
               "id": "n-2",
               "number": "2",
-              "title": "«Свободная охота»",
+              "title": "Free Hunt",
               "page": 7,
               "depth": 2,
               "children": [],
@@ -20234,7 +20241,7 @@
             {
               "id": "n-3",
               "number": "3",
-              "title": "«FPV-рой»",
+              "title": "FPV Swarm",
               "page": 8,
               "depth": 2,
               "children": [],
@@ -20243,130 +20250,146 @@
             {
               "id": "n-4",
               "number": "4",
-              "title": "«Сопровождение атаки штурмовой группы FPV-дронами»",
+              "title": "Assault Group Escort",
               "page": 9,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-5",
               "number": "5",
-              "title": "«FPV-дрон в засаде»",
+              "title": "FPV Drone in Ambush",
               "page": 10,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-6",
               "number": "6",
-              "title": "«Комбинированный удар»",
+              "title": "Combined Strike",
               "page": 11,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-7",
               "number": "7",
-              "title": "«Двойной удар»",
+              "title": "Double Strike",
               "page": 12,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-8",
               "number": "8",
-              "title": "«FPV-ловушка»",
+              "title": "FPV Trap",
               "page": 13,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-9",
               "number": "9",
-              "title": "«FPV-минер»",
+              "title": "FPV Miner",
               "page": 14,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-10",
               "number": "10",
-              "title": "«FPV-сапер»",
+              "title": "FPV Sapper",
               "page": 15,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-11",
               "number": "11",
-              "title": "«FPV-сброс»",
+              "title": "FPV Drop",
               "page": 16,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-12",
               "number": "12",
-              "title": "«FPV-дракон»",
+              "title": "FPV Dragon",
               "page": 17,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-13",
               "number": "13",
-              "title": "«FPV-ПВО»",
+              "title": "FPV Air Defense",
               "page": 18,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-14",
               "number": "14",
-              "title": "«FPV-диверсант»",
+              "title": "FPV Saboteur",
               "page": 19,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-15",
               "number": "15",
-              "title": "«FPV-на матке»",
+              "title": "FPV Mother Ship",
               "page": 20,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-16",
               "number": "16",
-              "title": "«FPV-на проводах»",
+              "title": "FPV on Fiber-Optic Wire",
               "page": 21,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-17",
               "number": "17",
-              "title": "«Досмотр зданий»",
+              "title": "Building Inspection",
               "page": 22,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-18",
               "number": "18",
-              "title": "«FPV-матюгальник»",
+              "title": "FPV Loudspeaker",
               "page": 23,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             },
             {
               "id": "n-19",
               "number": "19",
-              "title": "«Залистывание»",
+              "title": "Leaflet Drop",
               "page": 24,
               "depth": 2,
-              "children": []
+              "children": [],
+              "moduleId": "fpv-drone-tactics"
             }
           ],
           "moduleId": "fpv-drone-tactics"
@@ -20374,23 +20397,25 @@
         {
           "id": "n-IV",
           "number": "IV",
-          "title": "Способы противодействия FPV-дронам",
+          "title": "Countermeasures Against FPV Drones",
           "page": 25,
           "depth": 1,
-          "children": []
+          "children": [],
+          "moduleId": "countermeasures-fpv"
         },
         {
           "id": "n-V",
           "number": "V",
-          "title": "Заключение",
+          "title": "Conclusion",
           "page": 31,
           "depth": 1,
-          "children": []
+          "children": [],
+          "moduleId": "conclusion"
         }
       ],
       "coverageStats": {
-        "coveredNodes": 4,
-        "coveredTopLevel": 1
+        "coveredNodes": 24,
+        "coveredTopLevel": 5
       }
     },
     {
@@ -72612,23 +72637,471 @@
       }
     },
     {
+      "id": "conclusion",
+      "bookId": "fpv-drone-tactics-handbook",
+      "title": "Conclusion: The Drone–Counter-Drone Competition",
+      "subtitle": "Why the FPV revolution is still accelerating, why trained crews are the bottleneck, and why every service member is now part of air defense",
+      "chapterLabel": "Chapter V · Conclusion",
+      "pageRefs": "Ch. V, p. 31",
+      "estimatedMinutes": 24,
+      "difficulty": "Foundational",
+      "coverage": {
+        "chapters": [
+          "V"
+        ],
+        "sections": []
+      },
+      "prerequisites": [
+        {
+          "label": "Sortie rate and crew turnaround from Chapter II"
+        },
+        {
+          "label": "Elementary probability and exponential growth"
+        },
+        {
+          "label": "Basic familiarity with the layered countermeasures of Chapter IV"
+        }
+      ],
+      "concepts": [
+        {
+          "id": "trained-crew-bottleneck",
+          "label": "Trained-crew bottleneck",
+          "description": "Demand for trained and equipped FPV crews exceeds supply; hardware production alone does not create sorties without operators, munitions handlers, reconnaissance crews, and maintenance."
+        },
+        {
+          "id": "institutional-specialization",
+          "label": "Institutional specialization",
+          "description": "Both drone employment and counter-drone defense are becoming dedicated branches with their own training, test centres, equipment, and command structures."
+        },
+        {
+          "id": "countermeasure-innovation",
+          "label": "Countermeasure innovation",
+          "description": "The handbook expects continued innovation in electronic, optical, mechanical, and other countermeasures as FPV airframes and tactics evolve."
+        },
+        {
+          "id": "continuous-adaptation-race",
+          "label": "Continuous adaptation race",
+          "description": "When both threat and defense improve on different timescales, relative advantage changes continuously; there is no final wonder weapon, only an ongoing cycle of adaptation."
+        },
+        {
+          "id": "every-soldier-air-defense",
+          "label": "Every service member in air defense",
+          "description": "The conclusion predicts that in the near future individual elements of counter-drone protection will touch every service member in combat units, not only specialist crews."
+        }
+      ],
+      "objectives": [
+        "Summarize the handbook's conclusion in English, including its claims about demand for crews, innovation, new units, and universal counter-drone protection.",
+        "Compute the number of crews required to sustain a given sortie rate from cycle time.",
+        "Estimate training-pipeline throughput and the time needed to fill a crew requirement.",
+        "Explain how different rates of improvement change relative capability over time and why no single countermeasure ends the competition.",
+        "Connect the handbook's closing argument to force design, training, and layered defense."
+      ],
+      "definitions": [
+        {
+          "term": "Sustained sortie rate",
+          "symbol": "F",
+          "meaning": "Average number of FPV sorties per hour a force intends to launch over a sustained period, not just in a single burst."
+        },
+        {
+          "term": "Training pipeline",
+          "symbol": "G_{\\text{week}} = n_{\\text{trainees}} p_{\\text{pass}} / L_{\\text{weeks}}",
+          "meaning": "The average number of qualified crew members produced per week from a class of trainees, given pass rate and course length."
+        },
+        {
+          "term": "Adaptation race",
+          "meaning": "The ongoing competition in which each side improves sensors, links, airframes, tactics, and countermeasures, changing the relative balance over time."
+        },
+        {
+          "term": "Institutional specialization",
+          "meaning": "The formation of dedicated units, schools, test centres, and command structures for drone employment and counter-drone defense."
+        },
+        {
+          "term": "Every-soldier air defense",
+          "meaning": "The handbook's conclusion that basic counter-drone awareness and protective habits will concern every service member in combat units, not only specialized air-defense crews."
+        }
+      ],
+      "keyEquations": [
+        {
+          "label": "Crews required for a sustained sortie rate",
+          "latex": "N_{\\text{crews}} = \\left\\lceil \\frac{F\\,T_c}{60} \\right\\rceil",
+          "note": "For target sorties per hour F and cycle time T_c in minutes, the minimum number of crew teams needed is the ceiling of F times T_c divided by 60, assuming one crew per concurrent cycle."
+        },
+        {
+          "label": "Weekly training throughput",
+          "latex": "G_{\\text{week}} = \\frac{n_{\\text{trainees}}\\,p_{\\text{pass}}}{L_{\\text{weeks}}}",
+          "note": "Class size multiplied by pass rate divided by course length gives qualified graduates per week in steady flow."
+        },
+        {
+          "label": "Time to fill a crew requirement",
+          "latex": "t_{\\text{fill}} = \\frac{N_{\\text{crews}}}{G_{\\text{week}}}",
+          "note": "Weeks needed to produce the required number of crews at the pipeline throughput, ignoring instructor and equipment limits."
+        },
+        {
+          "label": "Monthly graduates",
+          "latex": "G_{\\text{month}} \\approx 4.33\\,G_{\\text{week}}",
+          "note": "Average weeks per month is 52/12 = 4.333."
+        },
+        {
+          "label": "Relative capability ratio over time",
+          "latex": "R(t) = R_0\\,2^{\\,t/T_A - t/T_D}",
+          "note": "R_0 is the initial attacker-to-defender capability ratio, T_A is the attacker's doubling period, T_D is the defender's doubling period, and t is time in the same units."
+        }
+      ],
+      "researchConnections": [
+        "Defense economics increasingly treats FPV and counter-UAS as a co-evolutionary procurement problem: production capacity, training throughput, and adaptation speed matter alongside unit cost and technical performance.",
+        "Test centres and rapid field feedback loops shorten the cycle from combat observation to modified tactics or hardware; they are the institutional counterpart of the technical adaptation race.",
+        "Human-systems research studies operator selection, training time, workload, and retention, because trained crews are the bottleneck identified in the handbook's conclusion."
+      ],
+      "widgets": [
+        "InteractiveEquation",
+        "Why"
+      ],
+      "narrationId": "conclusion",
+      "status": "implemented",
+      "coveredNodeIds": [
+        "n-V"
+      ],
+      "narration": {
+        "lectureId": "conclusion",
+        "segments": 15,
+        "words": 2129,
+        "estimatedMinutes": 14,
+        "tracks": [
+          "opening",
+          "intuition",
+          "rigor",
+          "example",
+          "misconception",
+          "research",
+          "recall",
+          "synthesis",
+          "revision"
+        ],
+        "hasScript": true
+      },
+      "audio": {
+        "available": false
+      }
+    },
+    {
+      "id": "countermeasures-fpv",
+      "bookId": "fpv-drone-tactics-handbook",
+      "title": "Countermeasures Against FPV Drones: Active, Passive, and Individual Protection",
+      "subtitle": "The handbook's full countermeasure chapter in English: unit-level active measures, passive protection, and 35 field recommendations",
+      "chapterLabel": "Chapter IV · Countermeasures",
+      "pageRefs": "Ch. IV, pp. 25–30",
+      "estimatedMinutes": 38,
+      "difficulty": "Intermediate",
+      "coverage": {
+        "chapters": [
+          "IV"
+        ],
+        "sections": []
+      },
+      "prerequisites": [
+        {
+          "label": "Distance, speed, and time calculations"
+        },
+        {
+          "label": "Basic probability: independent layers and complementary probability"
+        },
+        {
+          "label": "Elementary geometry for spacing, length, and area"
+        }
+      ],
+      "concepts": [
+        {
+          "id": "active-countermeasures",
+          "label": "Active countermeasures",
+          "description": "Actions that detect, disrupt, or destroy the drone threat: locating launch crews, early warning, electronic suppression, fire, net capture, manoeuvre, and faster logistics."
+        },
+        {
+          "id": "passive-protection",
+          "label": "Passive protection",
+          "description": "Fortification, overhead cover, camouflage, false positions, screens along routes, smoke, and vehicle add-on protection that reduce the chance or effect of a strike."
+        },
+        {
+          "id": "signature-discipline",
+          "label": "Signature and light discipline",
+          "description": "Hiding visual, thermal, acoustic, and radio signatures: no movement in the open, no lights at night, no scattered trash, no clustering, and no obvious vehicle glint."
+        },
+        {
+          "id": "field-fortification",
+          "label": "Field fortification against drones",
+          "description": "Anti-drone niches, L-shaped bunker entrances, second exits, rope curtains, fishing-net screens, overhead canopies, and vehicle add-on armour described in the handbook."
+        },
+        {
+          "id": "drone-contact-reaction",
+          "label": "Reaction on detecting a drone",
+          "description": "Sound and visual warning, immediate warning to others, breaking line of sight, dispersion, movement to cover, vehicle drills, and treating downed or beeping drones as traps."
+        }
+      ],
+      "objectives": [
+        "Distinguish active from passive countermeasures and give examples of each from Chapter IV.",
+        "Explain the role of early detection, warning, electronic suppression, fire, net capture, and manoeuvre in the active layer.",
+        "Compute exposure time from distance and speed, and compare it with a reaction or warning window.",
+        "Estimate rope-curtain material requirements from width, spacing, and height.",
+        "Summarise the handbook's 35 individual recommendations on masking, fortification, transport, electronic warfare, and reaction to drone contact."
+      ],
+      "definitions": [
+        {
+          "term": "Active measure",
+          "symbol": "\\text{active}",
+          "meaning": "A countermeasure that acts on the drone, its operator, or its mission: detection and warning, electronic suppression, fire, net capture, manoeuvre, or attack on launch crews."
+        },
+        {
+          "term": "Passive measure",
+          "symbol": "\\text{passive}",
+          "meaning": "A countermeasure that reduces exposure or consequences without directly attacking the drone: fortification, camouflage, false positions, screens, smoke, concealment, dispersal, and add-on protection."
+        },
+        {
+          "term": "Exposure time",
+          "symbol": "t = d/v",
+          "meaning": "Time spent moving through a likely strike zone of length d at speed v. Higher speed shortens exposure; the handbook's example is an enduro motorcycle at about 80 km/h covering 5 km in about 4 minutes."
+        },
+        {
+          "term": "Anti-drone rope curtain",
+          "symbol": "N = \\lceil w/s\\rceil + 1",
+          "meaning": "A row of hanging ropes across a width w with spacing s. The handbook describes ropes 4–5 mm thick, about 6 m long, up to 4 m high, spaced about 20 cm apart."
+        },
+        {
+          "term": "False position",
+          "meaning": "A decoy position equipped with heat, light, vehicle mock-ups, or simulated activity to absorb observation and strikes away from real positions."
+        },
+        {
+          "term": "Thermal cover",
+          "meaning": "A covering that reduces or masks infrared contrast between an object and its background, used against thermal cameras on drones."
+        }
+      ],
+      "keyEquations": [
+        {
+          "label": "Exposure time in a strike zone",
+          "latex": "t = \\frac{d}{v}",
+          "note": "Time to cross distance d at speed v. The handbook uses 5 km at about 80 km/h, which gives about 4 minutes."
+        },
+        {
+          "label": "Rope count for an anti-drone curtain",
+          "latex": "N = \\left\\lceil \\frac{w}{s} \\right\\rceil + 1",
+          "note": "Number of hanging ropes needed to span width w with spacing s; adding one accounts for both edges."
+        },
+        {
+          "label": "Total rope length",
+          "latex": "L = N\\,h",
+          "note": "Each rope hangs height h, so total rope length is the number of ropes times height."
+        },
+        {
+          "label": "Curtain or screen area",
+          "latex": "A = w\\,h",
+          "note": "Geometric coverage area of a barrier spanning width w and height h; useful for comparing rope curtains and fishnet screens."
+        },
+        {
+          "label": "Layered survival probability",
+          "latex": "P_{\\text{pass}} = 1-\\prod_{i=1}^{m}(1-q_i)",
+          "note": "If m independent protective layers each have probability q_i of stopping or reducing a threat, the chance that at least one layer works is one minus the product of their failure probabilities."
+        }
+      ],
+      "researchConnections": [
+        "Counter-UAS sensing combines visual observers, acoustic arrays, radio-frequency detectors and analyzers, radar, and sensor fusion to shorten the time between detection and warning.",
+        "Passive protection research includes smoke and aerosol obscuration, thermal camouflage, net and barrier geometry, and overhead cover against small warheads and incendiaries.",
+        "Electronic warfare against FPV links depends on geometry, antenna gain, power, bandwidth, and waveform; fiber-optic and autonomous variants limit what radio jamming can achieve."
+      ],
+      "widgets": [
+        "InteractiveEquation",
+        "Why"
+      ],
+      "narrationId": "countermeasures-fpv",
+      "status": "implemented",
+      "coveredNodeIds": [
+        "n-IV"
+      ],
+      "narration": {
+        "lectureId": "countermeasures-fpv",
+        "segments": 17,
+        "words": 2934,
+        "estimatedMinutes": 20,
+        "tracks": [
+          "opening",
+          "rigor",
+          "intuition",
+          "example",
+          "research",
+          "recall",
+          "synthesis",
+          "revision"
+        ],
+        "hasScript": true
+      },
+      "audio": {
+        "available": false
+      }
+    },
+    {
+      "id": "fpv-basics",
+      "bookId": "fpv-drone-tactics-handbook",
+      "title": "FPV Drone Basics: Airframe, Links, Performance, and Crew",
+      "subtitle": "What is inside a tactical FPV drone, how its components set the performance envelope, and why a trained crew is part of the weapon system",
+      "chapterLabel": "Chapter II · FPV Drone Basics",
+      "pageRefs": "Ch. II, pp. 4–5",
+      "estimatedMinutes": 28,
+      "difficulty": "Foundational",
+      "coverage": {
+        "chapters": [
+          "II"
+        ],
+        "sections": []
+      },
+      "prerequisites": [
+        {
+          "label": "Distance, speed, and time relationships"
+        },
+        {
+          "label": "Energy and power: energy equals power multiplied by time"
+        },
+        {
+          "label": "Percentages and basic unit conversion between km/h and m/s"
+        }
+      ],
+      "concepts": [
+        {
+          "id": "fpv-airframe-components",
+          "label": "FPV airframe and components",
+          "description": "Frame, motors, propellers, flight controller, electronic speed controllers, camera, video transmitter, command receiver, battery, and antenna set that together make a flyable FPV aircraft."
+        },
+        {
+          "id": "live-video-loop",
+          "label": "Live video and control links",
+          "description": "The operator sees a real-time camera feed and sends control commands; latency and link quality sit directly inside the guidance loop."
+        },
+        {
+          "id": "endurance-payload-tradeoff",
+          "label": "Endurance and payload trade-off",
+          "description": "Battery energy limits flight time. Carrying a larger payload or flying faster draws more power and shortens endurance, which is why representative FPV figures cluster around 7–10 minutes."
+        },
+        {
+          "id": "modularity-adaptation",
+          "label": "Modularity and rapid adaptation",
+          "description": "Because FPV airframes use interchangeable commercial components, crews can reconfigure antennas, radios, cameras, motors, batteries, and payloads quickly to adapt to electronic warfare and mission needs."
+        },
+        {
+          "id": "fpv-crew-roles",
+          "label": "FPV crew roles",
+          "description": "A typical crew pairs a senior crew member with an FPV operator, a munitions specialist, and a reconnaissance-drone operator; preparation speed and coordination depend on trained roles."
+        }
+      ],
+      "objectives": [
+        "List the main components of a typical FPV drone and explain the function of each.",
+        "State the handbook's listed advantages and disadvantages of FPV drones compared with ordinary quadcopters.",
+        "Recall the handbook's representative technical characteristics for a typical 7-inch FPV drone.",
+        "Compute maximum and reserve-adjusted range from speed, endurance, and reserve fraction.",
+        "Compute turnaround time and sustained sortie rate for an FPV crew, and explain why crew training and roles matter."
+      ],
+      "definitions": [
+        {
+          "term": "First-person-view (FPV) drone",
+          "symbol": "\\text{FPV}",
+          "meaning": "An unmanned aerial vehicle equipped with a video camera that transmits a real-time image to goggles or a helmet, so the operator controls the aircraft from a first-person perspective."
+        },
+        {
+          "term": "Flight controller",
+          "meaning": "The onboard computer that reads gyroscopes and accelerometers and stabilizes the airframe by adjusting motor commands many times per second."
+        },
+        {
+          "term": "Electronic speed controller (ESC)",
+          "meaning": "The power electronics that convert battery voltage into the timed three-phase currents that spin each brushless motor at the commanded speed."
+        },
+        {
+          "term": "Video transmitter and antenna",
+          "symbol": "VTX",
+          "meaning": "The transmitter and antenna that send the camera picture from the drone to the operator's goggles or monitor; the command receiver and its antenna carry stick inputs in the opposite direction."
+        },
+        {
+          "term": "Effective range with reserve",
+          "symbol": "R_{\\text{eff}} = v E (1-r)",
+          "meaning": "Distance the drone can cover outbound when speed is v, endurance is E, and a fraction r of the flight time is held back as reserve for wind, search, or recovery."
+        },
+        {
+          "term": "Turnaround time",
+          "symbol": "T_c = t_{\\text{prep}} + t_{\\text{fly}} + t_{\\text{reload}}",
+          "meaning": "Time from one launch to the next launch by the same crew: preparation, flight, and reloading or reanimating a fresh airframe."
+        }
+      ],
+      "keyEquations": [
+        {
+          "label": "Maximum kinematic range",
+          "latex": "R_{\\max} = v E",
+          "note": "Distance covered if the drone flies at speed v for its entire endurance E in still air, with no reserve or manoeuvre allowance."
+        },
+        {
+          "label": "Reserve-adjusted effective range",
+          "latex": "R_{\\text{eff}} = v E (1-r)",
+          "note": "Hold back a fraction r of the endurance as reserve. For a 10-minute flight at 100 km/h, a 25 percent reserve cuts maximum range from 16.7 km to 12.5 km."
+        },
+        {
+          "label": "Sustained sortie rate for one crew",
+          "latex": "S = \\frac{60}{t_{\\text{prep}} + t_{\\text{fly}} + t_{\\text{reload}}}",
+          "note": "Sorties per hour for one crew assuming the process repeats without overlap. Times are in minutes."
+        },
+        {
+          "label": "Flight share of the cycle",
+          "latex": "u_{\\text{fly}} = \\frac{t_{\\text{fly}}}{T_c}",
+          "note": "Fraction of wall-clock time the crew spends with a drone in the air; the rest is preparation and reloading."
+        },
+        {
+          "label": "Speed conversion",
+          "latex": "v_{\\mathrm{m/s}} = \\frac{v_{\\mathrm{km/h}}}{3.6}",
+          "note": "100 km/h equals 27.78 m/s and 120 km/h equals 33.33 m/s, the speed band most often quoted in the handbook."
+        }
+      ],
+      "researchConnections": [
+        "Battery energy density, motor and propeller efficiency, and airframe mass determine endurance; improvements in lithium-ion or lithium-polymer cells and efficient propulsion directly affect tactical reach.",
+        "Radio link research covers antenna placement, video latency, frequency agility, and relay drones; fiber-optic control replaces the radio link with a physical fibre at the cost of tether handling and range constraints.",
+        "Human-factors work studies operator workload, training time, and crew coordination, because an FPV drone is a pilot-in-the-loop system whose performance depends on perception, reaction time, and practice."
+      ],
+      "widgets": [
+        "InteractiveEquation",
+        "Why"
+      ],
+      "narrationId": "fpv-basics",
+      "status": "implemented",
+      "coveredNodeIds": [
+        "n-II"
+      ],
+      "narration": {
+        "lectureId": "fpv-basics",
+        "segments": 16,
+        "words": 2084,
+        "estimatedMinutes": 14,
+        "tracks": [
+          "opening",
+          "intuition",
+          "rigor",
+          "example",
+          "misconception",
+          "research",
+          "recall",
+          "synthesis",
+          "revision"
+        ],
+        "hasScript": true
+      },
+      "audio": {
+        "available": false
+      }
+    },
+    {
       "id": "fpv-drone-tactics",
       "bookId": "fpv-drone-tactics-handbook",
-      "title": "FPV Drone Tactics: Classic Strikes, Free Hunt, and Swarms",
-      "subtitle": "Reading a tactical handbook defensively through timing, search, and saturation models",
-      "chapterLabel": "Chapter III · Sections 1–3",
-      "pageRefs": "Ch. III §§1–3, pp. 6–8; Ch. II p. 4; Ch. IV pp. 25–31",
-      "estimatedMinutes": 42,
+      "title": "FPV Tactical Techniques: All Nineteen Employment Patterns",
+      "subtitle": "A defensive reading of the handbook's complete tactical catalogue, from Classic strikes and swarms to ambush, traps, mining, air defense, fiber-optic control, and influence operations",
+      "chapterLabel": "Chapter III · Tactical Employment (Sections 1–19)",
+      "pageRefs": "Ch. III §§1–19, pp. 6–24; Ch. II p. 4; Ch. IV pp. 25–31",
+      "estimatedMinutes": 50,
       "difficulty": "Intermediate",
       "coverage": {
         "chapters": [
           "III"
         ],
-        "sections": [
-          "1",
-          "2",
-          "3"
-        ]
+        "sections": []
       },
       "prerequisites": [
         {
@@ -72671,6 +73144,16 @@
           "id": "layered-countermeasures",
           "label": "Layered counter-UAS defense",
           "description": "Combining detection, electronic warfare, passive protection, physical hardening, and kinetic or soft-kill effects so no single countermeasure is a single point of failure."
+        },
+        {
+          "id": "fpv-pattern-taxonomy",
+          "label": "Full tactical pattern taxonomy",
+          "description": "The nineteen patterns range from reconnaissance-cued strikes and swarm saturation to ambush, combined and double strikes, booby traps, mining, air defense, infiltration, mother ships, fiber-optic control, indoor reconnaissance, and psychological operations."
+        },
+        {
+          "id": "dual-use-drone-threat",
+          "label": "Dual-use and non-kinetic drone activity",
+          "description": "The same small multirotor airframe can deliver munitions, supplies, loudspeakers, or leaflets, so recognition and warning must not assume that every drone contact is a strike drone."
         }
       ],
       "objectives": [
@@ -72679,6 +73162,7 @@
         "Explain the Classic pattern as a kill chain and identify where passive and active countermeasures interrupt it.",
         "Model Free Hunt as a random search and interpret how swath width, speed, time, and search area affect detection probability.",
         "Derive and apply the independent-interception model for swarm breach probability and the capacity limit of a fixed number of interceptors.",
+        "Summarize all nineteen handbook patterns in English and state the main defensive implication of each.",
         "Compare jamming-to-signal ratio across geometry and explain why electronic warfare is one layer of a system rather than a universal countermeasure."
       ],
       "definitions": [
@@ -72712,6 +73196,21 @@
         {
           "term": "Swarm saturation",
           "meaning": "Employment of coordinated attackers so that the number arriving in a window exceeds defense capacity or degrades the probability that every attacker is stopped."
+        },
+        {
+          "term": "FPV trap",
+          "symbol": "\\text{booby trap}",
+          "meaning": "A landed or abandoned-looking FPV drone rigged to detonate when approached, moved, or dismantled, or tracked by a beacon for a follow-up strike. Treat suspicious drones as explosive hazards and chemical hazards until cleared by a specialist."
+        },
+        {
+          "term": "Mother ship",
+          "symbol": "d_{\\text{reach}}\\sim 60\\text{–}70\\ \\mathrm{km}",
+          "meaning": "A larger fixed-wing or multirotor drone, or an unmanned surface vessel, that carries several FPV drones and often acts as a radio relay, extending the strike radius well beyond a ground-launched FPV."
+        },
+        {
+          "term": "Fiber-optic FPV",
+          "symbol": "\\text{fiber tether}",
+          "meaning": "An FPV drone that replaces radio control and video with a thin optical fibre paid out from a spool. It resists radio-electronic jamming, but the tether limits range and manoeuvre and the aircraft remains detectable and physically interceptable."
         }
       ],
       "keyEquations": [
@@ -72761,13 +73260,176 @@
         "n-III",
         "n-1",
         "n-2",
-        "n-3"
+        "n-3",
+        "n-4",
+        "n-5",
+        "n-6",
+        "n-7",
+        "n-8",
+        "n-9",
+        "n-10",
+        "n-11",
+        "n-12",
+        "n-13",
+        "n-14",
+        "n-15",
+        "n-16",
+        "n-17",
+        "n-18",
+        "n-19"
       ],
       "narration": {
         "lectureId": "fpv-drone-tactics",
-        "segments": 16,
-        "words": 2260,
-        "estimatedMinutes": 15,
+        "segments": 19,
+        "words": 2838,
+        "estimatedMinutes": 19,
+        "tracks": [
+          "opening",
+          "intuition",
+          "rigor",
+          "example",
+          "misconception",
+          "research",
+          "recall",
+          "synthesis",
+          "revision"
+        ],
+        "hasScript": true
+      },
+      "audio": {
+        "available": false
+      }
+    },
+    {
+      "id": "introduction",
+      "bookId": "fpv-drone-tactics-handbook",
+      "title": "Introduction: Why FPV Drones Reshaped the Tactical Fight",
+      "subtitle": "From cheap camera drones to a battlefield-wide strike system, and why defense is now everyone's job",
+      "chapterLabel": "Chapter I · Introduction",
+      "pageRefs": "Ch. I, p. 3",
+      "estimatedMinutes": 26,
+      "difficulty": "Foundational",
+      "coverage": {
+        "chapters": [
+          "I"
+        ],
+        "sections": []
+      },
+      "prerequisites": [
+        {
+          "label": "Distance, speed, and time relationships"
+        },
+        {
+          "label": "Elementary probability: independent events and complementary probability"
+        },
+        {
+          "label": "Basic familiarity with percentages and unit costs"
+        }
+      ],
+      "concepts": [
+        {
+          "id": "fpv-mass-adoption",
+          "label": "Mass adoption of FPV strike drones",
+          "description": "First-person-view drones moved from niche hobby aircraft to a leading tactical strike system because they combine precision, short reaction time, low unit cost, and rapid adaptation."
+        },
+        {
+          "id": "attritable-mass",
+          "label": "Attritable mass",
+          "description": "When an airframe costs hundreds to a few thousand dollars, it can be treated as an expendable munition; numbers and coordination then become tactical variables."
+        },
+        {
+          "id": "cost-exchange",
+          "label": "Cost-exchange ratio",
+          "description": "The cost to stop one attacker is the engagement cost divided by intercept probability. Comparing that with the attacker's airframe cost reveals who pays more in a sustained contest."
+        },
+        {
+          "id": "kill-chain-compression",
+          "label": "Kill-chain compression",
+          "description": "A live video link lets a human pilot find, identify, and guide a small airframe onto a point target in seconds, compressing a process that once required many platforms or unguided rounds."
+        },
+        {
+          "id": "every-soldier-defense",
+          "label": "Defense as a universal task",
+          "description": "The handbook's conclusion is that counter-drone measures cannot stay only in specialist units: warning, concealment, dispersal, and basic protective habits concern every service member."
+        }
+      ],
+      "objectives": [
+        "Explain why the source handbook treats FPV drones as a major tactical threat rather than a niche hobby aircraft.",
+        "Describe the handbook's claim that kamikaze drones account for a leading share of tactical-depth losses, and explain the mechanisms behind that trend.",
+        "Compute payload and transit-time values from airframe mass, payload ratio, speed, and distance.",
+        "Derive the expected cost to stop one attacker and interpret the cost-exchange ratio.",
+        "Explain why low unit cost plus precision compresses the defender's decision time and shifts defense toward mass, dispersion, and layered countermeasures."
+      ],
+      "definitions": [
+        {
+          "term": "FPV drone",
+          "symbol": "\\text{First Person View}",
+          "meaning": "An unmanned aerial vehicle fitted with a camera that streams live video to goggles or a screen, allowing an operator to control the aircraft from a first-person viewpoint."
+        },
+        {
+          "term": "Kamikaze drone",
+          "meaning": "A one-way attack drone flown into its target with an explosive payload rather than recovered after the mission."
+        },
+        {
+          "term": "Attritable airframe",
+          "meaning": "A platform cheap enough that losing it in a single mission is acceptable, so commanders can use several airframes together or accept attrition."
+        },
+        {
+          "term": "Cost-exchange ratio",
+          "symbol": "X = C_{\\text{stop}}/c_a",
+          "meaning": "Defender cost per stopped attacker divided by attacker cost per airframe. Values above one mean the defender spends more per stop than the attacker spends per drone."
+        },
+        {
+          "term": "Tactical depth",
+          "meaning": "The area behind the forward line where artillery, reserves, command posts, vehicles, and supply routes are organized; FPV drones bring precision strike into this layer."
+        }
+      ],
+      "keyEquations": [
+        {
+          "label": "Payload delivered",
+          "latex": "m_p = r\\,m_{\\text{airframe}}",
+          "note": "The handbook notes that a small FPV airframe can lift a payload several times its own mass; r is the payload-to-airframe ratio."
+        },
+        {
+          "label": "Transit time",
+          "latex": "t = \\frac{d}{v}",
+          "note": "Time to fly a distance d at speed v. At 100 km/h, 10 km takes 6 minutes in still air, ignoring climb and terminal manoeuvre."
+        },
+        {
+          "label": "Expected engagements per stopped attacker",
+          "latex": "\\mathbb{E}[N] = \\frac{1}{p}",
+          "note": "With independent interception attempts each succeeding with probability p, the expected number of engagements to obtain one stop is the reciprocal of p."
+        },
+        {
+          "label": "Cost per stopped attacker",
+          "latex": "C_{\\text{stop}} = \\frac{c_d}{p}",
+          "note": "Multiplying expected engagements by defender cost c_d per engagement gives the average cost to stop one attacker."
+        },
+        {
+          "label": "Cost-exchange ratio",
+          "latex": "X = \\frac{C_{\\text{stop}}}{c_a} = \\frac{c_d}{p\\,c_a}",
+          "note": "A ratio above one means the defense spends more to stop a drone than the attacker spends to launch it."
+        }
+      ],
+      "researchConnections": [
+        "Open-source defense analysis tracks FPV production in commercial and improvised workshops, where airframes, motors, batteries, cameras, and radios are assembled from consumer supply chains rather than specialized factories.",
+        "Counter-UAS research studies how cheap mass interacts with detection, electronic warfare, interceptors, and passive protection; cost-exchange and capacity models connect tactical observations with operations research and reliability theory.",
+        "The handbook's emphasis on trained crews and rapid adaptation reflects a broader lesson from recent conflicts: field feedback loops and operator training can matter as much as the hardware itself."
+      ],
+      "widgets": [
+        "InteractiveEquation",
+        "Why"
+      ],
+      "narrationId": "introduction",
+      "status": "implemented",
+      "coveredNodeIds": [
+        "n-I"
+      ],
+      "narration": {
+        "lectureId": "introduction",
+        "segments": 14,
+        "words": 1899,
+        "estimatedMinutes": 13,
         "tracks": [
           "opening",
           "intuition",

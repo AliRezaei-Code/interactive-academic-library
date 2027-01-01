@@ -1,0 +1,129 @@
+{
+  "id": "countermeasures-fpv",
+  "bookId": "fpv-drone-tactics-handbook",
+  "title": "Countermeasures Against FPV Drones: Active, Passive, and Individual Protection",
+  "subtitle": "The handbook's full countermeasure chapter in English: unit-level active measures, passive protection, and 35 field recommendations",
+  "chapterLabel": "Chapter IV · Countermeasures",
+  "pageRefs": "Ch. IV, pp. 25–30",
+  "estimatedMinutes": 38,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "IV"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Distance, speed, and time calculations"
+    },
+    {
+      "label": "Basic probability: independent layers and complementary probability"
+    },
+    {
+      "label": "Elementary geometry for spacing, length, and area"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "active-countermeasures",
+      "label": "Active countermeasures",
+      "description": "Actions that detect, disrupt, or destroy the drone threat: locating launch crews, early warning, electronic suppression, fire, net capture, manoeuvre, and faster logistics."
+    },
+    {
+      "id": "passive-protection",
+      "label": "Passive protection",
+      "description": "Fortification, overhead cover, camouflage, false positions, screens along routes, smoke, and vehicle add-on protection that reduce the chance or effect of a strike."
+    },
+    {
+      "id": "signature-discipline",
+      "label": "Signature and light discipline",
+      "description": "Hiding visual, thermal, acoustic, and radio signatures: no movement in the open, no lights at night, no scattered trash, no clustering, and no obvious vehicle glint."
+    },
+    {
+      "id": "field-fortification",
+      "label": "Field fortification against drones",
+      "description": "Anti-drone niches, L-shaped bunker entrances, second exits, rope curtains, fishing-net screens, overhead canopies, and vehicle add-on armour described in the handbook."
+    },
+    {
+      "id": "drone-contact-reaction",
+      "label": "Reaction on detecting a drone",
+      "description": "Sound and visual warning, immediate warning to others, breaking line of sight, dispersion, movement to cover, vehicle drills, and treating downed or beeping drones as traps."
+    }
+  ],
+  "objectives": [
+    "Distinguish active from passive countermeasures and give examples of each from Chapter IV.",
+    "Explain the role of early detection, warning, electronic suppression, fire, net capture, and manoeuvre in the active layer.",
+    "Compute exposure time from distance and speed, and compare it with a reaction or warning window.",
+    "Estimate rope-curtain material requirements from width, spacing, and height.",
+    "Summarise the handbook's 35 individual recommendations on masking, fortification, transport, electronic warfare, and reaction to drone contact."
+  ],
+  "definitions": [
+    {
+      "term": "Active measure",
+      "symbol": "\\text{active}",
+      "meaning": "A countermeasure that acts on the drone, its operator, or its mission: detection and warning, electronic suppression, fire, net capture, manoeuvre, or attack on launch crews."
+    },
+    {
+      "term": "Passive measure",
+      "symbol": "\\text{passive}",
+      "meaning": "A countermeasure that reduces exposure or consequences without directly attacking the drone: fortification, camouflage, false positions, screens, smoke, concealment, dispersal, and add-on protection."
+    },
+    {
+      "term": "Exposure time",
+      "symbol": "t = d/v",
+      "meaning": "Time spent moving through a likely strike zone of length d at speed v. Higher speed shortens exposure; the handbook's example is an enduro motorcycle at about 80 km/h covering 5 km in about 4 minutes."
+    },
+    {
+      "term": "Anti-drone rope curtain",
+      "symbol": "N = \\lceil w/s\\rceil + 1",
+      "meaning": "A row of hanging ropes across a width w with spacing s. The handbook describes ropes 4–5 mm thick, about 6 m long, up to 4 m high, spaced about 20 cm apart."
+    },
+    {
+      "term": "False position",
+      "meaning": "A decoy position equipped with heat, light, vehicle mock-ups, or simulated activity to absorb observation and strikes away from real positions."
+    },
+    {
+      "term": "Thermal cover",
+      "meaning": "A covering that reduces or masks infrared contrast between an object and its background, used against thermal cameras on drones."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Exposure time in a strike zone",
+      "latex": "t = \\frac{d}{v}",
+      "note": "Time to cross distance d at speed v. The handbook uses 5 km at about 80 km/h, which gives about 4 minutes."
+    },
+    {
+      "label": "Rope count for an anti-drone curtain",
+      "latex": "N = \\left\\lceil \\frac{w}{s} \\right\\rceil + 1",
+      "note": "Number of hanging ropes needed to span width w with spacing s; adding one accounts for both edges."
+    },
+    {
+      "label": "Total rope length",
+      "latex": "L = N\\,h",
+      "note": "Each rope hangs height h, so total rope length is the number of ropes times height."
+    },
+    {
+      "label": "Curtain or screen area",
+      "latex": "A = w\\,h",
+      "note": "Geometric coverage area of a barrier spanning width w and height h; useful for comparing rope curtains and fishnet screens."
+    },
+    {
+      "label": "Layered survival probability",
+      "latex": "P_{\\text{pass}} = 1-\\prod_{i=1}^{m}(1-q_i)",
+      "note": "If m independent protective layers each have probability q_i of stopping or reducing a threat, the chance that at least one layer works is one minus the product of their failure probabilities."
+    }
+  ],
+  "researchConnections": [
+    "Counter-UAS sensing combines visual observers, acoustic arrays, radio-frequency detectors and analyzers, radar, and sensor fusion to shorten the time between detection and warning.",
+    "Passive protection research includes smoke and aerosol obscuration, thermal camouflage, net and barrier geometry, and overhead cover against small warheads and incendiaries.",
+    "Electronic warfare against FPV links depends on geometry, antenna gain, power, bandwidth, and waveform; fiber-optic and autonomous variants limit what radio jamming can achieve."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "countermeasures-fpv",
+  "status": "implemented"
+}

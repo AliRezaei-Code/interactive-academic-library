@@ -2,7 +2,7 @@
 
 ## Overview
 
-Theoria is a static, offline-capable React application (Vite + TypeScript) with a data-driven content layer. It presents 75 catalogued works, 116 written interactive chapters (at least one per work; all 18 TOC units of Stewart Calculus and all 20 chapters + Appendices A–E of Anderson's Aerodynamics), 116 lecture scripts (14 with generated MP3 audio and 102 browser-voice narration-ready) and synchronised generated audio. There is no backend requirement: progress, notes, bookmarks, exercise mastery and audio position live in `localStorage`; generated audio is served as static MP3 files.
+Theoria is a static, offline-capable React application (Vite + TypeScript) with a data-driven content layer. It presents 75 catalogued works, 120 written interactive chapters (at least one per work; all 18 TOC units of Stewart Calculus and all 20 chapters + Appendices A–E of Anderson's Aerodynamics), 120 lecture scripts (14 with generated MP3 audio and 106 browser-voice narration-ready) and synchronised generated audio. There is no backend requirement: progress, notes, bookmarks, exercise mastery and audio position live in `localStorage`; generated audio is served as static MP3 files.
 
 ```
 ┌─────────────────────────────┐     ┌───────────────────────────────────┐

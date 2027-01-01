@@ -1,0 +1,123 @@
+{
+  "id": "conclusion",
+  "bookId": "fpv-drone-tactics-handbook",
+  "title": "Conclusion: The Drone–Counter-Drone Competition",
+  "subtitle": "Why the FPV revolution is still accelerating, why trained crews are the bottleneck, and why every service member is now part of air defense",
+  "chapterLabel": "Chapter V · Conclusion",
+  "pageRefs": "Ch. V, p. 31",
+  "estimatedMinutes": 24,
+  "difficulty": "Foundational",
+  "coverage": {
+    "chapters": [
+      "V"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Sortie rate and crew turnaround from Chapter II"
+    },
+    {
+      "label": "Elementary probability and exponential growth"
+    },
+    {
+      "label": "Basic familiarity with the layered countermeasures of Chapter IV"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "trained-crew-bottleneck",
+      "label": "Trained-crew bottleneck",
+      "description": "Demand for trained and equipped FPV crews exceeds supply; hardware production alone does not create sorties without operators, munitions handlers, reconnaissance crews, and maintenance."
+    },
+    {
+      "id": "institutional-specialization",
+      "label": "Institutional specialization",
+      "description": "Both drone employment and counter-drone defense are becoming dedicated branches with their own training, test centres, equipment, and command structures."
+    },
+    {
+      "id": "countermeasure-innovation",
+      "label": "Countermeasure innovation",
+      "description": "The handbook expects continued innovation in electronic, optical, mechanical, and other countermeasures as FPV airframes and tactics evolve."
+    },
+    {
+      "id": "continuous-adaptation-race",
+      "label": "Continuous adaptation race",
+      "description": "When both threat and defense improve on different timescales, relative advantage changes continuously; there is no final wonder weapon, only an ongoing cycle of adaptation."
+    },
+    {
+      "id": "every-soldier-air-defense",
+      "label": "Every service member in air defense",
+      "description": "The conclusion predicts that in the near future individual elements of counter-drone protection will touch every service member in combat units, not only specialist crews."
+    }
+  ],
+  "objectives": [
+    "Summarize the handbook's conclusion in English, including its claims about demand for crews, innovation, new units, and universal counter-drone protection.",
+    "Compute the number of crews required to sustain a given sortie rate from cycle time.",
+    "Estimate training-pipeline throughput and the time needed to fill a crew requirement.",
+    "Explain how different rates of improvement change relative capability over time and why no single countermeasure ends the competition.",
+    "Connect the handbook's closing argument to force design, training, and layered defense."
+  ],
+  "definitions": [
+    {
+      "term": "Sustained sortie rate",
+      "symbol": "F",
+      "meaning": "Average number of FPV sorties per hour a force intends to launch over a sustained period, not just in a single burst."
+    },
+    {
+      "term": "Training pipeline",
+      "symbol": "G_{\\text{week}} = n_{\\text{trainees}} p_{\\text{pass}} / L_{\\text{weeks}}",
+      "meaning": "The average number of qualified crew members produced per week from a class of trainees, given pass rate and course length."
+    },
+    {
+      "term": "Adaptation race",
+      "meaning": "The ongoing competition in which each side improves sensors, links, airframes, tactics, and countermeasures, changing the relative balance over time."
+    },
+    {
+      "term": "Institutional specialization",
+      "meaning": "The formation of dedicated units, schools, test centres, and command structures for drone employment and counter-drone defense."
+    },
+    {
+      "term": "Every-soldier air defense",
+      "meaning": "The handbook's conclusion that basic counter-drone awareness and protective habits will concern every service member in combat units, not only specialized air-defense crews."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Crews required for a sustained sortie rate",
+      "latex": "N_{\\text{crews}} = \\left\\lceil \\frac{F\\,T_c}{60} \\right\\rceil",
+      "note": "For target sorties per hour F and cycle time T_c in minutes, the minimum number of crew teams needed is the ceiling of F times T_c divided by 60, assuming one crew per concurrent cycle."
+    },
+    {
+      "label": "Weekly training throughput",
+      "latex": "G_{\\text{week}} = \\frac{n_{\\text{trainees}}\\,p_{\\text{pass}}}{L_{\\text{weeks}}}",
+      "note": "Class size multiplied by pass rate divided by course length gives qualified graduates per week in steady flow."
+    },
+    {
+      "label": "Time to fill a crew requirement",
+      "latex": "t_{\\text{fill}} = \\frac{N_{\\text{crews}}}{G_{\\text{week}}}",
+      "note": "Weeks needed to produce the required number of crews at the pipeline throughput, ignoring instructor and equipment limits."
+    },
+    {
+      "label": "Monthly graduates",
+      "latex": "G_{\\text{month}} \\approx 4.33\\,G_{\\text{week}}",
+      "note": "Average weeks per month is 52/12 = 4.333."
+    },
+    {
+      "label": "Relative capability ratio over time",
+      "latex": "R(t) = R_0\\,2^{\\,t/T_A - t/T_D}",
+      "note": "R_0 is the initial attacker-to-defender capability ratio, T_A is the attacker's doubling period, T_D is the defender's doubling period, and t is time in the same units."
+    }
+  ],
+  "researchConnections": [
+    "Defense economics increasingly treats FPV and counter-UAS as a co-evolutionary procurement problem: production capacity, training throughput, and adaptation speed matter alongside unit cost and technical performance.",
+    "Test centres and rapid field feedback loops shorten the cycle from combat observation to modified tactics or hardware; they are the institutional counterpart of the technical adaptation race.",
+    "Human-systems research studies operator selection, training time, workload, and retention, because trained crews are the bottleneck identified in the handbook's conclusion."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "conclusion",
+  "status": "implemented"
+}

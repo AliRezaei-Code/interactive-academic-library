@@ -80,6 +80,22 @@ test.describe('library navigation & discovery', () => {
     await page.getByRole('button', { name: /Philosophy/ }).click();
     await expect.poll(async () => page.locator('.graph-node').count()).toBeLessThan(nodesBefore);
     await page.getByRole('button', { name: /Philosophy/ }).click();
+    // Zoom in/out and reset controls change the graph viewBox
+    const graphSvg = page.locator('.graph-canvas > svg');
+    const viewBoxAtStart = await graphSvg.getAttribute('viewBox');
+    expect(viewBoxAtStart).toBe('0 0 1000 640');
+    await expect(page.locator('.graph-zoom-level')).toHaveText('100%');
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(page.locator('.graph-zoom-level')).toHaveText('125%');
+    expect(await graphSvg.getAttribute('viewBox')).not.toBe(viewBoxAtStart);
+    await page.getByRole('button', { name: 'Zoom out' }).click();
+    await expect(page.locator('.graph-zoom-level')).toHaveText('100%');
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(page.locator('.graph-zoom-level')).toHaveText('156%');
+    await page.getByRole('button', { name: 'Reset zoom' }).click();
+    await expect(page.locator('.graph-zoom-level')).toHaveText('100%');
+    expect(await graphSvg.getAttribute('viewBox')).toBe('0 0 1000 640');
     // Explicit implementation link opens the chapter
     await gotoHash(page, '/graph?concept=qubit');
     await expect(page.locator('.graph-panel h2')).toHaveText('Qubit');

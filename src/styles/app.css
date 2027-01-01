@@ -358,8 +358,15 @@
 .graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; margin-top: 22px; }
 @media (max-width: 980px) { .graph-layout { grid-template-columns: 1fr; } }
 .graph-canvas { position: relative; height: 620px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--viz-surface); overflow: hidden; }
-.graph-canvas svg { width: 100%; height: 100%; touch-action: none; }
-.graph-legend { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 9px; background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); }
+.graph-canvas svg { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.graph-canvas.panning svg { cursor: grabbing; }
+.graph-canvas .graph-node { cursor: pointer; }
+.graph-zoom { position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); z-index: 2; }
+.graph-zoom button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 2px; background: transparent; color: var(--ink-2); }
+.graph-zoom button:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.graph-zoom button:disabled { opacity: 0.35; cursor: default; }
+.graph-zoom-level { min-width: 40px; text-align: center; font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); }
+.graph-legend { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 9px; background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); pointer-events: none; }
 .graph-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
 .graph-node { cursor: pointer; }
 .graph-node circle { transition: r var(--dur) var(--ease), stroke-width var(--dur) var(--ease); }
