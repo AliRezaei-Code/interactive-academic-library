@@ -1,0 +1,488 @@
+export const mocCompatibilitySteps = [
+  {
+    op: 'Write the steady two-dimensional nonlinear potential equation',
+    from: String.raw`\left(a^2-u^2\right)\phi_{xx}-2uv\,\phi_{xy}+\left(a^2-v^2\right)\phi_{yy}=0`,
+    to: String.raw`\left(a^2-u^2\right)(dy)^2+2uv\,dx\,dy+\left(a^2-v^2\right)(dx)^2=0`,
+    why: String.raw`The potential equation comes from continuity with $u=\phi_x$, $v=\phi_y$, and the isentropic speed-of-sound relation $a^2=a_0^2-\tfrac{\gamma-1}{2}(u^2+v^2)$. A curve across which second derivatives can jump must nullify the principal part, which means replacing $\phi_{xx}$, $\phi_{xy}$, and $\phi_{yy}$ by $(dy)^2$, $dx\,dy$, and $(dx)^2$ times the corresponding coefficients.`,
+    identity: String.raw`a^2=a_0^2-\frac{\gamma-1}{2}\left(u^2+v^2\right)`,
+  },
+  {
+    op: 'Solve the characteristic quadratic for the curve slope',
+    from: String.raw`\left(a^2-u^2\right)(dy)^2+2uv\,dx\,dy+\left(a^2-v^2\right)(dx)^2=0`,
+    to: String.raw`\frac{dy}{dx}=\tan(\theta\pm\mu),\qquad \sin\mu=\frac{1}{M},\qquad M=\frac{V}{a}`,
+    why: String.raw`Insert $u=V\cos\theta$ and $v=V\sin\theta$. The discriminant of the quadratic reduces to $a^2(V^2-a^2)=a^2V^2(M^2-1)$, and the two roots simplify to $\tan(\theta+\mu)$ and $\tan(\theta-\mu)$ with $\mu=\arcsin(1/M)$. Real slopes exist only where $M\gt 1$, which identifies the supersonic potential equation as hyperbolic.`,
+    geometry: String.raw`At each point the two characteristic tangents make angles $\pm\mu$ with the local velocity vector. They are the Mach lines: the paths along which infinitesimal pressure signals travel relative to the fluid.`,
+  },
+  {
+    op: 'Rewrite continuity and irrotationality in streamline coordinates',
+    from: String.raw`\frac{\partial (\rho V)}{\partial s}+\rho V\frac{\partial\theta}{\partial n}=0,\qquad \frac{\partial V}{\partial n}=V\frac{\partial\theta}{\partial s}`,
+    to: String.raw`\frac{\partial\theta}{\partial n}=\frac{M^2-1}{V}\frac{\partial V}{\partial s},\qquad \frac{\partial V}{\partial n}=V\frac{\partial\theta}{\partial s}`,
+    why: String.raw`The first equation is continuity in coordinates $s$ along the streamline and $n$ normal to it; the second is the vanishing curl of velocity. Along a streamline $dp+\rho V\,dV=0$ and $dp=a^2d\rho$, so $\partial\rho/\partial s=-\rho V/a^2\,\partial V/\partial s$. Substituting this into continuity yields the displayed equation for $\partial\theta/\partial n$.`,
+    identity: String.raw`dp+\rho V\,dV=0,\qquad dp=a^2\,d\rho`,
+  },
+  {
+    op: 'Differentiate along the two Mach directions',
+    from: String.raw`D_\pm=\cos\mu\,\frac{\partial}{\partial s}\pm\sin\mu\,\frac{\partial}{\partial n}`,
+    to: String.raw`D_+(\theta-\nu)=0,\qquad D_-(\theta+\nu)=0,\qquad d\nu=\frac{\sqrt{M^2-1}}{V}\,dV`,
+    why: String.raw`Use $\cos\mu=\sqrt{M^2-1}/M$ and $\sin\mu=1/M$. Combining the two streamline equations gives $D_\pm\theta=\pm\frac{\sqrt{M^2-1}}{V}D_\pm V$. The differential of the Prandtl–Meyer function is $\sqrt{M^2-1}\,dV/V$, so along the right-running direction $D_+$ the quantity $\theta-\nu$ is constant, while along the left-running direction $D_-$ the quantity $\theta+\nu$ is constant.`,
+    geometry: String.raw`A characteristic carries one scalar invitation, either $\theta-\nu$ or $\theta+\nu$. Two incoming characteristics from opposite families deliver two numbers, enough to determine both the flow angle and the speed at their intersection.`,
+  },
+  {
+    op: 'Intersect one C+ and one C- characteristic at an interior node',
+    from: String.raw`\theta_4+\nu_4=\theta_1+\nu_1=K_-,\qquad \theta_4-\nu_4=\theta_2-\nu_2=K_+`,
+    to: String.raw`\theta_4=\frac{K_-+K_+}{2},\qquad \nu_4=\frac{K_--K_+}{2},\qquad M_4=\nu^{-1}(\nu_4)`,
+    why: String.raw`State 1 reaches node 4 along $C^-$ and state 2 reaches it along $C^+$. The two compatibility relations are linear in $\theta_4$ and $\nu_4$, so adding and subtracting solves for the node values immediately. Because $\nu(M)$ increases monotonically for $M\ge 1$, inverting it numerically gives the unique downstream Mach number $M_4$.`,
+  },
+];
+
+<PrereqNote>
+You should already be fluent with the linearized supersonic pressure coefficient $C_p=2\theta/\sqrt{M_\infty^2-1}$, the normal and oblique shock relations, and the Prandtl–Meyer expansion fan. You also need the nonlinear velocity potential equation, the Mach angle $\mu=\arcsin(1/M)$, and the substantial derivative. The chapter assumes steady two-dimensional flow with constant specific-heat ratio $\gamma$ unless stated otherwise.
+</PrereqNote>
+
+A supersonic flow cannot be warned about an obstacle ahead of it. Information rides on Mach lines, so the state at a point depends only on the region upstream inside the Mach cone. Linearized theory exploits this geometry by replacing the nonlinear potential equation with a linear wave equation, which is accurate when the body perturbs the stream only slightly. The moment a body turns the flow through ten or twenty degrees, or a nozzle must produce a prescribed exit Mach profile, the small-disturbance approximation loses control of both pressure and wave pattern.
+
+This chapter develops the classical nonlinear tools that were used to compute such flows before general-purpose CFD existed, and that still explain how modern solvers behave. The method of characteristics turns the nonlinear partial differential equations into compatibility relations along Mach lines. The shock-expansion method replaces smooth compression and expansion regions by local oblique shocks and Prandtl–Meyer fans and marches around a body corner by corner. Finite-difference and time-dependent techniques extend the reach of these ideas to blunt bodies with detached shocks and to conical flow.
+
+The goal is to see how supersonic signal propagation dictates each algorithm, where it is exact, and where it loses validity. Two live equations and one shock lab show the invariants, wave angles, and pressure jumps responding to the controls.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 13, pp. 822–863.</SourceRef>
+
+## 1. Why nonlinear supersonic flows defeat linear theory
+
+Linearized supersonic theory keeps only first-order perturbation terms in the velocity potential. It predicts $C_p=2\theta/\sqrt{M_\infty^2-1}$ for a small turn $\theta$, and it cannot see the difference between a compression turn that should produce a shock and an expansion turn that produces a fan. It also has no way to represent a body whose shock stands upstream of the surface: at the nose of a blunt body the shock is detached, the flow behind it is subsonic near the stagnation point, and a linear wave equation has no mechanism for generating the shock or for changing equation type.
+
+The exact steady, two-dimensional, irrotational, isentropic potential equation is
+
+$$
+\left(a^2-u^2\right)\phi_{xx}-2uv\,\phi_{xy}+\left(a^2-v^2\right)\phi_{yy}=0.
+$$
+
+Its coefficients depend on the solution through $u=\phi_x$, $v=\phi_y$, and $a^2=a_0^2-\tfrac{\gamma-1}{2}(u^2+v^2)$, so the equation is nonlinear. Its discriminant is proportional to $V^2-a^2=a^2(M^2-1)$. Where $M\gt 1$ the equation is hyperbolic and disturbances travel along real characteristics. Where $M\lt 1$ it is elliptic and a disturbance spreads immediately, so the upstream flow feels the body downstream.
+
+<Definition term="Characteristic lines" symbol="\frac{dy}{dx}=\tan(\theta\pm\mu)">
+In steady, two-dimensional, irrotational supersonic flow, the characteristic lines are the two families of curves whose local slope satisfies $\frac{dy}{dx}=\tan(\theta\pm\mu)$, where $\theta$ is the flow angle and the Mach angle satisfies $\sin\mu=1/M$. The right-running family, conventionally called $C^+$, has slope $\tan(\theta+\mu)$; the left-running family $C^-$ has slope $\tan(\theta-\mu)$. Real characteristics exist only where the Mach number exceeds one.
+</Definition>
+
+The physical reading is direct. A pressure disturbance generated at a point in a supersonic stream is swept downstream inside a wedge of half-angle $\mu$. Its leading edges are exactly the Mach lines. In a uniform flow the lines are straight. When the flow turns or accelerates, $\theta$ and $M$ vary, so the characteristic lines curve accordingly. The method of characteristics follows these physical signal paths rather than inventing a grid.
+
+<Intuition>
+Picture each point in a supersonic region as a junction waiting for two messages, one along the right-running characteristic and one along the left-running characteristic. Each message is a single invariant. When they meet, the junction knows its flow direction and speed. On a solid wall the wall supplies the missing piece: the flow runs parallel to the surface. On a shock neither invariant may be carried across; jump relations replace them. The method of characteristics is thus an algorithm, a statement about causality, and a warning about where the physics changes.
+</Intuition>
+
+## 2. Characteristics and compatibility relations
+
+The derivation proceeds in two stages: find the characteristic directions, then project the governing equations onto those directions so that derivatives normal to the characteristics disappear. Carrying out both stages produces the compatibility relations, which are ordinary differential equations along the characteristics.
+
+<Derivation title="From the nonlinear potential equation to the characteristic compatibility relations" steps={mocCompatibilitySteps} />
+
+The result is compact enough to carry around:
+
+$$
+d(\theta-\nu)=0 \quad \text{along } C^+,\qquad d(\theta+\nu)=0 \quad \text{along } C^-.
+$$
+
+Here $\nu(M)$ is the Prandtl–Meyer function.
+
+<Definition term="Prandtl–Meyer function" symbol="\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}">
+The Prandtl–Meyer function is the monotone function of Mach number defined by the displayed formula for $M\ge 1$. It satisfies $\nu(1)=0$ and increases with $M$ toward its finite limit at infinite Mach number. Its differential is $d\nu=\frac{\sqrt{M^2-1}}{V}\,dV=\frac{\sqrt{M^2-1}}{M\left(1+\tfrac{\gamma-1}{2}M^2\right)}\,dM$. For $\gamma=1.4$ the limiting value as $M$ tends to infinity is about $130.45^\circ$.
+</Definition>
+
+The compatibility relations can be read as conservation laws along Mach lines. On a $C^+$ line the quantity $K_+=\theta-\nu$ is constant; on a $C^-$ line the quantity $K_-=\theta+\nu$ is constant. If two characteristics, one of each family, meet at an interior point, the two invariants determine $\theta$ and $\nu$ there:
+
+$$
+\theta_4=\frac{K_-+K_+}{2},\qquad \nu_4=\frac{K_--K_+}{2}.
+$$
+
+Mach number follows by inverting $\nu(M)$ numerically, and the local Mach angle follows from $\mu=\arcsin(1/M)$. The characteristic directions at the new point are $\theta_4+\mu_4$ for $C^+$ and $\theta_4-\mu_4$ for $C^-$, which tells the marching procedure where the next characteristics leave.
+
+<InteractiveEquation
+  title="Interior characteristic node: two incoming invariants determine theta, nu, and Mach number"
+  formula={String.raw`\theta_4=\tfrac12\left[(\theta_1+\nu_1)+(\theta_2-\nu_2)\right],\qquad \nu_4=\tfrac12\left[(\theta_1+\nu_1)-(\theta_2-\nu_2)\right],\qquad M_4=\nu^{-1}(\nu_4)`}
+  symbols={[
+    { symbol: String.raw`M_1,\ \theta_1`, label: 'State on C-', meaning: 'The upstream state whose C- characteristic reaches the node. It supplies the invariant K- = theta1 + nu1, where nu1 is the Prandtl–Meyer function evaluated at M1 in degrees.' },
+    { symbol: String.raw`M_2,\ \theta_2`, label: 'State on C+', meaning: 'The upstream state whose C+ characteristic reaches the node. It supplies the invariant K+ = theta2 - nu2.' },
+    { symbol: String.raw`\theta_4,\ \nu_4`, label: 'Node state', meaning: 'Flow angle and Prandtl–Meyer value at the intersection. The two invariants are added and subtracted to solve for these two unknowns.' },
+    { symbol: String.raw`\mu_4`, label: 'Mach angle', meaning: 'Equal to arcsin(1/M4). The two characteristic directions leaving the node are theta4 + mu4 for the C+ line and theta4 - mu4 for the C- line.' },
+  ]}
+  controls={[
+    { key: 'm1', label: 'M₁ on incoming C⁻', min: 1.05, max: 4, step: 0.05, defaultValue: 2, format: (x) => x.toFixed(2) },
+    { key: 't1', label: 'θ₁ on incoming C⁻', min: -20, max: 20, step: 0.5, defaultValue: 2, unit: '°' },
+    { key: 'm2', label: 'M₂ on incoming C⁺', min: 1.05, max: 4, step: 0.05, defaultValue: 1.8, format: (x) => x.toFixed(2) },
+    { key: 't2', label: 'θ₂ on incoming C⁺', min: -20, max: 20, step: 0.5, defaultValue: -1, unit: '°' },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const d = 180 / Math.PI;
+    const s = Math.sqrt((g + 1) / (g - 1));
+    const pm = (m) => {
+      const x = m * m - 1;
+      return (s * Math.atan(Math.sqrt(((g - 1) / (g + 1)) * x)) - Math.atan(Math.sqrt(x))) * d;
+    };
+    const inv = (target) => {
+      let lo = 1;
+      let hi = 1000000;
+      for (let i = 0; i < 90; i += 1) {
+        const mid = 0.5 * (lo + hi);
+        if (pm(mid) < target) lo = mid;
+        else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    };
+    const n1 = pm(v.m1);
+    const n2 = pm(v.m2);
+    const kMinus = v.t1 + n1;
+    const kPlus = v.t2 - n2;
+    const th4 = 0.5 * (kMinus + kPlus);
+    const nu4 = 0.5 * (kMinus - kPlus);
+    const nuMax = 0.5 * Math.PI * (s - 1) * d;
+    if (nu4 <= 0 || nu4 >= nuMax) {
+      return [
+        { label: 'Invariant K− = θ₁ + ν₁', value: kMinus.toFixed(3) + '°' },
+        { label: 'Invariant K+ = θ₂ − ν₂', value: kPlus.toFixed(3) + '°' },
+        { label: 'Node state', value: 'No physical supersonic intersection: ν₄ would be ' + nu4.toFixed(2) + '°, outside the open interval from 0° to ' + nuMax.toFixed(1) + '°. Adjust an incoming Mach number or angle.', tone: 'red' },
+      ];
+    }
+    const m4 = inv(nu4);
+    const mu4 = Math.asin(1 / m4) * d;
+    return [
+      { label: 'ν₁ = ν(M₁)', value: n1.toFixed(3) + '°' },
+      { label: 'ν₂ = ν(M₂)', value: n2.toFixed(3) + '°' },
+      { label: 'θ₄ downstream flow angle', value: th4.toFixed(3) + '°', tone: 'accent' },
+      { label: 'ν₄ downstream Prandtl–Meyer value', value: nu4.toFixed(3) + '°' },
+      { label: 'M₄ downstream Mach number', value: m4.toFixed(4), tone: 'green' },
+      { label: 'μ₄ = arcsin(1/M₄)', value: mu4.toFixed(2) + '°' },
+      { label: 'C+ direction θ₄ + μ₄', value: (th4 + mu4).toFixed(2) + '°' },
+      { label: 'C− direction θ₄ − μ₄', value: (th4 - mu4).toFixed(2) + '°' },
+      { label: 'Check K+ = θ₄ − ν₄', value: (th4 - nu4).toFixed(3) + '°' },
+      { label: 'Check K− = θ₄ + ν₄', value: (th4 + nu4).toFixed(3) + '°' },
+    ];
+  }}
+  note="At the default M₁ = 2.0, θ₁ = 2° and M₂ = 1.8, θ₂ = −1°, the Prandtl–Meyer values are 26.380° and 20.725°. Hence K− = 28.380°, K+ = −21.725°, θ₄ = 3.327°, ν₄ = 25.052°, and M₄ = 1.952 with μ₄ = 30.81°. Raise M₁ while holding θ₁ fixed: ν₁ grows, so θ₄ and M₄ both rise. Make the invariants incompatible by choosing a large θ₂ at high M₂ and watch the readout refuse the state instead of returning a fictitious Mach number."
+/>
+
+<WorkedExample title="An interior characteristic node from two incoming states" difficulty="Standard">
+
+Two characteristics enter an interior node in a region of smooth supersonic flow. The incoming $C^-$ characteristic carries state 1 with $M_1=2.0$ and $\theta_1=2^\circ$. The incoming $C^+$ characteristic carries state 2 with $M_2=1.8$ and $\theta_2=-1^\circ$. Find the flow angle, Mach number, and Mach angle at the node.
+
+<Step n={1} title="Evaluate the Prandtl–Meyer function at both incoming states">
+Use $\gamma=1.4$. With $M_1=2.0$, $M_1^2-1=3$, and the formula gives $\nu_1=\sqrt{6}\arctan\sqrt{0.5}-\arctan\sqrt{3}$. Numerically, $\nu_1=26.3798^\circ$. With $M_2=1.8$, $M_2^2-1=2.24$, and the same formula gives $\nu_2=20.7251^\circ$.
+</Step>
+
+<Step n={2} title="Form the two invariant constants">
+The $C^-$ characteristic from state 1 carries $K_-=\theta_1+\nu_1=2^\circ+26.3798^\circ=28.3798^\circ$. The $C^+$ characteristic from state 2 carries $K_+=\theta_2-\nu_2=-1^\circ-20.7251^\circ=-21.7251^\circ$.
+</Step>
+
+<Step n={3} title="Solve for the node angle and Prandtl–Meyer value">
+Add and subtract the invariants: $\theta_4=(K_-+K_+)/2=(28.3798^\circ-21.7251^\circ)/2=3.3273^\circ$, and $\nu_4=(K_--K_+)/2=(28.3798^\circ+21.7251^\circ)/2=25.0524^\circ$.
+</Step>
+
+<Step n={4} title="Invert nu(M) and find the Mach angle">
+Solving $\nu(M_4)=25.0524^\circ$ numerically gives $M_4\approx 1.9522$. The Mach angle is $\mu_4=\arcsin(1/1.9522)\approx 30.81^\circ$. Check: $\theta_4-\nu_4=-21.7251^\circ=K_+$ and $\theta_4+\nu_4=28.3797^\circ=K_-$, matching the incoming invariants to rounding.
+</Step>
+
+</WorkedExample>
+
+## 3. Marching a characteristic mesh: unit processes and nozzle design
+
+A characteristic computation is assembled from a few unit processes. An interior point is the intersection of one $C^+$ and one $C^-$ characteristic arriving from two previously computed points, exactly as in the worked example. A wall point lies on a solid boundary: the wall slope prescribes $\theta$, and one incoming characteristic supplies the other invariant, so the remaining unknown $\nu$ is obtained algebraically. The wall point's position is found by requiring it to lie where the incoming characteristic meets the wall, or by stepping along the wall tangent. A shock point lies on a known or fitted shock: the oblique shock relations jump the state across the shock, and the downstream characteristic is launched from the post-shock state.
+
+Symmetric supersonic nozzle design illustrates the inverse use of the method. Starting at the throat, where $M=1$ and $\theta=0$, an expansion fan turns the flow. Characteristic lines are marched downstream while the wall is constructed so that its local tangent matches the local flow angle, producing a minimum-length contour for the chosen exit Mach number. Near the throat the expansion is arranged so that waves reflecting from the axis are cancelled at the wall. The algorithm is transparent: compute compatibility, invert $\nu$, locate the wall, repeat.
+
+The mesh cannot be marched arbitrarily. Because the equations are hyperbolic, the value at a node depends only on data inside its upstream Mach wedge. A step reaching outside that domain imports information that cannot physically arrive and is unstable. For an explicit unsteady scheme this is the Courant–Friedrichs–Lewy condition $\Delta t\le \Delta x/(V+a)$; for characteristic marching it is the requirement that the two incoming characteristics bracket the new point. The CFL condition is domain-of-dependence geometry translated into arithmetic.
+
+<Definition term="Compatibility relations" symbol="d(\theta-\nu)=0 \text{ on } C^+,\qquad d(\theta+\nu)=0 \text{ on } C^-">
+Along a $C^+$ characteristic the quantity $K_+=\theta-\nu$ is constant; along a $C^-$ characteristic the quantity $K_-=\theta+\nu$ is constant. These relations are exact for steady, two-dimensional, irrotational, isentropic flow with constant $\gamma$. They do not hold across shocks, inside entropy gradients, or in rotational regions behind curved shocks, and they require $M\ge 1$ throughout the domain.
+</Definition>
+
+<Intuition>
+A characteristic is a one-way street. The $C^+$ street carries the value of $\theta-\nu$ and the $C^-$ street carries $\theta+\nu$. To learn the state at a new intersection, you must wait for one message from each street. If an algorithm needs a value from downstream, it is trying to read a message that has not been sent. Shocks are intersections where the street rules change and the flow pays an entropy toll.
+</Intuition>
+
+<Rigor>
+The compatibility relations assume steady, two-dimensional, irrotational, isentropic flow with constant specific-heat ratio. Curl-free velocity makes a potential exist; isentropic variation makes density a function of pressure alone and removes entropy gradients. In a smooth supersonic region the first-order compatibility equations are equivalent to the second-order potential equation, and the solution is unique once data are given on a non-characteristic curve such as an upstream arc. At a solid wall vanishing normal velocity fixes the flow angle. The method fails when characteristics of the same family cross, which signals a shock; the isentropic solution becomes multivalued and must be replaced by a weak solution satisfying jump conditions and the entropy condition.
+</Rigor>
+
+## 4. Shock-expansion integration around a body
+
+The shock-expansion method is a piecewise algebraic cousin of the method of characteristics. It approximates the flow around a body by a sequence of uniform regions. At a compression corner, where the surface turns into the stream through an angle $\theta$, a weak oblique shock forms and the post-shock state is computed from the oblique shock relations. At an expansion corner, where the surface turns away from the stream through an angle $|\theta|$, a centered Prandtl–Meyer fan forms and the new Mach number satisfies $\nu(M_2)=\nu(M_1)+|\theta|$. Between corners the flow is uniform. Integrating the resulting surface pressure around the body gives lift and drag.
+
+For a flat plate or a diamond airfoil at supersonic speed this is remarkably efficient. Each corner is handled once, the wave pattern is explicit, and the pressure coefficient is algebraic. For a curved surface the method becomes a limit of infinitely many infinitesimal corners, which is why Anderson calls the extension shock-expansion integration. The method ignores interactions between waves from different corners, so it is exact for the idealized piecewise-uniform pattern around a sharp polygon when waves do not meet before the trailing edge, and approximate when shocks reflect, interact, or merge with boundary layers.
+
+For a compression turn, the shock angle $\beta$ is the weak root of the theta-beta-Mach relation
+
+$$
+\tan\theta=\frac{2\cot\beta\left(M_1^2\sin^2\beta-1\right)}{M_1^2\left(\gamma+\cos 2\beta\right)+2}.
+$$
+
+The normal Mach number is $M_{n1}=M_1\sin\beta$. The pressure jump follows from the normal-shock formula $p_2/p_1=1+\frac{2\gamma}{\gamma+1}(M_{n1}^2-1)$, the downstream Mach number follows from the normal component $M_{n2}$ through $M_2=M_{n2}/\sin(\beta-\theta)$, and the total-pressure ratio $p_{02}/p_{01}$ records the entropy rise. For an expansion turn, the flow remains isentropic, so $p_{02}/p_{01}=1$ and the pressure ratio follows from the isentropic relation once $M_2$ is known.
+
+<InteractiveEquation
+  title="Shock-expansion local state at a compression or expansion corner"
+  formula={String.raw`\nu(M_2)=\nu(M_1)+|\theta|\ \text{(expansion)},\qquad \tan\theta=\frac{2\cot\beta\,(M_1^2\sin^2\beta-1)}{M_1^2(\gamma+\cos 2\beta)+2}\ \text{(compression)},\qquad C_p=\frac{p_2/p_1-1}{\tfrac12\gamma M_1^2}`}
+  symbols={[
+    { symbol: String.raw`M_1`, label: 'Upstream Mach number', meaning: 'Freestream or previous uniform-region Mach number entering the corner.' },
+    { symbol: String.raw`\theta`, label: 'Surface turn angle', meaning: 'Positive values turn the flow into itself and produce a weak oblique shock. Negative values turn the flow away and produce a Prandtl–Meyer expansion fan whose turning magnitude is the absolute value of theta.' },
+    { symbol: String.raw`\beta`, label: 'Shock angle', meaning: 'For compression, the weak shock inclination found by solving the theta-beta-Mach relation between the Mach angle and the maximum-deflection point.' },
+    { symbol: String.raw`C_p`, label: 'Local pressure coefficient', meaning: 'Pressure jump relative to the freestream dynamic pressure, using p2/p1 and the upstream Mach number.' },
+  ]}
+  controls={[
+    { key: 'm', label: 'Upstream Mach M∞', min: 1.5, max: 8, step: 0.1, defaultValue: 3, format: (x) => x.toFixed(2) },
+    { key: 'theta', label: 'Turn angle θ (positive = compression)', min: -20, max: 20, step: 0.5, defaultValue: 10, unit: '°' },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const d = 180 / Math.PI;
+    const r = Math.PI / 180;
+    const s = Math.sqrt((g + 1) / (g - 1));
+    const pm = (m) => {
+      const x = Math.max(0, m * m - 1);
+      return (s * Math.atan(Math.sqrt(((g - 1) / (g + 1)) * x)) - Math.atan(Math.sqrt(x))) * d;
+    };
+    const inv = (target) => {
+      let lo = 1;
+      let hi = 1000000;
+      for (let i = 0; i < 90; i += 1) {
+        const mid = 0.5 * (lo + hi);
+        if (pm(mid) < target) lo = mid;
+        else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    };
+    const m = v.m;
+    const theta = v.theta;
+    const q = 0.5 * g * m * m;
+    if (Math.abs(theta) < 1e-9) {
+      return [
+        { label: 'Turn type', value: 'No turn: uniform stream' },
+        { label: 'Local Mach M₂', value: m.toFixed(3) },
+        { label: 'Pressure ratio p₂/p₁', value: '1.0000' },
+        { label: 'Total-pressure ratio p₀₂/p₀₁', value: '1.0000' },
+        { label: 'Cp relative to freestream', value: '0.0000' },
+      ];
+    }
+    if (theta < 0) {
+      const turn = -theta;
+      const n1 = pm(m);
+      const nuMax = 0.5 * Math.PI * (s - 1) * d;
+      const n2 = n1 + turn;
+      if (n2 >= nuMax) {
+        return [
+          { label: 'Turn type', value: 'Prandtl–Meyer expansion' },
+          { label: 'Upstream ν₁', value: n1.toFixed(3) + '°' },
+          { label: 'Requested ν₂', value: n2.toFixed(3) + '°' },
+          { label: 'Result', value: 'Expansion exceeds the maximum turning available: ν would pass ' + nuMax.toFixed(1) + '°, which no finite Mach number reaches. Reduce the turning angle.', tone: 'red' },
+        ];
+      }
+      const m2 = inv(n2);
+      const p2p1 = Math.pow((1 + 0.2 * m * m) / (1 + 0.2 * m2 * m2), 3.5);
+      const cp = (p2p1 - 1) / q;
+      return [
+        { label: 'Turn type', value: 'Prandtl–Meyer expansion (isentropic)', tone: 'accent' },
+        { label: 'ν₂ = ν₁ + |θ|', value: n2.toFixed(3) + '°' },
+        { label: 'Local Mach M₂', value: m2.toFixed(3), tone: 'green' },
+        { label: 'Pressure ratio p₂/p₁', value: p2p1.toFixed(4) },
+        { label: 'Total-pressure ratio p₀₂/p₀₁', value: '1.0000' },
+        { label: 'Cp relative to freestream', value: cp.toFixed(4) },
+      ];
+    }
+    const th = theta * r;
+    const mu = Math.asin(1 / m);
+    const f = (b) => Math.atan(2 / Math.tan(b) * (m * m * Math.sin(b) * Math.sin(b) - 1) / (m * m * (g + Math.cos(2 * b)) + 2));
+    let bmax = mu;
+    let fmax = 0;
+    for (let i = 0; i <= 2000; i += 1) {
+      const b = mu + (Math.PI / 2 - mu) * i / 2000;
+      const val = f(b);
+      if (val > fmax) {
+        fmax = val;
+        bmax = b;
+      }
+    }
+    if (th > fmax) {
+      return [
+        { label: 'Turn type', value: 'Compression' },
+        { label: 'Result', value: 'No attached weak oblique shock: θ = ' + theta.toFixed(1) + '° exceeds the maximum deflection ' + (fmax * d).toFixed(1) + '° at M∞ = ' + m.toFixed(2) + '. A detached shock stands ahead of the corner; shock-expansion theory cannot continue with a single weak shock.', tone: 'red' },
+      ];
+    }
+    let lo = mu;
+    let hi = bmax;
+    for (let i = 0; i < 80; i += 1) {
+      const mid = 0.5 * (lo + hi);
+      if (f(mid) < th) lo = mid;
+      else hi = mid;
+    }
+    const beta = 0.5 * (lo + hi);
+    const mn = m * Math.sin(beta);
+    const p2p1 = 1 + 2 * g / (g + 1) * (mn * mn - 1);
+    const mn2 = Math.sqrt((1 + (g - 1) / 2 * mn * mn) / (g * mn * mn - (g - 1) / 2));
+    const m2 = mn2 / Math.sin(beta - th);
+    const p02p01 = Math.pow((g + 1) * m * m * Math.sin(beta) * Math.sin(beta) / ((g - 1) * m * m * Math.sin(beta) * Math.sin(beta) + 2), g / (g - 1)) * Math.pow((g + 1) / (2 * g * m * m * Math.sin(beta) * Math.sin(beta) - (g - 1)), 1 / (g - 1));
+    const cp = (p2p1 - 1) / q;
+    return [
+      { label: 'Turn type', value: 'Compression: weak oblique shock', tone: 'accent' },
+      { label: 'Shock angle β', value: (beta * d).toFixed(2) + '°' },
+      { label: 'Normal Mach Mₙ₁', value: mn.toFixed(3) },
+      { label: 'Local Mach M₂', value: m2.toFixed(3), tone: 'green' },
+      { label: 'Pressure ratio p₂/p₁', value: p2p1.toFixed(4) },
+      { label: 'Total-pressure ratio p₀₂/p₀₁', value: p02p01.toFixed(4) },
+      { label: 'Cp relative to freestream', value: cp.toFixed(4) },
+    ];
+  }}
+  note="At M∞ = 3 with a compression turn θ = 10°, the weak shock sits at β = 27.38°, the normal Mach number is 1.380, p₂/p₁ = 2.054, M₂ = 2.505, p₀₂/p₀₁ = 0.9631, and Cp = 0.1674. Reverse the sign to θ = −10°: the expansion fan raises Mach to 3.578 and lowers pressure to 0.431 of freestream, giving Cp = −0.0903. Set θ = 0 to recover the uniform stream. Push θ above the maximum deflection and the widget reports a detached shock instead of a weak-shock number."
+/>
+
+The pressure coefficient is normalized by freestream dynamic pressure. Compression and expansion are visibly asymmetric: at $M_\infty=3$, a $10^\circ$ compression gives $C_p=0.1674$ and loses total pressure, while the matching expansion gives $C_p=-0.0903$ and remains isentropic.
+
+<AerodynamicsExplorer mode="shock" title="Nonlinear supersonic turning" subtitle="Normal-shock ratios anchor the oblique-shock jumps at compression corners; raise M₁ from 1.02 to 4 and watch static jumps grow while downstream Mach and total pressure fall." />
+
+Use the shock lab as a companion to the equation above. Drag the $M_1$ slider and watch each readout. At the default $M_1=2.0$, the lab reports $p_2/p_1=4.5$, $\rho_2/\rho_1=2.667$, $T_2/T_1=1.688$, $M_2=0.577$, and $p_{02}/p_{01}=0.7209$. As $M_1$ approaches 4, the pressure ratio grows to 18.5 while the density ratio reaches 4.571, the downstream Mach number falls to 0.435, and the total-pressure ratio collapses to 0.1387. The density ratio is clearly slowing toward the hypersonic ceiling of 6 for $\gamma=1.4$. That ceiling, and the shock-expansion pressure jump that uses these same normal-shock formulas, are the bridge to the next chapter on hypersonic flow.
+
+## 5. Finite differences, time marching, and blunt bodies
+
+Characteristic marching is at its best when the entire flow is supersonic and smooth. It is awkward when the body has a detached shock, because the shock shape is unknown and the region between the shock and the nose is subsonic. Two classical strategies extend computation into that regime.
+
+The first is a finite-difference method applied directly to the steady equations. Derivatives become difference quotients on a grid, and the algebraic equations are solved iteratively or by marching in a preferred direction. Supersonic flows can be marched in $x$ when the flow is supersonic everywhere, but shocks and regions where $M$ drops below one need careful treatment. Predictor-corrector schemes evaluate derivatives at a predicted state and average them with the original derivatives to improve accuracy.
+
+The second is the time-dependent technique. Add an artificial time variable and march an initial guess forward until the flow settles to steady state. Far from the body the flow is uniform supersonic flow. Near the body the time-dependent equations are hyperbolic in time regardless of whether the local Mach number is above or below one, so one marching algorithm handles both subsonic and supersonic zones. A predictor step advances the state by one time increment; a corrector step recomputes spatial derivatives at the predicted state and averages the two. Stability enforces $\Delta t\le C\,\Delta x/(V+a)$, with $C$ no larger than about one for the simplest explicit schemes. This idea was decisive for blunt bodies: a detached shock forms upstream and is captured as a steep gradient or tracked as a fitted discontinuity. Time marching from a uniform guess reaches the steady solution without knowing the shock shape beforehand.
+
+Conical flow is a third special formulation. For a circular cone at zero incidence in a uniform supersonic stream, all properties depend only on the polar angle from the axis, not on distance along the cone. The steady equations reduce to the Taylor–Maccoll ordinary differential equation for the velocity components. The solution starts at the conical shock and integrates inward to the surface, where the flow must run parallel to the cone. Unlike a wedge, with its straight shock and uniform post-shock state, the flow behind a conical shock is compressed continuously as streamlines curve toward the surface. For the same deflection the cone shock is weaker and the surface pressure lower than on a wedge, a three-dimensional relieving effect.
+
+<Research>
+Nonlinear supersonic computation is now dominated by shock-capturing finite-volume methods for the compressible Euler or Navier–Stokes equations. These solvers inherit their structure from characteristic analysis: upwind flux functions diagonalize the equations along acoustic and convective speeds, limiters suppress oscillations near shocks, and the CFL condition still controls explicit time steps. Method-of-characteristics codes remain useful for nozzle contour design and for verifying smooth supersonic regions of CFD solutions. Conical-flow solutions benchmark axisymmetric solvers and hypersonic waverider design, while time-dependent blunt-body solvers feed reentry capsule design. Machine-learning surrogates trained on these solvers can accelerate design iteration, but only if their outputs respect characteristic invariants and entropy conditions.
+</Research>
+
+## 6. Failure modes, limits, and counterexamples
+
+The algorithms in this chapter are exact statements about idealized flows, and each one breaks at a recognizable boundary. Characteristic compatibility assumes smooth, isentropic, irrotational flow. A shock is not smooth, not isentropic, and, when curved, leaves entropy gradients and vorticity downstream. A compatibility calculation that crosses a shock without applying the Rankine–Hugoniot jump conditions produces a wrong Mach number and misses the total-pressure loss.
+
+<Counterexample title="Carrying characteristic invariants through a normal shock">
+Consider uniform flow at $M_1=2.0$ meeting a normal shock. The normal-shock relations give $p_2/p_1=4.5$, $\rho_2/\rho_1=2.667$, and $M_2=0.5774$, with total-pressure ratio $p_{02}/p_{01}=0.7209$. The flow downstream is subsonic, so real characteristics of the steady potential equation do not exist there. Continuing the isentropic Prandtl–Meyer relation would keep the Mach number supersonic and omit the entropy rise. Shocks must be treated as discontinuities with jump conditions, not as very steep characteristic meshes.
+</Counterexample>
+
+<Misconception belief="The method of characteristics is just another finite-difference scheme, so any grid that covers the supersonic region will give the same answer.">
+The method of characteristics reduces the hyperbolic equations to compatibility relations along physical signal paths. Those paths fix the domain of dependence, the marching direction, and the stability limit. A stencil reaching outside the upstream Mach wedge imports information that cannot physically arrive; in time-dependent form it violates the CFL bound and amplifies errors. The characteristic directions also tell where a shock must be fitted or captured and where a wall supplies the missing invariant. A generic finite-difference stencil that ignores these directions may converge to the wrong weak solution or fail to converge.
+</Misconception>
+
+The shock-expansion method has its own limits. It assumes each corner sends out a wave that reaches the next surface segment without interacting with waves from other corners. For a sharp diamond airfoil at moderate angle this is a good approximation. Near the leading edge of a thick body, or for a body with a blunt nose, the shock is detached and no weak oblique shock solution exists. The shock-expansion widget displays that failure explicitly when the requested turn exceeds the maximum deflection for the given upstream Mach number. The method also neglects viscous effects; at hypersonic speeds, shock-wave/boundary-layer interaction and aerodynamic heating invalidate the inviscid pressure integration, which is why later chapters add viscous and thermal analysis.
+
+## 7. Why compatibility works, and where it leads
+
+<Why question="Why do compatibility relations replace two partial differential equations with ordinary relations along Mach lines, and why can supersonic flow be marched while subsonic flow cannot?">
+  <WhyLevel title="Intuition: messages arriving from upstream" depth={1}>
+    In a supersonic stream, disturbances are swept downstream inside a Mach wedge. A point can be reached only by signals that started upstream inside that wedge. Two families of Mach lines enter the point from upstream, one from each side, and each family carries a single invariant. Two messages determine the two unknowns of the flow there: direction and speed. In subsonic flow, disturbances propagate upstream as well, so the domain of dependence extends in all directions and the state at a point is constrained by the entire boundary, including the downstream exit. That is why subsonic problems are solved as boundary-value problems while supersonic problems are marched.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: type of the potential equation" depth={2}>
+    The principal part of the potential equation is the quadratic form with coefficients $a^2-u^2$, $-uv$, and $a^2-v^2$. Its discriminant is proportional to $a^2(V^2-a^2)=a^2V^2(M^2-1)$. Where the discriminant is positive, the quadratic factors into two real characteristic directions and the equation is hyperbolic; where it is negative, there are no real directions and the equation is elliptic. Changing to characteristic coordinates makes the principal part a mixed derivative, so the equation becomes a first-order system along the two characteristic families. The compatibility relations are exactly that system, and they involve only derivatives along the characteristics.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: differential geometry and weak solutions" depth={3}>
+    Write the velocity in polar form $V$ and $\theta$. Continuity and irrotationality become a quasilinear first-order system whose Riemann invariants are $\theta-\nu$ and $\theta+\nu$, one constant along each characteristic family. The Prandtl–Glauert variable $\lambda=\sqrt{M^2-1}$ relates angle and speed through $d\theta=\pm\lambda\,dV/V$. In the hodograph plane, where $V$ and $\theta$ replace the coordinates, the equations become linear, giving exact simple-wave solutions. For discontinuous solutions the weak form of the conservation laws supplies jump conditions, and the entropy condition selects admissible shocks.
+  </WhyLevel>
+  <WhyLevel title="Research connections: from characteristics to modern solvers" depth={4}>
+    The characteristic speeds of the compressible Euler equations are $V+a$, $V-a$, and the convective speed $V$. Modern Godunov-type finite-volume solvers compute fluxes from local Riemann problems built on those speeds, and approximate Riemann solvers such as Roe and HLLC follow the same characteristic decomposition. Limiters control oscillations near shocks, and the CFL condition descends directly from domain of dependence. In aeroacoustics the same variables separate acoustic, entropy, and vorticity waves at boundaries. In design, method-of-characteristics solutions verify smooth nozzle flows, while adjoint and surrogate optimization methods often parameterize walls in characteristic-based variables to keep shapes physically admissible.
+  </WhyLevel>
+</Why>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-ch13-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1.952}
+  tolerance={0.003}
+  unit="Mach"
+  hints={[
+    String.raw`Compute the Prandtl–Meyer function at the two incoming states: $\nu(2.0)=26.380^\circ$ and $\nu(1.8)=20.725^\circ$ for $\gamma=1.4$.`,
+    String.raw`The incoming C- characteristic carries $K_-=\theta_1+\nu_1$, and the incoming C+ characteristic carries $K_+=\theta_2-\nu_2$.`,
+    String.raw`Solve $\theta_4=(K_-+K_+)/2$ and $\nu_4=(K_--K_+)/2$, then find the Mach number whose Prandtl–Meyer value is $\nu_4$.`,
+  ]}
+  solution={String.raw`For $M_1=2.0$ and $\theta_1=2^\circ$, $\nu_1=26.3798^\circ$, so $K_-=\theta_1+\nu_1=28.3798^\circ$. For $M_2=1.8$ and $\theta_2=-1^\circ$, $\nu_2=20.7251^\circ$, so $K_+=\theta_2-\nu_2=-21.7251^\circ$. Then $\theta_4=(28.3798^\circ-21.7251^\circ)/2=3.3273^\circ$ and $\nu_4=(28.3798^\circ+21.7251^\circ)/2=25.0524^\circ$. Inverting $\nu(M_4)=25.0524^\circ$ numerically gives $M_4\approx 1.9522$. The Mach angle at the node is $\mu_4=\arcsin(1/1.9522)\approx 30.81^\circ$.`}
+  wrongAnswers={[
+    { value: 1.9, explanation: 'This is the arithmetic average of the two incoming Mach numbers. Mach number does not average linearly; the invariants combine the Prandtl–Meyer function values with the flow angles.' },
+    { value: 2.0, explanation: 'This keeps the first upstream Mach number unchanged, ignoring that the C+ characteristic from the lower-Mach state and the flow angles shift the node state.' },
+    { value: 1.8, explanation: 'This keeps the second upstream Mach number unchanged. Both invariants enter the node equations, so the answer must be recomputed from ν4.' },
+    { value: 2.031, explanation: 'This is close to the isentropic state obtained by combining the two turning angles differently; recheck the sign of K+ = θ2 − ν2 and the inversion of ν(M).' },
+  ]}
+>
+Find the downstream Mach number $M_4$ at an interior node where an incoming $C^-$ characteristic carries $M_1=2.0$, $\theta_1=2^\circ$ and an incoming $C^+$ characteristic carries $M_2=1.8$, $\theta_2=-1^\circ$. Use $\gamma=1.4$ and give the answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch13-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.0545}
+  tolerance={0.005}
+  unit="pressure ratio"
+  hints={[
+    String.raw`First find the weak shock angle from the theta-beta-Mach relation at $M_1=3$ and $\theta=10^\circ$; it is about $27.38^\circ$.`,
+    String.raw`Compute the normal component $M_{n1}=M_1\sin\beta\approx 1.380$ and then use the normal-shock pressure ratio $p_2/p_1=1+\frac{2\gamma}{\gamma+1}(M_{n1}^2-1)$.`,
+    String.raw`If you have $M_{n1}$, square it, subtract one, multiply by $2\gamma/(\gamma+1)=7/6$ for $\gamma=1.4$, and add one.`,
+  ]}
+  solution={String.raw`At $M_1=3$ the Mach angle is $\mu=\arcsin(1/3)=19.47^\circ$. Solving $\tan\theta=2\cot\beta\,(M_1^2\sin^2\beta-1)/[M_1^2(\gamma+\cos 2\beta)+2]$ with $\theta=10^\circ$ on the weak branch gives $\beta=27.383^\circ$. The normal Mach number is $M_{n1}=3\sin 27.383^\circ=1.3798$. The pressure ratio is $1+\frac{2(1.4)}{2.4}(1.3798^2-1)=1+\frac{7}{6}(1.9038-1)=1+1.0544=2.0545$. The downstream Mach number is about 2.505 and the total-pressure ratio is 0.9631, so the shock is weak but not isentropic.`}
+  wrongAnswers={[
+    { value: 1.6546, explanation: 'This is the density ratio rho2/rho1 across the shock, not the pressure ratio. The pressure jump uses M(n1) squared in the normal-shock formula.' },
+    { value: 1.2417, explanation: 'This is the temperature ratio T2/T1, which equals the pressure ratio divided by the density ratio.' },
+    { value: 2.505, explanation: 'This is the downstream Mach number M2, not the pressure ratio.' },
+    { value: 1.5, explanation: 'This can come from using θ itself as the shock angle or from a first-order approximation. The shock angle must be solved from the theta-beta-Mach relation.' },
+  ]}
+>
+A compression corner turns a Mach 3 stream through $\theta=10^\circ$. Using the shock-expansion method with $\gamma=1.4$, find the static pressure ratio $p_2/p_1$ across the resulting weak oblique shock.
+</Exercise>
+
+<Exercise
+  id="aero-ch13-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    String.raw`Along a right-running $C^+$ characteristic, $\theta-\nu$ is constant; along a left-running $C^-$ characteristic, $\theta+\nu$ is constant.`,
+    String.raw`Along a right-running $C^+$ characteristic, $\theta+\nu$ is constant; along a left-running $C^-$ characteristic, $\theta-\nu$ is constant.`,
+    'Characteristics are lines of constant pressure perpendicular to the flow direction.',
+    'The compatibility relations remain valid across a curved shock because they express conservation of mass.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The signs are reversed. The streamline-coordinate derivation gives D+(theta − nu) = 0 along C+ and D−(theta + nu) = 0 along C−.',
+    2: 'Characteristics are Mach lines inclined at the Mach angle to the local velocity, not lines perpendicular to the flow. Pressure is not generally constant along them unless the characteristic belongs to a uniform simple-wave region.',
+    3: 'Compatibility requires smooth isentropic irrotational flow. Across a shock entropy rises and the downstream flow behind a curved shock is rotational; the Rankine–Hugoniot jump conditions replace compatibility.',
+  }}
+  hints={[
+    String.raw`Recall the directional derivatives $D_\pm\theta=\pm\frac{\sqrt{M^2-1}}{V}D_\pm V$ and the definition $d\nu=\sqrt{M^2-1}\,dV/V$.`,
+    'Check the sign by asking what happens in a turning compression: theta rises and Mach number normally falls.',
+  ]}
+  solution={String.raw`In streamline coordinates, combining continuity and irrotationality gives $D_\pm\theta=\pm\frac{\sqrt{M^2-1}}{V}D_\pm V$. Since $d\nu=\sqrt{M^2-1}\,dV/V$, we get $D_+(\theta-\nu)=0$ and $D_-(\theta+\nu)=0$. Thus $\theta-\nu$ is constant along the right-running $C^+$ family and $\theta+\nu$ is constant along the left-running $C^-$ family. The relation fails across shocks because entropy increases and curved shocks generate vorticity.`}
+>
+For steady, two-dimensional, irrotational, isentropic supersonic flow, which statement is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch13-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Start from the streamline-coordinate equations $\partial\theta/\partial n=\frac{M^2-1}{V}\partial V/\partial s$ and $\partial V/\partial n=V\partial\theta/\partial s$.`,
+    String.raw`Form the directional derivative along the Mach direction angled $+\mu$ from the streamline, using $\cos\mu=\sqrt{M^2-1}/M$ and $\sin\mu=1/M$.`,
+    String.raw`Show that the result is proportional to $D_+V$ with factor $\sqrt{M^2-1}/V$, which is the derivative of $\nu(M)$ with respect to $V$.`,
+  ]}
+  solution={String.raw`Let $s$ run along the streamline and $n$ normal to it. With $M=V/a$ and isentropic variations, continuity and irrotationality give $\partial\theta/\partial n=\frac{M^2-1}{V}\partial V/\partial s$ and $\partial V/\partial n=V\partial\theta/\partial s$. Let $\lambda=\sqrt{M^2-1}$, $\cos\mu=\lambda/M$, and $\sin\mu=1/M$. Along the direction of a $C^+$ characteristic make angle $+\mu$ with the streamline, so the directional derivative is $D_+=\cos\mu\,\partial_s+\sin\mu\,\partial_n=(1/M)(\lambda\partial_s+\partial_n)$. Acting on $\theta$: $D_+\theta=\cos\mu\,\theta_s+\sin\mu\,\theta_n=(1/M)(\lambda\theta_s+\lambda^2 V_s/V)=(\lambda/(MV))(\lambda V_s+V\theta_s)$. Acting on $V$: $D_+V=\cos\mu\,V_s+\sin\mu\,V_n=(1/M)(\lambda V_s+V\theta_s)$. Therefore $D_+\theta=(\lambda/V)D_+V$. The Prandtl–Meyer function is defined by $d\nu=\lambda\,dV/V$, so $D_+\theta=D_+\nu$, which means $D_+(\theta-\nu)=0$. Repeating with the $-\mu$ direction gives $D_-(\theta+\nu)=0$. Thus $\theta-\nu$ is constant along $C^+$ and $\theta+\nu$ is constant along $C^-$.`}
+>
+Starting from the streamline-coordinate equations for continuity and irrotationality, prove that $\theta-\nu$ is constant along a right-running $C^+$ characteristic and $\theta+\nu$ is constant along a left-running $C^-$ characteristic, where $d\nu=\sqrt{M^2-1}\,dV/V$.
+</Exercise>
+
+## 9. Synthesis
+
+Nonlinear supersonic flow is governed by a quasilinear potential equation that changes type at Mach one. In the supersonic region its characteristics are the Mach lines $dy/dx=\tan(\theta\pm\mu)$. Projecting the governing equations onto those lines produces the compatibility relations: $\theta-\nu$ is constant along $C^+$ and $\theta+\nu$ is constant along $C^-$. Two incoming invariants therefore determine the flow angle, the Prandtl–Meyer value, the Mach number through inversion of $\nu(M)$, and the characteristic directions at every interior node. Wall points use the surface slope as the missing condition; shock points use the oblique shock jump conditions.
+
+The shock-expansion method packages the same physics into local algebraic rules. Compression corners produce weak oblique shocks with pressure ratio governed by $M_{n1}=M_1\sin\beta$, and expansion corners produce isentropic Prandtl–Meyer fans with $\nu_2=\nu_1+|\theta|$. Integrating the surface pressure gives the lift and drag of sharp bodies, and the method explicitly fails when the required turn exceeds the maximum deflection or when a shock detaches. Finite-difference and time-dependent methods handle mixed subsonic-supersonic regions and detached shocks by marching an initial guess in artificial time under a CFL restriction. Conical flow reduces the three-dimensional axisymmetric cone problem to the Taylor–Maccoll ordinary differential equation, revealing the relieving effect that makes cone pressures lower than wedge pressures.
+
+The unifying lesson is that algorithm structure follows signal structure. Hyperbolic equations march; elliptic equations need global boundary data; shocks need jump conditions; entropy gradients generate vorticity that invariants cannot carry. Chapter 14 pushes nonlinearity to its hypersonic limit, where density ratios saturate, shock layers thin, Mach independence emerges, and Newtonian theory returns.
+
+<Synthesis title="Nonlinear supersonic numerical techniques at a glance">
+- **Characteristic directions:** $C^+$ has slope $\tan(\theta+\mu)$ and $C^-$ has slope $\tan(\theta-\mu)$, with $\sin\mu=1/M$; real characteristics require $M\ge 1$.
+- **Compatibility:** $d(\theta-\nu)=0$ along $C^+$ and $d(\theta+\nu)=0$ along $C^-$, where $d\nu=\sqrt{M^2-1}\,dV/V$ and $\nu(M)$ is the Prandtl–Meyer function.
+- **Interior node:** $K_-=\theta_1+\nu_1$, $K_+=\theta_2-\nu_2$, $\theta_4=(K_-+K_+)/2$, $\nu_4=(K_--K_+)/2$, then $M_4=\nu^{-1}(\nu_4)$.
+- **Shock-expansion:** compression turns use the weak oblique shock with $M_{n1}=M_1\sin\beta$; expansion turns use $\nu(M_2)=\nu(M_1)+|\theta|$; integrate $C_p$ for forces.
+- **Time marching:** update an initial flow guess in artificial time with predictor-corrector steps obeying $\Delta t\le C\,\Delta x/(V+a)$ until steady state; handles detached shocks and subsonic pockets.
+- **Conical flow:** self-similar cone solutions satisfy the Taylor–Maccoll ODE and give lower surface pressures than a planar wedge at the same deflection.
+- **Limits:** compatibility cannot cross shocks, entropy layers, or rotational regions; shock-expansion ignores wave interactions and viscosity; high-Mach shock layers demand hypersonic and viscous analysis.
+</Synthesis>

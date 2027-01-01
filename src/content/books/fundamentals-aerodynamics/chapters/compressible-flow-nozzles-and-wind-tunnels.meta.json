@@ -1,0 +1,146 @@
+{
+  "id": "compressible-flow-nozzles-and-wind-tunnels",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Nozzles, Diffusers, and Wind Tunnels: One-Dimensional Compressible Flow in Varying-Area Ducts",
+  "subtitle": "Choking, the area–Mach relation, supersonic nozzle operation, diffuser pressure recovery, and the pressure ratios behind supersonic wind tunnels",
+  "chapterLabel": "Chapter 10 · Sections 10.1–10.8",
+  "pageRefs": "pp. 694–735 (ch. 10: §§10.1–10.8, Summary p. 731, Problems p. 732)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "10"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Integral continuity, momentum, and energy equations for steady one-dimensional flow"
+    },
+    {
+      "label": "Isentropic relations for a calorically perfect gas, stagnation quantities, and the speed of sound"
+    },
+    {
+      "label": "Normal shock relations and the loss of stagnation pressure across a shock"
+    },
+    {
+      "label": "Differentiation and simple integration of rational functions"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "quasi-one-dimensional-flow",
+      "label": "Quasi-one-dimensional compressible flow",
+      "description": "Steady inviscid adiabatic flow in a duct whose area varies with axial position, governed by continuity, momentum, energy, and the isentropic relations."
+    },
+    {
+      "id": "area-mach-relation",
+      "label": "The area–Mach relation",
+      "description": "The relation between local area, sonic area, and Mach number, showing that subsonic flow accelerates in a converging duct while supersonic flow accelerates in a diverging duct."
+    },
+    {
+      "id": "choking",
+      "label": "Sonic throat and choking",
+      "description": "A smooth duct reaches Mach one only at its minimum area; once the throat is sonic the mass flow is fixed at its maximum value and further lowering of back pressure cannot increase it."
+    },
+    {
+      "id": "nozzle-operating-regimes",
+      "label": "Nozzle operating regimes",
+      "description": "The sequence of flow patterns in a converging–diverging nozzle as back pressure falls: subsonic flow, a normal shock in the diverging section, shock-free supersonic design flow, and overexpanded or underexpanded exit jets."
+    },
+    {
+      "id": "diffusers",
+      "label": "Diffuser pressure recovery",
+      "description": "A duct that converts kinetic energy into static pressure: subsonic diffusers diverge, while supersonic diffusers converge to a throat before a shock or second throat yields subsonic pressure recovery."
+    },
+    {
+      "id": "supersonic-wind-tunnels",
+      "label": "Supersonic wind-tunnel pressure ratios",
+      "description": "The reservoir-to-test-section pressure ratio needed for a supersonic nozzle, the stagnation-pressure loss across a normal shock, and the larger pressure ratio needed to start a tunnel before it can run."
+    }
+  ],
+  "objectives": [
+    "Derive and apply the differential relation between area change, velocity change, and Mach number for quasi-one-dimensional isentropic flow.",
+    "Use the area–Mach relation to find the two Mach numbers corresponding to a given area ratio and identify the subsonic and supersonic branches.",
+    "Compute the choked mass flow of a converging or converging–diverging nozzle from reservoir pressure, reservoir temperature, and throat area.",
+    "Describe how the back-pressure ratio selects subsonic flow, shocked flow, design supersonic flow, and external expansion or compression in a converging–diverging nozzle.",
+    "Explain why subsonic and supersonic diffusers have opposite area trends and estimate the stagnation-pressure loss across a normal shock.",
+    "Compute the reservoir-to-test-section pressure ratio and the normal-shock recovery limit for a supersonic wind tunnel."
+  ],
+  "definitions": [
+    {
+      "term": "Quasi-one-dimensional flow",
+      "symbol": "A=A(x),\\ V=V(x),\\ p=p(x)",
+      "meaning": "An idealization in which all flow properties are taken uniform across each cross section and vary only with axial position x. It applies to slender ducts whose area changes gradually, outside boundary layers and shock regions."
+    },
+    {
+      "term": "Sonic throat and critical area A*",
+      "symbol": "M=1 \\text{ at } A=A^*",
+      "meaning": "In steady isentropic flow through a varying-area duct, Mach one can occur only at a location where dA/dx=0. The minimum area of a choked duct is the critical or sonic area A*, and the local Mach number is 1 there."
+    },
+    {
+      "term": "Choked mass flow",
+      "symbol": "\\dot m_{\\max}=\\frac{p_0 A^*}{\\sqrt{T_0}}\\sqrt{\\frac{\\gamma}{R}}\\left(\\frac{2}{\\gamma+1}\\right)^{\\frac{\\gamma+1}{2(\\gamma-1)}}",
+      "meaning": "The mass flow through a duct when its throat is sonic. It depends only on reservoir stagnation pressure and temperature, throat area, gas constant, and specific-heat ratio; lowering the back pressure beyond the choking condition does not change it."
+    },
+    {
+      "term": "Diffuser",
+      "symbol": "\\text{subsonic: } dA \\gt 0,\\qquad \\text{supersonic: } dA \\lt 0",
+      "meaning": "A duct that decelerates flow and converts kinetic energy into static pressure. Since the area–velocity relation changes sign at Mach one, a subsonic diffuser widens while a supersonic diffuser narrows toward a throat."
+    },
+    {
+      "term": "Design condition of a converging–diverging nozzle",
+      "symbol": "p_e=p_b,\\qquad M_e \\gt 1",
+      "meaning": "The back pressure equal to the isentropic exit static pressure of the supersonic branch. The flow is shock-free inside the nozzle and leaves matched to the surrounding pressure; other back pressures produce internal shocks or external waves."
+    },
+    {
+      "term": "Supersonic wind-tunnel pressure ratio",
+      "symbol": "\\frac{p_0}{p}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{\\frac{\\gamma}{\\gamma-1}}",
+      "meaning": "The reservoir stagnation pressure divided by the static pressure at the test-section Mach number. Across a normal shock the stagnation pressure falls by the factor p02/p01, so the reservoir-to-back-pressure ratio needed to hold a normal shock at the test section is p01/p02 at that Mach number."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Differential area–velocity relation",
+      "latex": "\\frac{dA}{A}=(M^2-1)\\frac{dV}{V}",
+      "note": "Below Mach one, area and velocity changes have opposite signs; above Mach one they have the same sign. At M=1, dA must vanish for finite dV."
+    },
+    {
+      "label": "Area–Mach relation",
+      "latex": "\\frac{A}{A^*}=\\frac{1}{M}\\left[\\frac{2}{\\gamma+1}\\left(1+\\frac{\\gamma-1}{2}M^2\\right)\\right]^{\\frac{\\gamma+1}{2(\\gamma-1)}}",
+      "note": "For gamma=1.4 this is (1/M)[(5+M^2)/6]^3. It has minimum value 1 at M=1 and two positive solutions for every A/A* greater than one."
+    },
+    {
+      "label": "Choked mass flow",
+      "latex": "\\dot m=\\frac{p_0 A^*}{\\sqrt{T_0}}\\sqrt{\\frac{\\gamma}{R}}\\left(\\frac{2}{\\gamma+1}\\right)^{\\frac{\\gamma+1}{2(\\gamma-1)}}\\approx 0.0404\\,\\frac{p_0 A^*}{\\sqrt{T_0}}",
+      "note": "The numerical coefficient uses gamma=1.4 and R=287.05 J/(kg K), with p0 in pascals, A* in square metres, and T0 in kelvins; the result is in kg/s."
+    },
+    {
+      "label": "Isentropic stagnation ratios",
+      "latex": "\\frac{p_0}{p}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{\\frac{\\gamma}{\\gamma-1}},\\qquad \\frac{T_0}{T}=1+\\frac{\\gamma-1}{2}M^2,\\qquad \\frac{\\rho_0}{\\rho}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{\\frac{1}{\\gamma-1}}",
+      "note": "For gamma=1.4 the exponents are 3.5 for pressure and 2.5 for density. At M=1 the ratios are p/p0=0.5283, T/T0=0.8333, and rho/rho0=0.6339."
+    },
+    {
+      "label": "Normal-shock stagnation-pressure ratio",
+      "latex": "\\frac{p_{02}}{p_{01}}=\\left[\\frac{(\\gamma+1)M_1^2}{(\\gamma-1)M_1^2+2}\\right]^{\\frac{\\gamma}{\\gamma-1}}\\left[\\frac{\\gamma+1}{2\\gamma M_1^2-(\\gamma-1)}\\right]^{\\frac{1}{\\gamma-1}}",
+      "note": "For gamma=1.4 the ratio is 0.7209 at M1=2, 0.4990 at M1=2.5, and 0.3283 at M1=3. This lost stagnation pressure cannot be recovered by a downstream diffuser."
+    },
+    {
+      "label": "Wind-tunnel pressure ratio and shock-at-test-section limit",
+      "latex": "\\frac{p_0}{p}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{\\frac{\\gamma}{\\gamma-1}},\\qquad \\left(\\frac{p_0}{p_b}\\right)_{\\rm shock\\,at\\,test}=\\frac{p_{01}}{p_{02}}",
+      "note": "The first expression expands from reservoir to test section; the second is the smallest reservoir-to-back-pressure ratio that holds a normal shock at test-section Mach when the downstream diffuser brings the flow to rest isentropically."
+    }
+  ],
+  "researchConnections": [
+    "Supersonic nozzle contours for rockets and wind tunnels are designed by the method of characteristics and verified with CFD; modern shape optimization and surrogate models refine contours for thrust, uniform exit flow, and shortened length.",
+    "Shock-wave/boundary-layer interaction inside overexpanded nozzles can separate the flow and alter the effective throat area, which is a central concern for rocket nozzle side loads and for starting supersonic tunnels.",
+    "Supersonic wind-tunnel operation requires swallowing the starting shock into a second throat, so variable-geometry diffusers and ejector pumps are used to reach starting pressure ratios and then hold lower running pressure ratios."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "compressible-flow-nozzles-and-wind-tunnels",
+  "status": "implemented"
+}

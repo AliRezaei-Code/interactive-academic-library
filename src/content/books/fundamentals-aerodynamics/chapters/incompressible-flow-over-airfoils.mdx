@@ -1,0 +1,419 @@
+export const thinAirfoilSteps = [
+  {
+    op: 'Rewrite flow tangency as an integral equation for the vortex sheet',
+    from: String.raw`-\frac{w'(x)}{V_\infty} = \alpha - \frac{dz}{dx}`,
+    to: String.raw`\frac{1}{2\pi}\int_0^\pi \frac{\gamma(\theta_0)\sin\theta_0}{\cos\theta_0-\cos\theta}\,d\theta_0 = V_\infty\left(\alpha-\frac{dz}{dx}\right)`,
+    why: String.raw`The camber line is fixed by flow tangency: the total velocity must be parallel to the local surface, so the sheet's normal velocity $w'$ (positive upward) must satisfy $w'/V_\infty = dz/dx - \alpha$, or equivalently $-\alpha + dz/dx = -w'/V_\infty$. The downwash at $x$ from a vortex sheet of strength $\gamma$ is $-(1/2\pi)\int_0^c \gamma(\xi)/(x-\xi)\,d\xi$, which is negative for positive sheet strength, so $-w'/V_\infty$ is the integral on the left. Substituting $x=(c/2)(1-\cos\theta)$ and $\xi=(c/2)(1-\cos\theta_0)$ gives $x-\xi=(c/2)(\cos\theta_0-\cos\theta)$ and $d\xi=(c/2)\sin\theta_0\,d\theta_0$; the factor $c/2$ cancels, leaving the finite Hilbert-type integral.`,
+    identity: String.raw`x=\frac{c}{2}(1-\cos\theta),\qquad dx=\frac{c}{2}\sin\theta\,d\theta`,
+  },
+  {
+    op: 'Invert the integral with a Fourier sine series',
+    from: String.raw`\frac{1}{2\pi}\int_0^\pi \frac{\gamma(\theta_0)\sin\theta_0}{\cos\theta_0-\cos\theta}\,d\theta_0 = V_\infty\left(\alpha-\frac{dz}{dx}\right)`,
+    to: String.raw`\gamma(\theta)=2V_\infty\left[A_0\frac{1+\cos\theta}{\sin\theta}+\sum_{n=1}^{\infty}A_n\sin n\theta\right]`,
+    why: String.raw`This is the standard inversion of the thin-airfoil integral equation. The leading term $(1+\cos\theta)/\sin\theta$ equals $\cot(\theta/2)$ and produces a uniform downwash; each $\sin n\theta$ produces the finite downwash mode required by the $n$-th Fourier component of the camber slope. The coefficients are projection integrals: $A_0=\alpha-\frac{1}{\pi}\int_0^\pi \frac{dz}{dx}\,d\theta_0$ and $A_n=\frac{2}{\pi}\int_0^\pi \frac{dz}{dx}\cos n\theta_0\,d\theta_0$. Because $(1+\cos\theta)/\sin\theta$ vanishes as $\theta\to\pi$ and every $\sin n\theta$ vanishes there, the Kutta condition $\gamma(\pi)=0$ is built into the representation.`,
+    identity: String.raw`A_0=\alpha-\frac{1}{\pi}\int_0^\pi \frac{dz}{dx}\,d\theta_0,\qquad A_n=\frac{2}{\pi}\int_0^\pi \frac{dz}{dx}\cos n\theta_0\,d\theta_0`,
+  },
+  {
+    op: 'Integrate the sheet to get the total circulation',
+    from: String.raw`\Gamma=\int_0^c\gamma(x)\,dx=\frac{c}{2}\int_0^\pi\gamma(\theta)\sin\theta\,d\theta`,
+    to: String.raw`\Gamma=\pi c V_\infty\left(A_0+\frac{A_1}{2}\right)`,
+    why: String.raw`Changing the integration variable to $\theta$ introduces $dx=(c/2)\sin\theta\,d\theta$, so $\Gamma=(c/2)\int_0^\pi\gamma\sin\theta\,d\theta$. Multiply the series by $\sin\theta$ and integrate term by term. The leading term gives $2V_\infty A_0\int_0^\pi(1+\cos\theta)\,d\theta=2\pi V_\infty A_0$. The sine terms give $2V_\infty A_n\int_0^\pi\sin n\theta\sin\theta\,d\theta$, and the orthogonality relation $\int_0^\pi\sin n\theta\sin\theta\,d\theta=0$ for $n\ge2$ with $\pi/2$ for $n=1$ leaves only $A_1$. Multiplying by $c/2$ gives $\Gamma=\pi cV_\infty(A_0+A_1/2)$.`,
+    identity: String.raw`\int_0^\pi(1+\cos\theta)\,d\theta=\pi,\qquad \int_0^\pi\sin n\theta\sin\theta\,d\theta=\frac{\pi}{2}\delta_{n1}`,
+  },
+  {
+    op: 'Convert circulation to lift coefficient with Kutta–Joukowski',
+    from: String.raw`\Gamma=\pi cV_\infty\left(A_0+\frac{A_1}{2}\right),\qquad L'=\rho_\infty V_\infty\Gamma`,
+    to: String.raw`C_l=\frac{L'}{\frac12\rho_\infty V_\infty^2 c}=\frac{2\Gamma}{V_\infty c}=2\pi\left(A_0+\frac{A_1}{2}\right)`,
+    why: String.raw`The Kutta–Joukowski theorem supplies the lift per unit span from the bound circulation. Dividing by the dynamic pressure times chord, $\frac12\rho_\infty V_\infty^2 c$, cancels $\rho_\infty V_\infty$ and one factor of $V_\infty c$, leaving $C_l=2\Gamma/(V_\infty c)$. Substituting the circulation integral yields the general thin-airfoil lift formula in terms of the Fourier coefficients.`,
+    identity: String.raw`C_l=\frac{L'}{\frac12\rho_\infty V_\infty^2 c}`,
+  },
+  {
+    op: 'Specialize to a symmetric flat plate and read off the lift slope',
+    from: String.raw`A_0=\alpha-\frac{1}{\pi}\int_0^\pi \frac{dz}{dx}\,d\theta_0,\qquad A_n=\frac{2}{\pi}\int_0^\pi \frac{dz}{dx}\cos n\theta_0\,d\theta_0`,
+    to: String.raw`C_l=2\pi\alpha,\qquad \gamma(\theta)=2\alpha V_\infty\frac{1+\cos\theta}{\sin\theta},\qquad \Gamma=\pi\alpha c V_\infty`,
+    why: String.raw`For a symmetric thin airfoil the camber line coincides with the chord, so $dz/dx=0$ and every Fourier coefficient of the camber slope vanishes. Only $A_0=\alpha$ survives, and $A_n=0$ for all $n\ge1$. Substituting into the series removes the sum, and substituting into the lift formula gives $C_l=2\pi\alpha$. The circulation follows from $\Gamma=\pi cV_\infty A_0=\pi\alpha cV_\infty$. The result is linear in $\alpha$ and independent of chord and speed, which is why the lift slope of a thin symmetric airfoil is the universal number $2\pi$ per radian.`,
+    geometry: String.raw`The loading is proportional to $(1+\cos\theta)/\sin\theta$, so it is largest near the leading edge, where the sheet strength diverges as $1/\theta$, and it falls to zero at the trailing edge. The centroid of the loading lies at $x/c=1/4$: the lift per unit span acts at the quarter chord and produces no pitching moment about that point.`,
+  },
+];
+
+<PrereqNote>
+You should be fluent with two-dimensional potential flow and the superposition of elementary flows, especially uniform flow, source, sink, doublet, and vortex. You need the definition of circulation and the Kutta–Joukowski theorem $L'=\rho_\infty V_\infty\Gamma$. The algebra in this chapter uses the substitution $x=(c/2)(1-\cos\theta)$, elementary trigonometric integrals, and radian measure; converting degrees to radians is required in every numerical calculation.
+</PrereqNote>
+
+An airfoil is a lifting surface seen in cross-section. Its job sounds simple: turn a stream moving at speed $V_\infty$ so that the pressure on the upper surface falls and the pressure on the lower surface rises. Yet a potential-flow model cannot decide how much lift a given shape produces until one extra physical condition is imposed at the trailing edge. That condition, together with the requirement that the flow stays tangent to the surface, selects a unique vortex sheet and therefore a unique lift.
+
+This chapter builds the classical low-speed model that answers the question. It starts with airfoil geometry and the dimensionless coefficients for lift and moment, replaces the airfoil by a vortex sheet along its camber line, introduces the Kutta condition and Kelvin's theorem, and solves the resulting integral equation with a Fourier series. The payoff is a small set of formulas: symmetric lift slope $2\pi$ per radian, a zero-lift angle and quarter-chord moment fixed by camber, and an aerodynamic center at the quarter chord.
+
+Those formulas explain why cambered sections lift at zero geometric angle, why the quarter chord is the reference for longitudinal stability, and why a finite wing's lift slope differs from the two-dimensional value. They also mark the model's limits: thickness, viscosity, and separation lie outside thin-airfoil theory, as the final sections show in moving toward stall, drag, and computational design.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 4, pp. 338–435.</SourceRef>
+
+## 1. Airfoil geometry and the angle of attack
+
+An airfoil section is described by its **chord line**, the straight segment joining the leading edge to the trailing edge, of length $c$. Perpendicular to the chord, the local half-thickness on each side defines the upper and lower surfaces. The **mean camber line** $z(x)$ is the locus of points halfway between the two surfaces, and the **thickness distribution** $t(x)$ is the distance between them. A symmetric airfoil has $z(x)=0$; a cambered airfoil is bowed upward (positive camber) or downward (negative camber) relative to its chord.
+
+The angle of attack $\alpha$ is the angle between the chord line and the freestream velocity, taken positive when the nose is raised. In every formula below $\alpha$ is measured in radians. The geometry of a section is often summarized by a NACA code. In a four-digit code such as NACA 2412, the first digit gives the maximum camber as a percentage of chord, the second gives its location in tenths of chord, and the last two digits give the maximum thickness as a percentage of chord. Thus NACA 2412 has a 2 percent camber located at 40 percent chord and is 12 percent thick.
+
+<Definition term="Airfoil geometry, chord, camber, and thickness" symbol="c, z(x), t(x)">
+An airfoil section is the region between an upper surface $z_u(x)$ and a lower surface $z_l(x)$ over $0\le x\le c$. The chord is the segment from the leading edge to the trailing edge with length $c$. The mean camber line is $z(x)=\frac12[z_u(x)+z_l(x)]$ and the thickness is $t(x)=z_u(x)-z_l(x)$. The angle of attack is the angle from the chord line to the freestream, positive nose-up. For thin-airfoil theory the shape enters only through the camber-line slope $dz/dx$, not through $t(x)$.
+</Definition>
+
+Thickness still matters: it shapes the leading-edge pressure peak, boundary-layer transition, and stall. Thin-airfoil theory deliberately ignores it and models the lift and moment of an attached thin section through the camber line and angle of attack alone; its zero-drag prediction leaves viscous drag entirely outside the model.
+
+<Intuition>
+Picture the airfoil as a guide vane that turns the incoming stream. The angle of attack tilts the whole vane, forcing the flow to turn downward; camber bends the vane even when its chord is aligned with the stream. Turning the flow downward requires a pressure difference across the vane. The thinner the vane, the more cleanly the flow follows its contour, and the less the details of the thickness profile matter. The chord simply sets the length over which the turning is spread out, which is why lift grows with chord even though the lift coefficient does not.
+</Intuition>
+
+## 2. Lift, moment, and where the force acts
+
+Aerodynamicists report forces per unit span for an airfoil and scale them by dynamic pressure. The lift coefficient and the pitching-moment coefficient about a reference point $x_{\mathrm{ref}}$ are
+
+$$
+C_l=\frac{L'}{\frac12\rho_\infty V_\infty^2 c}, \qquad C_{m,x_{\mathrm{ref}}}=\frac{M'_{x_{\mathrm{ref}}}}{\frac12\rho_\infty V_\infty^2 c^2}.
+$$
+
+Integrating the surface pressure gives the normal force, which at small angles of attack is essentially the lift, and the chordwise force, which is zero in steady inviscid flow. The moment depends on the reference point. Moving the reference point downstream by $\Delta x$, with positive moment nose-up and lift upward, gives $M'_{\text{new}}=M'_{\text{old}}-L'\Delta x$, or in coefficient form
+
+$$
+C_{m,x_{\text{new}}}=C_{m,x_{\text{old}}}-\frac{\Delta x}{c}C_l.
+$$
+
+<Definition term="Lift and pitching-moment coefficients" symbol="C_l, C_m">
+The lift coefficient is $C_l=L'/(\frac12\rho_\infty V_\infty^2 c)$ and the pitching-moment coefficient about a reference point $x_{\mathrm{ref}}$ is $C_{m,x_{\mathrm{ref}}}=M'_{x_{\mathrm{ref}}}/(\frac12\rho_\infty V_\infty^2 c^2)$. Positive lift is upward, perpendicular to the freestream. With the sign convention used here, a positive pitching moment tends to raise the nose. Moving the reference point downstream by $\Delta x$ changes the moment coefficient by $-(\Delta x/c)C_l$.
+</Definition>
+
+The **center of pressure** is the chordwise location at which a single lift force produces the same moment about the leading edge as the distributed pressure. Setting $M'_{le}=-x_{cp}L'$ gives
+
+$$
+\frac{x_{cp}}{c}=-\frac{C_{m,le}}{C_l}=\frac{1}{4}-\frac{C_{m,c/4}}{C_l},
+$$
+
+where the second equality uses the moment-transfer rule with $\Delta x=c/4$. The center of pressure is bookkeeping, not a fixed property of a section. If the airfoil is cambered its quarter-chord moment coefficient is generally nonzero, so $x_{cp}$ changes with $C_l$; at zero lift the formula diverges because a pure couple cannot be replaced by a single force at any finite location.
+
+The **aerodynamic center** avoids that difficulty: it is the reference point $x_{ac}$ where the pitching moment does not vary with angle of attack, $\partial C_m/\partial\alpha=0$. For a thin airfoil in attached incompressible flow this is the quarter chord, $x_{ac}=c/4$, with a moment determined by camber alone. An airfoil with a constant quarter-chord moment is modeled as lift at the quarter chord plus a fixed couple, the standard picture behind longitudinal trim.
+
+## 3. The vortex sheet, the Kutta condition, and circulation
+
+For a thin airfoil, the boundary layer and wake are replaced by a vortex sheet on the camber line. Its strength $\gamma(s)$, the circulation per unit length, has units of velocity; across the sheet the tangential velocity jumps by $\gamma$ while the normal velocity stays continuous. When the sheet lies on the chord, the total circulation is $\Gamma=\int_0^c \gamma(x)\,dx$.
+
+<Definition term="Vortex sheet" symbol="\gamma(s)">
+A vortex sheet is a curve carrying a continuous distribution of vorticity of strength $\gamma(s)$ per unit length, the limit of closely spaced vortex filaments. Across the sheet the tangential velocity jumps by $\gamma$ and the normal velocity is continuous. A bound sheet on an airfoil produces the velocity jump between its sides and supports the pressure difference through Bernoulli's equation.
+</Definition>
+
+The shape of the sheet is not arbitrary. The flow must remain tangent to the solid surface, so the normal velocity induced by the sheet must cancel the normal component of the freestream relative to the camber line. On the chord line of a thin airfoil this **flow-tangency condition** reads $w'(x)/V_\infty=dz/dx-\alpha$, where $w'$ is the vertical velocity induced by the sheet. Because the induced velocity of a sheet depends on $\gamma(x)$ through a singular integral, tangency becomes an integral equation for the sheet strength.
+
+That equation alone does not fix the circulation. Adding a vortex of arbitrary strength inside the body still satisfies tangency, because an interior vortex adds no normal velocity on the boundary. Nature resolves the ambiguity through the **Kutta condition**: the flow leaves the sharp trailing edge smoothly with finite velocity, which requires the loading to vanish there.
+
+<Definition term="Kutta condition" symbol="\gamma(TE)=0">
+At a sharp trailing edge the flow must leave smoothly with finite velocity, so the sheet strength vanishes there, $\gamma(TE)=0$. The condition selects the unique circulation for which the rear stagnation point sits at the trailing edge rather than on one of the surfaces. It is an inviscid boundary condition summarizing viscosity in the thin boundary layer, which cannot support infinite velocity around a sharp corner.
+</Definition>
+
+The Kutta condition also explains how lift develops from rest. When a lifting wing starts moving, the flow initially has no circulation. The sharp trailing edge forces a **starting vortex** of opposite sign into the wake; as it drifts downstream, bound circulation around the wing grows to the Kutta value while the total circulation of wing plus starting vortex stays zero.
+
+<Definition term="Kelvin's circulation theorem" symbol="\frac{D\Gamma}{Dt}=0">
+In an inviscid fluid with conservative body forces and either constant density or a barotropic pressure-density relation, circulation around a material closed curve is constant, $D\Gamma/Dt=0$. For a curve enclosing an airfoil and its near wake, bound circulation plus starting vortex plus any wake circulation must remain zero, so an equal and opposite starting vortex appears when lift is first produced.
+</Definition>
+
+Kelvin's theorem also forces vorticity to be shed from a finite wing, because bound circulation must fall from a maximum at mid-span to zero at the tips. That trailing sheet is the subject of the next chapter; here the Kutta condition determines $\Gamma$ and Kutta–Joukowski turns it into lift.
+
+## 4. Thin-airfoil theory for the symmetric airfoil
+
+The thin-airfoil model assumes a thin airfoil, small angle of attack and camber, and steady incompressible inviscid attached flow. It projects the camber line onto the chord, linearizes tangency, and places the vortex sheet on the chord line, leaving the singular integral equation solved below.
+
+<Derivation title="From flow tangency on a flat plate to Cl = 2πα" steps={thinAirfoilSteps} />
+
+For a symmetric airfoil ($z=0$), the sheet strength, circulation, and lift coefficient are
+
+$$
+\gamma(\theta)=2\alpha V_\infty\frac{1+\cos\theta}{\sin\theta}, \qquad \Gamma=\pi\alpha cV_\infty, \qquad C_l=2\pi\alpha.
+$$
+
+The loading is singular at the leading edge ($\theta\to0$) and vanishes at the trailing edge ($\theta\to\pi$); the singularity is integrable, so total lift is finite. Kutta–Joukowski gives $L'=\rho_\infty V_\infty\Gamma=\frac12\rho_\infty V_\infty^2 c(2\pi\alpha)$. The distribution scales linearly with $\alpha$, so its centroid stays at the quarter chord for every nonzero angle: $C_{m,c/4}=0$ and $C_{m,le}=-C_l/4=-(\pi/2)\alpha$.
+
+<Rigor>
+The thin-airfoil solution is a solution of the linearized Laplace equation with boundary conditions imposed on the chord line rather than on the actual surface. Its validity rests on three conditions: the airfoil thickness and camber are small compared with the chord, the product of angle of attack and camber slope is negligible in the tangency condition, and the flow remains attached so that the Kutta condition can be applied at a sharp trailing edge. The integral equation is a finite Hilbert transform on $0\lt x\lt c$; its solution is not unique until the Kutta condition fixes the homogeneous circulation mode. The resulting load has an integrable inverse-square-root singularity at the leading edge, which is the thin-airfoil idealization of the strong suction peak around a rounded leading edge. The predicted drag is zero, a restatement of d'Alembert's paradox: any drag on a real section in attached low-speed flow comes from viscous stresses and from the small separation and wake effects that lie outside this model.
+</Rigor>
+
+The airfoil tab of the aerodynamics explorer below evaluates $C_l=2\pi\alpha$ and the lift per unit span at fixed sea-level density. Change angle of attack first, then speed, chord, and density, and watch which readouts respond and which stay independent.
+
+<AerodynamicsExplorer mode="airfoil" title="Thin airfoil lift and angle of attack" subtitle="Drag the angle-of-attack, airspeed, chord and density sliders and watch the symmetric thin-airfoil lift coefficient, dynamic pressure and lift per unit span update live." />
+
+At the defaults $\alpha=4^\circ$, $V_\infty=60\ \mathrm{m/s}$, $c=1.5\ \mathrm{m}$, and $\rho=1.225\ \mathrm{kg/m^3}$, the readout gives $C_l\approx0.439$, $q_\infty=2205\ \mathrm{Pa}$, and $L'\approx1451\ \mathrm{N/m}$. Doubling $\alpha$ doubles $C_l$ and $L'$; doubling $V_\infty$ quadruples $q_\infty$ and $L'$ while leaving $C_l$ unchanged; doubling chord doubles $L'$. Below zero angle both $C_l$ and $L'$ are negative; the drawn arrow always points upward and encodes magnitude only, so read the sign from the numbers. The other tabs preview later chapters.
+
+<InteractiveEquation
+  title="Symmetric thin airfoil: sheet strength, circulation, and lift per unit span"
+  formula={String.raw`\gamma(\theta)=2\alpha V_\infty\frac{1+\cos\theta}{\sin\theta},\quad \Gamma=\pi\alpha cV_\infty,\quad C_l=2\pi\alpha,\quad L'=\tfrac12\rho_\infty V_\infty^2c\,C_l`}
+  symbols={[
+    { symbol: '\\alpha', label: 'Angle of attack', meaning: 'Geometric angle between chord and freestream in radians. Convert degrees by multiplying by pi over 180.' },
+    { symbol: 'V_\\infty', label: 'Freestream speed', meaning: 'Speed of the undisturbed stream far upstream; density is fixed at sea-level 1.225 kilograms per cubic metre.' },
+    { symbol: 'c', label: 'Chord', meaning: 'Chord length of the two-dimensional section; lift per unit span scales linearly with it.' },
+    { symbol: '\\gamma(\\theta)', label: 'Sheet strength', meaning: 'Circulation per unit length. The angle theta maps chord position by x = (c/2)(1 - cos theta); the formula is singular at the leading edge and zero at the trailing edge.' },
+    { symbol: '\\Gamma', label: 'Bound circulation', meaning: 'Integral of sheet strength along the chord; positive with the sign convention that produces upward lift.' },
+  ]}
+  controls={[
+    { key: 'alpha', label: 'Angle of attack α', min: -8, max: 12, step: 0.5, defaultValue: 4, unit: '°' },
+    { key: 'V', label: 'Freestream speed V∞', min: 10, max: 100, step: 1, defaultValue: 50, unit: 'm/s' },
+    { key: 'c', label: 'Chord c', min: 0.5, max: 3, step: 0.05, defaultValue: 1.5, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const a = (v.alpha * Math.PI) / 180;
+    const Cl = 2 * Math.PI * a;
+    const q = 0.5 * 1.225 * v.V * v.V;
+    const Gamma = Math.PI * a * v.c * v.V;
+    const Lp = q * v.c * Cl;
+    const gammaMid = 2 * a * v.V;
+    return [
+      { label: 'Lift coefficient C_l', value: Cl.toFixed(4), tone: 'accent' },
+      { label: 'Bound circulation Γ', value: Gamma.toFixed(3) + ' m²/s' },
+      { label: 'Dynamic pressure q∞', value: q.toFixed(1) + ' Pa' },
+      { label: 'Lift per unit span L′', value: Lp.toFixed(1) + ' N/m', tone: 'green' },
+      { label: 'Sheet strength at mid-chord γ(π/2)', value: gammaMid.toFixed(3) + ' m/s' },
+    ];
+  }}
+  note="At the default α = 4°, V∞ = 50 m/s, c = 1.5 m, the readout gives Cl = 0.4386, Γ = 16.45 m²/s, q∞ = 1531.25 Pa, L′ = 1007.5 N/m, and γ at mid-chord is 6.981 m/s. The sheet strength is not uniform: it diverges as 1/θ near the leading edge and falls to zero at the trailing edge, yet its integral remains finite. Raise α and every quantity scales linearly except dynamic pressure; raise speed and Γ grows linearly while lift grows with the square of speed. At α = 0 both Cl and L′ vanish, and at negative α they become negative. This is the exact linearized model behind the Cl readout of the airfoil lab above."
+/>
+
+## 5. The cambered airfoil, the zero-lift angle, and the aerodynamic center
+
+Camber changes the loading without changing the lift slope. For a general thin camber line, the Fourier coefficients of the slope $dz/dx$ determine the sheet through the general solution in the derivation. Integrating the sheet gives the lift coefficient in terms of $A_0$ and $A_1$:
+
+$$
+C_l=2\pi\left(A_0+\frac{A_1}{2}\right)=2\pi\left(\alpha-\alpha_{L=0}\right),
+\qquad
+\alpha_{L=0}=-\frac{1}{\pi}\int_0^\pi\frac{dz}{dx}(1-\cos\theta_0)\,d\theta_0.
+$$
+
+The combination of $A_0$ and $A_1$ is the only place where the angle of attack appears, and it appears additively. Camber therefore shifts the lift curve horizontally by $\alpha_{L=0}$ but leaves its slope at $2\pi$ per radian. A positively cambered airfoil has $\alpha_{L=0}\lt 0$: it produces lift at zero geometric angle, which is why cambered sections are used on wings that cruise at low fuselage inclination. Positive camber also gives a negative quarter-chord moment coefficient, $C_{m,c/4}\lt 0$, independent of $\alpha$.
+
+Integrating $x$ times the loading gives the quarter-chord moment:
+
+$$
+C_{m,c/4}=\frac{\pi}{4}\left(A_2-A_1\right).
+$$
+
+Because $A_1$ and $A_2$ depend only on the camber-line slope, $C_{m,c/4}$ does not depend on $\alpha$: the quarter chord is the aerodynamic center. The center of pressure
+
+$$
+\frac{x_{cp}}{c}=\frac{1}{4}-\frac{C_{m,c/4}}{C_l}
+$$
+
+does depend on $\alpha$. As lift grows, the constant moment becomes a smaller fraction of the lift and $x_{cp}$ approaches the quarter chord; at $C_l=0$ the formula diverges because the airfoil still carries a pure couple.
+
+A simple camber family makes the algebra explicit. Take the parabolic camber line
+
+$$
+z(x)=4h\,\frac{x}{c}\left(1-\frac{x}{c}\right),
+$$
+
+where $h=z_{max}/c$ is the maximum camber as a fraction of chord at mid-chord. Its slope is $dz/dx=4h(1-2x/c)$, and using $x/c=(1-\cos\theta)/2$ gives
+
+$$
+\frac{dz}{dx}=4h\cos\theta.
+$$
+
+The only nonzero Fourier coefficient is $A_1=4h$; $A_0=\alpha$ and $A_n=0$ for $n\ge2$. Therefore
+
+$$
+\alpha_{L=0}=-2h \ \text{(radians)}, \qquad C_l=2\pi(\alpha+2h), \qquad C_{m,c/4}=-\pi h.
+$$
+
+These expressions let you explore the interplay of camber and incidence directly.
+
+<InteractiveEquation
+  title="Parabolic camber: zero-lift angle, quarter-chord moment, and center of pressure"
+  formula={String.raw`\frac{dz}{dx}=4h\cos\theta,\quad A_1=4h,\quad \alpha_{L=0}=-2h,\quad C_l=2\pi(\alpha+2h),\quad C_{m,c/4}=-\pi h,\quad \frac{x_{cp}}{c}=\frac14-\frac{C_{m,c/4}}{C_l}`}
+  symbols={[
+    { symbol: 'h', label: 'Camber ratio', meaning: 'Maximum camber z_max divided by chord c at mid-chord. The slider is a fraction; a 4 percent camber is h = 0.04.' },
+    { symbol: '\\alpha', label: 'Angle of attack', meaning: 'Geometric angle of attack in degrees, converted to radians inside the readout.' },
+    { symbol: '\\alpha_{L=0}', label: 'Zero-lift angle', meaning: 'Angle of attack at which lift vanishes. For this parabolic camber line it equals minus 2h radians.' },
+    { symbol: 'C_{m,c/4}', label: 'Quarter-chord moment coefficient', meaning: 'Constant at minus pi h, independent of angle of attack; the quarter chord is the aerodynamic center.' },
+    { symbol: 'x_{cp}', label: 'Center of pressure', meaning: 'Chordwise point where the resultant lift acts. It moves with alpha and is undefined when lift is zero, where the airfoil carries a pure couple.' },
+  ]}
+  controls={[
+    { key: 'alpha', label: 'Angle of attack α', min: -6, max: 12, step: 0.5, defaultValue: 4, unit: '°' },
+    { key: 'h', label: 'Camber ratio h = z_max/c', min: 0, max: 0.08, step: 0.002, defaultValue: 0.04, format: (v) => (100 * v).toFixed(1) + '%' },
+  ]}
+  readout={(v) => {
+    const a = (v.alpha * Math.PI) / 180;
+    const h = v.h;
+    const Cl = 2 * Math.PI * (a + 2 * h);
+    const alphaL0 = (-2 * h * 180) / Math.PI;
+    const Cm = -Math.PI * h;
+    const xcp = Math.abs(Cl) < 0.005 ? NaN : 0.25 - Cm / Cl;
+    return [
+      { label: 'Lift coefficient C_l', value: Cl.toFixed(4), tone: 'accent' },
+      { label: 'Zero-lift angle α_L=0', value: alphaL0.toFixed(2) + '°' },
+      { label: 'First coefficient A₁ = 4h', value: (4 * h).toFixed(3) },
+      { label: 'Quarter-chord moment C_m,c/4', value: Cm.toFixed(4) },
+      { label: 'Center of pressure x_cp/c', value: Number.isFinite(xcp) ? xcp.toFixed(3) : 'undefined (lift near zero)' },
+    ];
+  }}
+  note="At the default α = 4° and h = 4 percent, C_l = 0.9413, α_L=0 = −4.584°, A₁ = 0.16, C_m,c/4 = −0.1257, and x_cp/c = 0.3835. Set h = 0 to recover the symmetric flat plate: zero lift at zero angle and center of pressure fixed at 0.25. With h = 0.04, raising α to 6° increases C_l to 1.1605 and moves the center of pressure forward to 0.358; lowering α toward the zero-lift angle makes C_l small and pushes x_cp far aft. At α = 0 with h = 0.04, C_l = 0.5027 and x_cp sits exactly at mid-chord. The quarter-chord moment, by contrast, stays at −0.1257 for every slider position: camber alone sets it."
+/>
+
+<WorkedExample title="A 4 percent parabolic-camber airfoil at 4 degrees" difficulty="Standard">
+
+A thin airfoil has a parabolic camber line with maximum camber $h=0.04$ at mid-chord. It is set at $\alpha=4^\circ$ in sea-level air with $V_\infty=50\ \mathrm{m/s}$ and chord $c=1.5\ \mathrm{m}$. Find the zero-lift angle, lift coefficient, quarter-chord moment coefficient, center of pressure, and lift per unit span. Check that the center of pressure gives back the leading-edge moment.
+
+<Step n={1} title="Convert angle and identify Fourier coefficients">
+Convert $\alpha=4^\circ$ to radians: $\alpha=4\pi/180=0.069813\ \mathrm{rad}$. For parabolic camber $dz/dx=4h\cos\theta$, so $A_1=4h=0.16$ and $A_2=0$; the zero-lift angle is $\alpha_{L=0}=-2h=-0.08\ \mathrm{rad}$, which is $(-0.08)(180/\pi)=-4.584^\circ$.
+</Step>
+
+<Step n={2} title="Compute lift coefficient and quarter-chord moment">
+$C_l=2\pi(\alpha+2h)=2\pi(0.069813+0.08)=2\pi(0.149813)=0.9413$. The quarter-chord moment is $C_{m,c/4}=-\pi h=-\pi(0.04)=-0.1257$, independent of $\alpha$.
+</Step>
+
+<Step n={3} title="Locate the center of pressure">
+$x_{cp}/c=1/4-C_{m,c/4}/C_l=0.25-(-0.1257)/0.9413=0.25+0.1335=0.3835$. The lift resultant acts at about 38.4 percent chord, between the quarter chord and mid-chord. Because the moment about the quarter chord is negative, the center of pressure lies aft of the quarter chord when lift is positive.
+</Step>
+
+<Step n={4} title="Compute lift per unit span and check the moment">
+Dynamic pressure is $q_\infty=\frac12(1.225)(50)^2=1531.25\ \mathrm{Pa}$. Then $L'=q_\infty cC_l=1531.25(1.5)(0.9413)=2162\ \mathrm{N/m}$. The leading-edge moment from the quarter-chord value is $C_{m,le}=C_{m,c/4}-C_l/4=-0.1257-0.2353=-0.3610$; multiplying by $q_\infty c^2$ gives $M'_{le}=-1243\ \mathrm{N\,m/m}$ (per unit span). The moment of the lift at the center of pressure is $-x_{cp}L'=-(0.3835)(1.5)(2162)=-1243\ \mathrm{N\,m/m}$, matching. The zero-lift angle is $-4.584^\circ$, so at $\alpha=0$ this section would still produce $C_l=2\pi(0.08)=0.5027$; camber, not incidence, is doing the lifting there.
+</Step>
+
+</WorkedExample>
+
+## 6. Where the ideal picture breaks: counterexample and misconception
+
+Thin-airfoil theory is a model with sharp edges, in the literal sense. It assumes attached flow, small disturbances, and a clean Kutta condition at a trailing edge. The following limiting case shows why the center of pressure cannot be treated as a fixed geometric point, and the misconception that follows is one of the most common confusions in stability calculations.
+
+<Counterexample title="At the zero-lift angle, a cambered airfoil has no center of pressure">
+Take the parabolic-camber airfoil above with $h=0.04$ and set $\alpha=\alpha_{L=0}=-2h=-0.08\ \mathrm{rad}=-4.584^\circ$. Then $C_l=2\pi(\alpha+2h)=0$, but $C_{m,c/4}=-\pi h=-0.1257$ remains nonzero. The airfoil carries a pure couple and no net force. A pure couple cannot be replaced by a single force at any point, so $x_{cp}/c=1/4-C_{m,c/4}/C_l$ divides a nonzero number by zero and the center of pressure runs off to infinity. The aerodynamic center, however, stays at $c/4$ with the finite moment coefficient $-0.1257$. This is why longitudinal stability uses the aerodynamic center, not the center of pressure.
+</Counterexample>
+
+<Misconception belief="The center of pressure and the aerodynamic center are the same point, always at the quarter chord.">
+For a symmetric thin airfoil the center of pressure coincides with the quarter chord at every nonzero angle of attack, which makes the confusion understandable. For a cambered airfoil it does not. With $h=0.04$, the center of pressure is at $0.3835c$ at $\alpha=4^\circ$, $0.358c$ at $\alpha=6^\circ$, and $0.500c$ at $\alpha=0^\circ$, while the quarter-chord moment coefficient stays at $-0.1257$ throughout. The aerodynamic center is defined by a derivative, $\partial C_m/\partial\alpha=0$, and stays at $c/4$ in this model; the center of pressure is defined by the resultant force and moves with $\alpha$, becoming undefined at zero lift. In real airfoils the aerodynamic center is close to but not exactly at the quarter chord, typically near 23 to 25 percent chord for attached subsonic flow.
+</Misconception>
+
+## 7. Why the quarter chord? 
+
+The quarter-chord result is not a coincidence of one integration; it follows from representing a thin boundary condition on an interval by a Fourier series. The four levels below trace the reason from physical picture to modern computation.
+
+<Why question="Why does thin-airfoil theory give a universal lift slope of 2π and put the aerodynamic center at the quarter chord?">
+  <WhyLevel title="Intuition: one mode lifts, the others twist" depth={1}>
+    The sheet strength has one mode that adds lift without changing the shape of the loading, and remaining modes add local twist that changes the moment. The Kutta condition removes the arbitrary circulation and leaves one lift-producing combination. That lift mode is concentrated toward the leading edge, so its resultant naturally acts one quarter of the chord aft of the leading edge. Angle of attack only scales the lift mode, so its point of action cannot move for a symmetric section; camber adds fixed twisting modes that set a fixed couple at the quarter chord.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: which Fourier coefficients enter lift and moment" depth={2}>
+    In the Fourier representation, $C_l=2\pi(A_0+A_1/2)$ and $C_{m,c/4}=(\pi/4)(A_2-A_1)$. Angle of attack enters only $A_0$, linearly, while the camber-line slope fixes every other coefficient. Therefore $\partial C_l/\partial\alpha=2\pi$ and $\partial C_{m,c/4}/\partial\alpha=0$. The factor $2\pi$ comes from the sheet-to-circulation integral, which weights $A_0$ by $\pi$, and Kutta–Joukowski, which converts circulation to lift with factor $2/(V_\infty c)$. The quarter chord appears because the moment weight $x/c=(1-\cos\theta)/2$ is orthogonal to the lift mode and selects $A_2-A_1$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: singular integral equation and conformal mapping" depth={3}>
+    The tangency condition is the finite Hilbert transform $\frac{1}{2\pi}\int_0^\pi \gamma(\theta_0)\sin\theta_0/(\cos\theta_0-\cos\theta)\,d\theta_0=V_\infty(\alpha-dz/dx)$. Its nullspace has dimension one, corresponding to circulation around the airfoil; the Kutta condition fixes that constant. Inverting the transform produces the cotangent half-angle term and the sine series. Equivalently, map a circle to a flat plate with a Joukowski transformation, impose the Kutta condition at the trailing edge, and expand the complex velocity far away; the far-field $1/z$ coefficient is the circulation and its imaginary part gives the lift slope $2\pi$. The quarter-chord point is the image of the circle's center, which is why camber and incidence separate cleanly there. The same structure reappears as Prandtl's lifting-line equation for finite wings.
+  </WhyLevel>
+  <WhyLevel title="Research connections: from 2π to real airfoil databases" depth={4}>
+    Thin-airfoil theory remains the reference against which compressibility, finite span, and viscous corrections are measured. The Prandtl–Glauert rule multiplies the lift slope by $1/\sqrt{1-M_\infty^2}$, lifting-line theory replaces $2\pi$ by a smaller slope depending on aspect ratio and span efficiency, and high-lift systems use camber and slotted flaps far beyond the small-disturbance assumptions. Airfoil databases and neural surrogates are trained relative to this linear baseline because it captures the dominant dependence on incidence and camber. Panel and vortex-lattice codes still use the Kutta condition and vortex sheets, while CFD and adjoint optimization add viscosity and compressibility. Comparing a learned lift prediction with the thin-airfoil trend and quarter-chord moment is a quick physical sanity check.
+  </WhyLevel>
+</Why>
+
+## 8. Modern airfoil design and computational aerodynamics
+
+Thin-airfoil theory is the first model in a hierarchy. Its limitations define the agenda of modern airfoil design: thickness and leading-edge shape control the suction peak and stall; boundary-layer behavior controls drag and separation; compressibility becomes important when the local Mach number approaches one; and three-dimensional effects enter when the section is part of a finite wing or a rotor blade.
+
+<Rigor>
+Three levels of approximation organize the subject. Thin-airfoil theory retains only camber and incidence on a chord line, so it predicts $C_l$ and $C_{m,c/4}$ but zero drag and no stall. Thickness can be added as a perturbation on top of the thin-airfoil loading, and the Kutta condition becomes a condition on the full surface velocity. Panel methods discretize the body surface with sources, doublets, and vortices; they solve the exact inviscid boundary condition on the actual contour, usually with an empirical Kutta condition at the trailing edge, and recover the pressure distribution in seconds. Reynolds-averaged Navier–Stokes calculations and large-eddy simulations resolve the boundary layer and wake directly, at far greater cost, and are the tools used near stall and for detailed drag prediction. None of these replaces the thin-airfoil result; each is judged by how it departs from it and why.
+</Rigor>
+
+<Research>
+Modern airfoil development combines classical potential-flow thinking with computation and data. Laminar-flow sections shape pressure gradients to delay transition and reduce skin friction; supercritical sections flatten the upper-surface pressure so the flow stays locally subsonic at a higher freestream Mach number; wind-turbine and small-drone blades operate at low Reynolds numbers where separation bubbles dominate. Adjoint shape optimization computes the sensitivity of drag or lift to every surface control point, often starting from a panel-method or thin-airfoil design. Neural surrogates and physics-informed models predict pressures or force coefficients in milliseconds, but their accuracy depends on training data and on respecting flow tangency, the Kutta condition, and conservation.
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="aero-ch4-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={2901.7}
+  tolerance={2}
+  unit="N/m"
+  hints={[
+    'Convert the angle of attack from degrees to radians first, then use the symmetric thin-airfoil result C_l = 2πα.',
+    'Lift per unit span is L′ = q∞ c C_l with q∞ = ½ρ∞V∞². Sea-level density is 1.225 kg/m³.',
+    'Compute q∞ = ½(1.225)(60)², then multiply by chord 2 m and C_l.',
+  ]}
+  solution={String.raw`Convert $\alpha=6^\circ$ to radians: $\alpha=6\pi/180=0.10472\ \mathrm{rad}$. For a symmetric thin airfoil $C_l=2\pi\alpha=2\pi(0.10472)=0.65797$. The dynamic pressure is $q_\infty=\frac12(1.225)(60)^2=2205\ \mathrm{Pa}$. With $c=2\ \mathrm{m}$, $L'=q_\infty cC_l=2205(2)(0.65797)=2901.7\ \mathrm{N/m}$. The magnitude is positive, so lift is upward.`}
+  wrongAnswers={[
+    { value: 1450.8, explanation: 'This omits the chord factor. Lift per unit span is q∞ times chord times lift coefficient, so a 2 m chord doubles the answer.' },
+    { value: 166253, explanation: 'This uses the angle in degrees in C_l = 2πα instead of radians. In degrees the numeric value of α is about 57.3 times larger than in radians.' },
+    { value: 5803.3, explanation: 'This is twice the correct lift, as if q∞ were ρV∞² rather than ½ρV∞². Dynamic pressure contains the factor one half.' },
+  ]}
+>
+A symmetric thin airfoil of chord $c=2\ \mathrm{m}$ is placed at an angle of attack of $6^\circ$ in sea-level air ($\rho_\infty=1.225\ \mathrm{kg/m^3}$) at $V_\infty=60\ \mathrm{m/s}$. Using thin-airfoil theory, find the lift per unit span in N/m.
+</Exercise>
+
+<Exercise
+  id="aero-ch4-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.9573}
+  tolerance={0.002}
+  hints={[
+    'For parabolic camber z = 4h(x/c)(1 − x/c), the slope is dz/dx = 4h cos θ, so A₁ = 4h and the zero-lift angle is −2h radians.',
+    'Camber adds to incidence in the lift formula: C_l = 2π(α + 2h), with α in radians and h = 0.05.',
+    'Convert α = 3° to radians and then evaluate 2π(α + 0.10).',
+  ]}
+  solution={String.raw`For parabolic camber with $h=0.05$, the lift coefficient is $C_l=2\pi(\alpha+2h)$. Convert $\alpha=3^\circ$ to $\alpha=0.05236\ \mathrm{rad}$ and note $2h=0.10$. Then $C_l=2\pi(0.05236+0.10)=2\pi(0.15236)=0.9573$. The zero-lift angle is $-2h=-0.10\ \mathrm{rad}=-5.73^\circ$, so at $3^\circ$ the section operates $8.73^\circ$ above zero lift.`}
+  wrongAnswers={[
+    { value: 0.329, explanation: 'This is 2πα and ignores camber. The parabolic camber line contributes the additional term 2h = 0.10 radians inside the lift formula.' },
+    { value: -0.2993, explanation: 'This subtracts camber instead of adding it, giving 2π(α − 2h). Positive camber increases lift at fixed geometric incidence.' },
+    { value: 0.4787, explanation: 'This uses π(α + 2h) rather than 2π(α + 2h), halving the lift slope from 2π to π.' },
+  ]}
+>
+A thin airfoil has a parabolic camber line with maximum camber ratio $h=0.05$. At an angle of attack of $3^\circ$, find its lift coefficient according to thin-airfoil theory. Give the answer to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch4-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'Its center of pressure remains at the quarter chord for every nonzero lift coefficient.',
+    'Its quarter-chord pitching-moment coefficient depends linearly on the angle of attack.',
+    'Its zero-lift angle is set by the camber-line slope and is negative for positive camber.',
+    'Its lift slope is larger than 2π because camber adds extra lift.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'For a symmetric thin airfoil the center of pressure is fixed at the quarter chord, but positive camber makes the center of pressure move with angle of attack and diverge at zero lift. The quarter-chord moment stays constant instead.',
+    1: 'Camber fixes A₁ and A₂, so C_m,c/4 = (π/4)(A₂ − A₁) is independent of angle of attack. Only the center of pressure varies with α.',
+    3: 'Camber shifts the lift curve horizontally and leaves the slope at 2π per radian. The lift coefficient is 2π(α − α_L=0), still linear with slope 2π.',
+  }}
+  hints={[
+    'Write the cambered thin-airfoil results C_l = 2π(α − α_L=0) and C_m,c/4 = (π/4)(A₂ − A₁).',
+    'Check which quantities depend on the Fourier coefficients of the fixed camber-line slope and which contain the angle of attack α.',
+  ]}
+  solution={String.raw`For positive parabolic camber, $A_1=4h\gt0$ and $\alpha_{L=0}=-2h$ is negative, so the section lifts at zero geometric angle. The lift slope is still $2\pi$ per radian, and $C_{m,c/4}=-\pi h$ is constant, independent of $\alpha$. The center of pressure $x_{cp}/c=1/4-C_{m,c/4}/C_l$ moves with $C_l$ and is undefined at zero lift. Hence only the statement about the zero-lift angle is correct.`}
+>
+For a thin cambered airfoil within classical thin-airfoil theory, which statement is true?
+</Exercise>
+
+<Exercise
+  id="aero-ch4-4-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Start from γ(θ) = 2αV∞(1+cosθ)/sinθ and x = (c/2)(1 − cosθ).',
+    'Compute the total lift by integrating γ over the chord, then compute the leading-edge moment by integrating −x times the local lift γ dx.',
+    'The center of pressure satisfies M_le = −x_cp L′. Evaluate C_m,le = −C_l/4 from the integral and conclude x_cp = c/4.',
+  ]}
+  solution={String.raw`The lift per unit span is $L'=\rho_\infty V_\infty\int_0^c\gamma(x)\,dx$. For the symmetric thin airfoil, $\gamma(\theta)=2\alpha V_\infty(1+\cos\theta)/\sin\theta$ with $dx=(c/2)\sin\theta\,d\theta$, so $L'=\rho_\infty V_\infty\alpha cV_\infty\int_0^\pi(1+\cos\theta)\,d\theta=\pi\rho_\infty V_\infty^2\alpha c$. The moment about the leading edge (positive nose-up) is $M'_{le}=-\int_0^c x\,dL'=-\rho_\infty V_\infty\int_0^c x\gamma(x)\,dx$. Substituting $x=(c/2)(1-\cos\theta)$ gives $M'_{le}=-\frac12\rho_\infty V_\infty\alpha c^2V_\infty\int_0^\pi(1-\cos\theta)(1+\cos\theta)\,d\theta=-\frac12\rho_\infty V_\infty^2\alpha c^2\int_0^\pi\sin^2\theta\,d\theta=-\frac{\pi}{4}\rho_\infty V_\infty^2\alpha c^2$. Dividing by $q_\infty c^2=\frac12\rho_\infty V_\infty^2c^2$ gives $C_{m,le}=-\frac{\pi}{2}\alpha=-C_l/4$. The center of pressure is defined by $M'_{le}=-x_{cp}L'$, so $x_{cp}/c=-C_{m,le}/C_l=1/4$. Equivalently, moving the reference point to $c/4$ adds $C_l/4$ to $C_{m,le}$ and yields $C_{m,c/4}=0$. The result holds for every nonzero $\alpha$ because both lift and moment are proportional to $\alpha$; at $\alpha=0$ the airfoil produces neither lift nor moment and the center of pressure is not defined.`}
+>
+Show that for a symmetric thin airfoil at any nonzero angle of attack, the center of pressure lies at the quarter chord and the pitching moment about the quarter chord vanishes.
+</Exercise>
+
+## 10. Synthesis
+
+Incompressible flow over an airfoil is a study in how one boundary condition selects a unique circulation. Geometry supplies chord, camber line, thickness, and angle of attack. Flow tangency turns the airfoil into a vortex sheet whose strength varies along the chord. The Kutta condition requires the sheet to vanish at the trailing edge, removing the arbitrary circulation mode and producing bound circulation $\Gamma=\pi\alpha cV_\infty$ for a symmetric section. Kelvin's theorem explains why that circulation arrives with an equal and opposite starting vortex when lift begins, and Kutta–Joukowski converts circulation into lift per unit span.
+
+Thin-airfoil theory compresses this physics into a short list of results. For a symmetric section, $C_l=2\pi\alpha$, the lift slope is $2\pi$ per radian, and the resultant acts at the quarter chord with zero moment there. For a cambered section, $C_l=2\pi(\alpha-\alpha_{L=0})$, where the zero-lift angle is the weighted integral of the camber-line slope; the slope stays $2\pi$, and $C_{m,c/4}=(\pi/4)(A_2-A_1)$ is fixed by camber alone. The center of pressure moves with angle of attack and is undefined at zero lift, while the aerodynamic center sits at the quarter chord with constant moment. For parabolic camber $z=4h(x/c)(1-x/c)$ these become $\alpha_{L=0}=-2h$, $C_l=2\pi(\alpha+2h)$, $C_{m,c/4}=-\pi h$, and $x_{cp}/c=1/4+\pi h/C_l$.
+
+The model has clear limits: it ignores thickness, viscosity, and separation, so it predicts no drag and no stall. The next chapter asks what happens when the wing has finite span. Bound circulation must fall to zero at the tips, a trailing vortex sheet appears, downwash reduces the effective angle of attack, and induced drag enters even in an inviscid model; the section relation $C_l=2\pi\alpha_{\mathrm{eff}}$ becomes the local law along the span in Prandtl's lifting-line theory.
+
+<Synthesis title="Incompressible flow over airfoils at a glance">
+- **Geometry and coefficients:** chord $c$, camber line $z(x)$, thickness $t(x)$, angle of attack $\alpha$; $C_l=L'/(q_\infty c)$, $C_m=M'/(q_\infty c^2)$.
+- **Vortex sheet and Kutta condition:** $\gamma(\theta)$ on the chord line, $\Gamma=\int\gamma\,dx$, $\gamma(TE)=0$ selects circulation; Kelvin's theorem pairs bound circulation with a starting vortex.
+- **Symmetric thin airfoil:** $\gamma=2\alpha V_\infty(1+\cos\theta)/\sin\theta$, $\Gamma=\pi\alpha cV_\infty$, $C_l=2\pi\alpha$, lift at $c/4$, $C_{m,c/4}=0$.
+- **Cambered thin airfoil:** $C_l=2\pi(\alpha-\alpha_{L=0})$, $\alpha_{L=0}=-(1/\pi)\int_0^\pi(dz/dx)(1-\cos\theta_0)\,d\theta_0$, $C_{m,c/4}=(\pi/4)(A_2-A_1)$.
+- **Parabolic camber check:** $dz/dx=4h\cos\theta$ gives $\alpha_{L=0}=-2h$, $C_l=2\pi(\alpha+2h)$, $C_{m,c/4}=-\pi h$, $x_{cp}/c=1/4+\pi h/C_l$.
+- **Center of pressure versus aerodynamic center:** $x_{cp}/c=-C_{m,le}/C_l=1/4-C_{m,c/4}/C_l$ moves with $\alpha$ and fails at zero lift; $x_{ac}=c/4$ with constant moment is the stable reference point.
+- **Limits:** attached, thin, small-disturbance, incompressible flow; thickness, boundary layers, separation, and compressibility lie in later chapters and in computational design.
+</Synthesis>

@@ -1,0 +1,250 @@
+{
+  "lectureId": "introduction-to-boundary-layers",
+  "bookId": "fundamentals-aerodynamics",
+  "chapterId": "introduction-to-boundary-layers",
+  "title": "Introduction to Boundary Layers: Thin Viscous Regions That Govern Drag and Heat Transfer",
+  "description": "A lecture on Chapter 17 of Anderson's Fundamentals of Aerodynamics: why a thin boundary layer forms at high Reynolds number, the 99 percent thickness, displacement thickness, momentum thickness and shape factor, the Prandtl boundary-layer equations, and the laminar versus turbulent estimates compared in the flat-plate lab.",
+  "voice": "en_US-ryan-medium",
+  "voiceSettings": {
+    "lengthScale": 1.42,
+    "noiseScale": 0.55,
+    "noiseW": 0.7
+  },
+  "segments": [
+    {
+      "id": "s01-opening",
+      "title": "The thin layer that creates drag",
+      "track": "opening",
+      "concepts": [
+        "boundary-layer-concept",
+        "boundary-layer-thickness"
+      ],
+      "controls": {
+        "notation": "A solid surface sits in a flow with local external speed u sub e. The boundary layer is the region near the wall where velocity rises from zero at the wall to u sub e over a thickness delta that is small compared with the streamwise length L.",
+        "why": "Inviscid theory lets fluid slip past a surface and predicts no drag. Viscosity and no-slip create a thin shear layer that produces skin friction, separates under adverse pressure gradients, and transfers heat."
+      },
+      "text": "In inviscid aerodynamics, air slides past a wing without friction, pressure forces cancel, and the drag on a closed body is zero. Real air does not behave that way because fluid in contact with a solid surface must be at rest relative to it. The adjustment from zero velocity at the wall to the fast external flow happens in a thin region called the boundary layer. Ludwig Prandtl showed in 1904 that at high Reynolds number this layer is thin enough that its governing equations simplify dramatically while retaining the physics that produces drag and heat transfer. In this lecture we ask why the layer stays thin, how engineers measure its mass and momentum deficits, what equations it obeys, and how laminar and turbulent flat-plate estimates compare. These ideas underpin skin friction on airfoils, separation on fuselages, shock interactions on supersonic aircraft, and the wall models inside modern computational fluid dynamics codes."
+    },
+    {
+      "id": "s02-intuition",
+      "title": "A river running past a long wall",
+      "track": "intuition",
+      "concepts": [
+        "boundary-layer-concept"
+      ],
+      "text": "Picture a river flowing past a long stone wall. Far from the wall the water moves briskly; at the wall it is at rest. The slow layer stays thin because the river carries each parcel downstream quickly while viscous rubbing spreads the slowing effect sideways only slowly. A parcel travelling a distance x spends a time of about x divided by the flow speed near the wall. During that time viscosity spreads the disturbance a distance of about the square root of viscosity times time. Divide that diffusion distance by the distance travelled and you get the square root of viscosity divided by speed times distance, which is one over the square root of the Reynolds number. Faster flow or a longer plate means less time to spread relative to distance, so the layer stays thin. Farther downstream parcels have had more time to be slowed, so the layer grows roughly as the square root of distance. Air over a wing works the same way, except that air's tiny kinematic viscosity makes the layer millimetres thick."
+    },
+    {
+      "id": "s03-rigor-scaling",
+      "title": "Balancing inertia and viscous diffusion",
+      "track": "rigor",
+      "concepts": [
+        "boundary-layer-concept",
+        "boundary-layer-equations"
+      ],
+      "equation": "\\rho\\frac{U^2}{L}\\sim\\mu\\frac{U}{\\delta^2}\\qquad\\Rightarrow\\qquad \\frac{\\delta}{L}\\sim\\frac{1}{\\sqrt{\\mathrm{Re}_L}},\\qquad \\mathrm{Re}_L=\\frac{UL}{\\nu}",
+      "controls": {
+        "proof": "In the x-momentum equation inertia scales as rho U squared over L and wall-normal viscous diffusion scales as mu U over delta squared. Streamwise diffusion is smaller than wall-normal diffusion by the square of delta over L and is dropped. Continuity makes the wall-normal velocity of order U delta over L, so wall-normal convection is the same order as streamwise convection. Balancing inertia and wall-normal diffusion gives the square-root scaling.",
+        "notation": "U is a characteristic speed, L a streamwise length, delta the boundary-layer thickness, rho density, mu dynamic viscosity, and nu equals mu over rho is kinematic viscosity."
+      },
+      "text": "Let us make the scaling precise. In the steady two-dimensional incompressible momentum equation, velocity varies by order U over a streamwise distance L, so inertial terms scale as density U squared over L. The second derivative of velocity with respect to y scales as U over delta squared, so wall-normal viscous diffusion scales as viscosity U over delta squared. Streamwise viscous diffusion scales as viscosity U over L squared; its ratio to wall-normal diffusion is delta over L squared, tiny for a thin layer, so it is dropped. Continuity then says the wall-normal velocity v is of order U delta over L. Although v is small, its gradient across the layer is of order U over L, making v times the y-derivative of u just as large as u times the x-derivative of u. Setting inertia equal to wall-normal diffusion gives density U squared over L equal to viscosity U over delta squared. Solving gives delta proportional to the square root of nu L over U, so delta over L is proportional to one over the square root of the Reynolds number. In sea-level air over a plate a few metres long, that Reynolds number is in the millions and the layer is only millimetres thick."
+    },
+    {
+      "id": "s04-rigor-thicknesses",
+      "title": "Three ways to measure the same layer",
+      "track": "rigor",
+      "concepts": [
+        "boundary-layer-thickness",
+        "displacement-thickness",
+        "momentum-thickness",
+        "shape-factor"
+      ],
+      "equation": "\\delta^*=\\int_0^\\infty\\left(1-\\frac{u}{u_e}\\right)dy,\\qquad \\theta=\\int_0^\\infty\\frac{u}{u_e}\\left(1-\\frac{u}{u_e}\\right)dy,\\qquad H=\\frac{\\delta^*}{\\theta}",
+      "widget": "InteractiveEquation",
+      "controls": {
+        "notation": "The 99 percent thickness delta is the height where u equals 0.99 u sub e. Displacement thickness delta star is the integral of one minus u over u sub e. Momentum thickness theta is the integral of u over u sub e times one minus u over u sub e. Shape factor H is delta star divided by theta.",
+        "why": "Delta star and theta compress the velocity profile into two equivalent lengths. Delta star measures mass-flow deficit and outward streamline displacement; theta measures momentum-flow deficit and equals drag per unit width divided by density times external speed squared for a flat plate."
+      },
+      "text": "The 99 percent thickness answers how tall the layer is, not how much it robs the outer flow. The displacement thickness is the thickness of a uniform external-speed stream carrying the mass flow the boundary layer has lost. In incompressible flow it is the integral from the wall to infinity of one minus the velocity ratio. Above the layer, the actual mass flow is less than that of a uniform stream filling the same height, and the shortfall equals density times external speed times displacement thickness, so outer inviscid calculations treat the body as grown outward by that amount. The momentum thickness is the thickness of a uniform stream carrying the same momentum flux as the momentum the boundary layer has lost; its integrand is the velocity ratio times one minus the velocity ratio. The extra velocity factor matters because slow fluid near the wall carries little momentum. Since the ratio lies between zero and one, the momentum integrand is no larger than the mass-deficit integrand, so theta is at most delta star. Their ratio is the shape factor H. A linear profile gives delta star half of delta, theta one sixth of delta, and H three. A quadratic profile gives H two point five. The Blasius laminar flat-plate profile gives H two point five nine. Turbulent profiles are fuller near the wall, with H around one point three to one point four. Under an adverse pressure gradient H rises; laminar separation approaches near three point five and turbulent separation near two point four to three."
+    },
+    {
+      "id": "s05-thickness-controls",
+      "title": "Using the thickness-estimate sliders",
+      "track": "example",
+      "concepts": [
+        "boundary-layer-thickness",
+        "displacement-thickness",
+        "momentum-thickness"
+      ],
+      "equation": "\\delta_{99}=\\frac{5.0\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\delta^*=\\frac{1.721\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\theta=\\frac{0.664\\,x}{\\sqrt{\\mathrm{Re}_x}}",
+      "widget": "InteractiveEquation",
+      "controls": {
+        "example": "At forty metres per second, three metres, and kinematic viscosity one point four six times ten to the negative fifth, the Reynolds number is eight point two two times ten to the sixth, thickness is five point two three millimetres, displacement thickness one point eight zero millimetres, momentum thickness zero point six nine five millimetres, H is two point five nine, and relative thickness zero point one seven four percent.",
+        "why": "All laminar thicknesses share the factor x divided by the square root of the Reynolds number, so H stays fixed at two point five nine. Doubling speed at fixed distance reduces all thicknesses by the square root of two."
+      },
+      "text": "The first interactive equation computes laminar flat-plate thickness estimates from three sliders: external speed, distance from the leading edge, and kinematic viscosity. At speed forty metres per second, distance three metres, and viscosity one point four six times ten to the negative fifth square metres per second, the Reynolds number is eight point two two times ten to the sixth. The 99 percent thickness is five point two three millimetres, displacement thickness one point eight zero millimetres, momentum thickness zero point six nine five millimetres, shape factor two point five nine, and relative thickness zero point one seven four percent. The local skin-friction coefficient, zero point six six four divided by the square root of the Reynolds number, is two point three two times ten to the negative fourth. Double the speed to eighty metres per second at fixed distance: the Reynolds number doubles and every thickness falls by the square root of two, to about three point seven millimetres for delta. Then move distance to six metres at eighty metres per second. The Reynolds number is four times the original, but delta returns to five point two three millimetres because the ratio of distance to speed is unchanged, and delta over x falls to zero point zero eight seven percent. Raise viscosity at fixed speed and distance: all thicknesses grow as the square root of viscosity while the Reynolds number falls in inverse proportion. Remember that these laminar formulas are a baseline; at Reynolds numbers in the millions a real plate has usually transitioned."
+    },
+    {
+      "id": "s06-profile-controls",
+      "title": "Displacement and momentum thickness from a profile family",
+      "track": "example",
+      "concepts": [
+        "displacement-thickness",
+        "momentum-thickness",
+        "shape-factor"
+      ],
+      "equation": "\\frac{u}{u_e}=1-\\left(1-\\frac{y}{\\delta}\\right)^m,\\qquad \\frac{\\delta^*}{\\delta}=\\frac{1}{m+1},\\qquad \\frac{\\theta}{\\delta}=\\frac{m}{(m+1)(2m+1)},\\qquad H=2+\\frac{1}{m}",
+      "widget": "InteractiveEquation",
+      "controls": {
+        "example": "At exponent one point seven and nominal thickness five millimetres, delta star is one point eight five two millimetres, theta is zero point seven one five millimetres, H is two point five eight eight, and the mid-height speed is zero point six nine two of the external speed.",
+        "why": "Changing the exponent changes profile shape at fixed nominal thickness. Exponent one gives a linear profile with H three; exponent two gives a quadratic profile with H two point five; larger exponents approach a uniform profile with H approaching two. At exponent one point seven the shape factor matches Blasius, but the thickness fractions are about eight percent larger because H alone does not fix both ratios."
+      },
+      "text": "The second interactive equation turns the thickness definitions into numbers for a one-parameter profile family. The normalized velocity is one minus the quantity one minus y over delta raised to the power m. At the wall it is zero; at the edge it is one. Displacement thickness over delta is one over m plus one, momentum thickness over delta is m divided by the product of m plus one and two m plus one, and the shape factor simplifies to two plus one over m. At the default exponent one point seven and nominal thickness five millimetres, delta star is one point eight five two millimetres, theta is zero point seven one five millimetres, H is two point five eight eight, and the mid-height speed is zero point six nine two of the external speed. Set the exponent to one: the profile is linear, delta star is two point five millimetres, theta is zero point eight three three millimetres, H is three, and mid-height speed is half the external speed. Set m to two for the quadratic profile: delta star is one point six six seven millimetres, theta is zero point six six seven millimetres, H is two point five. Set m to four: delta star is one millimetre, theta is zero point four four four millimetres, H is two point two five. The default exponent reproduces the Blasius shape factor two point five nine, yet its thickness ratios are about eight percent larger than the exact Blasius fractions zero point three four four and zero point one three three. The nominal thickness slider scales dimensional thicknesses in proportion while leaving ratios and H unchanged."
+    },
+    {
+      "id": "s07-worked-example",
+      "title": "Worked example: a quadratic velocity profile",
+      "track": "example",
+      "concepts": [
+        "displacement-thickness",
+        "momentum-thickness",
+        "shape-factor",
+        "skin-friction-coefficient"
+      ],
+      "equation": "\\delta^*=\\frac{\\delta}{3},\\qquad \\theta=\\frac{2\\delta}{15},\\qquad H=\\frac{5}{2},\\qquad C_f=\\frac{4\\nu}{u_e\\delta}",
+      "controls": {
+        "example": "For a quadratic profile in a layer of nominal thickness five millimetres, delta star is one point six six seven millimetres, theta is zero point six six seven millimetres, and H is two point five. With kinematic viscosity one point five times ten to the negative fifth and speed twenty metres per second, the wall-shear estimate gives local skin friction six times ten to the negative fourth.",
+        "notation": "The quadratic profile is two eta minus eta squared for eta between zero and one, where eta is y over delta. The deficit is one minus eta squared, which integrates to one third for delta star. Profile times deficit integrates to two fifteenths for theta."
+      },
+      "text": "Let us work a complete example. A laminar boundary layer of nominal thickness five millimetres has normalized velocity two eta minus eta squared, where eta is y over delta, for eta between zero and one, and velocity equals the external speed beyond the layer. At eta zero the profile is zero; at eta one it is one. The deficit, one minus normalized velocity, is one minus eta squared. Integrating from zero to one gives one third, so displacement thickness is delta over three, one point six six seven millimetres. Multiply the normalized velocity by the deficit: two eta minus eta squared times one minus eta squared expands to two eta minus five eta squared plus four eta cubed minus eta to the fourth. Integrating term by term gives one minus five thirds plus one minus one fifth, which is two fifteenths. So momentum thickness is two fifteenths of delta, zero point six six seven millimetres. The shape factor is one third divided by two fifteenths, five halves, two point five. At the wall the slope gives velocity gradient two external speed over delta, so wall shear is twice viscosity times external speed over delta. Dividing by one half density external speed squared gives local skin-friction coefficient four nu divided by the product of external speed and delta. With nu one point five times ten to the negative fifth, speed twenty, and delta zero point zero zero five, this is six times ten to the negative fourth. The answer depends on the assumed profile, which is why exact solutions and systematic integral methods matter in the next chapter."
+    },
+    {
+      "id": "s08-lab-controls",
+      "title": "Comparing laminar and turbulent estimates in the lab",
+      "track": "example",
+      "concepts": [
+        "boundary-layer-thickness",
+        "skin-friction-coefficient"
+      ],
+      "equation": "\\delta_{\\rm lam}=\\frac{5x}{\\sqrt{\\mathrm{Re}_x}},\\quad \\delta_{\\rm turb}=\\frac{0.37x}{\\mathrm{Re}_x^{1/5}},\\quad C_{F,\\rm lam}=\\frac{1.328}{\\sqrt{\\mathrm{Re}_x}},\\quad C_{F,\\rm turb}=\\frac{0.074}{\\mathrm{Re}_x^{1/5}}",
+      "widget": "AerodynamicsExplorer",
+      "controls": {
+        "example": "At forty metres per second and three metres in sea-level air, the Reynolds number is eight point two two times ten to the sixth, laminar thickness is five point two three millimetres, turbulent thickness forty-five point nine six millimetres, ratio eight point seven eight, and plate-averaged skin friction about four point six three times ten to the negative fourth and three point zero six times ten to the negative third.",
+        "why": "The display shows plate-averaged coefficients, so local laminar skin friction is half the displayed value. The turbulent correlation assumes turbulence starts at the leading edge. At forty metres per second and one metre, the Reynolds number is two point seven four times ten to the sixth, laminar thickness three point zero two millimetres, turbulent thickness nineteen point one millimetres, ratio six point three two."
+      },
+      "text": "Now use the boundary-layer lab, which opens in boundary mode with sliders for speed and distance and sea-level air properties built in. At forty metres per second and three metres, the Reynolds number is eight point two two times ten to the sixth. Laminar thickness is five point two three millimetres, turbulent thickness is forty-five point nine six millimetres, their ratio is eight point seven eight, and the skin-friction readout shows about zero point zero zero zero five laminar and zero point zero zero three one turbulent, rounded to four decimals. More precisely the plate averages are four point six three times ten to the negative fourth and three point zero six times ten to the negative third. These are plate averages, not local values: local laminar skin friction is zero point six six four over the square root of the Reynolds number, two point three two times ten to the negative fourth, half the displayed average. Reduce distance to one metre. The Reynolds number falls to two point seven four times ten to the sixth, laminar thickness to three point zero two millimetres, turbulent thickness to nineteen point one millimetres, the ratio to six point three two, and the skin-friction values rise to eight point zero three times ten to the negative fourth and three point eight two times ten to the negative third. At fixed speed, laminar thickness grows as distance to the one-half power and turbulent thickness as distance to the four-fifths power, so the ratio grows as distance to the three-tenths power. At fixed distance, both fall with speed, laminar as speed to the negative one-half and turbulent as speed to the negative one-fifth. The turbulent curve assumes turbulence from the leading edge; a real smooth plate transitions near a Reynolds number of five hundred thousand, so the two curves bracket the likely behavior."
+    },
+    {
+      "id": "s09-boundary-layer-equations",
+      "title": "The Prandtl boundary-layer equations",
+      "track": "rigor",
+      "concepts": [
+        "boundary-layer-equations",
+        "boundary-layer-concept"
+      ],
+      "equation": "\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0,\\qquad u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}=-\\frac{1}{\\rho}\\frac{dp_e}{dx}+\\nu\\frac{\\partial^2u}{\\partial y^2},\\qquad \\frac{\\partial p}{\\partial y}=0",
+      "controls": {
+        "notation": "u and v are velocity components along and normal to the wall, p sub e is the external inviscid pressure, and nu is kinematic viscosity. The equations are parabolic in x and need an initial profile and wall conditions.",
+        "proof": "Order-of-magnitude analysis in delta over L keeps wall-normal diffusion, balances it with inertia, drops streamwise diffusion, and shows from the y-momentum equation that pressure varies across the layer only by order delta over L squared. Hence pressure is independent of y."
+      },
+      "text": "Let us assemble the Prandtl boundary-layer equations. Continuity is unchanged from the full equations. In streamwise momentum, convective acceleration on the left is balanced by the external pressure gradient and wall-normal viscous diffusion on the right. Streamwise viscous diffusion is dropped, and the wall-normal momentum equation collapses to the statement that pressure does not vary with y. So wall pressure equals the local external pressure, and the outer inviscid flow supplies external speed and pressure gradient. Because pressure comes from the outer flow, we can compute the inviscid flow over the geometric body, extract external speed, solve the boundary-layer equations for displacement thickness, and recompute the outer flow over the body grown by displacement thickness. That loop is the classical viscous and inviscid interaction procedure. The equations are parabolic in x and can be marched station by station. The approximation requires high Reynolds number, an attached layer, a smooth wall, and a Newtonian fluid with suitable property treatment. At separation wall shear vanishes and the boundary-layer solution becomes singular unless the outer flow interacts with the displaced layer. Three solution routes exist: exact similarity solutions such as Blasius for the flat plate, integral methods built on the von Kármán equation, and finite-difference marching for arbitrary bodies."
+    },
+    {
+      "id": "s10-misconception",
+      "title": "Not a film of fluid at rest, and not universal",
+      "track": "misconception",
+      "concepts": [
+        "boundary-layer-thickness",
+        "boundary-layer-concept"
+      ],
+      "controls": {
+        "why": "The velocity rises smoothly from zero at the wall to the external speed. There is no sharp edge where fluid suddenly starts moving. The 99 percent thickness is a convention, and delta, delta star, and theta measure different features of the same continuous profile.",
+        "example": "For a fruit-fly wing with a one millimetre chord moving at one metre per second, the chord Reynolds number is about sixty-seven and the laminar thickness estimate is about zero point six one millimetres, roughly sixty percent of the chord. The thin-layer separation disappears."
+      },
+      "text": "A common misconception is that the boundary layer is a sharply bounded film of fluid sitting at rest next to the wall, with viscosity absent outside it. In reality velocity rises smoothly from zero at the wall toward the external speed, and the 99 percent thickness is simply a convention. For Blasius flow the 99 percent thickness is about two point nine times displacement thickness and seven point five times momentum thickness. Viscosity is retained inside the layer through wall-normal diffusion. Outside, it is negligible to leading order, but the outer flow still feels the layer through displacement thickness, which shifts streamlines and changes the effective body shape. Another mistake is assuming every flow has a thin boundary layer. Take a fruit-fly wing with a one millimetre chord at one metre per second in air. The chord Reynolds number is about sixty-seven. The laminar estimate gives a thickness of about zero point six one millimetres, roughly sixty percent of the chord. The thin-layer approximation has collapsed, and low-Reynolds-number aerodynamics must solve the full viscous equations. Even at high Reynolds number, the boundary-layer equations fail at sharp leading edges, in wakes, and at separation."
+    },
+    {
+      "id": "s11-research",
+      "title": "Boundary layers in computation and design",
+      "track": "research",
+      "concepts": [
+        "boundary-layer-equations",
+        "skin-friction-coefficient",
+        "shape-factor"
+      ],
+      "controls": {
+        "applications": "Reynolds-averaged Navier–Stokes codes resolve or model the near-wall layer with wall functions. Large-eddy simulation resolves outer eddies and models the inner layer. Laminar-flow-control wings delay transition and reduce skin friction by a large factor.",
+        "why": "Transition and separation are the boundary-layer events with the largest engineering consequences. Shock waves in supersonic flow can separate the layer, change the effective body shape, and disrupt inlet operation."
+      },
+      "text": "Boundary-layer theory is the bridge between inviscid analysis and real vehicle performance. Aircraft CFD uses the Reynolds-averaged Navier–Stokes equations, where the near-wall layer is resolved on fine meshes or modeled with wall functions. The first grid point is placed at a dimensionless wall distance chosen to capture the logarithmic layer, and wall shear is reconstructed from the law of the wall rather than resolved directly. Large-eddy simulation resolves outer eddies while modeling the inner layer, and direct numerical simulation resolves all scales but at modest Reynolds numbers. Transition and separation matter most for design. A laminar wing can have roughly one-sixth the skin friction of a turbulent one, motivating laminar-flow-control suction, natural-laminar-flow shaping, and surface treatments that delay transition. In supersonic flight, shock waves impose adverse pressure gradients strong enough to separate the layer, altering the effective shape of an airfoil or inlet and potentially causing inlet unstart. Wind-turbine blades operate at Reynolds numbers of millions, where transition and separation control power and noise. Insect-scale flight occurs at Reynolds numbers from ten to a few thousand, where boundary-layer theory fails. Modern machine-learning wall models and physics-informed neural networks reconstruct skin friction or emulate boundary-layer solutions while preserving these scaling laws."
+    },
+    {
+      "id": "s12-recall-q1",
+      "title": "Active recall: scaling and thickness measures",
+      "track": "recall",
+      "concepts": [
+        "boundary-layer-thickness",
+        "boundary-layer-concept"
+      ],
+      "recall": {
+        "question": "Active recall. Explain why the boundary-layer thickness scales as the square root of kinematic viscosity times distance divided by speed. Then define the 99 percent thickness, displacement thickness, momentum thickness, and shape factor.",
+        "answer": "A fluid parcel travelling distance x at speed U has time x over U to be slowed by viscosity, which diffuses over a distance of order the square root of nu x over U. Dividing by x gives thickness over distance of order one over the square root of the Reynolds number. The 99 percent thickness is the height where velocity reaches 0.99 of external velocity. Displacement thickness is the integral of one minus the velocity ratio; it measures mass-flow deficit and outward streamline displacement. Momentum thickness is the integral of velocity ratio times one minus velocity ratio; it measures momentum deficit and equals drag per unit width divided by density times speed squared for a flat plate. Shape factor is displacement thickness divided by momentum thickness."
+      },
+      "text": "Active recall. Explain why the boundary-layer thickness scales as the square root of kinematic viscosity times distance divided by speed. Then define the 99 percent thickness, displacement thickness, momentum thickness, and shape factor."
+    },
+    {
+      "id": "s13-recall-a1",
+      "title": "Answer: diffusion versus convection and two deficit integrals",
+      "track": "recall",
+      "concepts": [
+        "boundary-layer-thickness",
+        "boundary-layer-concept"
+      ],
+      "text": "A parcel moving downstream at speed U spends time of roughly x over U near the wall, and viscous diffusion spreads the retarding effect a distance of order the square root of nu x over U. Dividing by x gives thickness over distance of order one over the square root of the Reynolds number. The 99 percent thickness is the wall-normal distance where local velocity reaches 99 percent of external velocity; it is a convention because the approach is asymptotic. Displacement thickness is the thickness of a uniform external-speed stream whose mass flow equals the layer's mass-flow deficit; for incompressible flow its integrand is one minus u over u e. Momentum thickness is the thickness of a uniform stream with the same momentum deficit; its integrand is u over u e times one minus u over u e. Because the velocity ratio lies between zero and one, momentum thickness is smaller than displacement thickness, and their ratio is the shape factor H. A linear profile gives H three, a quadratic gives two point five, and Blasius gives two point five nine."
+    },
+    {
+      "id": "s14-recall-q2",
+      "title": "Active recall: Prandtl equations and the flat-plate lab",
+      "track": "recall",
+      "concepts": [
+        "boundary-layer-equations",
+        "skin-friction-coefficient"
+      ],
+      "recall": {
+        "question": "Active recall. Write the Prandtl boundary-layer equations, state what is neglected and why, and describe how laminar and turbulent flat-plate thickness and skin friction scale with speed and distance in the lab.",
+        "answer": "Continuity is unchanged. Momentum keeps inertia, the external pressure gradient, and wall-normal viscous diffusion, and drops streamwise diffusion, which is smaller by delta over L squared. The y-momentum equation shows pressure is constant across the layer, so pressure and external velocity come from the outer inviscid flow. The approximation needs delta much smaller than streamwise length, which holds at high Reynolds number. In the lab, laminar thickness scales as the square root of x divided by the square root of speed, while turbulent thickness scales as x to the four-fifths divided by speed to the one-fifth. Plate-averaged laminar skin friction is 1.328 divided by the square root of the Reynolds number, and turbulent skin friction is 0.074 divided by the Reynolds number to the one-fifth."
+      },
+      "text": "Active recall. Write the Prandtl boundary-layer equations, state what is neglected and why, and describe how laminar and turbulent flat-plate thickness and skin friction scale with speed and distance in the lab."
+    },
+    {
+      "id": "s15-recall-a2",
+      "title": "Answer: wall-normal diffusion survives, streamwise diffusion does not",
+      "track": "recall",
+      "concepts": [
+        "boundary-layer-equations",
+        "skin-friction-coefficient"
+      ],
+      "text": "The boundary-layer equations are continuity and streamwise momentum. In momentum, convective acceleration equals minus one over rho times external pressure gradient plus nu times the second derivative of u with respect to y. The wall-normal momentum equation reduces to pressure independent of y. Streamwise viscous diffusion is smaller than wall-normal diffusion by the square of delta over L, of order one over the Reynolds number, so it is dropped. Wall-normal convection is kept because v scales as U delta over L while the y-derivative scales as U over delta. Pressure and external velocity come from the outer inviscid flow, and the equations are parabolic and marched downstream. In the lab, laminar thickness is five times x divided by the square root of the Reynolds number, and turbulent thickness is zero point three seven times x divided by the Reynolds number to the one-fifth. Plate-averaged laminar skin friction is one point three two eight over the square root of the Reynolds number, twice the local value, and turbulent average is zero point zero seven four over the Reynolds number to the one-fifth. At the default setting, forty metres per second and three metres, the turbulent estimate is about nine times thicker and has about six point six times the skin friction of the laminar estimate."
+    },
+    {
+      "id": "s16-synthesis",
+      "title": "Synthesis: why boundary layers organize viscous aerodynamics",
+      "track": "synthesis",
+      "concepts": [
+        "boundary-layer-concept",
+        "boundary-layer-thickness",
+        "displacement-thickness",
+        "momentum-thickness",
+        "shape-factor",
+        "boundary-layer-equations",
+        "skin-friction-coefficient"
+      ],
+      "equation": "\\frac{\\delta}{x}\\sim\\frac{1}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\delta^*=\\int_0^\\infty\\left(1-\\frac{u}{u_e}\\right)dy,\\qquad \\theta=\\int_0^\\infty\\frac{u}{u_e}\\left(1-\\frac{u}{u_e}\\right)dy,\\qquad H=\\frac{\\delta^*}{\\theta}",
+      "controls": {
+        "prerequisites": "Make sure you can derive the thickness scaling, compute displacement and momentum thickness from a profile, derive the Prandtl boundary-layer equations by order-of-magnitude analysis, and interpret the laminar and turbulent flat-plate lab.",
+        "why": "The boundary layer is where viscosity creates drag and heat transfer. Its thickness measures and integral relations turn the full Navier–Stokes problem into a thin-layer problem solved by similarity, integral methods, or numerical marching."
+      },
+      "text": "Let us summarize. A boundary layer is the thin viscous region formed when a high-Reynolds-number flow meets a solid surface. Convection carries slowed fluid downstream while viscous diffusion spreads the wall's influence, and balancing the two gives thickness over distance of order one over the square root of the Reynolds number. The 99 percent thickness is a convention. Displacement thickness measures mass-flow deficit and shifts outer streamlines outward; momentum thickness measures momentum deficit and equals drag per unit width divided by density times speed squared for a flat plate; the shape factor is their ratio, about two point five nine for Blasius flow and lower for fuller turbulent profiles. The Prandtl equations keep wall-normal diffusion and inertia, drop streamwise diffusion, and set pressure constant across the layer, with the outer inviscid flow supplying pressure and external velocity. They are parabolic and marched downstream. The flat-plate lab shows that laminar and turbulent estimates differ by factors of several, with laminar thickness scaling as the square root of distance and turbulent thickness as distance to the four-fifths power. The approximation requires high Reynolds number, attached flow, and smooth walls; it fails at low Reynolds number, at leading edges and wakes, and at separation. In the next chapter we solve the laminar flat plate exactly with the Blasius similarity solution and derive the von Kármán momentum integral equation, turning thickness definitions into working drag formulas."
+    }
+  ]
+}

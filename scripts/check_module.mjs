@@ -111,7 +111,7 @@ if (mdx) {
       if (!mdx.includes(w)) err(`meta widget ${w} not used in MDX`);
     }
   }
-  const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
+  const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'AerodynamicsExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
   const names = builtInWidgets.concat(meta?.widgets ?? []);
   if (names.filter((w) => new RegExp(`<${w}\\b`).test(mdx)).length < 1) err('MDX uses no interactive widget from built-ins or meta.widgets');
   const exercises = [...mdx.matchAll(/<Exercise\b[\s\S]*?>/g)];

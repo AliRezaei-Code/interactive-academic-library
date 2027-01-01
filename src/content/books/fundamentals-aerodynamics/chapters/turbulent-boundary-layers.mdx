@@ -1,0 +1,432 @@
+export const turbulentDeltaSteps = [
+  {
+    op: 'Assume a one-seventh power-law velocity profile',
+    from: String.raw`\frac{u}{U_e}=\left(\frac{y}{\delta}\right)^{1/7}`,
+    to: String.raw`\theta=\int_0^\delta \frac{u}{U_e}\left(1-\frac{u}{U_e}\right)dy=\delta\int_0^1 \eta^{1/7}\left(1-\eta^{1/7}\right)d\eta`,
+    why: String.raw`Momentum thickness is the integral of the local momentum defect, with $\eta=y/\delta$ and $dy=\delta\,d\eta$. The factor $\delta$ pulls outside the integral because the profile is taken to be self-similar in $\eta$.`,
+  },
+  {
+    op: 'Evaluate the momentum-thickness integral',
+    from: String.raw`\theta=\delta\int_0^1 \left(\eta^{1/7}-\eta^{2/7}\right)d\eta`,
+    to: String.raw`\theta=\delta\left(\frac{7}{8}-\frac{7}{9}\right)=\frac{7}{72}\,\delta`,
+    why: String.raw`An antiderivative of $\eta^{1/7}$ is $\frac{7}{8}\eta^{8/7}$ and an antiderivative of $\eta^{2/7}$ is $\frac{7}{9}\eta^{9/7}$. Both vanish at $\eta=0$ and equal their coefficients at $\eta=1$. Subtracting gives $\frac{7}{8}-\frac{7}{9}=\frac{63-56}{72}=\frac{7}{72}$.`,
+    identity: String.raw`\int_0^1 \eta^a\,d\eta=\frac{1}{a+1}\quad (a>-1)`,
+  },
+  {
+    op: 'Insert the profile and the wall-shear closure into the momentum integral equation',
+    from: String.raw`\frac{d\theta}{dx}=\frac{\tau_w}{\rho U_e^2},\qquad \tau_w=0.0225\,\rho U_e^2\left(\frac{\nu}{U_e\delta}\right)^{1/4}`,
+    to: String.raw`\frac{7}{72}\frac{d\delta}{dx}=0.0225\left(\frac{\nu}{U_e\delta}\right)^{1/4}`,
+    why: String.raw`For a flat plate at zero pressure gradient the momentum integral equation is $d\theta/dx=\tau_w/(\rho U_e^2)$. The power-law profile supplies $\theta=7\delta/72$. The second relation is the Blasius-type friction closure for a smooth turbulent wall: wall shear is expressed through the outer scales instead of the unavailable wall slope.`,
+  },
+  {
+    op: 'Separate variables and integrate from the leading edge',
+    from: String.raw`\delta^{1/4}\,d\delta=\frac{72}{7}(0.0225)\left(\frac{\nu}{U_e}\right)^{1/4}dx`,
+    to: String.raw`\frac{4}{5}\,\delta^{5/4}=\frac{72}{7}(0.0225)\left(\frac{\nu}{U_e}\right)^{1/4}x`,
+    why: String.raw`Multiply by $\delta^{1/4}$ and by $72/7$ to collect the $\delta$ dependence on the left. Integrating $\delta^{1/4}\,d\delta$ gives $\frac45\delta^{5/4}$. The boundary condition is $\delta=0$ at $x=0$, so the integration constant vanishes and the upper limit $x$ produces the factor $x$ on the right.`,
+  },
+  {
+    op: 'Solve for the boundary-layer thickness',
+    from: String.raw`\delta^{5/4}=\frac{5}{4}\cdot\frac{72}{7}(0.0225)\left(\frac{\nu}{U_e}\right)^{1/4}x`,
+    to: String.raw`\delta \approx 0.371\,\frac{x}{Re_x^{1/5}}\approx \frac{0.37\,x}{Re_x^{1/5}}`,
+    why: String.raw`The numeric prefactor is $\frac54\cdot\frac{72}{7}\cdot 0.0225=0.28929$. Raising both sides to the $4/5$ power gives $\delta=0.28929^{4/5}x^{4/5}(\nu/U_e)^{1/5}=0.3707\,x\,(\nu/(U_e x))^{1/5}$, since $x^{4/5}x^{1/5}=x$. The empirical coefficient quoted for flat-plate data is $0.37$.`,
+    geometry: String.raw`A turbulent boundary layer grows like $x^{4/5}$, faster than the laminar $x^{1/2}$ law. The extra growth comes from turbulent mixing, which transports momentum across the layer more effectively than molecular viscosity alone.`,
+  },
+];
+
+export const logLawSteps = [
+  {
+    op: 'Model the turbulent shear stress with a mixing length',
+    from: String.raw`\tau=\rho\ell^2\left(\frac{du}{dy}\right)^2,\qquad \ell=\kappa y`,
+    to: String.raw`\frac{du}{dy}=\frac{1}{\kappa y}\sqrt{\frac{\tau}{\rho}}`,
+    why: String.raw`Prandtl's mixing-length picture idealizes a turbulent parcel as moving a distance $\ell$ before losing its excess momentum, producing a turbulent stress proportional to the square of the mean shear. Assuming $\ell$ scales with distance from the wall, $\ell=\kappa y$, and taking the positive root for a positive shear stress gives the stated gradient.`,
+    identity: String.raw`\tau_{\mathrm{turbulent}}=-\rho\,\overline{u'v'}\approx \rho\ell^2\left(\frac{du}{dy}\right)^2`,
+  },
+  {
+    op: 'In the constant-stress inner layer, replace the stress by the wall value',
+    from: String.raw`\frac{du}{dy}=\frac{1}{\kappa y}\sqrt{\frac{\tau}{\rho}}`,
+    to: String.raw`\frac{du}{dy}=\frac{u_\tau}{\kappa y},\qquad u_\tau=\sqrt{\frac{\tau_w}{\rho}}`,
+    why: String.raw`Close to the wall, the total shear stress changes little with $y$ and is approximately $\tau_w$. That turns the square root of $\tau/\rho$ into the constant friction velocity $u_\tau$, so the only remaining $y$ dependence is the $1/y$ factor.`,
+  },
+  {
+    op: 'Integrate the gradient',
+    from: String.raw`\frac{du}{dy}=\frac{u_\tau}{\kappa y}`,
+    to: String.raw`\frac{u}{u_\tau}=\frac{1}{\kappa}\ln y+C`,
+    why: String.raw`Integrating $1/y$ gives the natural logarithm and leaves an additive constant with dimensions of velocity divided by $u_\tau$. That constant cannot be determined from the gradient alone.`,
+    identity: String.raw`\int\frac{dy}{y}=\ln y+C`,
+  },
+  {
+    op: 'Nondimensionalize the logarithmic argument with viscous wall units',
+    from: String.raw`\frac{u}{u_\tau}=\frac{1}{\kappa}\ln y+C`,
+    to: String.raw`\frac{u}{u_\tau}=\frac{1}{\kappa}\ln\left(\frac{y u_\tau}{\nu}\right)+B`,
+    why: String.raw`Define $y^+=y u_\tau/\nu$ and $u^+=u/u_\tau$. Writing $\ln y=\ln y^+ +\ln(\nu/u_\tau)$ and absorbing the constant $\ln(\nu/u_\tau)$ together with $C$ into $B$ yields the standard smooth-wall form. For a smooth wall the measured constants are $\kappa\approx 0.4$ and $B\approx 5.0$, with fits near $5.5$ also used.`,
+    geometry: String.raw`On a semilogarithmic plot with $u^+$ against $\ln y^+$, the log layer is a straight line. It begins near $y^+=30$, above the buffer layer, and ends where the outer wake begins.`,
+  },
+];
+
+<PrereqNote>
+You need the laminar flat-plate results from the previous chapter: the Blasius skin-friction coefficient $c_f=0.664/\sqrt{Re_x}$, the average coefficient $C_f=1.328/\sqrt{Re_L}$, and the thickness estimate $\delta=5x/\sqrt{Re_x}$. You also need the momentum integral equation $d\theta/dx=\tau_w/(\rho U_e^2)$, the definition of kinematic viscosity $\nu=\mu/\rho$, and the habit of checking the Reynolds-number range when using an empirical fit.
+</PrereqNote>
+
+A laminar boundary layer behaves like a stack of thin, orderly sheets. A turbulent boundary layer behaves like a crowd in a narrow corridor: the mean motion is still downstream, but parcels wander across the layer, collide, and exchange momentum. That difference is not a small correction. At a Reynolds number of ten million the turbulent skin-friction coefficient on a smooth flat plate is more than ten times the laminar value, and the layer is nearly ten times thicker. Yet a turbulent layer also carries high momentum closer to the wall and can resist an adverse pressure gradient that would separate a laminar layer. Designers cannot simply choose one; they must predict transition, skin friction, heat transfer, and separation together.
+
+This chapter builds the working knowledge of turbulent boundary layers used in applied aerodynamics. We start with the one-seventh power-law profile and the flat-plate formulas for skin friction and thickness. We then examine the inner structure of the layer through the law of the wall, extend the flat-plate formulas to compressible flow with a reference-temperature method, and finish with turbulence modeling and the prediction of airfoil drag. Along the way, two live calculators and a boundary-layer explorer connect each formula to the numbers it produces.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 19, pp. 1044–1055.</SourceRef>
+
+## 1. What turbulence changes on a flat plate
+
+Consider uniform flow at speed $U_e$ over a smooth flat plate aligned with the stream. Near the leading edge the boundary layer is laminar. At some transition station $x_{\mathrm{tr}}$ the flow becomes unstable, breaks down into turbulence, and remains turbulent downstream unless a favorable pressure gradient relaminarizes it. On a smooth, quiet plate in low-turbulence air the transition Reynolds number is often near $5\times10^5$, but free-stream turbulence, roughness, acoustics, and surface heating can move it much earlier or later. Transition is therefore a property of both the flow environment and the plate, not a universal constant.
+
+<Definition term="Turbulent boundary layer" symbol="\delta(x)">
+A turbulent boundary layer is the shear layer that forms when a flowing fluid meets a solid surface and the near-wall motion is turbulent. Its mean velocity rises from zero at the wall to the external velocity $U_e$ over a nominal thickness $\delta(x)$, defined as the height where the mean velocity reaches about $99$ percent of $U_e$. Instantaneously the interface between turbulent and undisturbed fluid is wrinkled and intermittent, and it entrains fluid from the outer stream.
+</Definition>
+
+The wall exerts a tangential shear stress $\tau_w$ on the fluid. Two normalizations are used throughout aerodynamics. The local skin-friction coefficient is
+
+$$
+c_f=\frac{\tau_w}{\frac12\rho_e U_e^2},
+$$
+
+and the average coefficient over a plate of length $L$ is
+
+$$
+C_f=\frac{D'}{\frac12\rho_e U_e^2 L},
+$$
+
+where $D'$ is the skin-friction drag per unit span on one side of the plate and $\rho_e$ is the density at the edge. For constant edge conditions the average is the streamwise mean of the local value,
+
+$$
+C_f=\frac1L\int_0^L c_f(x)\,dx.
+$$
+
+The distinction matters because local wall shear controls local heating and friction, while $C_f$ controls the integrated drag. Integrating a power law changes its coefficient, so a formula for $c_f$ cannot be quoted as if it were a formula for $C_f$.
+
+For a turbulent flat plate at zero pressure gradient, the standard incompressible results are
+
+$$
+c_f=\frac{0.0592}{Re_x^{1/5}},\qquad
+C_f=\frac{0.074}{Re_L^{1/5}},\qquad
+\delta=\frac{0.37\,x}{Re_x^{1/5}},
+$$
+
+with $Re_x=U_e x/\nu$. These fits describe smooth attached flow over roughly $5\times10^5 \lt Re_x \lt 10^7$; outside that range a log-law based correlation such as $C_f=0.455/(\log_{10}Re_L)^{2.58}$ is safer. At $Re_x=10^7$ the turbulent local coefficient is $0.00236$, compared with the laminar value $0.000210$ from $0.664/\sqrt{Re_x}$. The ratio is about $11.2$. The thickness at the same station is $0.0147x$ for the turbulent fit and $0.00158x$ for the laminar formula, so the turbulent layer is thicker by a factor of about $9.3$. The fuller profile carries more momentum close to the wall, so the velocity gradient at the wall is steeper and the shear is larger even though the layer is thicker.
+
+When transition occurs at $Re_x\approx5\times10^5$, the average coefficient on a plate that is partly laminar and partly turbulent is corrected to
+
+$$
+C_f=\frac{0.074}{Re_L^{1/5}}-\frac{1700}{Re_L}.
+$$
+
+The subtraction removes the excess drag that the fully turbulent formula attributes to the laminar leading portion and replaces it with the lower laminar drag. The numerator $1700$ comes from matching the laminar and turbulent averages at the transition Reynolds number; it is a convention tied to that transition location, not a universal constant. If transition is moved to a different Reynolds number, the correction must be recomputed.
+
+<InteractiveEquation
+  title="Turbulent flat-plate skin friction versus Reynolds number"
+  formula={String.raw`c_{f,\mathrm{turb}}=\frac{0.0592}{Re_x^{1/5}},\qquad C_{f,\mathrm{turb}}=\frac{0.074}{Re_L^{1/5}},\qquad c_{f,\mathrm{lam}}=\frac{0.664}{Re_x^{1/2}}`}
+  symbols={[
+    { symbol: 'Re_x', label: 'Reynolds number at station x', meaning: 'The slider sets log₁₀ Re_x, and the readout reconstructs Re_x = 10 raised to that value.' },
+    { symbol: 'c_f', label: 'Local skin-friction coefficient', meaning: 'Wall shear stress at x divided by the local dynamic pressure.' },
+    { symbol: 'C_f', label: 'Average skin-friction coefficient', meaning: 'Drag per unit span divided by plate area times dynamic pressure, evaluated as if the entire plate were turbulent.' },
+  ]}
+  controls={[
+    { key: 'logRe', label: 'log₁₀ Re_x', min: 5, max: 8, step: 0.05, defaultValue: 7 },
+  ]}
+  readout={(v) => {
+    const Re = Math.pow(10, v.logRe);
+    const cfT = 0.0592 / Math.pow(Re, 0.2);
+    const cfL = 0.664 / Math.sqrt(Re);
+    const CfT = 0.074 / Math.pow(Re, 0.2);
+    const CfL = 1.328 / Math.sqrt(Re);
+    return [
+      { label: 'Re_x', value: Re.toExponential(3), tone: 'accent' },
+      { label: 'Local c_f, turbulent', value: cfT.toFixed(6), tone: 'green' },
+      { label: 'Local c_f, laminar', value: cfL.toFixed(6) },
+      { label: 'Local ratio, turbulent / laminar', value: (cfT / cfL).toFixed(2) },
+      { label: 'Average C_f, fully turbulent', value: CfT.toFixed(6) },
+      { label: 'Average C_f, laminar', value: CfL.toFixed(6) },
+    ];
+  }}
+  note="At the default log₁₀ Re_x = 7, the local turbulent coefficient is 0.002357 versus 0.000210 for laminar flow, a ratio of 11.2. The average fully turbulent coefficient is 0.002946 versus 0.000420 laminar, a ratio of 7.02, because integration weights the lower-Reynolds-number upstream stations more heavily. Both turbulent coefficients fall with Reynolds number, but only as the one-fifth power, much more slowly than the laminar one-half power. Move the slider to log₁₀ Re_x = 5 to see the coefficients rise and the ratio fall; the fits are least reliable near that lower edge and above log₁₀ Re_x = 7 or so, where log-law correlations are preferred."
+/>
+
+The one-fifth-power decrease is slow. Doubling the Reynolds number lowers the turbulent local coefficient by a factor $2^{1/5}\approx1.149$, about 13 percent, whereas the laminar coefficient falls by $2^{1/2}\approx1.414$, about 29 percent. This is why skin-friction drag grows almost as the square of speed for a turbulent aircraft: the dynamic pressure grows as $U_e^2$ while $C_f$ decreases only weakly through $Re_L^{-1/5}$.
+
+## 2. The power-law profile, momentum thickness, and thickness growth
+
+Turbulent mixing makes the mean velocity profile much fuller than the laminar Blasius profile. Instead of a long, gently curving toe near the wall, the velocity rises steeply through a thin near-wall region and then becomes nearly flat across most of the layer. A compact empirical description of that outer shape is the one-seventh power law.
+
+<Definition term="One-seventh power-law velocity profile" symbol="u/U_e = (y/\delta)^{1/7}">
+For a turbulent boundary layer on a smooth flat plate at moderate Reynolds number, the mean velocity across the layer is approximated by $u/U_e=(y/\delta)^{1/7}$ for $0\le y\le\delta$. Setting $y=\delta$ gives $u=U_e$, and setting $y=0$ gives $u=0$, so the profile satisfies the two endpoint conditions. It has an infinite slope at the wall, however, and therefore cannot be used to compute the wall shear stress from $\tau_w=\mu\,du/dy|_{y=0}$.
+</Definition>
+
+<Intuition>
+Picture the laminar profile as a slow ramp and the turbulent profile as a steep climb followed by a long plateau. The plateau means that fluid only a short distance from the wall is already moving close to the free-stream speed. That is excellent for resisting separation, because the slow fluid near the wall is not as sluggish as in a laminar layer. But the steep climb right at the wall means a large velocity gradient where viscosity acts, so the wall pulls harder on the fluid. Turbulence buys attachment with skin friction.
+</Intuition>
+
+Integrating the power law gives the momentum thickness $\theta=7\delta/72\approx0.0972\delta$. The integration is shown step by step below.
+
+<Derivation title="Flat-plate thickness from the one-seventh power law and the momentum integral" steps={turbulentDeltaSteps} />
+
+The simple closure gives coefficients near $0.37$, $0.058$, and $0.072$ for $\delta$, $c_f$, and $C_f$. The standard engineering fits quoted in the previous section use $0.37$, $0.0592$, and $0.074$, reflecting calibration against a wider set of measurements. The structure of the result is more important than the third digit: the momentum integral turns a profile shape and a wall-shear closure into a thickness growth law and a drag law. A different profile exponent produces different powers of Reynolds number, which is why the one-seventh law is a moderate-Reynolds-number approximation.
+
+The same momentum integral also predicts the local skin friction. Substituting $\delta=0.37x/Re_x^{1/5}$ back into the wall-shear closure gives
+
+$$
+c_f=2(0.0225)\left(\frac{\nu}{U_e\delta}\right)^{1/4}
+\approx 0.0577\,Re_x^{-1/5},
+$$
+
+close to the empirical $0.0592\,Re_x^{-1/5}$. Integrating that local law from $0$ to $L$ yields the average coefficient $C_f=\frac54(0.0592)\,Re_L^{-1/5}=0.074\,Re_L^{-1/5}$, in exact agreement with the quoted constant because the coefficients were chosen consistently.
+
+## 3. The law of the wall and the log layer
+
+The power law describes the outer portion of the layer but says nothing reliable about the region within a few viscous lengths of the wall. Near the wall the velocity must go to zero with a finite, viscous slope. A more physical inner description starts from the idea that the turbulent shear stress is generated by eddies whose size grows with distance from the wall.
+
+<Definition term="Logarithmic law of the wall" symbol="u^+ = \frac{1}{\kappa}\ln y^+ + B">
+With friction velocity $u_\tau=\sqrt{\tau_w/\rho}$, wall distance in viscous units $y^+=y u_\tau/\nu$, and velocity in wall units $u^+=u/u_\tau$, the mean velocity in the constant-stress inner layer is approximately $u^+=\kappa^{-1}\ln y^+ + B$. For a smooth wall the von Kármán constant is $\kappa\approx0.4$ and the additive constant is $B\approx5.0$ in many textbook fits. The law applies in the log layer, roughly $30 \lt y^+ \lt 300$ and below the outer wake, not right at the wall and not at the boundary-layer edge.
+</Definition>
+
+<Derivation title="Why the overlap layer is logarithmic" steps={logLawSteps} />
+
+The complete inner structure has three parts. For $y^+$ below about $5$, the viscous sublayer obeys $u^+=y^+$ because molecular viscosity dominates. Between about $5$ and $30$ lies the buffer layer, where viscous and turbulent stresses are comparable and neither simple law works well. Above about $30$ the log law applies until the outer wake region, where the velocity must bend over to meet $U_e$ at $y=\delta$. The one-seventh power law is a rough single expression that cuts across these regions; it is convenient for momentum integrals and hopeless for resolving the sublayer.
+
+<Rigor>
+The law of the wall is a scaling hypothesis. It asserts that at high Reynolds number the mean velocity near a smooth wall depends on the wall stress through $u_\tau$, on the fluid through $\nu$, and on distance $y$, but not separately on the boundary-layer thickness or the outer pressure gradient. Dimensional analysis then forces $u/u_\tau=F(y u_\tau/\nu)$. In the overlap region where both inner and outer descriptions are valid, matching a power law to a logarithmic function is possible only in the logarithmic form, which fixes the logarithm without fixing $\kappa$ or $B$. Those two constants are empirical and vary slightly with Reynolds number, pressure gradient, roughness, and the way the boundary-layer thickness is defined. The log law is therefore an excellent organizing tool and not an exact universal theorem.
+</Rigor>
+
+The definitions of $u_\tau$ and $y^+$ also explain why flat-plate formulas can be compared across speeds. If the free-stream speed doubles at fixed $x$, the Reynolds number doubles, the wall shear rises, and $u_\tau$ rises, so the viscous sublayer becomes thinner in physical units. The outer layer responds mostly through the weaker $Re_x^{-1/5}$ dependence.
+
+The interactive calculator below connects the thickness law, the power-law profile, and the log law at the same station. It uses sea-level air with $\rho=1.225\ \mathrm{kg/m^3}$ and $\mu=1.7894\times10^{-5}\ \mathrm{Pa\,s}$, so $\nu=1.4607\times10^{-5}\ \mathrm{m^2/s}$. The log-law velocity is evaluated from the same local $c_f$ through $u_\tau/U_e=\sqrt{c_f/2}$.
+
+<InteractiveEquation
+  title="Turbulent thickness, power-law profile, and log law at sea level"
+  formula={String.raw`\delta=\frac{0.37x}{Re_x^{1/5}},\quad Re_x=\frac{Vx}{\nu},\quad \frac{u}{U_e}=\left(\frac{y}{\delta}\right)^{1/7},\quad \frac{u}{u_\tau}=\frac{1}{\kappa}\ln y^+ + B`}
+  symbols={[
+    { symbol: '\\delta', label: 'Boundary-layer thickness', meaning: 'Computed from the flat-plate fit at distance x and speed V, with sea-level air properties held fixed.' },
+    { symbol: '\\eta', label: 'Fractional height y/δ', meaning: 'The third slider chooses the height as a fraction of the local thickness.' },
+    { symbol: 'y^+', label: 'Wall distance in viscous units', meaning: 'y u_tau / nu evaluated at the chosen height. The log law is only meaningful for y+ above about 30.' },
+    { symbol: 'u_\\tau', label: 'Friction velocity', meaning: 'sqrt(tau_w/rho), obtained here from the local skin-friction coefficient through u_tau/U = sqrt(c_f/2).' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Freestream speed V', min: 10, max: 120, step: 1, defaultValue: 40, unit: 'm/s' },
+    { key: 'x', label: 'Distance x', min: 0.5, max: 10, step: 0.1, defaultValue: 3, unit: 'm' },
+    { key: 'eta', label: 'Height y/δ', min: 0.005, max: 1, step: 0.005, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const rho = 1.225;
+    const mu = 1.7894e-5;
+    const nu = mu / rho;
+    const Re = (v.V * v.x) / nu;
+    const cf = 0.0592 / Math.pow(Re, 0.2);
+    const delta = (0.37 * v.x) / Math.pow(Re, 0.2);
+    const uTau = v.V * Math.sqrt(cf / 2);
+    const y = v.eta * delta;
+    const yPlus = (y * uTau) / nu;
+    const power = Math.pow(v.eta, 1 / 7);
+    const logU = Math.sqrt(cf / 2) * (2.5 * Math.log(yPlus) + 5);
+    const inside = yPlus >= 30;
+    return [
+      { label: 'Re_x', value: Re.toExponential(3), tone: 'accent' },
+      { label: 'δ', value: (delta * 1000).toFixed(2) + ' mm', tone: 'green' },
+      { label: 'Local c_f', value: cf.toFixed(6) },
+      { label: 'y+ at chosen height', value: yPlus.toFixed(0), tone: inside ? undefined : 'red' },
+      { label: 'u/U from power law', value: power.toFixed(3) },
+      { label: 'u/U from log law', value: logU.toFixed(3), tone: inside ? undefined : 'red' },
+    ];
+  }}
+  note="At the defaults V = 40 m/s, x = 3 m, and y/δ = 0.5, the Reynolds number is 8.215 million, δ is 45.96 mm, c_f is 0.002451, and the chosen height has y+ ≈ 2203. The power law gives u/U = 0.906 while the log law gives 0.849; the two approximations differ by about six percent in the middle of the layer, which is normal. Lower y/δ toward 0.005: y+ falls to about 22, the log-law entry turns red, and the log law is being used below the region where it is valid. At y/δ = 1 the power law returns exactly 1 while the log law continues to a value near 0.91, showing that the log law ignores the outer wake. Increase V or x and watch δ grow while c_f falls slowly."
+/>
+
+## 4. The boundary-layer explorer
+
+The smart lab below compares the laminar and turbulent flat-plate formulas directly. It is the **Boundary layer** tab of the aerodynamics explorer; the other tabs preview normal shocks, isentropic flow, thin-airfoil lift, and the standard atmosphere, but this chapter uses the boundary-layer view.
+
+<AerodynamicsExplorer mode="boundary" title="Turbulent flat-plate boundary layer" subtitle="Move the speed and distance sliders to compare laminar and turbulent thickness and skin-friction coefficients on a smooth flat plate in sea-level air." />
+
+Use the explorer as follows. Keep the **Freestream speed V** slider at its default $40\ \mathrm{m/s}$ and set **Distance along plate x** to $3\ \mathrm{m}$. The readout gives $Re_x=8.215\times10^6$, laminar thickness $5.23\ \mathrm{mm}$, turbulent thickness $45.96\ \mathrm{mm}$, and skin-friction coefficients $0.000463$ laminar and $0.003064$ turbulent. The shaded blue region is the laminar profile scaled to the frame, and the red dashed region is the turbulent profile; the turbulent layer is visibly taller and its coefficient is about $6.6$ times larger. Now raise the speed to $80\ \mathrm{m/s}$ at fixed $x$: the Reynolds number doubles, both layers become thinner, and the turbulent-to-laminar thickness ratio grows because the laminar layer shrinks faster. Move the distance slider to $10\ \mathrm{m}$ and note that the turbulent thickness grows almost linearly while its coefficient decreases slowly. The explorer uses the same formulas as the two calculators, so the numbers should agree at matching inputs; for $V=40\ \mathrm{m/s}$ and $x=3\ \mathrm{m}$ the $45.96\ \mathrm{mm}$ thickness shown here matches the second calculator exactly.
+
+## 5. Compressible turbulent boundary layers and reference temperatures
+
+At high Mach numbers, viscous dissipation heats the boundary layer. The wall temperature $T_w$ may be near the adiabatic wall temperature or held much cooler by internal cooling; density and viscosity then vary strongly across the layer. Solving the compressible turbulent boundary-layer equations requires a turbulence model and a numerical boundary-layer procedure. For preliminary engineering estimates, the reference-temperature method avoids that cost.
+
+The idea has three steps. First, estimate a single representative temperature $T^*$ between the edge and wall values. Second, evaluate density, viscosity, and the Reynolds number at that temperature, using the edge pressure and velocity. Third, apply the incompressible turbulent flat-plate formulas with the reference Reynolds number. The Eckert form used in the textbook is
+
+$$
+T^*=T_e\left[1+0.032M_e^2+0.58\left(\frac{T_w}{T_e}-1\right)\right],
+$$
+
+where $T_e$ and $M_e$ are the local edge temperature and Mach number. For an adiabatic wall the turbulent recovery factor is about $0.9$, so $T_{aw}/T_e\approx1+0.18M_e^2$ for $\gamma=1.4$. At $M_e=2$ that gives $T_{aw}/T_e=1.72$; the reference temperature formula then yields $T^*/T_e=1+0.128+0.58(0.72)=1.546$. For a cooled wall with $T_w/T_e$ below $1$, the reference temperature moves downward toward the wall value. With $T^*$ known, the method sets
+
+$$
+c_f=\frac{0.0592}{(Re_x^*)^{1/5}},\qquad C_f=\frac{0.074}{(Re_L^*)^{1/5}},\qquad Re_x^*=\frac{\rho^* U_e x}{\mu^*},
+$$
+
+and uses the ideal-gas law $\rho^*=p_e/(R T^*)$ together with a viscosity law such as Sutherland's. The local Mach number entering $T^*$ changes along the plate, so the procedure is often applied station by station and iterated with the edge conditions.
+
+The Meador-Smart reference-temperature method is a later calibration of the same idea for turbulent flow. It replaces the Eckert coefficients with a relation fitted to a broader set of compressible turbulent data, especially for high Mach numbers and large wall-to-edge temperature differences. The computational pattern stays the same: build a representative temperature, evaluate properties there, insert a reference Reynolds number into an incompressible turbulent skin-friction correlation. Neither method resolves the boundary-layer profile, predicts separation, or captures transition; both are tools for attached, zero-pressure-gradient estimates.
+
+<WorkedExample title="Drag of a smooth flat plate with transition" difficulty="Standard">
+A smooth flat plate of length $L=2\ \mathrm{m}$ and span $b=1\ \mathrm{m}$ is parallel to a sea-level airstream at $V=50\ \mathrm{m/s}$. The air has $\rho=1.225\ \mathrm{kg/m^3}$ and $\nu=1.4607\times10^{-5}\ \mathrm{m^2/s}$. Assume transition at $Re_x=5\times10^5$ and estimate the total skin-friction drag on both sides of the plate.
+
+<Step n={1} title="Compute the plate Reynolds number and dynamic pressure">
+At the trailing edge, $Re_L=VL/\nu=(50)(2)/(1.4607\times10^{-5})=6.846\times10^6$. The dynamic pressure is $q=\frac12\rho V^2=0.5(1.225)(2500)=1531.25\ \mathrm{Pa}$. Since $Re_L$ exceeds $5\times10^5$, the plate is mostly turbulent and the turbulent formula applies with a transition correction.
+</Step>
+
+<Step n={2} title="Evaluate the fully turbulent average coefficient">
+$Re_L^{1/5}=\exp(0.2\ln(6.846\times10^6))=\exp(0.2\times15.739)=23.29$. Thus $C_{f,\mathrm{turb}}=0.074/23.29=0.003178$.
+</Step>
+
+<Step n={3} title="Apply the transition correction">
+The corrected average is $C_f=0.074/Re_L^{1/5}-1700/Re_L=0.003178-1700/(6.846\times10^6)=0.003178-0.000248=0.002930$. The correction lowers the drag by about eight percent because the leading part of the plate is laminar.
+</Step>
+
+<Step n={4} title="Integrate over both sides">
+On one side the drag is $D_1=C_f\,q\,L\,b=(0.002930)(1531.25)(2)(1)=8.97\ \mathrm{N}$. Both sides contribute $D=2D_1=17.94\ \mathrm{N}$. As a check, the trailing-edge thickness from $\delta=0.37L/Re_L^{1/5}$ is $0.37(2)/23.29=0.0318\ \mathrm{m}$, or $31.8\ \mathrm{mm}$, which is only about $1.6$ percent of the plate length. Omitting the transition correction would give $19.46\ \mathrm{N}$, nearly eight percent too high.
+</Step>
+
+</WorkedExample>
+
+## 6. Turbulence modeling and airfoil drag prediction
+
+The flat-plate formulas are correlations, not solutions of the Navier-Stokes equations. When the geometry has camber, a pressure gradient, or separation, engineers solve the Reynolds-averaged Navier-Stokes equations and need a closure for the Reynolds stresses. The simplest closures are algebraic.
+
+<Definition term="Eddy viscosity" symbol="\mu_t">
+The eddy viscosity is a modeled quantity with the same dimensions as dynamic viscosity that links the turbulent shear stress to the mean velocity gradient, $\tau_t=\mu_t\,\partial u/\partial y$. It is not a property of the fluid. Its value depends on position, on the local flow, and on the turbulence model. In algebraic models such as Baldwin-Lomax it is computed directly from the mean velocity field and wall distance; in transport models it is obtained by solving additional partial differential equations.
+</Definition>
+
+The Baldwin-Lomax model divides the boundary layer into an inner and an outer region. In the inner region it uses a Prandtl mixing length with a van Driest damping factor that suppresses the eddy viscosity as the wall is approached, because viscosity must dominate in the sublayer. In the outer region it constructs an eddy viscosity from the wake-like velocity defect and a Klebanoff intermittency factor that fades the turbulence near the boundary-layer edge. The model computes both values everywhere and switches at the height where they are equal. It needs no extra transport equation and is cheap, which made it attractive for early CFD. Its weaknesses are equally clear: it is calibrated on attached zero-pressure-gradient boundary layers, has no memory of upstream turbulence, and performs poorly in separated flows, strong adverse pressure gradients, and heat-transfer-dominated compressible layers.
+
+More accurate RANS models solve transport equations for turbulent quantities. The Spalart-Allmaras model solves one equation for a modified eddy viscosity and is widely used in aerospace. Two-equation models such as $k$-$\varepsilon$ and $k$-$\omega$ SST solve for turbulent kinetic energy and a dissipation or frequency scale. Large-eddy simulation resolves the large energy-containing eddies and models only the small ones, while direct numerical simulation resolves all turbulent scales down to the Kolmogorov length. The cost rises sharply along that hierarchy, and no method removes the need to validate against measurements.
+
+<Research>
+Turbulence modeling is an active research field rather than a solved chapter. RANS models remain the workhorse for aircraft design because a full-configuration calculation can run overnight, but the Reynolds stresses they supply are modeled. Wall-modeled large-eddy simulation and hybrid RANS-LES methods aim to resolve separated unsteady structures at a cost affordable for complex geometries. Direct numerical simulation of channel and flat-plate flows at increasing Reynolds numbers provides the benchmark data used to test closures. Machine-learning models now learn stress-strain relations or correction terms from such data, but they must satisfy symmetries, remain stable when coupled to a solver, and extrapolate to Reynolds numbers and geometries outside the training set. For drag prediction, the practical question is not whether the Navier-Stokes equations are exact, but whether the combination of grid, transition model, and turbulence closure predicts the wall shear and separation location within the accuracy the design decision requires.
+</Research>
+
+For an airfoil, flat-plate turbulent skin friction gives a first estimate of viscous drag. Multiply $C_f$, based on the chord Reynolds number and corrected for transition, by the wetted area and the dynamic pressure. The result covers skin friction on an attached, approximately zero-pressure-gradient surface. An actual airfoil adds pressure (form) drag, which grows rapidly when the boundary layer separates, and its favorable and adverse pressure gradients modify the velocity profile and transition location. At low angles of attack a well-designed airfoil can be mostly attached and the flat-plate estimate is within tens of percent; near stall, when separation dominates, the estimate is useless. In the textbook's applied discussion, predicted airfoil drag from flat-plate methods is compared with measured drag to show both the usefulness and the error of the approach. The lesson carries into the next chapter, where CFD solutions of complete configurations are examined and the accuracy of skin-friction drag prediction is assessed directly.
+
+## 7. Where the simple picture fails
+
+<Misconception belief="A turbulent boundary layer has lower skin friction than a laminar layer at the same Reynolds number because its velocity profile is fuller and the flow is better mixed.">
+A fuller profile means the fluid near the wall moves faster for the same external speed. Because the velocity must still fall to zero at the wall over a thinner distance, the near-wall gradient becomes steeper, and wall shear stress $\tau_w=\mu\,\partial u/\partial y|_{y=0}$ increases. At $Re_x=10^7$ the smooth-wall turbulent local coefficient is $0.00236$ against $0.000210$ for a laminar Blasius layer, more than eleven times larger. Turbulence does delay separation under adverse pressure gradients because momentum is mixed down toward the wall, and that can reduce pressure drag on a bluff body. But the claim is about skin friction, and there the sign is the opposite of the belief.
+</Misconception>
+
+<Counterexample title="The power law cannot give the wall shear stress">
+Take $u/U_e=(y/\delta)^{1/7}$ and differentiate. Then
+
+$$
+\frac{du}{dy}=\frac{U_e}{7\delta}\left(\frac{y}{\delta}\right)^{-6/7},
+$$
+
+which diverges as $y\to0$. Trying to compute $\tau_w=\mu\,du/dy$ at the wall gives infinity, a physically impossible result. The power law was fitted to the outer part of the layer, where $u/U_e$ is of order one, and it deliberately ignores the viscous sublayer where $u$ rises linearly in $y$. The wall shear must come from a separate closure, such as the Blasius turbulent friction relation, or from the log law matched to the sublayer. Using the power-law slope at the wall is a common numerical trap: a formula can fit 90 percent of the layer and still be useless for the quantity you need at the boundary.
+</Counterexample>
+
+<Why question="Why does the turbulent flat-plate skin-friction coefficient scale as Re_x to the minus one-fifth, and why does the boundary layer grow as x to the four-fifths instead of the laminar one-half?">
+  <WhyLevel title="Intuition: mixing sets a weaker exponent" depth={1}>
+    In laminar flow the only way momentum crosses the layer is molecular diffusion, so the layer thickness grows by diffusion, proportional to the square root of distance, and the wall gradient falls as the inverse square root of thickness. In turbulent flow, eddies carry momentum across the layer much faster than molecules. The faster transport makes the layer grow faster with distance and makes the wall shear larger, but it also makes the thickness depend less strongly on distance. The empirical result is a growth close to $x^{4/5}$ and a friction coefficient close to $Re^{-1/5}$: still decreasing downstream, still increasing with speed, but on a gentler power than laminar flow.
+  </WhyLevel>
+  <WhyLevel title="Momentum integral: a power law plus a wall-shear closure" depth={2}>
+    Assume a self-similar profile $u/U_e=(y/\delta)^{1/7}$ and a wall-shear closure $\tau_w=C\rho U_e^2(\nu/(U_e\delta))^{1/4}$. The profile gives $\theta\propto\delta$, and the momentum integral $d\theta/dx=\tau_w/(\rho U_e^2)$ becomes $\delta^{-1/4}d\delta\propto(\nu/U_e)^{1/4}dx$. Integrating gives $\delta^{5/4}\propto(\nu/U_e)^{1/4}x$, so $\delta\propto x^{4/5}(\nu/U_e)^{1/5}=x/Re_x^{1/5}$. Substituting back into the wall-shear closure gives $c_f\propto Re_x^{-1/5}$. The exponents one-fifth and four-fifths are therefore tied together by the momentum integral: changing the wall-shear exponent changes both.
+  </WhyLevel>
+  <WhyLevel title="Log law, friction factor, and matched asymptotics" depth={3}>
+    The one-seventh power law is an interpolation, not a derivation. A deeper route uses the log law $u^+=2.5\ln y^++B$ in the overlap layer and matches it to an outer defect law at $y$ of order $\delta$. The velocity at the edge is then $U_e/u_\tau\propto\ln Re_\delta$, which makes the skin-friction coefficient decay more slowly than any power law at asymptotically large Reynolds number. The effective local exponent is $d\ln C_f/d\ln Re_L$, roughly $-1/5$ over the range where the one-seventh power law is fitted, and it approaches zero logarithmically at very high Reynolds numbers. The local power law is a useful approximation to a logarithmic law, not a separate physical regime.
+  </WhyLevel>
+  <WhyLevel title="Beyond the simple closure: pressure gradients, roughness, and compressibility" depth={4}>
+    Modern experiments and direct simulations show that the log layer is modified by Reynolds number, pressure gradient, and outer-layer geometry through a wake function and a finite-Re correction. For a rough wall the friction velocity becomes controlled by the roughness height, and the equivalent sand-grain roughness replaces the viscous length in the log-law shift. For compressible boundary layers the density variation across the layer changes both the velocity profile and the wall shear; reference-temperature methods account for this only in an averaged way. In CFD the one-fifth power law is replaced by a turbulence model that resolves or models these effects, which is why the empirical exponent is a starting point rather than a universal law of nature.
+  </WhyLevel>
+</Why>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-ch19-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={31.78}
+  tolerance={0.1}
+  unit="mm"
+  hints={[
+    'Compute Re_x = V x / ν with V = 50 m/s, x = 2 m, and ν = μ/ρ = 1.7894×10⁻⁵ / 1.225 m²/s.',
+    'Use δ = 0.37 x / Re_x^{1/5}, then convert meters to millimeters.',
+  ]}
+  solution={String.raw`The kinematic viscosity is $\nu=\mu/\rho=1.7894\times10^{-5}/1.225=1.4607\times10^{-5}\ \mathrm{m^2/s}$. The Reynolds number is $Re_x=(50)(2)/(1.4607\times10^{-5})=6.846\times10^6$. Then $Re_x^{1/5}=\exp(0.2\ln(6.846\times10^6))=\exp(3.1478)=23.29$. The thickness is $\delta=0.37(2)/23.29=0.03178\ \mathrm{m}=31.78\ \mathrm{mm}$. For comparison, the laminar estimate $5x/\sqrt{Re_x}$ gives $10/\sqrt{6.846\times10^6}=3.82\ \mathrm{mm}$, so the turbulent layer is more than eight times thicker.`}
+  wrongAnswers={[
+    { value: 3.82, explanation: 'This is the laminar estimate 5x/√Re_x. The question asks for the turbulent thickness from δ = 0.37x/Re_x^{1/5}, which is much larger at this Reynolds number.' },
+    { value: 14.47, explanation: 'This comes from using Re_x^{1/4} in the denominator instead of Re_x^{1/5}. The turbulent flat-plate fit uses the one-fifth power.' },
+    { value: 0.0318, explanation: 'This is numerically 0.0318 in meters; the required unit is millimeters, so multiply by 1000 to get 31.8 mm.' },
+  ]}
+>
+Sea-level air flows at $V=50\ \mathrm{m/s}$ over a smooth flat plate. At $x=2\ \mathrm{m}$ from the leading edge, estimate the turbulent boundary-layer thickness in millimeters using $\delta=0.37x/Re_x^{1/5}$ with $\mu=1.7894\times10^{-5}\ \mathrm{Pa\,s}$ and $\rho=1.225\ \mathrm{kg/m^3}$.
+</Exercise>
+
+<Exercise
+  id="aero-ch19-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'It is thicker and has a larger local skin-friction coefficient.',
+    'It is thinner and has a larger local skin-friction coefficient.',
+    'It is thicker and has a smaller local skin-friction coefficient.',
+    'It has the same thickness and the same skin-friction coefficient.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Turbulence spreads the layer by eddy mixing, so at the same Reynolds number the turbulent layer is thicker than the laminar one. It is the laminar layer that is thinner.',
+    2: 'The turbulent layer is indeed thicker, but a fuller profile produces a steeper velocity gradient at the wall and therefore a larger, not smaller, skin-friction coefficient.',
+    3: 'At the same Reynolds number the empirical turbulent thickness 0.37x/Re_x^{1/5} is several times the laminar 5x/√Re_x, and the turbulent c_f is roughly ten times larger, so neither quantity is unchanged.',
+  }}
+  hints={[
+    'Compare δ = 0.37x/Re_x^{1/5} with δ = 5x/√Re_x at Re_x = 10⁷.',
+    'A fuller profile puts more velocity near the wall, which steepens the near-wall gradient rather than flattening it.',
+  ]}
+  solution={String.raw`At $Re_x=10^7$ the turbulent thickness is $0.37x/10^{1.4}=0.0147x$ while the laminar value is $5x/10^{3.5}=0.00158x$, so the turbulent layer is about 9.3 times thicker. The local turbulent coefficient is $0.0592/10^{1.4}=0.00236$ and the laminar coefficient is $0.664/10^{3.5}=0.000210$, about 11 times smaller. Turbulence thickens the layer and raises skin friction at once.`}
+>
+Compared with a laminar boundary layer at the same Reynolds number $Re_x$ on a smooth flat plate, a turbulent boundary layer is
+</Exercise>
+
+<Exercise
+  id="aero-ch19-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from the momentum integral equation dθ/dx = τ_w/(ρU_e²) and the profile u/U_e = (y/δ)^{1/7}.',
+    'Show that θ = 7δ/72 by substituting η = y/δ into the momentum-thickness integral.',
+    'Use the closure τ_w = 0.0225 ρU_e² (ν/(U_eδ))^{1/4}, separate variables, and integrate from δ = 0 at x = 0.',
+  ]}
+  solution={String.raw`Write the momentum thickness as $\theta=\int_0^\delta (u/U_e)(1-u/U_e)\,dy$. With $\eta=y/\delta$ and the one-seventh profile, $\theta=\delta\int_0^1(\eta^{1/7}-\eta^{2/7})\,d\eta=\delta(7/8-7/9)=7\delta/72$. The momentum integral equation for zero pressure gradient is $d\theta/dx=\tau_w/(\rho U_e^2)$. Inserting $\tau_w=0.0225\rho U_e^2(\nu/(U_e\delta))^{1/4}$ gives $(7/72)d\delta/dx=0.0225(\nu/(U_e\delta))^{1/4}$. Multiply by $72/7$ and by $\delta^{1/4}$: $\delta^{1/4}d\delta=(72/7)(0.0225)(\nu/U_e)^{1/4}dx$. Integrate from $0$ to $x$: $(4/5)\delta^{5/4}=(72/7)(0.0225)(\nu/U_e)^{1/4}x$. Hence $\delta^{5/4}=(5/4)(72/7)(0.0225)(\nu/U_e)^{1/4}x=0.28929(\nu/U_e)^{1/4}x$. Raising to the $4/5$ power gives $\delta=0.3707(\nu/U_e)^{1/5}x^{4/5}=0.3707x/Re_x^{1/5}\approx0.37x/Re_x^{1/5}$. The derivation shows why the one-fifth exponent appears: it is the combination of the profile exponent and the one-quarter exponent in the wall-shear closure.`}
+>
+Derive the turbulent flat-plate thickness law $\delta=0.37x/Re_x^{1/5}$ starting from the one-seventh power-law velocity profile, the momentum integral equation, and the wall-shear closure $\tau_w=0.0225\rho U_e^2(\nu/(U_e\delta))^{1/4}$.
+</Exercise>
+
+<Exercise
+  id="aero-ch19-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.002776}
+  tolerance={0.00001}
+  unit="dimensionless"
+  hints={[
+    'Use Cf = 0.074/Re_L^{1/5} for the fully turbulent plate, then subtract 1700/Re_L for transition at Re_x = 5×10⁵.',
+    'With Re_L = 10⁷, Re_L^{1/5} = 10^{1.4} = 25.1189.',
+  ]}
+  solution={String.raw`At $Re_L=10^7$, $Re_L^{1/5}=10^{7/5}=10^{1.4}=25.1189$. The fully turbulent average is $0.074/25.1189=0.002946$. The transition correction is $1700/10^7=0.000170$. Thus $C_f=0.002946-0.000170=0.002776$. For comparison, the laminar average at the same Reynolds number is $1.328/\sqrt{10^7}=0.000420$, so even after the laminar correction the turbulent estimate is about 6.6 times higher.`}
+  wrongAnswers={[
+    { value: 0.002946, explanation: 'This is the fully turbulent value 0.074/Re_L^{1/5} without the transition correction −1700/Re_L.' },
+    { value: 0.00042, explanation: 'This is the laminar average 1.328/√Re_L. The plate is assumed turbulent after transition, so the turbulent formula with correction applies.' },
+    { value: 0.074, explanation: 'This is the numerator of the correlation before dividing by Re_L^{1/5}; check the exponent and division.' },
+  ]}
+>
+A smooth flat plate has transition at $Re_x=5\times10^5$ and operates at $Re_L=10^7$. Using $C_f=0.074/Re_L^{1/5}-1700/Re_L$, compute the average skin-friction coefficient.
+</Exercise>
+
+## 9. Synthesis
+
+The turbulent boundary layer is thicker and far more dissipative than a laminar layer at the same Reynolds number, yet its fuller velocity profile makes it more resistant to separation. The friction law $c_f=0.0592/Re_x^{1/5}$, the integrated coefficient $C_f=0.074/Re_L^{1/5}$, and the thickness law $\delta=0.37x/Re_x^{1/5}$ form a consistent package on a smooth zero-pressure-gradient plate, with a transition correction when the leading portion is laminar. The one-seventh power profile is a compact outer description; the log law supplies the inner scaling in terms of $u_\tau$, $y^+$, and the constants $\kappa$ and $B$, and it is the reason the wall shear must be supplied by a separate closure rather than by the power law's wall slope.
+
+Compressibility is handled at the level of preliminary design by evaluating properties at a reference temperature that blends edge and wall conditions. For real airfoils and aircraft, skin-friction estimates must be supplemented by a turbulence model inside a Navier-Stokes solver, and the model's calibration determines how well separation, transition, and pressure drag are predicted. The next chapter examines computed solutions of the Navier-Stokes equations for a step, an airfoil with a protuberance, a wing-body configuration, and a shock-wave/boundary-layer interaction, where these modeling choices meet real geometries.
+
+<Synthesis title="Turbulent boundary layers at a glance">
+- **Scaling:** local skin friction $c_f=0.0592/Re_x^{1/5}$, average $C_f=0.074/Re_L^{1/5}$, thickness $\delta=0.37x/Re_x^{1/5}$; at $Re_x=10^7$ turbulent $c_f$ is about $11$ times laminar and thickness about $9$ times laminar.
+- **Profile:** the one-seventh power law $u/U_e=(y/\delta)^{1/7}$ gives $\theta=7\delta/72$ and a convenient momentum integral, but its wall slope is infinite.
+- **Inner layer:** with $u_\tau=\sqrt{\tau_w/\rho}$ and $y^+=y u_\tau/\nu$, the log law reads $u/u_\tau=(1/\kappa)\ln y^+ + B$ for roughly $30 \lt y^+ \lt 300$, with $\kappa\approx0.4$ and $B\approx5.0$.
+- **Compressibility:** the reference-temperature method evaluates $\rho$ and $\mu$ at $T^*$ and reuses the incompressible formulas with $Re_x^*$; it is an attached-flow estimate, not a solution of the compressible equations.
+- **Modeling:** RANS closures such as Baldwin-Lomax, Spalart-Allmaras, and $k$-$\omega$ SST supply modeled Reynolds stresses; their accuracy is why skin-friction drag prediction for complex configurations remains a research and validation problem.
+</Synthesis>

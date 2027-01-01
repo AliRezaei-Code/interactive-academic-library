@@ -1,0 +1,385 @@
+export const biotSavartSteps = [
+  {
+    op: 'Set up the geometry of a straight filament and its field point',
+    from: String.raw`d\mathbf V=\frac{\Gamma}{4\pi}\frac{d\mathbf l\times\mathbf r}{|\mathbf r|^3}`,
+    to: String.raw`d\mathbf V=\frac{\Gamma}{4\pi}\frac{h\,dz}{(h^2+z^2)^{3/2}}\,\hat{\mathbf e}_\perp`,
+    why: String.raw`Place the filament on the $z$-axis from $z=-L/2$ to $z=L/2$ and put the observation point in the midplane at $(h,0,0)$. An element at height $z$ has $d\mathbf l=(0,0,dz)$ and displacement $\mathbf r=(h,0,-z)$ to the field point. The cross product is $d\mathbf l\times\mathbf r=(0,h\,dz,0)$, so its magnitude is $h\,dz$ and its direction is the unit vector $\hat{\mathbf e}_\perp$ perpendicular to both the filament and the displacement. The distance is $|\mathbf r|=\sqrt{h^2+z^2}$. Substituting these into the Biot–Savart law gives the displayed element.`,
+    identity: String.raw`|\mathbf r|^2=h^2+z^2,\qquad |d\mathbf l\times\mathbf r|=h\,dz`,
+  },
+  {
+    op: 'Integrate the element along the symmetric segment',
+    from: String.raw`V=\frac{\Gamma h}{4\pi}\int_{-L/2}^{L/2}\frac{dz}{(h^2+z^2)^{3/2}}`,
+    to: String.raw`V=\frac{\Gamma h}{4\pi}\left[\frac{z}{h^2\sqrt{h^2+z^2}}\right]_{-L/2}^{L/2}=\frac{\Gamma L}{4\pi h\sqrt{h^2+L^2/4}}`,
+    why: String.raw`Differentiating $z/\sqrt{h^2+z^2}$ gives $h^2/(h^2+z^2)^{3/2}$, so an antiderivative of $h/(h^2+z^2)^{3/2}$ is $(1/h)z/\sqrt{h^2+z^2}$. Because the integrand is even in $z$, the two endpoint contributions add. Evaluating at $z=\pm L/2$ gives $2(L/2)/\sqrt{h^2+L^2/4}$ multiplied by $h/(4\pi)$ times $\Gamma/h$, which simplifies to the stated result.`,
+    identity: String.raw`\frac{d}{dz}\left(\frac{z}{\sqrt{h^2+z^2}}\right)=\frac{h^2}{(h^2+z^2)^{3/2}}`,
+  },
+  {
+    op: 'Rewrite the result in terms of the angles subtended at the field point',
+    from: String.raw`V=\frac{\Gamma L}{4\pi h\sqrt{h^2+L^2/4}}`,
+    to: String.raw`V=\frac{\Gamma}{4\pi h}\left(\cos\theta_1+\cos\theta_2\right)`,
+    why: String.raw`For a symmetric segment, each end makes an angle $\theta$ with the perpendicular dropped from the field point to the filament, and $\cos\theta=(L/2)/\sqrt{h^2+L^2/4}$. Hence $L/\sqrt{h^2+L^2/4}=2\cos\theta=\cos\theta_1+\cos\theta_2$. For an asymmetric segment with endpoints at $z_1$ and $z_2$, the same integral gives $\cos\theta_i=z_i/\sqrt{h^2+z_i^2}$ with signs chosen by whether each end lies above or below the perpendicular foot; the general angle form is the one stated.`,
+    identity: String.raw`\cos\theta_i=\frac{z_i}{\sqrt{h^2+z_i^2}}`,
+  },
+  {
+    op: 'Take the limits of a long filament and a semi-infinite filament',
+    from: String.raw`V=\frac{\Gamma}{4\pi h}\left(\cos\theta_1+\cos\theta_2\right)`,
+    to: String.raw`V_\infty=\frac{\Gamma}{2\pi h},\qquad V_{\mathrm{semi}}=\frac{\Gamma}{4\pi h}`,
+    why: String.raw`As both ends recede to infinity, $\theta_1,\theta_2\to0$ and $\cos\theta_1+\cos\theta_2\to2$, giving the infinite straight vortex result $\Gamma/(2\pi h)$. If only one end recedes and the other sits at the foot of the perpendicular, the far angle contributes one and the near angle contributes zero, giving half as much: $\Gamma/(4\pi h)$, the semi-infinite filament value used for trailing vortices. If the segment is much shorter than $h$, both cosines are approximately $L/(2h)$ and $V\approx\Gamma L/(4\pi h^2)$, proportional to the segment length.`,
+    geometry: String.raw`The induced velocity circles the filament according to the right-hand rule. Only the component perpendicular to the plane containing the filament and the field point survives; a straight vortex induces no velocity along its own direction.`,
+  },
+];
+
+<PrereqNote>
+You need two-dimensional potential flow, including uniform flow, source, doublet and vortex, the nonlifting flow over a circular cylinder, Bernoulli's equation and the pressure coefficient $C_p=(p-p_\infty)/(\frac12\rho_\infty V_\infty^2)$. You also need the three-dimensional vector calculus of gradient, divergence, curl, line and surface integrals, Stokes' theorem, and spherical coordinates. The chapter introduces three-dimensional sources and doublets from scratch and compares them with the planar flows already met.
+</PrereqNote>
+
+The aerodynamics of Chapters 4 and 5 was largely planar. Airfoils were infinite in span, and finite wings were modeled by a line of vortices with trailing sheets. Real vehicles move through three-dimensional space: a fuselage, a sphere, a nacelle, a submarine hull, or a wind-turbine tower all force the fluid to move around a closed body rather than around a cylinder. Three-dimensional potential flow is still governed by Laplace's equation, but its elementary solutions and its decay with distance are different. A point source spreads its flux over a sphere whose area grows as the square of distance, so its velocity falls as $1/r^2$ rather than $1/r$. A doublet produces the flow over a sphere, and the resulting pressure distribution is dramatically milder than the two-dimensional cylinder result. This is the **three-dimensional relieving effect**: the fluid has two lateral directions in which to make room for the body, so it accelerates less and the minimum pressure coefficient is only $-1.25$ on a sphere instead of $-3$ on a cylinder.
+
+The second half of the chapter develops vorticity and induced velocity in three dimensions. Vorticity is now a vector, vortex lines can stretch and tilt, and Helmholtz's theorems state which properties of vortex tubes survive in inviscid flow. The Biot–Savart law computes the velocity induced by a curved filament; for a finite straight segment it yields a compact angle formula with the correct infinite- and semi-infinite limits. These tools explain the trailing vortices of the previous chapter, support panel and vortex-lattice methods, and provide the language for real separated flows over spheres and aircraft. An interactive vector-field explorer and two live equations let you probe divergence, curl, circulation, finite-filament velocity, and the Rankine vortex model.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 6, pp. 512–537.</SourceRef>
+
+## 1. Three-dimensional sources and doublets
+
+Laplace's equation $\nabla^2\phi=0$ in three dimensions has solutions that behave differently from their planar counterparts. A point source at the origin with volume flux $\sigma$ has velocity potential
+
+$$
+\phi(r)=-\frac{\sigma}{4\pi r},\qquad V_r=\frac{\partial\phi}{\partial r}=\frac{\sigma}{4\pi r^2},
+$$
+
+with velocity purely radial and zero in the angular directions. The flux through a sphere of radius $r$ is $V_r(4\pi r^2)=\sigma$, independent of radius, so $\sigma$ is the volume flow rate in cubic metres per second. The velocity divergence vanishes everywhere except at the origin, a singular point. In two dimensions the source falls as $1/r$ because the enclosing circle grows linearly with $r$; its flux $\Lambda$ is per unit depth, in square metres per second.
+
+<Definition term="Three-dimensional source" symbol="φ = −σ/(4πr)">
+A three-dimensional source at the origin is the potential-flow element $\phi=-\sigma/(4\pi r)$ with radial velocity $V_r=\sigma/(4\pi r^2)$. Its strength $\sigma$ is the volume flow rate emitted, with units of cubic metres per second. The total outward flux through any sphere enclosing the source is $\sigma$, while $\nabla\cdot\mathbf V=0$ everywhere away from the origin. A sink is the same field with negative $\sigma$.
+</Definition>
+
+A doublet is the limit of a source and a sink of equal strength brought together with their separation shrinking while the product of strength and separation stays fixed. Oriented along the polar axis, its potential is
+
+$$
+\phi=\frac{\kappa}{4\pi}\frac{\cos\theta}{r^2}=\frac{\kappa}{4\pi}\frac{x}{r^3},
+$$
+
+where $\kappa$ is the doublet strength in cubic metres per second times length and $\theta$ is measured from the axis. Its velocity decays like $1/r^3$. In two dimensions the doublet potential falls only as $1/r$, while in three dimensions the rapid decay lets a doublet plus uniform flow satisfy a boundary condition on a sphere without altering the uniform stream at infinity.
+
+<Definition term="Three-dimensional doublet" symbol="φ = (κ/4π) cos θ / r²">
+The potential $\phi=(\kappa/4\pi)\cos\theta/r^2$ is a three-dimensional doublet at the origin with axis along $\theta=0$ and strength $\kappa$. It is the far-field limit of a source-sink pair whose separation tends to zero while the product of source strength and separation remains $\kappa$. Its velocity decays as $1/r^3$, faster than the $1/r^2$ velocity of a three-dimensional source.
+</Definition>
+
+<Intuition>
+A two-dimensional source is really a line source extending forever perpendicular to the plane, so its flow spreads around a circle whose circumference grows linearly with distance. A three-dimensional point source emits into a spherical shell whose area grows with distance squared, so the same volume of fluid must pass through a much larger area at a given radius. Velocity therefore drops faster, as one over distance squared. The same dilution makes the far field of a three-dimensional body more compact than that of a two-dimensional section, and lets a doublet mimic a body of finite size without changing the far flow.
+</Intuition>
+
+## 2. Potential flow over a sphere
+
+Uniform flow along the polar axis has potential $\phi=V_\infty r\cos\theta=V_\infty x$. Add a doublet aligned with the same axis,
+
+$$
+\phi(r,\theta)=V_\infty\left(r+\frac{R^3}{2r^2}\right)\cos\theta,
+\qquad \kappa=2\pi V_\infty R^3,
+$$
+
+and choose the doublet strength so that the radial velocity vanishes on $r=R$. Differentiating gives
+
+$$
+V_r=V_\infty\left(1-\frac{R^3}{r^3}\right)\cos\theta,\qquad
+V_\theta=-V_\infty\left(1+\frac{R^3}{2r^3}\right)\sin\theta.
+$$
+
+On the sphere surface, $V_r=0$ and $V_\theta=-\frac32 V_\infty\sin\theta$; the flow is tangent to the surface and its speed is $\frac32 V_\infty\sin\theta$. The stagnation points are at the front and back poles $\theta=0$ and $\theta=\pi$. Applying Bernoulli's equation between a far point and the surface gives the pressure coefficient
+
+$$
+C_p(\theta)=1-\frac{V^2}{V_\infty^2}=1-\frac94\sin^2\theta.
+$$
+
+At the front stagnation point $C_p=1$, the highest pressure. At the equator $\theta=\pi/2$ the speed is $1.5V_\infty$ and $C_{p,\min}=1-2.25=-1.25$. Compare the circular cylinder: surface speed $2V_\infty\sin\theta$ and $C_p=1-4\sin^2\theta$, with a minimum of $-3$ at the shoulders. The sphere's minimum is far less severe because the flow passes over the top and around both sides, the three-dimensional **relieving effect**. The sphere's pressure is also symmetric between front and rear hemispheres, so pressure forces integrate to zero drag. That is d'Alembert's paradox: zero pressure drag is an exact property of ideal potential flow.
+
+<WorkedExample title="Pressure on a sphere in a 40 m/s stream" difficulty="Standard">
+
+A sphere of radius $R=1.5\ \mathrm{m}$ sits in sea-level air ($\rho_\infty=1.225\ \mathrm{kg/m^3}$, $p_\infty=101325\ \mathrm{Pa}$) at $V_\infty=40\ \mathrm{m/s}$. Find the pressure coefficient and static pressure on the surface at $\theta=60^\circ$ measured from the front stagnation point. Also find the minimum pressure on the sphere and the stagnation pressure.
+
+<Step n={1} title="Compute the dynamic pressure">
+$q_\infty=\frac12(1.225)(40)^2=980\ \mathrm{Pa}$.
+</Step>
+
+<Step n={2} title="Evaluate the surface speed and pressure coefficient at 60 degrees">
+At $\theta=60^\circ$, $\sin\theta=\sqrt{3}/2\approx0.86603$. The surface speed is $V=\frac32(40)(0.86603)=51.96\ \mathrm{m/s}$, so $V^2/V_\infty^2=\frac94\sin^2 60^\circ=2.25(0.75)=1.6875$. Hence $C_p=1-1.6875=-0.6875$.
+</Step>
+
+<Step n={3} title="Convert pressure coefficient to static pressure">
+$p=p_\infty+C_p q_\infty=101325-0.6875(980)=101325-673.75=100651\ \mathrm{Pa}$. The local pressure is about 674 Pa below the freestream pressure.
+</Step>
+
+<Step n={4} title="Find the minimum pressure at the equator">
+At $\theta=90^\circ$, $V=1.5(40)=60\ \mathrm{m/s}$, $C_{p,\min}=1-2.25=-1.25$, and $p_{\min}=101325-1.25(980)=101325-1225=100100\ \mathrm{Pa}$.
+</Step>
+
+<Step n={5} title="Find the stagnation pressure and compare with a cylinder">
+At $\theta=0$, $V=0$ and $C_p=1$, so $p_0=101325+980=102305\ \mathrm{Pa}$. For a cylinder in the same stream, the shoulder speed would be $80\ \mathrm{m/s}$, $C_p=-3$, and the minimum pressure $98385\ \mathrm{Pa}$, far below the sphere's minimum because the flow is not squeezed into a single plane.
+</Step>
+
+</WorkedExample>
+
+## 3. Vorticity, circulation, and Helmholtz's theorems
+
+For a three-dimensional velocity field $\mathbf V(x,y,z)$, the **vorticity** is the vector $\boldsymbol\omega=\nabla\times\mathbf V$. It measures twice the local angular velocity of a fluid element: rigid-body rotation with angular velocity $\boldsymbol\Omega$ has $\boldsymbol\omega=2\boldsymbol\Omega$. Vorticity lines are curves everywhere tangent to $\boldsymbol\omega$, and a tube of such lines is a vortex tube. By Stokes' theorem, the circulation around a closed curve equals the flux of vorticity through any surface spanning the curve:
+
+$$
+\Gamma=\oint_C\mathbf V\cdot d\mathbf l=\iint_S\boldsymbol\omega\cdot\mathbf n\,dS.
+$$
+
+In a two-dimensional flow in the $xy$ plane, $\boldsymbol\omega$ points only along $z$ and equals $\partial v/\partial x-\partial u/\partial y$; that single scalar is what the vector-field explorer displays as "curl".
+
+<Definition term="Vorticity and circulation" symbol="ω = ∇×V, Γ = ∮ V·dl = ∬ ω·n dS">
+Vorticity $\boldsymbol\omega=\nabla\times\mathbf V$ is the local rotation vector of the velocity field, in inverse seconds. Circulation $\Gamma$ is the line integral of velocity around a closed curve, and Stokes' theorem converts it to the flux of vorticity through any spanning surface. A field can have zero vorticity almost everywhere and still carry nonzero circulation around a hole or singular core.
+</Definition>
+
+Helmholtz's theorems describe inviscid, incompressible, barotropic flow with conservative body forces. First, $\nabla\cdot\boldsymbol\omega=\nabla\cdot(\nabla\times\mathbf V)=0$, so vorticity flux into a vortex tube equals flux out and circulation $\Gamma$ is the same at every cross-section. Second, a vortex tube cannot end in the interior, because an endpoint would be a source or sink of vorticity. Third, vortex lines move with the fluid and circulation around any material curve is conserved. In a flow that starts irrotational and stays inviscid and barotropic, vorticity cannot be generated in the interior; it enters from boundaries through the boundary layer and is shed into the wake.
+
+<Definition term="Helmholtz's vortex theorems" symbol="Γ_tube = constant, ∇·ω = 0">
+In inviscid, incompressible, barotropic flow with conservative body forces, the circulation of a vortex tube is constant along the tube, a vortex tube cannot terminate in the fluid, and vortex lines are transported with the fluid. Vorticity is not created or destroyed in the interior; these statements follow from $\nabla\cdot\boldsymbol\omega=0$ and Kelvin's circulation theorem.
+</Definition>
+
+The vector-field explorer below shows a two-dimensional slice of these ideas. It draws arrows of a chosen field, places a movable probe with a small square test box, and computes the divergence and curl both from exact formulas and numerically from the flux and circulation around the box. Drag the probe, shrink the box, and switch presets to see how local source strength and local rotation are measured.
+
+<VectorFieldExplorer initialField="vortex" title="Three-dimensional vorticity and induced flow" subtitle="Drag the probe and resize the test box, then switch presets to compare divergence, curl, circulation, and flux in slices of a vector field." />
+
+The lab starts on the Rotation (vortex) preset $\mathbf F=(-y,x)$, with probe at $(1.1,0.7)$ and test-box half-width $0.45$. The probe arrow is $\mathbf F=(-0.70,1.10)$; exact and numerical divergence are both $0.00$, exact and numerical curl are both $2.00$, flux per area is $0.000$, and circulation per area is $2.000$. Moving the probe changes the arrow but not the divergence or curl: this is rigid-body rotation, with vorticity $2$ everywhere. Shrinking the test box from half-width $0.45$ toward $0.15$ leaves circulation per area at $2.000$, illustrating curl as the limit of circulation divided by area. Switch presets: the radial source $\mathbf F=(x,y)$ has divergence $2$ and curl $0$; the shear flow $\mathbf F=(y,0)$ has divergence $0$ and curl $-1$; the curved shear $\mathbf F=(y^2,x)$ has curl $1-2y$, changing sign across $y=0.5$. The explorer displays a two-dimensional slice, so its "curl" is the vorticity component normal to the screen.
+
+<Rigor>
+The vorticity equation for an incompressible constant-density fluid is $\partial\boldsymbol\omega/\partial t+\mathbf V\cdot\nabla\boldsymbol\omega=(\boldsymbol\omega\cdot\nabla)\mathbf V+\nu\nabla^2\boldsymbol\omega$. In two dimensions $\boldsymbol\omega$ is perpendicular to the plane, so the stretching term $(\boldsymbol\omega\cdot\nabla)\mathbf V$ vanishes and vorticity is merely advected and diffused. In three dimensions stretching can amplify vorticity by elongating vortex lines, the mechanism of energy transfer to small scales that makes three-dimensional turbulence richer than two-dimensional turbulence. Helmholtz's theorems are the inviscid, barotropic limit $\nu=0$; viscosity diffuses vorticity, reconnection can change vortex topology, and baroclinic torque in compressible or stratified flow can generate vorticity. Biot–Savart below is kinematic: it gives velocity from a vorticity distribution but does not say how that distribution moves; the vorticity equation, boundary conditions and the Kutta condition supply the motion and circulation. When a singular point vortex or source is replaced by a smooth viscous core, the nonzero vorticity occupies a finite region and the far field approaches the point model.
+</Rigor>
+
+## 4. Vorticity dynamics and the Biot–Savart law
+
+Given a curved vortex filament with circulation $\Gamma$, the velocity it induces at a field point is the Biot–Savart integral
+
+$$
+\mathbf V=\frac{\Gamma}{4\pi}\int\frac{d\mathbf l\times\mathbf r}{|\mathbf r|^3},
+$$
+
+the same inverse-square geometry as in electromagnetism, though here it is a purely kinematic statement about an incompressible velocity field. The formula superposes vortex elements linearly. It is valid in an unbounded fluid and needs care where the field point lies on the filament itself, because the integral is singular there; a finite core or principal-value treatment is needed for the self-induced motion of a curved vortex line.
+
+<Definition term="Biot–Savart law for vortex filaments" symbol="dV = (Γ/4π)(dl × r)/|r|³">
+An element $d\mathbf l$ of a vortex filament with circulation $\Gamma$ induces $d\mathbf V=(\Gamma/4\pi)(d\mathbf l\times\mathbf r)/|\mathbf r|^3$, where $\mathbf r$ points from the element to the field point. The total velocity is the line integral along the filament. For a finite straight filament, $V=[\Gamma/(4\pi h)](\cos\theta_1+\cos\theta_2)$; an infinite filament gives $\Gamma/(2\pi h)$ and a semi-infinite one $\Gamma/(4\pi h)$.
+</Definition>
+
+For a finite straight segment, the integral can be evaluated in closed form by placing the segment on an axis and using symmetry.
+
+<Derivation title="Biot–Savart for a finite straight vortex filament" steps={biotSavartSteps} />
+
+For a symmetric segment of length $L$ whose midpoint lies a perpendicular distance $h$ from the field point, the result is
+
+$$
+V=\frac{\Gamma L}{4\pi h\sqrt{h^2+L^2/4}}
+=\frac{\Gamma}{4\pi h}(\cos\theta_1+\cos\theta_2),
+$$
+
+where $\theta_1$ and $\theta_2$ are the angles the two ends make with the perpendicular from the field point. Taking both ends to infinity recovers the infinite straight filament $V=\Gamma/(2\pi h)$; leaving one end at the foot of the perpendicular and sending the other to infinity gives the semi-infinite value $\Gamma/(4\pi h)$, which is the velocity induced beside a single trailing vortex. For a short segment with $L$ much smaller than $h$, the velocity is approximately $\Gamma L/(4\pi h^2)$ and grows linearly with length. The direction is given by the right-hand rule around the filament.
+
+<InteractiveEquation
+  title="Finite straight vortex filament: Biot–Savart induced velocity"
+  formula={String.raw`V=\frac{\Gamma L}{4\pi h\sqrt{h^2+L^2/4}},\qquad V_\infty=\frac{\Gamma}{2\pi h},\qquad V_{\mathrm{semi}}=\frac{\Gamma}{4\pi h}`}
+  symbols={[
+    { symbol: '\\Gamma', label: 'Circulation of the filament', meaning: 'Strength of the vortex, in square metres per second. The velocity at every point is proportional to it.' },
+    { symbol: 'h', label: 'Perpendicular distance', meaning: 'Shortest distance from the observation point to the straight filament. The observation point lies in the perpendicular bisector plane of the segment.' },
+    { symbol: 'L', label: 'Filament length', meaning: 'Length of the finite straight segment, centered on the perpendicular foot. As L grows much larger than h, the finite result approaches the infinite-filament value.' },
+    { symbol: 'V', label: 'Induced speed', meaning: 'Magnitude of the velocity perpendicular to the plane containing the filament and the observation point. Direction follows the right-hand rule.' },
+  ]}
+  controls={[
+    { key: 'G', label: 'Circulation Γ', min: 0.5, max: 10, step: 0.1, defaultValue: 3, unit: 'm²/s' },
+    { key: 'h', label: 'Distance h', min: 0.2, max: 3, step: 0.05, defaultValue: 1, unit: 'm' },
+    { key: 'L', label: 'Length L', min: 0.5, max: 10, step: 0.1, defaultValue: 2, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const finite = (v.G * v.L) / (4 * Math.PI * v.h * Math.sqrt(v.h * v.h + (v.L * v.L) / 4));
+    const inf = v.G / (2 * Math.PI * v.h);
+    const semi = v.G / (4 * Math.PI * v.h);
+    const share = (finite / inf) * 100;
+    return [
+      { label: 'Finite-filament speed V', value: finite.toFixed(4) + ' m/s', tone: 'accent' },
+      { label: 'Infinite filament Γ/(2πh)', value: inf.toFixed(4) + ' m/s' },
+      { label: 'Semi-infinite filament Γ/(4πh)', value: semi.toFixed(4) + ' m/s' },
+      { label: 'Share of infinite-filament value', value: share.toFixed(1) + ' %', tone: 'green' },
+      { label: 'Length relative to distance L/h', value: (v.L / v.h).toFixed(2) },
+    ];
+  }}
+  note="At the defaults Γ = 3 m²/s, h = 1 m, L = 2 m, the finite filament induces 0.3376 m/s, which is 70.7 percent of the infinite-filament value 0.4775 m/s; the semi-infinite value is 0.2387 m/s. Increase L to 10 m with h fixed at 1 m and the share rises to 98.1 percent. Shrink L well below h and the speed falls linearly with L, because the segment looks like a short dipole sheet. Hold L and Γ fixed while increasing h and the speed drops faster than 1/h because the ends subtend smaller angles. The same formula gives each trailing leg of a finite-wing vortex system, with the other leg and the bound vortex supplying the rest of the induced velocity."
+/>
+
+A useful compromise between the singular infinitely thin filament and a real viscous vortex is the **Rankine vortex**: a core of radius $R$ in solid-body rotation joined continuously to an irrotational exterior. It is not a solution of the Navier–Stokes equations, but it captures the essential structure of a real vortex core and is used widely in vortex methods and rotor models.
+
+<Definition term="Rankine vortex" symbol="V_θ = Γr/(2πR²) inside, Γ/(2πr) outside">
+A Rankine vortex consists of a circular core of radius $R$ rotating as a solid body with $V_\theta=\Gamma r/(2\pi R^2)$ and uniform vorticity $\omega_z=\Gamma/(\pi R^2)$, joined at $r=R$ to the irrotational potential vortex $V_\theta=\Gamma/(2\pi r)$ with zero vorticity. The tangential velocity is continuous at the core edge, while the vorticity jumps. The circulation around a centered circle is $\Gamma r^2/R^2$ inside the core and $\Gamma$ for every circle outside it.
+</Definition>
+
+<InteractiveEquation
+  title="Rankine vortex: swirl speed, enclosed circulation, and vorticity across the core"
+  formula={String.raw`V_\theta=\begin{cases}\frac{\Gamma r}{2\pi R^2}, & r\le R\\ \frac{\Gamma}{2\pi r}, & r\gt R\end{cases},\qquad \omega_z=\begin{cases}\frac{\Gamma}{\pi R^2}, & r\lt R\\ 0, & r\gt R\end{cases},\qquad \Gamma(r)=2\pi r V_\theta`}
+  symbols={[
+    { symbol: '\\Gamma', label: 'Total circulation', meaning: 'Circulation around every circle that encloses the whole core, independent of radius outside the core.' },
+    { symbol: 'R', label: 'Core radius', meaning: 'Radius at which the solid-body core meets the irrotational exterior. The tangential speed is continuous there.' },
+    { symbol: 'r', label: 'Radius of the circular path', meaning: 'Distance from the vortex center. Inside the core the enclosed circulation grows with r squared; outside it stays constant.' },
+    { symbol: '\\omega_z', label: 'Vorticity', meaning: 'Uniform and positive inside the core, zero in the exterior. The jump at r = R is the idealization of a viscous core boundary.' },
+  ]}
+  controls={[
+    { key: 'G', label: 'Circulation Γ', min: 1, max: 30, step: 0.5, defaultValue: 10, unit: 'm²/s' },
+    { key: 'R', label: 'Core radius R', min: 0.1, max: 1.5, step: 0.05, defaultValue: 0.5, unit: 'm' },
+    { key: 'r', label: 'Circle radius r', min: 0.05, max: 2, step: 0.05, defaultValue: 0.35, unit: 'm' },
+  ]}
+  readout={(v) => {
+    const inside = v.r <= v.R;
+    const Vt = inside ? (v.G * v.r) / (2 * Math.PI * v.R * v.R) : v.G / (2 * Math.PI * v.r);
+    const circ = inside ? (v.G * v.r * v.r) / (v.R * v.R) : v.G;
+    const omega = inside ? v.G / (Math.PI * v.R * v.R) : 0;
+    return [
+      { label: 'Tangential speed V_θ', value: Vt.toFixed(4) + ' m/s', tone: 'accent' },
+      { label: 'Circulation enclosed Γ(r)', value: circ.toFixed(3) + ' m²/s' },
+      { label: 'Fraction of total circulation', value: ((circ / v.G) * 100).toFixed(1) + ' %' },
+      { label: 'Vorticity ω_z', value: omega.toFixed(3) + ' s⁻¹', tone: omega > 0 ? 'green' : undefined },
+      { label: 'Region', value: inside ? 'Core: solid-body rotation' : 'Exterior: irrotational swirl' },
+    ];
+  }}
+  note="At Γ = 10 m²/s, R = 0.5 m, r = 0.35 m, the circle lies inside the core: V_θ = 2.228 m/s, enclosed circulation is 4.90 m²/s, which is 49.0 percent of Γ, and vorticity is 12.73 s⁻¹. Move r to 0.70 m and the circle is outside the core: V_θ = 2.274 m/s, enclosed circulation is the full 10.00 m²/s, and vorticity is zero. Right at r = R = 0.5 m the speed is 3.183 m/s and continuous, while the displayed vorticity jumps from 12.73 to zero because the model has a discontinuous vorticity jump. Increase the core radius R at fixed Γ: the peak swirl speed Γ/(2πR) falls and the core vorticity Γ/(πR²) falls steeply, while every circle enclosing the new core still measures the same total circulation. The exterior tangential speed is not zero even though its vorticity is zero, which is the key subtlety behind the misconception later in the chapter."
+/>
+
+## 5. Panel methods, real spheres, and airplane drag
+
+Three-dimensional flows over arbitrary bodies are computed by **panel methods**. The surface is covered with panels carrying source, doublet or vortex distributions. For a nonlifting body only source panels are needed: the potential of each panel is integrated analytically, and source strengths are chosen so the net normal velocity vanishes at one control point per panel. The resulting dense linear system gives surface velocity, and Bernoulli's equation gives pressure. A sphere is the benchmark: enough panels reproduce $C_p=1-\frac94\sin^2\theta$ and zero drag. Lifting bodies add doublet or vortex panels, a shed wake, and the Kutta condition to fix circulation. Vortex-lattice methods replace the lifting surface by horseshoe vortices; panel methods remain much faster than CFD for attached flow and are used in preliminary design, marine hydrodynamics, and wind-turbine loads.
+
+Real three-dimensional flows differ from the potential solution through viscosity and separation. On a sphere the boundary layer grows from the front stagnation point, slows under the adverse pressure gradient on the rear half, and separates; the wake carries a momentum deficit and the fore-aft pressure symmetry is lost, producing pressure drag. For a smooth sphere the drag coefficient is about 0.47 below a Reynolds number near $3\times10^5$ based on diameter. When the boundary layer becomes turbulent before separation, it stays attached farther around the rear, the wake narrows, and the drag coefficient drops to about 0.1 to 0.2. This **drag crisis** explains why golf balls carry dimples: dimples trip transition, move separation aft, and reduce pressure drag enough to outweigh extra skin friction. Ideal potential flow is an outer envelope; real drag is governed by transition and separation outside potential theory.
+
+For an airplane, the drag breakdown follows the same two-part structure seen on finite wings but in three dimensions. The drag polar is often written
+
+$$
+C_D=C_{D,0}+\frac{C_L^2}{\pi e AR},
+$$
+
+where $C_{D,0}$ collects skin-friction, form, interference and other roughly lift-independent drags, and the second term is induced drag from the trailing vortex system. A representative transport aircraft has aspect ratio around 9 to 10, Oswald efficiency around 0.8 to 0.85, and zero-lift drag near 0.02, though values vary widely. At low speed and high lift, induced drag dominates; at high speed and low lift, parasite drag dominates. Near the drag-rise Mach number, shock waves add wave drag outside the incompressible polar. Fuselage and tail also carry lift, so clean-wing estimates are only a start. Panel methods, vortex-lattice codes, and Reynolds-averaged or large-eddy simulations are used together to predict these components and optimize shape and load distribution.
+
+<Research>
+Three-dimensional incompressible aerodynamics is an active computational and experimental field. Panel and boundary-element methods remain the workhorses for attached potential flow because they reduce a volume problem to a surface integral equation and resolve complex geometries in seconds; they are paired with boundary-layer corrections and free-wake vortex models for rotors, propellers and wind turbines. Large-eddy and direct numerical simulation resolve transition, separation and turbulent wakes around bluff bodies and lifting surfaces, providing data for drag-crisis physics, flow control, and validation of lower-order models. Machine learning enters through surrogates for pressure and force coefficients, physics-informed networks embedding Laplace's equation or Navier–Stokes residuals, and reinforcement learning for flow control with blowing, suction or morphing surfaces. Conservation laws, the Kutta condition, no-penetration, and Helmholtz's theorems remain the constraints that keep predictions physical. In design, the relieving effect and vortex-drag trade-off connect directly to nacelle and fuselage shaping, winglets and nonplanar tips, boundary-layer tripping, and wind-farm layout where one rotor sits in another's wake.
+</Research>
+
+## 6. Counterexample, misconception, and the relieving effect
+
+<Counterexample title="A vortex filament cannot end at a point in the fluid">
+The finite straight filament formula gives a finite induced velocity, so it is tempting to treat a segment of vortex line as a standalone object whose ends stop in the fluid. Helmholtz's theorem forbids that in steady inviscid incompressible flow: $\nabla\cdot\boldsymbol\omega=0$ means vorticity lines have no endpoints, so a vortex tube ending at an interior point would be a source or sink of vorticity. A finite straight segment approximates part of a closed or boundary-terminated vortex system. A wingtip trailing vortex is semi-infinite only as an idealization of a long filament that eventually joins the rest of the wake, a starting vortex, or the ground. A smoke ring is a closed vortex loop and a tornado extends to the ground; a horseshoe vortex joins its trailing legs through the bound vortex and far wake. An isolated finite segment is a useful building block, but consistency requires assembling segments into divergence-free systems.
+</Counterexample>
+
+<Misconception belief="A free vortex is irrotational outside its core, so the circulation around a loop enclosing the core must be zero.">
+Zero vorticity at every exterior point does not imply zero circulation around a loop enclosing the core. Stokes' theorem equates circulation with vorticity flux through a spanning surface, and any such surface must cross the core where vorticity is concentrated. In the Rankine model the exterior has $\omega_z=0$, yet every circle with $r\gt R$ has circulation $\Gamma$; enclosed circulation drops toward zero only inside the core, where $\Gamma(r)=\Gamma r^2/R^2$. The Rotation preset in the explorer shows the opposite limit, solid-body rotation with uniform curl $2$, while a free vortex has curl concentrated at the origin. A small loop that does not enclose the core has zero circulation: topology relative to the core matters. This is why a wing can have zero vorticity in the surrounding irrotational flow and still carry bound circulation.
+</Misconception>
+
+<Why question="Why does three-dimensional flow relieve the suction on a sphere compared with a cylinder, and why is ideal-flow drag zero anyway?">
+  <WhyLevel title="Intuition: two lateral directions instead of one" depth={1}>
+    Around a cylinder, fluid can squeeze past only in the plane, so it accelerates to twice freestream at the shoulders and the pressure coefficient plunges to minus three. Around a sphere, fluid passes over the top and around both sides, spreading the same flux over a larger surface area. Equatorial speed is only one and a half times freestream and the minimum pressure coefficient is minus one and a quarter. The pressure field is symmetric front to back, so the forward and rear pressure forces cancel and streamwise pressure drag is zero. That is the relieving effect and d'Alembert's paradox.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: surface speed, Cp, and fore-aft symmetry" depth={2}>
+    On the sphere, $V_\theta=-\frac32V_\infty\sin\theta$ and $C_p=1-\frac94\sin^2\theta$; on the cylinder, $V_\theta=-2V_\infty\sin\theta$ and $C_p=1-4\sin^2\theta$. The smaller coefficient of $\sin^2\theta$ on the sphere gives a weaker suction peak. For any body of revolution aligned with the stream, inviscid pressure depends only on polar angle and is symmetric under $\theta\to\pi-\theta$. The streamwise pressure force integrates $C_p\cos\theta$ over the front and rear hemispheres; symmetry makes the two contributions cancel. Transverse components cancel by axisymmetry, leaving zero drag here.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: Laplace in three dimensions and the doublet decay" depth={3}>
+    In spherical coordinates the axisymmetric Laplace equation separates into powers of $r$ and Legendre polynomials. Uniform flow is $V_\infty r\cos\theta$; the decaying harmonic that cancels its radial component on $r=R$ is the $\ell=1$ term proportional to $\cos\theta/r^2$, the doublet, because its radial derivative carries $\cos\theta$. Setting the coefficient gives $\kappa=2\pi V_\infty R^3$. A general shape needs an infinite multipole series, which is why panel methods and spherical-harmonic expansions are used. D'Alembert's paradox says an inviscid irrotational steady flow without free-stream vorticity produces zero drag on any closed body; the pressure integral and potential-flow symmetry prove it, and it fails once separation or viscosity creates a wake.
+  </WhyLevel>
+  <WhyLevel title="Research connections: real wakes, drag crisis, and data-driven models" depth={4}>
+    Real three-dimensional bodies separate when the adverse pressure gradient on the rear half overwhelms boundary-layer momentum. Whether the layer is laminar or turbulent determines how far aft separation occurs, which is why roughness, dimples, trips and free-stream turbulence can change a sphere's drag coefficient by a factor of three or four near the drag crisis. Panel methods give fast potential-flow pressures corrected with boundary-layer models, while CFD and data-driven surrogates are trained against such simulations. The relieving effect reappears in three-dimensional inlet and nacelle design, swept wings, and area-ruled transonic shapes. Ignoring the planar-to-three-dimensional change would mispredict suction peak and drag by large factors.
+  </WhyLevel>
+</Why>
+
+## 7. Exercises
+
+<Exercise
+  id="aero-ch6-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={-0.6875}
+  tolerance={0.002}
+  hints={[
+    'For potential flow over a sphere, the surface speed is V = (3/2)V∞ sin θ, where θ is measured from the front stagnation point.',
+    'The pressure coefficient is Cp = 1 − V²/V∞², so on the sphere Cp = 1 − (9/4) sin²θ.',
+    'At θ = 60°, sin²θ = 3/4. Compute 1 − (9/4)(3/4).',
+  ]}
+  solution={String.raw`On the surface of a sphere in potential flow, $V_\theta=-\frac32V_\infty\sin\theta$, so $V^2/V_\infty^2=\frac94\sin^2\theta$. At $\theta=60^\circ$, $\sin 60^\circ=\sqrt3/2$ and $\sin^2\theta=3/4$. Thus $C_p=1-\frac94\cdot\frac34=1-\frac{27}{16}=\frac{16-27}{16}=-\frac{11}{16}=-0.6875$.`}
+  wrongAnswers={[
+    { value: 0.6875, explanation: 'The sign is wrong. The local speed exceeds the freestream speed at 60 degrees, so the pressure is below freestream and Cp is negative.' },
+    { value: -2.0, explanation: 'This uses the circular-cylinder result Cp = 1 − 4 sin²θ. A sphere accelerates the flow only to 1.5 V∞ at the equator, not 2 V∞, so the coefficient is 9/4 rather than 4.' },
+    { value: 0.4375, explanation: 'This uses cos²θ instead of sin²θ in Cp = 1 − (9/4) sin²θ. The polar angle is measured from the stagnation point where sin θ is zero, so the speed is set by sin θ.' },
+  ]}
+>
+Using potential-flow theory for a sphere, find the pressure coefficient $C_p$ at a point on the surface located at polar angle $\theta=60^\circ$ from the front stagnation point. Give the answer to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch6-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.5297}
+  tolerance={0.002}
+  unit="m/s"
+  hints={[
+    'Use the finite straight filament result V = ΓL/[4πh√(h² + L²/4)], with the observation point on the perpendicular bisector of the segment.',
+    'Substitute Γ = 8 m²/s, h = 2 m, L = 6 m. Compute h² + L²/4 = 4 + 9 = 13.',
+    'The denominator is 4π(2)(√13); the numerator is ΓL = 48.',
+  ]}
+  solution={String.raw`The segment length is $L=6\ \mathrm{m}$, the perpendicular distance is $h=2\ \mathrm{m}$, and $\Gamma=8\ \mathrm{m^2/s}$. The symmetric finite-filament formula gives $V=\Gamma L/[4\pi h\sqrt{h^2+L^2/4}]$. Here $h^2+L^2/4=4+9=13$, so $V=8(6)/[4\pi(2)\sqrt{13}]=48/(8\pi\sqrt{13})=48/(90.615)=0.5297\ \mathrm{m/s}$. As a check, the infinite-filament value is $\Gamma/(2\pi h)=8/(4\pi)=0.6366\ \mathrm{m/s}$, and the finite segment induces about 83 percent of that, which is reasonable for $L/h=3$.`}
+  wrongAnswers={[
+    { value: 0.6366, explanation: 'This is the infinite-filament value Γ/(2πh), obtained by sending both ends to infinity. A finite segment of length 6 m at distance 2 m induces less than the infinite line.' },
+    { value: 0.3183, explanation: 'This is the semi-infinite value Γ/(4πh), as if only one end contributed a finite angle. Both ends of the symmetric segment contribute, so the velocity is larger.' },
+    { value: 0.2649, explanation: 'This is half the correct answer, effectively using only one end of the symmetric segment. The angle formula sums the contributions of both ends: V = Γ(cos θ₁ + cos θ₂)/(4πh).' },
+  ]}
+>
+A straight vortex filament of length $L=6\ \mathrm{m}$ has circulation $\Gamma=8\ \mathrm{m^2/s}$. Find the induced speed at a point on the perpendicular bisector of the filament, at distance $h=2\ \mathrm{m}$ from its midpoint.
+</Exercise>
+
+<Exercise
+  id="aero-ch6-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    'A vortex tube can end at a point inside the fluid, where its circulation drops to zero.',
+    'In the irrotational exterior of a Rankine vortex, the circulation around a loop enclosing the core is zero because the vorticity is zero there.',
+    'The circulation is constant along a vortex tube, and in the exterior of a Rankine vortex it equals the total Γ for every loop enclosing the core.',
+    'Vorticity is a scalar in three-dimensional flow, and vortex stretching cannot change it.',
+  ]}
+  correct={2}
+  wrongExplanations={{
+    0: 'Helmholtz says a vortex tube cannot end in the interior of the fluid because vorticity has zero divergence. Circulation along a vortex tube stays constant and does not drop to zero at an interior point.',
+    1: 'Zero vorticity at each point of the exterior does not make the circulation zero around a loop enclosing the core. Stokes theorem requires a spanning surface, and any such surface crosses the core where the vorticity is nonzero. The exterior circulation is Γ.',
+    3: 'In three dimensions vorticity is a vector. The stretching term (ω·∇)V in the vorticity equation can amplify vorticity by tilting and stretching vortex lines, which is absent in two-dimensional flow.',
+  }}
+  hints={[
+    'Recall Helmholtz\'s theorem that the circulation of a vortex tube is constant along the tube and that vortex tubes cannot end in the fluid.',
+    'Use Stokes\' theorem: circulation around a loop equals the vorticity flux through any spanning surface. For a loop enclosing the Rankine core, every spanning surface crosses the core.',
+  ]}
+  solution={String.raw`Helmholtz's theorems state that the circulation of a vortex tube is the same at every cross-section and that a vortex tube cannot terminate in the interior of the fluid, so the first statement is false and the third true. In the Rankine model the core carries uniform vorticity $\Gamma/(\pi R^2)$ and the exterior is irrotational, but any surface spanning a loop that encloses the core must pass through the core, so Stokes' theorem gives circulation $\Gamma$ for every exterior loop enclosing the core; the second statement is false. Vorticity is a vector $\nabla\times\mathbf V$ and its transport equation in three dimensions includes the vortex-stretching term, so the fourth statement is false.`}
+>
+Which statement is consistent with Helmholtz's vortex theorems and the Rankine vortex model?
+</Exercise>
+
+<Exercise
+  id="aero-ch6-4-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Start from φ = V∞(r + R³/(2r²)) cos θ and compute Vr = ∂φ/∂r and Vθ = (1/r)∂φ/∂θ in spherical coordinates.',
+    'At r = R, Vr vanishes and Vθ = −(3/2)V∞ sin θ. The speed squared is (9/4)V∞² sin²θ.',
+    'Use Bernoulli between the far field and the surface: p + ½ρV² = p∞ + ½ρV∞², then divide by q∞ = ½ρV∞² to get Cp.',
+  ]}
+  solution={String.raw`The potential for uniform flow over a sphere of radius $R$ is $\phi=V_\infty(r+R^3/(2r^2))\cos\theta$ with the polar angle $\theta$ measured from the upstream axis. In spherical coordinates $V_r=\partial\phi/\partial r=V_\infty(1-R^3/r^3)\cos\theta$ and $V_\theta=(1/r)\partial\phi/\partial\theta=-V_\infty(1+R^3/(2r^3))\sin\theta$. On $r=R$, $V_r=0$ and $V_\theta=-\frac32V_\infty\sin\theta$, so the surface speed is $V=\frac32V_\infty\sin\theta$ and $V^2/V_\infty^2=\frac94\sin^2\theta$. Bernoulli's equation along a streamline from the uniform far field to the surface gives $p+\frac12\rho V^2=p_\infty+\frac12\rho V_\infty^2$, hence $p-p_\infty=\frac12\rho(V_\infty^2-V^2)$. Dividing by $q_\infty=\frac12\rho V_\infty^2$ yields $C_p=1-V^2/V_\infty^2=1-\frac94\sin^2\theta$. At $\theta=0$ and $\theta=\pi$ the speed is zero and $C_p=1$; at $\theta=\pi/2$ the speed is $\frac32V_\infty$ and $C_{p,\min}=-\frac54$. The pressure depends on $\sin^2\theta$, so it is symmetric between the front and rear hemispheres; the pressure drag integral cancels, in agreement with d'Alembert's paradox.`}
+>
+Derive the surface pressure coefficient $C_p=1-\frac94\sin^2\theta$ for steady potential flow over a sphere of radius $R$ in a uniform stream $V_\infty$. State where the minimum pressure occurs and its value.
+</Exercise>
+
+## 8. Synthesis
+
+Three-dimensional potential flow begins with new elementary solutions. A point source of volume flux $\sigma$ has potential $-\sigma/(4\pi r)$ and radial velocity $\sigma/(4\pi r^2)$, falling one power of radius faster than a planar source because flux spreads over a sphere. A doublet decays as $1/r^3$ in velocity; superposing it with uniform flow gives the sphere solution $\phi=V_\infty(r+R^3/(2r^2))\cos\theta$, surface speed $\frac32V_\infty\sin\theta$, and $C_p=1-\frac94\sin^2\theta$, with minimum $-1.25$ at the equator. The cylinder's $2V_\infty$ and $C_p=-3$ are much more severe: the relieving effect gives the fluid two lateral directions. Ideal pressure is fore-aft symmetric, so pressure drag is zero; real sphere drag comes from separation and the drag crisis when transition moves separation aft.
+
+Vorticity is the vector $\nabla\times\mathbf V$, and circulation equals its flux through a spanning surface. Helmholtz's theorems state that vortex tubes keep constant circulation, cannot end in the fluid, and move with inviscid flow; vorticity can be stretched and tilted, unlike in two dimensions. Biot–Savart gives induced velocity from a filament; a finite straight segment yields $V=[\Gamma/(4\pi h)](\cos\theta_1+\cos\theta_2)$, or $\Gamma L/[4\pi h\sqrt{h^2+L^2/4}]$ for a symmetric segment, with limits $\Gamma/(2\pi h)$ and $\Gamma/(4\pi h)$ for infinite and semi-infinite filaments. The Rankine vortex regularizes the core into solid-body rotation joined to an irrotational exterior, showing how circulation can be nonzero around a loop whose interior is mostly vorticity-free. Panel methods discretize bodies with sources, doublets or vortices, and the airplane drag polar adds parasite drag to induced drag. The next chapter turns to compressible flow, shock waves, and the transonic and supersonic regimes where wave drag joins the picture.
+
+<Synthesis title="Three-dimensional incompressible flow at a glance">
+- **Point elements:** 3D source $\phi=-\sigma/(4\pi r)$, $V_r=\sigma/(4\pi r^2)$ with flux $\sigma$; 3D doublet $\phi=(\kappa/4\pi)\cos\theta/r^2$ decaying faster than its 2D analogue.
+- **Sphere:** $\phi=V_\infty(r+R^3/(2r^2))\cos\theta$, $\kappa=2\pi V_\infty R^3$; surface speed $\frac32V_\infty\sin\theta$; $C_p=1-\frac94\sin^2\theta$; $C_{p,\min}=-1.25$ at the equator, versus $-3$ for a cylinder.
+- **Vorticity and Helmholtz:** $\boldsymbol\omega=\nabla\times\mathbf V$, $\Gamma=\oint\mathbf V\cdot d\mathbf l=\iint\boldsymbol\omega\cdot\mathbf n\,dS$; vortex tubes have constant circulation, cannot end in the fluid, and move with inviscid flow; vortex stretching is genuinely three-dimensional.
+- **Biot–Savart:** $d\mathbf V=(\Gamma/4\pi)(d\mathbf l\times\mathbf r)/|\mathbf r|^3$; finite straight segment $V=[\Gamma/(4\pi h)](\cos\theta_1+\cos\theta_2)$; infinite line $\Gamma/(2\pi h)$; semi-infinite $\Gamma/(4\pi h)$.
+- **Rankine vortex:** solid-body core $V_\theta=\Gamma r/(2\pi R^2)$ with uniform vorticity $\Gamma/(\pi R^2)$, matched to $V_\theta=\Gamma/(2\pi r)$ outside with zero vorticity; circulation is $\Gamma$ for every loop enclosing the core.
+- **Real flows:** panel and vortex-lattice methods solve the potential boundary-value problem; real sphere drag depends on separation and the drag crisis; airplane drag combines parasite drag with induced drag, and wave drag beyond the incompressible regime.
+</Synthesis>

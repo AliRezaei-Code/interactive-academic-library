@@ -1,0 +1,143 @@
+{
+  "id": "turbulent-boundary-layers",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Turbulent Boundary Layers: Flat-Plate Laws, Velocity Profiles, and Models",
+  "subtitle": "How chaotic mixing reshapes the boundary layer and why engineers rely on empirical laws and turbulence models",
+  "chapterLabel": "Chapter 19 · Turbulent Boundary Layers",
+  "pageRefs": "pp. 1044–1055 (ch. 19: §§19.1–19.6)",
+  "estimatedMinutes": 45,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "19"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Laminar boundary-layer theory: the Blasius flat-plate formulas, boundary-layer thickness, and the momentum integral equation"
+    },
+    {
+      "label": "Reynolds number, kinematic viscosity, and the no-slip condition at a solid wall"
+    },
+    {
+      "label": "Momentum conservation in a control volume and order-of-magnitude boundary-layer scaling"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "turbulent-flat-plate-scaling",
+      "label": "Turbulent flat-plate scaling laws",
+      "description": "Empirical power laws for local skin friction, average skin friction, and boundary-layer thickness on a smooth flat plate, including the transition correction."
+    },
+    {
+      "id": "power-law-velocity-profile",
+      "label": "The one-seventh power-law profile",
+      "description": "A full, flat outer velocity profile that approximates a turbulent boundary layer but fails in the viscous sublayer and has infinite slope at the wall."
+    },
+    {
+      "id": "law-of-the-wall",
+      "label": "The law of the wall and log layer",
+      "description": "Inner-layer scaling with friction velocity and wall units, producing the logarithmic velocity profile between the viscous sublayer and the outer wake."
+    },
+    {
+      "id": "reference-temperature-method",
+      "label": "Reference-temperature method",
+      "description": "A compressible-flow engineering method that evaluates density and viscosity at an intermediate reference temperature and reuses incompressible turbulent skin-friction formulas."
+    },
+    {
+      "id": "turbulence-modeling",
+      "label": "Turbulence modeling",
+      "description": "Closures such as the Baldwin-Lomax algebraic model that supply the Reynolds stresses neglected in time-averaged equations, with accuracy limited to the flow class used to calibrate them."
+    },
+    {
+      "id": "airfoil-drag-prediction",
+      "label": "Skin-friction drag prediction",
+      "description": "Using flat-plate turbulent skin-friction estimates on wetted airfoil area, while recognizing the limits imposed by transition, pressure gradients, separation, and form drag."
+    }
+  ],
+  "objectives": [
+    "Explain why a turbulent boundary layer has a fuller profile, larger wall shear stress, and larger thickness than a laminar layer at the same Reynolds number.",
+    "Compute local and average turbulent skin-friction coefficients and boundary-layer thickness from the standard flat-plate power laws and apply the transition correction.",
+    "Distinguish the one-seventh power-law profile from the logarithmic law of the wall and identify the wall units used in the log law.",
+    "Apply the reference-temperature idea to estimate compressible turbulent skin friction without solving the compressible boundary-layer equations.",
+    "Describe what the Baldwin-Lomax model calculates, where its assumptions fail, and why modern drag prediction still requires turbulence models or resolved simulations."
+  ],
+  "definitions": [
+    {
+      "term": "Turbulent boundary layer",
+      "symbol": "\\delta(x)",
+      "meaning": "The near-wall shear layer on a body in which velocity fluctuations, eddy mixing, and intermittency coexist with a mean velocity profile. Its nominal thickness is the distance from the wall to the edge where the mean velocity approaches about 99 percent of the external velocity."
+    },
+    {
+      "term": "Local skin-friction coefficient",
+      "symbol": "c_f = \\frac{\\tau_w}{\\frac12 \\rho_e U_e^2}",
+      "meaning": "The wall shear stress at a streamwise station normalized by the local edge dynamic pressure. It measures the tangential force per unit area that the fluid exerts on the wall at that station."
+    },
+    {
+      "term": "Average skin-friction coefficient",
+      "symbol": "C_f = \\frac{D'}{\\frac12 \\rho_e U_e^2 L}",
+      "meaning": "The total skin-friction drag per unit span on one side of a flat plate of length L divided by the plate area times the dynamic pressure. For constant edge conditions it equals the streamwise average of the local coefficient."
+    },
+    {
+      "term": "Law-of-the-wall variables",
+      "symbol": "u_\\tau = \\sqrt{\\frac{\\tau_w}{\\rho}}, \\qquad y^+ = \\frac{y u_\\tau}{\\nu}, \\qquad u^+ = \\frac{u}{u_\\tau}",
+      "meaning": "Friction velocity u_tau converts wall shear stress into a velocity scale; y+ measures distance from the wall in viscous units; u+ is the velocity in friction-velocity units. In the inner layer the mean velocity depends on these variables rather than on the outer length separately."
+    },
+    {
+      "term": "Reference temperature",
+      "symbol": "T^*",
+      "meaning": "A weighted temperature between the edge and wall temperatures at which fluid properties are evaluated so that incompressible formulas reproduce compressible skin friction approximately. It is a modeling device, not the temperature at any single physical location."
+    },
+    {
+      "term": "Eddy viscosity",
+      "symbol": "\\mu_t",
+      "meaning": "A turbulent closure quantity with the dimensions of dynamic viscosity that relates the Reynolds shear stress to the mean velocity gradient, for example \\tau_t = \\mu_t \\,\\partial u/\\partial y. It is a property of the flow and model, not of the fluid."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Turbulent flat-plate local skin friction",
+      "latex": "c_f = \\frac{0.0592}{Re_x^{1/5}}",
+      "note": "Smooth flat plate, zero pressure gradient, incompressible flow, approximately 5×10^5 to 10^7 in Re_x."
+    },
+    {
+      "label": "Average skin friction with transition correction",
+      "latex": "C_f = \\frac{0.074}{Re_L^{1/5}} - \\frac{1700}{Re_L}",
+      "note": "Assumes transition at Re_x ≈ 5×10^5; the first term is the fully turbulent average and the second removes the excess drag of the laminar leading portion."
+    },
+    {
+      "label": "Turbulent boundary-layer thickness",
+      "latex": "\\delta = \\frac{0.37\\,x}{Re_x^{1/5}}",
+      "note": "Empirical fit matched to the one-seventh power-law profile and the corresponding turbulent wall-shear relation."
+    },
+    {
+      "label": "One-seventh power-law velocity profile",
+      "latex": "\\frac{u}{U_e} = \\left(\\frac{y}{\\delta}\\right)^{1/7}",
+      "note": "Useful for the outer profile and momentum thickness, but its wall slope is singular, so it cannot supply the wall shear stress directly."
+    },
+    {
+      "label": "Logarithmic law of the wall",
+      "latex": "\\frac{u}{u_\\tau} = \\frac{1}{\\kappa}\\ln\\!\\left(\\frac{y u_\\tau}{\\nu}\\right) + B",
+      "note": "Smooth-wall turbulent inner layer for roughly 30 < y+ < 300; standard coefficients are κ = 0.4 and B = 5.0 (fits near 5.5 also appear)."
+    },
+    {
+      "label": "Eckert reference temperature",
+      "latex": "T^* = T_e\\left[1 + 0.032 M_e^2 + 0.58\\left(\\frac{T_w}{T_e}-1\\right)\\right]",
+      "note": "Used with properties evaluated at T* and the incompressible turbulent flat-plate formulas for compressible boundary layers."
+    }
+  ],
+  "researchConnections": [
+    "Reynolds-averaged Navier-Stokes simulations of aircraft rely on turbulence models, from the algebraic Baldwin-Lomax model to one- and two-equation transport models such as Spalart-Allmaras and k-omega SST, to supply the Reynolds stresses that govern skin friction and separation.",
+    "Wall-resolved large-eddy simulation and direct numerical simulation of turbulent boundary layers show that the logarithmic layer is an approximate, finite-Reynolds-number structure whose scaling receives corrections from large-scale outer motions and wall roughness.",
+    "Machine-learning closures for turbulence are trained on high-fidelity direct numerical simulation data and embedded inside RANS or large-eddy solvers; their central challenge is generalizing beyond the canonical attached flat-plate flows used for calibration.",
+    "Skin-friction drag accounts for a large share of aircraft and ship fuel consumption, so riblets, compliant surfaces, boundary-layer suction, and laminar-flow control are active research areas that trade drag reduction against maintenance, roughness sensitivity, and transition control."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "turbulent-boundary-layers",
+  "status": "implemented"
+}

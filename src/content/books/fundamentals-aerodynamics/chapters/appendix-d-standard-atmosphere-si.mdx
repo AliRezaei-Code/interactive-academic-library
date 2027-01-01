@@ -1,0 +1,396 @@
+export const troposphereSteps = [
+  {
+    op: 'Combine hydrostatic balance with the ideal-gas law',
+    from: String.raw`\frac{dp}{dh}=-\rho g,\qquad p=\rho RT`,
+    to: String.raw`\frac{dp}{p}=-\frac{g}{RT}\,dh`,
+    why: String.raw`Hydrostatic balance equates the vertical pressure gradient to the weight of a unit-volume air parcel. The ideal-gas law expresses the density as $p/(RT)$. Substituting and dividing both sides by $p$ separates the pressure on the left from the altitude on the right, leaving temperature as the only other altitude-dependent quantity.`,
+    identity: String.raw`\rho=\frac{p}{RT}`,
+  },
+  {
+    op: 'Insert the linear tropospheric temperature profile',
+    from: String.raw`T=T_0-Lh,\qquad dT=-L\,dh`,
+    to: String.raw`\frac{dp}{p}=\frac{g}{RL}\frac{dT}{T}`,
+    why: String.raw`In the troposphere the standard model prescribes a constant lapse rate $L$, so the temperature falls linearly with altitude and its differential satisfies $dh=-dT/L$. Substituting this into the separated hydrostatic equation turns the integral over altitude into an integral over temperature. The two minus signs cancel, which is why pressure increases with temperature in this relation.`,
+  },
+  {
+    op: 'Integrate from sea level to altitude h',
+    from: String.raw`\int_{p_0}^{p}\frac{dp'}{p'}=\frac{g}{RL}\int_{T_0}^{T}\frac{dT'}{T'}`,
+    to: String.raw`\ln\frac{p}{p_0}=\frac{g}{RL}\ln\frac{T}{T_0}\quad\Longrightarrow\quad \frac{p}{p_0}=\left(\frac{T}{T_0}\right)^{g/(RL)}`,
+    why: String.raw`The integral of $1/x$ is the natural logarithm. Evaluating between sea level and altitude $h$ gives the logarithm of $p/p_0$ on the left and $(g/(RL))$ times the logarithm of $T/T_0$ on the right. Exponentiating both sides gives the power law. With $g=9.80665$, $R=287.05$, and $L=0.0065$ in SI units, the exponent $g/(RL)$ equals $5.25593$.`,
+    identity: String.raw`\int\frac{dT'}{T'}=\ln T',\qquad \exp(a\ln x)=x^a`,
+  },
+  {
+    op: 'Obtain the density profile from the ideal-gas law',
+    from: String.raw`\rho=\frac{p}{RT},\qquad \rho_0=\frac{p_0}{RT_0}`,
+    to: String.raw`\frac{\rho}{\rho_0}=\frac{p/p_0}{T/T_0}=\left(\frac{T}{T_0}\right)^{g/(RL)-1}`,
+    why: String.raw`Taking the ratio of the two ideal-gas expressions cancels $R$ and leaves the pressure ratio divided by the temperature ratio. Substituting the pressure power law gives $(T/T_0)^{g/(RL)}$ divided by $T/T_0$, which subtracts one from the exponent. In the troposphere the density exponent is therefore about $4.25593$. Because both pressure and temperature fall, density falls faster than pressure.`,
+  },
+  {
+    op: 'Take the isothermal limit for the layer above eleven kilometres',
+    from: String.raw`\frac{dp}{p}=-\frac{g}{RT_b}\,dh,\qquad T=T_b`,
+    to: String.raw`p=p_b\exp\!\left[-\frac{g(h-h_b)}{RT_b}\right],\qquad H=\frac{RT_b}{g}`,
+    why: String.raw`Where temperature is constant, the right side of the separated hydrostatic equation is a constant multiple of $dh$. Integrating from the layer base $(h_b,p_b)$ gives exponential decay of pressure with altitude. The reciprocal of the decay constant is the scale height $H=RT_b/g$, the altitude gain over which pressure falls by the factor $e$. For $T_b=216.65$ kelvin, $H=6341.6$ metres.`,
+  },
+  {
+    op: 'Differentiate the exponential to check hydrostatic balance and form the speed of sound',
+    from: String.raw`p=p_b e^{-(h-h_b)/H},\qquad a^2=\gamma RT`,
+    to: String.raw`\frac{1}{p}\frac{dp}{dh}=-\frac{1}{H}=-\frac{g}{RT_b},\qquad a=\sqrt{\gamma RT}`,
+    why: String.raw`Differentiating the exponential gives back $(1/p)\,dp/dh=-1/H=-g/(RT_b)$, which is exactly hydrostatic balance with density $\rho=p/(RT_b)$. For a calorically perfect gas the sound speed follows from the isentropic pressure-density relation and depends only on temperature. At sea-level temperature $288.15$ kelvin with $\gamma=1.4$ and $R=287.05$, the speed of sound is $340.29$ metres per second.`,
+  },
+];
+
+<PrereqNote>
+You should be comfortable with the ideal-gas law, the meaning of pressure and density, and the hydrostatic equation $dp/dh=-\rho g$. The derivations require separating variables and integrating $1/x$, and using logarithms to solve for a power law. You should also know the speed of sound $a=\sqrt{\gamma RT}$, the definition of Mach number $V/a$, and the dynamic pressure $q=\tfrac12\rho V^2$. If the hydrostatic equation is unfamiliar, think of it as the vertical component of Newton's second law for a thin slab of air at rest: the pressure difference across the slab supports its weight.
+</PrereqNote>
+
+Aerodynamics needs a reference for the air around a vehicle. The actual atmosphere changes from day to day and from place to place, so wind-tunnel data, flight-test results, and engine ratings are all referred to a defined model called the International Standard Atmosphere. Appendix D tabulates that model in SI units: altitude, temperature, pressure, density, and the derived speed of sound from sea level up through the layers of the atmosphere. The table is short, but every entry comes from two simple physical statements, hydrostatic balance and the ideal-gas law, together with a prescribed temperature profile.
+
+In this chapter we derive the formulas behind the Appendix D table. The troposphere is a layer with a constant lapse rate, and its pressure and density follow power laws in temperature. Above eleven kilometres the standard atmosphere becomes isothermal, and pressure and density decay exponentially with a scale height set by temperature. That distinction matters practically: temperature stops falling at the tropopause, but pressure and density keep dropping, and the speed of sound depends only on temperature. An engineer who confuses those trends will misread an altitude table or miscompute a Mach number.
+
+The chapter also connects the atmosphere to the numbers pilots and aerodynamicists use: speed of sound, true airspeed for a Mach number, and dynamic pressure. The lab and interactive equations below let you move altitude and Mach sliders and watch every quantity respond, so the formulas can be checked against the table row by row.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), Appendix D, pp. 1086–1095.</SourceRef>
+
+## 1. What the standard atmosphere is and is not
+
+The International Standard Atmosphere is a defined reference model, not a weather report. It fixes sea-level temperature, pressure, density, and gravitational acceleration, then specifies how temperature varies with altitude in a sequence of layers. Pressure and density are not independent inputs; they follow from hydrostatic balance and the ideal-gas law once the temperature profile and sea-level conditions are given. The result is a smooth, reproducible table that any two laboratories can use to compare measurements.
+
+<Definition term="Standard atmosphere and sea-level constants" symbol="T_0=288.15\ \mathrm{K},\quad p_0=101325\ \mathrm{Pa},\quad \rho_0=1.2250\ \mathrm{kg/m^3}">
+The standard atmosphere in SI units is fixed by sea-level temperature $T_0=288.15$ kelvin, sea-level pressure $p_0=101325$ pascals, standard gravity $g_0=9.80665$ metres per second squared, gas constant $R=287.05$ joules per kilogram kelvin for air, and specific-heat ratio $\gamma=1.4$. The sea-level density $\rho_0=p_0/(RT_0)=1.2250$ kilograms per cubic metre follows from the ideal-gas law rather than being an independent input.
+</Definition>
+
+The model is built in layers. From sea level to eleven kilometres, the troposphere has a constant lapse rate: temperature falls by $6.5$ kelvin per kilometre, or $0.0065$ kelvin per metre. From eleven to twenty kilometres, the lower stratosphere is isothermal at $216.65$ kelvin. Above twenty kilometres the standard model continues with alternating layers of warming and cooling, given in the full Appendix D table. The live lab and formulas below concentrate on the first twenty kilometres, where nearly all civil aviation and many supersonic flights operate and where the layer structure is simplest.
+
+<Intuition>
+Think of a tall column of air standing on the ground. The air near the bottom supports the weight of all the air above it, so pressure is highest at sea level. As you climb, there is less air above you, so pressure falls. The temperature profile tells you how dense that overlying air is: cold air is denser, so in the troposphere, where temperature falls with altitude, pressure falls faster than it would in an isothermal atmosphere at sea-level temperature. At eleven kilometres the temperature stops falling, but the air above still weighs something, so pressure and density continue to decrease, now exponentially, as you climb through the isothermal layer. Temperature controls density, density controls how fast pressure falls with height, and the speed of sound reads the temperature directly.
+</Intuition>
+
+<Rigor>
+The standard atmosphere is defined in geopotential altitude, measured in standard-geopotential metres relative to mean sea level, so that the acceleration of gravity is constant in the hydrostatic equation. Geometric altitude differs from geopotential altitude by less than one percent below twenty kilometres, and for the altitudes discussed here the distinction is negligible at the precision of the table. Within each layer, the gas is treated as a calorically perfect gas with constant $R$ and $\gamma$, the atmosphere is assumed motionless and dry, and the hydrostatic equation is integrated exactly with the specified lapse rate. These idealizations define a reference model; real profiles depart from it because of weather, latitude, season, humidity, and gravity variations with altitude and latitude.
+</Rigor>
+
+## 2. Hydrostatic balance and the troposphere formulas
+
+The derivation for the troposphere starts from two equations: hydrostatic balance $dp/dh=-\rho g$ and the ideal-gas law $p=\rho RT$. Together they give a differential equation for pressure as a function of altitude and temperature. Inserting the linear temperature profile $T=T_0-Lh$ makes the equation separable and integrable in closed form.
+
+<Derivation title="Temperature, pressure, and density in the troposphere" steps={troposphereSteps} />
+
+The resulting profiles for the troposphere are
+
+$$
+T=T_0-Lh,\qquad \frac{p}{p_0}=\left(\frac{T}{T_0}\right)^{g/(RL)},\qquad \frac{\rho}{\rho_0}=\left(\frac{T}{T_0}\right)^{g/(RL)-1}.
+$$
+
+For the standard constants the pressure exponent is $g/(RL)=9.80665/(287.05\times0.0065)=5.25593$, and the density exponent is $4.25593$. These are not round numbers because they combine gravity, the gas constant, and the lapse rate into a dimensionless balance between pressure support and the temperature profile. If the gas constant were larger, the same pressure ratio would correspond to a smaller temperature drop; if the lapse rate were steeper, the pressure would fall more quickly with altitude.
+
+At $h=5$ kilometres, $T=288.15-32.5=255.65$ kelvin. The pressure ratio is $(255.65/288.15)^{5.25593}=0.53313$, so pressure is $54.020$ kilopascals, and the density ratio is $(255.65/288.15)^{4.25593}=0.60091$, so density is $0.73612$ kilograms per cubic metre. Pressure has fallen to about fifty-three percent of sea-level pressure in five kilometres. The altitude at which pressure reaches half of its sea-level value is $h=(T_0/L)[1-0.5^{RL/g}]$, which evaluates to $5.477$ kilometres. That is lower than the $5.846$ kilometres an isothermal atmosphere at $288.15$ kelvin would predict, because the troposphere gets colder with altitude and colder air is denser.
+
+<InteractiveEquation
+  title="ISA temperature, pressure, and density against altitude"
+  formula={String.raw`T=T_0-Lh,\qquad \frac{p}{p_0}=\left(\frac{T}{T_0}\right)^{g/(RL)}\ \ (h\le 11\,\mathrm{km}),\qquad p=p_{11}\exp\!\left[-\frac{g(h-11\,\mathrm{km})}{RT_{11}}\right]\ \ (11\le h\le 20\,\mathrm{km}),\qquad \rho=\frac{p}{RT}`}
+  symbols={[
+    { symbol: 'h', label: 'Geopotential altitude', meaning: 'Altitude above sea level in kilometres. The model uses a lapse rate L = 0.0065 kelvin per metre up to 11 kilometres, then isothermal temperature 216.65 kelvin to 20 kilometres.' },
+    { symbol: 'T_0,\\ p_0', label: 'Sea-level reference values', meaning: 'T0 = 288.15 kelvin and p0 = 101325 pascals. Together with R = 287.05 joules per kilogram kelvin they fix the sea-level density at 1.2250 kilograms per cubic metre.' },
+    { symbol: 'L', label: 'Tropospheric lapse rate', meaning: 'Temperature decreases with altitude as L = 0.0065 kelvin per metre. The exponent g/(RL) = 5.25593 makes pressure fall slightly faster than temperature because cold air is denser.' },
+    { symbol: 'p_{11}', label: 'Pressure at the tropopause', meaning: 'Pressure at 11 kilometres, equal to p0 times (216.65/288.15) raised to the 5.25593 power, about 22631.7 pascals.' },
+    { symbol: '\\rho', label: 'Density', meaning: 'From the ideal-gas law rho = p/(RT). Density falls faster than pressure in the troposphere because temperature also falls, and continues to fall exponentially in the isothermal layer.' },
+  ]}
+  controls={[
+    { key: 'h', label: 'Altitude h', min: 0, max: 20, step: 0.1, defaultValue: 5, unit: 'km', format: (v) => v.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const R = 287.05;
+    const g0 = 9.80665;
+    const gam = 1.4;
+    const T0 = 288.15;
+    const p0 = 101325;
+    const L = 0.0065;
+    const exp = g0 / (R * L);
+    const h = v.h;
+    const hm = h * 1000;
+    let T;
+    let p;
+    let layer;
+    if (hm > 11000) {
+      T = 216.65;
+      layer = 'Isothermal lower stratosphere';
+      const p11 = p0 * Math.pow(216.65 / T0, exp);
+      p = p11 * Math.exp((-g0 * (hm - 11000)) / (R * 216.65));
+    } else {
+      T = T0 - L * hm;
+      layer = 'Troposphere (linear lapse)';
+      p = p0 * Math.pow(T / T0, exp);
+    }
+    const rho = p / (R * T);
+    const a = Math.sqrt(gam * R * T);
+    return [
+      { label: 'Temperature T', value: T.toFixed(2) + ' K (' + (T - 273.15).toFixed(2) + ' °C)', tone: 'accent' },
+      { label: 'Pressure p', value: (p / 1000).toFixed(3) + ' kPa' },
+      { label: 'Density ρ', value: rho.toFixed(4) + ' kg/m³' },
+      { label: 'p / p₀', value: (p / p0).toFixed(4), tone: 'green' },
+      { label: 'ρ / ρ₀', value: (rho / 1.225).toFixed(4) },
+      { label: 'Speed of sound a', value: a.toFixed(2) + ' m/s' },
+      { label: 'Layer', value: layer },
+    ];
+  }}
+  note="At the default h = 5 km the readout gives T = 255.65 K, p = 54.020 kPa, ρ = 0.7361 kg/m³, p/p₀ = 0.5331, ρ/ρ₀ = 0.6009, and a = 320.53 m/s. Move the slider to 11 km: T = 216.65 K, p = 22.632 kPa, ρ = 0.3639 kg/m³, and a = 295.07 m/s. Continue to 20 km: temperature stays at 216.65 K and the speed of sound stays at 295.07 m/s, while pressure falls to 5.475 kPa and density to 0.0880 kg/m³."
+/>
+
+Move the altitude slider through the whole range. Below eleven kilometres, temperature, pressure, density, and speed of sound all fall; the layers of the readout change smoothly, and the exponent $5.25593$ makes the pressure ratio fall a little faster than the temperature ratio. At exactly eleven kilometres the slope of the temperature curve changes abruptly, but pressure and density remain continuous. Above eleven kilometres the temperature readout locks at $216.65$ kelvin and the speed of sound locks at $295.07$ metres per second, while pressure and density keep falling. That lock is the single most important qualitative feature of the lower stratosphere in the standard model. Set the slider to $20$ kilometres and confirm $p=5.475$ kilopascals, $\rho=0.0880$ kilograms per cubic metre, and $a=295.07$ metres per second, matching the Appendix D rows.
+
+## 3. The isothermal stratosphere and pressure altitude
+
+Above the tropopause the standard temperature is constant. The hydrostatic equation then integrates directly to an exponential, with a scale height that depends only on the constant temperature. For $T_b=216.65$ kelvin,
+
+$$
+H=\frac{RT_b}{g}=\frac{287.05\times216.65}{9.80665}=6341.6\ \mathrm{m}.
+$$
+
+Pressure falls by a factor of $e$ every $6.342$ kilometres and by a factor of two every $H\ln 2=4.396$ kilometres. At fifteen kilometres, four kilometres above the tropopause, the pressure ratio relative to the tropopause is $\exp(-4000/6341.6)=0.5322$, so pressure is $12.044$ kilopascals. Density is $p/(RT_b)=0.1937$ kilograms per cubic metre. The temperature and speed of sound are still $216.65$ kelvin and $295.07$ metres per second.
+
+<Definition term="Isothermal layer and scale height" symbol="p=p_b\exp\!\left[-g(h-h_b)/(RT_b)\right]">
+An isothermal layer is an altitude band in which the standard temperature is constant. Hydrostatic balance and the ideal-gas law then give an exponential pressure profile with scale height $H=RT_b/g$, and density follows the same exponential because $\rho=p/(RT_b)$. In the lower stratosphere of the standard atmosphere, from eleven to twenty kilometres, $T_b=216.65$ kelvin, $p_b=22631.7$ pascals, and $H=6341.6$ metres.
+</Definition>
+
+The tropospheric pressure law can be inverted to define pressure altitude. Setting $p/p_0=(T/T_0)^{g/(RL)}$ and solving for $h$ gives
+
+$$
+h_p=\frac{T_0}{L}\left[1-\left(\frac{p}{p_0}\right)^{RL/g}\right].
+$$
+
+A pressure of $50$ kilopascals corresponds to $h_p=5.574$ kilometres; a pressure of $30$ kilopascals corresponds to $9.164$ kilometres. These are the altitudes an altimeter calibrated to the standard atmosphere would display if its reference pressure were set to $101325$ pascals. Real altimeters use local altimeter settings to correct for weather, but the standard-atmosphere inversion remains the calibration reference. Pressure altitude is also the altitude used to compare engine and airframe performance, since it removes day-to-day pressure variations from the measurement.
+
+<WorkedExample title="From sea level to the lower stratosphere" difficulty="easy">
+<Step n={1} title="Find the temperature at eleven kilometres">
+In the troposphere $T=288.15-0.0065(11000)=288.15-71.5=216.65$ kelvin. That is the tropopause temperature in the standard model.
+</Step>
+<Step n={2} title="Compute pressure at the tropopause">
+The pressure ratio is $(216.65/288.15)^{5.25593}=0.751865^{5.25593}=0.22336$. Multiplying by $101325$ pascals gives $p=22631.7$ pascals, or $22.632$ kilopascals.
+</Step>
+<Step n={3} title="Compute density and speed of sound at eleven kilometres">
+Density is $p/(RT)=22631.7/(287.05\times216.65)=0.36392$ kilograms per cubic metre. The speed of sound is $a=\sqrt{1.4(287.05)(216.65)}=295.07$ metres per second. Note that density has fallen to about thirty percent of its sea-level value while pressure has fallen to about twenty-two percent, because temperature has also fallen.
+</Step>
+<Step n={4} title="Move up to fifteen kilometres in the isothermal layer">
+Four kilometres above the tropopause, with constant $T=216.65$ kelvin, the pressure ratio relative to the base is $\exp[-9.80665(4000)/(287.05\times216.65)]=\exp(-0.63076)=0.53219$. Thus $p=22631.7(0.53219)=12044.3$ pascals, or $12.044$ kilopascals. Density is $12044.3/(287.05\times216.65)=0.19367$ kilograms per cubic metre. Temperature remains $216.65$ kelvin and the speed of sound remains $295.07$ metres per second, even though pressure has nearly halved again and density has dropped by about forty-seven percent.
+</Step>
+</WorkedExample>
+
+## 4. Speed of sound, Mach number, and dynamic pressure at altitude
+
+The standard atmosphere matters to aerodynamics because flight quantities depend on it. The speed of sound in a calorically perfect gas is $a=\sqrt{\gamma RT}$, so it is a function of temperature alone. At sea level $a=\sqrt{1.4(287.05)(288.15)}=340.29$ metres per second. At eleven to twenty kilometres it is $295.07$ metres per second. At the same Mach number, true airspeed $V=Ma$ is therefore lower at altitude. Pressure and density do not appear directly in $a$, which is why the speed of sound is constant through the isothermal layer while both pressure and density continue to fall.
+
+<Definition term="Speed of sound and Mach number" symbol="a=\sqrt{\gamma RT},\qquad V=Ma">
+The speed of sound $a$ is the propagation speed of infinitesimal pressure disturbances in a calorically perfect gas. For air with $\gamma=1.4$ and $R=287.05$ joules per kilogram kelvin it depends only on absolute temperature. The Mach number $M=V/a$ is the ratio of flight speed to local sound speed, so a given Mach number corresponds to a lower true airspeed in cold, high-altitude air than at sea level.
+</Definition>
+
+Dynamic pressure is the pressure scale of the flow. Written in terms of speed it is $q=\tfrac12\rho V^2$; written in terms of Mach number and static pressure it is
+
+$$
+q=\tfrac12\rho (Ma)^2=\tfrac12\rho M^2(\gamma RT)=\tfrac12\gamma p M^2.
+$$
+
+The second form is especially useful at altitude because static pressure is read directly from the atmosphere table or from a static pressure port. It also shows that $q/p=\tfrac12\gamma M^2=0.7M^2$ depends only on Mach number, not on altitude. At $M=0.8$, $q/p=0.448$ everywhere in the tropopause region. But since $p$ falls with altitude, $q$ itself falls proportionally: at sea level $q=45.39$ kilopascals, while at five kilometres with the same Mach number $q=24.20$ kilopascals. An aircraft flying the same Mach number at altitude experiences less than sixty percent of the sea-level dynamic pressure, which is why high-altitude cruise can achieve high true airspeed with modest structural loads.
+
+<InteractiveEquation
+  title="Speed of sound, Mach number, and dynamic pressure"
+  formula={String.raw`a=\sqrt{\gamma R T},\qquad V=Ma,\qquad q=\tfrac12\rho V^2=\tfrac12\gamma p M^2,\qquad \rho=\frac{p}{RT}`}
+  symbols={[
+    { symbol: 'h', label: 'Altitude', meaning: 'Geopotential altitude from sea level to 20 kilometres. Temperature follows the tropospheric lapse rate to 11 kilometres and is constant at 216.65 kelvin thereafter.' },
+    { symbol: 'M', label: 'Mach number', meaning: 'Ratio of true airspeed to local speed of sound. The slider runs from 0 to 3, covering subsonic, transonic, and low supersonic flight.' },
+    { symbol: 'a', label: 'Speed of sound', meaning: 'Equals the square root of gamma R T. It is 340.29 metres per second at sea level and 295.07 metres per second in the isothermal layer.' },
+    { symbol: 'V', label: 'True airspeed', meaning: 'V equals M times a. At a fixed Mach number it is smaller at altitude because the air is colder and sound travels more slowly.' },
+    { symbol: 'q', label: 'Dynamic pressure', meaning: 'One half density times velocity squared, equivalent to one half gamma p M squared. It sets the aerodynamic load scale for lift and drag.' },
+  ]}
+  controls={[
+    { key: 'h', label: 'Altitude h', min: 0, max: 20, step: 0.1, defaultValue: 5, unit: 'km', format: (v) => v.toFixed(1) },
+    { key: 'M', label: 'Mach number M', min: 0, max: 3, step: 0.05, defaultValue: 0.8 },
+  ]}
+  readout={(v) => {
+    const R = 287.05;
+    const g0 = 9.80665;
+    const gam = 1.4;
+    const T0 = 288.15;
+    const p0 = 101325;
+    const L = 0.0065;
+    const exp = g0 / (R * L);
+    const hm = v.h * 1000;
+    let T;
+    let p;
+    if (hm > 11000) {
+      T = 216.65;
+      const p11 = p0 * Math.pow(216.65 / T0, exp);
+      p = p11 * Math.exp((-g0 * (hm - 11000)) / (R * 216.65));
+    } else {
+      T = T0 - L * hm;
+      p = p0 * Math.pow(T / T0, exp);
+    }
+    const rho = p / (R * T);
+    const a = Math.sqrt(gam * R * T);
+    const V = v.M * a;
+    const q = 0.5 * rho * V * V;
+    const qOverP = q / p;
+    return [
+      { label: 'Temperature T', value: T.toFixed(2) + ' K', tone: 'accent' },
+      { label: 'Speed of sound a', value: a.toFixed(2) + ' m/s', tone: 'green' },
+      { label: 'True airspeed V = Ma', value: V.toFixed(1) + ' m/s (' + (V * 3.6).toFixed(0) + ' km/h)' },
+      { label: 'Static pressure p', value: (p / 1000).toFixed(3) + ' kPa' },
+      { label: 'Density ρ', value: rho.toFixed(4) + ' kg/m³' },
+      { label: 'Dynamic pressure q', value: (q / 1000).toFixed(3) + ' kPa' },
+      { label: 'q / p = 0.7 M²', value: qOverP.toFixed(4) },
+    ];
+  }}
+  note="At the default h = 5 km and M = 0.8, the readout gives T = 255.65 K, a = 320.53 m/s, V = 256.4 m/s (about 923 km/h), p = 54.020 kPa, ρ = 0.7361 kg/m³, q = 24.201 kPa, and q/p = 0.4480. Raise altitude to 15 km at the same Mach number: a drops to 295.07 m/s, q falls to 5.396 kPa, yet q/p stays at 0.4480. Move the Mach slider and watch q grow with the square of M."
+/>
+
+Use the two sliders together. Hold Mach number at $0.8$ and raise altitude from sea level to five kilometres: $q$ falls from $45.39$ kilopascals to $24.20$ kilopascals, while $q/p$ remains $0.4480$. Continue to fifteen kilometres: $q$ falls to $5.396$ kilopascals, but $q/p$ is still $0.4480$ because it depends only on Mach number. Now hold altitude at five kilometres and increase Mach number from $0.8$ to $2.0$: the speed of sound stays $320.53$ metres per second, true airspeed doubles to $641.1$ metres per second, and dynamic pressure quadruples from $24.20$ kilopascals to $151.25$ kilopascals. Dynamic pressure is quadratic in Mach number at fixed altitude, so supersonic flight at low altitude carries large structural loads.
+
+## 5. Inside the live standard-atmosphere lab
+
+The interactive panel below is the Appendix D table in slider form. It opens in atmosphere mode, with an altitude slider from zero to twenty kilometres. The readouts show temperature in kelvin and degrees Celsius, pressure in kilopascals, density in kilograms per cubic metre, the ratios $p/p_0$ and $\rho/\rho_0$, the speed of sound, and a pressure-altitude estimate. The blue curve plots $p/p_0$ against altitude, and the blue dot marks the current altitude.
+
+<AerodynamicsExplorer mode="atmosphere" title="ISA standard atmosphere, SI units" subtitle="Move the altitude slider from sea level to twenty kilometres and watch temperature, pressure, density, and speed of sound follow the tropospheric and isothermal layers." />
+
+Start at the default altitude of five kilometres and confirm the readouts: $T=255.65$ kelvin ($-17.50$ degrees Celsius), $p=54.020$ kilopascals, $\rho=0.7361$ kilograms per cubic metre, $a=320.53$ metres per second, $p/p_0=0.5331$, and the pressure-altitude readout returns about $5.00$ kilometres, consistent with the input. Now raise the slider to eleven kilometres. Temperature reaches $216.65$ kelvin, pressure is $22.632$ kilopascals, density is $0.3639$ kilograms per cubic metre, and speed of sound is $295.07$ metres per second. Continue to twenty kilometres: temperature and speed of sound stay fixed, while pressure falls to $5.475$ kilopascals and density to $0.0880$ kilograms per cubic metre. The curve is steepest near the ground and flattens as pressure approaches a small fraction of sea-level pressure, which is exactly the visual signature of an exponential decay in the isothermal layer and of a power law in the troposphere.
+
+The pressure-altitude readout in the lab uses the tropospheric inversion with the conventional rounded exponent and constant. At the default five kilometres it returns $4.99996$ kilometres, essentially the input altitude, because the input lies in the troposphere where the inversion is exact for this model. Use the lab alongside the first interactive equation: the lab gives the overall picture and the pressure-altitude conversion, while the interactive equation reports temperature in Celsius, more digits on the ratios, and the layer label. If you want to check a single row of Appendix D, set the slider to that altitude and compare each readout to the table.
+
+## 6. Limits, misconceptions, and counterexamples
+
+The standard atmosphere is a piecewise model, and its qualitative behavior changes at layer boundaries. Below eleven kilometres, temperature, pressure, density, and speed of sound all decrease with altitude. Between eleven and twenty kilometres, temperature and speed of sound are constant while pressure and density decrease exponentially. Recognizing which quantity is controlled by temperature and which by hydrostatic integration prevents a large class of errors.
+
+<Misconception belief="The speed of sound keeps decreasing above eleven kilometres because pressure and density keep decreasing, and the standard atmosphere is an accurate description of the actual air on any given day.">
+The speed of sound in a calorically perfect gas is $a=\sqrt{\gamma RT}$ and depends only on temperature, not on pressure or density separately. In the isothermal layer from eleven to twenty kilometres the temperature is fixed at $216.65$ kelvin, so the speed of sound is constant at $295.07$ metres per second even while pressure and density fall by more than a factor of four. The standard atmosphere is a defined reference model with fixed sea-level conditions and prescribed lapse rates; real air temperature, pressure, and density vary with weather, latitude, season, and humidity, so flight-test results are reduced to standard conditions for comparison rather than assumed to have occurred in them.
+</Misconception>
+
+<Counterexample title="An isothermal atmosphere at sea-level temperature would mispredict pressure at eleven kilometres">
+Suppose someone approximates the whole lowest eleven kilometres as isothermal at $288.15$ kelvin, using the scale height $H=RT_0/g=8434.4$ metres. The predicted pressure at eleven kilometres would be $p_0\exp(-11000/8434.4)=0.2710\,p_0$. The standard-atmosphere value is $0.2234\,p_0$. The isothermal estimate is about twenty-one percent too high, because the real troposphere cools with altitude and cold air is denser, so pressure falls more rapidly than the constant-temperature exponential predicts. The error is not small: at eleven kilometres it corresponds to a pressure difference of about $48$ hectopascals, enough to shift a pressure altitude by hundreds of metres. The tropospheric power law is not a cosmetic correction; it is required for accurate table values.
+</Counterexample>
+
+<Why question="Why does the temperature profile determine pressure and density through the hydrostatic equation, and why is the standard atmosphere built from layers?">
+  <WhyLevel title="Intuition" depth={1}>
+    Air pressure at any altitude is the weight of the column of air above per unit area. How quickly that weight decreases as you climb depends on how much mass each thin slab contains, which is its density. Density is set by pressure and temperature through the ideal gas law: cold air is denser, so a cold layer packs more mass into each metre of altitude and pressure falls faster there. If temperature changes with height, the pressure profile is a power law; if temperature is constant, the profile is exponential. The standard atmosphere uses layers because the real atmosphere has regions dominated by different physics: a convectively mixed lower atmosphere with a roughly constant lapse rate, a stable isothermal lower stratosphere, and higher layers where ozone absorption and other processes warm the air. Within each layer, a constant lapse rate makes the math exact and simple.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Hydrostatic balance says $dp/dh=-\rho g$ and the ideal-gas law says $\rho=p/(RT)$. Eliminating density gives $dp/p=-(g/R)\,dh/T(h)$. The right side is a known function of altitude once $T(h)$ is prescribed. For a linear profile $T=T_0-Lh$, the substitution $dh=-dT/L$ turns the equation into $dp/p=(g/(RL))\,dT/T$, whose integral is a power law. For constant temperature the right side is constant and the integral is exponential. Density follows algebraically from the ideal gas law. The boundary values at each layer base are obtained by evaluating the previous layer's formulas at the top of that layer, which makes pressure continuous across layer boundaries. Temperature is defined continuously as well, though its slope changes at each boundary. The pressure altitude formula is simply the algebraic inverse of the tropospheric power law.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: piecewise barometric profile and geopotential altitude" depth={3}>
+    The standard atmosphere is a piecewise-defined function whose state vector $(T,p,\rho)$ is obtained by integrating the system $dT/dh=-L$, $dp/dh=-pg/(RT)$ with piecewise constant $L$ and $g$ fixed by the geopotential coordinate. At a layer boundary $h_b$, the value $T_b$ is continuous and $p_b$ is the value of the previous layer at that altitude. The solution can be written uniformly using the barometric formula with a lapse rate: for nonzero $L$, $p/p_b=(T/T_b)^{g/(RL)}$; for zero $L$, the exponential is the continuous limit as $L$ tends to zero. The hydrostatic and ideal-gas equations imply that $d\ln p/dh=-g/(RT)$, so the local logarithmic slope of pressure is controlled entirely by the inverse temperature. Density is recovered from the equation of state and satisfies the same barometric shape with a shifted exponent. The model is thermodynamically consistent and defines a monotone pressure-altitude map on the troposphere, which is why altimetry can invert it.
+  </WhyLevel>
+  <WhyLevel title="Research connections: real atmospheres, other planets, and numerical models" depth={4}>
+    The International Standard Atmosphere is a reference, not a forecast. Numerical weather prediction models solve the primitive equations on a rotating sphere and assimilate observations to produce realistic three-dimensional fields of temperature, pressure, and humidity; their vertical coordinates are often terrain-following or pressure-based, and their near-surface lapse rates vary with surface heating and moisture rather than following the fixed standard value. Aircraft performance and flight-test reduction still use the standard atmosphere because it provides a common denominator. For Mars, Titan, Venus, and gas giants, space agencies define separate standard atmospheres with different surface pressures, temperatures, gas constants, and scale heights. In all of these settings, the hydrostatic integration and ideal-gas relation used in Appendix D remain the first model to compute and the baseline against which more detailed data are compared.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The standard atmosphere model in the troposphere and lower stratosphere is the unique solution of the hydrostatic equation and ideal-gas law with the prescribed piecewise-linear temperature profile and the stated sea-level boundary values. Pressure and density are positive and continuous across the layer boundary at eleven kilometres, temperature is continuous with a slope discontinuity, and the pressure-altitude map is strictly monotone in the troposphere because $dp/dh=-\rho g$ is negative. The speed of sound and all isentropic ratios follow algebraically from temperature and pressure. The model assumes constant gravitational acceleration and dry air with constant gas constant and specific-heat ratio; these assumptions are accurate enough for the reference table over the stated altitude range but must be replaced by variable properties, humidity corrections, or measured profiles when higher precision or real atmospheric conditions are needed.
+</Rigor>
+
+## 7. Where the standard atmosphere is used
+
+<Research>
+The standard atmosphere is the common coordinate system of aeronautical engineering. Wind tunnels report Mach number, dynamic pressure, and Reynolds number using standard-atmosphere density and sound speed so that tests at different locations can be compared. Flight-test organizations reduce measured altitude, airspeed, engine thrust, and fuel flow to standard conditions using the same formulas. Aircraft performance manuals tabulate takeoff, climb, cruise, and landing data as functions of pressure altitude and temperature deviation from the standard atmosphere.
+
+Altimetry and air-data systems use the standard pressure law directly. A pressure altimeter measures static pressure and displays the altitude at which the standard atmosphere has that pressure. When the local sea-level pressure differs from $101325$ pascals, the pilot sets the altimeter reference to the local altimeter setting, which shifts the pressure-altitude curve to the actual pressure at sea level. Modern air-data computers combine static pressure, total pressure, and static air temperature to compute Mach number, true airspeed, and dynamic pressure, and they use the standard-atmosphere relations as their internal model. Errors in static pressure measurement, ice-blocked ports, or temperature probes propagate through these formulas, which is why understanding the model is part of understanding the instruments.
+
+Beyond aviation, standard-atmosphere profiles initialize computational simulations, define the environment for high-altitude balloons and solar aircraft, and provide the boundary conditions for reentry trajectories. Earth's standard atmosphere stops being a continuum model at very high altitude, where the mean free path becomes comparable to vehicle dimensions, and rarefied-gas or free-molecular methods must be used. Other planets require their own standard models: Mars has a thin carbon-dioxide atmosphere with surface pressure roughly six hundred pascals, Titan has a thick nitrogen atmosphere with a much larger scale height, and Venus has a dense carbon-dioxide atmosphere with a surface pressure about ninety times Earth's. Each model is built from the same hydrostatic and ideal-gas principles, with different surface constants, gas properties, and temperature profiles.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-appD-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={35.5994}
+  tolerance={0.02}
+  unit="kPa"
+  hints={[
+    'Use the tropospheric pressure law p/p₀ = (T/T₀)^(g/(RL)) with T = 288.15 − 0.0065(8000) and γ-independent constants.',
+    'For SI air properties, g/(RL) = 5.25593 and T/T₀ = 236.15/288.15 = 0.81954.',
+    'Multiply the ratio by p₀ = 101.325 kPa and give the result in kilopascals.',
+  ]}
+  solution={String.raw`At $h=8$ kilometres the tropospheric temperature is $T=288.15-0.0065(8000)=288.15-52=236.15$ kelvin. The temperature ratio is $236.15/288.15=0.81954$. With $g/(RL)=9.80665/(287.05\times0.0065)=5.25593$, the pressure ratio is $0.81954^{5.25593}=0.35134$. Multiplying by sea-level pressure gives $p=101.325(0.35134)=35.599$ kilopascals. The Appendix D row near eight kilometres lists about $35.6$ kilopascals, which matches. The density at the same altitude is $p/(RT)=35599/(287.05\times236.15)=0.5252$ kilograms per cubic metre, and the speed of sound is $\sqrt{1.4(287.05)(236.15)}=308.06$ metres per second.`}
+  wrongAnswers={[
+    { value: 39.24, explanation: 'This comes from treating the whole troposphere as isothermal at 288.15 kelvin with scale height 8434 metres. The troposphere cools with altitude, so pressure falls faster than that exponential predicts.' },
+    { value: 83.03, explanation: 'This is p₀ times T/T₀ without the exponent g/(RL). Forgetting the power-law exponent turns the pressure profile into a linear function of temperature.' },
+    { value: 43.44, explanation: 'This uses the density exponent g/(RL) − 1 = 4.25593 instead of the pressure exponent 5.25593, so it effectively computes p₀ times the density ratio.' },
+  ]}
+>
+Using the International Standard Atmosphere in SI units, compute the pressure at an altitude of $8$ kilometres in kilopascals. Give the answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-appD-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Temperature is constant at 216.65 K while pressure and density continue to decrease exponentially with altitude.',
+    'Temperature continues to decrease at 6.5 K per kilometre while pressure decreases exponentially.',
+    'Temperature increases with altitude while density stays constant.',
+    'Temperature is constant and the speed of sound decreases in proportion to the falling pressure.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The constant lapse rate of 6.5 K per kilometre applies only in the troposphere, from sea level to 11 kilometres. Above 11 kilometres the standard model holds temperature at 216.65 K.',
+    2: 'Temperature does not rise until above 20 kilometres in the standard atmosphere, and density decreases rather than staying constant. Throughout 11 to 20 km the temperature is constant.',
+    3: 'The speed of sound depends on temperature, not on pressure. Since temperature is constant at 216.65 K, the speed of sound stays at about 295.07 m/s even as pressure falls.',
+  }}
+  hints={[
+    'Identify which ISA layer lies between 11 and 20 kilometres and what its temperature profile is.',
+    'Recall that the speed of sound is a function of temperature alone for a calorically perfect gas.',
+  ]}
+  solution={String.raw`Between eleven and twenty kilometres the International Standard Atmosphere is isothermal at $216.65$ kelvin, the tropopause temperature reached at the top of the troposphere. With temperature constant, hydrostatic balance and the ideal-gas law give exponential pressure decay with scale height $H=RT/g=6341.6$ metres, and density decays with the same exponential because $\rho=p/(RT)$. The speed of sound $a=\sqrt{\gamma RT}$ is therefore constant at about $295.07$ metres per second. Temperature does not decrease further until the model's higher layers, and above twenty kilometres it actually increases to thirty-two kilometres. Only the first choice is correct.`}
+>
+Which statement correctly describes the International Standard Atmosphere between 11 and 20 kilometres?
+</Exercise>
+
+<Exercise
+  id="aero-appD-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from hydrostatic balance dp/dh = −ρg and the ideal-gas law p = ρRT.',
+    'Write the tropospheric temperature as T = T₀ − Lh, so dh = −dT/L, and separate variables.',
+    'Integrate dp/p = (g/(RL)) dT/T from sea level to altitude h, then use ρ = p/(RT) to get the density law.',
+  ]}
+  solution={String.raw`Hydrostatic balance is $dp/dh=-\rho g$, and the ideal-gas law gives $\rho=p/(RT)$. Substituting for $\rho$ and dividing by $p$ separates the variables: $dp/p=-g\,dh/(RT)$. In the troposphere $T=T_0-Lh$ with constant $L$, so $dT=-L\,dh$ and $dh=-dT/L$. Substituting gives $dp/p=(g/(RL))\,dT/T$. Integrate from sea level, where $p=p_0$ and $T=T_0$, to altitude $h$, where the state is $(p,T)$: $\int_{p_0}^{p}dp'/p'=(g/(RL))\int_{T_0}^{T}dT'/T'$, so $\ln(p/p_0)=(g/(RL))\ln(T/T_0)$. Exponentiating both sides gives $p/p_0=(T/T_0)^{g/(RL)}$. For density, take the ratio of the ideal-gas law at altitude to its sea-level value: $\rho/\rho_0=(p/p_0)/(T/T_0)=(T/T_0)^{g/(RL)-1}$. With $g=9.80665$, $R=287.05$, and $L=0.0065$, the pressure exponent is $5.25593$ and the density exponent is $4.25593$. The derivation assumes constant $g$, constant $R$, and a constant lapse rate over the layer, which are the defining assumptions of the tropospheric standard atmosphere.`}
+>
+Derive the tropospheric pressure and density profiles $p/p_0=(T/T_0)^{g/(RL)}$ and $\rho/\rho_0=(T/T_0)^{g/(RL)-1}$ from hydrostatic balance, the ideal-gas law, and the linear temperature profile $T=T_0-Lh$.
+</Exercise>
+
+<Exercise
+  id="aero-appD-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={24.2008}
+  tolerance={0.05}
+  unit="kPa"
+  hints={[
+    'First find T at 5 km from T = T₀ − Lh, then p from the tropospheric power law with p₀ = 101.325 kPa.',
+    'Compute density from ρ = p/(RT) and speed of sound from a = √(γRT), then V = Ma and q = ½ρV².',
+    'Alternatively use q = ½γpM² with γ = 1.4, p in pascals, and convert to kilopascals.',
+  ]}
+  solution={String.raw`At $h=5$ kilometres, $T=288.15-0.0065(5000)=255.65$ kelvin. The pressure ratio is $(255.65/288.15)^{5.25593}=0.53313$, so $p=101.325(0.53313)=54.020$ kilopascals. The speed of sound is $a=\sqrt{1.4(287.05)(255.65)}=320.53$ metres per second, so at Mach $0.8$ the true airspeed is $V=0.8(320.53)=256.42$ metres per second. Density is $p/(RT)=54020/(287.05\times255.65)=0.73612$ kilograms per cubic metre. Dynamic pressure is $q=\tfrac12\rho V^2=0.5(0.73612)(256.42^2)=24200.8$ pascals, or $24.201$ kilopascals. As a check, $q=\tfrac12\gamma pM^2=0.5(1.4)(54019.55)(0.64)=24200.8$ pascals, which matches.`}
+  wrongAnswers={[
+    { value: 45.3936, explanation: 'This is the sea-level dynamic pressure at Mach 0.8. Density and pressure are much lower at five kilometres, so q must be smaller.' },
+    { value: 37.8100, explanation: 'This uses the speed of sound (Mach one) instead of 0.8 times the speed of sound, so it overestimates velocity and dynamic pressure by a factor of 1/0.64.' },
+    { value: 48.4015, explanation: 'This is twice the correct dynamic pressure, as if the factor one half in q = ½ρV² were omitted.' },
+  ]}
+>
+Find the dynamic pressure in kilopascals for an aircraft flying at Mach $0.8$ at an altitude of $5$ kilometres in the International Standard Atmosphere. Give the answer to three decimal places.
+</Exercise>
+
+## 9. Synthesis
+
+The Appendix D standard atmosphere is a layered hydrostatic model. Sea-level constants fix temperature, pressure, and density; a prescribed lapse rate fixes temperature at every altitude; hydrostatic balance and the ideal-gas law then determine pressure and density. In the troposphere the temperature falls linearly, producing power laws for pressure and density with exponents $g/(RL)$ and $g/(RL)-1$. Above eleven kilometres the temperature is constant, so pressure and density decay exponentially with the scale height $RT/g$, and the speed of sound stays fixed.
+
+The same state variables connect the atmosphere to flight. Speed of sound depends only on temperature, true airspeed is Mach number times sound speed, and dynamic pressure is one half density times speed squared or equivalently one half $\gamma p M^2$. The ratio $q/p=0.7M^2$ depends only on Mach number, while $q$ itself falls in proportion to static pressure as altitude increases. The lab, the interactive equations, and the Appendix D table all express the same model; check any one against the others. Keep the model's status clear: it is a calibrated reference for comparing and designing vehicles, not a measurement of the actual atmosphere, and at very high altitude or on other planets its constants and layer structure must be replaced.
+
+<Synthesis title="Standard atmosphere in SI units at a glance">
+- **Sea-level reference:** $T_0=288.15$ K, $p_0=101325$ Pa, $\rho_0=1.2250$ kg/m³, $g_0=9.80665$ m/s², $R=287.05$ J/(kg·K), $\gamma=1.4$.
+- **Troposphere (0–11 km):** $T=T_0-Lh$ with $L=0.0065$ K/m; $p/p_0=(T/T_0)^{g/(RL)}$ with exponent $5.25593$; $\rho/\rho_0=(T/T_0)^{g/(RL)-1}$ with exponent $4.25593$.
+- **Isothermal lower stratosphere (11–20 km):** $T=216.65$ K; $p=p_b\exp[-g(h-h_b)/(RT_b)]$ with scale height $H=6341.6$ m; density follows the same exponential.
+- **Altitude benchmarks:** at 5 km, $T=255.65$ K, $p=54.020$ kPa, $\rho=0.7361$ kg/m³, $a=320.53$ m/s; at 11 km, $p=22.632$ kPa, $a=295.07$ m/s; at 20 km, $p=5.475$ kPa, $\rho=0.0880$ kg/m³, $a=295.07$ m/s.
+- **Flight quantities:** $a=\sqrt{\gamma RT}$, $V=Ma$, $q=\tfrac12\rho V^2=\tfrac12\gamma pM^2$, and $q/p=0.7M^2$ at $\gamma=1.4$; pressure altitude in the troposphere is $h_p=(T_0/L)[1-(p/p_0)^{RL/g}]$.
+- **Model status:** a dry, motionless, calorically perfect reference atmosphere with prescribed layers; real weather, humidity, higher layers, and other planets differ.
+</Synthesis>

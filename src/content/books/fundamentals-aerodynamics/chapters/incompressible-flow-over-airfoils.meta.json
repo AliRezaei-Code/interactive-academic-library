@@ -1,0 +1,145 @@
+{
+  "id": "incompressible-flow-over-airfoils",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Incompressible Flow over Airfoils: Thin-Airfoil Theory, Circulation, and the Center of Pressure",
+  "subtitle": "Airfoil geometry, the vortex sheet, the Kutta condition, and how thin-airfoil theory produces lift slope 2π, camber corrections, and the quarter-chord aerodynamic center",
+  "chapterLabel": "Chapter 4 · Sections 4.1–4.17",
+  "pageRefs": "pp. 338–435 (ch. 4: §§4.1–4.17, Problems p. 432)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "4"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Two-dimensional potential flow: velocity potential, stream function, Laplace's equation, and Bernoulli's equation"
+    },
+    {
+      "label": "Elementary planar flows and superposition: uniform flow, source, sink, doublet, and vortex"
+    },
+    {
+      "label": "Circulation and the Kutta–Joukowski theorem relating lift per unit span to bound circulation"
+    },
+    {
+      "label": "Single-variable calculus, radian measure, and the change of variable x = (c/2)(1 − cos θ)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "airfoil-geometry",
+      "label": "Airfoil geometry and angle of attack",
+      "description": "Chord line, mean camber line, thickness distribution, leading and trailing edges, NACA-style geometry parameters, and angle of attack measured in radians."
+    },
+    {
+      "id": "vortex-sheet",
+      "label": "The vortex sheet and flow tangency",
+      "description": "A continuous distribution of vorticity along the camber line whose induced velocity cancels the normal component of the freestream, expressed as a singular integral equation."
+    },
+    {
+      "id": "kutta-condition",
+      "label": "The Kutta condition and circulation",
+      "description": "Smooth flow leaving a sharp trailing edge fixes the circulation of the lifting flow; Kelvin's theorem and the starting vortex explain how that circulation is established."
+    },
+    {
+      "id": "thin-airfoil-symmetric",
+      "label": "Thin-airfoil theory for the symmetric airfoil",
+      "description": "This chapter's central model: a flat plate at small angle of attack produces γ(θ) = 2αV∞(1+cosθ)/sinθ, Γ = παcV∞, Cl = 2πα, and lift at the quarter chord."
+    },
+    {
+      "id": "cambered-airfoil",
+      "label": "The cambered thin airfoil",
+      "description": "Fourier coefficients of the camber-line slope produce the zero-lift angle, lift slope 2π, and a quarter-chord pitching moment set by camber alone."
+    },
+    {
+      "id": "center-of-pressure-aerodynamic-center",
+      "label": "Center of pressure versus aerodynamic center",
+      "description": "The center of pressure is where the resultant lift acts and moves with angle of attack; the aerodynamic center is where the pitching moment is independent of angle of attack, at the quarter chord in thin-airfoil theory."
+    }
+  ],
+  "objectives": [
+    "Describe an airfoil by chord, camber line, thickness, and angle of attack, and interpret NACA-style geometry codes.",
+    "Explain how the Kutta condition selects a unique circulation and how Kelvin's theorem connects bound circulation to a starting vortex.",
+    "Derive and apply the symmetric thin-airfoil results Cl = 2πα, Γ = παcV∞, and quarter-chord center of pressure.",
+    "Compute the zero-lift angle, quarter-chord pitching moment, and center of pressure of a cambered thin airfoil from its camber-line slope.",
+    "Distinguish center of pressure from aerodynamic center, and identify where thickness, viscosity, and stall invalidate thin-airfoil theory."
+  ],
+  "definitions": [
+    {
+      "term": "Airfoil chord, camber, and thickness",
+      "symbol": "c,\\ z(x),\\ t(x)",
+      "meaning": "The chord c is the straight segment from the leading edge to the trailing edge. The mean camber line z(x) is the locus of midpoints between the upper and lower surfaces measured normal to the chord, and the thickness distribution t(x) is their separation. A NACA 2412 section has 2 percent camber located at 40 percent chord and a maximum thickness of 12 percent chord."
+    },
+    {
+      "term": "Lift and pitching-moment coefficients",
+      "symbol": "C_l = \\frac{L'}{q_\\infty c},\\quad C_m = \\frac{M'}{q_\\infty c^2}",
+      "meaning": "Dimensionless loads per unit span, with q∞ = ½ρ∞V∞². The moment coefficient is referenced to a stated point: C_m,le about the leading edge, C_m,c/4 about the quarter chord. Positive lift is perpendicular to V∞; the sign convention used here takes a positive moment as nose-up."
+    },
+    {
+      "term": "Vortex sheet strength",
+      "symbol": "\\gamma(s)",
+      "meaning": "Circulation per unit length along a curve, with units of velocity. At a point on the sheet, the tangential velocity jumps by γ across the sheet while the normal velocity is continuous. The total circulation around the sheet is Γ = ∫ γ ds."
+    },
+    {
+      "term": "Kutta condition",
+      "symbol": "\\gamma(TE) = 0",
+      "meaning": "For a sharp trailing edge, the flow must leave smoothly with finite velocity, so the vortex-sheet strength vanishes at the trailing edge. This condition selects the amount of circulation around the airfoil from the otherwise undetermined family of lifting potential flows."
+    },
+    {
+      "term": "Center of pressure",
+      "symbol": "\\frac{x_{cp}}{c} = -\\frac{C_{m,le}}{C_l} = \\frac{1}{4} - \\frac{C_{m,c/4}}{C_l}",
+      "meaning": "The chordwise point at which the resultant lift alone exerts the same moment about the leading edge as the full pressure distribution. It is defined only when C_l is nonzero; for a cambered airfoil it moves with angle of attack and diverges at zero lift."
+    },
+    {
+      "term": "Aerodynamic center",
+      "symbol": "x_{ac},\\quad \\left.\\frac{\\partial C_m}{\\partial \\alpha}\\right|_{x_{ac}} = 0",
+      "meaning": "The reference point about which the pitching-moment coefficient does not change with angle of attack. Thin-airfoil theory places it at the quarter chord, c/4, where the quarter-chord moment coefficient C_m,c/4 = (π/4)(A2 − A1) depends only on camber."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Symmetric thin-airfoil lift",
+      "latex": "C_l = 2\\pi\\alpha",
+      "note": "Valid for small angle of attack in radians on a thin symmetric airfoil in incompressible inviscid flow; the lift slope is 2π per radian, about 0.11 per degree."
+    },
+    {
+      "label": "Vortex-sheet strength on a symmetric thin airfoil",
+      "latex": "\\gamma(\\theta) = 2\\alpha V_\\infty\\,\\frac{1+\\cos\\theta}{\\sin\\theta}, \\qquad x = \\frac{c}{2}(1-\\cos\\theta)",
+      "note": "The sheet strength is singular at the leading edge (θ → 0) and vanishes at the trailing edge (θ → π), where the Kutta condition is enforced."
+    },
+    {
+      "label": "Zero-lift angle of a cambered thin airfoil",
+      "latex": "\\alpha_{L=0} = -\\frac{1}{\\pi}\\int_0^\\pi \\frac{dz}{dx}(1-\\cos\\theta_0)\\,d\\theta_0",
+      "note": "The camber-line slope dz/dx is evaluated at x = (c/2)(1 − cos θ0); positive camber makes α_L=0 negative."
+    },
+    {
+      "label": "Cambered thin-airfoil lift and quarter-chord moment",
+      "latex": "C_l = 2\\pi\\left(\\alpha-\\alpha_{L=0}\\right), \\qquad C_{m,c/4} = \\frac{\\pi}{4}\\left(A_2-A_1\\right)",
+      "note": "The lift slope remains 2π regardless of camber; the quarter-chord moment coefficient is independent of α because camber fixes A1 and A2."
+    },
+    {
+      "label": "Center of pressure and aerodynamic center",
+      "latex": "\\frac{x_{cp}}{c} = \\frac{1}{4} - \\frac{C_{m,c/4}}{C_l}, \\qquad x_{ac} = \\frac{c}{4}",
+      "note": "Center of pressure moves as lift changes; in thin-airfoil theory the aerodynamic center is fixed at the quarter chord."
+    },
+    {
+      "label": "Kutta–Joukowski theorem",
+      "latex": "L' = \\rho_\\infty V_\\infty \\Gamma",
+      "note": "Lift per unit span equals density times freestream speed times bound circulation; the direction is perpendicular to V∞ and follows from the sheet sign convention."
+    }
+  ],
+  "researchConnections": [
+    "Aerodynamic shape optimization uses thin-airfoil trends as a fast starting point while adjoint CFD and surrogate models refine camber, thickness, and twist for a specific Reynolds and Mach number.",
+    "Wind-turbine and small-drone blade design depends on low-Reynolds-number airfoil families, laminar-to-turbulent transition control, and panel or vortex methods whose circulation logic descends directly from the vortex-sheet formulation.",
+    "Machine-learning surrogates predict lift, drag, and pressure distributions from geometry and operating conditions, while physics-constrained formulations keep flow tangency, the Kutta condition, and conservation laws explicit."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "incompressible-flow-over-airfoils",
+  "status": "implemented"
+}

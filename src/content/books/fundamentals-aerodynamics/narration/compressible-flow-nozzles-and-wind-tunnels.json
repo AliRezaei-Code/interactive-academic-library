@@ -1,0 +1,235 @@
+{
+  "lectureId": "compressible-flow-nozzles-and-wind-tunnels",
+  "bookId": "fundamentals-aerodynamics",
+  "chapterId": "compressible-flow-nozzles-and-wind-tunnels",
+  "title": "Nozzles, Diffusers, and Wind Tunnels: One-Dimensional Compressible Flow in Varying-Area Ducts",
+  "description": "A lecture on Chapter 10 of Anderson's Fundamentals of Aerodynamics: quasi-one-dimensional compressible flow, the area–Mach relation, choking and choked mass flow, nozzle operating regimes, diffuser pressure recovery, and supersonic wind-tunnel pressure ratios.",
+  "voice": "en_US-ryan-medium",
+  "voiceSettings": {
+    "lengthScale": 1.42,
+    "noiseScale": 0.55,
+    "noiseW": 0.7
+  },
+  "segments": [
+    {
+      "id": "s01-opening",
+      "title": "Reservoirs, throats, and back pressure",
+      "track": "opening",
+      "concepts": [
+        "quasi-one-dimensional-flow",
+        "area-mach-relation",
+        "choking"
+      ],
+      "widget": "AerodynamicsExplorer",
+      "controls": {
+        "notation": "The local Mach number compares flow speed to sound speed. The throat area is called A star, and the reservoir pressure and temperature are called p zero and T zero. The pressure outside the nozzle exit is the back pressure.",
+        "why": "A nozzle converts pressure in a reservoir into flow speed. A supersonic nozzle must narrow to a throat and then widen, and the throat fixes the mass flow once the flow there becomes sonic."
+      },
+      "text": "A jet engine, a rocket motor, and a supersonic wind tunnel all turn a pressure difference into a controlled stream. The hardware that does the work is a duct whose cross-sectional area changes along its length. In a garden hose, squeezing the flow makes it faster. That intuition holds for slow flow, and it fails once the flow is supersonic. A supersonic nozzle must first narrow to a throat and then widen, and once the throat reaches Mach one, the mass flow through the whole duct is fixed by the reservoir pressure, the reservoir temperature, and the throat area alone. In this lecture we will derive the relation between area, Mach number, and velocity, compute choked mass flow, classify what happens as back pressure falls, understand diffusers, and work out the pressure budget of a supersonic wind tunnel. Along the way we will use an interactive isentropic flow explorer that lets you move the Mach number across the sonic point and watch pressure, temperature, density, and area ratio respond live."
+    },
+    {
+      "id": "s02-intuition-nozzle",
+      "title": "The crowded corridor and the compressible reversal",
+      "track": "intuition",
+      "concepts": [
+        "quasi-one-dimensional-flow",
+        "area-mach-relation"
+      ],
+      "controls": {
+        "example": "At Mach one the area ratio reaches its minimum value of one. At Mach two the area must be about one point six nine times the throat area, and at Mach two point five it must be about two point six four times the throat area.",
+        "why": "Below Mach one, density changes little and narrowing a duct speeds the flow. Above Mach one, speeding the flow requires a large pressure and density drop, so the duct must widen to make room for the expanding gas."
+      },
+      "text": "Picture a crowded corridor that narrows. People walking through the bottleneck must move faster, so velocity rises as area falls. That is the subsonic picture, where the air behaves almost like an incompressible crowd. Now picture a supersonic crowd. To make it move faster we must accelerate it, and accelerating a supersonic stream causes a large drop in pressure and therefore a large drop in density. Each kilogram of gas expands dramatically. To let that expanding gas pass, the corridor has to widen. The switch between the two behaviors occurs at Mach one, where the decrease of density with velocity exactly balances the increase of velocity. That balance is why a throat can pass only a limited mass flux per unit area, and why the same area ratio above one can correspond either to a slow subsonic flow or to a fast supersonic flow. The geometry alone cannot tell you which branch you are on; the pressure downstream decides."
+    },
+    {
+      "id": "s03-rigor-area",
+      "title": "Deriving the area–Mach relation",
+      "track": "rigor",
+      "concepts": [
+        "area-mach-relation",
+        "quasi-one-dimensional-flow"
+      ],
+      "equation": "\\frac{dA}{A}=(M^2-1)\\frac{dV}{V},\\qquad \\frac{A}{A^*}=\\frac{1}{M}\\left[\\frac{2}{\\gamma+1}\\left(1+\\frac{\\gamma-1}{2}M^2\\right)\\right]^{\\frac{\\gamma+1}{2(\\gamma-1)}}",
+      "controls": {
+        "notation": "Here A is local area, A star is the throat area where Mach equals one, V is velocity, M is Mach number, and gamma is the ratio of specific heats. For air gamma is approximately one point four.",
+        "proof": "Differentiate constant mass flow to get the fractional changes in density, area, and velocity summing to zero. Isentropic momentum and the definition of sound speed turn the density change into minus M squared times the fractional velocity change. Collecting terms gives the differential area relation, and integrating from Mach one at the throat gives the algebraic area–Mach relation."
+      },
+      "text": "Let us derive the central relation. Steady mass flow says density times area times velocity is constant. Taking logarithmic differentials, the fractional changes in density, area, and velocity add to zero. For inviscid isentropic flow along a streamline, momentum says pressure change equals minus density times velocity times velocity change. The sound speed squared is pressure change over density change at constant entropy, so the fractional density change equals minus M squared times the fractional velocity change. Substituting this into the continuity differential gives area change over area equals M squared minus one, times velocity change over velocity. Below Mach one the coefficient is negative, so area and velocity change in opposite directions. Above Mach one the coefficient is positive, so they change together. At Mach one the coefficient vanishes, and a finite velocity change requires zero area change. Using the constant stagnation temperature to relate velocity to Mach number, the equation separates and integrates from the throat, where area equals A star and Mach equals one. The result is the area–Mach relation. It equals one at Mach one, grows without bound as Mach number tends to zero, and gives two positive Mach numbers for every area ratio greater than one."
+    },
+    {
+      "id": "s04-rigor-choking",
+      "title": "Choked mass flow from the sonic throat",
+      "track": "rigor",
+      "concepts": [
+        "choking",
+        "quasi-one-dimensional-flow"
+      ],
+      "equation": "\\dot m=\\frac{p_0 A^*}{\\sqrt{T_0}}\\sqrt{\\frac{\\gamma}{R}}\\left(\\frac{2}{\\gamma+1}\\right)^{\\frac{\\gamma+1}{2(\\gamma-1)}},\\qquad \\dot m\\approx 0.0404\\,\\frac{p_0 A^*}{\\sqrt{T_0}}",
+      "controls": {
+        "notation": "Mass flow is m dot, p zero and T zero are reservoir stagnation pressure and temperature, A star is throat area, R is the specific gas constant, and gamma is the ratio of specific heats. With pressure in pascals, area in square metres, and temperature in kelvins, the result is in kilograms per second.",
+        "why": "At Mach one the mass flux per unit area reaches its maximum. Evaluating density times velocity times area using the sonic stagnation ratios gives a mass flow that depends only on reservoir conditions and throat area, not on back pressure."
+      },
+      "text": "Now evaluate the mass flow when the throat is sonic. At Mach one, the temperature ratio is two over gamma plus one, and the density ratio is two over gamma plus one raised to the power one over gamma minus one. The sonic velocity is the square root of gamma times R times the throat temperature. Multiplying density, velocity, and area gives the choked mass flow formula. For air with gamma one point four and gas constant two hundred eighty-seven, the coefficient works out to about zero point zero four zero four. A reservoir at one megapascal and five hundred kelvins with a throat of one thousandth of a square metre therefore passes about one point eight kilograms per second. Sea-level air with a throat of zero point zero one square metres passes about two point four kilograms per second. Notice what is absent from the formula: the back pressure, the length of the nozzle, and the shape of the diverging section. Once the throat is sonic, the duct is capacity limited. Lowering the back pressure further cannot increase the mass flow; it can only change where the pressure adjustment takes place."
+    },
+    {
+      "id": "s05-explorer",
+      "title": "Inside the isentropic flow explorer",
+      "track": "example",
+      "concepts": [
+        "area-mach-relation",
+        "choking"
+      ],
+      "widget": "AerodynamicsExplorer",
+      "equation": "M=2:\\quad p/p_0=0.1278,\\quad T/T_0=0.5556,\\quad A/A^*=1.688",
+      "controls": {
+        "example": "With the Mach slider at two, the explorer reads pressure ratio zero point one two seven eight, temperature ratio zero point five five five six, density ratio zero point two three zero zero, and area ratio one point six eight eight. At Mach zero point five the area ratio is one point three four zero.",
+        "why": "The area ratio is U-shaped in Mach number, with its minimum of one at the sonic point. Moving the slider across Mach one shows the two branches of the area–Mach relation on a single curve."
+      },
+      "text": "Let us inspect the isentropic mode of the aerodynamics explorer. The large plot shows static pressure, temperature, and density ratios as functions of Mach number, and the readout panel shows the current values plus the area ratio. Start the Mach slider at two. The readout gives static pressure at about twelve point eight percent of reservoir pressure, temperature at about fifty-five point six percent, density at about twenty-three percent, and area ratio one point six eight eight. That means the nozzle must expand to about one point seven times the throat area to reach Mach two. Now drag the slider down toward one. The area ratio falls to exactly one at the sonic point, while pressure ratio rises to zero point five two eight three. Continue below one to Mach zero point five: the area ratio climbs back to one point three four zero. The curve is U-shaped, so an area ratio of one point six eight eight corresponds both to Mach two and to a low subsonic Mach number near zero point three seven. The explorer keeps the reservoir ratios fixed and uses gamma one point four throughout. Use it to build intuition for which branch a nozzle must be on: if the flow is accelerating from a reservoir through a throat, the diverging section must carry the supersonic branch."
+    },
+    {
+      "id": "s06-worked",
+      "title": "Worked example: a shock-free converging–diverging nozzle",
+      "track": "example",
+      "concepts": [
+        "area-mach-relation",
+        "choking",
+        "nozzle-operating-regimes"
+      ],
+      "equation": "\\dot m=1.807\\ \\mathrm{kg/s},\\qquad M_e\\approx2.20,\\qquad p_e=93.96\\ \\mathrm{kPa},\\qquad T_e=254.4\\ \\mathrm{K}",
+      "controls": {
+        "example": "A reservoir at one megapascal and five hundred kelvins feeds a nozzle with throat area zero point zero zero one square metres and exit area zero point zero zero two square metres. The choked mass flow is one point eight zero seven kilograms per second, the supersonic exit Mach number is about two point two zero, the exit pressure is ninety-three point nine six kilopascals, and the exit temperature is two hundred fifty-four point four kelvins.",
+        "notation": "The area ratio at the exit is two. The area–Mach relation has two roots for this ratio: a supersonic root near two point two zero and a subsonic root near zero point three one. The shock-free design condition selects the supersonic root."
+      },
+      "text": "Here is a worked example. A reservoir at one megapascal and five hundred kelvins supplies a converging–diverging nozzle with throat area zero point zero zero one square metres and exit area zero point zero zero two square metres. The area ratio is two. First compute the choked mass flow: zero point zero four zero four times one million times zero point zero zero one, divided by the square root of five hundred. That gives one point eight zero seven kilograms per second. Next invert the area–Mach relation at an area ratio of two on the supersonic branch. Trying Mach two point two gives an area ratio of about two point zero zero five, and Mach two point one nine seven gives two point zero zero zero, so the exit Mach number is about two point two zero. The subsonic root is about zero point three zero six, which belongs to a higher-back-pressure operating condition. Now compute the exit pressure. One plus zero point two times Mach squared is one point nine six five. Raising that to the power minus three point five gives zero point zero nine three nine six, so the exit pressure is ninety-three point nine six kilopascals. The exit temperature is five hundred divided by one point nine six five, or two hundred fifty-four point four kelvins. As a check, the exit density is one point two eight six kilograms per cubic metre, the sound speed is three hundred nineteen point eight metres per second, and the velocity is about seven hundred two point five metres per second. Multiplying density, velocity, and exit area returns one point eight zero seven kilograms per second, matching the throat. The continuity check confirms that the area ratio and isentropic ratios were used consistently."
+    },
+    {
+      "id": "s07-diffusers",
+      "title": "Diffusers and the cost of a normal shock",
+      "track": "rigor",
+      "concepts": [
+        "diffusers",
+        "nozzle-operating-regimes"
+      ],
+      "equation": "\\left(\\frac{p_{02}}{p_{01}}\\right)_{M_1=2.5}=0.4990,\\qquad \\left(\\frac{p_{02}}{p_{01}}\\right)_{M_1=3}=0.3283",
+      "controls": {
+        "notation": "A diffuser converts kinetic energy into static pressure. Subsonic diffusion needs increasing area, while supersonic diffusion needs decreasing area down to a throat before the flow can be made subsonic.",
+        "why": "A normal shock loses stagnation pressure, and the loss grows rapidly with upstream Mach number. Supersonic diffusers therefore try to place the shock at the lowest possible Mach number."
+      },
+      "text": "A diffuser does the reverse of a nozzle: it slows the flow and raises static pressure. The area–Mach relation dictates its shape. A subsonic diffuser must widen. A supersonic diffuser must narrow to decelerate the flow toward Mach one, pass through a throat, and then, once the flow is subsonic, widen again to recover pressure. The unavoidable penalty is the shock or shock system that makes the transition from supersonic to subsonic flow. Across a normal shock at Mach two, the stagnation pressure drops to about seventy-two percent of its upstream value. At Mach two point five it drops to about fifty percent, and at Mach three to about thirty-three percent. That lost stagnation pressure cannot be recovered by any diffuser downstream. Real diffusers also fight boundary-layer growth and separation, especially when the area increases too quickly. A wide-angle diffuser is compact but inefficient. In supersonic inlets, a shock interacting with the boundary layer can separate the flow and cause the inlet to unstart, pushing the shock system upstream. The one-dimensional pressure recovery is therefore an optimistic limit that real hardware approaches only with careful contouring and flow control."
+    },
+    {
+      "id": "s08-windtunnel",
+      "title": "Supersonic wind-tunnel pressure ratios",
+      "track": "example",
+      "concepts": [
+        "supersonic-wind-tunnels",
+        "diffusers",
+        "choking"
+      ],
+      "equation": "\\frac{p_0}{p}=\\left(1+0.2M^2\\right)^{3.5},\\qquad \\frac{p_0}{p_b}=\\frac{p_{01}}{p_{02}}",
+      "controls": {
+        "example": "For a test-section Mach number of two point five with reservoir air at five hundred kilopascals and three hundred kelvins, the test section is at twenty-nine point three kilopascals and one hundred thirty-three kelvins. The reservoir-to-test pressure ratio is seventeen point one, and holding a normal shock at the test section requires a reservoir-to-back ratio of two point zero.",
+        "why": "The reservoir-to-test ratio sets the nozzle expansion, while the much smaller reservoir-to-back ratio reflects pressure recovery in the diffuser after the shock. Starting the tunnel requires a larger ratio than running it because the initial shock must be swallowed through the diffuser throat."
+      },
+      "text": "A supersonic wind tunnel combines a nozzle, a test section, and a diffuser. The nozzle expands reservoir air to the test-section Mach number. For Mach two point five, one plus zero point two times six point two five is two point two five, and raising two point two five to the three point five power gives a reservoir-to-test pressure ratio of seventeen point one. With a reservoir at five hundred kilopascals and three hundred kelvins, the test section sits at about twenty-nine point three kilopascals and one hundred thirty-three kelvins. That is cold: moisture would condense, so real tunnels dry the air, heat the reservoir, or use nitrogen. The diffuser recovers pressure after the test section, but a normal shock standing at the test section keeps only about zero point four nine nine of the stagnation pressure at Mach two point five. If the downstream diffuser then brings the subsonic flow to rest, the back pressure equals the post-shock stagnation pressure, so the reservoir-to-back-pressure ratio needed to hold that shock at the test section is only about two point zero. The nozzle expansion ratio is much larger because the low test-section pressure is produced by high velocity, not by a vacuum pump. Starting the tunnel is the harder part. Initially a strong shock tends to sit near the test section, and the diffuser throat must swallow it before the tunnel can run. That starting pressure ratio exceeds the running ratio, which is why variable diffuser throats and ejector stages are used."
+    },
+    {
+      "id": "s09-misconception",
+      "title": "Choking is a capacity limit, not a valve",
+      "track": "misconception",
+      "concepts": [
+        "choking",
+        "nozzle-operating-regimes"
+      ],
+      "controls": {
+        "example": "For a fixed throat area and reservoir state, the choked mass flow stays the same when back pressure is lowered. The shock in a diverging section moves downstream, and the exit jet eventually becomes underexpanded.",
+        "why": "The throat is sonic and passes the maximum possible mass flux per unit area. Back pressure changes where compression or expansion occurs, not how much mass enters the duct."
+      },
+      "text": "A common misconception is that once a nozzle throat chokes, lowering the back pressure further will increase the mass flow. It will not. The throat is sonic, and the mass flux at the throat is at its maximum for the given reservoir conditions. The choked mass flow depends on reservoir pressure, reservoir temperature, throat area, and gas properties, but not on back pressure. What back pressure controls is the pressure adjustment downstream. In a converging nozzle, lowering back pressure below the choking value produces expansion waves outside the exit. In a converging–diverging nozzle, it pulls a normal shock toward the exit, then removes the shock at the design condition, and finally produces an underexpanded jet with external expansion waves. A second misconception is that a diffuser must always widen. That is true only for subsonic flow. A supersonic diffuser must narrow to a throat, because the area–Mach relation changes sign at Mach one. Keeping these two facts straight prevents many sign errors in nozzle and inlet problems."
+    },
+    {
+      "id": "s10-research",
+      "title": "From characteristics to modern nozzle design",
+      "track": "research",
+      "concepts": [
+        "supersonic-wind-tunnels",
+        "diffusers",
+        "nozzle-operating-regimes"
+      ],
+      "controls": {
+        "applications": "The method of characteristics designs shock-free supersonic nozzle contours. Computational fluid dynamics resolves boundary layers, shock interactions, and three-dimensional corner flow. Optimization and surrogate models search contour families for rockets and wind tunnels.",
+        "why": "The one-dimensional relations fix throat area, mass flow, and exit area ratio. Detailed design must then manage boundary-layer blockage, shock-wave boundary-layer interaction, and off-design separation."
+      },
+      "text": "Modern nozzle design builds on the one-dimensional relations but does not stop there. The method of characteristics computes the wall contour that produces a uniform, shock-free supersonic exit flow by tracking Mach waves and canceling reflections. That contour becomes a starting point for computational fluid dynamics, which resolves the boundary layer, entropy layers, and three-dimensional flow near the walls. In rocket nozzles, the designer must balance performance at the design altitude against separation and side loads when the nozzle is overexpanded at lower ambient pressure. Supersonic wind tunnels face a related challenge when starting: the shock must be swallowed into the diffuser throat, and the boundary layer must survive the shock interaction without separating. Variable geometry, auxiliary ejectors, and real-time shock-position monitoring are used to reach and hold test conditions. Increasingly, adjoint optimization and machine-learning surrogates explore nozzle and inlet shapes quickly, with the choked mass flow and area ratios derived here acting as hard physical constraints."
+    },
+    {
+      "id": "s11-recall-q1",
+      "title": "Active recall: area–Mach relation and choking",
+      "track": "recall",
+      "concepts": [
+        "area-mach-relation",
+        "choking"
+      ],
+      "recall": {
+        "question": "Active recall. State the differential relation between area change and velocity change in quasi-one-dimensional compressible flow, explain the sign change at Mach one, and write the choked mass flow formula.",
+        "answer": "Area change over area equals M squared minus one times velocity change over velocity. Below Mach one the coefficient is negative, so a converging duct accelerates subsonic flow. Above Mach one it is positive, so a diverging duct accelerates supersonic flow. At Mach one the coefficient vanishes and the area must be stationary, which defines the throat. The choked mass flow equals p zero times A star divided by the square root of T zero, all multiplied by the square root of gamma over R and by two over gamma plus one raised to the power gamma plus one, divided by two times gamma minus one."
+      },
+      "text": "Active recall. State the differential relation between area change and velocity change in quasi-one-dimensional compressible flow, explain the sign change at Mach one, and write the choked mass flow formula. Pause the lecture and try to reproduce all three parts before hearing the answer."
+    },
+    {
+      "id": "s12-recall-a1",
+      "title": "Answer: area, velocity, and the sonic throat",
+      "track": "recall",
+      "concepts": [
+        "area-mach-relation",
+        "choking"
+      ],
+      "text": "The differential relation is area change over area equals M squared minus one times velocity change over velocity. It comes from differentiating constant mass flow and using isentropic momentum with the sound-speed definition. When Mach number is below one, M squared minus one is negative, so reducing area increases velocity. When Mach number is above one, M squared minus one is positive, so increasing area increases velocity. At Mach one the coefficient is zero, so a smooth flow with finite velocity change must have zero area change there. That stationary point must be a minimum to let the flow pass continuously from subsonic to supersonic, and it is the throat. Evaluating the mass flow at the sonic throat gives the choked formula: p zero times A star over the square root of T zero, multiplied by the square root of gamma over R and by two over gamma plus one raised to the power gamma plus one over two times gamma minus one. For air the numerical coefficient is about zero point zero four zero four, and the mass flow does not depend on back pressure."
+    },
+    {
+      "id": "s13-recall-q2",
+      "title": "Active recall: nozzle regimes and wind-tunnel ratios",
+      "track": "recall",
+      "concepts": [
+        "nozzle-operating-regimes",
+        "supersonic-wind-tunnels",
+        "diffusers"
+      ],
+      "recall": {
+        "question": "Active recall. Describe what happens in a converging–diverging nozzle as back pressure is lowered from reservoir pressure, and explain the difference between the reservoir-to-test-section pressure ratio and the shock-at-test-section pressure ratio in a supersonic wind tunnel.",
+        "answer": "At first the nozzle is subsonic everywhere. At the first critical back pressure the throat becomes sonic. Lowering back pressure further creates a normal shock in the diverging section, which moves toward the exit as back pressure falls. At the design back pressure the flow is shock-free and supersonic to the exit. Lower back pressure produces an underexpanded jet with external expansion waves, while higher back pressure produces external oblique shocks and then an internal shock. The reservoir-to-test-section ratio is the isentropic expansion ratio needed to reach test-section Mach number. The shock-at-test-section ratio is the much smaller reservoir-to-back-pressure ratio obtained from the post-shock stagnation pressure, because the diffuser converts surviving stagnation pressure into back pressure."
+      },
+      "text": "Active recall. Describe what happens in a converging–diverging nozzle as back pressure is lowered from reservoir pressure, and explain the difference between the reservoir-to-test-section pressure ratio and the shock-at-test-section pressure ratio in a supersonic wind tunnel. Think through the sequence of regimes before listening to the answer."
+    },
+    {
+      "id": "s14-recall-a2",
+      "title": "Answer: shocks, expansion, and pressure budgets",
+      "track": "recall",
+      "concepts": [
+        "nozzle-operating-regimes",
+        "supersonic-wind-tunnels",
+        "diffusers"
+      ],
+      "text": "Start with the back pressure equal to reservoir pressure: there is no flow. Lower it, and the nozzle is subsonic everywhere, with the throat approaching Mach one. At the first critical back pressure the throat becomes sonic and the mass flow is choked. Lower the back pressure a little more, and a normal shock forms in the diverging section. As back pressure falls, the shock moves downstream toward the exit, where the Mach number ahead of it is higher. At the design back pressure the shock disappears and the flow is isentropic and supersonic to the exit. Lowering back pressure below the design value gives an underexpanded jet with external expansion fans; raising it above the shock-at-exit value pushes a normal shock upstream into the nozzle, and just above the design value it gives external oblique shocks. The reservoir-to-test-section ratio is simply the isentropic pressure ratio one plus zero point two M squared raised to the three point five power. The shock-at-test-section ratio uses the stagnation pressure ratio across a normal shock: it is p one stagnation divided by p two stagnation, which is much smaller, about two at Mach two point five, because the downstream diffuser slows the flow and converts the remaining stagnation pressure into back pressure."
+    },
+    {
+      "id": "s15-synthesis",
+      "title": "Synthesis: area controls, throat limits, pressure recovery",
+      "track": "synthesis",
+      "concepts": [
+        "area-mach-relation",
+        "choking",
+        "nozzle-operating-regimes",
+        "diffusers",
+        "supersonic-wind-tunnels"
+      ],
+      "equation": "\\frac{A}{A^*}=\\frac{1}{M}\\left[\\frac{2+(\\gamma-1)M^2}{\\gamma+1}\\right]^{\\frac{\\gamma+1}{2(\\gamma-1)}},\\qquad \\dot m=0.040415\\,\\frac{p_0A^*}{\\sqrt{T_0}}",
+      "controls": {
+        "prerequisites": "Before moving on, make sure you can derive the area–Mach relation from continuity and isentropic momentum, compute choked mass flow, sketch the nozzle operating regimes as back pressure falls, and evaluate the pressure ratio and normal-shock recovery of a supersonic wind tunnel.",
+        "why": "The same area–Mach relation explains nozzles, diffusers, and wind tunnels. Choking fixes the mass flow, while shocks fix the stagnation-pressure loss and therefore the pressure budget."
+      },
+      "text": "Let us bring the chapter together. Continuity and isentropic momentum combine into the relation that area change over area equals M squared minus one times velocity change over velocity. Below Mach one, convergence accelerates the flow; above Mach one, divergence accelerates it; at Mach one the area is stationary and minimal. Integrating from the throat gives the area–Mach relation, which is one at the throat and has two branches for every larger area ratio. Choking turns that throat into a capacity limit: once it is sonic, the mass flow is fixed by reservoir pressure, reservoir temperature, and throat area. In a converging–diverging nozzle, back pressure chooses among subsonic diffusion, a shock in the diverging section, shock-free supersonic design flow, and external expansion or compression waves. A diffuser reverses the nozzle task, with the same Mach-dependent area rule and a severe penalty from normal-shock stagnation-pressure loss. The supersonic wind tunnel spends its pressure budget in two stages: the nozzle expansion ratio sets test-section conditions, while the diffuser and shock set the back-pressure requirement and the higher pressure ratio needed to start. In the next chapters these ideas extend to compressible flow over airfoils, where Mach number alters lift by the Prandtl–Glauert factor and, above the critical Mach number, produces wave drag."
+    }
+  ]
+}

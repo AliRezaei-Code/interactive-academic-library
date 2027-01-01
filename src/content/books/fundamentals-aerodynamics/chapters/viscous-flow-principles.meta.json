@@ -1,0 +1,168 @@
+{
+  "id": "viscous-flow-principles",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Viscous Flow: Viscosity, the Navier–Stokes Equations, Similarity, and Boundary Layers",
+  "subtitle": "No-slip, shear stress, Sutherland viscosity, the Navier–Stokes and viscous energy equations, similarity parameters, and flat-plate boundary layers",
+  "chapterLabel": "Chapter 15 · Sections 15.1–15.9",
+  "pageRefs": "pp. 918–950 (ch. 15: §§15.1–15.9, Summary p. 948, Problems p. 950)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "15"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Vector calculus: gradient, divergence, curl, Laplacian, and the material derivative from Chapter 2"
+    },
+    {
+      "label": "Compressible-flow thermodynamics: perfect-gas relations, internal energy, enthalpy, specific heats, and the speed of sound from Chapter 7"
+    },
+    {
+      "label": "Dimensional analysis and flow similarity from Chapter 1, plus the introductory boundary-layer discussion from Sections 1.11 and 4.12"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "no-slip-and-shear",
+      "label": "No-slip condition and shear stress",
+      "description": "At a solid boundary the fluid velocity matches the wall velocity, so a velocity gradient forms and viscosity transmits tangential stress even when the wall is stationary."
+    },
+    {
+      "id": "viscosity-sutherland-law",
+      "label": "Viscosity and its temperature dependence",
+      "description": "Dynamic viscosity relates shear stress to velocity gradient; kinematic viscosity divides by density; the Sutherland formula captures the strong rise of gas viscosity with temperature."
+    },
+    {
+      "id": "thermal-conduction",
+      "label": "Thermal conduction and the Prandtl number",
+      "description": "Fourier conduction carries heat down temperature gradients, with conductivity k; the Prandtl number compares momentum diffusivity with thermal diffusivity and is about 0.7 for air."
+    },
+    {
+      "id": "stress-tensor-newtonian-fluid",
+      "label": "Newtonian fluid and the viscous stress tensor",
+      "description": "A Newtonian fluid has stress proportional to the strain-rate tensor, with the proportionality fixed by dynamic viscosity and the Stokes hypothesis for bulk viscosity."
+    },
+    {
+      "id": "navier-stokes-equations",
+      "label": "Navier–Stokes equations",
+      "description": "The momentum equations for a viscous fluid balance inertia, pressure gradient, viscous stress divergence, and body force; with continuity and an equation of state they form the governing system of viscous flow."
+    },
+    {
+      "id": "viscous-energy-equation",
+      "label": "Viscous energy equation and dissipation",
+      "description": "Energy conservation for a viscous flow includes work done by stresses, heat conduction, and viscous dissipation, which converts kinetic energy into thermal energy irreversibly."
+    },
+    {
+      "id": "similarity-parameters",
+      "label": "Similarity parameters",
+      "description": "Nondimensionalization produces Reynolds, Mach, Prandtl, and related parameters that control whether viscous, compressible, or thermal effects dominate and allow scaled experiments."
+    },
+    {
+      "id": "boundary-layer-separation",
+      "label": "Boundary layers and separation",
+      "description": "At high Reynolds number viscosity acts in a thin boundary layer whose thickness grows like the square root of distance over Reynolds number for laminar flat-plate flow; adverse pressure gradients can reverse near-wall flow and separate it."
+    }
+  ],
+  "objectives": [
+    "Explain the physical origin and consequences of the no-slip condition and define dynamic viscosity, kinematic viscosity, and Newtonian shear stress.",
+    "Compute gas viscosity from the Sutherland law and the Reynolds, Mach, and Prandtl numbers for representative flow conditions.",
+    "Write the Navier–Stokes momentum equations and the viscous energy equation, and interpret each term physically.",
+    "Nondimensionalize the momentum equation to derive the Reynolds number and explain how similarity parameters organize viscous flows.",
+    "Use laminar and turbulent flat-plate boundary-layer correlations to estimate thickness, skin-friction coefficient, and wall shear stress, and describe separation."
+  ],
+  "definitions": [
+    {
+      "term": "No-slip condition",
+      "symbol": "\\mathbf u(\\text{wall})=\\mathbf U_{\\text{wall}}",
+      "meaning": "At a solid-fluid interface the fluid velocity equals the velocity of the boundary. For a stationary wall the fluid velocity is zero at the surface, which forces a velocity gradient and therefore shear stress in the adjacent fluid."
+    },
+    {
+      "term": "Dynamic and kinematic viscosity",
+      "symbol": "\\tau=\\mu\\frac{du}{dy},\\qquad \\nu=\\frac{\\mu}{\\rho}",
+      "meaning": "Dynamic viscosity mu has units of pascal seconds and measures resistance to shear; kinematic viscosity nu has units of square metres per second and measures momentum diffusivity relative to density."
+    },
+    {
+      "term": "Sutherland law",
+      "symbol": "\\mu=\\mu_0\\left(\\frac{T}{T_0}\\right)^{3/2}\\frac{T_0+S}{T+S}",
+      "meaning": "An empirical relation for gas viscosity as a function of temperature, with reference viscosity mu0 at T0 and Sutherland constant S. For air, mu0 = 1.7894 times 10 to the minus 5 pascal seconds at 288.15 kelvin and S = 110.4 kelvin."
+    },
+    {
+      "term": "Newtonian fluid and viscous stress tensor",
+      "symbol": "\\tau_{ij}=\\mu\\left(\\frac{\\partial u_i}{\\partial x_j}+\\frac{\\partial u_j}{\\partial x_i}\\right)-\\frac{2}{3}\\mu(\\nabla\\cdot\\mathbf u)\\delta_{ij}",
+      "meaning": "A fluid in which viscous stress is linear in the strain rate. The displayed form uses the Stokes hypothesis, which sets the bulk viscosity so that the stress deviator is traceless."
+    },
+    {
+      "term": "Navier–Stokes equations",
+      "symbol": "\\rho\\frac{D\\mathbf u}{Dt}=-\\nabla p+\\nabla\\cdot\\boldsymbol{\\tau}+\\rho\\mathbf f",
+      "meaning": "The momentum equations for a viscous Newtonian fluid, balancing inertia per unit volume against pressure gradient, divergence of viscous stress, and body force. Together with continuity, an equation of state, and the energy equation they govern viscous flow."
+    },
+    {
+      "term": "Viscous dissipation",
+      "symbol": "\\Phi=\\tau_{ij}\\frac{\\partial u_i}{\\partial x_j}",
+      "meaning": "The rate at which viscous stress does irreversible work deforming the fluid, converting mechanical energy into internal energy. It appears as a positive source term in the viscous energy equation."
+    },
+    {
+      "term": "Reynolds number",
+      "symbol": "Re=\\frac{\\rho U L}{\\mu}=\\frac{U L}{\\nu}",
+      "meaning": "The ratio of inertial to viscous effects for a flow of characteristic speed U and length L. High Reynolds number means viscosity is confined to thin layers and wakes, while low Reynolds number means viscous forces dominate the whole flow."
+    },
+    {
+      "term": "Prandtl number",
+      "symbol": "Pr=\\frac{\\mu c_p}{k}=\\frac{\\nu}{\\alpha}",
+      "meaning": "The ratio of momentum diffusivity nu to thermal diffusivity alpha, equal to dynamic viscosity times specific heat at constant pressure divided by conductivity. For air at ordinary temperatures Pr is about 0.7, so momentum and heat diffuse at comparable rates."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Newton's law of viscosity",
+      "latex": "\\tau=\\mu\\frac{du}{dy}",
+      "note": "For a simple parallel shear flow, shear stress is dynamic viscosity times the transverse velocity gradient; the wall feels this stress even when the no-slip velocity at the wall is zero."
+    },
+    {
+      "label": "Sutherland viscosity law",
+      "latex": "\\mu(T)=\\mu_0\\left(\\frac{T}{T_0}\\right)^{3/2}\\frac{T_0+S}{T+S}",
+      "note": "Air constants: mu0 = 1.7894e-5 Pa s at T0 = 288.15 K, S = 110.4 K. Viscosity increases with temperature for gases."
+    },
+    {
+      "label": "Reynolds number",
+      "latex": "Re=\\frac{\\rho U L}{\\mu}=\\frac{U L}{\\nu}",
+      "note": "Inertial force scales as rho U squared over L, viscous stress divergence as mu U over L squared; their ratio is the Reynolds number."
+    },
+    {
+      "label": "Navier–Stokes momentum equation",
+      "latex": "\\rho\\left(\\frac{\\partial\\mathbf u}{\\partial t}+\\mathbf u\\cdot\\nabla\\mathbf u\\right)=-\\nabla p+\\mu\\nabla^2\\mathbf u+\\rho\\mathbf f",
+      "note": "Incompressible constant-viscosity form with divergence-free velocity. The compressible version uses the full stress tensor with variable viscosity and includes the bulk-viscosity term."
+    },
+    {
+      "label": "Viscous energy equation",
+      "latex": "\\rho\\frac{D}{Dt}\\left(e+\\frac{V^2}{2}\\right)=-\\nabla\\cdot(p\\mathbf u)+\\nabla\\cdot(k\\nabla T)+\\nabla\\cdot(\\mathbf u\\cdot\\boldsymbol{\\tau})+\\rho\\mathbf f\\cdot\\mathbf u",
+      "note": "Total energy changes through pressure work, heat conduction, work of viscous stresses, and body-force work; the viscous work term includes dissipation."
+    },
+    {
+      "label": "Prandtl number",
+      "latex": "Pr=\\frac{\\mu c_p}{k}\\approx 0.71\\ \\text{for air}",
+      "note": "The ratio of momentum diffusivity to thermal diffusivity; it links velocity and temperature profiles in a boundary layer."
+    },
+    {
+      "label": "Laminar flat-plate boundary layer",
+      "latex": "\\delta\\approx\\frac{5x}{\\sqrt{Re_x}},\\qquad C_{f,x}=\\frac{1.328}{\\sqrt{Re_x}}",
+      "note": "Blasius scaling for an incompressible laminar boundary layer on a smooth flat plate with zero pressure gradient; Cf is the mean skin-friction coefficient for plate length x, while the local laminar coefficient is 0.664 over the square root of Re_x. Turbulent correlations use one-fifth powers of Reynolds number."
+    }
+  ],
+  "researchConnections": [
+    "Direct numerical simulation resolves all scales of the Navier–Stokes equations, large-eddy simulation resolves large eddies and models small ones, and Reynolds-averaged methods model the entire turbulent stress; all three are built on the equations and similarity parameters in this chapter.",
+    "Laminar-to-turbulent transition and shock-wave/boundary-layer interaction control drag and heating on hypersonic vehicles, so transition prediction and turbulence modeling remain active research areas.",
+    "Microfluidic and biological flows often operate at Reynolds numbers near or below one, where viscous forces dominate and the Stokes equations apply; wall slip and non-Newtonian rheology become important at small scales.",
+    "Machine-learning turbulence closures and wall models are trained on direct numerical simulation data to reproduce boundary-layer profiles and skin friction at a fraction of the cost, with physical constraints from the Reynolds-averaged equations."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "viscous-flow-principles",
+  "status": "implemented"
+}

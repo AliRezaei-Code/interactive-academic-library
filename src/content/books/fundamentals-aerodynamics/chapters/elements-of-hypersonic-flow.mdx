@@ -1,0 +1,398 @@
+export const newtonianSteps = [
+  {
+    op: 'Find the mass of fluid reaching a unit area of surface per unit time',
+    from: String.raw`\dot m = \rho_\infty V_\infty \sin\theta`,
+    to: String.raw`\dot m = \rho_\infty V_\infty \sin\theta`,
+    why: String.raw`Let $\theta$ be the angle between the freestream direction and the local surface. The velocity component normal to the surface is $V_\infty\sin\theta$, so a stream tube of cross section one carries mass flux $\rho_\infty V_\infty\sin\theta$ onto unit surface area. The tangential component $V_\infty\cos\theta$ is not stopped by the surface in this model.`,
+    geometry: String.raw`The factor $\sin\theta$ is the projection of the freestream velocity onto the surface normal. At grazing incidence the surface intercepts no mass; at normal incidence it intercepts the full stream tube.`,
+  },
+  {
+    op: 'Compute the normal momentum removed per unit mass',
+    from: String.raw`\Delta v_n = V_\infty \sin\theta`,
+    to: String.raw`\Delta v_n = V_\infty \sin\theta`,
+    why: String.raw`In Newton's corpuscular model each particle loses its normal velocity completely at the surface while its tangential velocity is unaffected. The change in normal momentum per unit mass is therefore the incoming normal speed $V_\infty\sin\theta$.`,
+  },
+  {
+    op: 'Multiply mass flux by normal momentum change to get the normal force per unit area',
+    from: String.raw`p-p_\infty = \dot m\,\Delta v_n`,
+    to: String.raw`p-p_\infty = \left(\rho_\infty V_\infty\sin\theta\right)\left(V_\infty\sin\theta\right)=\rho_\infty V_\infty^2\sin^2\theta`,
+    why: String.raw`Force equals the rate of momentum transfer. Multiplying the mass arriving per unit area per unit time by the normal momentum change per unit mass gives the pressure difference across the surface. The gauge pressure is measured above the undisturbed freestream pressure $p_\infty$.`,
+  },
+  {
+    op: 'Divide by freestream dynamic pressure to obtain the pressure coefficient',
+    from: String.raw`C_p=\frac{p-p_\infty}{\tfrac12\rho_\infty V_\infty^2}`,
+    to: String.raw`C_p=\frac{\rho_\infty V_\infty^2\sin^2\theta}{\tfrac12\rho_\infty V_\infty^2}=2\sin^2\theta`,
+    why: String.raw`Substituting the Newtonian pressure difference into the definition of the pressure coefficient cancels the density and the square of the speed, leaving the pure sine-squared law. Any surface hidden from the freestream is assigned $C_p=0$ because no particles strike it.`,
+  },
+  {
+    op: 'Resolve the normal force on a flat plate at angle of attack into lift and drag',
+    from: String.raw`C_n=2\sin^2\alpha,\qquad L=N\cos\alpha,\qquad D=N\sin\alpha`,
+    to: String.raw`C_l=2\sin^2\alpha\cos\alpha,\qquad C_d=2\sin^3\alpha,\qquad \frac{L}{D}=\cot\alpha`,
+    why: String.raw`On the windward face the surface makes angle $\alpha$ with the freestream, so $\theta=\alpha$ and $C_p=2\sin^2\alpha$. The windward face is the only loaded face. The resultant normal force is perpendicular to the plate, so resolving it relative to the freestream gives lift $N\cos\alpha$ and drag $N\sin\alpha$.`,
+    geometry: String.raw`The normal force tilts backward by the angle of attack, producing drag without any friction. The ratio of lift to drag is simply the cotangent of the angle of attack, so small angle of attack gives large lift-to-drag ratio but small lift.`,
+  },
+];
+
+<PrereqNote>
+You need the normal and oblique shock relations, the Prandtl–Meyer function, and the isentropic relations for a perfect gas. You should be able to compute stagnation pressure from a normal shock, resolve force components by trigonometry, and work with the pressure coefficient defined with freestream dynamic pressure. Familiarity with linearized supersonic flow helps explain why Newtonian theory is a different asymptotic regime rather than a small correction.
+</PrereqNote>
+
+At Mach five something qualitative changes. The shock layer ahead of a blunt body becomes thin, the density jump across the shock stops growing, the downstream flow behind a normal shock becomes nearly independent of how fast the upstream flow is, and the pressure coefficient normalized by dynamic pressure approaches a finite value. These are the leading features of hypersonic flow, and they demand a different bookkeeping.
+
+This chapter starts with the qualitative signatures of hypersonic flow, derives Newton's sine-squared law from particle impact, applies it to a flat plate, and examines its modified form for blunt bodies. It then takes the Mach-to-infinity limit of normal and oblique shock relations, explains Mach number independence and hypersonic similarity, and closes with heating, viscous interaction, and waveriders. Two live equations and the normal-shock lab keep the numbers tied to the formulas.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 14, pp. 864–915.</SourceRef>
+
+## 1. What changes at Mach five and above
+
+Engineers conventionally call flow hypersonic when the freestream Mach number is about five or greater. The boundary is not a sharp physical transition; it marks the point where several effects that were minor in supersonic flow become dominant. The first is the thin shock layer. Across a strong normal shock the density ratio approaches $(\gamma+1)/(\gamma-1)=6$ for air with $\gamma=1.4$. Once the density ratio saturates, a further increase in Mach number mostly raises temperature rather than compressing the gas further. The shock therefore sits close to the body, and the layer between shock and surface is thin compared with body dimensions.
+
+The second is the entropy layer. Flow passing through a curved bow shock experiences different shock strengths along different streamlines, so entropy varies across the layer and the flow behind the shock is rotational. Viscosity diffuses this entropy gradient, and the interaction between the shock and the boundary layer changes both pressure and heat transfer. The third is high-temperature gas dynamics. Stagnation temperature behind a strong shock scales roughly with $V_\infty^2$, so at orbital speeds the air in the shock layer vibrates, dissociates, ionizes, and radiates. Calorically perfect gas relations become a model rather than a description.
+
+The fourth is rarefaction: at high altitude the mean free path can become comparable to the shock-layer thickness, so the continuum description must be replaced by kinetic theory or direct simulation Monte Carlo. The fifth is Mach number independence, which makes Newtonian and hypersonic shock formulas useful once the Mach number is large enough.
+
+## 2. Newtonian theory and the sine-squared law
+
+Newton proposed that light and, by analogy, fluids consist of particles that travel in straight lines and strike a surface, losing their normal momentum. For a hypersonic flow the picture is not ridiculous: a fluid particle crossing a strong bow shock does lose most of its normal velocity relative to the body in a very short distance. The model ignores tangential interaction, viscosity, and the pressure of the gas already behind the shock, which is why it is approximate rather than exact.
+
+<Definition term="Newtonian sine-squared law" symbol="C_p=2\sin^2\theta">
+At a surface point, let $\theta$ be the angle between the freestream velocity vector and the local surface. The Newtonian model gives $C_p=2\sin^2\theta$ on surfaces exposed to the freestream, with the gauge pressure measured relative to $p_\infty$. Surfaces hidden behind the body or facing away from the stream lie in the Newtonian shadow and are assigned $C_p=0$, meaning their pressure equals the freestream value. In modern notation the formula is often written $C_p=2\sin^2\theta$, with $\theta$ measured from the surface to the freestream rather than from the surface normal.
+</Definition>
+
+<Derivation title="Deriving the Newtonian sine-squared pressure law from particle impact" steps={newtonianSteps} />
+
+The derivation assumes that every particle striking the surface loses its normal momentum and keeps its tangential momentum, that no particles reach shadowed regions, and that reflected gas contributes no pressure. The resulting coefficient is independent of Mach number, density, and temperature. That independence is the model's most attractive feature and the source of its main error: real hypersonic pressure coefficients still depend on Mach number and $\gamma$ until the limit is approached.
+
+<Intuition>
+Imagine rain striking a sloping roof. The mass of water intercepted per second grows with the sine of the roof angle, and the normal momentum each drop loses also grows with that sine, so the normal force per area grows with sine squared. Water glancing off tangentially carries its tangential momentum away without pushing the roof. Newton's model applies this picture to fluid particles at hypersonic speed. It gives the right qualitative pressure distribution on a blunt body: strongest at the nose, zero at the shoulders and rear where the surface is parallel or hidden.
+</Intuition>
+
+For a flat plate at angle of attack $\alpha$, the windward face makes angle $\alpha$ with the freestream, so $C_p=2\sin^2\alpha$ on that face. The leeward face is in the shadow and has $C_p=0$. The normal force coefficient based on planform area is therefore $C_n=2\sin^2\alpha$, and resolving that normal force into lift and drag gives
+
+$$
+C_l=2\sin^2\alpha\cos\alpha,\qquad C_d=2\sin^3\alpha,\qquad \frac{L}{D}=\cot\alpha.
+$$
+
+The lift grows quadratically with small angle of attack, in contrast to the linear growth of thin-airfoil and linearized supersonic theory. The drag grows cubically, and the lift-to-drag ratio depends only on $\alpha$. This behavior is a hallmark of hypersonic flight: a flat plate at $10^\circ$ has $L/D=\cot 10^\circ\approx 5.67$, while at $5^\circ$ it reaches about $11.4$ but produces much less lift.
+
+<InteractiveEquation
+  title="Newtonian and modified Newtonian flat plate at angle of attack"
+  formula={String.raw`C_l=2\sin^2\alpha\cos\alpha,\quad C_d=2\sin^3\alpha,\quad C_{p,\max}=\frac{p_{02}-p_\infty}{\tfrac12\rho_\infty V_\infty^2},\quad C_p=C_{p,\max}\sin^2\alpha`}
+  symbols={[
+    { symbol: String.raw`\alpha`, label: 'Angle of attack', meaning: 'Inclination of the flat plate to the freestream. On the windward face theta equals alpha, and the leeward face is in the Newtonian shadow with zero pressure coefficient.' },
+    { symbol: String.raw`M_\infty`, label: 'Freestream Mach number', meaning: 'Used only to evaluate the normal-shock stagnation pressure C p max for the modified Newtonian law. The original Newtonian law does not depend on Mach number.' },
+    { symbol: String.raw`C_{p,\max}`, label: 'Stagnation pressure coefficient', meaning: 'The pressure coefficient at the stagnation point behind a normal shock, equal to (p02 minus p infinity) divided by freestream dynamic pressure. It approaches about 1.839 for gamma equal to 1.4 at large Mach number.' },
+    { symbol: String.raw`K`, label: 'Hypersonic similarity parameter', meaning: 'Product of freestream Mach number and tangent of the plate angle, a measure of how strongly hypersonic similarity groups this flow.' },
+  ]}
+  controls={[
+    { key: 'alpha', label: 'Angle of attack α', min: 2, max: 30, step: 0.5, defaultValue: 10, unit: '°' },
+    { key: 'm', label: 'Freestream Mach M∞', min: 5, max: 30, step: 0.5, defaultValue: 10, format: (x) => x.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const a = v.alpha * Math.PI / 180;
+    const M = v.m;
+    const p01 = Math.pow(1 + (g - 1) / 2 * M * M, g / (g - 1));
+    const p02p01 = Math.pow((g + 1) * M * M / ((g - 1) * M * M + 2), g / (g - 1)) * Math.pow((g + 1) / (2 * g * M * M - (g - 1)), 1 / (g - 1));
+    const cpMax = 2 * (p01 * p02p01 - 1) / (g * M * M);
+    const cpN = 2 * Math.sin(a) * Math.sin(a);
+    const cpMod = cpMax * Math.sin(a) * Math.sin(a);
+    const cn = cpN;
+    const clN = cn * Math.cos(a);
+    const cdN = cn * Math.sin(a);
+    const clM = cpMod * Math.cos(a);
+    return [
+      { label: 'Similarity parameter K = M∞ tan α', value: (M * Math.tan(a)).toFixed(3) },
+      { label: 'Cp,max from normal shock', value: cpMax.toFixed(4) },
+      { label: 'Cp windward (Newtonian)', value: cpN.toFixed(5) },
+      { label: 'Cp windward (modified Newtonian)', value: cpMod.toFixed(5) },
+      { label: 'Cl Newtonian', value: clN.toFixed(5), tone: 'accent' },
+      { label: 'Cl modified Newtonian', value: clM.toFixed(5) },
+      { label: 'Cd Newtonian', value: cdN.toFixed(5) },
+      { label: 'L/D = cot α', value: (clN / cdN).toFixed(3), tone: 'green' },
+    ];
+  }}
+  note="At α = 10° and M∞ = 10, the normal-shock stagnation coefficient is Cp,max = 1.8317, the Newtonian windward coefficient is 2 sin²10° = 0.06031, and the modified value is 1.8317 sin²10° = 0.05523. The Newtonian lift and drag coefficients are Cl = 0.05939 and Cd = 0.01047, giving L/D = cot 10° = 5.671. Raise the angle to 20°: the Newtonian Cl reaches 2 sin²20° cos20° = 0.2198 and L/D falls to 2.747. Vary M∞: Cl and L/D stay unchanged in the Newtonian model, while the modified Newtonian values drift slightly upward as Cp,max approaches 1.839."
+/>
+
+<WorkedExample title="Newtonian and modified Newtonian lift and drag of a flat plate at Mach 10" difficulty="Standard">
+
+A flat plate flies at $M_\infty=10$ and angle of attack $\alpha=10^\circ$ in air with $\gamma=1.4$. Compute the Newtonian pressure coefficient, lift coefficient, drag coefficient, and lift-to-drag ratio. Then compute the modified Newtonian $C_p$ using the stagnation pressure behind a normal shock at the same Mach number.
+
+<Step n={1} title="Apply the Newtonian sine-squared law on the windward face">
+With $\theta=\alpha=10^\circ$, $C_p=2\sin^2 10^\circ=2(0.173648)^2=2(0.030154)=0.06031$. The leeward face is shadowed, so its pressure coefficient is zero and the normal force coefficient equals $C_n=0.06031$.
+</Step>
+
+<Step n={2} title="Resolve the normal force into lift and drag">
+Lift is $N\cos\alpha$ and drag is $N\sin\alpha$, so $C_l=C_n\cos 10^\circ=0.06031(0.984808)=0.05939$, and $C_d=C_n\sin 10^\circ=0.06031(0.173648)=0.01047$. Their ratio is $C_l/C_d=\cot 10^\circ=5.671$.
+</Step>
+
+<Step n={3} title="Compute the normal-shock stagnation pressure coefficient">
+At $M_\infty=10$, the isentropic stagnation pressure ratio is $p_{01}/p_\infty=(1+0.2\times100)^{3.5}=21^{3.5}=42439$. The normal-shock total-pressure ratio is $p_{02}/p_{01}=0.0030448$, so $p_{02}/p_\infty=129.22$. Then $C_{p,\max}=2(p_{02}/p_\infty-1)/(\gamma M_\infty^2)=2(128.22)/140=1.8317$.
+</Step>
+
+<Step n={4} title="Apply the modified Newtonian law">
+Replace the constant 2 by $C_{p,\max}$: $C_p=1.8317\sin^2 10^\circ=1.8317(0.030154)=0.05523$. The corresponding coefficients are $C_l=0.05523\cos 10^\circ=0.05439$ and $C_d=0.05523\sin 10^\circ=0.009591$. The lift-to-drag ratio remains $\cot 10^\circ=5.671$ because both coefficients are scaled by the same factor.
+</Step>
+
+</WorkedExample>
+
+## 3. Hypersonic shock-wave relations
+
+The shock relations simplify dramatically when the upstream Mach number is large. For a normal shock, the pressure ratio is $p_2/p_1=1+\frac{2\gamma}{\gamma+1}(M_1^2-1)$, the density ratio is $\rho_2/\rho_1=\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2}$, and the downstream Mach number satisfies $M_2^2=\frac{1+\frac{\gamma-1}{2}M_1^2}{\gamma M_1^2-\frac{\gamma-1}{2}}$. Taking $M_1$ to infinity term by term gives
+
+$$
+\frac{p_2}{p_1}\sim\frac{2\gamma}{\gamma+1}M_1^2,\qquad \frac{\rho_2}{\rho_1}\to\frac{\gamma+1}{\gamma-1},\qquad M_2^2\to\frac{\gamma-1}{2\gamma}.
+$$
+
+For $\gamma=1.4$ the density ratio tends to 6 and the downstream Mach number tends to $1/\sqrt{7}\approx 0.37796$. The pressure ratio grows without bound because the temperature rises as fast as the square of the Mach number. The total pressure, by contrast, collapses: the normal-shock loss grows like a high negative power of Mach number, reaching $p_{02}/p_{01}=0.003045$ already at $M_1=10$. Most of the freestream kinetic energy has become thermal energy, and the ability to do useful work with the total pressure has been spent.
+
+<AerodynamicsExplorer mode="shock" title="Hypersonic shock relations" subtitle="Normal-shock ratios as upstream Mach rises: static pressure, temperature, and density jump while downstream Mach number and total pressure fall." />
+
+Explore the normal-shock lab before reading on. Its slider spans $M_1=1.02$ to $4$, so it shows the onset of hypersonic behavior rather than the asymptotic regime. At the default $M_1=2.0$ the readout gives $p_2/p_1=4.5$, $\rho_2/\rho_1=2.667$, $T_2/T_1=1.688$, $M_2=0.5774$, and $p_{02}/p_{01}=0.7209$. Drag the slider slowly to the right and watch the density ratio approach 4.571 at $M_1=4$; it is already slowing toward its ceiling of 6. The downstream Mach number drops to 0.435 at $M_1=4$ and is heading toward 0.378. The total-pressure ratio falls to 0.1387 at $M_1=4$, showing how quickly a normal shock destroys stagnation pressure. Continue the calculation with the live oblique shock equation below to see the same limiting behavior at $M_\infty=10, 20,$ and $30$.
+
+For an oblique shock at deflection $\theta$, the large-Mach limit of the theta-beta-Mach relation retains the shock angle $\beta$:
+
+$$
+\tan\theta=\frac{\sin 2\beta}{\gamma+\cos 2\beta}.
+$$
+
+The weak-shock value of $\beta$ solved from this equation depends only on $\theta$ and $\gamma$, not on $M_\infty$. That is the geometric face of Mach number independence. The pressure coefficient likewise approaches a limit because the pressure jump grows like $M_\infty^2$ while the dynamic pressure also grows like $M_\infty^2$.
+
+<Rigor>
+The hypersonic shock relations are limits of the exact inviscid shock equations for a calorically perfect gas with constant $\gamma$. They assume a single normal or oblique shock, a uniform upstream state, and thermodynamic equilibrium. They do not require $M_\infty$ to be infinite to be useful: at $M_\infty=10$ the normal-shock density ratio is already 5.714 against its limit of 6, while total pressure has fallen to 0.003045. The approximations degrade when a shock is curved, when dissociation or ionization changes the effective $\gamma$, or when a viscous layer displaces the shock. Newtonian and modified Newtonian laws are separate approximations: they replace the shock-layer momentum balance by a particle-impact model and omit shear stress, leeward expansion pressures, and real-gas thermodynamics.
+</Rigor>
+
+<InteractiveEquation
+  title="Hypersonic oblique shock: weak shock angle and pressure coefficient approach Mach-independent limits"
+  formula={String.raw`\tan\theta=\frac{2\cot\beta\,(M_\infty^2\sin^2\beta-1)}{M_\infty^2(\gamma+\cos 2\beta)+2},\qquad \tan\theta=\frac{\sin 2\beta_\infty}{\gamma+\cos 2\beta_\infty},\qquad C_p=\frac{p_2/p_1-1}{\tfrac12\gamma M_\infty^2}`}
+  symbols={[
+    { symbol: String.raw`M_\infty`, label: 'Freestream Mach number', meaning: 'The upstream Mach number normal to the oblique shock, from 5 to 30 in this widget.' },
+    { symbol: String.raw`\theta`, label: 'Deflection angle', meaning: 'Angle through which the surface turns the flow at a compression corner. The widget selects the weak oblique shock branch.' },
+    { symbol: String.raw`\beta,\ \beta_\infty`, label: 'Shock angle and its limit', meaning: 'beta is the weak shock angle at the chosen Mach number; beta infinity is the solution of the Mach-to-infinity relation, depending only on theta and gamma.' },
+    { symbol: String.raw`C_p`, label: 'Pressure coefficient', meaning: 'Computed from the oblique-shock pressure ratio and freestream dynamic pressure. Compare it with the Mach-independent limit and with the Newtonian value 2 sin squared theta.' },
+  ]}
+  controls={[
+    { key: 'm', label: 'Freestream Mach M∞', min: 5, max: 30, step: 0.5, defaultValue: 10, format: (x) => x.toFixed(1) },
+    { key: 'theta', label: 'Deflection angle θ', min: 5, max: 25, step: 0.5, defaultValue: 10, unit: '°' },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const d = 180 / Math.PI;
+    const th = v.theta * Math.PI / 180;
+    const M = v.m;
+    const mu = Math.asin(1 / M);
+    const f = (b) => Math.atan(2 / Math.tan(b) * (M * M * Math.sin(b) * Math.sin(b) - 1) / (M * M * (g + Math.cos(2 * b)) + 2));
+    let bmax = mu;
+    let fmax = 0;
+    for (let i = 0; i <= 3000; i += 1) {
+      const b = mu + (Math.PI / 2 - mu) * i / 3000;
+      const val = f(b);
+      if (val > fmax) {
+        fmax = val;
+        bmax = b;
+      }
+    }
+    if (th > fmax) {
+      return [
+        { label: 'Oblique shock', value: 'Detached: θ = ' + v.theta.toFixed(1) + '° exceeds the maximum deflection ' + (fmax * d).toFixed(1) + '° at M∞ = ' + M.toFixed(1) + '.', tone: 'red' },
+      ];
+    }
+    let lo = mu;
+    let hi = bmax;
+    for (let i = 0; i < 80; i += 1) {
+      const mid = 0.5 * (lo + hi);
+      if (f(mid) < th) lo = mid;
+      else hi = mid;
+    }
+    const beta = 0.5 * (lo + hi);
+    const mn = M * Math.sin(beta);
+    const p2p1 = 1 + 2 * g / (g + 1) * (mn * mn - 1);
+    const cp = (p2p1 - 1) / (0.5 * g * M * M);
+    let a = 1e-6;
+    let b = Math.PI / 4;
+    for (let i = 0; i < 80; i += 1) {
+      const mid = 0.5 * (a + b);
+      const val = Math.sin(2 * mid) / (g + Math.cos(2 * mid)) - Math.tan(th);
+      if (val < 0) a = mid;
+      else b = mid;
+    }
+    const betaInf = 0.5 * (a + b);
+    const cpLim = 4 / (g + 1) * Math.sin(betaInf) * Math.sin(betaInf);
+    const cpNewt = 2 * Math.sin(th) * Math.sin(th);
+    return [
+      { label: 'Weak shock angle β', value: (beta * d).toFixed(2) + '°', tone: 'accent' },
+      { label: 'Hypersonic limit β∞', value: (betaInf * d).toFixed(2) + '°' },
+      { label: 'Normal Mach M∞ sin β', value: mn.toFixed(3) },
+      { label: 'Pressure ratio p₂/p₁', value: p2p1.toFixed(3) },
+      { label: 'Cp from oblique shock', value: cp.toFixed(5), tone: 'green' },
+      { label: 'Cp at Mach-independent limit', value: cpLim.toFixed(5) },
+      { label: 'Cp Newtonian 2 sin²θ', value: cpNewt.toFixed(5) },
+      { label: 'K = M∞ tan θ', value: (M * Math.tan(th)).toFixed(3) },
+    ];
+  }}
+  note="At M∞ = 10 and θ = 10°, the weak shock angle is 14.43°, well above its Mach-independent limit of 12.04°. The pressure ratio is 7.075 and Cp = 0.08678, compared with the limit 0.07246 and the Newtonian value 0.06031. Raise Mach number to 20: the shock angle drops to 12.71° and Cp to 0.07648. At Mach 30 the angle is 12.34° and Cp is 0.07430, closing in on the limit. Increase θ to 20° at Mach 10: the shock angle becomes 25.82° and Cp reaches 0.2994, showing that Mach independence is approached more slowly at larger deflections."
+/>
+
+## 4. Mach number independence and hypersonic similarity
+
+Mach number independence is the observation that once the freestream Mach number is sufficiently large, the shock shape, the density ratio across the shock, and the pressure coefficient normalized by freestream dynamic pressure change very little as Mach number increases further. The reason is visible in the shock relations. Density ratio involves only $M^2$ in numerator and denominator with matching leading powers, so it saturates at $(\gamma+1)/(\gamma-1)$. Dynamic pressure grows as $M^2$, and the pressure jump also grows as $M^2$, so their ratio tends to a finite function of $\theta$ and $\gamma$. The shock angle satisfies the limiting relation above and loses its Mach dependence. What does not become independent of Mach number is temperature, which keeps rising, and total pressure, which keeps collapsing.
+
+In the interactive equation above, lowering the shock angle from 14.43° at Mach 10 to 12.04° in the limit may look modest, but the pressure coefficient still changes from 0.08678 to 0.07246 over that range. Mach independence is an asymptotic statement, and at Mach 10 the approach is still in progress. The approach is fastest for density ratio and downstream Mach number on a normal shock, and slowest for temperature and entropy-related quantities.
+
+Hypersonic similarity is a related but distinct idea. Consider slender bodies described by a characteristic slope or thickness ratio $\tau$, such as the half-angle of a wedge or the thickness-to-chord ratio of an airfoil. Hypersonic small-disturbance theory, developed by Tsien and others, shows that the flow fields of geometrically similar bodies with the same $\gamma$ are similar when the product
+
+$$
+K=M_\infty\tau
+$$
+
+is held fixed. In that similarity, pressure coefficients scale with $\tau^2$ and depend on $K$ and $\gamma$: $C_p/\tau^2=F(K,\gamma)$. For a flat plate at small angle of attack, $\tau\approx\tan\alpha$, so $K\approx M_\infty\alpha$. The Newtonian law is recovered from the oblique-shock limit when $\gamma$ also tends to one: there $\beta_\infty\to\theta$ and $C_p\to4\sin^2\theta/(\gamma+1)=2\sin^2\theta$. For $\gamma=1.4$ the exact hypersonic limit stays above Newtonian, as the instructions with the live oblique-shock equation show. The similarity parameter explains why wind-tunnel tests at lower Mach number with a thicker model can reproduce hypersonic flow features, and why computational studies organize results in terms of $K$ and $\gamma$ rather than Mach number alone.
+
+<Definition term="Modified Newtonian law" symbol="C_p=C_{p,\max}\sin^2\theta">
+The modified Newtonian law replaces the constant 2 of the original sine-squared law by $C_{p,\max}$, the stagnation pressure coefficient obtained from a normal shock at the flight Mach number: $C_{p,\max}=(p_{02}-p_\infty)/\left(\tfrac12\rho_\infty V_\infty^2\right)$. It improves pressure estimates on blunt bodies, where the stagnation region is strong and the normal-shock stagnation pressure is a better reference than the Newtonian constant 2.
+</Definition>
+
+The modified law behaves sensibly at both ends. At high Mach number $C_{p,\max}$ tends to about 1.839 for $\gamma=1.4$, close to Newton's 2. At lower supersonic Mach number, say $M_\infty=2$, $C_{p,\max}=1.657$, about 17 percent below 2, and the modified law reduces the pressure estimate accordingly. On a blunt body the stagnation point has $\theta=90^\circ$, so the modified law returns exactly $C_{p,\max}$ there, which is the exact value from normal-shock theory. Away from the nose the formula is still an approximation, but it captures the correct stagnation level.
+
+## 5. Accuracy, failure modes, and misconceptions
+
+Newtonian theory is a model of normal momentum loss, not an exact solution of the Euler equations. It does well for blunt bodies at high Mach number, where the bow shock is strong, the shock layer is thin, and pressure dominates over shear stress. It does poorly on slender bodies and on leeward surfaces, where the flow expands around corners, pressures are small and sometimes negative, and viscous interaction modifies the pressure distribution. It also says nothing about skin friction, which at hypersonic speeds can be a significant fraction of drag on a slender vehicle.
+
+<Counterexample title="Newtonian pressure versus exact oblique-shock pressure on a slender wedge">
+Take a compression turn of $\theta=10^\circ$ at $M_\infty=10$ and $\gamma=1.4$. Newtonian theory gives $C_p=2\sin^2 10^\circ=0.06031$, and the modified law gives $C_p=1.8317\sin^2 10^\circ=0.05523$. The exact weak oblique shock has $\beta=14.43^\circ$, $M_\infty\sin\beta=2.491$, $p_2/p_1=7.075$, and $C_p=(7.075-1)/(0.5\times1.4\times100)=0.08678$. Both Newtonian estimates are low by roughly 30 to 36 percent, and even the Mach-to-infinity limit of the oblique shock gives $C_p=0.07246$, still above the Newtonian value. On the leeward side of a flat plate, Newtonian theory assigns zero pressure coefficient, whereas an expansion fan produces about minus 0.014 at Mach 10 and ten degrees. These errors explain why Newtonian theory is used for blunt-body estimates rather than slender-body pressure integration.
+</Counterexample>
+
+<Misconception belief="Mach number independence means the pressure coefficient on a body no longer depends on angle of attack or on gamma, and that Newtonian theory is exact once Mach number exceeds five.">
+Mach number independence is a statement about the freestream Mach number at fixed body attitude and fixed gas properties. It does not remove dependence on angle of attack or on $\gamma$: rotate the body and the shock angle and pressure change immediately, and change the specific-heat ratio and the limiting density ratio and shock angle change. Nor does Mach number independence make Newtonian theory exact. Newtonian theory is a separate particle-impact approximation whose pressure law happens to be independent of Mach number. At $\theta=10^\circ$ and $M_\infty=10$ its pressure coefficient is 0.06031 while the oblique shock gives 0.08678, and the limit of the oblique shock is 0.07246. Use "hypersonic" as a regime label and Newtonian theory as an engineering approximation, not as an identity.
+</Misconception>
+
+## 6. Aerodynamic heating, viscous interaction, and waveriders
+
+Hypersonic flight converts kinetic energy into thermal energy. Behind a strong shock the static temperature jumps by a factor of about 20 at $M_\infty=10$ and continues to grow roughly as $M_\infty^2$. The stagnation temperature at the nose of a vehicle follows $T_{02}=T_\infty\left(1+\tfrac{\gamma-1}{2}M_\infty^2\right)$ for a calorically perfect gas, before real-gas effects intervene. At orbital Mach numbers this formula predicts temperatures so high that vibrational excitation, dissociation, and ionization absorb much of the energy and change the effective $\gamma$. The surface does not reach the full stagnation temperature because heat is conducted and radiated away, and because the boundary layer recovers only a fraction of the kinetic energy of the external flow.
+
+The boundary layer at hypersonic speed is thin but crucial. Viscous dissipation raises the recovery temperature close to the edge stagnation temperature, and heat transfer per unit area increases strongly with speed, roughly as the cube of velocity for a laminar layer at fixed altitude and geometry. Interaction with a strong shock raises pressure near impingement, thickens the boundary layer, and can drive separation. On a slender body the boundary layer begins inside the entropy layer behind the bow shock, so effective edge properties differ from freestream conditions.
+
+Blunt shapes are chosen for reentry because a strong detached shock spreads the heat load, keeping peak heating below that of a sharp nose. Sharp shapes reduce wave drag but concentrate heating at a small radius. Drag, lift, stability, and heating trade off against one another in every hypersonic design.
+
+<Research>
+Modern hypersonic analysis combines several models. The outer inviscid flow may be computed with Euler or Navier–Stokes solvers using shock-capturing schemes, finite-rate chemistry for dissociating air, and two-temperature models for vibrational nonequilibrium. Transition, boundary-layer growth, and shock-wave/boundary-layer interaction are often modeled with RANS closures because resolving every scale is too expensive. Where the mean free path is comparable to the shock layer, direct simulation Monte Carlo replaces the continuum equations. Waveriders shape the bow shock to stay attached along the leading edge, turning compression pressure into lift; air-breathing propulsion couples the inlet shock structure to combustion. Machine-learning surrogates trained on high-fidelity simulations explore expensive design spaces, limited by how faithfully they capture shock position and heating sensitivity in a thin, hot, viscous layer.
+</Research>
+
+## 7. Why Newtonian theory and Mach independence appear
+
+<Why question="Why does the density ratio across a strong shock saturate, why do pressure coefficients become independent of Mach number, and why does a simple sine-squared law describe blunt-body pressures so well?">
+  <WhyLevel title="Intuition: a queue of particles and a thin layer" depth={1}>
+    At very high speed a shock is a thin sheet where particles are suddenly stopped by the body ahead of them. Each incoming particle can give up at most its normal momentum, so the momentum delivered per particle stops growing once the normal velocity is removed. Because the shock is thin and the gas behind it is dense, the particles pile up in a layer close to the surface, and the pressure they exert is set by the rate at which normal momentum arrives, not by how the temperature is distributed. That is the Newtonian picture: pressure equals mass flux times normal velocity, which is density times speed squared times sine squared theta.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: taking limits in the shock relations" depth={2}>
+    The normal-shock density ratio is $(\gamma+1)M_1^2/[2+(\gamma-1)M_1^2]$. Numerator and denominator are both quadratic in $M_1$ for large $M_1$, so the ratio tends to $(\gamma+1)/(\gamma-1)$. The pressure ratio grows like $2\gamma M_1^2/(\gamma+1)$ while dynamic pressure grows like $\tfrac12\gamma M_1^2 p_\infty$, so dividing them leaves a quantity independent of $M_1$ once $M_1$ is large. The downstream Mach number squared involves the same cancellation and tends to $(\gamma-1)/(2\gamma)$. For an oblique shock, dividing the theta-beta-Mach relation by $M_1^2$ leaves only $\beta$, $\theta$, and $\gamma$ in the large-Mach limit, so the shock angle becomes Mach-independent as well.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: hypersonic small-disturbance theory and similarity" depth={3}>
+    For slender bodies at small incidence, write the velocity as a small perturbation to the freestream and introduce the hypersonic similarity parameter $K=M_\infty\tau$, where $\tau$ is a characteristic slope. The perturbation equations, scaled by $\tau$, contain $M_\infty\tau$ as the only Mach-dependent parameter, so flows with the same $K$ and $\gamma$ are similar. The pressure coefficient scales as $\tau^2$ times a function of $K$ and $\gamma$. As $K$ becomes large the function approaches a constant; in the further limit $\gamma\to1$ it reduces to $2\theta^2$ for a flat surface at angle $\theta$, the Newtonian law in small-angle form. For $\gamma=1.4$ the exact oblique-shock constant is larger. The full Newtonian momentum derivation gives $2\sin^2\theta$ without assuming small $\theta$. Entropy layers and boundary-layer interaction break the pure inviscid similarity at higher order.
+  </WhyLevel>
+  <WhyLevel title="Research connections: real gas, rarefaction, and design" depth={4}>
+    At realistic hypersonic speeds constant $\gamma$ fails because vibrational modes, dissociation, and ionization absorb energy, changing the density ratio, shock standoff distance, and pressure distribution. Density-ratio saturation still holds in the strong-shock limit, but the limiting value depends on the effective thermodynamics and chemical relaxation. For blunt bodies the thin shock layer makes Newtonian and modified Newtonian estimates useful for preliminary design, while high-accuracy stagnation studies use shock-fitting. At high altitude rarefaction invalidates the continuum shock relations and requires particle methods or slip conditions. In optimization, heating and drag are so sensitive to nose shape that surrogate models need carefully chosen training geometries, and design studies combine Newtonian screening with full thermochemical CFD.
+  </WhyLevel>
+</Why>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-ch14-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.05939}
+  tolerance={0.0005}
+  unit="lift coefficient"
+  hints={[
+    String.raw`For a flat plate at angle of attack $\alpha$, the windward face has $\theta=\alpha$ and the leeward face is in the Newtonian shadow with zero pressure coefficient.`,
+    String.raw`Compute $C_n=2\sin^2\alpha$ first, then resolve the normal force into lift with $C_l=C_n\cos\alpha$.`,
+    String.raw`Use $\sin 10^\circ=0.173648$ and $\cos 10^\circ=0.984808$.`,
+  ]}
+  solution={String.raw`For $\alpha=10^\circ$, the Newtonian windward pressure coefficient is $C_p=2\sin^2 10^\circ=2(0.030154)=0.06031$. The leeward surface has $C_p=0$, so the normal force coefficient is $C_n=0.06031$. Lift is the component of the normal force perpendicular to the freestream, so $C_l=C_n\cos\alpha=0.06031(0.984808)=0.05939$. The drag coefficient would be $C_n\sin\alpha=0.01047$, and $L/D=\cot 10^\circ=5.671$.`}
+  wrongAnswers={[
+    { value: 0.06031, explanation: 'This is the normal force coefficient Cn = 2 sin²α. Lift is the normal force multiplied by cos α.' },
+    { value: 0.01047, explanation: 'This is the drag coefficient Cd = 2 sin³α, the component of the normal force along the freestream.' },
+    { value: 0.03015, explanation: 'This is sin²α with the factor 2 missing. The Newtonian pressure coefficient is 2 sin²α.' },
+    { value: 0.17365, explanation: 'This is sin α, not 2 sin²α cos α. The sine-squared law squares the normal velocity component.' },
+  ]}
+>
+A flat plate flies at angle of attack $\alpha=10^\circ$ in the Newtonian hypersonic limit. Find its lift coefficient $C_l$ to five decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch14-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={5.7143}
+  tolerance={0.005}
+  unit="density ratio"
+  hints={[
+    String.raw`Use the normal-shock density ratio $\rho_2/\rho_1=(\gamma+1)M_1^2/[2+(\gamma-1)M_1^2]$ with $\gamma=1.4$ and $M_1=10$.`,
+    String.raw`Numerator: $2.4\times 100=240$. Denominator: $2+0.4\times 100=42$.`,
+    String.raw`The limiting value as Mach number tends to infinity is 6, so your answer should be just below 6.`,
+  ]}
+  solution={String.raw`With $\gamma=1.4$ and $M_1=10$, $\rho_2/\rho_1=(2.4)(100)/[2+(0.4)(100)]=240/42=5.7143$. The downstream Mach number is $M_2=\sqrt{(1+0.2\times100)/(1.4\times100-0.2)}=\sqrt{21/139.8}=0.3876$, and the pressure ratio is $1+\frac{2.8}{2.4}(99)=116.5$. The density ratio is already within five percent of its hypersonic limit of $(\gamma+1)/(\gamma-1)=6$, which illustrates saturation of the shock compression.`}
+  wrongAnswers={[
+    { value: 6, explanation: 'Six is the limiting value as Mach number tends to infinity. At Mach 10 the finite-Mach density ratio is 240/42 = 5.7143.' },
+    { value: 2.6667, explanation: 'This is the density ratio at Mach 2, not Mach 10. At Mach 10 the numerator is 2.4 times 100 and the denominator is 2 plus 0.4 times 100.' },
+    { value: 116.5, explanation: 'This is the pressure ratio p2/p1 across the shock, not the density ratio.' },
+    { value: 20.39, explanation: 'This is the temperature ratio T2/T1, the pressure ratio divided by the density ratio.' },
+  ]}
+>
+Across a normal shock at upstream Mach number $M_1=10$ in air with $\gamma=1.4$, find the density ratio $\rho_2/\rho_1$ to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch14-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`For $\gamma=1.4$, the density ratio across a strong normal shock tends to 6 and the downstream Mach number tends to about 0.378, so the shock layer becomes thin and normalized pressures approach Mach-independent limits.`,
+    'The Newtonian pressure coefficient is $C_p=2\cos^2\theta$, where theta is the angle between the freestream and the surface.',
+    'Mach number independence means that pressure coefficients are unchanged when the angle of attack is changed.',
+    'Across a hypersonic normal shock, the downstream Mach number tends to zero because the flow is brought completely to rest.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The Newtonian law uses sin²θ, not cos²θ. The cosine would assign maximum pressure to a surface parallel to the flow, which is backwards.',
+    2: 'Mach number independence refers to changing the freestream Mach number at fixed body attitude and gas properties. Rotating the body changes the shock angle and the pressure distribution.',
+    3: 'The downstream Mach number of a normal shock tends to the square root of (γ−1)/(2γ), about 0.378 for γ=1.4, not zero. The gas is compressed and hot but still moving subsonically in the shock-fixed frame.',
+  }}
+  hints={[
+    String.raw`Evaluate the large-Mach limits of the normal-shock density ratio and downstream Mach number with $\gamma=1.4$.`,
+    String.raw`Recall the Newtonian sine-squared law: the pressure is zero when the surface is parallel to the flow ($\theta=0$).`,
+  ]}
+  solution={String.raw`For a normal shock, $\rho_2/\rho_1\to(\gamma+1)/(\gamma-1)=2.4/0.4=6$ and $M_2^2\to(\gamma-1)/(2\gamma)=0.4/2.8=1/7$, so $M_2\to 0.378$ as $M_1\to\infty$. The pressure coefficient grows only with those quantities that retain a finite ratio to freestream dynamic pressure, so normalized pressure coefficients approach limits independent of Mach number at fixed attitude. The Newtonian law is $C_p=2\sin^2\theta$, not cosine squared. Mach number independence does not remove dependence on angle of attack or $\gamma$. The downstream flow does not stop; its limit Mach number is finite and nonzero.`}
+>
+Which statement about hypersonic shock relations and Mach number independence is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch14-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Let $\theta$ be the angle between the freestream and the local surface. The mass flux of particles reaching unit surface area per unit time is $\rho_\infty V_\infty\sin\theta$.`,
+    String.raw`Each unit mass loses normal velocity $V_\infty\sin\theta$ and keeps its tangential velocity. Multiply the two factors to get the normal force per unit area.`,
+    String.raw`Divide $p-p_\infty$ by $\tfrac12\rho_\infty V_\infty^2$ and simplify. Then resolve the normal force on a flat plate at angle of attack $\alpha$ into lift and drag.`,
+  ]}
+  solution={String.raw`Let $\theta$ be the angle between the freestream velocity and the local surface. In the Newtonian particle model the velocity component normal to the surface is $V_\infty\sin\theta$ and the tangential component is $V_\infty\cos\theta$. The mass of fluid intercepted per unit surface area per unit time is $\dot m=\rho_\infty V_\infty\sin\theta$. Each unit mass loses its normal velocity $V_\infty\sin\theta$ and retains its tangential velocity, so the rate of normal momentum transfer per unit area is $\dot m\,\Delta v_n=\rho_\infty V_\infty^2\sin^2\theta$. This is the gauge pressure $p-p_\infty$ exerted on the surface. Dividing by freestream dynamic pressure gives $C_p=(\rho_\infty V_\infty^2\sin^2\theta)/(\tfrac12\rho_\infty V_\infty^2)=2\sin^2\theta$. Surfaces hidden from the freestream receive no particles and are assigned $C_p=0$. For a flat plate at angle of attack $\alpha$, the windward face has $\theta=\alpha$ and the leeward face is shadowed, so the normal force coefficient is $C_n=2\sin^2\alpha$. Resolving the normal force perpendicular and parallel to the freestream gives $C_l=C_n\cos\alpha=2\sin^2\alpha\cos\alpha$ and $C_d=C_n\sin\alpha=2\sin^3\alpha$.`}
+>
+Derive the Newtonian sine-squared law $C_p=2\sin^2\theta$ from the particle-impact model, and use it to obtain the lift and drag coefficients of a flat plate at angle of attack $\alpha$.
+</Exercise>
+
+## 9. Synthesis
+
+Hypersonic flow begins around Mach five and is marked by a thin shock layer, a saturating density ratio, a hot and possibly reacting gas, and growing viscous interaction. Newtonian theory models the pressure on a body by balancing the normal momentum of incoming particles, giving $C_p=2\sin^2\theta$ on exposed surfaces and zero on shadowed ones. For a flat plate at angle of attack $\alpha$, this yields $C_n=2\sin^2\alpha$, $C_l=2\sin^2\alpha\cos\alpha$, $C_d=2\sin^3\alpha$, and $L/D=\cot\alpha$. The law is independent of Mach number and captures the high pressure at a blunt nose, but it overpredicts or underpredicts slender-body pressures depending on geometry and omits friction and leeward expansion pressures. The modified Newtonian law replaces 2 by the normal-shock stagnation coefficient $C_{p,\max}$, which tends to about 1.839 for $\gamma=1.4$ and gives the exact stagnation pressure at the nose of a blunt body.
+
+The hypersonic shock relations produce Mach number independence. Pressure ratio grows like $M_\infty^2$, density ratio tends to $(\gamma+1)/(\gamma-1)=6$ for air, downstream normal Mach number tends to $(\gamma-1)/(2\gamma)$ square root, about 0.378, and total pressure collapses. The oblique shock angle satisfies $\tan\theta=\sin 2\beta/(\gamma+\cos 2\beta)$ in the large-Mach limit, so shock geometry and normalized pressures become functions of deflection and $\gamma$ alone. The hypersonic similarity parameter $K=M_\infty\tau$ groups slender-body flows, with $C_p/\tau^2$ depending on $K$ and $\gamma$ and the Newtonian law appearing as the large-$K$ limit. Aerodynamic heating scales strongly with speed, blunt noses spread the heat load, and waveriders use attached shocks to turn compression into lift. The next chapter turns to the viscous foundations needed to predict the boundary layers, shear stress, and heat transfer that complete the hypersonic picture.
+
+<Synthesis title="Elements of hypersonic flow at a glance">
+- **Newtonian law:** $C_p=2\sin^2\theta$ on exposed surfaces, zero on shadowed surfaces; $\theta$ is the angle between the freestream and the local surface.
+- **Flat plate at angle of attack:** $C_n=2\sin^2\alpha$, $C_l=2\sin^2\alpha\cos\alpha$, $C_d=2\sin^3\alpha$, $L/D=\cot\alpha$.
+- **Modified Newtonian:** $C_p=C_{p,\max}\sin^2\theta$ with $C_{p,\max}$ from the normal-shock stagnation pressure; $C_{p,\max}\to1.839$ for $\gamma=1.4$.
+- **Shock limits:** $p_2/p_1\sim\frac{2\gamma}{\gamma+1}M_1^2$, $\rho_2/\rho_1\to\frac{\gamma+1}{\gamma-1}=6$, $M_2^2\to\frac{\gamma-1}{2\gamma}$; oblique shocks satisfy $\tan\theta=\sin 2\beta/(\gamma+\cos 2\beta)$ at large Mach.
+- **Mach independence and similarity:** normalized pressures and shock geometry approach Mach-independent limits at fixed attitude; $K=M_\infty\tau$ groups slender-body flows, with $C_p/\tau^2=F(K,\gamma)$.
+- **Heating and design:** viscous dissipation raises wall temperature, blunt noses spread heat, and waveriders exploit attached shocks for lift; real-gas and rarefaction effects enter at orbital speeds and high altitude.
+</Synthesis>

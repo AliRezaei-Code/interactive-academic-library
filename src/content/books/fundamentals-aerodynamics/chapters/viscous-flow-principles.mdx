@@ -1,0 +1,394 @@
+export const viscosityDerivationSteps = [
+  {
+    op: 'Write the x-momentum equation for an incompressible Newtonian fluid with constant viscosity',
+    from: String.raw`\rho\left(\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}+w\frac{\partial u}{\partial z}\right)=-\frac{\partial p}{\partial x}+\mu\left(\frac{\partial^2 u}{\partial x^2}+\frac{\partial^2 u}{\partial y^2}+\frac{\partial^2 u}{\partial z^2}\right)+\rho f_x`,
+    to: String.raw`\rho\frac{Du}{Dt}=-\frac{\partial p}{\partial x}+\mu\nabla^2 u+\rho f_x`,
+    why: String.raw`For constant density and constant viscosity, the divergence of the viscous stress tensor reduces to $\mu\nabla^2\mathbf u$ because the velocity field is divergence-free. The left side is the material derivative of velocity, which is the acceleration of a fluid element.`,
+    identity: String.raw`\nabla\cdot\mathbf u=0,\qquad \nabla\cdot\boldsymbol\tau=\mu\nabla^2\mathbf u`,
+  },
+  {
+    op: 'Introduce dimensionless variables using a length L, speed U, and time L over U',
+    from: String.raw`x=Lx^*,\quad y=Ly^*,\quad z=Lz^*,\quad t=\frac{L}{U}t^*,\quad u=Uu^*,\quad v=Uv^*,\quad w=Uw^*`,
+    to: String.raw`\rho\frac{U^2}{L}\frac{Du^*}{Dt^*}=-\frac{\rho U^2}{L}\frac{\partial p^*}{\partial x^*}+\frac{\mu U}{L^2}\nabla^{*2}u^*+\rho f_x`,
+    why: String.raw`Each derivative with respect to a coordinate brings a factor $1/L$, and each time derivative brings a factor $U/L$. The pressure is scaled as $p=\rho U^2 p^*$, the natural scale for inertial dynamics, so the pressure gradient carries the same factor $\rho U^2/L$ as the inertia terms.`,
+  },
+  {
+    op: 'Divide the equation by the inertial scale rho U squared over L',
+    from: String.raw`\rho\frac{U^2}{L}\frac{Du^*}{Dt^*}=-\frac{\rho U^2}{L}\frac{\partial p^*}{\partial x^*}+\frac{\mu U}{L^2}\nabla^{*2}u^*+\rho f_x`,
+    to: String.raw`\frac{Du^*}{Dt^*}=-\frac{\partial p^*}{\partial x^*}+\frac{\mu}{\rho U L}\nabla^{*2}u^*+\frac{L}{U^2}f_x`,
+    why: String.raw`After dividing, the viscous term carries the dimensionless group $\mu/(\rho U L)$, which is the inverse of the Reynolds number. The body-force term carries $f_x L/U^2$, proportional to the inverse square of the Froude number when the body force is gravity.`,
+  },
+  {
+    op: 'Rewrite the viscous coefficient as one over the Reynolds number',
+    from: String.raw`\frac{\mu}{\rho U L}=\frac{1}{Re}`,
+    to: String.raw`\frac{Du^*}{Dt^*}=-\frac{\partial p^*}{\partial x^*}+\frac{1}{Re}\nabla^{*2}u^*+\frac{1}{Fr^2}\hat f_x`,
+    why: String.raw`Defining $Re=\rho U L/\mu$ isolates the single parameter that measures the relative weight of viscous diffusion against inertia. Two geometrically similar flows with the same Reynolds number and the same boundary conditions satisfy the same dimensionless momentum equation, so their dimensionless velocity and pressure fields are identical.`,
+    geometry: String.raw`At large Reynolds number the viscous term is multiplied by a tiny factor, so it can be dropped in the outer flow except where $\nabla^{*2}u^*$ becomes huge, which happens inside thin boundary layers and wakes. That singular behavior is the mathematical origin of boundary-layer theory.`,
+  },
+  {
+    op: 'Add the other dimensionless groups required by compressibility and heat transfer',
+    from: String.raw`Re=\frac{\rho U L}{\mu},\qquad Fr=\frac{U}{\sqrt{gL}}`,
+    to: String.raw`Re=\frac{\rho U L}{\mu},\qquad Ma=\frac{U}{a},\qquad Pr=\frac{\mu c_p}{k},\qquad Ec=\frac{U^2}{c_p\Delta T}`,
+    why: String.raw`When density varies, the speed of sound introduces the Mach number. When temperature varies, heat conduction introduces the Prandtl number and the Eckert number. Dynamic similarity requires matching all groups that appear in the governing equations, together with specific-heat ratio and geometry.`,
+  },
+];
+
+<PrereqNote>
+You should be able to take gradients, divergences, and Laplacians in Cartesian coordinates, and to write the material derivative of a velocity field. You need the perfect-gas law, internal energy and enthalpy, specific heats, the speed of sound, and the idea of a control volume. The chapter also uses dimensional analysis and the introductory boundary-layer picture from earlier chapters: a thin viscous layer near a surface, laminar or turbulent, growing in the downstream direction.
+</PrereqNote>
+
+Inviscid aerodynamics predicts zero drag on a body in steady, irrotational, incompressible flow, and it allows the fluid to slide past a surface without friction. Real air does neither. It sticks to a solid surface, transmits tangential stress through velocity gradients, conducts heat, and converts kinetic energy into thermal energy. These effects are gathered under the heading of viscous flow. They produce skin-friction drag, determine whether a boundary layer stays laminar or becomes turbulent, trigger separation and pressure drag, and set the heat load on fast vehicles.
+
+This chapter lays out the fundamental principles. It begins with the no-slip condition and molecular transport of momentum and heat, defines dynamic and kinematic viscosity and the Sutherland law, then writes the Navier–Stokes and viscous energy equations, explains the stress tensor and dissipation, and nondimensionalizes momentum to obtain the Reynolds number and other similarity parameters. It closes with boundary-layer scales, wall shear, and separation, using a boundary-layer lab and two live equations to connect formulas to numbers.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 15, pp. 918–950.</SourceRef>
+
+## 1. Where viscosity enters the flow
+
+The decisive boundary condition is the no-slip condition. At a solid wall the fluid velocity equals the wall velocity. For a stationary wall the fluid is at rest right at the surface, while a short distance away it moves with the outer stream. The transition occurs across a thin region called the boundary layer, where the velocity gradient is large. Viscosity turns that gradient into a shear stress transmitted to the wall. In a pipe the stress produces a pressure drop; on an airfoil it produces skin-friction drag; in a boundary layer it sets the velocity profile that later separates under an adverse pressure gradient.
+
+Viscosity also diffuses vorticity. A real flow generates vorticity at the surface because no-slip forces the tangential velocity to drop to zero while the outer flow moves; that vorticity is convected into the wake. Even when the outer flow is accurately described by inviscid theory, viscosity determines where the boundary layer separates and therefore how the effective body shape looks to the outer stream. This is why inviscid theory alone cannot predict drag or separation.
+
+The qualitative picture has three regimes. At low Reynolds number viscous forces dominate throughout; disturbances decay, streamlines are smooth, and sphere drag follows Stokes' law. At high Reynolds number inertia dominates the outer flow while viscosity confines itself to boundary layers and wakes. Above a critical Reynolds number a laminar layer becomes unstable and transitions to turbulence, where eddies mix momentum and heat strongly, increasing skin friction but resisting separation. The Navier–Stokes equations describe all three regimes; turbulence is a solution feature, not a different equation set.
+
+<Intuition>
+Picture two plates sliding past one another with fluid between them. Molecules next to the lower plate are dragged to rest with it while molecules next to the upper plate travel with it. Momentum diffuses across the gap, producing a steady velocity profile and a force required to keep the plates moving. Dynamic viscosity measures resistance to that shearing motion. In a gas, heating makes molecules move faster and carry more momentum across the shear, which is why gas viscosity rises with temperature while liquid viscosity usually falls.
+</Intuition>
+
+## 2. Viscosity, shear stress, and thermal conduction
+
+For a simple parallel shear flow in which velocity varies only in the transverse direction, Newton's law of viscosity defines dynamic viscosity.
+
+<Definition term="Dynamic and kinematic viscosity" symbol="\tau=\mu\frac{du}{dy},\qquad \nu=\frac{\mu}{\rho}">
+For a plane shear flow with velocity $u(y)$ in the $x$ direction, the tangential shear stress exerted across a surface normal to $y$ is $\tau=\mu\,du/dy$. The proportionality constant $\mu$ is the dynamic viscosity, with SI units of pascal seconds, equivalent to kilograms per metre per second. The kinematic viscosity $\nu=\mu/\rho$ has units of square metres per second and measures momentum diffusivity relative to density. Both depend on temperature and, weakly, on pressure for gases.
+</Definition>
+
+For gases, viscosity increases with temperature. The Sutherland law is accurate for air over a wide temperature range:
+
+$$
+\mu(T)=\mu_0\left(\frac{T}{T_0}\right)^{3/2}\frac{T_0+S}{T+S}.
+$$
+
+For air, $\mu_0=1.7894\times10^{-5}\ \mathrm{Pa\,s}$ at $T_0=288.15\ \mathrm{K}$ and $S=110.4\ \mathrm{K}$. The exponent $3/2$ reflects molecular speed increasing with temperature, while the ratio with $T+S$ accounts for effective collision cross section. At $T=250\ \mathrm{K}$ the law gives $\mu=1.599\times10^{-5}\ \mathrm{Pa\,s}$; at $T=1000\ \mathrm{K}$ it gives $\mu=4.152\times10^{-5}\ \mathrm{Pa\,s}$.
+
+Heat conduction follows Fourier's law: conductive heat flux is $-k\nabla T$, where $k$ is conductivity in watts per metre per kelvin. The relative diffusion rates of momentum and heat are measured by the Prandtl number,
+
+$$
+Pr=\frac{\mu c_p}{k}=\frac{\nu}{\alpha},
+$$
+
+where $c_p$ is specific heat at constant pressure and $\alpha=k/(\rho c_p)$ is thermal diffusivity. For air at ordinary temperatures $Pr\approx0.7$, so velocity and temperature boundary layers have similar thicknesses. Liquid metals have very small $Pr$ and heavy oils large $Pr$.
+
+<InteractiveEquation
+  title="Sutherland viscosity and Reynolds number from temperature, speed, and length"
+  formula={String.raw`\mu=\mu_0\left(\frac{T}{T_0}\right)^{3/2}\frac{T_0+S}{T+S},\qquad \rho=\frac{p}{RT},\qquad \nu=\frac{\mu}{\rho},\qquad Re=\frac{\rho V L}{\mu}=\frac{VL}{\nu}`}
+  symbols={[
+    { symbol: String.raw`T`, label: 'Absolute temperature', meaning: 'Gas temperature in kelvin at fixed pressure p = 101325 Pa. Sutherland law uses T0 = 288.15 K, mu0 = 1.7894e-5 Pa s, and S = 110.4 K for air.' },
+    { symbol: String.raw`\mu,\ \nu`, label: 'Dynamic and kinematic viscosity', meaning: 'Dynamic viscosity mu is read from Sutherland law. Kinematic viscosity is mu divided by density rho, where density follows from the ideal-gas law at fixed pressure.' },
+    { symbol: String.raw`Re`, label: 'Reynolds number', meaning: 'Ratio of inertial to viscous effects for speed V and length L. Because heating lowers density and raises viscosity, Re falls sharply with temperature at fixed V and L.' },
+    { symbol: String.raw`Ma`, label: 'Mach number', meaning: 'Speed V divided by the local speed of sound a = sqrt(gamma R T). At the default conditions Ma = 0.118, well inside the incompressible range.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Temperature T', min: 200, max: 1000, step: 0.5, defaultValue: 288.15, unit: 'K', format: (x) => x.toFixed(1) },
+    { key: 'V', label: 'Speed V', min: 5, max: 200, step: 1, defaultValue: 40, unit: 'm/s' },
+    { key: 'L', label: 'Length L', min: 0.1, max: 10, step: 0.1, defaultValue: 3, unit: 'm', format: (x) => x.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const T0 = 288.15;
+    const mu0 = 1.7894e-5;
+    const S = 110.4;
+    const R = 287.05;
+    const g = 1.4;
+    const p = 101325;
+    const T = v.T;
+    const mu = mu0 * Math.pow(T / T0, 1.5) * (T0 + S) / (T + S);
+    const rho = p / (R * T);
+    const nu = mu / rho;
+    const a = Math.sqrt(g * R * T);
+    const Re = rho * v.V * v.L / mu;
+    const Ma = v.V / a;
+    return [
+      { label: 'Dynamic viscosity μ', value: (mu * 1e5).toFixed(3) + ' × 10⁻⁵ Pa·s', tone: 'accent' },
+      { label: 'Density ρ at 1 atm', value: rho.toFixed(4) + ' kg/m³' },
+      { label: 'Kinematic viscosity ν', value: (nu * 1e5).toFixed(3) + ' × 10⁻⁵ m²/s' },
+      { label: 'Reynolds number Re', value: Re.toExponential(3), tone: 'green' },
+      { label: 'Speed of sound a', value: a.toFixed(1) + ' m/s' },
+      { label: 'Mach number Ma', value: Ma.toFixed(3) },
+    ];
+  }}
+  note="At the default T = 288.15 K, V = 40 m/s, and L = 3 m, the equation gives μ = 1.789 × 10⁻⁵ Pa·s, ρ = 1.2250 kg/m³, ν = 1.461 × 10⁻⁵ m²/s, Re = 8.215 × 10⁶, a = 340.3 m/s, and Ma = 0.118. Raise temperature while holding V and L fixed: at 1000 K, μ rises to 4.152 × 10⁻⁵ Pa·s while density falls to 0.3530 kg/m³, so kinematic viscosity rises to 1.176 × 10⁻⁴ m²/s and Re drops to 1.020 × 10⁶. Raise speed V to 200 m/s at 288.15 K: Re rises to 4.108 × 10⁷ and Ma to 0.588. The Reynolds number is linear in both speed and length but changes steeply with temperature because both viscosity and density respond."
+/>
+
+## 3. The Navier–Stokes equations
+
+The governing equations of viscous flow combine conservation of mass, momentum, and energy with constitutive relations for a Newtonian fluid. For the stress tensor, a Newtonian fluid is one in which viscous stress is proportional to the strain rate.
+
+<Definition term="Newtonian fluid and viscous stress tensor" symbol="\tau_{ij}=\mu\left(\frac{\partial u_i}{\partial x_j}+\frac{\partial u_j}{\partial x_i}\right)-\frac{2}{3}\mu(\nabla\cdot\mathbf u)\delta_{ij}">
+The viscous stress tensor $\tau_{ij}$ for a Newtonian fluid is linear in the velocity gradients and symmetric in the two indices. The first two terms form the strain rate; the final term, with the Stokes hypothesis, sets the bulk viscosity so that the deviatoric stress is traceless. Dynamic viscosity $\mu$ may vary with temperature. The total stress in the fluid is $-p\delta_{ij}+\tau_{ij}$.
+</Definition>
+
+The momentum equation states that the mass times acceleration of a fluid element equals the net pressure force, the net viscous force, and any body force. In vector form for a compressible Newtonian fluid it is $\rho D\mathbf u/Dt=-\nabla p+\nabla\cdot\boldsymbol\tau+\rho\mathbf f$. With constant density and constant viscosity it simplifies to the incompressible form.
+
+<Definition term="Navier–Stokes momentum equations" symbol="\rho\frac{D\mathbf u}{Dt}=-\nabla p+\mu\nabla^2\mathbf u+\rho\mathbf f">
+For constant density and constant viscosity, $\rho\left(\partial\mathbf u/\partial t+\mathbf u\cdot\nabla\mathbf u\right)=-\nabla p+\mu\nabla^2\mathbf u+\rho\mathbf f$, together with $\nabla\cdot\mathbf u=0$. These equations balance inertia against pressure gradient, viscous diffusion, and body force. In compressible flow, pressure, density, temperature, and velocity are coupled, viscosity is variable, and the momentum equation is solved together with continuity, the energy equation, and an equation of state.
+</Definition>
+
+The viscous energy equation accounts for pressure work, viscous stress work, heat conduction, and dissipation. A total-energy form for a compressible fluid is
+
+$$
+\rho\frac{D}{Dt}\left(e+\frac{V^2}{2}\right)=-\nabla\cdot(p\mathbf u)+\nabla\cdot(k\nabla T)+\nabla\cdot(\mathbf u\cdot\boldsymbol\tau)+\rho\mathbf f\cdot\mathbf u.
+$$
+
+The left side is the rate of change of internal plus kinetic energy per unit volume following the fluid; the right side contains pressure work, conduction, viscous stress work, and body-force work. The viscous term contains the dissipation rate $\Phi=\tau_{ij}\,\partial u_i/\partial x_j$, always nonnegative, which converts kinetic energy into internal energy. In high-speed flow it heats the boundary layer; in low-speed flow it is usually negligible.
+
+<Rigor>
+The Navier–Stokes equations assume a continuum, local thermodynamic equilibrium, a Newtonian stress law, and Fourier conduction. They hold for laminar and turbulent flow alike: turbulence is a feature of solutions, and practical turbulence models close the averaged or filtered equations rather than replace the exact ones. Boundary conditions require no-slip at walls, specified velocity or pressure far away, and specified temperature or heat flux. Nonlinearity enters through $\mathbf u\cdot\nabla\mathbf u$ and variable properties, so closed-form solutions are rare. At small scales or low density the continuum fails when the Knudsen number becomes comparable to one, and kinetic methods are needed. For incompressible constant-property flow the system decouples: momentum and continuity determine velocity and pressure, and the energy equation can be solved afterward.
+</Rigor>
+
+Exact solutions are rare but illuminating: plane Couette flow has a linear profile, Poiseuille pipe flow a parabolic profile, Stokes flow past a sphere gives drag $6\pi\mu R U$ at low Reynolds number, and Blasius flow gives a similarity profile for the laminar flat-plate boundary layer.
+
+## 4. Nondimensionalization, similarity, and the Reynolds number
+
+The Navier–Stokes equations look formidable partly because many physical effects compete. Nondimensionalizing exposes the small number of parameters that actually control the flow. The derivation below keeps the incompressible constant-viscosity equation as the concrete example.
+
+<Derivation title="Nondimensionalizing the momentum equation to obtain the Reynolds number" steps={viscosityDerivationSteps} />
+
+<Definition term="Reynolds number" symbol="Re=\frac{\rho U L}{\mu}=\frac{U L}{\nu}">
+The Reynolds number is the ratio of inertial effects to viscous effects in a flow with characteristic speed $U$ and length $L$. It equals $\rho U L/\mu=UL/\nu$. Equivalently, inertia per unit volume scales as $\rho U^2/L$ while the divergence of viscous stress scales as $\mu U/L^2$, and their ratio is $\rho U L/\mu$. Matching Reynolds number is necessary for dynamical similarity of viscous flows with the same geometry and boundary conditions.
+</Definition>
+
+The Reynolds number has several readings. It is the ratio of inertial to viscous forces, and the ratio of the viscous diffusion time $\rho L^2/\mu$ to the convective timescale $L/U$. When $Re$ is small, viscous diffusion dominates and Stokes flow is smooth and reversible. When $Re$ is large, inertia dominates the outer flow, viscosity retreats into thin layers, and the flow can become turbulent. Transition depends on disturbance environment, pressure gradient, roughness, and compressibility; for a flat plate in low-disturbance flow it often occurs around $Re_x$ of a few million.
+
+Similarity parameters multiply as effects are added. Compressibility introduces $Ma=U/a$; heat transfer introduces the Prandtl number and the Eckert number $Ec=U^2/(c_p\Delta T)$. A scaled wind-tunnel model at higher pressure can match the Reynolds number of a full-scale vehicle, but matching Mach, Reynolds, and Prandtl numbers simultaneously is usually impossible, so engineers choose which groups to match and correct for the rest.
+
+<Intuition>
+Viscosity needs time to diffuse momentum. A fluid element travels distance $x$ in time $x/U$, during which momentum diffuses a distance of order $\sqrt{\nu x/U}$. Setting that diffusion distance equal to the layer thickness gives $\delta\sim\sqrt{\nu x/U}=x/\sqrt{Re_x}$. Higher speed or smaller kinematic viscosity leaves less time for diffusion, so the layer is thinner.
+</Intuition>
+
+## 5. Boundary layers, shear stress, and separation
+
+For a smooth flat plate at zero incidence with a laminar incompressible boundary layer, the Blasius solution gives a velocity profile that depends on the similarity variable $y/\delta(x)$ and a thickness that grows as the square root of distance. Standard engineering correlations are
+
+$$
+\delta\approx\frac{5x}{\sqrt{Re_x}},\qquad C_f=\frac{1.328}{\sqrt{Re_x}},\qquad \bar{\tau}_w=\frac{1}{2}\rho V^2 C_f,
+$$
+
+where $\delta$ is the boundary-layer thickness at distance $x$ from the leading edge, $Re_x=Ux/\nu$ is the local Reynolds number, $C_f$ is the mean skin-friction coefficient for a plate of length $x$, and $\bar{\tau}_w$ is the corresponding mean wall shear stress. The local laminar coefficient at the trailing edge is $0.664/\sqrt{Re_x}$, half the mean. For a turbulent boundary layer that is turbulent from the leading edge, the corresponding approximations are
+
+$$
+\delta\approx\frac{0.37x}{Re_x^{1/5}},\qquad C_f\approx\frac{0.074}{Re_x^{1/5}}.
+$$
+
+The turbulent layer grows faster and has larger near-wall gradients, so its skin-friction coefficient exceeds the laminar value at the same Reynolds number. These correlations ignore transition, pressure gradients, roughness, and compressibility, but they capture the scaling that guides design.
+
+<AerodynamicsExplorer mode="boundary" title="Viscous boundary layers" subtitle="Drag the speed and distance sliders to watch the local Reynolds number rise, the laminar boundary layer thin, and the turbulent and laminar skin-friction estimates change." />
+
+Work the boundary-layer lab directly. The speed and distance sliders change $Re_x$, and the readouts show laminar and turbulent thicknesses and skin-friction coefficients for sea-level air. At the default $V=40\ \mathrm{m/s}$ and $x=3\ \mathrm{m}$, the lab reports $Re_x=8.215\times10^6$, laminar $\delta=5.23\ \mathrm{mm}$, turbulent $\delta=45.96\ \mathrm{mm}$, $C_{f,\mathrm{lam}}=4.633\times10^{-4}$, and $C_{f,\mathrm{turb}}=3.064\times10^{-3}$, with the turbulent layer about 8.78 times thicker. Drag the speed slider to $100\ \mathrm{m/s}$: $Re_x$ rises to $2.054\times10^7$, the laminar thickness falls to $3.31\ \mathrm{mm}$, the turbulent thickness to $38.27\ \mathrm{mm}$, and both friction coefficients fall. Drag the distance slider down toward $0.1\ \mathrm{m}$: $Re_x$ falls and both thicknesses increase relative to distance. The blue and red curves are normalized to the larger thickness, so read actual values from the stat cards.
+
+<InteractiveEquation
+  title="Boundary-layer scales and wall shear on a flat plate"
+  formula={String.raw`Re_x=\frac{\rho V x}{\mu},\quad \delta_{\rm lam}=\frac{5x}{\sqrt{Re_x}},\quad C_{f,\rm lam}=\frac{1.328}{\sqrt{Re_x}},\quad \delta_{\rm turb}=\frac{0.37x}{Re_x^{1/5}},\quad C_{f,\rm turb}=\frac{0.074}{Re_x^{1/5}},\quad \bar{\tau}_w=\frac12\rho V^2 C_f`}
+  symbols={[
+    { symbol: String.raw`x`, label: 'Distance from leading edge', meaning: 'Streamwise position on a smooth flat plate measured from the leading edge. All thicknesses and Reynolds numbers are local to this station.' },
+    { symbol: String.raw`\delta_{\rm lam},\ \delta_{\rm turb}`, label: 'Boundary-layer thicknesses', meaning: 'Laminar and turbulent thickness estimates from the flat-plate correlations. Turbulent formulas assume the layer is turbulent from the leading edge and ignore transition.' },
+    { symbol: String.raw`C_{f,\rm lam},\ C_{f,\rm turb}`, label: 'Skin-friction coefficients', meaning: 'Mean wall shear stress divided by freestream dynamic pressure for a plate of length x. The local laminar coefficient at the trailing edge is 0.664 over the square root of Re_x, half the mean; the turbulent coefficient is larger at the same Reynolds number.' },
+    { symbol: String.raw`\bar{\tau}_w`, label: 'Mean wall shear stress', meaning: 'Equal to one half density times speed squared times the mean skin-friction coefficient, averaged over the plate length x. Wall shear acts tangentially on the plate even though the fluid velocity at the wall is zero.' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Freestream speed V', min: 5, max: 200, step: 1, defaultValue: 40, unit: 'm/s' },
+    { key: 'x', label: 'Distance x', min: 0.1, max: 10, step: 0.1, defaultValue: 3, unit: 'm', format: (x) => x.toFixed(1) },
+    { key: 'T', label: 'Temperature T', min: 200, max: 1000, step: 0.5, defaultValue: 288.15, unit: 'K', format: (x) => x.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const T0 = 288.15;
+    const mu0 = 1.7894e-5;
+    const S = 110.4;
+    const R = 287.05;
+    const p = 101325;
+    const T = v.T;
+    const mu = mu0 * Math.pow(T / T0, 1.5) * (T0 + S) / (T + S);
+    const rho = p / (R * T);
+    const Re = rho * v.V * v.x / mu;
+    const dL = 5 * v.x / Math.sqrt(Re);
+    const cfL = 1.328 / Math.sqrt(Re);
+    const dT = 0.37 * v.x / Math.pow(Re, 0.2);
+    const cfT = 0.074 / Math.pow(Re, 0.2);
+    const q = 0.5 * rho * v.V * v.V;
+    return [
+      { label: 'Local Reynolds number Re_x', value: Re.toExponential(3), tone: 'accent' },
+      { label: 'Laminar δ', value: (dL * 1000).toFixed(3) + ' mm' },
+      { label: 'Turbulent δ', value: (dT * 1000).toFixed(2) + ' mm', tone: 'green' },
+      { label: 'C_f laminar', value: cfL.toExponential(3) },
+      { label: 'C_f turbulent', value: cfT.toExponential(3) },
+      { label: 'Mean wall shear (laminar)', value: (q * cfL).toFixed(3) + ' Pa' },
+      { label: 'Mean wall shear (turbulent)', value: (q * cfT).toFixed(3) + ' Pa' },
+    ];
+  }}
+  note="At the default V = 40 m/s, x = 3 m, T = 288.15 K, the equation gives Re_x = 8.215 × 10⁶, laminar δ = 5.233 mm, turbulent δ = 45.96 mm, mean C_f laminar = 4.633 × 10⁻⁴, mean C_f turbulent = 3.064 × 10⁻³, mean wall shear 0.454 Pa laminar, and 3.003 Pa turbulent. The local laminar wall shear at the trailing edge is half that mean, 0.227 Pa. Heat the gas to 1000 K at fixed pressure: density drops and viscosity rises, Re_x falls to 1.020 × 10⁶, and laminar δ grows to 14.85 mm. Raise speed to 100 m/s at 288.15 K: Re_x becomes 2.054 × 10⁷, laminar δ drops to 3.31 mm, and turbulent δ drops to 38.27 mm."
+/>
+
+<WorkedExample title="Boundary-layer scales for sea-level air at 40 meters per second" difficulty="Standard">
+
+A smooth flat plate sits in sea-level air at $T=288.15\ \mathrm{K}$ and $p=101325\ \mathrm{Pa}$ with freestream speed $V=40\ \mathrm{m/s}$. At $x=3\ \mathrm{m}$ from the leading edge, compute the dynamic viscosity, density, kinematic viscosity, local Reynolds number, laminar boundary-layer thickness, mean laminar skin-friction coefficient, and mean wall shear stress.
+
+<Step n={1} title="Compute viscosity and density">
+Sutherland's law with $\mu_0=1.7894\times10^{-5}\ \mathrm{Pa\,s}$, $T_0=288.15\ \mathrm{K}$, and $S=110.4\ \mathrm{K}$ gives $\mu=1.7894\times10^{-5}\ \mathrm{Pa\,s}$ because $T=T_0$. The ideal-gas law gives $\rho=p/(RT)=101325/(287.05\times288.15)=1.2250\ \mathrm{kg/m^3}$.
+</Step>
+
+<Step n={2} title="Compute kinematic viscosity and local Reynolds number">
+Kinematic viscosity is $\nu=\mu/\rho=1.7894\times10^{-5}/1.2250=1.4607\times10^{-5}\ \mathrm{m^2/s}$. The local Reynolds number is $Re_x=Vx/\nu=40\times3/1.4607\times10^{-5}=8.215\times10^6$.
+</Step>
+
+<Step n={3} title="Estimate laminar thickness and skin friction">
+Using the Blasius correlations, $\delta=5x/\sqrt{Re_x}=15/\sqrt{8.215\times10^6}=15/2866.4=5.233\times10^{-3}\ \mathrm{m}$, or 5.233 mm. The mean laminar skin-friction coefficient for the plate of length $x$ is $C_f=1.328/\sqrt{Re_x}=1.328/2866.4=4.633\times10^{-4}$; the local coefficient at the trailing edge is half this value, $2.317\times10^{-4}$.
+</Step>
+
+<Step n={4} title="Compute dynamic pressure and mean wall shear stress">
+Dynamic pressure is $q=\tfrac12\rho V^2=0.5(1.2250)(1600)=980.0\ \mathrm{Pa}$. The mean laminar wall shear stress is $\bar{\tau}_w=q\,C_f=980.0\times4.633\times10^{-4}=0.4541\ \mathrm{Pa}$; the local value at the trailing edge is half of that, $0.227\ \mathrm{Pa}$. For comparison, the turbulent correlation gives $\delta=0.37x/Re_x^{0.2}=45.96\ \mathrm{mm}$ and $C_f=0.074/Re_x^{0.2}=3.064\times10^{-3}$, corresponding to $\bar{\tau}_w=3.003\ \mathrm{Pa}$, about 6.6 times larger. Real transition would place the actual mean skin friction between these values.
+</Step>
+
+</WorkedExample>
+
+## 6. Separation, failure modes, and misconceptions
+
+A boundary layer does not stay attached forever. If pressure rises downstream, near-wall fluid that has lost momentum to friction cannot climb the pressure hill. The velocity gradient at the wall decreases, reaches zero at separation, and then becomes negative, producing reversed flow. The layer detaches, a wake forms, and the effective body shape changes, often causing a large increase in pressure drag, stall on a wing, or poor pressure recovery in a diffuser. On a smooth cylinder the drag crisis near $Re\approx2\times10^5$ marks the change from a laminar layer that separates early to a turbulent layer that stays attached farther and reduces pressure drag.
+
+<Counterexample title="Zero velocity at a wall does not mean zero shear stress">
+Consider air between two wide parallel plates separated by $h=1.0\ \mathrm{mm}$, with the lower plate stationary and the upper plate moving at $U=2.0\ \mathrm{m/s}$. The steady solution is plane Couette flow with linear profile $u(y)=Uy/h$. At the lower wall $y=0$ the no-slip condition gives $u=0$, so one might conclude that the shear stress is zero there. The velocity gradient is $du/dy=U/h=2.0/0.001=2000\ \mathrm{s^{-1}}$, which is constant across the gap, so the shear stress at the lower wall is $\tau=\mu\,du/dy=(1.7894\times10^{-5})(2000)=0.0358\ \mathrm{Pa}$. The wall is at rest, yet it must pull on the fluid to hold the velocity at zero against the diffusion of momentum from the moving plate. In a boundary layer approaching separation the same logic applies with the opposite sign: the wall velocity remains zero while the near-wall velocity gradient falls to zero at the separation point and then turns negative, so the wall shear stress changes sign even though no-slip still holds.
+</Counterexample>
+
+<Misconception belief="At high Reynolds number viscosity can be neglected everywhere, so the flow can be computed with inviscid equations and the boundary layer is only a thin detail that does not affect the answer.">
+The outer inviscid equations do capture much of a high-Reynolds-number flow, but viscosity cannot be dropped everywhere. The no-slip condition creates a boundary layer whose displacement thickness changes the effective shape of the body, and separation is governed by the viscous near-wall momentum balance. At high Reynolds number the boundary layer is thin, but the velocity gradients inside it are large enough that viscous stress and vorticity production remain finite and control skin friction, heat transfer, transition, and pressure drag. For a bluff body or a stalled airfoil the wake produced by separation dominates the drag. The correct statement is that viscous effects are negligible in the outer flow except in thin layers and wakes, where they set the boundary conditions for the outer solution and determine whether the flow stays attached.
+</Misconception>
+
+The continuum assumption is another boundary. When the mean free path is comparable to the body size or shock thickness, the fluid is no longer continuous and no-slip fails, with slip and temperature jump at the wall; the Knudsen number measures this regime. Non-Newtonian fluids such as polymer solutions or blood at small scales also depart from the linear stress-strain-rate relation.
+
+## 7. Research connections
+
+<Research>
+Viscous-flow research uses three levels of approximation. Direct numerical simulation resolves every eddy down to the dissipative scale, supplying benchmark turbulence data at modest Reynolds numbers. Large-eddy simulation resolves the large energy-containing eddies and models the small, more universal ones, making higher Reynolds numbers accessible. Reynolds-averaged methods solve for averaged quantities and model the entire turbulent stress tensor; they are the workhorse of industrial aerodynamics but depend on closure calibration. Wall models represent the thin near-wall layer without resolving every scale.
+
+Transition and shock-wave/boundary-layer interaction are active frontiers because both strongly affect drag and heating on hypersonic vehicles. Laminar flow control, riblets, and shaping seek to delay transition or reduce skin friction. At low Reynolds number, microfluidic and biological flows operate near the Stokes regime, where wall slip, viscoelasticity, and electrokinetic effects matter. Machine-learning turbulence models trained on simulation data are constrained by the averaged equations and by realizability requirements so that they remain consistent with the Navier–Stokes foundations.
+</Research>
+
+## 8. Why viscous flow behaves this way
+
+<Why question="Why does no-slip create a thin boundary layer, why does the layer scale as x divided by the square root of Reynolds number, and why do the Navier–Stokes equations require similarity parameters?">
+  <WhyLevel title="Intuition: a race between convection and diffusion" depth={1}>
+    A fluid element travels along a plate at speed U, reaching distance x in time x over U. During that time viscosity diffuses momentum normal to the wall. Diffusion spreads a disturbance a distance that grows like the square root of viscosity times time, which is the square root of nu x over U. That distance is the boundary-layer thickness. Faster flow or smaller kinematic viscosity leaves less time for momentum to diffuse before the fluid reaches distance x, so the layer is thinner. At the leading edge the layer starts at zero thickness and grows like the square root of x.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: balances in the momentum equation" depth={2}>
+    Inside a boundary layer of thickness delta, the streamwise velocity changes from zero at the wall to U across delta, so the viscous term mu times the second normal derivative of u scales as mu U over delta squared. The convective term u times du over dx scales as U squared over x. Balancing these two terms gives mu U over delta squared of order U squared over x, hence delta squared of order nu x over U, or delta over x of order one over the square root of Re x. The transverse momentum equation shows that the pressure is nearly constant across a thin layer, so the outer inviscid pressure distribution is imposed on the boundary layer as a forcing. When pressure rises downstream, the near-wall momentum deficit cannot overcome the pressure gradient and separation occurs.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: singular perturbation and matched asymptotics" depth={3}>
+    As the Reynolds number tends to infinity, the highest derivative in the Navier–Stokes equation is multiplied by one over Re. The outer solution satisfies the reduced Euler equations, which are first order in the normal direction and cannot satisfy the no-slip condition. A boundary-layer solution with stretched normal coordinate proportional to the square root of Re restores the missing boundary condition, and matching its far-field behavior to the outer solution determines the displacement effect. This is a singular perturbation problem: the limit is not uniform, and the viscous layer remains even as its thickness shrinks. The Blasius solution solves the resulting similarity ordinary differential equation for a flat plate at zero pressure gradient; its wall shear gives a local coefficient of 0.664 over the square root of $Re_x$, and integrating over the plate gives the mean coefficient 1.328 over the square root of $Re_x$. For compressible flows, variable viscosity, density, and temperature couple through the energy equation and Mach number, producing reference-temperature corrections and the recovery factor.
+  </WhyLevel>
+  <WhyLevel title="Research connections: from boundary layers to simulation and design" depth={4}>
+    Boundary-layer theory remains the organizing principle of viscous aerodynamics. It separates an inviscid outer solution from a thin viscous layer, then feeds back displacement thickness and separation location. Modern simulations resolve the near-wall region or model it with wall functions based on the same scaling. The Reynolds analogy links skin friction to heat transfer through the Prandtl number, and recovery temperature determines the adiabatic wall condition used in thermal protection. Turbulence production, transition, and separation are the most uncertain parts of high-Reynolds-number prediction, which is why experiments, direct numerical simulations, and machine-learning closures are compared against each other. Similarity parameters still guide wind-tunnel testing and dimensional analysis: matching Reynolds, Mach, and Prandtl numbers simultaneously is usually impossible, so engineers choose which groups to match and correct for the rest.
+  </WhyLevel>
+</Why>
+
+## 9. Exercises
+
+<Exercise
+  id="aero-ch15-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1.0595e7}
+  tolerance={0.01}
+  relative={true}
+  unit="Reynolds number"
+  hints={[
+    String.raw`First compute dynamic viscosity at $T=250\ \mathrm{K}$ using Sutherland's law with $\mu_0=1.7894\times10^{-5}\ \mathrm{Pa\,s}$, $T_0=288.15\ \mathrm{K}$, and $S=110.4\ \mathrm{K}$.`,
+    String.raw`Density follows from the ideal-gas law at $p=101325\ \mathrm{Pa}$: $\rho=p/(RT)$ with $R=287.05\ \mathrm{J/(kg\,K)}$.`,
+    String.raw`Then use $Re=\rho V L/\mu=\rho(60)(2)/(1.599\times10^{-5})$.`,
+  ]}
+  solution={String.raw`At $T=250\ \mathrm{K}$, Sutherland's law gives $\mu=1.7894\times10^{-5}(250/288.15)^{3/2}(288.15+110.4)/(250+110.4)=1.5991\times10^{-5}\ \mathrm{Pa\,s}$. The density is $\rho=p/(RT)=101325/(287.05\times250)=1.4119\ \mathrm{kg/m^3}$. With $V=60\ \mathrm{m/s}$ and $L=2.0\ \mathrm{m}$, the Reynolds number is $Re=\rho V L/\mu=(1.4119)(60)(2)/(1.5991\times10^{-5})=1.0595\times10^7$. The kinematic viscosity is $\nu=\mu/\rho=1.1326\times10^{-5}\ \mathrm{m^2/s}$, and $Re=VL/\nu$ gives the same value.`}
+  wrongAnswers={[
+    { value: 9.468e6, explanation: 'This uses the sea-level viscosity 1.7894 × 10⁻⁵ Pa·s at 288.15 K instead of the Sutherland value at 250 K, while keeping the density at 250 K.' },
+    { value: 9.193e6, explanation: 'This uses the sea-level density 1.225 kg/m³ while keeping the viscosity from the Sutherland law at 250 K.' },
+    { value: 8.215e6, explanation: 'This is the default sea-level Reynolds number for V = 40 m/s and L = 3 m, not the requested condition.' },
+    { value: 2.119e7, explanation: 'This is twice the correct value, as if a length of 4 m were used instead of 2 m.' },
+  ]}
+>
+Air at $T=250\ \mathrm{K}$ and $p=101325\ \mathrm{Pa}$ flows at $V=60\ \mathrm{m/s}$ past a plate of length $L=2.0\ \mathrm{m}$. Using Sutherland's law with $\mu_0=1.7894\times10^{-5}\ \mathrm{Pa\,s}$, $T_0=288.15\ \mathrm{K}$, and $S=110.4\ \mathrm{K}$, find the Reynolds number $Re_L=\rho V L/\mu$. Give the answer to four significant figures.
+</Exercise>
+
+<Exercise
+  id="aero-ch15-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={5.233}
+  tolerance={0.02}
+  unit="mm"
+  hints={[
+    String.raw`At sea level with $V=40\ \mathrm{m/s}$ and $x=3\ \mathrm{m}$, the local Reynolds number is $Re_x=8.215\times10^6$.`,
+    String.raw`Use the laminar Blasius correlation $\delta=5x/\sqrt{Re_x}$.`,
+    String.raw`Compute $\sqrt{Re_x}\approx 2866.4$, then divide $15$ metres by that number and convert to millimetres.`,
+  ]}
+  solution={String.raw`With $Re_x=8.215\times10^6$, $\sqrt{Re_x}=2866.4$. The laminar boundary-layer thickness is $\delta=5x/\sqrt{Re_x}=5(3)/2866.4=5.233\times10^{-3}\ \mathrm{m}=5.233\ \mathrm{mm}$. The turbulent correlation would give $\delta=0.37(3)/(8.215\times10^6)^{0.2}=0.04596\ \mathrm{m}=45.96\ \mathrm{mm}$, about 8.8 times thicker, because a turbulent boundary layer grows faster and transports momentum across the layer more effectively.`}
+  wrongAnswers={[
+    { value: 45.96, explanation: 'This is the turbulent thickness estimate 0.37x/Re_x^{1/5}, not the laminar Blasius thickness.' },
+    { value: 1.047, explanation: 'This is x/√Re_x. The Blasius thickness carries the factor 5.' },
+    { value: 10.47, explanation: 'This is 10x/√Re_x, twice the laminar estimate. The factor in δ = 5x/√Re_x is five.' },
+    { value: 0.5233, explanation: 'This is 10 times too small, likely from an extra factor of ten in converting metres to millimetres.' },
+  ]}
+>
+For sea-level air ($\nu=1.4607\times10^{-5}\ \mathrm{m^2/s}$) moving at $V=40\ \mathrm{m/s}$ over a smooth flat plate, estimate the laminar boundary-layer thickness at $x=3\ \mathrm{m}$ in millimetres.
+</Exercise>
+
+<Exercise
+  id="aero-ch15-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'At high Reynolds number the outer flow may be nearly inviscid, but no-slip still creates a thin boundary layer where velocity gradients and viscous stress are large.',
+    'Kinematic viscosity has units of pascal seconds and equals dynamic viscosity multiplied by density.',
+    'At a solid wall the fluid velocity is zero, so the shear stress tau = mu du/dy must also be zero there.',
+    'The Navier–Stokes equations describe only laminar flow and cannot be used for turbulent flows.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Kinematic viscosity has units of square metres per second and equals dynamic viscosity divided by density, nu = mu/rho. Pascal seconds are the units of dynamic viscosity.',
+    2: 'The no-slip condition fixes the velocity at the wall, not its normal gradient. In plane Couette flow u = Uy/h, the lower wall has u = 0 while du/dy = U/h and tau = mu U/h is nonzero.',
+    3: 'Turbulence is a flow regime described by solutions of the Navier–Stokes equations. Turbulence models are closures used when the equations are averaged or filtered, not a limitation of the equations themselves.',
+  }}
+  hints={[
+    'Review the meaning of the no-slip condition and the definition tau = mu du/dy.',
+    'Check the units of kinematic viscosity and remember that turbulent flow satisfies the same Navier–Stokes equations.',
+  ]}
+  solution={'At high Reynolds number viscous terms are small in the outer flow, but the no-slip condition forces a thin boundary layer with large normal gradients, so viscous stress remains finite there and controls skin friction, transition, and separation. Kinematic viscosity is nu = mu/rho with units of square metres per second, not pascal seconds. A zero wall velocity does not imply a zero velocity gradient: in Couette flow the gradient is U/h and the wall shear is mu U/h. Finally, the Navier–Stokes equations govern laminar and turbulent flows alike; turbulence models close the averaged equations rather than replace them.'}
+>
+Which statement about viscous flow and the Navier–Stokes equations is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch15-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    String.raw`Start from the incompressible x-momentum equation with constant density and viscosity, and scale $x,y,z$ with $L$, velocity with $U$, time with $L/U$, and pressure with $\rho U^2$.`,
+    String.raw`Show that the inertia terms scale as $\rho U^2/L$, the pressure gradient as $\rho U^2/L$, and the viscous terms as $\mu U/L^2$.`,
+    String.raw`Divide through by $\rho U^2/L$ to isolate the group $\mu/(\rho U L)$ and identify it as one over the Reynolds number.`,
+  ]}
+  solution={String.raw`Write the incompressible constant-property x-momentum equation: $\rho(\partial u/\partial t+u\,\partial u/\partial x+v\,\partial u/\partial y+w\,\partial u/\partial z)=-\partial p/\partial x+\mu(\partial^2u/\partial x^2+\partial^2u/\partial y^2+\partial^2u/\partial z^2)+\rho f_x$. Let $x=Lx^*$, $y=Ly^*$, $z=Lz^*$, $t=(L/U)t^*$, $u=Uu^*$, $v=Uv^*$, $w=Uw^*$, and $p=\rho U^2 p^*$. Each spatial derivative brings $1/L$, the time derivative brings $U/L$, and the velocity factors bring $U$, so every inertia term scales as $\rho U^2/L$. The pressure gradient scales as $\rho U^2/L$, the viscous stress divergence as $\mu U/L^2$, and the body-force term as $\rho f_x$. Substituting and dividing by $\rho U^2/L$ gives $\partial u^*/\partial t^*+u^*\partial u^*/\partial x^*+v^*\partial u^*/\partial y^*+w^*\partial u^*/\partial z^*=-\partial p^*/\partial x^*+(\mu/(\rho U L))\nabla^{*2}u^*+(L/U^2)f_x$. The coefficient of the viscous term is $\mu/(\rho U L)=1/Re$ with $Re=\rho U L/\mu$. Therefore geometrically similar flows with the same Reynolds number and matching dimensionless boundary conditions obey the same dimensionless equation and have the same dimensionless velocity and pressure fields.`}
+>
+Starting from the incompressible x-momentum equation with constant properties, nondimensionalize using a length $L$, speed $U$, and pressure $\rho U^2$, and show that the viscous term carries the coefficient $1/Re$ with $Re=\rho U L/\mu$.
+</Exercise>
+
+## 10. Synthesis
+
+Viscous flow begins with the no-slip condition: the fluid matches the wall velocity, so a velocity gradient and a shear stress form near every solid surface. Dynamic viscosity relates shear stress to velocity gradient, and kinematic viscosity divides by density. For gases, viscosity rises with temperature according to the Sutherland law, and thermal conduction follows Fourier's law with conductivity $k$; the Prandtl number $Pr=\mu c_p/k\approx0.7$ for air measures the relative diffusion of momentum and heat.
+
+The Navier–Stokes equations balance inertia, pressure gradient, viscous stress divergence, and body force, while the energy equation adds pressure work, conduction, and dissipation. For a Newtonian fluid the viscous stress tensor is linear in the strain rate, with the Stokes hypothesis fixing bulk viscosity. Nondimensionalizing momentum isolates the Reynolds number $Re=\rho U L/\mu$; compressibility adds Mach number and heat transfer adds Prandtl and Eckert numbers. These similarity parameters organize wind-tunnel testing, boundary-layer theory, and computational validation.
+
+At high Reynolds number viscosity confines itself to a thin boundary layer. For a laminar flat plate, $\delta\approx5x/\sqrt{Re_x}$ and the mean skin-friction coefficient is $C_f\approx1.328/\sqrt{Re_x}$, while turbulent correlations give thicker layers and larger skin friction. The mean wall shear stress is $\bar{\tau}_w=\tfrac12\rho V^2 C_f$ even though the velocity at the wall is zero. Adverse pressure gradients can drive the near-wall velocity gradient to zero and then negative, causing separation and a wake that changes pressure drag. The next chapters solve special viscous flows and boundary-layer equations in detail, building on the equations and scales established here.
+
+<Synthesis title="Viscous flow principles at a glance">
+- **No-slip and shear:** fluid velocity equals wall velocity at the surface; $\tau=\mu\,du/dy$, so a stationary wall still experiences shear when a gradient exists.
+- **Viscosity:** $\mu$ is dynamic viscosity; $\nu=\mu/\rho$ is kinematic viscosity; Sutherland's law gives $\mu(T)$ with $\mu_0=1.7894\times10^{-5}\ \mathrm{Pa\,s}$ at 288.15 K and $S=110.4\ \mathrm{K}$ for air.
+- **Navier–Stokes:** $\rho D\mathbf u/Dt=-\nabla p+\nabla\cdot\boldsymbol\tau+\rho\mathbf f$; incompressible constant-property form $\rho D\mathbf u/Dt=-\nabla p+\mu\nabla^2\mathbf u+\rho\mathbf f$ with $\nabla\cdot\mathbf u=0$.
+- **Energy:** total-energy equation includes pressure work, $\nabla\cdot(k\nabla T)$, viscous stress work, and dissipation $\Phi=\tau_{ij}\partial u_i/\partial x_j$.
+- **Similarity:** $Re=\rho U L/\mu$, $Ma=U/a$, $Pr=\mu c_p/k$; large $Re$ confines viscosity to thin layers.
+- **Boundary layers:** laminar $\delta\approx5x/\sqrt{Re_x}$ and mean $C_f\approx1.328/\sqrt{Re_x}$ (local laminar value half the mean); turbulent correlations use $Re_x^{1/5}$; separation occurs under adverse pressure gradients when wall shear passes through zero.
+</Synthesis>

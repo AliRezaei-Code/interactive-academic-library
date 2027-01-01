@@ -1,0 +1,145 @@
+{
+  "id": "three-dimensional-incompressible-flow",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Three-Dimensional Incompressible Flow: Sources, Spheres, Vorticity, and Biot–Savart",
+  "subtitle": "Point sources and doublets, the pressure distribution over a sphere, Helmholtz's vorticity theorems, and the induced velocity of finite vortex filaments",
+  "chapterLabel": "Chapter 6 · Sections 6.1–6.9",
+  "pageRefs": "pp. 512–537 (ch. 6: §§6.1–6.9, Problems p. 537)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "6"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Two-dimensional potential flow: Laplace's equation, velocity potential, stream function, elementary flows, and superposition"
+    },
+    {
+      "label": "The nonlifting flow over a circular cylinder, the three-dimensional doublet analogue, Bernoulli's equation, and pressure coefficient Cp"
+    },
+    {
+      "label": "Vector calculus in three dimensions: gradient, divergence, curl, line integrals, surface integrals, and Stokes' theorem"
+    },
+    {
+      "label": "Spherical coordinates and volume flux: the area of a sphere and the relation between radial velocity and potential"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "three-dimensional-source-doublet",
+      "label": "Three-dimensional source and doublet",
+      "description": "A point source emits volume flux σ with potential −σ/(4πr) and radial velocity σ/(4πr²); a doublet oriented along an axis has potential proportional to cosθ/r² and is the building block of flow over a sphere."
+    },
+    {
+      "id": "potential-flow-over-sphere",
+      "label": "Potential flow over a sphere",
+      "description": "Uniform flow plus a doublet at the origin satisfies zero normal velocity on r = R; surface speed is (3/2)V∞ sinθ and pressure coefficient is Cp = 1 − (9/4)sin²θ."
+    },
+    {
+      "id": "relieving-effect",
+      "label": "The three-dimensional relieving effect",
+      "description": "Flow around a sphere accelerates to only 1.5 V∞ at the equator and reaches Cp,min = −1.25, much milder than the cylinder's 2 V∞ and Cp,min = −3, because the fluid can pass around the body in two lateral directions."
+    },
+    {
+      "id": "vorticity-helmholtz",
+      "label": "Vorticity and Helmholtz's theorems",
+      "description": "Vorticity is the curl of velocity; circulation equals the vorticity flux through any spanning surface. Helmholtz's theorems state that vortex tubes keep constant circulation, cannot end in the fluid, and move with inviscid flow."
+    },
+    {
+      "id": "biot-savart",
+      "label": "The Biot–Savart law for vortex filaments",
+      "description": "A curved vortex filament of circulation Γ induces dV = (Γ/4π)(dl × r)/|r|³. A finite straight filament gives V = Γ/(4πh)(cosθ1 + cosθ2), tending to Γ/(2πh) for an infinite line and Γ/(4πh) for a semi-infinite one."
+    },
+    {
+      "id": "panel-methods-real-flow",
+      "label": "Panel methods, real spheres, and airplane drag",
+      "description": "Surface source and vortex panels solve the boundary-value problem numerically; real sphere drag follows a drag-crisis curve with Reynolds number; airplane drag combines parasite drag with lift-dependent induced drag and transonic wave drag."
+    }
+  ],
+  "objectives": [
+    "Write the velocity potential and velocity field of a three-dimensional source and doublet, and explain how their strengths are normalized.",
+    "Derive and use the potential, surface velocity, and pressure coefficient for potential flow over a sphere.",
+    "Explain the three-dimensional relieving effect by comparing sphere and cylinder pressure distributions.",
+    "State and apply Helmholtz's vortex theorems and the Biot–Savart law to straight and finite vortex filaments and to the Rankine vortex model.",
+    "Grade the limitations of potential flow against real sphere drag, panel-method practice, and the drag breakdown of an airplane."
+  ],
+  "definitions": [
+    {
+      "term": "Three-dimensional source",
+      "symbol": "\\phi=-\\frac{\\sigma}{4\\pi r},\\quad V_r=\\frac{\\sigma}{4\\pi r^2}",
+      "meaning": "A point source at the origin emitting volume flux σ, with units of cubic metres per second. The velocity is purely radial and falls as the inverse square of distance; the total flux through any sphere enclosing the origin is σ, while the divergence of velocity is zero everywhere else."
+    },
+    {
+      "term": "Three-dimensional doublet",
+      "symbol": "\\phi=\\frac{\\kappa}{4\\pi}\\frac{\\cos\\theta}{r^2}",
+      "meaning": "The limit of a source-sink pair separated by a small distance, with strength κ having units of cubic metres per second times length. Its potential decays as 1/r² and its velocity as 1/r³, faster than the 1/r potential of a two-dimensional doublet. Orienting it along the uniform-flow axis produces the sphere flow when κ = 2πV∞R³."
+    },
+    {
+      "term": "Vorticity and circulation",
+      "symbol": "\\boldsymbol{\\omega}=\\nabla\\times\\mathbf V,\\quad \\Gamma=\\oint_C \\mathbf V\\cdot d\\mathbf l=\\iint_S \\boldsymbol{\\omega}\\cdot\\mathbf n\\,dS",
+      "meaning": "Vorticity is the local rotation vector of the fluid, twice the angular velocity of a fluid element. Stokes' theorem equates the circulation around a closed curve with the flux of vorticity through any surface spanning it. In three dimensions vorticity is a vector, not a scalar; in a two-dimensional flow it has only the component normal to the plane."
+    },
+    {
+      "term": "Helmholtz's vortex theorems",
+      "symbol": "\\Gamma_{\\text{tube}}=\\text{const},\\quad \\nabla\\cdot\\boldsymbol{\\omega}=0",
+      "meaning": "For inviscid, incompressible, barotropic flow with conservative body forces: the circulation of a vortex tube is the same at all cross-sections, a vortex tube cannot end in the fluid, and vortex lines move with the fluid. Vorticity cannot be created or destroyed in the interior of such a flow."
+    },
+    {
+      "term": "Biot–Savart law for vortex filaments",
+      "symbol": "d\\mathbf V=\\frac{\\Gamma}{4\\pi}\\frac{d\\mathbf l\\times\\mathbf r}{|\\mathbf r|^3}",
+      "meaning": "The velocity induced at a point by an element dl of a vortex filament carrying circulation Γ. For a finite straight filament, V = [Γ/(4πh)](cos θ1 + cos θ2), where h is the perpendicular distance and θ1, θ2 are the angles subtended at the observation point; for an infinite filament V = Γ/(2πh)."
+    },
+    {
+      "term": "Rankine vortex",
+      "symbol": "V_\\theta=\\begin{cases}\\Gamma r/(2\\pi R^2), & r\\le R\\\\ \\Gamma/(2\\pi r), & r\\gt R\\end{cases}",
+      "meaning": "A two-region vortex model: a solid-body rotating core of radius R with uniform vorticity Γ/(πR²), joined continuously to an irrotational exterior with zero vorticity and circulation Γ around any enclosing loop. It avoids the infinite swirl speed of an ideal point vortex at the origin."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Three-dimensional source",
+      "latex": "\\phi=-\\frac{\\sigma}{4\\pi r},\\qquad V_r=\\frac{\\sigma}{4\\pi r^2}",
+      "note": "The flux through any sphere centered on the source equals σ; the velocity falls as 1/r² rather than the 1/r of a two-dimensional source."
+    },
+    {
+      "label": "Three-dimensional doublet",
+      "latex": "\\phi=\\frac{\\kappa}{4\\pi}\\frac{\\cos\\theta}{r^2}",
+      "note": "This is the far-field limit of a closely spaced source-sink pair; it decays fast enough in three dimensions to be superposed with a uniform flow without disturbing the far field."
+    },
+    {
+      "label": "Potential flow over a sphere",
+      "latex": "\\phi=V_\\infty\\left(r+\\frac{R^3}{2r^2}\\right)\\cos\\theta,\\qquad V_\\theta(r=R)=-\\frac32 V_\\infty\\sin\\theta",
+      "note": "Obtained by adding a doublet of strength κ = 2πV∞R³ to a uniform flow along the polar axis; the radial velocity vanishes on r = R."
+    },
+    {
+      "label": "Surface pressure coefficient on a sphere",
+      "latex": "C_p=1-\\frac94\\sin^2\\theta,\\qquad C_{p,\\min}=-\\frac54\\ \\text{at }\\theta=\\frac{\\pi}{2}",
+      "note": "Stagnation points at θ = 0 and π have Cp = 1; the equator reaches V = 1.5V∞ and Cp = −1.25, compared with 2V∞ and Cp = −3 for a circular cylinder."
+    },
+    {
+      "label": "Vorticity and Stokes' theorem",
+      "latex": "\\boldsymbol{\\omega}=\\nabla\\times\\mathbf V,\\qquad \\Gamma=\\oint_C\\mathbf V\\cdot d\\mathbf l=\\iint_S\\boldsymbol{\\omega}\\cdot\\mathbf n\\,dS",
+      "note": "Helmholtz's theorems follow from ∇·ω = 0 and the vorticity transport equation; a vortex tube carries the same Γ at every cross-section."
+    },
+    {
+      "label": "Biot–Savart for finite and infinite straight filaments",
+      "latex": "V=\\frac{\\Gamma}{4\\pi h}(\\cos\\theta_1+\\cos\\theta_2),\\qquad V_\\infty=\\frac{\\Gamma}{2\\pi h}",
+      "note": "For a symmetric segment of length L at perpendicular distance h from its midpoint, V = ΓL/[4πh√(h² + L²/4)]. A semi-infinite filament ending at the nearest point gives Γ/(4πh)."
+    }
+  ],
+  "researchConnections": [
+    "Three-dimensional panel methods, boundary-element solvers, and vortex-lattice methods discretize body surfaces and wakes to predict pressure, lift, and drag on ships, submarines, wind turbines, and aircraft at low computational cost.",
+    "The drag crisis of a sphere and the transition of boundary layers are studied with large-eddy and direct numerical simulation, with applications ranging from golf-ball dimples and sports aerodynamics to drag reduction on bluff bodies and drones.",
+    "Data-driven aerodynamic models and adjoint shape optimization use potential-flow and vortex descriptions as low-order features or constraints; physics-informed neural networks and neural operators are trained to predict three-dimensional pressure and velocity fields while respecting conservation laws and boundary conditions."
+  ],
+  "widgets": [
+    "VectorFieldExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "three-dimensional-incompressible-flow",
+  "status": "implemented"
+}

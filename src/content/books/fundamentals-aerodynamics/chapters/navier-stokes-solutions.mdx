@@ -1,0 +1,397 @@
+export const channelSteps = [
+  {
+    op: 'Reduce continuity for steady, fully developed flow',
+    from: String.raw`\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0`,
+    to: String.raw`\frac{\partial u}{\partial x}=0,\qquad v=0`,
+    why: String.raw`Fully developed means the velocity profile no longer changes with $x$, so $\partial u/\partial x=0$. Continuity then gives $\partial v/\partial y=0$, so $v$ is constant across the channel. The no-penetration condition at both stationary walls makes that constant zero.`,
+  },
+  {
+    op: 'Reduce the x-momentum equation',
+    from: String.raw`\rho\left(u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}\right)=-\frac{\partial p}{\partial x}+\mu\left(\frac{\partial^2 u}{\partial x^2}+\frac{\partial^2 u}{\partial y^2}\right)`,
+    to: String.raw`0=-\frac{dp}{dx}+\mu\frac{d^2u}{dy^2}`,
+    why: String.raw`With $v=0$ and $\partial u/\partial x=0$, every convective term vanishes. The axial viscous term $\partial^2u/\partial x^2$ also vanishes because $u$ depends only on $y$. What remains is a balance between the streamwise pressure gradient and viscous diffusion across the channel.`,
+  },
+  {
+    op: 'Recognize that the pressure gradient must be constant',
+    from: String.raw`\frac{dp}{dx}=\mu\frac{d^2u}{dy^2}`,
+    to: String.raw`\frac{dp}{dx}=-G,\qquad \mu\frac{d^2u}{dy^2}=-G`,
+    why: String.raw`The left side depends only on $x$ and the right side only on $y$. A function of $x$ can equal a function of $y$ for all $(x,y)$ only if both are the same constant. Call that constant $-G$, where $G=-dp/dx$ is positive for flow driven toward decreasing pressure.`,
+  },
+  {
+    op: 'Integrate twice and apply symmetry and no-slip',
+    from: String.raw`\mu\frac{d^2u}{dy^2}=-G`,
+    to: String.raw`u(y)=\frac{G}{2\mu}\left(h^2-y^2\right)`,
+    why: String.raw`Integrating once gives $\mu\,du/dy=-Gy+C_1$. The flow is symmetric about the centerline, so $du/dy=0$ at $y=0$ and $C_1=0$. Integrating again gives $\mu u=-Gy^2/2+C_2$. No-slip at $y=h$ sets $C_2=Gh^2/2$. Dividing by $\mu$ produces the parabola, which automatically also vanishes at $y=-h$.`,
+    geometry: String.raw`The profile is a parabolic arch with its maximum on the centerline and zero slope there. Pressure pushes the fluid forward throughout the gap, while the walls drag it back; viscous diffusion transmits the wall drag inward.`,
+  },
+];
+
+export const hiemenzSteps = [
+  {
+    op: 'Start from the inviscid straining flow outside the wall layer',
+    from: String.raw`\phi=\frac{c}{2}\left(x^2-y^2\right)`,
+    to: String.raw`u_e=\frac{\partial\phi}{\partial x}=cx,\qquad v_e=\frac{\partial\phi}{\partial y}=-cy`,
+    why: String.raw`The potential $\phi$ satisfies Laplace's equation, so the outer flow is incompressible and irrotational. Its velocity is a saddle: fluid moves outward along the wall and inward toward it. The strain rate $c$ has units of inverse seconds and sets the strength of the stagnation flow.`,
+  },
+  {
+    op: 'Propose a similarity stream function',
+    from: String.raw`\psi(x,y)=x\sqrt{c\nu}\,f(\eta),\qquad \eta=y\sqrt{\frac{c}{\nu}}`,
+    to: String.raw`u=\frac{\partial\psi}{\partial y}=cx\,f'(\eta),\qquad v=-\frac{\partial\psi}{\partial x}=-\sqrt{c\nu}\,f(\eta)`,
+    why: String.raw`The similarity variable $\eta$ measures distance from the wall in units of $\sqrt{\nu/c}$, the only length scale that can be built from viscosity and strain rate. The factor $x\sqrt{c\nu}$ is chosen so that $u$ matches the outer linear growth $u_e=cx$ whenever $f'$ approaches one. This ansatz makes $u$ and $v$ satisfy continuity identically.`,
+  },
+  {
+    op: 'Substitute into the steady two-dimensional Navier-Stokes equations',
+    from: String.raw`u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{1}{\rho}\frac{dp}{dx}+\nu\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right),\qquad -\frac{1}{\rho}\frac{dp}{dx}=c^2x`,
+    to: String.raw`f'''+f\,f''-(f')^2+1=0`,
+    why: String.raw`The outer pressure gradient is fixed by the inviscid straining flow: evaluating the momentum equation at the edge where viscous terms vanish gives $dp/dx=-\rho c^2x$. Substituting the similarity forms makes every term proportional to $c^2x$, so $x$ cancels and the partial differential equation collapses to an ordinary differential equation in $\eta$. The $+1$ is the pressure-gradient contribution in these variables.`,
+    identity: String.raw`\eta=y\sqrt{c/\nu}\quad\Longrightarrow\quad \frac{\partial}{\partial y}=\sqrt{c/\nu}\,\frac{d}{d\eta}`,
+  },
+  {
+    op: 'Apply the no-slip wall and matching conditions',
+    from: String.raw`u(x,0)=0,\quad v(x,0)=0,\quad u(x,\infty)=cx`,
+    to: String.raw`f(0)=0,\quad f'(0)=0,\quad f'(\infty)=1`,
+    why: String.raw`At the wall $u=cx f'(0)$ must vanish for every $x$, so $f'(0)=0$, and $v\propto f(0)$ must vanish, so $f(0)=0$. Far from the wall the viscous layer disappears and the velocity must match the outer straining flow, which requires $f'(\eta)\to1$. Numerical integration of this two-point boundary-value problem gives $f''(0)\approx1.2326$.`,
+  },
+  {
+    op: 'Extract the wall shear stress',
+    from: String.raw`\tau_w=\mu\left.\frac{\partial u}{\partial y}\right|_{y=0}`,
+    to: String.raw`\tau_w=\mu c x\sqrt{\frac{c}{\nu}}\,f''(0)\approx 1.2326\,\mu c x\sqrt{\frac{c}{\nu}}`,
+    why: String.raw`Differentiating $u=cx f'(\eta)$ with respect to $y$ brings down $\sqrt{c/\nu}$ and changes $f'$ to $f''$. At the wall $f''(0)$ is a pure number. The wall shear is therefore proportional to $x$: it vanishes at the stagnation point and grows linearly along the wall.`,
+    geometry: String.raw`The boundary-layer thickness is set by the constant length $\sqrt{\nu/c}$, so unlike a flat plate this stagnation-point layer does not thicken downstream. Its outer edge follows a wall-parallel coordinate $x$ while the shear stress grows with distance from the stagnation point.`,
+  },
+];
+
+<PrereqNote>
+You should be able to write the steady incompressible continuity and momentum equations, recognize a fully developed flow from $\partial u/\partial x=0$, and integrate a second-order ordinary differential equation with two boundary conditions. The boundary-layer idea from earlier chapters is assumed: far from walls the flow can often be treated as inviscid, while no-slip creates a thin viscous layer whose thickness scales with $\sqrt{\nu}$. You also need the definition of dynamic viscosity $\mu$ and kinematic viscosity $\nu=\mu/\rho$.
+</PrereqNote>
+
+The Navier-Stokes equations are compact enough to fit on one line and difficult enough to consume entire careers. They are nonlinear, coupled through pressure and continuity, and capable of resolving a continuum of scales from the thickness of a hydraulic boundary layer down to the smallest turbulent eddy. Exact analytical solutions exist only when geometry, symmetry, or a similarity ansatz removes enough of the nonlinearity to reduce the problem to ordinary differential equations. Yet those rare solutions are extraordinarily useful: they show how viscosity distributes velocity across a channel, why pressure drop scales with a high power of pipe radius, and how an inviscid stagnation flow meets a no-slip wall.
+
+This chapter connects the exact solutions of the Navier-Stokes equations to the computational examples that motivate modern aerodynamic analysis. We derive plane Poiseuille flow between parallel plates and Hagen-Poiseuille flow in a circular pipe, then examine the Hiemenz stagnation-point solution, whose outer flow is a saddle field that can be explored interactively. From there we turn to the separated and interacting flows discussed in the textbook: a rearward-facing step, a shock wave meeting a boundary layer, a protuberance on an airfoil, and a complete airplane, all of which require turbulence models and careful mesh design. The goal is to see both what the equations can be made to say exactly and where numerical solutions must be trusted only as far as their models deserve.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 20, pp. 1056–1071.</SourceRef>
+
+## 1. The Navier-Stokes equations and the meaning of an exact solution
+
+For a Newtonian fluid with constant density $\rho$ and constant dynamic viscosity $\mu$, the incompressible equations are
+
+$$
+\nabla\cdot\mathbf V=0,
+$$
+
+$$
+\rho\left(\frac{\partial\mathbf V}{\partial t}+(\mathbf V\cdot\nabla)\mathbf V\right)=-\nabla p+\mu\nabla^2\mathbf V.
+$$
+
+The first equation expresses conservation of mass: fluid cannot accumulate at a point, so the velocity field is divergence-free. The second expresses momentum balance per unit volume. The term $(\mathbf V\cdot\nabla)\mathbf V$ is the convective acceleration, the nonlinear mechanism by which a velocity field can steepen, rotate, and feed energy into smaller scales. The viscous term $\mu\nabla^2\mathbf V$ diffuses momentum from regions of different velocity, and the pressure gradient enforces the constraint that the resulting velocity stay divergence-free.
+
+<Definition term="Navier-Stokes solution" symbol="\mathbf V(\mathbf x,t),\ p(\mathbf x,t)">
+A Navier-Stokes solution is a velocity field and pressure field that satisfy the continuity and momentum equations inside a chosen domain, together with initial conditions in time and boundary conditions on every boundary. An exact solution satisfies the equations identically; a numerical solution satisfies a discretized approximation at a finite set of grid points or cells. A numerical result can be consistent and converged and still disagree with experiment because the boundary conditions, transition location, or turbulence closure are wrong.
+</Definition>
+
+<Definition term="Fully developed flow" symbol="\partial u/\partial x = 0">
+A flow in a straight duct is fully developed when the velocity profile no longer changes with axial distance. In a two-dimensional channel, continuity and the impermeable walls then force the transverse velocity to vanish. Fully developed flow is a statement about the shape of the velocity field, not a statement that the flow is laminar or steady; a time-averaged turbulent duct flow can also be fully developed in the mean.
+</Definition>
+
+<Rigor>
+The incompressible equations above assume constant density, constant viscosity, and a Newtonian stress relation $\boldsymbol{\tau}=\mu(\nabla\mathbf V+\nabla\mathbf V^{T})$. Compressible flows add the energy equation, a variable-density continuity equation, and thermodynamic relations; non-Newtonian fluids replace the linear stress relation. The Reynolds number $Re=\rho U L/\mu$ measures the ratio of convective to viscous terms after the equations are made dimensionless. When $Re$ is small, viscous diffusion dominates and the flow tends to be smooth and reversible; when $Re$ is large, the nonlinear convective term dominates except in thin boundary layers and shear layers, and the flow can transition to turbulence. Exact solutions typically live in a special geometry where a symmetry or a similarity ansatz annihilates the troublesome nonlinearity or reduces it to an ODE. They are valuable not because they represent every flow but because they calibrate intuition, verify codes, and provide asymptotic limits.
+</Rigor>
+
+## 2. Plane Poiseuille flow: pressure against viscosity
+
+<Intuition>
+Imagine moving a wide sheet of fluid between two fixed plates by pushing on it with a piston at one end. The pressure force pushes every layer forward; the walls hold the outermost layers still. Viscosity communicates the wall's resistance inward, so the center moves fastest and the profile is a smooth arch. If the gap narrows, the same pressure gradient produces a much smaller flow, because the walls are closer and the viscous tug is felt everywhere. The parabolic profile is the exact compromise between pressure pushing and viscosity dragging.
+</Intuition>
+
+<Definition term="Plane Poiseuille flow" symbol="u(y) = \frac{G}{2\mu}(h^2-y^2)">
+Steady, laminar, fully developed flow between infinite parallel plates at $y=+h$ and $y=-h$, driven by a constant pressure gradient $G=-dp/dx$, is called plane Poiseuille flow. The velocity is parallel to the plates, vanishes at both walls, and has its maximum on the centerline. The flow requires infinite plate width in the model; in a real wide channel the approximation is good away from the side walls.
+</Definition>
+
+<Definition term="Plane Poiseuille velocity profile and flow quantities" symbol="\frac{d^2u}{dy^2} = -\frac{G}{\mu}">
+The momentum balance for fully developed flow reduces to $\mu\,d^2u/dy^2=-G$. Integrating twice with symmetry at $y=0$ and no-slip at $y=\pm h$ gives the results below. The maximum velocity is $u_{\max}=Gh^2/(2\mu)$; the mean is $\bar u=Gh^2/(3\mu)=\frac23u_{\max}$; the volume flow rate per unit width is $Q/b=2h\bar u=2Gh^3/(3\mu)$; and the wall shear stress magnitude is $\tau_w=Gh$.
+</Definition>
+
+<Derivation title="Plane Poiseuille flow from the Navier-Stokes equations" steps={channelSteps} />
+
+The result contains a useful physical lesson. For a prescribed pressure gradient, the wall shear stress $\tau_w=Gh$ does not contain the viscosity at all. Viscosity changes how fast the fluid moves to produce that stress, but the stress itself follows from a force balance on a slice of fluid: pressure pushes the slice forward with force $G$ times its cross-sectional area, and the two walls drag it back with shear stress $\tau_w$ times the wetted area. In a wide channel of height $2h$, the force balance per unit length and unit width is $2\tau_w=G(2h)$, so $\tau_w=Gh$. If $G$ and $h$ are fixed, the wall force is fixed even though a more viscous fluid flows more slowly.
+
+<InteractiveEquation
+  title="Plane Poiseuille flow between parallel plates"
+  formula={String.raw`u(y)=\frac{G}{2\mu}(h^2-y^2),\qquad u_{\max}=\frac{G h^2}{2\mu},\qquad \frac{Q}{b}=\frac{2G h^3}{3\mu},\qquad \tau_w=G h`}
+  symbols={[
+    { symbol: 'G', label: 'Pressure-gradient magnitude', meaning: 'G = −dp/dx in pascals per meter. The slider sets the driving pressure gradient.' },
+    { symbol: 'h', label: 'Half-gap between plates', meaning: 'The plates sit at y = +h and y = −h, so the total gap is 2h. The slider is in millimeters.' },
+    { symbol: 'y/h', label: 'Fractional position across the gap', meaning: 'The velocity readout is evaluated at the selected height, with −1 at the lower wall and +1 at the upper wall.' },
+    { symbol: 'Q/b', label: 'Volume flow rate per unit width', meaning: 'Flow rate per meter of plate width, with units of square meters per second.' },
+  ]}
+  controls={[
+    { key: 'h', label: 'Half-gap h', min: 0.2, max: 2, step: 0.05, defaultValue: 1, unit: 'mm', format: (v) => v.toFixed(2) },
+    { key: 'G', label: 'Pressure gradient G', min: 10, max: 300, step: 5, defaultValue: 100, unit: 'Pa/m' },
+    { key: 'yhat', label: 'Position y/h', min: -1, max: 1, step: 0.05, defaultValue: 0.5, format: (v) => v.toFixed(2) },
+  ]}
+  readout={(v) => {
+    const h = v.h * 1e-3;
+    const mu = 1.7894e-5;
+    const rho = 1.225;
+    const uMax = (v.G * h * h) / (2 * mu);
+    const uLocal = uMax * (1 - v.yhat * v.yhat);
+    const mean = (2 / 3) * uMax;
+    const qPerWidth = (2 * v.G * Math.pow(h, 3)) / (3 * mu);
+    const tau = v.G * h;
+    const Re = (rho * mean * 2 * h) / mu;
+    return [
+      { label: 'u_max on centerline', value: uMax.toFixed(3) + ' m/s', tone: 'accent' },
+      { label: 'u at selected y/h', value: uLocal.toFixed(3) + ' m/s' },
+      { label: 'Mean velocity', value: mean.toFixed(3) + ' m/s' },
+      { label: 'Wall shear stress', value: tau.toFixed(3) + ' Pa', tone: 'green' },
+      { label: 'Flow rate per unit width', value: qPerWidth.toFixed(5) + ' m²/s' },
+      { label: 'Re based on 2h and mean', value: Re.toFixed(0), tone: Re > 2000 ? 'red' : undefined },
+    ];
+  }}
+  note="At the defaults h = 1 mm, G = 100 Pa/m, and y/h = 0.5, the centerline speed is 2.794 m/s, the speed at y/h = 0.5 is 2.096 m/s, and the mean is 1.863 m/s. The wall shear is 0.100 Pa and the flow rate per unit width is 0.003726 m²/s. The centerline speed scales with h² while the flow rate scales with h³, so doubling h multiplies the maximum speed by four and the flow rate by eight. The Reynolds number shown is 255, comfortably laminar. Push h and G to their upper limits and the readout turns red above Re ≈ 2000, warning that the steady laminar solution has become unstable even though it remains an exact solution of the equations."
+/>
+
+Use the sliders deliberately. Set $y/h=0$ to read the centerline maximum, then move to $y/h=1$ to watch the velocity vanish at the wall. Double the half-gap from $1$ to $2\ \mathrm{mm}$ and confirm that the maximum speed quadruples while the wall shear doubles. Change only $G$ and observe that every velocity and the wall shear scale linearly with the pressure gradient, while the Reynolds number changes linearly as well. The red Reynolds-number warning is not a mathematical failure; the parabola is still an exact solution of the laminar equations, but a real channel flow at that Reynolds number would likely be turbulent or at least unsteady.
+
+## 3. Hagen-Poiseuille flow in a circular pipe
+
+The same balance in a circular pipe produces a different constant because the cross-section is radial rather than planar. Let $r$ be the distance from the pipe axis and $R$ the radius. Fully developed axial velocity $u(r)$ satisfies
+
+$$
+0=-G+\frac{\mu}{r}\frac{d}{dr}\left(r\frac{du}{dr}\right),
+$$
+
+which integrates to the paraboloid below. The radial geometry adds a factor of $2$ in the denominator of the velocity and in the wall shear relation relative to the planar channel.
+
+<Definition term="Hagen-Poiseuille flow" symbol="u(r)=\frac{G}{4\mu}(R^2-r^2)">
+Steady, laminar, fully developed flow in a circular pipe of radius $R$ driven by a constant pressure gradient $G=-dp/dx$. The velocity is zero at the wall and maximum on the axis, with $u_{\max}=GR^2/(4\mu)$. The mean velocity is half the maximum, the volume flow rate is $Q=\pi G R^4/(8\mu)$, and the wall shear stress is $\tau_w=GR/2$.
+</Definition>
+
+The difference between channel and pipe is worth memorizing. In the channel the mean is $\frac23$ of the maximum; in the pipe it is $\frac12$. The pipe flow rate depends on the fourth power of the radius, whereas the channel flow rate per unit width depends on the cube of the half-gap. The fourth power explains why a small increase in pipe diameter produces a dramatic increase in capacity at the same pressure gradient: doubling the radius multiplies the flow rate by sixteen. It also explains why fouling or a slight narrowing of a fuel line can have a large effect on flow.
+
+<InteractiveEquation
+  title="Laminar pressure-driven flow in a circular pipe"
+  formula={String.raw`u(r)=\frac{G}{4\mu}(R^2-r^2),\qquad u_{\max}=\frac{G R^2}{4\mu},\qquad Q=\frac{\pi G R^4}{8\mu},\qquad \tau_w=\frac{G R}{2}`}
+  symbols={[
+    { symbol: 'R', label: 'Pipe radius', meaning: 'The slider sets R in millimeters; the diameter is 2R. The fluid is water at 20 °C with density 998 kg/m³ and viscosity 1.002×10⁻³ Pa·s.' },
+    { symbol: 'G', label: 'Pressure-gradient magnitude', meaning: 'G = −dp/dx in pascals per meter.' },
+    { symbol: 'r/R', label: 'Fractional radius', meaning: 'Position from the axis (0) to the wall (1) where the local velocity is reported.' },
+  ]}
+  controls={[
+    { key: 'R', label: 'Pipe radius R', min: 5, max: 20, step: 0.5, defaultValue: 10, unit: 'mm', format: (v) => v.toFixed(1) },
+    { key: 'G', label: 'Pressure gradient G', min: 0.5, max: 10, step: 0.1, defaultValue: 2, unit: 'Pa/m', format: (v) => v.toFixed(1) },
+    { key: 'rhat', label: 'Position r/R', min: 0, max: 1, step: 0.05, defaultValue: 0.5, format: (v) => v.toFixed(2) },
+  ]}
+  readout={(v) => {
+    const R = v.R * 1e-3;
+    const mu = 1.002e-3;
+    const rho = 998;
+    const uMax = (v.G * R * R) / (4 * mu);
+    const uLocal = uMax * (1 - v.rhat * v.rhat);
+    const mean = uMax / 2;
+    const Q = (Math.PI * v.G * Math.pow(R, 4)) / (8 * mu);
+    const tau = (v.G * R) / 2;
+    const Re = (rho * mean * 2 * R) / mu;
+    return [
+      { label: 'u_max on axis', value: uMax.toFixed(4) + ' m/s', tone: 'accent' },
+      { label: 'u at selected r/R', value: uLocal.toFixed(4) + ' m/s' },
+      { label: 'Mean velocity', value: mean.toFixed(4) + ' m/s' },
+      { label: 'Volume flow rate Q', value: (Q * 1000).toFixed(4) + ' L/s', tone: 'green' },
+      { label: 'Wall shear stress', value: tau.toFixed(4) + ' Pa' },
+      { label: 'Re based on diameter', value: Re.toFixed(0), tone: Re > 2300 ? 'red' : undefined },
+    ];
+  }}
+  note="At the defaults R = 10 mm, G = 2 Pa/m, and r/R = 0.5, the axis speed is 0.0499 m/s, the mean is 0.0250 m/s, the flow rate is 0.00784 L/s, and the wall shear is 0.010 Pa. The Reynolds number is 497, so the laminar assumption is self-consistent. Notice the factor of two between the axis velocity 0.0499 and the mean 0.0250. Raise the radius: the flow rate climbs steeply because R enters as the fourth power. At R = 20 mm and G = 10 Pa/m the pressure-driven laminar formula would give about 0.63 L/s, but the Reynolds number readout turns red near 19,900, far above the laminar range, so the parabolic profile is no longer what a real pipe would deliver."
+/>
+
+The same controls reward a scaling check. Fix $G$ and double $R$: the maximum and mean velocities quadruple and the flow rate increases by a factor of sixteen. Fix $R$ and double $G$: every velocity, the flow rate, and the wall shear double linearly. These checks follow from dimensional analysis even before you trust the constants. For gas flows at high speed the incompressible assumption eventually fails as well; here the water properties keep the example firmly in the liquid regime until the Reynolds warning appears.
+
+## 4. Stagnation-point flow: inviscid saddle meets viscous wall
+
+The previous flows were parallel and fully developed, which removed the convective acceleration. A stagnation-point flow keeps the two-dimensional structure and the pressure gradient but introduces strain: the outer flow accelerates along a wall and decelerates toward it.
+
+<Definition term="Inviscid stagnation-point flow" symbol="\phi = \frac{c}{2}(x^2-y^2)">
+The incompressible, irrotational velocity field $u=cx$, $v=-cy$ has velocity potential $\phi=\frac{c}{2}(x^2-y^2)$ and stream function $\psi=cxy$. Its streamlines are the hyperbolas $xy=\text{constant}$. The origin is a saddle stagnation point: fluid approaches along the $y$-axis and leaves along the $x$-axis. The strain rate is $c$, with units of inverse seconds, and the velocity gradient tensor is diagonal with entries $c$ and $-c$.
+</Definition>
+
+The **Vector field explorer** below opens on the saddle preset. That preset plots $\mathbf F=(x,-y)$, which is exactly the stagnation-point field with $c=1$.
+
+<VectorFieldExplorer initialField="saddle" title="Stagnation-point and shear flows" subtitle="Drag the probe through the saddle field to confirm zero divergence and curl, then switch to the shear-flow preset to see a rotational field with zero divergence." />
+
+Begin in the default **Saddle (in/out)** preset. Drag the red probe around the plane or move the probe sliders. Away from the origin the readout gives $\mathbf F$ at the probe, divergence $0$, curl $0$, and both the flux divided by area of the test box and the circulation divided by area close to zero as the box half-width shrinks. That is the signature of an irrotational, incompressible strain field: fluid stretches along $x$ and compresses along $y$ without rotating. At the origin itself the velocity vanishes. Now select the **Shear flow** preset, $\mathbf F=(y,0)$. The divergence stays zero, so the fluid does not pile up, but the curl becomes $-1$ and the circulation divided by area approaches $-1$ as you shrink the test box. A paddle wheel placed in that field would spin clockwise. This is the local behavior of a boundary layer: velocity varies across the layer while the pressure gradient drives it along the wall. Return to Saddle and drag the probe to $(0.9, 0.9)$: the arrow points outward along $x$ and inward along $y$, still with zero divergence and curl.
+
+Viscosity cannot allow this inviscid field to hold at a solid wall, because the wall imposes zero tangential velocity. The Hiemenz solution matches the outer strain field $u_e=cx$, $v_e=-cy$ to a no-slip wall at $y=0$ through a similarity ansatz. The result is one of the classic exact solutions of the Navier-Stokes equations.
+
+<Derivation title="From the stagnation-point saddle to the Hiemenz similarity ODE" steps={hiemenzSteps} />
+
+<Definition term="Hiemenz stagnation-point flow" symbol="f'''+f f''-(f')^2+1=0">
+The viscous similarity solution above a flat wall in an outer straining flow $u_e=cx$ is called Hiemenz flow. The velocity is $u=cx f'(\eta)$ and $v=-\sqrt{c\nu}\,f(\eta)$ with $\eta=y\sqrt{c/\nu}$. The ODE $f'''+f f''-(f')^2+1=0$ satisfies $f(0)=0$, $f'(0)=0$, and $f'(\infty)=1$. Numerically $f''(0)\approx1.2326$, so the wall shear is $\tau_w\approx1.2326\,\mu c x\sqrt{c/\nu}$.
+</Definition>
+
+The solution is local in form but global in consequence. The boundary-layer thickness scale is $\sqrt{\nu/c}$, independent of $x$; unlike the flat plate, the stagnation-point layer does not thicken downstream. The wall shear grows linearly with $x$ from zero at the stagnation point. Every term in the ODE is a competition between convection and viscous diffusion, and the constant $1.2326$ is the nontrivial result of balancing them. For air at sea level, with $\nu\approx1.5\times10^{-5}\ \mathrm{m^2/s}$ and a strain rate $c=100\ \mathrm{s^{-1}}$, the length scale $\sqrt{\nu/c}$ is about $0.39\ \mathrm{mm}$; a representative boundary-layer thickness is a few multiples of that. At $x=0.1\ \mathrm{m}$ the wall shear is approximately $1.2326(1.789\times10^{-5})(100)(0.1)\sqrt{100/(1.5\times10^{-5})}\approx0.57\ \mathrm{Pa}$, which is small but grows linearly with $x$.
+
+<WorkedExample title="Flow rate and laminar check in a plane channel" difficulty="Standard">
+Air with $\rho=1.225\ \mathrm{kg/m^3}$ and $\mu=1.7894\times10^{-5}\ \mathrm{Pa\,s}$ flows between parallel plates separated by $3\ \mathrm{mm}$, so $h=1.5\ \mathrm{mm}$, under a pressure gradient $G=120\ \mathrm{Pa/m}$. Find the maximum velocity, the mean velocity, the flow rate per unit width, the wall shear stress, and the Reynolds number.
+
+<Step n={1} title="Compute the maximum velocity">
+Using $u_{\max}=Gh^2/(2\mu)$ with $h=1.5\times10^{-3}\ \mathrm{m}$: $u_{\max}=120(2.25\times10^{-6})/(2\times1.7894\times10^{-5})=2.70\times10^{-4}/3.5788\times10^{-5}=7.544\ \mathrm{m/s}$.
+</Step>
+
+<Step n={2} title="Find the mean velocity">
+For a plane parabola the mean is two-thirds of the maximum: $\bar u=\frac23(7.544)=5.029\ \mathrm{m/s}$.
+</Step>
+
+<Step n={3} title="Compute the flow rate and wall shear">
+Per unit width, $Q/b=2h\bar u=(0.003)(5.029)=0.01509\ \mathrm{m^2/s}$. The wall shear magnitude follows from the force balance: $\tau_w=Gh=120(0.0015)=0.180\ \mathrm{Pa}$, independent of viscosity.
+</Step>
+
+<Step n={4} title="Check the Reynolds number">
+With the full gap as the length scale, $Re=\rho\bar u(2h)/\mu=(1.225)(5.029)(0.003)/(1.7894\times10^{-5})=1032$. The flow is in the laminar range, though not far from the unsteady transition region. If the gap were increased by a factor of ten, the maximum and mean speeds would increase by a hundred, the flow rate by a thousand, and this check would fail decisively.
+</Step>
+
+</WorkedExample>
+
+## 5. Separated and interacting flows in engineering practice
+
+The solutions above share a luxury that real aircraft do not have: a geometry simple enough that the velocity depends on one coordinate. In the chapter's applied examples the geometry forces separation, pressure gradients, and interactions among viscous and inviscid regions.
+
+A **rearward-facing step** is a sudden expansion: flow passes over a sharp corner, separates at the corner, forms a free shear layer, and reattaches some distance downstream. Between the corner and the reattachment point, the velocity near the lower wall reverses and forms a recirculation bubble. The reattachment length and the pressure recovery depend on the incoming boundary-layer thickness, the step height, and the turbulence model. The flow is steady in the mean but unsteady in the resolved fluctuations, and the recirculating region is precisely where algebraic turbulence models calibrated on attached boundary layers struggle.
+
+A **shock-wave/boundary-layer interaction** occurs when a normal or oblique shock imposes an adverse pressure gradient on a wall boundary layer. The boundary layer thickens or separates, altering the shock position and producing a lambda-shaped shock structure. Since the shock strength determines the pressure rise and the boundary-layer response determines how much of the pressure rise the flow can sustain without separating, the inviscid shock relations alone cannot predict the flow field. This interaction matters on transonic wings, supersonic inlets, and compressor blades.
+
+An **airfoil with a protuberance** shows how sensitive drag can be to a small geometric defect. A bump, rivet line, or ice roughness can trip transition earlier, create a local separation bubble, or trigger a wake that increases pressure drag. Even if the protuberance is small compared with the chord, its effect on the boundary layer can be disproportionate. The same sensitivity appears in a **complete airplane**, where wing, fuselage, tail, and engine nacelles interact through wakes and pressure fields. Predicting drag for the whole configuration requires solving the Navier-Stokes equations on a body-fitted mesh with a turbulence model and with enough resolution near every wall to capture the boundary layer.
+
+The chapter's final section on accuracy makes a sobering point. Even when the geometry and mesh are carefully built, skin-friction drag predicted by different turbulence models can differ by tens of drag counts, and transition location can shift the total by more than the difference among models. Skin-friction drag is a smaller share of total drag at takeoff, when high-lift devices and induced drag are large, but it is a major share of cruise drag, so even a few percent error matters for fuel burn and range. Neither exact channel solutions nor increasingly fine meshes remove the need for validation against wind-tunnel or flight data.
+
+## 6. Turbulence, grids, and why the equations do not guarantee the answer
+
+<Rigor>
+Time-averaging the Navier-Stokes equations replaces instantaneous velocities by means plus fluctuations, for example $u=\bar u+u'$. The continuity equation is linear, so it remains an equation for the mean field, but the momentum equation acquires the Reynolds stress divergence $-\rho\,\partial(\overline{u'v'})/\partial y$ in the streamwise component. That correlation is an additional unknown. A turbulence model supplies an approximation, often through an eddy viscosity $\mu_t$ such that $-\rho\,\overline{u'v'}\approx\mu_t\,\partial\bar u/\partial y$. The mean equations are closed with the model, and the result is a RANS solution. Its accuracy is tied to the model, the mesh, and the boundary conditions; refining the mesh reduces discretization error but cannot cure a closure error.
+</Rigor>
+
+The exact solutions in this chapter are also used to validate numerical codes. A channel code should reproduce the parabola and the wall shear $Gh$ to within discretization error; a pipe code should reproduce the fourth-power flow-rate law. Once a solver passes such manufactured or analytic tests, it can be applied to a step or an airfoil, where no exact solution exists. In those problems the solver must resolve or model the near-wall layer, usually measured by $y^+$ at the first cell center. Wall-resolved computations place the first point well inside the viscous sublayer; wall-function treatments deliberately place it in the log layer and use a law of the wall to relate the first cell velocity to the wall shear. Each choice introduces assumptions that must match the flow.
+
+<Research>
+Turbulence closure remains the central uncertainty in high-Reynolds-number aerodynamic simulation. Reynolds-averaged models such as Spalart-Allmaras and $k$-$\omega$ SST are calibrated on families of attached and moderately separated flows and are then asked to predict flows far outside their calibration, such as a shock-induced separation on a swept wing. Large-eddy simulation resolves the energy-containing eddies and models only the small scales, which improves separated-flow predictions but multiplies cost; wall-modeled large-eddy simulation pushes that cost toward engineering budgets. Direct numerical simulation provides benchmark channel, pipe, and boundary-layer data at Reynolds numbers far below flight values, and those data increasingly train machine-learning closures. The open problems are physical and computational at once: preserving realizability and stability inside a solver, generalizing across Reynolds number and geometry, and quantifying uncertainty so that a drag prediction comes with an honest error bar. The same questions drive aerodynamic shape optimization, where an adjoint gradient is only as trustworthy as the turbulence model that produced it.
+</Research>
+
+<Misconception belief="Because the Navier-Stokes equations are exact statements of conservation laws, a converged numerical solution of them is exact for the physical flow.">
+The equations are exact under their constitutive assumptions, but a computed answer depends on the boundary conditions, the mesh, the discretization, the treatment of transition, and, for turbulent flows, the turbulence model. In a RANS calculation the Reynolds stresses are modeled rather than resolved; in a large-eddy simulation the subgrid stresses are modeled. A converged solution can converge to the wrong answer if the model or the boundary conditions are wrong. Exactness of the governing equations guarantees only that the true solution exists and obeys them; it does not make a particular numerical approximation exact.
+</Misconception>
+
+<Counterexample title="An exact solution can be physically irrelevant">
+The Hagen-Poiseuille parabola $u(r)=G(R^2-r^2)/(4\mu)$ satisfies the steady laminar Navier-Stokes equations identically for any $G$ and $R$. Take water at $20^\circ\mathrm{C}$ ($\rho=998\ \mathrm{kg/m^3}$, $\mu=1.002\times10^{-3}\ \mathrm{Pa\,s}$) in a pipe of radius $R=20\ \mathrm{mm}$ with $G=10\ \mathrm{Pa/m}$. The formula gives $u_{\max}=0.998\ \mathrm{m/s}$ and a mean velocity of $0.499\ \mathrm{m/s}$. The Reynolds number based on diameter is about $19{,}900$, far above the laminar range. The parabolic field is still an exact solution of the laminar equations, but it is unstable to disturbances and is not the flow a laboratory would measure; the realized mean profile is flatter and the pressure gradient needed for the same flow rate is higher. Mathematical exactness is not the same as physical relevance. A second exact solution can even contradict observation without being unstable: the same parabola assumes a fully developed, straight, circular pipe with no entrance effects and no swirl, so a short pipe or a curved pipe is outside its model even at low Reynolds number.
+</Counterexample>
+
+<Why question="Why do exact Navier-Stokes solutions exist for channels, pipes, and stagnation points, and why do real aircraft still require turbulence models?">
+  <WhyLevel title="Intuition: symmetry removes the hardest term" depth={1}>
+    The hard part of fluid motion is that moving fluid carries its own momentum into new regions, which is the nonlinear convective term. In a fully developed channel or pipe the velocity never changes in the flow direction, so a fluid parcel's velocity stays the same as it travels and the convective acceleration vanishes. In stagnation-point flow the convective terms do not vanish, but the velocity field has a self-similar shape in which the streamwise coordinate factors out, leaving a one-dimensional balance. Both situations are highly symmetric. A real aircraft breaks the symmetry: flow accelerates over a wing, separates behind a step, meets a shock, and changes direction in three dimensions. Once the symmetry is gone, the convective term couples all directions and no closed form survives.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: exact solutions as ODE reductions" depth={2}>
+    Continuity plus momentum gives a coupled nonlinear system for velocity and pressure. In plane Poiseuille flow, $\partial u/\partial x=0$ and $v=0$ reduce the system to $\mu u''=-G$, a linear constant-coefficient ODE. In Hagen-Poiseuille flow the same reduction occurs in cylindrical coordinates. In Hiemenz flow the ansatz $\psi=x\sqrt{c\nu}f(\eta)$ turns the two-dimensional PDE into $f'''+ff''-(f')^2+1=0$; the convective terms survive but they combine into functions of a single variable. The price is the boundary condition at infinity being matched to the outer inviscid flow. Each exact solution is therefore a special reduction, not a general method.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: why turbulence closure is unavoidable" depth={3}>
+    Averaging the Navier-Stokes equations produces the Reynolds-averaged equations, whose momentum balance contains the divergence of the Reynolds stress tensor $\rho\,\overline{u_i'u_j'}$. That tensor is not determined by the mean velocity field alone; its evolution obeys a further equation containing triple correlations, whose evolution contains quadruple correlations. The hierarchy does not close. Every turbulence model is a proposal for truncating this hierarchy using dimensional arguments, empirical constants, and assumptions about local equilibrium. The Baldwin-Lomax model closes it algebraically, transport models add one or two equations, and large-eddy simulation resolves the larger scales and models the rest. None is exact, and all fail in some regime.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections: similarity, stability, and data-driven closure" depth={4}>
+    Exact solutions serve as base states for stability analysis: the parabolic pipe profile loses stability at a finite Reynolds number through a sequence of instabilities that depends on disturbance level and pipe length, and the Hiemenz profile is a prototype for stagnation-point heat transfer and boundary-layer transition. In computation, these solutions are manufactured benchmarks for verification and training data for turbulence models. Data-driven closures learn the Reynolds stress anisotropy from direct numerical simulation and embed it in a RANS solver, but they must respect Galilean invariance, realizability, and discrete stability. The research frontier is not finding a cleverer exact solution to the full aircraft problem, which is impossible in general, but quantifying and reducing the modeling error that remains after the exact equations are discretized.
+  </WhyLevel>
+</Why>
+
+## 7. Exercises
+
+<Exercise
+  id="aero-ch20-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={6.986}
+  tolerance={0.01}
+  unit="m/s"
+  hints={[
+    'Use u_max = G h²/(2μ) with h in meters: 1 mm = 1×10⁻³ m.',
+    'With G = 250 Pa/m and μ = 1.7894×10⁻⁵ Pa·s, first compute h² = 1×10⁻⁶ m², then divide carefully.',
+  ]}
+  solution={String.raw`Convert $h=1\ \mathrm{mm}=1.0\times10^{-3}\ \mathrm{m}$. Then $u_{\max}=Gh^2/(2\mu)=(250)(1.0\times10^{-6})/(2\times1.7894\times10^{-5})=2.5\times10^{-4}/3.5788\times10^{-5}=6.986\ \mathrm{m/s}$. The mean velocity would be two-thirds of this, $4.657\ \mathrm{m/s}$, and the wall shear would be $Gh=0.250\ \mathrm{Pa}$.`}
+  wrongAnswers={[
+    { value: 4.657, explanation: 'This is the mean velocity (2/3)u_max, not the centerline maximum requested.' },
+    { value: 13.97, explanation: 'This omits the factor 2 in the denominator of u_max = G h²/(2μ), effectively using G h²/μ.' },
+    { value: 0.250, explanation: 'This is the wall shear stress Gh in pascals, not a velocity.' },
+  ]}
+>
+Air flows between parallel plates with half-gap $h=1\ \mathrm{mm}$ under a pressure gradient $G=250\ \mathrm{Pa/m}$. Use $\mu=1.7894\times10^{-5}\ \mathrm{Pa\,s}$. Find the maximum velocity on the centerline in m/s.
+</Exercise>
+
+<Exercise
+  id="aero-ch20-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The flow rate is multiplied by eight.',
+    'The flow rate is multiplied by four.',
+    'The flow rate is multiplied by sixteen.',
+    'The flow rate is doubled.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The maximum velocity scales with h², so it is multiplied by four. The flow rate is the integral of velocity over a gap that also doubles, giving an extra factor of two and hence eight.',
+    2: 'A factor of sixteen belongs to the circular pipe, where Q is proportional to R⁴. The plane channel has Q/b proportional to h³.',
+    3: 'Doubling the gap doubles the area but also raises the velocity profile by h², so the flow rate grows much more than linearly.',
+  }}
+  hints={[
+    'Recall Q/b = 2G h³/(3μ).',
+    'The maximum velocity grows as h²; the cross-sectional area per unit width grows as h.',
+  ]}
+  solution={String.raw`For a plane channel the flow rate per unit width is $Q/b=2Gh^3/(3\mu)$. Keeping $G$ and $\mu$ fixed and replacing $h$ by $2h$ multiplies $Q/b$ by $2^3=8$. The maximum velocity grows only by $2^2=4$; the extra factor of two comes from integrating the velocity over a gap that is twice as tall. In a circular pipe the corresponding factor would be $2^4=16$ because $Q\propto R^4$.`}
+>
+In fully developed plane Poiseuille flow, the half-gap $h$ is doubled while the pressure gradient $G$ and viscosity $\mu$ are held fixed. What happens to the volume flow rate per unit width?
+</Exercise>
+
+<Exercise
+  id="aero-ch20-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'For steady, fully developed pipe flow only the axial velocity u(r) is nonzero, and it depends only on r.',
+    'The axial momentum balance is 0 = −dp/dx + μ(1/r)d/dr(r du/dr); set G = −dp/dx.',
+    'Integrate twice. Finite velocity and zero slope on the axis eliminate the logarithmic term; no-slip at r = R fixes the constant.',
+  ]}
+  solution={String.raw`For steady, fully developed, axisymmetric flow in a circular pipe, take $u=u(r)$ and the radial and azimuthal velocities equal to zero. Continuity is satisfied identically. The axial momentum equation reduces to $0=-dp/dx+\mu\frac{1}{r}\frac{d}{dr}\left(r\frac{du}{dr}\right)$. Since the pressure gradient depends only on $x$ and the viscous term only on $r$, both equal a constant; write $-dp/dx=G$. Then $\frac{d}{dr}\left(r\frac{du}{dr}\right)=-\frac{Gr}{\mu}$. Integrating with respect to $r$ gives $r\frac{du}{dr}=-\frac{Gr^2}{2\mu}+C_1$. At $r=0$ the velocity is finite and smooth, so the slope must be finite and $C_1=0$. Thus $du/dr=-Gr/(2\mu)$. Integrating again gives $u(r)=-\frac{Gr^2}{4\mu}+C_2$. The no-slip condition $u(R)=0$ sets $C_2=\frac{GR^2}{4\mu}$, so $u(r)=\frac{G}{4\mu}(R^2-r^2)$. The centerline speed is $u_{\max}=GR^2/(4\mu)$; the mean velocity is $\bar u=Q/(\pi R^2)=\frac{1}{\pi R^2}\int_0^R 2\pi r u(r)\,dr=\frac12u_{\max}=GR^2/(8\mu)$; and the volume flow rate is $Q=\pi R^2\bar u=\pi GR^4/(8\mu)$. The wall shear follows from $\tau_w=\mu|du/dr|_{r=R}=GR/2$.`}
+>
+Derive the Hagen-Poiseuille velocity profile $u(r)=\frac{G}{4\mu}(R^2-r^2)$ for steady, fully developed laminar flow in a circular pipe, and state the resulting mean velocity and wall shear stress.
+</Exercise>
+
+<Exercise
+  id="aero-ch20-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.01960}
+  tolerance={0.001}
+  unit="L/s"
+  hints={[
+    'Use Q = π G R⁴/(8μ) with R in meters and water viscosity μ = 1.002×10⁻³ Pa·s.',
+    'Convert cubic meters per second to liters per second by multiplying by 1000.',
+    'Check the Reynolds number too: Re = ρ ū (2R)/μ with ū = u_max/2.',
+  ]}
+  solution={String.raw`With $R=0.010\ \mathrm{m}$, $G=5\ \mathrm{Pa/m}$, and $\mu=1.002\times10^{-3}\ \mathrm{Pa\,s}$, $R^4=1.0\times10^{-8}\ \mathrm{m^4}$. Then $Q=\pi(5)(1.0\times10^{-8})/(8\times1.002\times10^{-3})=1.57\times10^{-7}/8.016\times10^{-3}=1.960\times10^{-5}\ \mathrm{m^3/s}$. Multiplying by $1000\ \mathrm{L/m^3}$ gives $0.01960\ \mathrm{L/s}$. As a check, $u_{\max}=GR^2/(4\mu)=5(1.0\times10^{-4})/(4.008\times10^{-3})=0.1248\ \mathrm{m/s}$, the mean is $0.0624\ \mathrm{m/s}$, and $Re=998(0.0624)(0.02)/(1.002\times10^{-3})\approx1242$, which is laminar.`}
+  wrongAnswers={[
+    { value: 0.0784, explanation: 'This is four times too large, consistent with omitting a factor of four from the denominator (for example using 2μ instead of 8μ).' },
+    { value: 0.00490, explanation: 'This is one quarter of the correct value; check whether the radius was squared or the factor of eight was mishandled.' },
+    { value: 0.00980, explanation: 'This is half the correct value, which can come from using the mean velocity in place of the correct integral or dropping a factor of two.' },
+  ]}
+>
+Water at 20 °C flows through a circular pipe of radius $R=10\ \mathrm{mm}$ under a pressure gradient $G=5\ \mathrm{Pa/m}$. Use $\mu=1.002\times10^{-3}\ \mathrm{Pa\,s}$. Find the volume flow rate in liters per second.
+</Exercise>
+
+## 8. Synthesis
+
+The incompressible Navier-Stokes equations become solvable when symmetry reduces them. In a plane channel, fully developed flow eliminates the convective term and leaves a balance between the pressure gradient and viscous diffusion, producing the parabola $u=G(h^2-y^2)/(2\mu)$ with mean velocity $\frac23u_{\max}$, flow rate per unit width $2Gh^3/(3\mu)$, and wall shear $Gh$. In a circular pipe the radial geometry changes the constants to $u=G(R^2-r^2)/(4\mu)$, mean $\frac12u_{\max}$, flow rate $\pi GR^4/(8\mu)$, and wall shear $GR/2$. In both cases the wall stress is fixed by a force balance on the cross-section, while viscosity sets the speed.
+
+Stagnation-point flow introduces strain. The outer inviscid field is the saddle $u=cx$, $v=-cy$ with zero divergence and curl, which the vector-field explorer lets you inspect directly. Matching it to a no-slip wall through the similarity ansatz $\psi=x\sqrt{c\nu}f(\eta)$ yields the Hiemenz ODE with $f''(0)\approx1.2326$ and wall shear growing linearly with distance from the stagnation point. These exact solutions are benchmarks, not models of real aircraft. A rearward-facing step, a shock meeting a boundary layer, a protuberance, and a complete airplane all contain separation, transition, and three-dimensional interactions that force numerical solution and turbulence modeling. The accuracy of the result depends on the mesh, the boundary conditions, and the model, which is why skin-friction drag prediction remains uncertain even when the governing equations are exact.
+
+<Synthesis title="Navier-Stokes solutions at a glance">
+- **Channel:** $u(y)=G(h^2-y^2)/(2\mu)$, $\bar u=\frac23u_{\max}$, $\tau_w=Gh$, $Q/b=2Gh^3/(3\mu)$; flow rate scales with $h^3$.
+- **Pipe:** $u(r)=G(R^2-r^2)/(4\mu)$, $\bar u=\frac12u_{\max}$, $\tau_w=GR/2$, $Q=\pi GR^4/(8\mu)$; flow rate scales with $R^4$.
+- **Stagnation point:** outer field $u=cx$, $v=-cy$ is an irrotational saddle; Hiemenz similarity gives $f'''+ff''-(f')^2+1=0$ with $f''(0)\approx1.2326$ and $\tau_w\propto x$.
+- **Real geometries:** separation, shock interaction, transition, and three-dimensionality break the symmetries behind exact solutions, so CFD must model turbulence.
+- **Accuracy:** mesh refinement reduces discretization error, but turbulence closure and boundary conditions set the modeling error; always check Reynolds number, $y^+$, and validation data.
+</Synthesis>

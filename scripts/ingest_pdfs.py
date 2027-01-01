@@ -783,6 +783,16 @@ BOOKS: list[dict[str, Any]] = [
         "extraction": "outline",
         "concepts": ["neural-networks", "backpropagation", "convolutional-networks", "recurrent-networks"],
     },
+    {
+        "id": "fundamentals-aerodynamics", "code": "TH-ENG-06",
+        "title": "Fundamentals of Aerodynamics", "shortTitle": "Fundamentals of Aerodynamics (Anderson)",
+        "author": "John D. Anderson, Jr.",
+        "edition": "5th", "year": 2011, "group": "Engineering", "category": "Aerodynamics",
+        "description": "Anderson's systematic introduction to aerodynamics: fundamental principles and equations, inviscid incompressible flow over airfoils and finite wings, compressible flow with normal and oblique shocks and nozzles, supersonic and hypersonic flow, viscous flow and boundary layers, and standard-atmosphere/isentropic/shock tables.",
+        "source": {"file": "FundamentalsAerodynamics.pdf", "dir": "downloads", "pages": 1131, "sha256": "e112a44fce73"},
+        "extraction": "outline",
+        "concepts": ["aerodynamics", "incompressible-flow", "shock-waves", "boundary-layers"],
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -991,6 +1001,15 @@ def from_outline(pdf: Path, mode: str) -> list[dict[str, Any]]:
         raw = [n for n in raw if re.match(r"^(Part \d+|Appendix)", n["title"])]
     elif mode == "secure_coding":
         raw = [n for n in raw if n["title"].startswith("Chapter 2")]
+    elif mode == "anderson_aero":
+        def fix_chater(items: list[dict[str, Any]]) -> None:
+            for it in items:
+                if it["title"].startswith("Chater 20"):
+                    it["title"] = "Chapter 20" + it["title"][len("Chater 20"):]
+                fix_chater(it.get("children", []))
+
+        fix_chater(raw)
+        raw = [n for n in raw if n["title"].startswith(("Part ", "Appendix "))]
 
     def convert(items: list[dict[str, Any]], depth: int, counter: list[int]) -> list[dict[str, Any]]:
         out = []
@@ -1534,6 +1553,7 @@ def build_manifest(book: dict[str, Any]) -> dict[str, Any]:
             "series-i-milling-machines-manual": "milling",
             "deep-reinforcement-learning-action": "drl",
             "secure-coding-c-cpp": "secure_coding",
+            "fundamentals-aerodynamics": "anderson_aero",
         }.get(book["id"], "generic")
         nodes = from_outline(pdf, mode)
     elif extraction == "feynman_lectures":

@@ -1,0 +1,149 @@
+# Incompressible Flow over Airfoils: Thin-Airfoil Theory, Circulation, and the Center of Pressure
+
+**Book:** `fundamentals-aerodynamics`  
+**Lecture:** `incompressible-flow-over-airfoils`  
+**Chapter:** `incompressible-flow-over-airfoils`  
+**Voice:** `en_US-ryan-medium`  
+**Segments:** 15 · **Words:** 3152 · **Estimated narration time:** 21 min at 150 wpm
+
+> A lecture on Chapter 4 of Anderson's Fundamentals of Aerodynamics: airfoil geometry, the vortex sheet, the Kutta condition, the symmetric and cambered thin-airfoil results, and the difference between the center of pressure and the aerodynamic center.
+
+This is the dedicated listening script — written for the ear, not copied from the textbook. Spoken equations are in words; synchronized visual equations and widget names are listed for the player.
+
+---
+
+## [00:00] Why an airfoil needs a trailing-edge rule  
+`opening` · 185 words · est. 74 s
+*Concepts:* airfoil-geometry, vortex-sheet, kutta-condition
+*Interactive visual:* `AerodynamicsExplorer`
+
+This lecture is about the first great success of theoretical aerodynamics: an explicit formula for the lift of a thin airfoil. We begin with a two-dimensional wing section placed in a uniform stream. The flow must remain tangent to its surface, and the pressure difference between the upper and lower sides produces lift. The puzzle is that potential flow alone does not tell us how much circulation surrounds the section. We will see how a vortex sheet along the camber line represents the velocity jump across the airfoil, and how the Kutta condition at the sharp trailing edge removes the ambiguity. Then we solve the resulting integral equation with a Fourier series. The rewards are compact and memorable: the symmetric lift slope is two pi per radian, camber shifts the lift curve without changing that slope, the quarter-chord pitching moment is fixed by camber alone, and the quarter chord is the aerodynamic center. Along the way we will use the interactive airfoil lab, where sliders for angle of attack, airspeed, chord and density update the lift coefficient, dynamic pressure and lift per unit span live.
+
+- **Why does this work?:** Potential flow alone does not fix circulation around a lifting body. The Kutta condition at the sharp trailing edge selects the circulation that produces smooth outflow and therefore a unique lift.
+- **Prerequisites:** You need two-dimensional potential flow, elementary flows, Bernoulli's equation, circulation, and the Kutta–Joukowski theorem.
+
+## [01:14] Chord, camber, thickness, and angle of attack  
+`intuition` · 206 words · est. 82 s
+*Concepts:* airfoil-geometry
+
+Start with the vocabulary of a cross-section. The chord is the straight line joining the leading edge to the trailing edge, with length c. Halfway between the upper and lower surfaces runs the mean camber line. A symmetric airfoil has a straight camber line lying on the chord; a cambered airfoil bows away from it. The thickness distribution measures how far apart the upper and lower surfaces sit at each chord station. A four-digit NACA code packs these numbers together: in NACA 2412, the two means two percent maximum camber, the four puts that camber at forty percent of the chord, and the twelve gives a maximum thickness of twelve percent of chord. The angle of attack is the angle between the chord line and the oncoming stream, positive when the nose is raised. Think of the airfoil as a guide vane that turns the flow downward. Incidence tilts the whole vane, while camber bends the vane even when its chord is aligned with the stream. Both actions require a pressure difference between the two sides, and both produce lift. Thickness mostly affects the details near the leading edge, transition and stall; the thin-airfoil model cares only about the camber line and the angle of attack.
+
+- **Notation:** The chord c runs from the leading edge to the trailing edge. The camber line z of x is the midpoint curve between the upper and lower surfaces, and the thickness t of x is their separation. Angle of attack alpha is measured from the chord to the freestream and must be converted to radians in the formulas.
+- **Example:** A NACA 2412 section has two percent maximum camber located at forty percent chord and twelve percent maximum thickness.
+
+## [02:36] The vortex sheet and flow tangency  
+`intuition` · 199 words · est. 80 s
+*Concepts:* vortex-sheet
+*Visual equation:* `\frac{1}{2\pi}\int_0^\pi \frac{\gamma(\theta_0)\sin\theta_0}{\cos\theta_0-\cos\theta}\,d\theta_0 = V_\infty\left(\alpha-\frac{dz}{dx}\right)`
+
+For a thin airfoil we replace the boundary layer and the wake by a vortex sheet lying along the camber line. Its strength, written as gamma, is the circulation per unit length, so it has units of velocity. Crossing the sheet, the tangential velocity jumps by gamma while the normal velocity stays continuous. The total circulation around the section is the integral of gamma along the chord. Why must there be such a sheet? Because the airfoil turns the flow. If we pretend the sheet sits on the chord line, the condition that the flow stay tangent to the camber line becomes a statement about the normal velocity induced by all the little vortices along the sheet. That induced velocity, called the downwash, is a singular integral of gamma against one over x minus xi. The right side of the tangency condition is the freestream normal velocity minus the local camber slope angle. So tangency gives one integral equation for the unknown sheet strength gamma. It is a linear equation, but it does not yet have a unique solution, because we can always add a uniform circulation around the whole section without changing the normal velocity on its surface.
+
+- **Notation:** gamma of theta is the sheet strength, the circulation per unit length along the chord. The variable substitution x equals c over two times one minus cosine theta maps the chord to theta between zero and pi.
+- **Why does this work?:** The sheet induces a normal velocity that must cancel the normal component of the freestream relative to the camber line. The left side is the positive downwash angle produced by the sheet.
+
+## [03:55] The Kutta condition and the starting vortex  
+`rigor` · 241 words · est. 96 s
+*Concepts:* kutta-condition, vortex-sheet
+*Visual equation:* `\gamma(TE)=0,\qquad \Gamma=\int_0^c\gamma(x)\,dx,\qquad L'=\rho_\infty V_\infty\Gamma`
+
+Nature resolves the ambiguity at the trailing edge. If the flow had to wrap around a sharp corner, the velocity there would be infinite. Real air has viscosity, which forms a thin boundary layer that cannot negotiate such a singularity, so the flow leaves the trailing edge smoothly with finite velocity. In the inviscid vortex-sheet model we impose this as the Kutta condition: gamma must vanish at the trailing edge. That single requirement fixes the additive circulation. A useful picture is a wing starting from rest. At first there is no circulation. As the flow establishes itself around the section, a starting vortex with circulation opposite to the bound circulation is shed from the trailing edge and drifts downstream. Kelvin's circulation theorem says the circulation around a material loop moving with the fluid is constant in inviscid flow, so the bound circulation around the wing and the circulation of the starting vortex must add to zero. The wing therefore acquires positive bound circulation precisely because an equal and opposite starting vortex has gone into the wake. Once the bound circulation is known, the Kutta–Joukowski theorem converts it to lift per unit span: lift equals density times freestream speed times bound circulation. For a thin symmetric section the entire construction yields gamma equal to two alpha times freestream speed times the quotient one plus cosine theta over sine theta, total circulation pi alpha c freestream speed, and lift coefficient two pi alpha.
+
+- **Proof:** Adding a point vortex inside the airfoil adds circulation without changing the normal velocity on the surface. Requiring smooth flow off the sharp trailing edge fixes that constant and selects the physical lift.
+- **Why does this work?:** Kelvin's theorem says the circulation around a material loop is conserved in inviscid flow. When lift starts, a starting vortex of opposite circulation is shed into the wake so that the total stays zero.
+
+## [05:32] Solving the symmetric thin-airfoil problem  
+`rigor` · 257 words · est. 103 s
+*Concepts:* thin-airfoil-symmetric
+*Visual equation:* `C_l=2\pi\alpha,\qquad \Gamma=\pi\alpha c V_\infty,\qquad x_{cp}=\frac{c}{4}`
+
+Let us follow the algebra for a symmetric flat plate. Place the bound vortex sheet on the chord line from zero to c and change variables to theta using x equals c over two times one minus cosine theta. The tangency condition becomes a finite Hilbert transform equation for gamma. Its inversion is a Fourier series. The leading term is a constant times one plus cosine theta over sine theta, which behaves like cotangent of theta over two, and the remaining terms are sine harmonics. The Kutta condition is satisfied automatically because every term vanishes at the trailing edge. For a flat plate the camber slope is zero, so the only surviving coefficient is A zero, equal to alpha. Integrating the sheet over the chord to obtain circulation picks out A zero and half of A one, by orthogonality of sine modes. With A zero equal alpha and all other coefficients zero, the circulation is pi times alpha times chord times freestream speed. Dividing rho V Gamma by one half rho V squared c gives the lift coefficient, which is two pi alpha. The loading is largest near the leading edge and goes to zero at the trailing edge. Its center of gravity, the center of pressure, lies one quarter of the chord behind the leading edge. Because the whole distribution scales linearly with alpha, the center of pressure does not move as alpha changes, and the pitching moment about the quarter chord is zero. At alpha equal zero the section produces no lift and no moment.
+
+- **Proof:** The integral equation is solved by gamma equals two freestream speed times the series with A zero times cotangent of theta over two plus sine harmonics. For a flat plate at angle alpha, A zero is alpha and every other coefficient is zero. Integrating gamma sin theta gives total circulation pi alpha c freestream speed, and the Kutta–Joukowski theorem turns that into lift coefficient two pi alpha.
+- **Notation:** The lift slope is a zero equals two pi per radian, about zero point one one per degree. Lift per unit span is one half rho V squared c times the lift coefficient.
+
+## [07:15] Inside the interactive airfoil lab  
+`example` · 256 words · est. 102 s
+*Concepts:* thin-airfoil-symmetric
+*Interactive visual:* `AerodynamicsExplorer`
+
+Open the airfoil tab of the aerodynamics explorer. Four sliders control angle of attack, airspeed, chord and air density. The readouts show the lift coefficient, the dynamic pressure, and the lift per unit span, while the picture shows a thin symmetric section tilted by the angle of attack with a red arrow indicating lift. At the default settings, angle four degrees, speed sixty metres per second, chord one point five metres and sea-level density, the lift coefficient is about zero point four three nine and dynamic pressure is two thousand two hundred five pascals. Lift per unit span is about one thousand four hundred fifty one newtons per metre. Now experiment in a deliberate order. Double angle of attack to eight degrees and watch the lift coefficient and lift both double. Return angle to four degrees, then double speed to one hundred twenty metres per second. The lift coefficient stays fixed, but dynamic pressure and lift become four times larger, because dynamic pressure grows with speed squared. Double the chord and lift doubles at fixed coefficient. Change density and lift changes in direct proportion. Notice that the lift coefficient readout is completely independent of speed, chord and density: it is a property of the section and its angle of attack. Below zero angle the numerical lift becomes negative, though the arrow in the drawing always points up and shows only magnitude, so always read the sign from the numbers. The other tabs preview isentropic flow, normal shocks, boundary layers and the standard atmosphere from later chapters.
+
+- **Example:** With angle four degrees, speed sixty metres per second, chord one point five metres and density one point two two five, the lift coefficient is about zero point four three nine, dynamic pressure is two thousand two hundred five pascals, and lift per unit span is about one thousand four hundred fifty one newtons per metre.
+- **Why does this work?:** The lift coefficient depends only on angle of attack for this symmetric model. Dynamic pressure depends on speed squared, and lift per unit span combines dynamic pressure, chord and lift coefficient.
+
+## [08:57] Camber shifts lift without changing its slope  
+`rigor` · 289 words · est. 116 s
+*Concepts:* cambered-airfoil, center-of-pressure-aerodynamic-center
+*Visual equation:* `C_l=2\pi(\alpha-\alpha_{L=0}),\qquad C_{m,c/4}=\frac{\pi}{4}(A_2-A_1)`
+
+Camber changes the loading but not the lift slope. For a general thin camber line, expand the sheet in the same Fourier series, but now every coefficient is driven by the slope of the camber line. The combination that produces lift is A zero plus one half of A one. Grouping the camber terms defines the zero-lift angle, which is minus one over pi times the integral from zero to pi of the local camber slope times one minus cosine theta zero. Then the lift coefficient takes the clean form two pi times alpha minus alpha zero, where alpha zero is the zero-lift angle. Because alpha appears only in that additive combination, camber shifts the lift curve sideways while leaving its slope at two pi per radian. Positive camber makes the zero-lift angle negative, so the section produces lift at zero geometric incidence. Now compute the moment about the quarter chord. The moment integral weights the loading by chordwise position, and orthogonality selects only A one and A two. The result is pi over four times A two minus A one. The angle of attack does not appear, because alpha only enters A zero. So the quarter-chord moment coefficient is fixed by camber alone. That is exactly the definition of the aerodynamic center: the point about which the moment does not change with angle of attack. In thin-airfoil theory that point is the quarter chord for every cambered section. For parabolic camber, the slope is four h cosine theta, which gives A one equal four h and A two equal zero. Hence the zero-lift angle is minus two h radians, lift coefficient is two pi times alpha plus two h, and the quarter-chord moment coefficient is minus pi h.
+
+- **Notation:** A one and A two are Fourier coefficients of the camber-line slope. The zero-lift angle is minus one over pi times the integral from zero to pi of camber slope times one minus cosine theta zero.
+- **Example:** For parabolic camber with maximum height h, the slope is four h cosine theta, so A one equals four h, A two equals zero, the zero-lift angle is minus two h radians, the lift coefficient is two pi times alpha plus two h, and the quarter-chord moment coefficient is minus pi h.
+
+## [10:53] Worked example: four percent parabolic camber at four degrees  
+`example` · 327 words · est. 131 s
+*Concepts:* cambered-airfoil, center-of-pressure-aerodynamic-center
+*Visual equation:* `C_l=0.9413,\quad C_{m,c/4}=-0.1257,\quad x_{cp}/c=0.3835,\quad L'=2162\ \mathrm{N/m}`
+
+Let us put numbers to the cambered formulas. Take parabolic camber with maximum height four percent of chord and set angle of attack to four degrees in sea-level air, with speed fifty metres per second and chord one point five metres. First convert angle to radians: four degrees is zero point zero six nine eight one radians. The camber height h is zero point zero four, so two h is zero point zero eight. The lift coefficient is two pi times the sum, zero point one four nine eight one, which gives zero point nine four one three. The zero-lift angle is minus two h radians, which is minus four point five eight four degrees. The quarter-chord moment coefficient is minus pi times h, or minus zero point one two five seven, and it is independent of angle. The center of pressure follows from one quarter minus the quarter-chord moment divided by lift: zero point two five plus zero point one two five seven divided by zero point nine four one three, which is zero point three eight three five. So the resultant lift acts at about thirty-eight point four percent of chord, behind the quarter chord but ahead of mid-chord. Dynamic pressure is one half times one point two two five times fifty squared, which is one thousand five hundred thirty-one point two five pascals. Lift per unit span is dynamic pressure times chord times lift coefficient, which is two thousand one hundred sixty-two newtons per metre. As a check, the leading-edge moment coefficient is the quarter-chord value minus one quarter of the lift coefficient, or minus zero point three six one zero. The moment of the lift acting at the center of pressure is minus zero point three eight three five times chord times lift, which equals the same value. The arithmetic is consistent. At zero geometric angle this same section would still produce lift coefficient about zero point five zero three, purely from camber.
+
+- **Example:** Angle four degrees is zero point zero six nine eight one radians. Four percent camber gives two h equal zero point zero eight, so the lift coefficient is two pi times zero point one four nine eight one, or zero point nine four one three. Quarter-chord moment is minus pi times zero point zero four, or minus zero point one two five seven. Center of pressure is zero point two five plus zero point one three three five, or zero point three eight three five chord.
+- **Why does this work?:** The center of pressure check uses the lift per unit span and chord: lift acts at zero point three eight three five times chord, producing the same leading-edge moment as the quarter-chord moment coefficient minus one quarter of the lift coefficient.
+
+## [13:04] Center of pressure is not the aerodynamic center  
+`misconception` · 257 words · est. 103 s
+*Concepts:* center-of-pressure-aerodynamic-center
+*Visual equation:* `\frac{x_{cp}}{c}=\frac14-\frac{C_{m,c/4}}{C_l}`
+
+A very common misconception is that the center of pressure and the aerodynamic center are the same point, always sitting at the quarter chord. For a symmetric thin airfoil this mistake is invisible, because the quarter-chord moment is zero and the center of pressure really does stay at the quarter chord for every nonzero angle of attack. Camber reveals the difference. For our four percent parabolic-camber section, the center of pressure is at thirty-eight point four percent chord at four degrees angle, at thirty-five point eight percent at six degrees, and at exactly fifty percent chord when the geometric angle is zero. As angle approaches the zero-lift angle of minus four point six degrees, lift shrinks toward zero while the quarter-chord moment stays at minus zero point one two six, so the center of pressure runs off to infinity. At the zero-lift angle the airfoil carries a pure couple and no net force, and a pure couple cannot be represented by a single force anywhere. The aerodynamic center, defined as the point where the derivative of pitching moment with respect to angle of attack is zero, stays at the quarter chord with a fixed moment coefficient. That is why stability calculations use the aerodynamic center, and why the center of pressure is only a convenient summary at a specified lift coefficient. On real cambered airfoils at subsonic speeds the aerodynamic center is close to the quarter chord, often near twenty-three to twenty-five percent chord, but it is a measured or computed property rather than a geometric identity.
+
+- **Why does this work?:** A symmetric thin airfoil hides the distinction because its quarter-chord moment is zero, so the center of pressure stays at the quarter chord for every nonzero angle of attack. Camber breaks that coincidence.
+- **Example:** With four percent parabolic camber, the center of pressure is zero point three eight four chord at four degrees, zero point three five eight chord at six degrees, zero point five chord at zero degrees, and undefined at the zero-lift angle of minus four point five eight degrees, while the quarter-chord moment stays at minus zero point one two six.
+
+## [14:46] From thin airfoils to computational design  
+`research` · 217 words · est. 87 s
+*Concepts:* cambered-airfoil, thin-airfoil-symmetric
+
+Thin-airfoil theory is the baseline of modern airfoil design rather than a museum piece. Its prediction that the lift slope is two pi per radian and that camber sets the zero-lift angle and quarter-chord moment organizes how engineers think about incidence, flaps and trim. When compressibility matters, the Prandtl–Glauert rule rescales the lift slope, and supercritical airfoils reshape the upper surface to keep local Mach numbers low. When viscosity matters, laminar-flow sections use favorable pressure gradients to postpone transition, while low-Reynolds-number blades for small drones and wind turbines must manage separation bubbles. Modern design relies on panel methods that discretize the surface with sources, doublets and vortices, on Reynolds-averaged Navier–Stokes and large-eddy simulations that resolve the boundary layer and wake, and on adjoint methods that compute the sensitivity of drag to thousands of shape parameters in one solve. Neural surrogates and physics-informed models now provide fast approximations for design space exploration, trained on simulation or wind-tunnel data and constrained by flow tangency, the Kutta condition and conservation laws. Active flow control, morphing trailing edges and distributed electric propulsion add moving boundaries and strong three-dimensional effects, yet the central question remains the same as in this chapter: what sets the circulation, and how does the surface shape turn that circulation into lift with as little drag as possible?
+
+- **AI / research connection:** Machine-learning surrogates can predict lift, drag and pressure distributions in milliseconds, but physical constraints such as flow tangency, the Kutta condition and conservation laws remain essential for reliable extrapolation.
+- **Example:** Laminar-flow sections shape pressure gradients to delay transition; supercritical sections flatten the upper-surface pressure to delay drag rise; wind-turbine and drone blades operate at low Reynolds numbers where transition and separation bubbles dominate.
+
+## [16:13] Active recall: symmetric thin airfoil  
+`recall` · 27 words · est. 11 s
+*Concepts:* thin-airfoil-symmetric, kutta-condition
+
+**Question:** Active recall. State the symmetric thin-airfoil results for the vortex-sheet strength, bound circulation, lift coefficient, and center of pressure, and explain the role of the Kutta condition.
+
+*Model answer (revealed after the thinking pause):* For a symmetric thin airfoil at small angle of attack alpha, gamma equals two alpha times freestream speed times the ratio one plus cosine theta over sine theta, total circulation is pi times alpha times chord times freestream speed, lift coefficient is two pi alpha, and the center of pressure is at the quarter chord. The Kutta condition requires gamma to vanish at the trailing edge, which fixes the otherwise undetermined circulation.
+
+## [16:24] Answer: two pi alpha and the quarter chord  
+`recall` · 211 words · est. 84 s
+*Concepts:* thin-airfoil-symmetric, kutta-condition
+
+Take a symmetric thin airfoil at small angle of attack alpha in radians. In terms of the chordwise variable theta, where x equals c over two times one minus cosine theta, the vortex-sheet strength is two alpha times freestream speed times one plus cosine theta divided by sine theta. It diverges integrably at the leading edge and falls to zero at the trailing edge. Integrating the sheet along the chord gives bound circulation equal to pi times alpha times chord times freestream speed. The Kutta–Joukowski theorem then gives lift coefficient equal to two pi alpha, so the lift slope is two pi per radian. The loading scales uniformly with alpha, so its centroid stays fixed at the quarter chord, which is the center of pressure for every nonzero angle of attack, and the quarter-chord pitching moment coefficient is zero. The Kutta condition is essential because potential flow with tangency alone admits an arbitrary additive circulation. Requiring finite velocity and smooth outflow at the sharp trailing edge forces the sheet strength to vanish there and selects a unique circulation, and therefore a unique lift. Kelvin's theorem explains the transient: when lift is created from rest, an equal and opposite starting vortex is shed into the wake so that total circulation remains zero.
+
+## [17:48] Active recall: cambered airfoil, center of pressure, and aerodynamic center  
+`recall` · 30 words · est. 12 s
+*Concepts:* cambered-airfoil, center-of-pressure-aerodynamic-center
+
+**Question:** Active recall. How does camber change the lift curve and quarter-chord moment, how is the zero-lift angle defined, and how does the center of pressure differ from the aerodynamic center?
+
+*Model answer (revealed after the thinking pause):* Camber shifts the lift curve horizontally without changing the slope two pi: lift coefficient equals two pi times alpha minus alpha zero, where the zero-lift angle is determined by the camber-line slope. The quarter-chord moment coefficient equals pi over four times A two minus A one, fixed by camber. The quarter chord is the aerodynamic center where moment is independent of alpha; the center of pressure equals one quarter minus quarter-chord moment over lift and moves with alpha, becoming undefined at zero lift.
+
+## [18:00] Answer: camber shifts and a moving center of pressure  
+`recall` · 225 words · est. 90 s
+*Concepts:* cambered-airfoil, center-of-pressure-aerodynamic-center
+
+Camber enters the thin-airfoil solution through the Fourier coefficients of the camber-line slope. The lift coefficient is two pi times alpha minus alpha zero, where alpha zero is the zero-lift angle, equal to minus one over pi times the integral from zero to pi of the camber slope times one minus cosine theta zero. Positive camber gives a negative zero-lift angle, so the section lifts at zero geometric incidence. The slope stays two pi per radian, independent of camber, and the quarter-chord moment coefficient is pi over four times A two minus A one, so it depends only on camber and not on angle of attack. That makes the quarter chord the aerodynamic center. The center of pressure is the point where the resultant lift acts and is given by one quarter minus the quarter-chord moment coefficient divided by the lift coefficient. Because the moment is nonzero for a cambered section, the center of pressure moves as lift changes, approaching the quarter chord at large lift and running to infinity as lift goes to zero. At the zero-lift angle the section carries a pure couple, so no center of pressure exists. For parabolic camber of height h, the zero-lift angle is minus two h radians, the lift coefficient is two pi times alpha plus two h, and the quarter-chord moment coefficient is minus pi h.
+
+## [19:30] Synthesis: circulation sets lift, the trailing edge sets circulation  
+`synthesis` · 225 words · est. 90 s
+*Concepts:* airfoil-geometry, vortex-sheet, kutta-condition, thin-airfoil-symmetric, cambered-airfoil, center-of-pressure-aerodynamic-center
+*Visual equation:* `C_l=2\pi\alpha,\qquad C_l=2\pi(\alpha-\alpha_{L=0}),\qquad C_{m,c/4}=\frac{\pi}{4}(A_2-A_1)`
+
+We can now state the whole chapter in three sentences. Flow tangency turns the airfoil into a vortex sheet whose distribution solves a singular integral equation. The Kutta condition at the sharp trailing edge selects the circulation, and Kelvin's theorem explains why a starting vortex of opposite sign must accompany the birth of lift. Kutta–Joukowski then converts circulation into lift, and integrating the sheet gives the loads. For a symmetric thin airfoil, lift coefficient is two pi alpha, lift acts at the quarter chord, and the quarter-chord moment vanishes. For a cambered thin airfoil, camber shifts the lift curve by the zero-lift angle, leaves the slope at two pi, and sets a constant quarter-chord moment coefficient pi over four times A two minus A one. The quarter chord is therefore the aerodynamic center, while the center of pressure moves with lift and fails at zero lift. The model assumes thin attached flow at small angle of attack; thickness, viscosity and separation lie outside it and cause real drag and stall. The next chapter takes this section relation onto a wing of finite span, where circulation must fall to zero at the tips, trailing vortices create downwash, and the section lift slope is reduced by an amount that depends on aspect ratio and span efficiency. That is the route from two-dimensional thin-airfoil theory to induced drag.
+
+- **Prerequisites:** Before moving on, check that you can derive and use the symmetric results, compute zero-lift angle and quarter-chord moment for a given camber line, and convert between center of pressure and quarter-chord moment.
+- **Why does this work?:** The Kutta condition fixes circulation; flow tangency fixes how that circulation is distributed along the chord; lift and moment then follow from integrals of the sheet. Camber only moves the distribution, while incidence scales the lift mode.

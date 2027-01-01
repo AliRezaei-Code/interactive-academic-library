@@ -1,0 +1,154 @@
+{
+  "id": "normal-shock-waves",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Normal Shock Waves and Related Topics",
+  "subtitle": "Jump conditions, downstream properties, total-pressure loss, moving shocks, shock tubes, and supersonic pressure measurement",
+  "chapterLabel": "Chapter 8 · Normal Shock Waves and Related Topics",
+  "pageRefs": "pp. 574–625 (ch. 8: §§8.1–8.9)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "8"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Chapter 7 compressible-flow preliminaries: speed of sound, Mach number, stagnation conditions, and isentropic relations"
+    },
+    {
+      "label": "Steady one-dimensional control-volume conservation of mass, momentum, and energy"
+    },
+    {
+      "label": "Elementary algebra of ratios and square roots, plus the second law of thermodynamics in the form that entropy cannot decrease"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "normal-shock-structure",
+      "label": "The normal shock as a discontinuity",
+      "description": "A thin, planar compression front perpendicular to a supersonic stream. Its internal thickness is a few molecular mean free paths, so bulk flow properties are found by applying conservation laws across the front rather than resolving its interior."
+    },
+    {
+      "id": "normal-shock-relations",
+      "label": "Normal-shock relations",
+      "description": "Closed-form ratios for pressure, density, temperature, and downstream Mach number across a stationary normal shock in a calorically perfect gas, obtained from continuity, momentum, and energy plus the equation of state."
+    },
+    {
+      "id": "total-pressure-loss",
+      "label": "Total-pressure loss and entropy rise",
+      "description": "A normal shock is adiabatic, so total temperature is conserved, but entropy increases and total pressure falls. The ratio p02/p01 is the standard measure of shock loss and is related to the entropy rise by Delta s = -R ln(p02/p01)."
+    },
+    {
+      "id": "moving-shock",
+      "label": "Moving shocks and shock tubes",
+      "description": "When a shock propagates into still gas, its speed relative to the gas is the shock Mach number Ms = Us/a1. Transforming to the shock-fixed frame applies the stationary shock relations and predicts the induced gas velocity behind the front."
+    },
+    {
+      "id": "shock-measurement",
+      "label": "Supersonic pressure measurement",
+      "description": "A pitot tube in subsonic flow measures isentropic stagnation pressure, while in supersonic flow a normal shock stands ahead of the probe and the measured pressure ratio follows the Rayleigh pitot relation."
+    },
+    {
+      "id": "entropy-admissibility",
+      "label": "Entropy condition and shock admissibility",
+      "description": "The jump equations also admit an unphysical expansion shock for M1 below one, with total pressure rising and entropy falling. The second law selects the compressive branch with M1 above one and M2 below one."
+    }
+  ],
+  "objectives": [
+    "Set up and explain the steady conservation equations across a stationary normal shock and state the assumptions behind them.",
+    "Derive or apply the normal-shock relations for pressure ratio, density ratio, temperature ratio, and downstream Mach number.",
+    "Compute the stagnation pressure ratio and entropy rise across a normal shock and explain why total temperature is conserved while total pressure is not.",
+    "Convert between stationary and moving shock frames and calculate shock speed, induced gas velocity, and shock Mach number in a shock tube.",
+    "Explain why the expansion-shock branch of the jump equations is unphysical and how the entropy condition selects the compressive branch.",
+    "Use the Rayleigh pitot relation to interpret stagnation pressure measured behind a normal shock in supersonic flow."
+  ],
+  "definitions": [
+    {
+      "term": "Normal shock wave",
+      "symbol": "M_1 \\gt 1,\\quad M_2 \\lt 1",
+      "meaning": "A thin compression discontinuity perpendicular to the flow direction. Upstream flow is supersonic, downstream flow is subsonic, static pressure, density, and temperature rise across it, and entropy increases. Its thickness is negligible for engineering flow fields compared with body dimensions."
+    },
+    {
+      "term": "Normal-shock relations",
+      "symbol": "p_2/p_1,\\ \\rho_2/\\rho_1,\\ T_2/T_1,\\ M_2",
+      "meaning": "Algebraic expressions giving downstream properties in terms of upstream Mach number M1 and the specific-heat ratio gamma. They follow from continuity, momentum, energy, and the calorically perfect equation of state for a stationary shock."
+    },
+    {
+      "term": "Total-pressure loss across a shock",
+      "symbol": "p_{02}/p_{01}\\lt 1",
+      "meaning": "The ratio of downstream to upstream stagnation pressure. Because the shock is adiabatic and does no work, total temperature is unchanged; because it is irreversible, stagnation pressure falls and entropy rises by Delta s = -R ln(p02/p01)."
+    },
+    {
+      "term": "Shock Mach number and moving shock",
+      "symbol": "M_s=U_s/a_1",
+      "meaning": "The speed of a shock propagating into still gas divided by the upstream speed of sound. In the shock-fixed frame the upstream Mach number equals Ms, and the gas behind the moving shock acquires an induced velocity V2 = (2/(gamma+1)) Us (1 - 1/Ms^2)."
+    },
+    {
+      "term": "Rayleigh pitot relation",
+      "symbol": "p_{02}/p_1=f(M_1)",
+      "meaning": "The ratio of stagnation pressure measured behind a normal shock to the upstream static pressure in supersonic flow. In subsonic flow a pitot tube measures the upstream isentropic stagnation pressure p01 instead; the shock ahead of a supersonic probe changes the interpretation."
+    },
+    {
+      "term": "Entropy admissibility condition",
+      "symbol": "\\Delta s\\ge 0",
+      "meaning": "The second law requires entropy not to decrease across a discontinuity. Applying the jump equations to M1 below one yields an expansion discontinuity with total pressure rising, which cannot occur as a steady shock; physical normal shocks therefore satisfy M1 above one and M2 below one."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Conservation laws across a stationary normal shock",
+      "latex": "\\rho_1 u_1=\\rho_2 u_2,\\qquad p_1+\\rho_1 u_1^2=p_2+\\rho_2 u_2^2,\\qquad h_1+\\frac{u_1^2}{2}=h_2+\\frac{u_2^2}{2}",
+      "note": "Steady, one-dimensional, adiabatic, no shaft work, inviscid outside the thin shock layer, constant gamma."
+    },
+    {
+      "label": "Normal-shock pressure ratio",
+      "latex": "\\frac{p_2}{p_1}=1+\\frac{2\\gamma}{\\gamma+1}\\left(M_1^2-1\\right)",
+      "note": "For air with gamma = 1.4, the coefficient is 7/6 and p2/p1 = 1 + 1.1667(M1² - 1)."
+    },
+    {
+      "label": "Normal-shock density and temperature ratios",
+      "latex": "\\frac{\\rho_2}{\\rho_1}=\\frac{(\\gamma+1)M_1^2}{2+(\\gamma-1)M_1^2},\\qquad \\frac{T_2}{T_1}=\\frac{p_2/p_1}{\\rho_2/\\rho_1}",
+      "note": "As M1 tends to infinity the density ratio approaches (gamma+1)/(gamma-1) = 6 for air, while the pressure ratio grows without bound."
+    },
+    {
+      "label": "Downstream Mach number",
+      "latex": "M_2^2=\\frac{1+\\frac{\\gamma-1}{2}M_1^2}{\\gamma M_1^2-\\frac{\\gamma-1}{2}}",
+      "note": "For M1 above one the downstream Mach number is always below one; it tends to sqrt((gamma-1)/(2 gamma)) = 0.3780 as M1 tends to infinity."
+    },
+    {
+      "label": "Total-pressure ratio across a normal shock",
+      "latex": "\\frac{p_{02}}{p_{01}}=\\left[\\frac{(\\gamma+1)M_1^2}{(\\gamma-1)M_1^2+2}\\right]^{\\gamma/(\\gamma-1)}\\left[\\frac{\\gamma+1}{2\\gamma M_1^2-(\\gamma-1)}\\right]^{1/(\\gamma-1)}",
+      "note": "At M1 = 2 with gamma = 1.4, p02/p01 = 0.7209, a loss of 27.9 percent. Total temperature T0 is unchanged."
+    },
+    {
+      "label": "Entropy rise across a normal shock",
+      "latex": "\\Delta s=-R\\ln\\frac{p_{02}}{p_{01}}",
+      "note": "Because total temperature is unchanged, the entropy rise comes entirely from the drop in stagnation pressure."
+    },
+    {
+      "label": "Moving shock induced velocity",
+      "latex": "V_2=U_s\\left(1-\\frac{\\rho_1}{\\rho_2}\\right)=\\frac{2}{\\gamma+1}U_s\\left(1-\\frac{1}{M_s^2}\\right),\\qquad U_s=M_s a_1",
+      "note": "Upstream gas is at rest in the laboratory frame; in the shock frame the upstream Mach number is Ms and all stationary-shock ratios apply with M1 replaced by Ms."
+    },
+    {
+      "label": "Rayleigh pitot relation",
+      "latex": "\\frac{p_{02}}{p_1}=\\left[\\frac{\\gamma+1}{2}M_1^2\\right]^{\\gamma/(\\gamma-1)}\\left[\\frac{\\gamma+1}{2\\gamma M_1^2-(\\gamma-1)}\\right]^{1/(\\gamma-1)}",
+      "note": "Supersonic pitot measurement; at M1 = 2 with gamma = 1.4, p02/p1 = 5.6404."
+    }
+  ],
+  "researchConnections": [
+    "Shock-capturing CFD relies on approximate Riemann solvers such as Godunov, Roe, and HLLC to satisfy the Rankine-Hugoniot jump conditions across discontinuities while maintaining entropy admissibility; shock instabilities such as the carbuncle phenomenon remain an active numerical research topic.",
+    "Shock tubes use the moving-shock relations to generate controlled high-temperature, high-pressure gas for chemical kinetics, combustion, and aerothermodynamics experiments, and shock-turbulence interaction is studied with direct numerical simulation and experiments to quantify total-pressure loss and boundary-layer separation.",
+    "Astrophysical shocks in supernova remnants, stellar winds, and the heliospheric termination shock operate on the same Rankine-Hugoniot jump conditions, often extended to magnetohydrodynamics and non-equilibrium radiation.",
+    "Supersonic pitot probes, scramjet isolators, and reentry vehicles depend on normal- and oblique-shock total-pressure losses for performance and instrumentation; high-temperature shocks additionally excite vibration and dissociation, requiring thermochemical nonequilibrium models."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "normal-shock-waves",
+  "status": "implemented"
+}

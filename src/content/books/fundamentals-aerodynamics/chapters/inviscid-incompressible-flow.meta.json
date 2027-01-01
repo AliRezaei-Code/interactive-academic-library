@@ -1,0 +1,149 @@
+{
+  "id": "inviscid-incompressible-flow",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Fundamentals of Inviscid, Incompressible Flow",
+  "subtitle": "Bernoulli's equation, Laplace's equation, elementary potential flows, lifting cylinders, and the Kutta–Joukowski theorem",
+  "chapterLabel": "Chapter 3 · Sections 3.1–3.22",
+  "pageRefs": "pp. 228–336 (ch. 3: §§3.1–3.22, Summary p. 331, Problems p. 334)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "3"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Chapter 2 vector calculus: divergence, curl, line and surface integrals, Stokes' theorem, stream function, and velocity potential"
+    },
+    {
+      "label": "Chapter 1 pressure coefficient, dynamic pressure, and standard atmosphere variables"
+    },
+    {
+      "label": "Ordinary differential equations and differentiation in Cartesian and polar coordinates"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "bernoulli-equation",
+      "label": "Bernoulli's equation",
+      "description": "Integration of the steady inviscid momentum equation along a streamline for incompressible flow, relating pressure and speed, with the Pitot tube as its direct measurement application."
+    },
+    {
+      "id": "ducts-and-venturi",
+      "label": "Ducts, Venturi tubes, and wind tunnels",
+      "description": "Continuity combined with Bernoulli in variable-area ducts: speed increases and pressure falls in a contraction, while a diffuser recovers pressure."
+    },
+    {
+      "id": "pressure-coefficient",
+      "label": "Pressure coefficient",
+      "description": "The dimensionless pressure (p − p∞)/q∞, equal to 1 at a stagnation point and to 1 − (V/V∞)² in incompressible irrotational flow."
+    },
+    {
+      "id": "laplace-equation",
+      "label": "Laplace's equation and potential flow",
+      "description": "Irrotational incompressible flow admits a velocity potential satisfying ∇²φ = 0, with freestream conditions at infinity, flow tangency at walls, and linear superposition of solutions."
+    },
+    {
+      "id": "elementary-potential-flows",
+      "label": "Elementary potential flows",
+      "description": "Uniform flow, source and sink, vortex, and doublet, with their velocity fields, velocity potentials, stream functions, and divergence and curl signatures."
+    },
+    {
+      "id": "cylinder-flows",
+      "label": "Nonlifting and lifting cylinder flows",
+      "description": "Superposition of uniform flow with a doublet gives the nonlifting cylinder and d'Alembert's zero-drag paradox; adding a vortex gives asymmetric pressure, stagnation-point shift, and lift."
+    },
+    {
+      "id": "kutta-joukowski",
+      "label": "The Kutta–Joukowski theorem",
+      "description": "Lift per unit span equals density times freestream speed times circulation for any smooth two-dimensional lifting body with attached flow, with circulation selected by the Kutta condition."
+    },
+    {
+      "id": "panel-methods",
+      "label": "Panel methods and real viscous flow",
+      "description": "Numerical superposition of source and vortex panels for arbitrary bodies, and the viscous boundary-layer effects, separation, and drag crisis that potential theory omits."
+    }
+  ],
+  "objectives": [
+    "Derive Bernoulli's equation along a streamline from Euler's equation and state precisely when it applies.",
+    "Use continuity and Bernoulli to compute pressure drop, speed, or flow rate in a Venturi tube, duct, or Pitot tube, and express results as a pressure coefficient.",
+    "Formulate incompressible irrotational flow as Laplace's equation for the velocity potential with infinity and wall boundary conditions.",
+    "Write velocity fields, potentials, and stream functions for uniform flow, source flow, and vortex flow, and interpret their divergence and curl in the vector-field lab.",
+    "Combine uniform flow with a doublet and with a vortex to obtain the nonlifting and lifting cylinder solutions, including surface speed and pressure coefficient.",
+    "Derive the Kutta–Joukowski theorem by integrating surface pressure and explain how the Kutta condition and boundary-layer physics fix circulation in real airfoils."
+  ],
+  "definitions": [
+    {
+      "term": "Bernoulli's equation",
+      "symbol": "p+\\tfrac12\\rho V^2=\\text{constant along a streamline}",
+      "meaning": "For steady, inviscid, incompressible flow, the sum of static pressure and dynamic pressure is constant along a streamline. The constant may vary between streamlines unless the flow is also irrotational."
+    },
+    {
+      "term": "Pressure coefficient",
+      "symbol": "C_p=\\frac{p-p_\\infty}{\\tfrac12\\rho_\\infty V_\\infty^2}",
+      "meaning": "Dimensionless local pressure relative to freestream static pressure and dynamic pressure. It equals 1 at a stagnation point and equals 1 − (V/V∞)² in incompressible irrotational flow."
+    },
+    {
+      "term": "Velocity potential and Laplace's equation",
+      "symbol": "\\mathbf V=\\nabla\\phi,\\qquad \\nabla^2\\phi=0",
+      "meaning": "Irrotational flow in a simply connected region has a scalar potential whose gradient is velocity. For incompressible flow the potential satisfies Laplace's equation, with linear superposition of solutions."
+    },
+    {
+      "term": "Source flow",
+      "symbol": "V_r=\\frac{\\Lambda}{2\\pi r},\\qquad \\phi=\\frac{\\Lambda}{2\\pi}\\ln r,\\qquad \\psi=\\frac{\\Lambda}{2\\pi}\\theta",
+      "meaning": "Two-dimensional radial outflow with volume flow rate Λ per unit depth. The flow is irrotational except at the origin and has zero circulation around the origin. A negative Λ is a sink."
+    },
+    {
+      "term": "Vortex flow",
+      "symbol": "V_\\theta=\\frac{\\Gamma}{2\\pi r},\\qquad \\phi=\\frac{\\Gamma}{2\\pi}\\theta,\\qquad \\psi=-\\frac{\\Gamma}{2\\pi}\\ln r",
+      "meaning": "Two-dimensional circulatory flow with counterclockwise circulation Γ in this convention. It is irrotational for r greater than zero, singular at the origin, and carries circulation Γ around the origin."
+    },
+    {
+      "term": "Kutta–Joukowski theorem",
+      "symbol": "L'=\\rho_\\infty U_\\infty\\Gamma",
+      "meaning": "Lift per unit span for a two-dimensional lifting body with circulation Γ in a uniform stream of speed U∞, with Γ taken clockwise for upward lift when the freestream is along +x. The result is independent of body shape and size for attached potential flow."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Bernoulli and stagnation pressure",
+      "latex": "p+\\tfrac12\\rho V^2=\\text{const},\\qquad p_0=p_\\infty+\\tfrac12\\rho_\\infty V_\\infty^2",
+      "note": "Steady, inviscid, incompressible flow along a streamline. A Pitot probe measures the difference between stagnation and static pressure."
+    },
+    {
+      "label": "Continuity in a duct",
+      "latex": "A_1V_1=A_2V_2,\\qquad p_1-p_2=\\tfrac12\\rho\\left(V_2^2-V_1^2\\right)",
+      "note": "Incompressible volume flow rate is constant; a contraction raises speed and lowers pressure."
+    },
+    {
+      "label": "Pressure coefficient in potential flow",
+      "latex": "C_p=1-\\left(\\frac{V}{V_\\infty}\\right)^2",
+      "note": "Valid for incompressible irrotational flow with a common Bernoulli constant. Stagnation gives C_p = 1; minimum pressure on a nonlifting cylinder is C_p = −3."
+    },
+    {
+      "label": "Potential flow equations",
+      "latex": "\\nabla\\cdot\\mathbf V=0,\\quad \\nabla\\times\\mathbf V=0\\;\\Longrightarrow\\;\\mathbf V=\\nabla\\phi,\\quad \\nabla^2\\phi=0",
+      "note": "Boundary conditions: uniform flow at infinity and V·n = 0 at solid walls. Solutions superpose because Laplace's equation is linear."
+    },
+    {
+      "label": "Nonlifting and lifting cylinder surface speed",
+      "latex": "V_\\theta(R,\\theta)=-2U_\\infty\\sin\\theta\\quad(\\Gamma=0),\\qquad V_\\theta(R,\\theta)=-2U_\\infty\\sin\\theta-\\frac{\\Gamma}{2\\pi R}",
+      "note": "Nonlifting cylinder: C_p = 1 − 4 sin²θ and zero drag. Adding clockwise circulation Γ lowers pressure on top and produces lift L′ = ρ∞U∞Γ."
+    }
+  ],
+  "researchConnections": [
+    "Panel and vortex-lattice methods solve Laplace's equation numerically by superposing source and vortex panels or filaments, providing fast pressure and lift predictions for arbitrary airfoils and finite wings in preliminary design.",
+    "Blade-element momentum theory for wind turbines and propellers couples tabulated or potential-flow lift and drag coefficients with wake induction to predict power and loads.",
+    "Unsteady potential-flow and vortex-sheet models are used in bio-inspired aerodynamics and flapping-wing research, where leading-edge vortices govern lift enhancement.",
+    "Physics-informed neural networks and learned surrogates approximate solutions of the Euler and Navier–Stokes equations for shape optimization and active flow control, using potential-flow solutions and boundary-layer models as physical priors."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "VectorFieldExplorer",
+    "Why"
+  ],
+  "narrationId": "inviscid-incompressible-flow",
+  "status": "implemented"
+}

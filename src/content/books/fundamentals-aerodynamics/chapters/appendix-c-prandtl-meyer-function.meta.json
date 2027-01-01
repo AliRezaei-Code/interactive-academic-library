@@ -1,0 +1,137 @@
+{
+  "id": "appendix-c-prandtl-meyer-function",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Prandtl–Meyer Function and Mach Angle: Turning Supersonic Flow",
+  "subtitle": "Mach waves, centered expansion fans, the function nu(M) that converts isentropic turning into a change of Mach number, and how to read the Appendix C tables",
+  "chapterLabel": "Appendix C",
+  "pageRefs": "pp. 1082–1085 (Appendix C, Prandtl–Meyer function and Mach angle tables, gamma = 1.4)",
+  "estimatedMinutes": 40,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "Appendix C Prandtl-Meyer Function and Mach Angle"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Isentropic flow relations for a calorically perfect gas, including stagnation pressure and temperature ratios"
+    },
+    {
+      "label": "Mach number, speed of sound, and the geometry of Mach waves and Mach cones"
+    },
+    {
+      "label": "Basic differentiation and integration, including the derivative of the arctangent and logarithmic differentiation"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "mach-wave",
+      "label": "Mach waves and the Mach angle",
+      "description": "Weak infinitesimal disturbances in a supersonic stream propagate along wave fronts inclined at the Mach angle, whose sine is one over the Mach number. The angle decreases as Mach number increases and tends to ninety degrees at the sonic limit."
+    },
+    {
+      "id": "expansion-fan",
+      "label": "Centered Prandtl–Meyer expansion fan",
+      "description": "A smooth convex corner turns a supersonic stream isentropically through a fan of Mach waves radiated from the corner. Pressure and temperature fall, velocity and Mach number rise, and the flow leaves parallel to the downstream wall."
+    },
+    {
+      "id": "prandtl-meyer-function",
+      "label": "The Prandtl–Meyer function nu(M)",
+      "description": "An angle-valued function of Mach number obtained by integrating the infinitesimal turning allowed by Mach-wave geometry and isentropic energy relations. It increases monotonically from zero at Mach one to a finite maximum at infinite Mach number."
+    },
+    {
+      "id": "turning-angle-relation",
+      "label": "Turning angle as a difference of nu values",
+      "description": "For an isentropic expansion from Mach M1 to Mach M2, the flow turning angle equals nu(M2) minus nu(M1). The inverse problem finds M2 from a measured or specified turning angle by inverting the monotone function nu(M)."
+    },
+    {
+      "id": "maximum-turning",
+      "label": "Maximum turning angle and the vacuum limit",
+      "description": "Because nu(M) approaches a finite limit as Mach number becomes infinite, an expansion from a given Mach number can turn the flow only through nu(max) minus nu(M1). At that limit temperature and pressure vanish and the flow speed reaches its maximum, so further isentropic turning is impossible."
+    }
+  ],
+  "objectives": [
+    "Compute the Mach angle for a given supersonic Mach number and interpret it geometrically as the inclination of a Mach wave.",
+    "Explain the structure of a centered expansion fan and why it is isentropic while a concave compression corner produces a shock.",
+    "Derive the differential relation for isentropic turning and integrate it to obtain the Prandtl–Meyer function nu(M).",
+    "Use theta equals nu(M2) minus nu(M1) to solve both forward and inverse turning problems and to compute isentropic pressure, temperature, and velocity changes.",
+    "Read the Appendix C table for gamma = 1.4, check the sonic and infinite-Mach limits, and use the live interactive equations to explore the turning budget."
+  ],
+  "definitions": [
+    {
+      "term": "Mach angle",
+      "symbol": "\\mu=\\arcsin\\frac{1}{M}",
+      "meaning": "The half-angle of the Mach cone or the inclination of a Mach wave relative to the local flow direction in a supersonic stream. It equals ninety degrees at Mach one, thirty degrees at Mach two, and tends to zero as M grows."
+    },
+    {
+      "term": "Mach wave",
+      "symbol": "\\mu=\\arcsin(1/M)",
+      "meaning": "An infinitesimally weak pressure disturbance in supersonic flow, inclined at the Mach angle to the flow. A finite centered expansion fan is a continuous family of Mach waves, each corresponding to a different local Mach number."
+    },
+    {
+      "term": "Prandtl–Meyer expansion fan",
+      "symbol": "\\theta=\\nu(M_2)-\\nu(M_1)",
+      "meaning": "The isentropic flow region around a convex corner in supersonic flow, consisting of Mach waves radiating from the corner. The flow accelerates and turns smoothly through the fan, and properties are constant along rays through the corner."
+    },
+    {
+      "term": "Prandtl–Meyer function",
+      "symbol": "\\nu(M)=\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}\\arctan\\sqrt{\\frac{\\gamma-1}{\\gamma+1}(M^2-1)}-\\arctan\\sqrt{M^2-1}",
+      "meaning": "An angle in radians that measures how much isentropic turning has been accumulated between Mach one and Mach M. It is zero at Mach one, strictly increasing, and approaches a finite maximum as Mach number tends to infinity."
+    },
+    {
+      "term": "Maximum Prandtl–Meyer angle",
+      "symbol": "\\nu_{\\max}=\\frac{\\pi}{2}\\left(\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}-1\\right)",
+      "meaning": "The finite limit of nu(M) as Mach number becomes infinite. For gamma = 1.4 it equals about 130.45 degrees, so an expansion from rest-of-supersonic Mach one can turn at most that much before reaching vacuum conditions."
+    },
+    {
+      "term": "Simple wave",
+      "symbol": "\\theta\\pm\\nu(M)=\\text{constant}",
+      "meaning": "A region of flow in which one family of characteristics consists of straight rays and one Riemann invariant is constant throughout. A centered Prandtl–Meyer fan is a simple wave; the sign depends on whether the fan turns the flow clockwise or counterclockwise."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Mach angle",
+      "latex": "\\mu=\\arcsin\\frac{1}{M}=\\arctan\\frac{1}{\\sqrt{M^2-1}}",
+      "note": "The sine form follows from the speed of sound and the normal velocity component of a Mach wave; the tangent form is convenient for numerical evaluation."
+    },
+    {
+      "label": "Prandtl–Meyer function",
+      "latex": "\\nu(M)=\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}\\arctan\\sqrt{\\frac{\\gamma-1}{\\gamma+1}(M^2-1)}-\\arctan\\sqrt{M^2-1}",
+      "note": "Angles are in radians. For gamma = 1.4 the table in Appendix C lists nu(M) in degrees and mu(M) in degrees."
+    },
+    {
+      "label": "Isentropic turning angle",
+      "latex": "\\theta=\\nu(M_2)-\\nu(M_1)",
+      "note": "Valid for a centered expansion fan turning the flow in the direction of increasing Mach number. Compression corners form oblique shocks and are not described by this isentropic relation."
+    },
+    {
+      "label": "Differential turning relation",
+      "latex": "d\\theta=\\sqrt{M^2-1}\\,\\frac{dV}{V},\\qquad d\\theta=\\frac{\\sqrt{M^2-1}}{M\\left(1+\\frac{\\gamma-1}{2}M^2\\right)}\\,dM",
+      "note": "The first form comes from tangential velocity continuity across a Mach wave; the second uses V equals M a and the energy relation for sound speed."
+    },
+    {
+      "label": "Maximum turning and inverse problem",
+      "latex": "\\nu_{\\max}=\\frac{\\pi}{2}\\left(\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}-1\\right),\\qquad M_2=\\nu^{-1}\\bigl(\\nu(M_1)+\\theta\\bigr)",
+      "note": "If the requested theta exceeds nu_max minus nu(M1), no isentropic expansion solution exists; the flow would have to reach vacuum."
+    },
+    {
+      "label": "Isentropic property changes through the fan",
+      "latex": "\\frac{T_2}{T_1}=\\frac{1+\\frac{\\gamma-1}{2}M_1^2}{1+\\frac{\\gamma-1}{2}M_2^2},\\qquad \\frac{p_2}{p_1}=\\left(\\frac{T_2}{T_1}\\right)^{\\gamma/(\\gamma-1)},\\qquad \\frac{\\rho_2}{\\rho_1}=\\left(\\frac{T_2}{T_1}\\right)^{1/(\\gamma-1)}",
+      "note": "The temperature ratio follows from constant stagnation temperature; pressure and density ratios follow from constant stagnation pressure and the isentropic relations."
+    }
+  ],
+  "researchConnections": [
+    "Method-of-characteristics design of supersonic nozzles and compression surfaces uses the Prandtl–Meyer relation to turn the flow isentropically from a throat value to a uniform test-section Mach number while cancelling reflected waves.",
+    "Expansion fans appear at the lips of supersonic nozzles, over the shoulders of hypersonic vehicles, and in the underexpanded jets of rocket and scramjet exhausts; the Prandtl–Meyer function converts the available turning angle into an exit Mach number and thrust estimate.",
+    "In computational gas dynamics, the Prandtl–Meyer fan is the steady two-dimensional analogue of the centered rarefaction wave in a one-dimensional shock tube. Approximate Riemann solvers and exact Riemann solutions rely on the same wave curves, and code verification often compares a computed expansion fan against the analytic Prandtl–Meyer profile.",
+    "At hypersonic speeds and in high-temperature flows the specific-heat ratio varies with temperature and chemistry, so the calorically perfect table is replaced by numerical integration of the differential turning relation with a temperature-dependent equation of state."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "appendix-c-prandtl-meyer-function",
+  "status": "implemented"
+}

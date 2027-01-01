@@ -1,0 +1,154 @@
+{
+  "id": "oblique-shock-and-expansion-waves",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Oblique Shock and Expansion Waves",
+  "subtitle": "Turning supersonic flow through oblique shocks and Prandtl-Meyer fans, with the theta-beta-M relation, shock-expansion theory, and wave drag",
+  "chapterLabel": "Chapter 9 · Oblique Shock and Expansion Waves",
+  "pageRefs": "pp. 626–693 (ch. 9: §§9.1–9.13)",
+  "estimatedMinutes": 55,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "9"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Chapter 7 compressible-flow preliminaries: isentropic relations, speed of sound, Mach angle, and stagnation ratios"
+    },
+    {
+      "label": "Chapter 8 normal shock waves: jump conditions, downstream ratios, total-pressure loss, and moving-shock frames"
+    },
+    {
+      "label": "Plane trigonometry, inverse trigonometric functions, and numerical root finding or bisection on a monotone function"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "oblique-shock-geometry",
+      "label": "Oblique shock geometry",
+      "description": "A planar shock inclined at angle beta to the upstream supersonic flow. The tangential velocity component is unchanged while the normal component obeys the normal-shock relations, producing pressure, density, and temperature jumps and a flow deflection theta."
+    },
+    {
+      "id": "theta-beta-m",
+      "label": "The theta-beta-M relation",
+      "description": "A trigonometric relation linking upstream Mach number, shock angle beta, and deflection angle theta. For a given Mach number and deflection below the maximum turning angle, two solutions exist: a weak shock and a strong shock; above the maximum the shock detaches."
+    },
+    {
+      "id": "shock-polar-and-detachment",
+      "label": "Shock polar and detachment",
+      "description": "The curve of possible downstream states for a fixed upstream Mach number. Its maximum turning angle theta_max occurs where weak and strong branches merge; wedges with larger deflection cannot support an attached straight oblique shock and produce a curved bow shock."
+    },
+    {
+      "id": "prandtl-meyer-fan",
+      "label": "Prandtl-Meyer expansion fan",
+      "description": "A centered fan of infinitesimal Mach waves generated when supersonic flow turns away from itself around a convex corner. The flow accelerates isentropically, Mach number increases, pressure, temperature, and density fall, and total pressure is preserved."
+    },
+    {
+      "id": "prandtl-meyer-function",
+      "label": "The Prandtl-Meyer function",
+      "description": "A monotone function nu(M) integrating the differential turning relation for isentropic supersonic flow. Across an expansion fan the turning angle equals the increase in nu between upstream and downstream Mach numbers; nu(M) approaches a finite maximum as M approaches infinity."
+    },
+    {
+      "id": "shock-expansion-theory",
+      "label": "Shock-expansion theory",
+      "description": "A method for computing supersonic airfoil and wedge loads by piecing together oblique shocks on compression corners and Prandtl-Meyer fans on expansion corners, assuming uniform properties over each flat panel and neglecting viscous and shock-interaction effects."
+    }
+  ],
+  "objectives": [
+    "Resolve the upstream velocity into components normal and tangential to an oblique shock and explain why only the normal component jumps.",
+    "Compute pressure, density, temperature, downstream Mach number, and total-pressure loss behind an oblique shock using the normal component M1 sin beta.",
+    "Use the theta-beta-M relation numerically to find weak and strong shock angles for a given Mach number and deflection, and identify when the shock detaches.",
+    "Evaluate the Prandtl-Meyer function, solve for downstream Mach number after an expansion turn, and compute the corresponding isentropic pressure and temperature ratios.",
+    "Contrast compression through a shock with expansion through a fan: entropy and total-pressure behavior, sign of pressure and Mach changes, and direction of turning.",
+    "Apply shock-expansion theory to estimate lift and wave drag of a flat plate or wedge in supersonic flow and explain the origin of supersonic wave drag."
+  ],
+  "definitions": [
+    {
+      "term": "Oblique shock wave",
+      "symbol": "\\beta,\\ \\theta,\\ M_{1n}=M_1\\sin\\beta",
+      "meaning": "A thin planar compression discontinuity inclined at angle beta to the upstream supersonic flow, across which the flow direction turns toward the shock by deflection angle theta. The tangential velocity is continuous and the normal velocity jumps according to the normal-shock relations evaluated at M1n."
+    },
+    {
+      "term": "Shock angle, deflection angle, and Mach angle",
+      "symbol": "\\beta,\\ \\theta,\\ \\mu=\\sin^{-1}(1/M)",
+      "meaning": "Beta is the angle between the shock line and the upstream velocity, theta is the angle through which the flow turns, and mu is the Mach angle of an infinitesimal disturbance. For a weak oblique shock beta lies between mu and the detachment angle; for a normal shock beta equals 90 degrees."
+    },
+    {
+      "term": "Theta-beta-M relation",
+      "symbol": "\\tan\\theta=2\\cot\\beta\\,\\frac{M_1^2\\sin^2\\beta-1}{M_1^2(\\gamma+\\cos 2\\beta)+2}",
+      "meaning": "The algebraic relation connecting upstream Mach number, shock angle, and deflection angle for an attached planar oblique shock. For fixed M1 and theta below theta_max it has two roots, a weak shock with smaller beta and a strong shock with larger beta."
+    },
+    {
+      "term": "Detached shock and maximum deflection",
+      "symbol": "\\theta_{\\max}(M_1)",
+      "meaning": "At each upstream Mach number the theta-beta-M curve reaches a maximum deflection theta_max. A wedge or body that demands a larger turning angle cannot have an attached straight oblique shock; the shock detaches and stands upstream as a curved bow shock."
+    },
+    {
+      "term": "Prandtl-Meyer expansion fan",
+      "symbol": "\\nu(M_2)=\\nu(M_1)+\\theta",
+      "meaning": "A centered fan of Mach waves bounding a smooth isentropic expansion around a convex corner. Across the fan the flow accelerates and turns away from itself by theta, Mach number rises, static pressure and temperature fall, and entropy and total pressure remain constant."
+    },
+    {
+      "term": "Prandtl-Meyer function",
+      "symbol": "\\nu(M)=\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}\\tan^{-1}\\sqrt{\\frac{\\gamma-1}{\\gamma+1}(M^2-1)}-\\tan^{-1}\\sqrt{M^2-1}",
+      "meaning": "The integrated turning capacity of an isentropic supersonic stream from Mach one to Mach M. It is zero at M = 1 and approaches a finite limit (130.45 degrees for gamma = 1.4) as M tends to infinity."
+    },
+    {
+      "term": "Shock-expansion theory",
+      "symbol": "C_l,\\ C_d\\ \\text{from panel pressures}",
+      "meaning": "The construction of supersonic surface pressures by applying oblique-shock jumps at compression corners and Prandtl-Meyer expansions at convex corners, then integrating pressure over each flat panel to obtain lift and drag. It neglects viscous forces, boundary layers, and shock-wave interactions between panels."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Oblique shock normal-component relations",
+      "latex": "\\frac{p_2}{p_1}=1+\\frac{2\\gamma}{\\gamma+1}\\left(M_1^2\\sin^2\\beta-1\\right),\\qquad \\frac{\\rho_2}{\\rho_1}=\\frac{(\\gamma+1)M_1^2\\sin^2\\beta}{2+(\\gamma-1)M_1^2\\sin^2\\beta}",
+      "note": "Replace M1 by M1n = M1 sin beta in every normal-shock formula. The tangential velocity V1 cos beta is unchanged."
+    },
+    {
+      "label": "Downstream Mach number behind an oblique shock",
+      "latex": "M_2=\\frac{M_{2n}}{\\sin(\\beta-\\theta)},\\qquad M_{2n}^2=\\frac{1+\\frac{\\gamma-1}{2}M_{1n}^2}{\\gamma M_{1n}^2-\\frac{\\gamma-1}{2}}",
+      "note": "The downstream velocity makes angle beta minus theta with the shock, so its normal component is M2 sin(beta - theta) times the downstream sound speed."
+    },
+    {
+      "label": "Theta-beta-M relation",
+      "latex": "\\tan\\theta=2\\cot\\beta\\,\\frac{M_1^2\\sin^2\\beta-1}{M_1^2(\\gamma+\\cos 2\\beta)+2}",
+      "note": "At fixed M1 above one, theta is zero at the Mach angle beta = asin(1/M1) and at beta = 90 degrees, and reaches theta_max between them."
+    },
+    {
+      "label": "Weak and strong oblique shock branches",
+      "latex": "\\theta\\lt\\theta_{\\max}(M_1):\\ \\beta_{\\text{weak}}\\in(\\mu,\\beta^*),\\quad \\beta_{\\text{strong}}\\in(\\beta^*,\\pi/2)",
+      "note": "The weak shock is the usual attached solution for a wedge in a freestream; the strong shock produces subsonic downstream flow and is selected when back pressure forces it, as in some inlet passages."
+    },
+    {
+      "label": "Prandtl-Meyer function",
+      "latex": "\\nu(M)=\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}\\tan^{-1}\\sqrt{\\frac{\\gamma-1}{\\gamma+1}(M^2-1)}-\\tan^{-1}\\sqrt{M^2-1}",
+      "note": "For gamma = 1.4, nu(M) = sqrt(6) atan sqrt((M^2 - 1)/6) - atan sqrt(M^2 - 1). At M = 2, nu = 26.3798 degrees; as M tends to infinity, nu tends to 130.4541 degrees."
+    },
+    {
+      "label": "Expansion fan turning and isentropic ratios",
+      "latex": "\\nu(M_2)=\\nu(M_1)+\\theta,\\qquad \\frac{T_2}{T_1}=\\frac{1+\\frac{\\gamma-1}{2}M_1^2}{1+\\frac{\\gamma-1}{2}M_2^2},\\qquad \\frac{p_2}{p_1}=\\left(\\frac{T_2}{T_1}\\right)^{\\gamma/(\\gamma-1)}",
+      "note": "Valid for a centered expansion fan around a convex corner with attached supersonic flow; total pressure and total temperature are unchanged because the flow is isentropic."
+    },
+    {
+      "label": "Linearized flat-plate supersonic loads",
+      "latex": "C_l\\approx\\frac{4\\alpha}{\\sqrt{M_\\infty^2-1}},\\qquad C_d\\approx\\frac{4\\alpha^2}{\\sqrt{M_\\infty^2-1}}",
+      "note": "Small-angle, inviscid supersonic estimate for a flat plate at angle of attack alpha in radians; lift slope falls with Mach number and wave drag grows as alpha squared. Shock-expansion theory improves on this for finite angles."
+    }
+  ],
+  "researchConnections": [
+    "Supersonic inlet and waverider design uses oblique shock ramps, shock-on-lip conditions, and Prandtl-Meyer expansions to compress and turn air with minimal total-pressure loss; the Busemann biplane and Busemann flow are classical constructions built from shock-expansion wave cancellation.",
+    "Shock-boundary-layer interactions, shock reflection, and shock-shock interactions are active research areas where inviscid oblique-shock theory supplies the outer flow and viscous or numerical modeling resolves separation, unsteadiness, and heat transfer.",
+    "Underexpanded supersonic jets exhibit Mach diamonds formed by alternating Prandtl-Meyer expansions and oblique shocks, while supersonic combustion and oblique detonation engines use shock-induced compression and turning to control ignition.",
+    "Sonic-boom shaping for low-boom supersonic aircraft manipulates the spatial distribution of shocks and expansions along the vehicle, and modern CFD plus adjoint optimization uses shock-expansion concepts as design intuition and verification baselines."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "oblique-shock-and-expansion-waves",
+  "status": "implemented"
+}

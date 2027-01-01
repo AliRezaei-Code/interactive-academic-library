@@ -1,0 +1,443 @@
+export const bernoulliSteps = [
+  {
+    op: 'Apply Euler’s equation along a streamline',
+    from: String.raw`\rho V\frac{dV}{ds}=-\frac{dp}{ds}`,
+    to: String.raw`dp+\rho V\,dV=0`,
+    why: String.raw`For steady, inviscid flow with no body forces along the streamline, Euler’s equation balances the pressure force per unit volume against the acceleration following a fluid element. Multiplying by $ds$ clears the arc-length derivative and puts pressure and velocity differentials on opposite sides.`,
+    identity: String.raw`a_s=V\frac{dV}{ds},\qquad \rho a_s=-\frac{dp}{ds}`,
+  },
+  {
+    op: 'Integrate along the streamline',
+    from: String.raw`dp+\rho V\,dV=0`,
+    to: String.raw`\int\frac{dp}{\rho}+\int V\,dV=\text{constant along the streamline}`,
+    why: String.raw`Divide by $\rho$ and integrate each term. The velocity term integrates immediately to $V^2/2$. The pressure integral depends on how density varies with pressure, so it cannot be evaluated until an assumption about compressibility is made.`,
+    geometry: String.raw`The integration runs along one streamline, not across streamlines. Different streamlines may carry different constants unless the flow is irrotational.`,
+  },
+  {
+    op: 'Impose constant density',
+    from: String.raw`\int\frac{dp}{\rho}+\int V\,dV=\text{constant}`,
+    to: String.raw`\frac{p}{\rho}+\frac{V^2}{2}=\text{constant along the streamline}`,
+    why: String.raw`For incompressible flow $\rho$ is constant along the streamline, so $\int dp/\rho=p/\rho$. Combining the terms over a common denominator gives Bernoulli’s equation. Multiplying by $\rho$ gives the pressure form.`,
+  },
+  {
+    op: 'Evaluate between two points on the same streamline',
+    from: String.raw`\frac{p}{\rho}+\frac{V^2}{2}=\text{constant}`,
+    to: String.raw`p_1+\tfrac12\rho V_1^2=p_2+\tfrac12\rho V_2^2`,
+    why: String.raw`Subtract the constant written at point 1 from the constant written at point 2. The side with the larger speed has the smaller pressure. This relation is valid under steady, inviscid, incompressible flow along a streamline; it is not a statement about arbitrary points off the streamline or about viscous, unsteady, or compressible flows without modification.`,
+  },
+];
+
+export const kuttaJoukowskiSteps = [
+  {
+    op: 'Write the surface speed of a lifting cylinder',
+    from: String.raw`\psi=U_\infty\left(r-\frac{R^2}{r}\right)\sin\theta+\frac{\Gamma}{2\pi}\ln\frac{r}{R}`,
+    to: String.raw`V_\theta(R,\theta)=-2U_\infty\sin\theta-\frac{\Gamma}{2\pi R}`,
+    why: String.raw`On the cylinder surface $r=R$, the radial velocity vanishes and the tangential velocity is $V_\theta=-\partial\psi/\partial r$ evaluated at $r=R$. Differentiating the stream function gives $-U_\infty(1+R^2/r^2)\sin\theta-\Gamma/(2\pi r)$; setting $r=R$ yields the stated surface speed. Here $\Gamma$ is the clockwise circulation magnitude, so positive $\Gamma$ adds speed on top of the cylinder ($\theta=\pi/2$).`,
+    identity: String.raw`V_\theta=-\frac{\partial\psi}{\partial r}\bigg|_{r=R}`,
+  },
+  {
+    op: 'Find the surface pressure from Bernoulli’s equation',
+    from: String.raw`p_\infty+\tfrac12\rho U_\infty^2=p(\theta)+\tfrac12\rho V_\theta(R,\theta)^2`,
+    to: String.raw`p(\theta)=p_\infty+\tfrac12\rho\left(U_\infty^2-V_\theta(R,\theta)^2\right)`,
+    why: String.raw`Far upstream the flow is uniform with speed $U_\infty$ and pressure $p_\infty$. Following a streamline from infinity to the cylinder surface, Bernoulli’s equation holds because the flow is steady, inviscid, incompressible, and irrotational. Solving for the surface pressure expresses it entirely in terms of the surface speed.`,
+  },
+  {
+    op: 'Integrate the vertical pressure force over the surface',
+    from: String.raw`L'=-\int_0^{2\pi}p(\theta)\sin\theta\,R\,d\theta`,
+    to: String.raw`L'=\tfrac12\rho R\int_0^{2\pi}V_\theta(R,\theta)^2\sin\theta\,d\theta`,
+    why: String.raw`The pressure force on an element $R\,d\theta$ points inward along the inward normal, whose vertical component is $-\sin\theta$. The constant part of $p(\theta)$ gives a multiple of $\int_0^{2\pi}\sin\theta\,d\theta=0$, so it contributes no net force. The remaining term is the stated integral; the factor of $R$ converts angle to arc length.`,
+    geometry: String.raw`Positive $L'$ is upward. A higher pressure on the bottom and lower pressure on the top makes the integral positive.`,
+  },
+  {
+    op: 'Substitute the surface speed and integrate',
+    from: String.raw`L'=\tfrac12\rho R\int_0^{2\pi}\left(4U_\infty^2\sin^2\theta+4U_\infty B\sin\theta+B^2\right)\sin\theta\,d\theta`,
+    to: String.raw`L'=\tfrac12\rho R\left(4U_\infty B\pi\right)=2\pi\rho R U_\infty B`,
+    why: String.raw`Let $B=\Gamma/(2\pi R)$. Expanding the square of $V_\theta=-2U_\infty\sin\theta-B$ gives three terms. Multiplying by $\sin\theta$ produces $4U_\infty^2\sin^3\theta$, $4U_\infty B\sin^2\theta$, and $B^2\sin\theta$. Over a full period the integrals of $\sin^3\theta$ and $\sin\theta$ vanish by symmetry, while $\int_0^{2\pi}\sin^2\theta\,d\theta=\pi$. Only the cross term survives.`,
+    identity: String.raw`\int_0^{2\pi}\sin^2\theta\,d\theta=\pi,\qquad \int_0^{2\pi}\sin^3\theta\,d\theta=\int_0^{2\pi}\sin\theta\,d\theta=0`,
+  },
+  {
+    op: 'Simplify using the definition of B',
+    from: String.raw`L'=2\pi\rho R U_\infty\frac{\Gamma}{2\pi R}`,
+    to: String.raw`L'=\rho_\infty U_\infty\Gamma`,
+    why: String.raw`Substitute $B=\Gamma/(2\pi R)$. The factors $2\pi$ and $R$ cancel, leaving the Kutta–Joukowski lift per unit span. The result is independent of the cylinder radius: for a given freestream and circulation, the lift per unit span is fixed. The same relation holds for any two-dimensional cylinder-like body with smooth attached flow and the same circulation.`,
+  },
+];
+
+<PrereqNote>
+You need the vector calculus of chapter 2: gradient, divergence, curl, line integrals, Stokes' theorem, stream function, and velocity potential. You should also know the continuity equation and the Euler equation in streamline coordinates, and be comfortable differentiating in polar coordinates. Chapter 1 supplies the pressure coefficient and the definition of dynamic pressure. The chapter reconstructs Bernoulli's equation from the momentum equation so the assumptions stay visible.
+</PrereqNote>
+
+The first realistic model of lifting flow comes from neglecting viscosity and compressibility. The approximation cannot predict drag on a closed body, yet it predicts the pressure over a thin airfoil and the lift of a wing accurately, because viscous effects are confined to a thin boundary layer and a narrow wake. This chapter states the assumptions and shows where the model succeeds and fails.
+
+The engine is Bernoulli's equation, relating pressure and speed along a streamline, together with Laplace's equation for the velocity potential. Because Laplace's equation is linear, elementary solutions add: uniform stream, source, doublet, and vortex. Uniform flow plus a doublet gives the nonlifting cylinder; adding a vortex gives lift and the Kutta–Joukowski theorem. Implemented numerically with source and vortex panels, the same superposition predicts flow around arbitrary airfoils. Two interactive equations compute a Venturi tube and a source-vortex flow with its lift, while the vector-field lab opens on the saddle field at a stagnation point and compares source, vortex, and shear fields by divergence and curl.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 3, pp. 228–336.</SourceRef>
+
+## 1. Bernoulli's equation and the Pitot tube
+
+For steady, inviscid, incompressible flow, Euler's equation along a streamline can be integrated once. The result is Bernoulli's equation, which trades pressure for speed as a fluid element moves along a streamline.
+
+<Definition term="Bernoulli's equation" symbol="p+\tfrac12\rho V^2=\text{constant along a streamline}">
+For steady, inviscid, incompressible flow with no shaft work or heat addition, the quantity $p+\tfrac12\rho V^2$ is constant along a streamline, where $p$ is static pressure and $V$ is flow speed. The constant may differ from one streamline to another. When the flow is also irrotational, the constant is the same throughout the flow field.
+</Definition>
+
+<Derivation title="Bernoulli's equation from the momentum equation along a streamline" steps={bernoulliSteps} />
+
+<Intuition>
+Follow one thin stream tube of air. At a constriction the same mass must pass through a smaller area in the same time, so the air speeds up. Pressure is the energy per unit volume available for pushing; some of that energy has been converted into motion, so pressure falls. A Pitot tube turns the argument around: it brings a streamline to rest and measures the pressure rise, which recovers the speed. The equation is an energy statement along the stream, not a rule that fast air anywhere must have low pressure relative to every slow region elsewhere. Different streamlines can carry different constants unless the flow is irrotational.
+</Intuition>
+
+Three assumptions do the work. Steady flow removes the local acceleration. Inviscid flow removes shear stress and heat conduction. Incompressibility makes density constant so pressure can be integrated directly. For unsteady potential flow an extra term $-\rho\,\partial\phi/\partial t$ appears in the Bernoulli constant, and for compressible isentropic flow the pressure term is replaced by an enthalpy difference, as later chapters show. Within its range, Bernoulli's equation says that where a fluid speeds up along a streamline, its pressure falls.
+
+The Pitot tube uses this trade directly. Place a small open tube facing upstream in a uniform stream. At the tube mouth the fluid is brought to rest on the center streamline, so that point is a stagnation point with speed zero and pressure $p_0$. Applying Bernoulli between the freestream and the stagnation point gives
+
+$$
+p_0=p_\infty+\tfrac12\rho_\infty V_\infty^2.
+$$
+
+Measuring the difference between stagnation and static pressure gives the airspeed, $V_\infty=\sqrt{2(p_0-p_\infty)/\rho_\infty}$. A forward-facing total-pressure opening and a side static port drive the airspeed indicator. The formula is accurate in incompressible flow below about $M=0.3$. At higher Mach numbers stagnation heating changes density, and compressible isentropic relations must be used instead.
+
+## 2. Ducts, Venturi tubes, and the pressure coefficient
+
+Consider steady incompressible flow through a duct whose cross-sectional area changes slowly along its length. Continuity requires the volume flow rate to be constant, so
+
+$$
+A_1V_1=A_2V_2.
+$$
+
+If the duct narrows, the fluid speeds up. Bernoulli's equation then forces the pressure to fall. Combining the two relations between stations 1 and 2 gives
+
+$$
+p_1-p_2=\tfrac12\rho\left(V_2^2-V_1^2\right)=\tfrac12\rho V_1^2\left[\left(\frac{A_1}{A_2}\right)^2-1\right].
+$$
+
+A Venturi tube is a contraction followed by a gradual expansion; the throat pressure drop measures volume flow rate. A low-speed wind tunnel uses the same idea: a settling chamber and contraction accelerate air into a uniform test section, and a downstream diffuser slows it to recover pressure and reduce fan power.
+
+<Definition term="Pressure coefficient" symbol="C_p=\frac{p-p_\infty}{\tfrac12\rho_\infty V_\infty^2}">
+The pressure coefficient is the local static pressure measured relative to the freestream static pressure and normalized by the freestream dynamic pressure $q_\infty=\tfrac12\rho_\infty V_\infty^2$. At a stagnation point in incompressible flow, $C_p=1$. Where the local speed exceeds the freestream speed, $C_p$ is negative. In incompressible irrotational flow, Bernoulli's equation between the freestream and any point gives $C_p=1-(V/V_\infty)^2$. The pressure coefficient is independent of freestream speed at low Mach number, which is why pressure distributions can be plotted in dimensionless form.
+</Definition>
+
+With the definition of $C_p$, the Venturi result reads $C_{p,2}=1-(V_2/V_1)^2$ when stations 1 and 2 share the same reference streamline. The interactive equation below evaluates this relation for arbitrary speed, area ratio, and density. It assumes incompressible flow and neglects losses in the contraction.
+
+<InteractiveEquation
+  title="Venturi tube from continuity and Bernoulli's equation"
+  formula={String.raw`A_1V_1=A_2V_2,\qquad p_1+\tfrac12\rho V_1^2=p_2+\tfrac12\rho V_2^2,\qquad C_{p,2}=1-\left(\frac{V_2}{V_1}\right)^2`}
+  symbols={[
+    { symbol: 'A_2/A_1', label: 'Area ratio', meaning: 'Throat area divided by inlet area. Values below one form a contraction; values above one form a diffuser.' },
+    { symbol: 'V_1, V_2', label: 'Speeds', meaning: 'Inlet and throat airspeeds. Continuity makes the throat speed equal to the inlet speed divided by the area ratio.' },
+    { symbol: '\\rho', label: 'Density', meaning: 'Constant air density in kilograms per cubic metre for the incompressible model.' },
+    { symbol: 'C_{p,2}', label: 'Pressure coefficient', meaning: 'Throat pressure relative to inlet pressure, normalized by the inlet dynamic pressure.' },
+  ]}
+  controls={[
+    { key: 'V1', label: 'Inlet speed V₁', min: 5, max: 80, step: 1, defaultValue: 30, unit: 'm/s' },
+    { key: 'ratio', label: 'Area ratio A₂/A₁', min: 0.2, max: 1.5, step: 0.05, defaultValue: 0.5 },
+    { key: 'rho', label: 'Density ρ', min: 0.4, max: 1.3, step: 0.01, defaultValue: 1.225, unit: 'kg/m³' },
+  ]}
+  readout={(v) => {
+    const V2 = v.V1 / v.ratio;
+    const q1 = 0.5 * v.rho * v.V1 * v.V1;
+    const q2 = 0.5 * v.rho * V2 * V2;
+    const drop = q2 - q1;
+    const Cp2 = 1 - (V2 / V1) * (V2 / V1);
+    const regime = v.ratio < 0.999 ? 'Contraction: flow speeds up, pressure falls' : v.ratio > 1.001 ? 'Diffuser: flow slows, pressure rises' : 'Constant area: no change';
+    return [
+      { label: 'Throat speed V₂', value: `${V2.toFixed(2)} m/s`, tone: 'green' },
+      { label: 'Inlet dynamic pressure q₁', value: `${q1.toFixed(1)} Pa` },
+      { label: 'Throat dynamic pressure q₂', value: `${q2.toFixed(1)} Pa` },
+      { label: 'Pressure drop p₁ − p₂', value: `${drop.toFixed(1)} Pa`, tone: drop >= 0 ? 'accent' : undefined },
+      { label: 'Throat pressure coefficient C_p,2', value: Cp2.toFixed(3) },
+      { label: 'Duct behaviour', value: regime },
+    ];
+  }}
+  note="At the defaults V₁ = 30 m/s, A₂/A₁ = 0.5, and ρ = 1.225 kg/m³, continuity gives V₂ = 60 m/s. Inlet dynamic pressure is 551.3 Pa, throat dynamic pressure is 2205.0 Pa, the pressure drop is 1653.8 Pa, and C_p,2 is −3.000. Push the area ratio below 0.5 toward 0.2: the throat speed rises to 150 m/s and the pressure drop grows eightfold, from 1653.8 Pa to 13230 Pa, because it depends on speed squared. Raise the area ratio above 1 to make a diffuser: the pressure drop becomes negative, meaning the static pressure rises from inlet to outlet, which is how a wind-tunnel diffuser recovers pressure. Keep in mind that the model is incompressible; at the higher speeds shown, a real flow would require compressibility corrections around Mach numbers where density changes become significant."
+/>
+
+## 3. Irrotational incompressible flow and Laplace's equation
+
+Two conditions simplify the velocity field. Incompressibility requires $\nabla\cdot\mathbf V=0$, so no fluid element expands. Irrotationality requires $\nabla\times\mathbf V=0$, so no fluid element spins. In a simply connected region the second condition lets us write the velocity as the gradient of a scalar, $\mathbf V=\nabla\phi$. Substituting into continuity gives Laplace's equation:
+
+$$
+\nabla^2\phi=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}=0.
+$$
+
+<Definition term="Potential flow" symbol="\mathbf V=\nabla\phi,\qquad \nabla^2\phi=0">
+Potential flow is an irrotational flow with a velocity potential, and incompressible potential flow satisfies Laplace's equation. The velocity at any point is the gradient of $\phi$. Solutions are determined by boundary conditions: at infinity the velocity approaches the freestream, and at a solid wall the normal velocity vanishes (flow tangency) while the tangential velocity may be nonzero. Laplace's equation is linear, so any sum of solutions with their own boundary conditions is again a solution of the combined boundary-value problem.
+</Definition>
+
+The boundary conditions deserve attention. Far from a finite body, the disturbance must decay and the velocity must approach the uniform freestream. At a solid surface, fluid cannot cross the wall, so $\mathbf V\cdot\mathbf n=0$; in potential flow the tangential velocity is not set to zero because viscosity is absent. This is why potential flow can slide over a wall without shear stress. A source or vortex at a point is an artificial singularity placed inside a body to represent its displacement or circulation; the singularity itself is not part of the physical flow.
+
+<Rigor>
+Laplace's equation is elliptic: the value of $\phi$ at any interior point is the average of its values on a surrounding circle, so a solution is as smooth as its boundary data and cannot have an interior maximum or minimum. With a Dirichlet condition $\phi$ prescribed on the boundary, or a Neumann condition $\partial\phi/\partial n$ prescribed (which is the wall tangency condition when the freestream potential is subtracted), the solution is unique up to an additive constant in $\phi$ that does not change velocity. No finite body can produce a steady incompressible potential flow with a nonzero net source inside it; a closed body is represented by source-sink combinations with zero net strength, such as a doublet. These mathematical facts explain why superposition works, why closed bodies require balanced singularities, and why the circulation is not fixed by Laplace's equation alone: adding a point vortex changes the circulation without changing the wall tangency condition on any closed contour surrounding it, so a further physical condition is needed for lifting bodies.
+</Rigor>
+
+For two-dimensional incompressible flow, the stream function $\psi$ also satisfies Laplace's equation, and $\phi$ and $\psi$ obey the Cauchy–Riemann equations. The complex potential $w(z)=\phi+i\psi$, with $z=x+iy$, packages both into one analytic function; complex analysis then supplies conformal mappings that turn the circle solution into airfoil solutions. We use elementary real solutions here and return to the significance of conformal mapping in the research section.
+
+## 4. Elementary potential flows and the vector-field lab
+
+The building blocks of potential flow are simple solutions of Laplace's equation. Each has a clear physical interpretation and a stream function and velocity potential that are easy to differentiate.
+
+<Definition term="Uniform flow and source flow" symbol="\phi=U_\infty(x\cos\alpha+y\sin\alpha)+\frac{\Lambda}{2\pi}\ln r">
+Uniform flow of speed $U_\infty$ at angle $\alpha$ to the $x$-axis has velocity components $(U_\infty\cos\alpha,U_\infty\sin\alpha)$, potential $\phi=U_\infty(x\cos\alpha+y\sin\alpha)$, and stream function $\psi=U_\infty(y\cos\alpha-x\sin\alpha)$. A source at the origin has radial velocity $V_r=\Lambda/(2\pi r)$ and zero tangential velocity, with $\Lambda$ the volume flow rate per unit depth. Its potential is $\phi=(\Lambda/2\pi)\ln r$ and its stream function is $\psi=(\Lambda/2\pi)\theta$. A negative $\Lambda$ gives a sink. The source is a singularity at the origin: it creates fluid, and its circulation around any loop not enclosing the origin is zero.
+</Definition>
+
+For a source the radial speed falls as $1/r$, so flux through every circle is the same: $\int_0^{2\pi}(\Lambda/2\pi r)\,r\,d\theta=\Lambda$. This is mass conservation in two dimensions. The flow is irrotational except at the origin because velocity points radially; streamlines are rays and potential is constant on circles.
+
+<Definition term="Vortex flow" symbol="V_\theta=\frac{\Gamma}{2\pi r},\quad V_r=0">
+A free vortex at the origin has tangential velocity $V_\theta=\Gamma/(2\pi r)$, where $\Gamma$ is the counterclockwise circulation in square metres per second, with zero radial velocity. Its velocity potential is $\phi=(\Gamma/2\pi)\theta$ and its stream function is $\psi=-(\Gamma/2\pi)\ln r$. The speed diverges at the origin, and the flow is irrotational everywhere except at that singular point. Circulation around any circle centered on the origin equals $\Gamma$.
+</Definition>
+
+The vortex is the source's rotational twin: streamlines are concentric circles, potential grows with angle, and circulation around any centered circle equals $\Gamma$. A real vortex has a viscous core of finite radius where speed returns to zero, but outside it the $1/r$ profile is accurate. Adding a uniform stream to a source creates a stagnation point upstream at $x=-\Lambda/(2\pi U_\infty)$, and the dividing streamline forms a blunt nose and opens downstream as a Rankine half-body. A close source-sink pair produces a doublet, and a doublet of strength $2\pi U_\infty R^2$ added to uniform flow gives the exact nonlifting flow over a cylinder of radius $R$.
+
+<VectorFieldExplorer initialField="saddle" title="Elementary potential flows: uniform, source, vortex" subtitle="Move the probe and shrink the test box to see how divergence and curl distinguish source, vortex, uniform, and straining flows." />
+
+The lab opens on Saddle, $\mathbf V=(x,-y)$. At the default probe $(1.1,0.7)$ the readout gives $\mathbf V=(1.10,-0.70)$, with divergence and curl both zero, so flux and circulation per area are approximately zero. This saddle is the local velocity near a stagnation point of the uniform-plus-source flow, where oncoming stream and source outflow cancel and fluid stretches along the wall. Move the probe: both exact derivatives remain zero, yet arrows show stretching in $x$ and compression in $y$. Shrink the test-box half-width and the numerical densities settle onto zero.
+
+Compare the building blocks with the preset buttons. Source (radial), $\mathbf V=(x,y)$, has divergence $2$ and curl $0$, with flux per area converging to $2$ and circulation per area to $0$. Rotation (vortex), $\mathbf V=(-y,x)$, has divergence $0$ and curl $2$, with flux per area vanishing and circulation per area converging to $2$. A uniform flow would draw identical arrows and also read zero for both. Two presets are not potential flows: Shear flow, $\mathbf V=(y,0)$, has zero divergence and curl $-1$; Curved shear, $\mathbf V=(y^2,x)$, has zero divergence but curl $1-2y$, changing sign at $y=0.5$.
+
+## 5. Nonlifting flow over a cylinder and d'Alembert's paradox
+
+Adding a uniform stream $U_\infty$ along $x$ to a doublet of strength $2\pi U_\infty R^2$ gives the stream function
+
+$$
+\psi=U_\infty\left(r-\frac{R^2}{r}\right)\sin\theta,
+$$
+
+with velocity components
+
+$$
+V_r=U_\infty\left(1-\frac{R^2}{r^2}\right)\cos\theta,\qquad V_\theta=-U_\infty\left(1+\frac{R^2}{r^2}\right)\sin\theta.
+$$
+
+On the circle $r=R$ the radial velocity vanishes, so the circle is a streamline and can be replaced by a solid cylinder of radius $R$. The tangential speed on the surface is $V_\theta=-2U_\infty\sin\theta$; its magnitude is $2U_\infty|\sin\theta|$, twice the freestream value at the top and bottom, and zero at the front and rear stagnation points $\theta=0$ and $\theta=\pi$. Bernoulli's equation then gives the surface pressure coefficient $C_p=1-4\sin^2\theta$. The minimum $C_p=-3$ occurs at the top and bottom, and the stagnation points have $C_p=1$.
+
+The pressure distribution is symmetric about both axes, so integrating pressure gives zero lift and zero drag. Zero drag is d'Alembert's paradox: steady, inviscid, incompressible potential flow exerts no drag on any closed body because rear pressure recovery exactly balances front pressure rise. Real bodies experience drag because viscosity creates a boundary layer that separates under an adverse pressure gradient, leaving a low-pressure wake. Potential theory predicts lift and forward pressure well but needs viscous theory or experiment for drag. On a cylinder, transition near $Re=3\times10^5$ narrows the wake and lowers the drag coefficient from about $1.2$ to about $0.3$, showing how strongly real drag depends on Reynolds number and surface condition.
+
+## 6. Lifting flow over a cylinder and the Kutta–Joukowski theorem
+
+To produce lift, break the top-bottom symmetry. Add a clockwise vortex of circulation $\Gamma$ at the cylinder center. In polar coordinates, with $\Gamma$ now denoting the clockwise circulation magnitude, the stream function of the combined flow is
+
+$$
+\psi=U_\infty\left(r-\frac{R^2}{r}\right)\sin\theta+\frac{\Gamma}{2\pi}\ln\frac{r}{R}.
+$$
+
+The logarithmic term adds a tangential velocity $-\Gamma/(2\pi r)$ and no radial velocity, so the cylinder surface $r=R$ remains a streamline. The surface speed becomes
+
+$$
+V_\theta(R,\theta)=-2U_\infty\sin\theta-\frac{\Gamma}{2\pi R}.
+$$
+
+At the top of the cylinder, $\theta=\pi/2$, both terms are negative and add in magnitude: the flow speeds up. At the bottom, the two terms oppose each other and the speed decreases. Bernoulli's equation converts this asymmetry into lower pressure on top and higher pressure on the bottom, and the cylinder experiences an upward force. The full result for any two-dimensional body with circulation is the Kutta–Joukowski theorem.
+
+<Definition term="Kutta–Joukowski theorem" symbol="L'=\rho_\infty U_\infty\Gamma">
+For steady, incompressible, inviscid flow around a two-dimensional body with circulation $\Gamma$ (taken clockwise for an upward force when the freestream is along $+x$), the lift per unit span is $L'=\rho_\infty U_\infty\Gamma$. The lift is perpendicular to the freestream, and the theorem holds for any smooth closed contour enclosing the body provided the flow is attached. Circulation is the essential ingredient: without it, the top and bottom pressure distributions are symmetric and the lift is zero.
+</Definition>
+
+<Derivation title="Why surface pressure integration gives lift equal to density times speed times circulation" steps={kuttaJoukowskiSteps} />
+
+The stagnation points on the lifting cylinder are found by setting $V_\theta(R,\theta)=0$, which gives $\sin\theta=-\Gamma/(4\pi U_\infty R)$. For small circulation the stagnation points lie near $\theta=0$ and $\theta=\pi$; as $\Gamma$ increases they move down the front and rear faces and eventually merge at the bottom of the cylinder when $\Gamma=4\pi U_\infty R$. Beyond that value the single stagnation point moves off the surface into the flow, and the simple attached-flow model loses physical meaning. For a real airfoil with a sharp trailing edge, the circulation is not arbitrary: it is fixed by the Kutta condition, which requires the flow to leave the trailing edge smoothly with finite velocity. Viscosity enforces the condition indirectly by preventing infinite velocities around a sharp edge, and the starting vortex shed during the first moments of motion carries the equal and opposite circulation required by Kelvin's theorem.
+
+<WorkedExample title="Lift and surface speed of a spinning cylinder" difficulty="Standard">
+
+A circular cylinder of radius $R=0.5\ \mathrm{m}$ sits in a uniform air stream of speed $U_\infty=40\ \mathrm{m/s}$ at sea-level density $\rho_\infty=1.225\ \mathrm{kg/m^3}$. It carries a clockwise circulation $\Gamma=12\ \mathrm{m^2/s}$. Find the lift per unit span, the speeds at the top and bottom, the corresponding pressure coefficients, and the stagnation angles.
+
+<Step n={1} title="Apply the Kutta–Joukowski theorem">
+The lift per unit span is $L'=\rho_\infty U_\infty\Gamma=1.225\times 40\times 12=588\ \mathrm{N/m}$, directed upward because the circulation is clockwise with flow to the right.
+</Step>
+
+<Step n={2} title="Compute the induced swirl at the surface">
+The vortex contribution to surface speed has magnitude $\Gamma/(2\pi R)=12/(2\pi\times 0.5)=12/\pi\approx 3.820\ \mathrm{m/s}$. It points in the same direction as the freestream on top of the cylinder and opposite to it on the bottom.
+</Step>
+
+<Step n={3} title="Evaluate top and bottom surface speeds">
+With $\theta=\pi/2$ at the top, $V_\theta=-2U_\infty\sin\theta-\Gamma/(2\pi R)=-80-3.820=-83.82\ \mathrm{m/s}$, so the speed is $83.82\ \mathrm{m/s}$. At the bottom, $\theta=-\pi/2$ gives $V_\theta=+80-3.820=76.18\ \mathrm{m/s}$, so the speed is $76.18\ \mathrm{m/s}$.
+</Step>
+
+<Step n={4} title="Pressure coefficients and stagnation angles">
+Bernoulli gives $C_p=1-(V_\theta/U_\infty)^2$ at the surface. On top, $C_p=1-(83.82/40)^2=1-4.391=-3.391$. On the bottom, $C_p=1-(76.18/40)^2=1-3.627=-2.627$. The lower pressure on top produces the upward force. Stagnation requires $V_\theta=0$, so $\sin\theta=-\Gamma/(4\pi U_\infty R)=-12/(4\pi\times 40\times 0.5)=-0.04775$, giving $\theta\approx -2.74^\circ$ and $\theta\approx 182.74^\circ$. Both stagnation points have shifted slightly below the horizontal centerline.
+</Step>
+
+</WorkedExample>
+
+<InteractiveEquation
+  title="Source-vortex flow and the Kutta–Joukowski lift relation"
+  formula={String.raw`v_r=\frac{\Lambda}{2\pi r},\qquad |v_\theta|=\frac{|\Gamma|}{2\pi r},\qquad L'=\rho_\infty U_\infty\Gamma`}
+  symbols={[
+    { symbol: '\\Lambda', label: 'Source strength', meaning: 'Volume flow rate per unit depth from the source, in square metres per second. Radial speed decays as one over radius.' },
+    { symbol: '\\Gamma', label: 'Circulation', meaning: 'Vortex strength in square metres per second. Positive Γ is taken clockwise here, so it adds speed on top of a cylinder and gives upward lift for flow to the right.' },
+    { symbol: 'r', label: 'Radius', meaning: 'Distance from the source-vortex center in metres. Both induced speeds scale as one over r.' },
+    { symbol: 'U_\\infty', label: 'Freestream speed', meaning: 'Uniform flow speed entering the Kutta–Joukowski lift formula for a lifting body carrying circulation Γ.' },
+  ]}
+  controls={[
+    { key: 'Lambda', label: 'Source strength Λ', min: 0, max: 30, step: 0.5, defaultValue: 10, unit: 'm²/s' },
+    { key: 'Gamma', label: 'Circulation Γ (clockwise)', min: -30, max: 30, step: 0.5, defaultValue: 15, unit: 'm²/s' },
+    { key: 'r', label: 'Radius r', min: 0.2, max: 3, step: 0.05, defaultValue: 1, unit: 'm' },
+    { key: 'Uinf', label: 'Freestream U∞', min: 10, max: 100, step: 5, defaultValue: 50, unit: 'm/s' },
+  ]}
+  readout={(v) => {
+    const pi = Math.PI;
+    const rho = 1.225;
+    const vr = v.Lambda / (2 * pi * v.r);
+    const vt = Math.abs(v.Gamma) / (2 * pi * v.r);
+    const speed = Math.hypot(vr, vt);
+    const pressureDrop = 0.5 * rho * speed * speed;
+    const lift = rho * v.Uinf * v.Gamma;
+    const direction = v.Gamma > 0 ? 'Upward for flow to the right' : v.Gamma < 0 ? 'Downward for flow to the right' : 'Zero circulation: no lift';
+    return [
+      { label: 'Radial speed v_r', value: `${vr.toFixed(3)} m/s` },
+      { label: 'Swirl speed |v_θ|', value: `${vt.toFixed(3)} m/s`, tone: 'accent' },
+      { label: 'Local speed V', value: `${speed.toFixed(3)} m/s`, tone: 'green' },
+      { label: 'Local pressure drop ½ρV²', value: `${pressureDrop.toFixed(2)} Pa` },
+      { label: 'Lift per unit span L′', value: `${lift.toFixed(1)} N/m`, tone: lift === 0 ? undefined : 'accent' },
+      { label: 'Lift direction', value: direction },
+    ];
+  }}
+  note="At the defaults Λ = 10 m²/s, Γ = 15 m²/s, r = 1 m, and U∞ = 50 m/s with ρ∞ = 1.225 kg/m³, the radial speed is 1.592 m/s, the swirl speed is 2.387 m/s, and the local speed is 2.869 m/s. Bernoulli's equation gives a pressure drop ½ρV² of 5.04 Pa relative to fluid at rest far away. The Kutta–Joukowski lift per unit span is 1.225 × 50 × 15 = 918.75 N/m, directed upward for clockwise circulation with flow to the right. Raise Λ to 30 m²/s to triple the radial outflow; the pressure drop grows with the square of the total speed. Set r = 0.5 m: both induced speeds double because they scale as 1/r. Set Γ = 0: the swirl vanishes, the lift vanishes, and only the radial source remains. Increase U∞: the lift grows linearly while the local source-vortex speeds at fixed r are unchanged, because U∞ enters the lift law for the body, not the isolated source-vortex field."
+/>
+
+## 7. Panel methods and the flow over a real cylinder
+
+The elementary flows are not just exercises. The source panel method represents an arbitrary nonlifting two-dimensional body by many line sources along its surface. At a control point on each panel the normal velocity from all sources cancels the freestream normal component, making the surface a streamline. This linear system gives the source strengths, from which tangential velocity and $C_p$ follow. Adding vortex panels supplies circulation and lifting flows. Modern airfoil codes use panel methods with boundary-layer corrections because they run in milliseconds and give smooth pressure distributions for optimization.
+
+Real flow over a circular cylinder differs in three ways. A boundary layer grows from the forward stagnation point; favorable pressure gradient on the front keeps it attached, while the rising pressure on the rear creates an adverse gradient. The layer separates when it cannot overcome that gradient, typically between about $80^\circ$ and $120^\circ$ from the front for laminar flow, forming a wide low-pressure wake. Transition near $Re\approx 3\times10^5$ brings momentum toward the wall, delays separation, narrows the wake, and produces the drag crisis. Potential pressure matches measurements only up to separation, which is why its integrated drag is zero but the real drag is large.
+
+For airfoils, inviscid potential flow predicts the pressure and lift slope $2\pi$ per radian well. Drag, maximum lift, and stall require boundary-layer growth, separation, and wake modeling. Finite wings add trailing vortices and induced drag, inviscid in origin but arising from three-dimensional lift.
+
+## 8. Misconceptions, counterexamples, and the deeper why
+
+<Misconception belief="Bernoulli's principle alone explains lift: air must travel faster over the top of a wing because it has farther to go, and faster air always has lower pressure, so the pressure difference follows directly from the shape.">
+Bernoulli's equation is an energy relation along a streamline, not a cause of the velocity field. The velocity field is set by the conservation equations, body shape, freestream, and the circulation fixed by the Kutta condition; once velocity is known, Bernoulli converts speed differences into pressure differences. The equal-transit-time argument is false: particles over the upper and lower surfaces of a lifting airfoil generally do not reach the trailing edge together. A symmetric airfoil at zero angle has zero circulation and zero lift even though its upper surface is curved. Lift is controlled by circulation and pressure integration, with viscosity selecting the circulation, not by a path-length rule.
+</Misconception>
+
+<Counterexample title="A uniform flow plus a source is not a closed blunt body">
+Superposing a uniform stream and a source gives a dividing streamline with a blunt nose that resembles a solid body. Replacing that streamline by a wall fails because the source continuously injects fluid at the origin: the apparent body is open downstream and the flow rate through a large contour grows with source strength. A finite closed body requires balanced sources and sinks, with a doublet as the limiting case, or closure by vortex panels. Local streamline shape is not enough; global topology and net source content decide whether an inviscid solution describes flow past a solid object.
+</Counterexample>
+
+<Why question="Why does inviscid irrotational theory predict lift so well while predicting zero drag on a closed body, and where does the circulation come from?">
+  <WhyLevel title="Intuition" depth={1}>
+    Without circulation, flow around a cylinder is symmetric top to bottom and front to back: no lift, no drag. Add circulation and one side speeds up while the other slows, lowering pressure on one side and producing a force perpendicular to the stream. Fore-aft symmetry remains, so drag is still zero. Viscosity breaks that symmetry by creating a wake.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The nonlifting cylinder is a uniform stream plus a doublet, with symmetric surface pressure whose normal integral vanishes. Adding a vortex adds tangential velocity proportional to circulation. The pressure contains a cross term linear in circulation, odd in the vertical coordinate, whose integral gives density times freestream speed times circulation. Quadratic terms are symmetric and integrate to zero. Thus lift is linear in circulation while potential drag is always zero because nothing creates a downstream momentum deficit.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: Kutta condition, complex potential, and thin-airfoil theory" depth={3}>
+    For a sharp trailing edge any circulation could be added mathematically, some values giving infinite edge velocity. The Kutta condition selects the value with finite velocity at the trailing edge. Viscosity enforces it through the boundary layer, and Kelvin's theorem forces a starting vortex of opposite circulation when motion begins. Conformal mapping of the cylinder with circulation produces airfoil solutions, and the Joukowski transformation yields the thin-airfoil lift slope $2\pi$ per radian. This structure also explains why bound circulation on a finite wing is accompanied by trailing vortices.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections: viscous reality, CFD, and active control" depth={4}>
+    The Navier–Stokes equations contain both lift and drag, but flight Reynolds numbers demand resolution of boundary layers, transition, turbulence, and wake separation. Potential methods remain useful because they supply fast, smooth pressure fields that couple to boundary-layer equations. Active flow control uses suction, blowing, or plasma actuators to delay separation and alter circulation. On flapping wings, leading-edge vortices and wake interactions defeat quasi-steady potential theory, so vortex-sheet and immersed-boundary simulations take over. Learned surrogates inherit the same distinction: lift is mainly circulation and pressure, while drag is tied to vorticity generation and wake dynamics.
+  </WhyLevel>
+</Why>
+
+<Research>
+Potential-flow methods remain in aircraft preliminary design, wind-turbine blade analysis, and marine propeller design because they give pressure and lift at millisecond cost. Vortex-lattice methods extend them to finite wings with bound and trailing vortex filaments. Blade-element momentum theory couples potential-flow coefficients with wake induction to predict rotor loads, and unsteady vortex models describe leading-edge vortices on flapping wings. Machine learning enters through surrogates over shape and flow parameters, physics-informed losses penalizing violations of continuity and Euler's equation, and reinforcement learning for active control. The interpretable building blocks, uniform stream, source, vortex, and doublet, remain the starting point for understanding what a learned model has found.
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="aero-ch3-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={2009.77}
+  tolerance={0.001}
+  relative
+  unit="Pa"
+  hints={[
+    'Continuity gives V₂ = V₁(A₁/A₂) = V₁ / (A₂/A₁). With V₁ = 25 m/s and area ratio 0.4, V₂ = 62.5 m/s.',
+    'Bernoulli gives p₁ − p₂ = ½ρ(V₂² − V₁²) with ρ = 1.225 kg/m³.',
+  ]}
+  solution={String.raw`The area ratio is $A_2/A_1=0.4$, so continuity gives $V_2=25/0.4=62.5\ \mathrm{m/s}$. Bernoulli's equation gives $p_1-p_2=\tfrac12(1.225)(62.5^2-25^2)=0.6125(3906.25-625)=0.6125(3281.25)=2009.77\ \mathrm{Pa}$. The pressure falls at the throat because the speed rises.`}
+  wrongAnswers={[
+    { value: 2392.6, explanation: 'This is the throat dynamic pressure ½ρV₂² alone. The pressure drop is the difference between throat and inlet dynamic pressures, not the throat value.' },
+    { value: 382.8, explanation: 'This is the inlet dynamic pressure ½ρV₁². Subtract it from the throat dynamic pressure to get the drop.' },
+    { value: 1004.9, explanation: 'This is half the correct pressure drop, as if one factor of ½ were applied twice.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Inverting the area ratio and using V₂ = 0.4 V₁', why: 'A contraction raises speed. Continuity gives V₂ = V₁(A₁/A₂), so dividing by 0.4 gives 62.5 m/s.' },
+    { mistake: 'Using gauge pressure or forgetting density', why: 'Bernoulli pressure drop needs density in consistent SI units, 1.225 kg/m³.' },
+  ]}
+>
+Air at standard sea-level density $1.225\ \mathrm{kg/m^3}$ flows steadily through a Venturi contraction. The inlet speed is $25\ \mathrm{m/s}$ and the area ratio is $A_2/A_1=0.4$. Treating the flow as incompressible and inviscid, find the pressure drop $p_1-p_2$ in pascals.
+</Exercise>
+
+<Exercise
+  id="aero-ch3-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The flow is steady, inviscid, and incompressible, and the two points lie on the same streamline.',
+    'The flow is unsteady, viscous, and compressible, and the two points are anywhere in the field.',
+    'The flow is steady and viscous, and the two points lie on a solid wall.',
+    'The flow is rotational with constant vorticity, and the two points lie on different streamlines.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Bernoulli’s equation in the form p + ½ρV² = constant requires steady, inviscid, incompressible flow along a streamline. Unsteady or viscous flows add terms.',
+    2: 'Viscosity produces shear stress and irreversible losses, so the mechanical energy constant is not preserved. Being on a wall also says nothing about the assumptions.',
+    3: 'Vorticity does not by itself invalidate Bernoulli along a streamline, but the equation holds along a streamline, not between arbitrary points on different streamlines unless the flow is irrotational.',
+  }}
+  hints={[
+    'Recall the three assumptions used in the derivation: steady, inviscid, incompressible.',
+    'The derivation integrated Euler’s equation along ds, which follows one streamline.',
+  ]}
+  solution={String.raw`Bernoulli's equation $p+\tfrac12\rho V^2=\text{constant}$ was obtained by integrating the steady, inviscid, incompressible Euler equation along a streamline. All three assumptions are needed for that form, and the two points must lie on the same streamline unless the flow is irrotational, in which case the constant is shared across streamlines.`}
+>
+Under which conditions is the relation $p+\tfrac12\rho V^2=\text{constant}$ valid between two points?
+</Exercise>
+
+<Exercise
+  id="aero-ch3-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Write the velocity in polar coordinates as V_r = Λ/(2πr), V_θ = 0.',
+    'Use the polar curl expression: the z-component of curl is (1/r)[∂(rV_θ)/∂r − ∂V_r/∂θ].',
+    'Integrate ∂φ/∂r = V_r and (1/r)∂φ/∂θ = V_θ to get φ; integrate the stream-function relations similarly.',
+  ]}
+  solution={String.raw`For a source at the origin, $V_r=\Lambda/(2\pi r)$ and $V_\theta=0$, with $\Lambda$ constant. In polar coordinates the only component of curl is $\zeta_z=\frac{1}{r}\left[\frac{\partial(rV_\theta)}{\partial r}-\frac{\partial V_r}{\partial\theta}\right]$. Since $V_\theta=0$ and $V_r$ is independent of $\theta$, both terms vanish for $r\gt 0$, so the flow is irrotational everywhere except at the origin, where $V_r$ is singular. Since the velocity is a gradient of a scalar, set $\partial\phi/\partial r=V_r=\Lambda/(2\pi r)$ and $(1/r)\partial\phi/\partial\theta=V_\theta=0$. Integrating gives $\phi=(\Lambda/2\pi)\ln r+C$; the constant is irrelevant to velocity and can be set to zero. For the stream function, $V_r=(1/r)\partial\psi/\partial\theta$ and $V_\theta=-\partial\psi/\partial r$. Integrating the second with $V_\theta=0$ shows $\psi$ is independent of $r$, and the first gives $\partial\psi/\partial\theta=\Lambda/(2\pi)$, so $\psi=(\Lambda/2\pi)\theta+D$. Lines of constant $\psi$ are rays of constant $\theta$, which are indeed the radial streamlines. The flux through a circle of radius $R$ is $\int_0^{2\pi}V_r R\,d\theta=\Lambda$, confirming that $\Lambda$ is the source volume flow rate per unit depth.`}
+>
+For a two-dimensional source at the origin with radial velocity $V_r=\Lambda/(2\pi r)$ and $V_\theta=0$, show that the flow is irrotational for $r\gt 0$, and derive its velocity potential $\phi=(\Lambda/2\pi)\ln r$ and stream function $\psi=(\Lambda/2\pi)\theta$.
+</Exercise>
+
+<Exercise
+  id="aero-ch3-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={1225}
+  tolerance={0.001}
+  relative
+  unit="N/m"
+  hints={[
+    'The Kutta–Joukowski theorem gives lift per unit span L′ = ρ∞U∞Γ for clockwise circulation producing upward lift.',
+    'Use ρ∞ = 1.225 kg/m³, U∞ = 50 m/s, and Γ = 20 m²/s.',
+  ]}
+  solution={String.raw`The Kutta–Joukowski theorem gives $L'=\rho_\infty U_\infty\Gamma=1.225\times 50\times 20=1225\ \mathrm{N/m}$. The units are kilograms per cubic metre times metres per second times square metres per second, which reduce to newtons per metre. The direction is perpendicular to the freestream, upward for clockwise circulation with flow to the right.`}
+  wrongAnswers={[
+    { value: 612.5, explanation: 'This is half the correct lift. The Kutta–Joukowski theorem has no factor of ½; dynamic pressure already contains the half, but the integrated pressure result is ρU∞Γ.' },
+    { value: 2450, explanation: 'This is twice the correct lift, likely from using diameter instead of radius or an extra factor of 2 in the circulation relation.' },
+    { value: 122.5, explanation: 'This is one tenth of the result. Check multiplication: 1.225 × 50 = 61.25, and 61.25 × 20 = 1225.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Inserting a factor of ½ like dynamic pressure', why: 'The ½ is already accounted for when the surface pressure is integrated; Kutta–Joukowski is L′ = ρU∞Γ.' },
+    { mistake: 'Using Γ in the wrong units or forgetting the radius does not enter', why: 'Lift per span depends on circulation directly. The cylinder or airfoil size and shape set how that circulation is distribution, but the theorem uses Γ alone.' },
+  ]}
+>
+A two-dimensional lifting body in a uniform air stream at sea-level density $1.225\ \mathrm{kg/m^3}$ has freestream speed $50\ \mathrm{m/s}$ and circulation $20\ \mathrm{m^2/s}$ (clockwise, giving upward lift). Find the lift per unit span in newtons per metre.
+</Exercise>
+
+## 10. Synthesis
+
+This chapter built inviscid incompressible flow from Bernoulli's equation, Laplace's equation, and superposition. Bernoulli trades pressure for speed along a streamline for steady, inviscid, incompressible flow, explaining the Pitot tube, Venturi meter, and wind tunnel, and giving $C_p=1-(V/V_\infty)^2$ in irrotational flow.
+
+Irrotational flow has a velocity potential satisfying Laplace's equation; incompressible two-dimensional flow has a stream function. Both are linear, so elementary flows add. Uniform flow, sources, sinks, vortices, and doublets form blunt-body flows, the nonlifting cylinder, and the lifting cylinder. The lab shows their differential signatures: sources have divergence, vortices have curl, and uniform and saddle fields have neither. The nonlifting cylinder has symmetric pressure and therefore zero lift and zero drag, d'Alembert's paradox.
+
+Adding clockwise circulation shifts stagnation points and speeds the flow on top, producing lift. Surface pressure integration yields Kutta–Joukowski, $L'=\rho_\infty U_\infty\Gamma$, for any smooth lifting body with attached flow. In a real airfoil the Kutta condition at a sharp trailing edge selects circulation, and Kelvin's theorem explains the starting vortex. Panel methods apply superposition numerically. Real flows add boundary layers, separation, transition, and drag. Later chapters treat compressibility and shocks, and boundary layers where viscosity and drag return.
+
+<Synthesis title="Chapter 3 at a glance">
+- **Bernoulli:** $p+\tfrac12\rho V^2$ constant along a streamline for steady, inviscid, incompressible flow; stagnation gives $p_0=p_\infty+\tfrac12\rho V_\infty^2$ and $V_\infty=\sqrt{2(p_0-p_\infty)/\rho_\infty}$.
+- **Ducts and $C_p$:** $A_1V_1=A_2V_2$ plus Bernoulli gives Venturi pressure drop; $C_p=(p-p_\infty)/q_\infty=1-(V/V_\infty)^2$ in incompressible irrotational flow.
+- **Potential flow:** incompressible and irrotational gives $\mathbf V=\nabla\phi$ with $\nabla^2\phi=0$; solid walls require $\mathbf V\cdot\mathbf n=0$; infinity approaches uniform flow.
+- **Elementary flows:** uniform $\phi=U_\infty(x\cos\alpha+y\sin\alpha)$; source $\phi=(\Lambda/2\pi)\ln r$, $\psi=(\Lambda/2\pi)\theta$; vortex $\phi=(\Gamma/2\pi)\theta$, $\psi=-(\Gamma/2\pi)\ln r$.
+- **Superposition:** uniform plus source gives a Rankine half-body; uniform plus doublet gives the nonlifting cylinder with surface speed $2U_\infty|\sin\theta|$, $C_p=1-4\sin^2\theta$, zero lift and zero drag (d'Alembert).
+- **Lifting cylinder:** adding clockwise circulation gives $V_\theta(R,\theta)=-2U_\infty\sin\theta-\Gamma/(2\pi R)$ and Kutta–Joukowski lift $L'=\rho_\infty U_\infty\Gamma$; circulation is fixed by the Kutta condition in a real airfoil.
+- **Reality:** boundary layers, separation, and transition produce drag and limit lift; panel methods and vortex-lattice methods apply the potential-flow building blocks numerically.
+</Synthesis>

@@ -13,7 +13,7 @@ test.describe('library navigation & discovery', () => {
     // fallback: all cards on page include featured + shelf
     expect(availableCount + (await page.locator('.book-card').count())).toBeGreaterThanOrEqual(74);
     await page.getByRole('button', { name: 'All works' }).click();
-    await expect(page.locator('.book-card')).toHaveCount(6 + 74);
+    await expect(page.locator('.book-card')).toHaveCount(6 + 75);
     await expect(page.locator('.page-title, h1').first()).toBeVisible();
     expect(errors, errors.join('\n')).toEqual([]);
   });

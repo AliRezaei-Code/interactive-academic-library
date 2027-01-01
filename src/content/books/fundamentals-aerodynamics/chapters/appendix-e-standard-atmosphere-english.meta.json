@@ -1,0 +1,137 @@
+{
+  "id": "appendix-e-standard-atmosphere-english",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "The Standard Atmosphere in English Engineering Units: Altitude, Rankine Temperature, Pressure, and Density",
+  "subtitle": "Converting and computing the ISA in feet, degrees Rankine, pounds per square foot, and slugs per cubic foot",
+  "chapterLabel": "Appendix E · Standard Atmosphere, English Engineering Units",
+  "pageRefs": "p. 1096 (Appendix E: Standard Atmosphere, English Engineering Units)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Appendix E Standard Atmosphere, English Engineering Units"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "The ideal gas law p = ρRT and the hydrostatic relation dp = −ρg dh"
+    },
+    {
+      "label": "Exponential and logarithmic functions, including separation of variables and integration of power laws"
+    },
+    {
+      "label": "Basic unit conversion, with a clear distinction between force, mass, and absolute temperature scales"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "standard-atmosphere-english",
+      "label": "Standard atmosphere in English units",
+      "description": "The International Standard Atmosphere expressed in altitude in feet, temperature in degrees Rankine, pressure in pounds-force per square foot, and density in slugs per cubic foot."
+    },
+    {
+      "id": "english-engineering-units",
+      "label": "English engineering units",
+      "description": "The foot-pound-force-second-slug system: mass in slugs, force in pounds-force, pressure in lbf/ft², absolute temperature in degrees Rankine, and the gas constant R = 1716.5 ft·lb/(slug·°R)."
+    },
+    {
+      "id": "geopotential-altitude",
+      "label": "Geopotential altitude",
+      "description": "A height coordinate that absorbs the slight variation of gravitational acceleration with altitude; the standard atmosphere tables are indexed by geopotential altitude expressed in feet or kilometres."
+    },
+    {
+      "id": "troposphere-lapse",
+      "label": "Tropospheric lapse layer",
+      "description": "The lowest atmospheric layer, in which temperature decreases linearly at 0.00356616 °R/ft (6.5 K/km), producing a power-law profile for pressure and density."
+    },
+    {
+      "id": "isothermal-stratosphere",
+      "label": "Isothermal lower stratosphere",
+      "description": "The layer between 36,089 ft and 65,617 ft where temperature is constant at 389.97 °R, so pressure and density decay exponentially with an e-folding scale height of about 20,800 ft."
+    }
+  ],
+  "objectives": [
+    "Convert standard-atmosphere variables between SI and English engineering units using exact length, mass, pressure, and temperature factors.",
+    "Derive the tropospheric temperature, pressure, and density laws from hydrostatic balance, the ideal gas law, and a constant lapse rate.",
+    "Derive the exponential pressure and density laws for the isothermal lower stratosphere and identify the scale height.",
+    "Read the SI atmosphere explorer, convert its outputs to English units, and verify consistency with the ideal gas equation of state.",
+    "Diagnose unit-system and layer-boundary errors that produce plausible but incorrect pressures, densities, and temperatures."
+  ],
+  "definitions": [
+    {
+      "term": "Standard atmosphere (English engineering units)",
+      "symbol": "T_0 = 518.67\\ ^\\circ R,\\quad p_0 = 2116.2\\ \\mathrm{lb/ft^2},\\quad \\rho_0 = 2.3769\\times 10^{-3}\\ \\mathrm{slug/ft^3}",
+      "meaning": "The reference dry-air model with sea-level temperature 288.15 K, pressure 101,325 Pa, and density 1.225 kg/m³, converted to the foot-slug-Rankine system and extended upward with prescribed temperature layers."
+    },
+    {
+      "term": "English engineering units",
+      "symbol": "1\\ \\mathrm{lbf} = 1\\ \\mathrm{slug\\cdot ft/s^2},\\qquad T({}^\\circ R) = \\tfrac{9}{5}T(\\mathrm{K})",
+      "meaning": "A consistent system in which mass is measured in slugs, force in pounds-force, pressure in lbf/ft², density in slug/ft³, and absolute temperature in degrees Rankine. One slug weighs 32.174 lbf under standard gravity, and one degree Rankine equals five ninths of a kelvin."
+    },
+    {
+      "term": "Geopotential altitude",
+      "symbol": "H = \\frac{r_0 z}{r_0 + z}",
+      "meaning": "The height in a uniform standard gravity field with the same geopotential as geometric height z. Here r0 is the effective Earth radius. Tables in Appendix E are indexed by geopotential altitude, which differs from geometric altitude by about 62 ft at the tropopause."
+    },
+    {
+      "term": "Tropospheric lapse law",
+      "symbol": "T(h) = T_0 - a h,\\qquad p(h) = p_0\\left(\\frac{T}{T_0}\\right)^{g_0/(aR)}",
+      "meaning": "For geopotential altitude h up to 36,089 ft, temperature decreases at a = 0.00356616 °R/ft and pressure follows a power law with exponent about 5.256. Density is recovered from rho = p/(RT)."
+    },
+    {
+      "term": "Isothermal layer and scale height",
+      "symbol": "p(h) = p_{11}\\exp\\!\\left[-\\frac{g_0(h-h_{11})}{R T_{11}}\\right],\\qquad H_s = \\frac{R T_{11}}{g_0}",
+      "meaning": "Between 11 km (36,089 ft) and 20 km (65,617 ft), temperature is constant at 389.97 °R. Pressure and density decay exponentially with e-folding height Hs = RT/g0, about 20,800 ft in this layer."
+    },
+    {
+      "term": "Pressure altitude",
+      "symbol": "h_p = \\frac{T_0}{a}\\left[1 - \\left(\\frac{p}{p_0}\\right)^{aR/g_0}\\right]",
+      "meaning": "The geopotential altitude in the standard atmosphere at which the pressure equals the measured pressure. It is the inverse of the tropospheric pressure law and is the quantity used to calibrate barometric altimeters below the tropopause."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Sea-level constants in English engineering units",
+      "latex": "T_0 = 518.67\\ ^\\circ R,\\qquad p_0 = 2116.2\\ \\mathrm{lb/ft^2},\\qquad \\rho_0 = 2.3769\\times 10^{-3}\\ \\mathrm{slug/ft^3}",
+      "note": "Exact conversions of 288.15 K, 101,325 Pa, and 1.225 kg/m³; 2116.2 lb/ft² equals 14.696 psi and 29.92 inHg."
+    },
+    {
+      "label": "Unit conversion factors",
+      "latex": "1\\ \\mathrm{ft} = 0.3048\\ \\mathrm{m},\\quad 1\\ \\mathrm{slug} = 14.5939\\ \\mathrm{kg},\\quad 1\\ \\mathrm{lb/ft^2} = 47.8803\\ \\mathrm{Pa},\\quad 1\\ \\mathrm{slug/ft^3} = 515.379\\ \\mathrm{kg/m^3}",
+      "note": "Absolute temperature converts by the ratio 9/5: T(°R) = (9/5)T(K). Fahrenheit uses the same degree size with an offset: T(°F) = T(°R) − 459.67."
+    },
+    {
+      "label": "Hydrostatic balance with the ideal gas law",
+      "latex": "\\frac{dp}{dh} = -\\rho g_0 = -\\frac{p g_0}{R T}",
+      "note": "The starting point for every standard-atmosphere layer formula. Density is eliminated using p = rho R T."
+    },
+    {
+      "label": "Tropospheric temperature and pressure",
+      "latex": "T = 518.67 - 0.00356616\\,h,\\qquad p = 2116.2\\left(\\frac{T}{518.67}\\right)^{5.256}",
+      "note": "Valid for geopotential altitude h from 0 to 36,089 ft, with h in feet and p in lb/ft². The exponent is g0/(aR)."
+    },
+    {
+      "label": "Density and speed of sound",
+      "latex": "\\rho = \\frac{p}{R T},\\qquad a = \\sqrt{\\gamma R T},\\qquad R = 1716.5\\ \\mathrm{ft\\cdot lb/(slug\\cdot{}^\\circ R)},\\quad \\gamma = 1.4",
+      "note": "The same ideal gas law serves in both layers. Sea-level speed of sound is about 1116.4 ft/s or 661.5 knots."
+    },
+    {
+      "label": "Isothermal layer solution",
+      "latex": "T = 389.97\\ ^\\circ R,\\qquad p = 472.7\\,e^{-(h-36089)/(20800)}\\ \\mathrm{lb/ft^2}",
+      "note": "Valid from 36,089 to 65,617 ft. The exponential can be written with the scale height Hs = RT/g0 ≈ 20,800 ft or with the decay constant g0/(RT) ≈ 4.81×10⁻⁵ ft⁻¹."
+    }
+  ],
+  "researchConnections": [
+    "Flight-test data reduction, air-data computers, and aircraft performance models use the standard atmosphere in English units as the reference condition for converting indicated altitude, calibrated airspeed, and engine thrust to standard-day values.",
+    "Wind tunnels report Reynolds number and dynamic pressure in both SI and English units; converting freestream density, temperature, and viscosity consistently is required for similarity scaling and for comparing with legacy English-unit datasets.",
+    "Numerical weather prediction, GNSS-based altimetry, and reentry trajectory codes treat the standard atmosphere as a deterministic baseline while adding temperature, humidity, and gravity-model corrections; perturbations from the standard day are frequently modeled stochastically around this profile."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "appendix-e-standard-atmosphere-english",
+  "status": "implemented"
+}

@@ -1,0 +1,145 @@
+{
+  "id": "incompressible-flow-over-finite-wings",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Incompressible Flow over Finite Wings: Lifting-Line Theory, Downwash, and Induced Drag",
+  "subtitle": "How a wing of finite span sheds trailing vortices, how Prandtl's lifting line computes downwash and lift, and why elliptical loading minimizes induced drag",
+  "chapterLabel": "Chapter 5 · Sections 5.1–5.10",
+  "pageRefs": "pp. 436–511 (ch. 5: §§5.1–5.10, Problems p. 509)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "5"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Two-dimensional thin-airfoil theory, especially Cl = 2πα and the vortex-sheet and Kutta-condition picture from the previous chapter"
+    },
+    {
+      "label": "Potential flow fundamentals: velocity potential, stream function, Bernoulli's equation, and the Kutta–Joukowski theorem L′ = ρ∞V∞Γ"
+    },
+    {
+      "label": "The Biot–Savart law for a vortex filament and Helmholtz's vortex theorems, or willingness to learn them here"
+    },
+    {
+      "label": "Fourier sine series, orthogonality of sines on the interval zero to pi, and integration over a span"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "finite-wing-downwash",
+      "label": "Finite wings, trailing vortices, and downwash",
+      "description": "Pressure equalization around wing tips sheds a trailing vortex sheet, induces downwash along the span, reduces the local effective angle of attack, and tilts the local lift backward."
+    },
+    {
+      "id": "vortex-filament-biot-savart",
+      "label": "Vortex filaments, Biot–Savart, and Helmholtz",
+      "description": "A vortex filament induces velocity according to the Biot–Savart law, is strongest in inverse proportion to distance for a straight infinite line, and obeys Helmholtz's rules that vortex tubes keep their strength and cannot end in the fluid."
+    },
+    {
+      "id": "lifting-line-theory",
+      "label": "Prandtl's lifting-line theory",
+      "description": "A single bound vortex line along the span with trailing vorticity models the finite wing; flow tangency at the section level produces an integrodifferential equation for circulation, solved by a Fourier sine series."
+    },
+    {
+      "id": "elliptical-loading",
+      "label": "Elliptical lift distribution",
+      "description": "Spanwise circulation proportional to the square root of one minus (2y/b)², or Γ = Γ0 sin θ, induces uniform downwash, gives span efficiency one, and yields CDi = CL²/(πAR)."
+    },
+    {
+      "id": "induced-drag-span-efficiency",
+      "label": "Induced drag and span efficiency",
+      "description": "The drag necessary to support lift with a finite span, CDi = CL²/(π e AR), with span efficiency e = 1/(1+δ) measuring how far a loading departs from elliptical through the Fourier coefficient sum δ."
+    },
+    {
+      "id": "aspect-ratio-lift-slope",
+      "label": "Aspect ratio, lift slope, and wing design",
+      "description": "Aspect ratio AR = b²/S controls how strongly downwash reduces lift slope and raises induced drag; taper, twist, planform, and winglets shape the span loading and stall behavior."
+    }
+  ],
+  "objectives": [
+    "Explain physically why a finite wing produces trailing vortices, downwash, and induced drag even in inviscid flow.",
+    "Use the Biot–Savart law and Helmholtz's theorems to relate bound circulation, trailing vorticity, and induced velocity.",
+    "Solve or interpret Prandtl's lifting-line equation via Fourier coefficients, including the elliptical special case.",
+    "Compute induced angle of attack, induced drag coefficient, span efficiency, and lift slope for realistic values of lift coefficient, aspect ratio, and span efficiency.",
+    "Evaluate the trade-offs among aspect ratio, span efficiency, planform, twist, and stall behavior in wing design."
+  ],
+  "definitions": [
+    {
+      "term": "Downwash and induced angle of attack",
+      "symbol": "w(y),\\quad \\alpha_i(y) = -\\frac{w(y)}{V_\\infty}",
+      "meaning": "The vertical velocity induced at the wing by the bound and trailing vorticity. With w negative downward for positive lift, the induced angle αi is positive and reduces the local effective angle of attack to α_eff = α − αi. It varies along the span unless the loading is elliptical."
+    },
+    {
+      "term": "Induced drag",
+      "symbol": "D_i = \\int_{-b/2}^{b/2} L'(y)\\tan\\alpha_i(y)\\,dy \\approx \\int L'\\alpha_i\\,dy",
+      "meaning": "The drag component created because the local lift vector is perpendicular to the local relative wind, which is tilted downward by downwash. For small induced angles, CDi = CL αi,avg. It is an inviscid consequence of trailing vorticity, not friction."
+    },
+    {
+      "term": "Lifting line and bound circulation",
+      "symbol": "\\Gamma(y),\\quad L'(y) = \\rho_\\infty V_\\infty \\Gamma(y)",
+      "meaning": "A model replacing the wing by a single vortex line along the span with circulation Γ(y). Local lift per unit span follows Kutta–Joukowski. Trailing vorticity of strength dΓ/dy leaves the line, and the vortex line cannot simply end in the fluid."
+    },
+    {
+      "term": "Elliptical lift distribution",
+      "symbol": "\\Gamma(y)=\\Gamma_0\\sqrt{1-\\left(\\frac{2y}{b}\\right)^2},\\quad \\Gamma(\\theta)=\\Gamma_0\\sin\\theta",
+      "meaning": "A spanwise loading shaped like a half-ellipse, zero at the tips and maximum at midspan. It induces the same downwash at every span station, gives span efficiency e = 1, and achieves the minimum induced drag for a fixed span and total lift in lifting-line theory."
+    },
+    {
+      "term": "Span efficiency factor",
+      "symbol": "e = \\frac{1}{1+\\delta},\\quad \\delta=\\sum_{n\\ge 2} n\\left(\\frac{A_n}{A_1}\\right)^2",
+      "meaning": "A measure of how close a span loading is to elliptical. Elliptical loading has δ = 0 and e = 1; all other planar loadings have e below one at fixed reference span, raising induced drag to CDi = CL²/(π e AR). Taper, twist, and carefully shaped planforms raise e toward one."
+    },
+    {
+      "term": "Aspect ratio",
+      "symbol": "AR = \\frac{b^2}{S} = \\frac{b}{c_{avg}}",
+      "meaning": "The square of the span divided by the planform area. For a rectangular wing AR = b/c. Induced drag at fixed CL scales as 1/AR, and the elliptical-wing lift slope increases with AR toward the two-dimensional section slope a0."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Lifting-line Fourier representation",
+      "latex": "\\Gamma(\\theta)=2bV_\\infty\\sum_{n=1}^{\\infty}A_n\\sin n\\theta,\\qquad y=\\frac{b}{2}\\cos\\theta",
+      "note": "The odd sine terms describe spanwise-symmetric loading. The first coefficient A1 sets total lift, while higher odd terms describe departure from elliptical loading."
+    },
+    {
+      "label": "Induced angle of attack",
+      "latex": "\\alpha_i(\\theta)=\\sum_{n=1}^{\\infty}\\frac{nA_n\\sin n\\theta}{\\sin\\theta}",
+      "note": "For elliptical loading only A1 survives, so αi = A1 is constant across the span. For a general loading, downwash varies with span position."
+    },
+    {
+      "label": "Lift and induced drag from Fourier coefficients",
+      "latex": "C_L=\\pi AR\\,A_1,\\qquad C_{D,i}=\\pi AR\\sum_{n=1}^{\\infty}nA_n^2=\\frac{C_L^2}{\\pi AR}(1+\\delta)",
+      "note": "Every higher harmonic adds induced drag in proportion to n A_n² while contributing nothing to lift, which is why elliptical loading is optimal for a fixed span."
+    },
+    {
+      "label": "Elliptical loading results",
+      "latex": "\\alpha_i=\\frac{C_L}{\\pi AR},\\qquad C_{D,i}=\\frac{C_L^2}{\\pi AR},\\qquad e=1",
+      "note": "Downwash is uniform across the span and the induced drag coefficient is the minimum possible for a planar wing of that aspect ratio and lift coefficient."
+    },
+    {
+      "label": "Elliptical-wing lift slope",
+      "latex": "a=\\frac{a_0}{1+\\dfrac{a_0}{\\pi AR}}",
+      "note": "With a0 = 2π per radian this becomes a = 2πAR/(AR+2), approaching the two-dimensional slope as AR grows. In degree units the factor 57.3 multiplies the denominator term."
+    },
+    {
+      "label": "Total drag polar and maximum lift-to-drag ratio",
+      "latex": "C_D=C_{D,0}+\\frac{C_L^2}{\\pi e AR},\\qquad C_L^*=\\sqrt{\\pi e AR\\,C_{D,0}},\\qquad \\left(\\frac{L}{D}\\right)_{max}=\\frac12\\sqrt{\\frac{\\pi e AR}{C_{D,0}}}",
+      "note": "Parasite drag dominates at low lift and high speed; induced drag dominates at high lift and low speed. The best lift-to-drag ratio occurs where parasite and induced drag are equal."
+    }
+  ],
+  "researchConnections": [
+    "Vortex-lattice and lifting-surface methods discretize a wing into horseshoe vortices and are standard early-design tools for spanwise loading, induced drag, and control-surface effectiveness; they generalize lifting-line theory to sweep, taper, and low aspect ratio.",
+    "High-aspect-ratio gliders, wind turbines, and long-endurance drones exploit induced-drag reduction from large span, while winglets, nonplanar tips, and spanwise morphing seek span loadings that reduce far-field wake kinetic energy.",
+    "Adjoint CFD, aeroelastic tailoring, and machine-learning surrogates optimize planform and twist to balance induced drag against structural weight and stall margin; physical constraints from lifting-line theory remain the low-order baseline for these optimization landscapes."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "incompressible-flow-over-finite-wings",
+  "status": "implemented"
+}

@@ -1,0 +1,441 @@
+export const continuitySteps = [
+  {
+    op: 'Start from mass conservation for a fixed control volume',
+    from: String.raw`\frac{d}{dt}\iiint_{\mathcal V}\rho\,dV=-\oiint_{\mathcal S}\rho\mathbf V\cdot d\mathbf S`,
+    to: String.raw`\iiint_{\mathcal V}\frac{\partial\rho}{\partial t}\,dV+\iiint_{\mathcal V}\nabla\cdot(\rho\mathbf V)\,dV=0`,
+    why: String.raw`The control volume $\mathcal V$ and its surface $\mathcal S$ are fixed in space, so the time derivative may pass inside the integral as a partial derivative. The net outflow across $\mathcal S$ is converted into a volume integral of the divergence of the mass flux by the divergence theorem.`,
+    identity: String.raw`\oiint_{\mathcal S}\rho\mathbf V\cdot d\mathbf S=\iiint_{\mathcal V}\nabla\cdot(\rho\mathbf V)\,dV`,
+  },
+  {
+    op: 'Localize the balance to an arbitrary point',
+    from: String.raw`\iiint_{\mathcal V}\frac{\partial\rho}{\partial t}\,dV+\iiint_{\mathcal V}\nabla\cdot(\rho\mathbf V)\,dV=0`,
+    to: String.raw`\frac{\partial\rho}{\partial t}+\nabla\cdot(\rho\mathbf V)=0`,
+    why: String.raw`The equation holds for every control volume in the flow. If the integrand were positive or negative somewhere, a small volume around that point would make the integral nonzero. Assuming the integrand is continuous, it must vanish pointwise.`,
+    geometry: String.raw`The differential equation is the same bookkeeping as the integral one, applied to a vanishingly small box around a point.`,
+  },
+  {
+    op: 'Expand the divergence of the product',
+    from: String.raw`\frac{\partial\rho}{\partial t}+\nabla\cdot(\rho\mathbf V)=0`,
+    to: String.raw`\frac{\partial\rho}{\partial t}+\mathbf V\cdot\nabla\rho+\rho\nabla\cdot\mathbf V=0`,
+    why: String.raw`Apply the product rule $\nabla\cdot(\rho\mathbf V)=\rho\nabla\cdot\mathbf V+\mathbf V\cdot\nabla\rho$. The first term contains the gradient of density, and the second contains the divergence of velocity.`,
+    identity: String.raw`\nabla\cdot(\rho\mathbf V)=\mathbf V\cdot\nabla\rho+\rho\nabla\cdot\mathbf V`,
+  },
+  {
+    op: 'Collect the local and convective density changes into the material derivative',
+    from: String.raw`\frac{\partial\rho}{\partial t}+\mathbf V\cdot\nabla\rho+\rho\nabla\cdot\mathbf V=0`,
+    to: String.raw`\frac{D\rho}{Dt}+\rho\nabla\cdot\mathbf V=0,\qquad \frac{D}{Dt}=\frac{\partial}{\partial t}+\mathbf V\cdot\nabla`,
+    why: String.raw`The first two terms are exactly the substantial derivative of density, the rate of change seen by an observer moving with the fluid element. The remaining term couples the density of the element to the rate at which the element's volume expands.`,
+    geometry: String.raw`A material element conserves its mass. If its density changes, its volume must change in the opposite sense, which is measured by the divergence of velocity.`,
+  },
+  {
+    op: 'Specialize to an incompressible flow',
+    from: String.raw`\frac{D\rho}{Dt}+\rho\nabla\cdot\mathbf V=0`,
+    to: String.raw`\frac{D\rho}{Dt}=0\quad\Longrightarrow\quad \nabla\cdot\mathbf V=0`,
+    why: String.raw`An incompressible flow is one in which the density of each material element remains constant as it moves, so $D\rho/Dt=0$. With $\rho$ positive, the continuity equation then forces $\nabla\cdot\mathbf V=0$: the velocity field is divergence-free.`,
+    geometry: String.raw`Every small fluid element keeps its volume. Flow may stretch in one direction only by contracting in another.`,
+  },
+];
+
+<PrereqNote>
+You need multivariable calculus: partial derivatives, gradient, divergence, curl, line and surface integrals, and the divergence and Stokes theorems. Chapter 1 supplies the aerodynamic variables, the standard atmosphere, and the coefficient definitions used here. The chapter develops the fluid-mechanical meaning of each vector operation, so the vector calculus is reviewed as it appears.
+</PrereqNote>
+
+Aerodynamics is governed by the same conservation laws as mechanics: mass is neither created nor destroyed, the rate of change of momentum equals the net force, and the rate of change of energy equals the net heat and work. The difficulty is that the system is a continuously moving fluid. The amount of mass or momentum inside a fixed region changes both because the quantity changes locally and because fluid carries it across the boundary. Vector calculus packages that bookkeeping into divergence, curl, and surface integrals.
+
+This chapter builds the conservation equations in two equivalent forms. The integral or control-volume form applies to finite regions such as a wind-tunnel test section or an engine inlet. The differential form applies at a point and is the starting point for analytical and numerical solution of flow fields. The bridge between them is formed by the divergence theorem and the Stokes theorem, and the link between fixed-point derivatives and derivatives following a moving element is the substantial derivative.
+
+The chapter also introduces the quantities that distinguish one flow from another: vorticity measures local rotation, circulation measures rotation integrated around a loop, the stream function enforces two-dimensional mass conservation automatically, and the velocity potential exists whenever the flow is irrotational. These ideas prepare chapter 3, where they combine into Bernoulli's equation and the elementary potential flows that model lifting bodies. The vector-field lab in this chapter lets you move a probe through five fields and watch flux and circulation per unit area approach divergence and curl as the test loop shrinks.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 2, pp. 128–225.</SourceRef>
+
+## 1. Vector fields and differential operators
+
+A scalar field assigns a number to each point of a region: pressure $p(x,y,z,t)$ and temperature $T(x,y,z,t)$ are examples. A vector field assigns a vector: velocity $\mathbf V(x,y,z,t)$ and momentum per unit volume $\rho\mathbf V$ are examples. Both may depend on time as well as position.
+
+The gradient of a scalar field is the vector of partial derivatives,
+
+$$
+\nabla p=\frac{\partial p}{\partial x}\mathbf i+\frac{\partial p}{\partial y}\mathbf j+\frac{\partial p}{\partial z}\mathbf k.
+$$
+
+It points in the direction of steepest increase of the scalar and its magnitude is the rate of increase per unit distance in that direction. For a surface of constant pressure, the gradient is normal to the surface. In Cartesian components, the directional derivative of $p$ along a unit vector $\mathbf n$ is $\nabla p\cdot\mathbf n$.
+
+The divergence of a vector field is the scalar
+
+$$
+\nabla\cdot\mathbf V=\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}+\frac{\partial w}{\partial z},
+$$
+
+where $\mathbf V=u\mathbf i+v\mathbf j+w\mathbf k$. The curl is the vector
+
+$$
+\nabla\times\mathbf V=\left(\frac{\partial w}{\partial y}-\frac{\partial v}{\partial z}\right)\mathbf i+\left(\frac{\partial u}{\partial z}-\frac{\partial w}{\partial x}\right)\mathbf j+\left(\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}\right)\mathbf k.
+$$
+
+For two-dimensional flow in the $x$-$y$ plane, with $w=0$ and no dependence on $z$, only the $z$-component of the curl survives: $(\nabla\times\mathbf V)_z=\partial v/\partial x-\partial u/\partial y$.
+
+<Definition term="Divergence of velocity" symbol="\nabla\cdot\mathbf V">
+For a velocity field $\mathbf V$, the divergence is the scalar $\partial u/\partial x+\partial v/\partial y+\partial w/\partial z$. Its physical meaning is the rate of increase of the volume of a moving fluid element per unit volume: $\nabla\cdot\mathbf V=(1/\delta V)\,D(\delta V)/Dt$. A positive divergence is an expansion, a negative divergence is a compression, and zero divergence means the flow is locally incompressible or area-preserving in two dimensions. For a general vector field, the divergence measures the outward flux per unit volume.
+</Definition>
+
+<Definition term="Curl, vorticity, and angular velocity" symbol="\boldsymbol\zeta=\nabla\times\mathbf V">
+The curl of the velocity field is the vorticity $\boldsymbol\zeta$. Its direction is the axis about which a small fluid element would rotate most rapidly, and half its magnitude is the local angular velocity $\boldsymbol\omega=\tfrac12\boldsymbol\zeta$. A flow with zero curl is irrotational. In two dimensions, $\zeta_z=\partial v/\partial x-\partial u/\partial y$ and $\omega_z=\zeta_z/2$.
+</Definition>
+
+Line, surface, and volume integrals give integral forms of the same statements. For a closed curve $C$ with differential displacement $d\mathbf l$, the line integral $\oint_C\mathbf V\cdot d\mathbf l$ is called the circulation when $\mathbf V$ is velocity. For a surface $S$ with unit normal $\mathbf n$, the flux of a vector field is $\iint_S\mathbf V\cdot\mathbf n\,dS$. The divergence theorem converts a closed-surface flux into a volume integral of the divergence, the gradient theorem converts a line integral of a gradient into endpoint values, and Stokes' theorem converts circulation around a closed curve into the flux of curl through a spanning surface:
+
+$$
+\oint_C\mathbf V\cdot d\mathbf l=\iint_S(\nabla\times\mathbf V)\cdot\mathbf n\,dS.
+$$
+
+In cylindrical coordinates with axial position $z$, radius $r$, and azimuth $\theta$, the divergence is
+
+$$
+\nabla\cdot\mathbf V=\frac{1}{r}\frac{\partial(r v_r)}{\partial r}+\frac{1}{r}\frac{\partial v_\theta}{\partial\theta}+\frac{\partial v_z}{\partial z}.
+$$
+
+The factor $1/r$ is geometric: a ring at larger radius has more circumference, so radial flux per unit radius grows with $r$. Cartesian and cylindrical formulas suffice for this book.
+
+## 2. Divergence and curl of a velocity field: the lab
+
+The vector-field explorer draws a two-dimensional vector field and places a movable probe surrounded by a square test loop. It computes divergence and curl in two independent ways. The exact column evaluates the analytic expressions for the selected field. The numerical column differentiates the field around the probe with tiny steps, and the flux and circulation columns integrate $\mathbf V\cdot\mathbf n$ and $\mathbf V\cdot d\mathbf l$ around the square boundary and divide by its area. As the half-width $r$ of the square shrinks, those ratios approach the local divergence and the $z$-component of curl.
+
+<VectorFieldExplorer initialField="vortex" title="Vector fields and the fundamental flow equations" subtitle="Drag the probe across five velocity fields and watch flux and circulation per unit area converge to divergence and curl as the test loop shrinks." />
+
+Start in the default field, Rotation (vortex), defined by $\mathbf V=(-y,x)$. At the default probe $(1.1,0.7)$ the readout shows $\mathbf V=(-0.70,1.10)$, exact and numerical divergence both $0$, and exact and numerical curl both $2.00$. The flux through the red square divided by its area is approximately $0$, while the circulation divided by area is approximately $2.00$. The arrows circle the origin everywhere, yet no fluid piles up anywhere: the field rotates without expanding. Drag the probe to $(0.5,-1.5)$ and then to $(2.5,0.2)$; both readouts stay the same because this field has the same curl at every point.
+
+Now change the test-box half-width $r$. For a linear field such as the vortex, flux and circulation per area are exact at any box size; for nonlinear presets a finite box adds a small correction. As you slide $r$ down to $0.15$, every preset converges to its exact divergence and curl. Shrinking a loop and taking the limit is the operational definition of the operators.
+
+Switch to Source (radial), $\mathbf V=(x,y)$: divergence becomes $2$ and curl $0$, because fluid moves outward and elements expand without rotating. Shear flow, $\mathbf V=(y,0)$, has divergence $0$ and curl $-1$: layers slide past one another and a paddle wheel would spin clockwise. Saddle (in/out), $\mathbf V=(x,-y)$, has both zero but stretches in $x$ and compresses in $y$. Curved shear, $\mathbf V=(y^2,x)$, has zero divergence but curl $1-2y$, changing sign at $y=0.5$. At $y=0.7$ it is $-0.4$; at $y=0.2$ it is $+0.6$.
+
+<Intuition>
+Think of a small parcel of dyed fluid carried along by the flow. If the parcel swells, the velocity field has positive divergence there; if it shrinks, negative divergence. If the parcel spins like a tiny paddle wheel, the velocity field has nonzero curl. A uniform translation moves the parcel without swelling or spinning, so both are zero. A saddle flow stretches the parcel along one axis and squeezes it along the other: its volume stays constant and it does not spin, yet its shape changes and material points on it accelerate. The arrows alone do not tell you the local physics; the differential operators do.
+</Intuition>
+
+The two-dimensional linear field $\mathbf V=(ax+by)\mathbf i+(cx+dy)\mathbf j$ is a clean test case because every derivative is constant. Its divergence is $a+d$ and its curl is $c-b$. The next interactive equation lets you vary all four coefficients and reports the resulting rates, together with the flux and circulation around a fixed two-metre square. A physical constraint appears at once: to keep the flow incompressible, the coefficients must satisfy $a+d=0$, so stretching in $x$ must be balanced by compression in $y$. To keep it irrotational, they must satisfy $c=b$, which removes the rotational part of the linear map.
+
+<InteractiveEquation
+  title="Divergence, vorticity, and circulation of a linear velocity field"
+  formula={String.raw`\mathbf V=(ax+by)\,\mathbf i+(cx+dy)\,\mathbf j,\qquad \nabla\cdot\mathbf V=a+d,\qquad (\nabla\times\mathbf V)_z=c-b`}
+  symbols={[
+    { symbol: 'a, b, c, d', label: 'Velocity gradients', meaning: 'Coefficients in reciprocal seconds. They set how horizontal and vertical velocity vary with position.' },
+    { symbol: '\\nabla\\cdot\\mathbf V', label: 'Divergence', meaning: 'Rate of area expansion per unit area in two dimensions, equal to a plus d.' },
+    { symbol: '(\\nabla\\times\\mathbf V)_z', label: 'Vorticity', meaning: 'Twice the local angular velocity, equal to c minus b.' },
+    { symbol: '\\Gamma', label: 'Circulation', meaning: 'Line integral of velocity around the two-metre square; for this linear field it equals vorticity times the area of four square metres.' },
+  ]}
+  controls={[
+    { key: 'a', label: '∂u/∂x = a', min: -4, max: 4, step: 0.5, defaultValue: 2, unit: 's⁻¹' },
+    { key: 'b', label: '∂u/∂y = b', min: -4, max: 4, step: 0.5, defaultValue: 1, unit: 's⁻¹' },
+    { key: 'c', label: '∂v/∂x = c', min: -4, max: 4, step: 0.5, defaultValue: -1, unit: 's⁻¹' },
+    { key: 'd', label: '∂v/∂y = d', min: -4, max: 4, step: 0.5, defaultValue: 3, unit: 's⁻¹' },
+  ]}
+  readout={(v) => {
+    const div = v.a + v.d;
+    const curl = v.c - v.b;
+    const omega = curl / 2;
+    const boxArea = 4;
+    const flux = div * boxArea;
+    const circ = curl * boxArea;
+    const character = Math.abs(div) < 1e-9 && Math.abs(curl) < 1e-9
+      ? 'Both zero: area-preserving and irrotational'
+      : Math.abs(div) < 1e-9
+        ? 'Incompressible but rotational'
+        : Math.abs(curl) < 1e-9
+          ? 'Compressible but irrotational'
+          : 'Both expansion and rotation';
+    return [
+      { label: 'Divergence ∇·V', value: `${div.toFixed(2)} s⁻¹`, tone: Math.abs(div) > 1e-9 ? 'accent' : undefined },
+      { label: 'Vorticity ζ_z', value: `${curl.toFixed(2)} s⁻¹`, tone: Math.abs(curl) > 1e-9 ? 'green' : undefined },
+      { label: 'Angular velocity ω_z', value: `${omega.toFixed(2)} rad/s` },
+      { label: 'Flux through 2 m × 2 m box', value: `${flux.toFixed(2)} m²/s` },
+      { label: 'Circulation around 2 m × 2 m box', value: `${circ.toFixed(2)} m²/s` },
+      { label: 'Flow character', value: character },
+    ];
+  }}
+  note="At the defaults a = 2, b = 1, c = −1, and d = 3, the field is u = 2x + y, v = −x + 3y. Divergence is 5 s⁻¹, vorticity is −2 s⁻¹, and angular velocity is −1 rad/s. The two-metre box has area 4 m², so its outward flux is 20 m²/s and its clockwise circulation is −8 m²/s. Set d = −2 to make the divergence zero: the flow becomes area-preserving while the vorticity stays −2 s⁻¹. Set c = 1 to make the vorticity zero while divergence stays 5 s⁻¹. Set a = 2, b = 1, c = 1, d = −2, and the field is both incompressible and irrotational: a pure strain with zero area change and zero vorticity."
+/>
+
+## 3. Flow models and the substantial derivative
+
+There are three ways to apply the conservation laws. A finite control volume is a fixed region in space; recording what crosses its boundary gives the integral equations for engineering devices such as intakes and wind-tunnel sections. An infinitesimal fluid element follows a tiny fixed-mass parcel and gives differential equations valid at a point. A molecular model tracks individual molecules and is needed when the continuum assumption fails.
+
+The control volume is Eulerian: the observer stays fixed and watches fluid pass. The moving element is Lagrangian: the observer rides with the fluid. For a scalar property $T$, the chain rule relates the two rates:
+
+$$
+\frac{DT}{Dt}=\frac{\partial T}{\partial t}+u\frac{\partial T}{\partial x}+v\frac{\partial T}{\partial y}+w\frac{\partial T}{\partial z}=\frac{\partial T}{\partial t}+\mathbf V\cdot\nabla T.
+$$
+
+The first term is the local derivative and the second is the convective derivative. For a vector velocity field, the same operation applies to each component:
+
+$$
+\frac{D\mathbf V}{Dt}=\frac{\partial\mathbf V}{\partial t}+(\mathbf V\cdot\nabla)\mathbf V.
+$$
+
+<Definition term="Substantial derivative" symbol="\frac{D}{Dt}=\frac{\partial}{\partial t}+\mathbf V\cdot\nabla">
+The substantial derivative, also called the material or total derivative, is the time rate of change of a field quantity measured by an observer moving with the local fluid velocity. Its first term is the local rate at a fixed point and its second term is the convective rate caused by motion through spatial gradients. It is the derivative that appears in the differential conservation laws for a moving fluid element.
+</Definition>
+
+<Derivation title="Continuity from a fixed control volume to a point" steps={continuitySteps} />
+
+A steady flow has $\partial/\partial t=0$ at every fixed point, but a material element still changes as it moves through a nonuniform field. Fluid accelerates in a converging nozzle even though the velocity field is time-independent, and the substantial derivative of a steady temperature field is $\mathbf V\cdot\nabla T$.
+
+<InteractiveEquation
+  title="Local versus convective change in the substantial derivative"
+  formula={String.raw`T(x,y,t)=T_0+g_x x+g_y y+s t,\qquad \frac{DT}{Dt}=s+u\,g_x+v\,g_y`}
+  symbols={[
+    { symbol: 's', label: 'Local rate ∂T/∂t', meaning: 'Rate at which temperature at a fixed point changes with time, in kelvin per second.' },
+    { symbol: 'g_x, g_y', label: 'Spatial gradients', meaning: 'Temperature slopes in kelvin per metre. Moving through a positive slope with positive velocity increases the temperature seen by the element.' },
+    { symbol: 'u, v', label: 'Velocity components', meaning: 'Speed of the fluid element in metres per second along x and y.' },
+    { symbol: 'DT/Dt', label: 'Material rate', meaning: 'Total temperature change per second experienced by a moving fluid element.' },
+  ]}
+  controls={[
+    { key: 'u', label: 'Velocity u', min: -10, max: 10, step: 0.5, defaultValue: 4, unit: 'm/s' },
+    { key: 'v', label: 'Velocity v', min: -10, max: 10, step: 0.5, defaultValue: -2, unit: 'm/s' },
+    { key: 'gx', label: 'Gradient ∂T/∂x', min: -2, max: 2, step: 0.05, defaultValue: 0.5, unit: 'K/m' },
+    { key: 'gy', label: 'Gradient ∂T/∂y', min: -2, max: 2, step: 0.05, defaultValue: -0.25, unit: 'K/m' },
+    { key: 's', label: 'Local rate ∂T/∂t', min: -5, max: 5, step: 0.25, defaultValue: 1, unit: 'K/s' },
+  ]}
+  readout={(v) => {
+    const local = v.s;
+    const convX = v.u * v.gx;
+    const convY = v.v * v.gy;
+    const total = local + convX + convY;
+    const verdict = Math.abs(total) < 1e-9
+      ? 'Material temperature is constant along the path'
+      : total > 0
+        ? `Fluid element warms at ${total.toFixed(2)} K/s`
+        : `Fluid element cools at ${Math.abs(total).toFixed(2)} K/s`;
+    return [
+      { label: 'Local rate ∂T/∂t', value: `${local.toFixed(2)} K/s` },
+      { label: 'Convective x: u ∂T/∂x', value: `${convX.toFixed(2)} K/s`, tone: 'accent' },
+      { label: 'Convective y: v ∂T/∂y', value: `${convY.toFixed(2)} K/s`, tone: 'accent' },
+      { label: 'Material rate DT/Dt', value: `${total.toFixed(2)} K/s`, tone: 'green' },
+      { label: 'Interpretation', value: verdict },
+    ];
+  }}
+  note="At the defaults u = 4 m/s, v = −2 m/s, ∂T/∂x = 0.5 K/m, ∂T/∂y = −0.25 K/m, and ∂T/∂t = 1 K/s. The local heating is 1 K/s, the x-convection adds 4 × 0.5 = 2 K/s, and the y-convection adds (−2)(−0.25) = 0.5 K/s, so a moving element warms at 3.5 K/s. Set u = 0 and v = 0: the material rate collapses to the local rate, 1 K/s, because the element stays at one point. Set ∂T/∂t = −2.5 K/s while keeping the gradients and velocity: the local field cools at 2.5 K/s, but convection adds exactly 2.5 K/s, so the moving element’s temperature stays constant (DT/Dt = 0)."
+/>
+
+<WorkedExample title="Velocity, vorticity, and acceleration in a steady straining flow" difficulty="Standard">
+
+A steady two-dimensional flow has velocity components $u=2x$ and $v=-2y$, with $x$ and $y$ in metres and $u$ and $v$ in metres per second. At the point $(1,0.5)\ \mathrm{m}$, find the velocity, divergence, vorticity, and material acceleration of a fluid element.
+
+<Step n={1} title="Evaluate the velocity field">
+Substitute the coordinates: $u=2(1)=2\ \mathrm{m/s}$ and $v=-2(0.5)=-1\ \mathrm{m/s}$. The element at that point moves to the right and downward.
+</Step>
+
+<Step n={2} title="Compute divergence and vorticity">
+The derivatives are $\partial u/\partial x=2$, $\partial u/\partial y=0$, $\partial v/\partial x=0$, and $\partial v/\partial y=-2$. Divergence is $2+(-2)=0$, so the flow is incompressible. Vorticity is $\partial v/\partial x-\partial u/\partial y=0-0=0$, so the flow is irrotational. Fluid elements keep their area and do not spin, but they stretch along $x$ and compress along $y$.
+</Step>
+
+<Step n={3} title="Write the material acceleration">
+Because the flow is steady, $\partial\mathbf V/\partial t=0$. The acceleration is purely convective: $a_x=u\,\partial u/\partial x+v\,\partial u/\partial y=(2)(2)+(-1)(0)=4\ \mathrm{m/s^2}$, and $a_y=u\,\partial v/\partial x+v\,\partial v/\partial y=(2)(0)+(-1)(-2)=2\ \mathrm{m/s^2}$. The acceleration vector is $(4,2)\ \mathrm{m/s^2}$ with magnitude $\sqrt{20}\approx 4.472\ \mathrm{m/s^2}$.
+</Step>
+
+<Step n={4} title="Interpret the result">
+The acceleration is parallel to the position vector and points away from the origin, even though every fixed-point velocity is constant in time and both divergence and curl vanish. A fluid element on the $x$-axis speeds up as it moves outward; an element on the $y$-axis slows down as it approaches the origin, because its acceleration points outward while its velocity points inward. This field is the saddle preset in the vector-field lab, where moving the probe shows zero divergence and zero curl alongside nonzero local velocity.
+</Step>
+
+</WorkedExample>
+
+## 4. Conservation of mass, momentum, and energy
+
+The integral continuity equation for a fixed control volume $\mathcal V$ with boundary $\mathcal S$ is
+
+$$
+\frac{d}{dt}\iiint_{\mathcal V}\rho\,dV+\oiint_{\mathcal S}\rho\mathbf V\cdot d\mathbf S=0.
+$$
+
+The first term is mass accumulation inside; the second is net mass flux leaving. The differential form derived above is $\partial\rho/\partial t+\nabla\cdot(\rho\mathbf V)=0$, or $D\rho/Dt+\rho\nabla\cdot\mathbf V=0$. Steady compressible flow gives $\nabla\cdot(\rho\mathbf V)=0$.
+
+The momentum equation equates the net force on the control volume to the rate of change of momentum inside plus the net outflow of momentum. Forces come from pressure, shear stress, and body forces. For an incompressible Newtonian fluid with constant viscosity, the differential form is the Navier–Stokes equation,
+
+$$
+\rho\frac{D\mathbf V}{Dt}=-\nabla p+\mu\nabla^2\mathbf V+\rho\mathbf f,
+$$
+
+where $\mathbf f$ is body force per unit mass. Dropping viscous terms gives the Euler equation, $\rho D\mathbf V/Dt=-\nabla p+\rho\mathbf f$. Viscosity is essential for no-slip and drag, but outside the boundary layer the Euler equation describes pressure and velocity well at high Reynolds number.
+
+The energy equation is the first law applied to the control volume: rate of change of total energy inside plus net energy outflow equals heat addition plus boundary work. Internal energy changes through heat conduction and compression, while kinetic energy changes through pressure and viscous work. With an equation of state such as $p=\rho RT$ and internal energy $e=c_vT$ for a perfect gas, continuity, momentum, and energy close the system.
+
+Momentum balance over a control volume has a direct experimental use. Place a control volume around a two-dimensional body in a wind tunnel, with inflow and outflow far enough that pressure is nearly uniform. The drag equals the momentum deficit in the wake plus any net pressure force on the outer boundary. Integrating the measured wake velocity profile gives drag from both skin friction and pressure, including separation effects. This wake-survey method is a standard wind-tunnel check.
+
+## 5. Pathlines, streamlines, streaklines, vorticity, and circulation
+
+A pathline is the trajectory of a particular fluid particle. A streamline has tangent parallel to the instantaneous velocity, $d\mathbf x\times\mathbf V=0$. A streakline is the locus of particles that passed through a fixed point, like smoke from a chimney. In steady flow all three coincide; in unsteady flow they differ.
+
+Vorticity measures local rotation. A small element in a shearing flow is distorted as well as rotated, so vorticity is twice the average angular velocity of two perpendicular line segments, not the rotation of one material line. A solid-body rotation $\mathbf V=\Omega r\,\mathbf e_\theta$ has vorticity $2\Omega$ everywhere and needs no viscous stress to persist. A free vortex $\mathbf V=(\Gamma/2\pi r)\,\mathbf e_\theta$ has zero vorticity for $r\gt 0$ but singular vorticity at the origin, and its circulation around the origin is $\Gamma$.
+
+<Definition term="Circulation" symbol="\Gamma=\oint_C\mathbf V\cdot d\mathbf l">
+Circulation is the line integral of velocity around a closed curve $C$, measured in square metres per second. By Stokes' theorem it equals the flux of vorticity through any surface spanning $C$, provided the velocity field is smooth on that surface. In an inviscid flow with conservative body forces and constant density, Kelvin's circulation theorem states that the circulation around a material loop remains constant as the loop moves with the fluid.
+</Definition>
+
+Kelvin's theorem explains why vorticity cannot be created in the interior of an inviscid flow that starts from rest; it can only be generated at boundaries through viscous effects or baroclinic torques. This is the reason a lifting airfoil must shed a starting vortex at its trailing edge to conserve total circulation. The starting vortex is left behind in the wake, and the airfoil carries an equal and opposite bound circulation. Chapter 3 uses this argument to motivate the Kutta condition and the Kutta–Joukowski theorem.
+
+## 6. Stream function and velocity potential
+
+For two-dimensional incompressible flow, the continuity equation reduces to $\partial u/\partial x+\partial v/\partial y=0$. This is automatically satisfied if a stream function $\psi(x,y)$ is defined so that
+
+<Definition term="Stream function" symbol="u=\frac{\partial\psi}{\partial y},\qquad v=-\frac{\partial\psi}{\partial x}">
+The stream function exists for any two-dimensional flow with zero divergence. Its difference between two points equals the volume flux per unit depth crossing a curve joining the points. Curves of constant $\psi$ are streamlines because the velocity is tangent to them. In polar coordinates, $v_r=(1/r)\partial\psi/\partial\theta$ and $v_\theta=-\partial\psi/\partial r$.
+</Definition>
+
+Substituting into continuity cancels the mixed partial derivatives identically, so every smooth $\psi$ defines an incompressible velocity field. The vorticity is $\zeta_z=-\nabla^2\psi$, so irrotational two-dimensional flow satisfies $\nabla^2\psi=0$. If $\nabla\times\mathbf V=0$ in a simply connected region, velocity is also the gradient of a scalar, $\mathbf V=\nabla\phi$.
+
+<Definition term="Velocity potential" symbol="\mathbf V=\nabla\phi">
+The velocity potential $\phi$ exists when the flow is irrotational. Its gradient gives the velocity components: $u=\partial\phi/\partial x$, $v=\partial\phi/\partial y$, $w=\partial\phi/\partial z$. For incompressible flow, continuity gives Laplace's equation $\nabla^2\phi=0$. A flow with a velocity potential is called potential flow.
+</Definition>
+
+In two dimensions, $\psi$ and $\phi$ satisfy the Cauchy–Riemann equations,
+
+$$
+u=\frac{\partial\phi}{\partial x}=\frac{\partial\psi}{\partial y},\qquad v=\frac{\partial\phi}{\partial y}=-\frac{\partial\psi}{\partial x},
+$$
+
+so they are harmonic conjugates. Contours of $\phi$ and $\psi$ intersect at right angles, forming a flow net whose spacing indicates speed. Laplace's equation is linear, so solutions superpose. That principle lets chapter 3 add uniform flow, sources, vortices, and doublets to construct cylinder and airfoil flows.
+
+<Rigor>
+All of the conservation equations fit a single pattern. For a quantity with density $q$ per unit volume, a flux vector $\mathbf F$, and a source $S$ per unit volume, the integral balance over a fixed region is $d/dt\iiint q\,dV+\oiint\mathbf F\cdot d\mathbf S=\iiint S\,dV$, and the differential form is $\partial q/\partial t+\nabla\cdot\mathbf F=S$. For mass, $q=\rho$ and $\mathbf F=\rho\mathbf V$, with $S=0$. For momentum, $q=\rho\mathbf V$ and the flux is a tensor whose divergence includes pressure and viscous stress. For total energy, $q=\rho(e+\tfrac12V^2)$ and the flux carries enthalpy, kinetic energy, heat conduction, and work. The differential form requires $q$ and $\mathbf F$ to be smooth; across a shock the integral form remains valid and defines jump conditions. In two dimensions, the stream function exists precisely because a divergence-free field can be written as the rotated gradient of a scalar, and the velocity potential exists in a simply connected region precisely because a curl-free field can be written as a gradient. These are special cases of the Poincaré lemma in differential forms.
+</Rigor>
+
+## 7. How the equations are solved: analysis and computational fluid dynamics
+
+Exact analytical solutions exist only for simple geometries and symmetries: uniform flow, source and vortex flows, stagnation-point flow, Couette and Poiseuille flows, and some boundary-layer solutions. They expose the physics and serve as test cases for numerical methods.
+
+For practical geometries, engineers solve numerically. Computational fluid dynamics discretizes the equations on a mesh until the residual is small. Finite-volume methods integrate the conservation laws over each cell, conserving mass, momentum, and energy across the mesh by construction; finite-element and spectral methods are alternatives. Turbulence treatment dominates the cost. Direct numerical simulation resolves all scales at low Reynolds number, large-eddy simulation resolves large eddies and models small ones, and Reynolds-averaged equations solve for mean flow with a turbulence closure. Every level needs grid-convergence studies and comparison with experiment.
+
+<Research>
+Modern research couples these solvers with data. Machine-learned turbulence closures modify Reynolds-averaged models using high-fidelity simulation data, while physics-informed neural networks solve inverse problems by fitting both measurements and the differential equations. Adjoint methods compute the sensitivity of drag or lift to thousands of shape parameters from a single flow solve, enabling gradient-based design. Data assimilation blends sparse pressure or velocity measurements with the equations to reconstruct a complete flow field. In all these methods the differential equations are the same conservation statements derived in this chapter; only the numerical and statistical machinery changes.
+</Research>
+
+## 8. Misconceptions, counterexamples, and the deeper why
+
+<Misconception belief="If a velocity field has zero divergence and zero curl everywhere, the fluid must be at rest or moving uniformly; a steady flow cannot accelerate.">
+Zero divergence forbids expansion, and zero curl forbids local rotation, but neither forbids stretching, shearing, or translation. The saddle field $\mathbf V=(x,-y)$ has both zero everywhere, yet fluid elements stretch in $x$, compress in $y$, and accelerate away from the origin. Steadiness is a separate condition: it sets the partial time derivative at a fixed point to zero, not the material acceleration. The acceleration following an element is $\partial\mathbf V/\partial t+(\mathbf V\cdot\nabla)\mathbf V$, and the convective term survives in steady flow. Flow in a nozzle accelerates steadily, and motion along a curved streamline accelerates centripetally even at constant speed.
+</Misconception>
+
+<Counterexample title="Zero curl everywhere except a point still allows nonzero circulation">
+Consider the free vortex $\mathbf V=(\Gamma/2\pi r)\mathbf e_\theta$ in the plane. For every $r\gt 0$ its vorticity is zero, so a tiny paddle wheel away from the origin does not spin. Yet circulation around a circle of radius $R$ centered at the origin is $\int_0^{2\pi}(\Gamma/2\pi R)R\,d\theta=\Gamma$. Stokes' theorem is not contradicted because the circle encloses the origin, where velocity is singular and vorticity is concentrated as a delta function. Irrotationality is local; global circulation statements need a simply connected region or explicit accounting of singularities. Chapter 3 uses this distinction for lifting flows.
+</Counterexample>
+
+<Why question="Why do conservation laws appear in both integral and differential forms, and why is the divergence the natural language for transport?">
+  <WhyLevel title="Intuition" depth={1}>
+    Pick a region in space. A quantity such as mass or momentum inside changes only if it crosses the boundary or is created inside. Boundary crossing is flux. For a small region, outward flux divided by volume measures whether the quantity is being transported through or produced. That outward-flux-per-volume is the divergence. If the net flux is zero for every small region, the quantity is conserved locally.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    For a fixed volume, rate of change inside equals minus flux out plus internal sources. The divergence theorem rewrites surface flux as a volume integral of divergence. Since this holds for every volume, smooth integrands must agree pointwise, converting an integral balance into a partial differential equation. When the flux depends on the state, its derivative with respect to the state is a wave speed, which explains why compressible flow equations are hyperbolic and why shocks can form from smooth data.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: weak solutions and discontinuities" depth={3}>
+    The integral form is more general than the differential form. Across a shock, velocity, pressure, and density jump, so derivatives in the differential equations do not exist. The integral balance still applies; on a thin box around the shock it yields the Rankine–Hugoniot jump relations. Finite-volume schemes use the integral form so they conserve mass and momentum across cell faces and capture shocks without differentiating across them. Differential equations are the strong form valid where fields are smooth; integral equations are the weak form.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections: geometry, computation, and learning" depth={4}>
+    Exterior calculus gives a coordinate-free language in which the divergence and Stokes theorems are cases of one generalized Stokes theorem relating a form on a boundary to its exterior derivative inside; gradient, curl, and divergence are the same operator in different degrees. Structure-preserving finite-volume and mimetic schemes mimic these identities on a mesh to prevent spurious mass loss. Physics-informed losses penalize differential residuals at collocation points, while adjoint methods differentiate through the discretization. Choosing between strong-form penalties and direct flux conservation remains an active question for accuracy and stability.
+  </WhyLevel>
+</Why>
+
+## 9. Exercises
+
+<Exercise
+  id="aero-ch2-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={3}
+  tolerance={0.001}
+  unit="s⁻¹"
+  hints={[
+    'Write the velocity field as u = 3x − y and v = 2x + 4y.',
+    'For a two-dimensional field, the z-component of vorticity is ∂v/∂x − ∂u/∂y.',
+  ]}
+  solution={String.raw`With $u=3x-y$ and $v=2x+4y$, differentiate: $\partial v/\partial x=2$ and $\partial u/\partial y=-1$. Therefore $\zeta_z=\partial v/\partial x-\partial u/\partial y=2-(-1)=3\ \mathrm{s^{-1}}$. The angular velocity would be half of this, $1.5\ \mathrm{rad/s}$.`}
+  wrongAnswers={[
+    { value: 7, explanation: 'This is the divergence ∂u/∂x + ∂v/∂y = 3 + 4 = 7 s⁻¹, not the vorticity. Vorticity involves the cross-derivatives.' },
+    { value: -3, explanation: 'This reverses the order of subtraction. Vorticity is ∂v/∂x − ∂u/∂y = 2 − (−1) = 3.' },
+    { value: 1.5, explanation: 'This is the angular velocity, half the vorticity. The question asks for the z-component of vorticity.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Computing ∂u/∂x + ∂v/∂y', why: 'That combination is divergence, which measures expansion, not rotation.' },
+    { mistake: 'Using ∂u/∂y − ∂v/∂x', why: 'The sign convention for vorticity is ∂v/∂x − ∂u/∂y so that counterclockwise rotation is positive.' },
+  ]}
+>
+A steady two-dimensional velocity field is $u=3x-y$ and $v=2x+4y$, with $x$ and $y$ in metres and $u$ and $v$ in metres per second. Find the $z$-component of the vorticity at the origin in reciprocal seconds.
+</Exercise>
+
+<Exercise
+  id="aero-ch2-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    '$\\partial\\rho/\\partial t+\\nabla\\cdot(\\rho\\mathbf V)=0$',
+    '$\\nabla\\cdot\\mathbf V=0$',
+    '$\\nabla\\times\\mathbf V=0$',
+    '$D\\mathbf V/Dt=0$',
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'This is the general continuity equation for a compressible flow. For incompressible flow density is constant following each element, which reduces it further.',
+    2: 'Zero curl is the condition for irrotational flow, not incompressibility. A rotational flow can be perfectly incompressible.',
+    3: 'Zero material acceleration would mean no change of velocity following a fluid element. Uniform flow satisfies it, but incompressible flow can accelerate, for example in a nozzle.',
+  }}
+  hints={[
+    'Incompressible means the density of each material element stays constant as it moves.',
+    'Start from ∂ρ/∂t + ∇·(ρV) = 0 and set Dρ/Dt = 0, or use the material form Dρ/Dt + ρ∇·V = 0.',
+  ]}
+  solution={String.raw`For an incompressible flow $D\rho/Dt=0$. The material form of continuity, $D\rho/Dt+\rho\nabla\cdot\mathbf V=0$, then gives $\nabla\cdot\mathbf V=0$ because $\rho$ is positive. The general compressible continuity equation reduces to this divergence-free condition.`}
+>
+For an incompressible flow, which equation expresses conservation of mass in differential form?
+</Exercise>
+
+<Exercise
+  id="aero-ch2-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Define the stream function by u = ∂ψ/∂y and v = −∂ψ/∂x, then substitute into ∂u/∂x + ∂v/∂y.',
+    'A curve ψ = constant has tangent direction (dx, dy) satisfying dψ = ψ_x dx + ψ_y dy = 0.',
+    'Compare the tangent direction of the curve with the velocity vector (u, v).',
+  ]}
+  solution={String.raw`Let $\psi(x,y)$ be smooth and define $u=\partial\psi/\partial y$ and $v=-\partial\psi/\partial x$. Then $\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=\frac{\partial^2\psi}{\partial x\partial y}-\frac{\partial^2\psi}{\partial y\partial x}=0$ by equality of mixed partial derivatives, so the velocity field is incompressible. Along a curve $\psi(x,y)=c$, the differential satisfies $d\psi=\psi_x\,dx+\psi_y\,dy=0$. Substituting $\psi_x=-v$ and $\psi_y=u$ gives $-v\,dx+u\,dy=0$, or $dy/dx=v/u$. This says the tangent $(dx,dy)$ is parallel to the velocity $(u,v)$, which is the definition of a streamline. The difference $\psi(P)-\psi(Q)$ equals the flux across any curve joining $Q$ to $P$: integrating $\mathbf V\cdot\mathbf n\,ds$ along such a curve gives $\int (u\,dy-v\,dx)=\int d\psi$.`}
+>
+For a two-dimensional incompressible velocity field, show that defining the stream function by $u=\partial\psi/\partial y$ and $v=-\partial\psi/\partial x$ satisfies continuity automatically and implies that curves of constant $\psi$ are streamlines.
+</Exercise>
+
+<Exercise
+  id="aero-ch2-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={8}
+  tolerance={0.001}
+  unit="K/s"
+  hints={[
+    'For a temperature field T(x,y,t), the material derivative is ∂T/∂t + u∂T/∂x + v∂T/∂y.',
+    'From T = 4x − 2y + 6t, the partial derivatives are ∂T/∂x = 4, ∂T/∂y = −2, and ∂T/∂t = 6.',
+  ]}
+  solution={String.raw`The temperature field is $T(x,y,t)=4x-2y+6t$, so $\partial T/\partial t=6\ \mathrm{K/s}$, $\partial T/\partial x=4\ \mathrm{K/m}$, and $\partial T/\partial y=-2\ \mathrm{K/m}$. With $u=3\ \mathrm{m/s}$ and $v=5\ \mathrm{m/s}$, the material derivative is $DT/Dt=6+(3)(4)+(5)(-2)=6+12-10=8\ \mathrm{K/s}$. The fluid element warms at $8\ \mathrm{K/s}$ even though the local field heats at only $6\ \mathrm{K/s}$.`}
+  wrongAnswers={[
+    { value: 6, explanation: 'This is only the local rate ∂T/∂t. The material derivative also includes the convective terms u∂T/∂x + v∂T/∂y.' },
+    { value: 18, explanation: 'This adds 6 + 12 but drops the −10 contribution from v∂T/∂y. Both velocity components contribute.' },
+    { value: -4, explanation: 'This keeps only the convective terms and subtracts incorrectly. The total is 6 + 12 − 10 = 8 K/s.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using only ∂T/∂t', why: 'That is the Eulerian rate at a fixed point. A moving element also samples spatial gradients.' },
+    { mistake: 'Forgetting the sign of ∂T/∂y', why: 'The gradient in y is −2 K/m and v is positive, so that term is −10 K/s.' },
+  ]}
+>
+A fluid moves with velocity $(u,v)=(3,5)\ \mathrm{m/s}$ through a temperature field $T(x,y,t)=4x-2y+6t$, where $T$ is in kelvin, positions are in metres, and time is in seconds. Find the material rate of change of temperature in K/s experienced by a fluid element at that location.
+</Exercise>
+
+## 10. Synthesis
+
+This chapter rebuilt fluid mechanics as vector calculus applied to conservation laws. The gradient points uphill, the divergence measures net outflow per volume, and the curl measures local rotation. Stokes' theorem relates circulation to vorticity flux, and the divergence theorem relates boundary flux to the volume integral of divergence. In the vector-field lab a vortex has divergence zero and curl two, a source has divergence two and curl zero, and a saddle has both zero yet stretches elements; the linear-field equation expresses this through $a+d$ and $c-b$.
+
+The substantial derivative adds a convective term $\mathbf V\cdot\nabla$ to the local time derivative, so steady flows can accelerate and moving elements can heat in cooling fields. Applied to mass it yields continuity, $\partial\rho/\partial t+\nabla\cdot(\rho\mathbf V)=0$ or $D\rho/Dt+\rho\nabla\cdot\mathbf V=0$, while momentum and energy complete the system. The stream function enforces two-dimensional incompressibility, and the velocity potential exists in irrotational flow and satisfies Laplace's equation when incompressible. Because Laplace's equation is linear, these flows superpose; chapter 3 builds uniform, source, vortex, and doublet flows, combines them into lifting cylinders, and derives the Kutta–Joukowski theorem.
+
+<Synthesis title="Chapter 2 at a glance">
+- **Vector operators:** $\nabla\phi$ points uphill; $\nabla\cdot\mathbf V$ is flux per volume and expansion rate; $\nabla\times\mathbf V$ is vorticity, twice angular velocity.
+- **Integral theorems:** $\oint_C\mathbf V\cdot d\mathbf l=\iint_S(\nabla\times\mathbf V)\cdot\mathbf n\,dS$ (Stokes); $\oiint_S\mathbf V\cdot d\mathbf S=\iiint_{\mathcal V}\nabla\cdot\mathbf V\,dV$ (divergence).
+- **Substantial derivative:** $DT/Dt=\partial T/\partial t+\mathbf V\cdot\nabla T$; steady flow can still accelerate through the convective term.
+- **Continuity:** $\partial\rho/\partial t+\nabla\cdot(\rho\mathbf V)=0$; incompressible implies $\nabla\cdot\mathbf V=0$.
+- **Vorticity and circulation:** $\boldsymbol\zeta=\nabla\times\mathbf V$; $\Gamma=\oint\mathbf V\cdot d\mathbf l$; Kelvin's theorem conserves circulation for inviscid barotropic flow with conservative body forces.
+- **Stream function and potential:** $u=\psi_y$, $v=-\psi_x$ gives incompressibility; $\mathbf V=\nabla\phi$ gives irrotationality; incompressible potential flow satisfies $\nabla^2\phi=0$ and $\nabla^2\psi=0$.
+- **Solution methods:** control-volume balances for devices, differential equations for pointwise fields, analytical solutions for insight, and finite-volume CFD for complex geometry.
+</Synthesis>

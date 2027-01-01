@@ -1,0 +1,457 @@
+export const obliqueSteps = [
+  {
+    op: 'Resolve the upstream velocity into components normal and tangential to the shock',
+    from: String.raw`V_1 \quad\text{inclined at angle }\beta\text{ to the shock}`,
+    to: String.raw`V_{n1}=V_1\sin\beta,\qquad V_{t1}=V_1\cos\beta`,
+    why: String.raw`Choose the shock line as the tangential axis. The upstream velocity vector makes angle $\beta$ with that line, so its component perpendicular to the shock is $V_1\sin\beta$ and its component along the shock is $V_1\cos\beta$. The downstream velocity makes angle $\beta-\theta$ with the shock because the flow has turned toward the shock by $\theta$, giving $V_{n2}=V_2\sin(\beta-\theta)$ and $V_{t2}=V_2\cos(\beta-\theta)$.`,
+  },
+  {
+    op: 'Use tangential momentum and continuity to relate the angles to the density ratio',
+    from: String.raw`V_{t2}=V_{t1},\qquad \rho_1 V_{n1}=\rho_2 V_{n2}`,
+    to: String.raw`\frac{\tan(\beta-\theta)}{\tan\beta}=\frac{\rho_1}{\rho_2}`,
+    why: String.raw`There is no pressure gradient along the shock in a steady inviscid flow, so tangential momentum says the tangential velocity is continuous: $V_{t2}=V_{t1}$. Continuity across the shock gives $\rho_1V_{n1}=\rho_2V_{n2}$, so $V_{n2}/V_{n1}=\rho_1/\rho_2$. Now form the ratio of the tangent of the velocity angle on each side: $\tan(\beta-\theta)=V_{n2}/V_{t2}$ and $\tan\beta=V_{n1}/V_{t1}$. Dividing gives the result, because the tangential velocities cancel.`,
+    identity: String.raw`V_{n2}/V_{t2}=\tan(\beta-\theta),\qquad V_{n1}/V_{t1}=\tan\beta`,
+  },
+  {
+    op: 'Insert the normal-shock density ratio evaluated at the normal Mach number',
+    from: String.raw`\frac{\tan(\beta-\theta)}{\tan\beta}=\frac{\rho_1}{\rho_2}`,
+    to: String.raw`\frac{\tan(\beta-\theta)}{\tan\beta}=\frac{2+(\gamma-1)M_1^2\sin^2\beta}{(\gamma+1)M_1^2\sin^2\beta}`,
+    why: String.raw`The normal component sees a normal shock with upstream Mach number $M_{1n}=V_{n1}/a_1=M_1\sin\beta$. The normal-shock density ratio is $\rho_2/\rho_1=(\gamma+1)M_{1n}^2/[2+(\gamma-1)M_{1n}^2]$. Taking its reciprocal and substituting $M_{1n}=M_1\sin\beta$ gives the displayed expression.`,
+    identity: String.raw`M_{1n}=M_1\sin\beta,\qquad \frac{\rho_2}{\rho_1}=\frac{(\gamma+1)M_{1n}^2}{2+(\gamma-1)M_{1n}^2}`,
+  },
+  {
+    op: 'Expand the tangent of the angle difference and solve for the tangent of theta',
+    from: String.raw`\tan(\beta-\theta)=\tan\beta\,\frac{\rho_1}{\rho_2}`,
+    to: String.raw`\tan\theta=\frac{\tan\beta\left(1-\rho_1/\rho_2\right)}{1+\tan^2\beta\left(\rho_1/\rho_2\right)}`,
+    why: String.raw`Let $t=\tan\beta$ and let $y=\rho_1/\rho_2$. Then $\tan(\beta-\theta)=ty$. The tangent difference identity gives $\tan(\beta-\theta)=(t-\tan\theta)/(1+t\tan\theta)$. Multiplying out gives $ty+t^2y\tan\theta=t-\tan\theta$, so $\tan\theta(1+t^2y)=t(1-y)$, which is the displayed relation. Equivalently, one can invert the identity to write $\tan\theta=(t-ty)/(1+t^2y)$.`,
+    identity: String.raw`\tan(\beta-\theta)=\frac{\tan\beta-\tan\theta}{1+\tan\beta\tan\theta}`,
+  },
+  {
+    op: 'Substitute the density ratio and simplify to the theta-beta-M relation',
+    from: String.raw`\tan\theta=\frac{\tan\beta\left(1-y\right)}{1+\tan^2\beta\,y},\qquad y=\frac{2+(\gamma-1)M_1^2\sin^2\beta}{(\gamma+1)M_1^2\sin^2\beta}`,
+    to: String.raw`\tan\theta=2\cot\beta\,\frac{M_1^2\sin^2\beta-1}{M_1^2(\gamma+\cos 2\beta)+2}`,
+    why: String.raw`First $1-y=[(\gamma+1)M_1^2s^2-2-(\gamma-1)M_1^2s^2]/[(\gamma+1)M_1^2s^2]=2(M_1^2s^2-1)/[(\gamma+1)M_1^2s^2]$, where $s=\sin\beta$ and $c=\cos\beta$. With $t=s/c$, the numerator is $t(1-y)=2(M_1^2s^2-1)/[(\gamma+1)M_1^2sc]$. For the denominator, $1+t^2y=1+[2+(\gamma-1)M_1^2s^2]/[(\gamma+1)M_1^2c^2]=[(\gamma+1)M_1^2c^2+2+(\gamma-1)M_1^2s^2]/[(\gamma+1)M_1^2c^2]$. The bracket in the numerator simplifies to $M_1^2[(\gamma+1)c^2+(\gamma-1)s^2]+2=M_1^2(\gamma+\cos2\beta)+2$. Dividing numerator by denominator cancels $(\gamma+1)M_1^2$ and turns $c/s$ into $\cot\beta$, giving the stated formula.`,
+    identity: String.raw`(\gamma+1)\cos^2\beta+(\gamma-1)\sin^2\beta=\gamma+\cos2\beta`,
+  },
+  {
+    op: 'Read off the limiting angles and the two branches',
+    from: String.raw`\tan\theta=2\cot\beta\,\frac{M_1^2\sin^2\beta-1}{M_1^2(\gamma+\cos 2\beta)+2}`,
+    to: String.raw`\beta=\mu=\sin^{-1}\!\left(\frac{1}{M_1}\right)\ \text{or}\ \beta=\frac{\pi}{2}\quad\text{when}\quad\theta\to 0`,
+    why: String.raw`Set $\theta=0$. The numerator vanishes when $M_1\sin\beta=1$, which is the Mach angle $\beta=\mu$, giving the infinitesimal Mach wave where the shock has zero strength. The same numerator can vanish as $\cot\beta$ does at $\beta=\pi/2$, giving the normal-shock limit. Between these endpoints $\theta(\beta)$ rises to a maximum $\theta_{\max}$ at a unique angle $\beta^*$ and then falls back to zero, so deflections below $\theta_{\max}$ have two roots: the weak shock with $\beta\lt\beta^*$ and the strong shock with $\beta\gt\beta^*$.`,
+  },
+];
+
+<PrereqNote>
+You need the compressible-flow preliminaries of chapter 7 (isentropic relations, Mach angle $\mu=\sin^{-1}(1/M)$, and stagnation ratios) and the normal-shock relations of chapter 8, including the total-pressure ratio and entropy rise. You should be comfortable resolving a velocity into components and using the tangent difference identity. The theta-beta-M and Prandtl-Meyer inversions in this chapter are transcendental, so we solve them numerically with bisection; no closed-form inverse exists, and the interactive sliders perform that root finding for you while you watch the branches move.
+</PrereqNote>
+
+A supersonic flow approaching a wedge cannot pass smoothly around the corner. If the wall turns into the flow, compression waves pile up into an **oblique shock wave**, a planar front inclined to the oncoming stream. If the wall turns away, the gas expands around a convex corner through a smooth fan of Mach waves, accelerating and turning outward without a shock. These two elements, oblique shocks and Prandtl-Meyer expansion fans, are the building blocks of supersonic aerodynamics. They explain why a supersonic airfoil carries shocks on its compression surfaces and fans on its expansion surfaces, and why it experiences wave drag even without viscosity.
+
+The two turning directions are not mirror images. An oblique shock raises static pressure, temperature, and density, slows the flow, and generates entropy, so total pressure falls. A Prandtl-Meyer fan lowers static pressure, temperature, and density, accelerates the flow, and preserves entropy and total pressure. This chapter derives the geometry linking shock angle, deflection angle, and Mach number, integrates the expansion relation, and combines both tools into shock-expansion theory for supersonic wings and wedges.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 9, pp. 626–693.</SourceRef>
+
+## 1. Turning supersonic flow: shocks and fans
+
+Consider a supersonic stream meeting a wedge of half-angle $\theta$. For modest $\theta$ a straight oblique shock attaches at the apex and turns the flow parallel to each face. The shock is inclined at angle $\beta$ to the upstream velocity, between the Mach angle $\mu=\sin^{-1}(1/M_1)$ and $90^\circ$. Downstream the Mach number is $M_2$, pressure and density are higher, and the flow has turned toward the wedge by $\theta$. As $\theta$ grows the shock tilts away from the Mach angle and $M_2$ falls. At a critical deflection $\theta_{\max}$ the weak and strong branches meet; above it no straight attached shock exists and the shock detaches into a curved bow shock.
+
+When the wall turns away by $\theta$, the corner emits a centred fan of Mach waves across which the flow rotates outward. The Mach number increases smoothly from $M_1$ to $M_2$, static pressure, temperature, and density drop, and each infinitesimal wave is a weak isentropic disturbance, so the entire fan is isentropic with constant total pressure and temperature.
+
+<Definition term="Oblique shock wave" symbol="\beta,\quad M_{1n}=M_1\sin\beta">
+An oblique shock wave is a planar compression discontinuity inclined at angle $\beta$ to the upstream supersonic velocity. Across it the tangential velocity component is unchanged, while the normal component obeys the normal-shock relations with upstream Mach number $M_{1n}=M_1\sin\beta$. The flow turns toward the shock by the deflection angle $\theta$, static pressure, density, and temperature rise, entropy increases, and total pressure decreases. The downstream velocity makes angle $\beta-\theta$ with the shock line, so $M_2=M_{2n}/\sin(\beta-\theta)$.
+</Definition>
+
+## 2. Oblique shock geometry and jump conditions
+
+A shock is a surface across which fluxes balance. For a planar shock inclined at angle $\beta$, the tangential direction along the shock sees no pressure gradient and no momentum transfer perpendicular to the surface, so the tangential velocity is continuous: $V_{t1}=V_{t2}=V_1\cos\beta$. Only the normal velocity jumps, exactly as across a normal shock. This single observation reduces the oblique shock problem to the normal shock problem already solved.
+
+<Definition term="Shock angle, deflection angle, and Mach angle" symbol="\beta,\ \theta,\ \mu=\sin^{-1}(1/M)">
+The shock angle $\beta$ is measured between the shock line and the upstream velocity vector. The deflection angle $\theta$ is the angle through which the flow turns across the shock, toward the shock line. The Mach angle $\mu=\sin^{-1}(1/M_1)$ is the angle of an infinitesimal Mach wave; for a weak oblique shock $\beta$ lies between $\mu$ and the detachment angle, while $\beta=90^\circ$ is the normal-shock limit and $\beta\to\mu$ is the vanishing-strength Mach-wave limit.
+</Definition>
+
+Applying the normal-shock formulas with $M_1$ replaced by $M_{1n}=M_1\sin\beta$ gives the oblique shock jump conditions:
+
+$$
+\frac{p_2}{p_1}=1+\frac{2\gamma}{\gamma+1}\left(M_1^2\sin^2\beta-1\right),\qquad \frac{\rho_2}{\rho_1}=\frac{(\gamma+1)M_1^2\sin^2\beta}{2+(\gamma-1)M_1^2\sin^2\beta},
+$$
+
+and the normal component of the downstream Mach number follows from the normal-shock relation
+
+$$
+M_{2n}^2=\frac{1+\frac{\gamma-1}{2}M_{1n}^2}{\gamma M_{1n}^2-\frac{\gamma-1}{2}},\qquad M_2=\frac{M_{2n}}{\sin(\beta-\theta)}.
+$$
+
+The temperature ratio is again $T_2/T_1=(p_2/p_1)/(\rho_2/\rho_1)$, and the total-pressure ratio is $f(M_1\sin\beta)$. A large shock angle can therefore produce strong compression even at modest $M_1$, while $\beta$ near the Mach angle gives $M_{1n}\approx1$ and a vanishingly weak Mach wave. No oblique shock can have $\beta$ below the Mach angle, because then $M_{1n}\lt 1$ and the normal jump would be an expansion shock.
+
+<Definition term="Theta-beta-M relation" symbol="\tan\theta=2\cot\beta\,\frac{M_1^2\sin^2\beta-1}{M_1^2(\gamma+\cos2\beta)+2}">
+The theta-beta-M relation is the trigonometric condition that the flow turns by $\theta$ across an oblique shock of angle $\beta$ in an upstream Mach number $M_1$. It follows from continuity, tangential momentum, and the normal-shock density ratio. For fixed $M_1$ and $\theta$ below the maximum turning angle it has two solutions: the weak shock with smaller $\beta$ and the strong shock with larger $\beta$. At $\theta=\theta_{\max}(M_1)$ the two roots coincide.
+</Definition>
+
+## 3. The theta-beta-M relation
+
+To find the shock angle for a given deflection we need a relation among $M_1$, $\beta$, and $\theta$. It follows from geometry and the normal-shock density ratio alone.
+
+<Derivation title="Deriving the theta-beta-M relation from shock geometry" steps={obliqueSteps} />
+
+The relation is transcendental in $\beta$. At fixed $M_1$ it vanishes at the Mach angle, rises to $\theta_{\max}$ at a unique $\beta^*$, and returns to zero at $90^\circ$. For $\theta$ below $\theta_{\max}$ there are two roots: the **weak** shock at smaller $\beta$ and the **strong** shock at larger $\beta$. The weak shock is the attached solution usually observed on a wedge in open supersonic flow; the strong shock turns the flow through the same angle but gives much higher pressure and subsonic downstream flow, and is selected when back pressure forces it. Above $\theta_{\max}$ the shock detaches.
+
+<InteractiveEquation
+  title="Theta-beta-M relation: weak and strong shock angles solved numerically"
+  formula={String.raw`\tan\theta=2\cot\beta\,\frac{M_1^2\sin^2\beta-1}{M_1^2(\gamma+\cos 2\beta)+2},\qquad M_{1n}=M_1\sin\beta`}
+  symbols={[
+    { symbol: 'M_1', label: 'Upstream Mach number', meaning: 'The first slider sets the supersonic Mach number between 1.05 and 5 with gamma fixed at 1.4.' },
+    { symbol: '\\theta', label: 'Deflection angle', meaning: 'The second slider sets the turning angle in degrees between 0 and 40. If it exceeds the maximum turning angle for the chosen Mach number the shock is detached.' },
+    { symbol: '\\beta_w', label: 'Weak shock angle', meaning: 'Smaller root of the theta-beta-M equation, lying between the Mach angle and the detachment angle. This is the branch usually selected for a wedge in a freestream.' },
+    { symbol: '\\beta_s', label: 'Strong shock angle', meaning: 'Larger root, lying between the detachment angle and 90 degrees. It gives subsonic downstream flow and a stronger pressure jump.' },
+    { symbol: 'M_{1n}', label: 'Normal Mach number', meaning: 'M1 sin beta, the component that actually crosses the shock and enters the normal-shock formulas.' },
+    { symbol: 'M_2', label: 'Downstream Mach number', meaning: 'Computed on the weak branch as M2n divided by sin(beta minus theta), where M2n comes from the normal-shock relation at M1n.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Upstream Mach number M₁', min: 1.05, max: 5, step: 0.01, defaultValue: 2, format: (v) => v.toFixed(2) },
+    { key: 'theta', label: 'Deflection angle θ', min: 0, max: 40, step: 0.5, defaultValue: 15, unit: '°', format: (v) => v.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const M = v.M;
+    const theta = (v.theta * Math.PI) / 180;
+    const mu = Math.asin(1 / M);
+    const thetaOf = (b) => {
+      const sb = Math.sin(b);
+      return Math.atan((2 / Math.tan(b)) * (M * M * sb * sb - 1) / (M * M * (g + Math.cos(2 * b)) + 2));
+    };
+    let lo = mu + 1e-8;
+    let hi = Math.PI / 2 - 1e-8;
+    for (let i = 0; i < 80; i++) {
+      const m1 = lo + (hi - lo) / 3;
+      const m2 = hi - (hi - lo) / 3;
+      if (thetaOf(m1) < thetaOf(m2)) lo = m1;
+      else hi = m2;
+    }
+    const bmax = 0.5 * (lo + hi);
+    const thmax = thetaOf(bmax);
+    const muDeg = (mu * 180) / Math.PI;
+    if (theta > thmax + 1e-9) {
+      return [
+        { label: 'Mach angle μ = sin⁻¹(1/M₁)', value: muDeg.toFixed(2) + '°' },
+        { label: 'Maximum turning θmax(M₁)', value: ((thmax * 180) / Math.PI).toFixed(2) + '°', tone: 'accent' },
+        { label: 'Status', value: 'Detached shock: no straight oblique shock attaches. Raise M₁ or reduce θ.', tone: 'red' },
+      ];
+    }
+    let l = mu;
+    let h = bmax;
+    for (let i = 0; i < 80; i++) {
+      const m = 0.5 * (l + h);
+      if (thetaOf(m) < theta) l = m;
+      else h = m;
+    }
+    const bw = 0.5 * (l + h);
+    l = bmax;
+    h = Math.PI / 2 - 1e-10;
+    for (let i = 0; i < 80; i++) {
+      const m = 0.5 * (l + h);
+      if (thetaOf(m) > theta) l = m;
+      else h = m;
+    }
+    const bs = 0.5 * (l + h);
+    const calc = (b) => {
+      const M1n = M * Math.sin(b);
+      const p = 1 + (2 * g / (g + 1)) * (M1n * M1n - 1);
+      const M2n = Math.sqrt((1 + 0.2 * M1n * M1n) / (1.4 * M1n * M1n - 0.2));
+      const M2 = M2n / Math.sin(b - theta);
+      const p02 = Math.pow(((g + 1) * M1n * M1n) / ((g - 1) * M1n * M1n + 2), g / (g - 1)) * Math.pow((g + 1) / (2 * g * M1n * M1n - (g - 1)), 1 / (g - 1));
+      return { M1n, p, M2, p02 };
+    };
+    const wk = calc(bw);
+    const st = calc(bs);
+    return [
+      { label: 'Weak shock angle β_w', value: ((bw * 180) / Math.PI).toFixed(2) + '°', tone: 'green' },
+      { label: 'Strong shock angle β_s', value: ((bs * 180) / Math.PI).toFixed(2) + '°' },
+      { label: 'Normal Mach M₁ sin β_w', value: wk.M1n.toFixed(3), tone: 'accent' },
+      { label: 'Downstream Mach M₂ (weak)', value: wk.M2.toFixed(3) },
+      { label: 'Pressure ratio p₂/p₁ (weak)', value: wk.p.toFixed(3) },
+      { label: 'Total-pressure ratio p₀₂/p₀₁ (weak)', value: wk.p02.toFixed(4) },
+      { label: 'Maximum turning θmax(M₁)', value: ((thmax * 180) / Math.PI).toFixed(2) + '°' },
+    ];
+  }}
+  note="At the defaults M₁ = 2 and θ = 15°, the weak shock angle is 45.34°, the strong shock angle is 79.83°, the weak normal Mach is 1.423, the weak downstream Mach is 1.446, p₂/p₁ is 2.195 on the weak branch, p₀₂/p₀₁ is 0.9524, and θmax is 22.97°. Slide θ to 0° to recover the Mach wave β = 30° on the weak branch and the normal shock β = 90° on the strong branch. Raise θ past 23° to see the detached message, or raise M₁ to 3 at θ = 15° to get β_w = 32.24° and a weaker shock."
+/>
+
+The readout rewards exploration. At $M_1=2$ the maximum turning angle is $22.97^\circ$ at $\beta^*=64.67^\circ$. At $\theta=15^\circ$ the weak shock has $\beta=45.34^\circ$, $M_{1n}=1.423$, $p_2/p_1=2.195$, $p_{02}/p_{01}=0.9524$, and supersonic downstream Mach $M_2=1.446$. The strong shock has $\beta=79.83^\circ$, $M_{1n}=1.969$, $p_2/p_1=4.355$, $p_{02}/p_{01}=0.7355$, and subsonic $M_2=0.644$. At $M_1=1.5$ the maximum turning angle is only $12.11^\circ$, so a $15^\circ$ wedge already detaches; at $M_1=3$ the maximum rises to $34.07^\circ$.
+
+<Definition term="Detached shock and maximum deflection" symbol="\theta_{\max}(M_1)">
+For each upstream Mach number $M_1\gt 1$ the theta-beta-M relation has a maximum turning angle $\theta_{\max}(M_1)$. A sharp wedge or compression corner whose turning angle exceeds $\theta_{\max}$ cannot support an attached straight oblique shock. Instead the shock detaches and becomes a curved bow shock standing upstream, with a subsonic region behind its strongest part near the stagnation streamline. The stand-off distance grows with deflection and with bluntness.
+</Definition>
+
+## 4. Prandtl-Meyer expansion waves
+
+Now turn the wall away from the flow. A supersonic stream of Mach number $M_1$ runs along a wall that bends downward through a small angle $d\theta$. Each Mach wave emitted at the corner is an infinitesimal isentropic disturbance that turns the velocity slightly and changes the local Mach number. Let one wave make angle $\mu$ with the flow. Its normal velocity component is $V\sin\mu$, which equals the sound speed $a$ because $\sin\mu=1/M$. Resolving the small velocity change parallel and perpendicular to the wave and using the isentropic relation between velocity and Mach number gives
+
+$$
+d\theta = \frac{\sqrt{M^2-1}}{1+\frac{\gamma-1}{2}M^2}\,\frac{dV}{V} = \frac{\sqrt{M^2-1}}{M\left(1+\frac{\gamma-1}{2}M^2\right)}\,dM.
+$$
+
+Integrating from the sonic state $M=1$, where the turning angle is defined to be zero, gives the **Prandtl-Meyer function**
+
+$$
+\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\tan^{-1}\sqrt{\frac{\gamma-1}{\gamma+1}\left(M^2-1\right)}-\tan^{-1}\sqrt{M^2-1}.
+$$
+
+For air with $\gamma=1.4$ this is $\nu(M)=\sqrt{6}\tan^{-1}\sqrt{(M^2-1)/6}-\tan^{-1}\sqrt{M^2-1}$, in radians. At $M=1$ the function is zero; at $M=2$ it is $26.3798^\circ$; at $M=3$ it is $49.7573^\circ$; as $M\to\infty$ it approaches $(\sqrt{6}-1)\times 90^\circ=130.4541^\circ$, so even infinite Mach number has a finite turning capacity.
+
+<Definition term="Prandtl-Meyer function" symbol="\nu(M)">
+The Prandtl-Meyer function $\nu(M)$ is the accumulated isentropic turning angle of a supersonic stream accelerated from Mach one to Mach $M$ through an expansion fan. It is monotone increasing in $M$, equals zero at $M=1$, and has a finite limiting value $(\sqrt{(\gamma+1)/(\gamma-1)}-1)\pi/2$ as $M$ tends to infinity. Because the inverse relation has no elementary closed form, downstream Mach numbers are found numerically or from tables.
+</Definition>
+
+Across an expansion fan that turns the flow through angle $\theta$, the upstream and downstream Mach numbers satisfy
+
+$$
+\nu(M_2)=\nu(M_1)+\theta.
+$$
+
+Once $M_2$ is found, the flow is isentropic between the upstream and downstream states, so the stagnation temperature and pressure are unchanged and the static ratios follow from the isentropic formulas:
+
+$$
+\frac{T_2}{T_1}=\frac{1+\frac{\gamma-1}{2}M_1^2}{1+\frac{\gamma-1}{2}M_2^2},\qquad \frac{p_2}{p_1}=\left(\frac{T_2}{T_1}\right)^{\gamma/(\gamma-1)},\qquad \frac{\rho_2}{\rho_1}=\left(\frac{T_2}{T_1}\right)^{1/(\gamma-1)}.
+$$
+
+The wave angle varies continuously from $\mu_1=\sin^{-1}(1/M_1)$ at the upstream edge to $\mu_2=\sin^{-1}(1/M_2)$ at the downstream edge. Because the fan is isentropic, $p_{02}/p_{01}=1$ and $T_{02}=T_{01}$, in sharp contrast to the oblique shock.
+
+<InteractiveEquation
+  title="Prandtl-Meyer expansion: turning angle, downstream Mach, and isentropic ratios"
+  formula={String.raw`\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\tan^{-1}\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\tan^{-1}\sqrt{M^2-1},\qquad \nu(M_2)=\nu(M_1)+\theta`}
+  symbols={[
+    { symbol: '\\nu(M)', label: 'Prandtl-Meyer function', meaning: 'Accumulated turning angle in radians for isentropic acceleration from Mach one to M; the readout displays it in degrees.' },
+    { symbol: 'M_1', label: 'Upstream Mach number', meaning: 'Set by the first slider from 1.05 to 5 with gamma fixed at 1.4.' },
+    { symbol: '\\theta', label: 'Turning angle', meaning: 'Expansion angle set by the second slider from 0 to 50 degrees. The downstream function value is nu(M1) + theta.' },
+    { symbol: 'M_2', label: 'Downstream Mach number', meaning: 'Root of nu(M2) = nu(M1) + theta found by bisection; it is larger than M1 whenever theta is positive.' },
+    { symbol: 'p_2/p_1', label: 'Static-pressure ratio', meaning: 'Isentropic ratio based on the stagnation temperature, which is constant through the expansion fan. It is less than one for a positive expansion turn.' },
+    { symbol: 'T_2/T_1', label: 'Static-temperature ratio', meaning: 'Ratio of 1 + 0.2 M1² to 1 + 0.2 M2² because total temperature is constant.' },
+    { symbol: '\\mu_2', label: 'Downstream Mach angle', meaning: 'Inverse sine of 1/M2; it decreases as the flow accelerates through the fan.' },
+  ]}
+  controls={[
+    { key: 'M1', label: 'Upstream Mach number M₁', min: 1.05, max: 5, step: 0.01, defaultValue: 2, format: (v) => v.toFixed(2) },
+    { key: 'theta', label: 'Turning angle θ', min: 0, max: 50, step: 0.5, defaultValue: 15, unit: '°', format: (v) => v.toFixed(1) },
+  ]}
+  readout={(v) => {
+    const nu = (M) => Math.sqrt(6) * Math.atan(Math.sqrt((M * M - 1) / 6)) - Math.atan(Math.sqrt(M * M - 1));
+    const deg = (x) => (x * 180) / Math.PI;
+    const n1 = nu(v.M1);
+    const n2 = n1 + (v.theta * Math.PI) / 180;
+    const nuMax = (Math.sqrt(6) - 1) * Math.PI / 2;
+    if (n2 >= nuMax) {
+      return [
+        { label: 'Prandtl-Meyer function ν(M₁)', value: deg(n1).toFixed(2) + '°', tone: 'accent' },
+        { label: 'Maximum function ν∞', value: deg(nuMax).toFixed(2) + '°' },
+        { label: 'Status', value: 'Turning exceeds the maximum Prandtl-Meyer angle for gamma = 1.4.', tone: 'red' },
+      ];
+    }
+    let lo = 1;
+    let hi = 200;
+    for (let i = 0; i < 120; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (nu(mid) < n2) lo = mid;
+      else hi = mid;
+    }
+    const M2 = 0.5 * (lo + hi);
+    const t1 = 1 + 0.2 * v.M1 * v.M1;
+    const t2 = 1 + 0.2 * M2 * M2;
+    const Tr = t1 / t2;
+    return [
+      { label: 'ν(M₁)', value: deg(n1).toFixed(2) + '°' },
+      { label: 'Downstream Mach M₂', value: M2.toFixed(4), tone: 'green' },
+      { label: 'ν(M₂) = ν(M₁) + θ', value: deg(n2).toFixed(2) + '°', tone: 'accent' },
+      { label: 'Temperature ratio T₂/T₁', value: Tr.toFixed(4) },
+      { label: 'Pressure ratio p₂/p₁', value: Math.pow(Tr, 3.5).toFixed(4) },
+      { label: 'Density ratio ρ₂/ρ₁', value: Math.pow(Tr, 2.5).toFixed(4) },
+      { label: 'Downstream Mach angle μ₂', value: deg(Math.asin(1 / M2)).toFixed(2) + '°' },
+    ];
+  }}
+  note="At the defaults M₁ = 2 and θ = 15°, ν(M₁) = 26.38°, M₂ = 2.5984, ν(M₂) = 41.38°, T₂/T₁ = 0.7658, p₂/p₁ = 0.3931, ρ₂/ρ₁ = 0.5133, and μ₂ = 22.63°. Set θ = 0 to see M₂ = M₁ and all ratios equal to 1. Raise θ to 30° to get M₂ = 3.3683 and p₂/p₁ = 0.1239; at M₁ = 3 and θ = 20°, M₂ = 4.3183 and p₂/p₁ = 0.1597. Total pressure stays constant throughout."
+/>
+
+The contrast with the oblique shock at the same turning angle is striking. At $M_1=2$ and $\theta=15^\circ$, a weak oblique shock raises static pressure by the factor $2.195$ and drops total pressure to $0.9524$, whereas an expansion fan lowers static pressure to $0.3931$ of its upstream value, accelerates the flow to Mach $2.598$, and preserves total pressure exactly.
+
+<Definition term="Prandtl-Meyer expansion fan" symbol="\nu(M_2)=\nu(M_1)+\theta">
+A Prandtl-Meyer expansion fan is a centered, continuous fan of Mach waves generated by a supersonic stream turning away from itself around a convex corner. The flow is isentropic through the fan: total pressure and total temperature are unchanged while Mach number increases, static pressure, temperature, and density decrease, and the velocity turns through the angle $\theta=\nu(M_2)-\nu(M_1)$. For a curved wall the expansion can be computed as a succession of infinitesimal turns using the same differential relation.
+</Definition>
+
+## 5. Shock-expansion theory and supersonic airfoils
+
+Oblique shocks and expansion fans combine into **shock-expansion theory**. At each compression corner an oblique shock turns the flow parallel to the new surface and sets a new pressure and Mach number; at each convex corner a Prandtl-Meyer fan turns the flow away, accelerates it, and lowers the pressure. Between corners the flow is uniform, so each flat panel carries constant pressure. Integrating panel pressures gives lift and drag while neglecting viscosity, boundary layers, and interactions between waves from different corners. The method captures the leading-order supersonic pressure field and explains wave drag.
+
+<Definition term="Shock-expansion theory" symbol="C_l,\ C_d\text{ from panel pressures}">
+Shock-expansion theory computes supersonic airfoil or wedge loads by applying oblique-shock jump conditions at compression corners and Prandtl-Meyer expansions at convex corners, assuming uniform flow over each flat panel and inviscid gas with constant gamma. Panel pressures are integrated to obtain lift and drag. It predicts nonzero drag on a symmetric airfoil at zero angle of attack, the wave drag, because compression surfaces have higher pressure than expansion surfaces.
+</Definition>
+
+The simplest illustration is a flat plate at small angle of attack $\alpha$. The lower surface forms an oblique shock and the upper surface an expansion fan. Their pressure difference produces lift, while the pressure component parallel to the free stream produces drag. Linearizing both wave relations for small $\alpha$ gives $C_l\approx 4\alpha/\sqrt{M_\infty^2-1}$ and $C_d\approx 4\alpha^2/\sqrt{M_\infty^2-1}$, with $\alpha$ in radians. A symmetric wedge or diamond airfoil of half-angle $\varepsilon$ has wave drag proportional to $\varepsilon^2$ even at zero lift because both forward-facing panels carry high pressure. This is why supersonic airfoils are thin and sharply pointed, and why wave drag rises rapidly near Mach 1 through the factor $(M_\infty^2-1)^{-1/2}$.
+
+<AerodynamicsExplorer mode="shock" title="Strong-shock limit: normal shock reference" subtitle="Slide the normal-shock Mach number to see the beta = 90 degree limit that sets the maximum compression behind an oblique shock." />
+
+The lab above shows the normal-shock tab, which is the $\beta=90^\circ$ strong-shock limit of the oblique shock relations. At the default $M_1=2$ it reads $p_2/p_1=4.500$, $T_2/T_1=1.688$, $\rho_2/\rho_1=2.667$, and $M_2=0.5774$. Compare the weak oblique shock at $M_1=2$, $\theta=15^\circ$ ($p_2/p_1=2.195$, $M_2=1.446$) and the strong oblique shock ($\beta=79.83^\circ$, $p_2/p_1=4.355$, $M_2=0.644$). As $\beta$ approaches $90^\circ$, the strong branch approaches the normal shock. Drag the slider to $M_1=3$ to see the normal shock pressure ratio reach $10.333$ and total-pressure ratio fall to $0.3283$, then reset to $M_1=2$. The strong branch always lies between the weak branch and the normal shock at the same upstream Mach number.
+
+<WorkedExample title="A Mach 2 stream through a 15-degree compression corner and back" difficulty="Advanced">
+
+A uniform Mach 2 stream of air passes over a sharp compression corner that turns it by $15^\circ$, then over a convex corner that turns it back by $15^\circ$ to its original direction. Find the Mach number, pressure, and total pressure after each turn, and compare the final state with the initial state. Take $\gamma=1.4$.
+
+<Step n={1} title="Solve the theta-beta-M relation for the compression corner">
+For $M_1=2$ and $\theta=15^\circ$, the weak-shock root of the theta-beta-M relation is $\beta=45.3436^\circ$. The normal Mach number is $M_{1n}=2\sin45.3436^\circ=1.4227$. The normal-shock pressure ratio is $p_2/p_1=1+1.1667(1.4227^2-1)=2.1947$. The normal downstream Mach is $M_{2n}=\sqrt{(1+0.2\times1.4227^2)/(1.4\times1.4227^2-0.2)}=0.7303$, so $M_2=M_{2n}/\sin(45.3436^\circ-15^\circ)=0.7303/0.5052=1.4457$. The total-pressure ratio of this shock is $p_{02}/p_{01}=0.9524$.
+</Step>
+
+<Step n={2} title="Start the expansion fan from the post-shock state">
+The expansion corner turns the flow back by $15^\circ$ from $M_2=1.4457$. The Prandtl-Meyer function at this Mach number is $\nu(M_2)=10.3131^\circ$. The downstream value must be $\nu(M_3)=10.3131^\circ+15^\circ=25.3131^\circ$. Solving $\nu(M_3)=25.3131^\circ$ numerically gives $M_3=1.9615$.
+</Step>
+
+<Step n={3} title="Compute the isentropic expansion ratios">
+Because the expansion fan is isentropic, $T_{03}=T_{02}$ and $p_{03}=p_{02}$. The static temperature ratio across the fan is $T_3/T_2=[1+0.2(1.4457)^2]/[1+0.2(1.9615)^2]=1.4180/1.7695=0.8014$. The pressure ratio is $p_3/p_2=(0.8014)^{3.5}=0.4607$. Therefore the overall static pressure ratio is $p_3/p_1=2.1947\times0.4607=1.0111$.
+</Step>
+
+<Step n={4} title="Compare the final and initial states">
+The expansion fan preserves total pressure, so the final stagnation pressure is still $p_{03}=0.9524\,p_{01}$; the entropy rise comes entirely from the shock. The final Mach number is $1.9615$, slightly below the initial Mach 2, and the final static pressure is $1.0111$ times its initial value. The flow returns to its original direction with higher entropy and slightly lower stagnation pressure, and the compression corner has done net wave drag work on the stream.
+</Step>
+
+</WorkedExample>
+
+## 6. Where intuition slips
+
+The most important warning is geometric: the theta-beta-M relation does not always have a solution. When the requested turning exceeds $\theta_{\max}(M_1)$, the shock detaches and becomes curved; the attached-shock formulas no longer describe the flow.
+
+<Counterexample title="A 30-degree wedge at Mach 2 has no attached oblique shock">
+At $M_1=2$ the maximum turning angle is $\theta_{\max}=22.97^\circ$ at $\beta^*=64.67^\circ$. A $30^\circ$ wedge lies far above that limit. The theta-beta-M equation has no real root for $\theta=30^\circ$: the weak and strong branches have already met and vanished, and forcing a solver returns nonsense. In the flow a curved bow shock stands upstream of the wedge, detached from the apex, with a subsonic region behind its centre. The same failure occurs at $M_1=1.5$ for $\theta=15^\circ$, since $\theta_{\max}(1.5)=12.11^\circ$. Attached theory applies only to a straight shock below $\theta_{\max}$.
+</Counterexample>
+
+<Misconception belief="An expansion fan is just an oblique shock with a negative deflection angle, so it also loses total pressure and raises entropy.">
+The two processes are not mirror images. An oblique shock is a sudden compression; it raises static pressure, temperature, and density, lowers Mach number, and increases entropy, so total pressure falls. A centred expansion fan is a continuous succession of infinitesimal Mach waves; it lowers static pressure, temperature, and density, raises Mach number, and is isentropic, so entropy and total pressure are constant. Compression cannot be smooth and isentropic in steady supersonic flow because its Mach waves converge and coalesce into a shock; expansion waves diverge into a continuous simple wave.
+</Misconception>
+
+## 7. Why compression shocks and expansion fans behave differently
+
+<Why question="Why does supersonic compression collect into a shock while supersonic expansion spreads into a smooth fan?">
+  <WhyLevel title="Intuition: waves that catch up versus waves that run away" depth={1}>
+    In a supersonic stream Mach waves lean downstream at the local Mach angle. When the wall turns into the flow, each new compression wave is generated behind earlier ones in a region where the flow slows and heats. The waves are oriented so that later ones catch up with earlier ones, and the compression piles into a single steep front: a shock. When the wall turns away, each new expansion wave finds the flow faster and cooler, and the waves diverge into a continuous fan around the corner. A shock is waves merging like cars into a jam; a fan is traffic dispersing as lanes open.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: characteristics and the sign of turning" depth={2}>
+    Steady supersonic flow is hyperbolic, with Mach waves as characteristics inclined at $\mu=\sin^{-1}(1/M)$. For irrotational flow the compatibility relation along a characteristic is $d\theta=\pm\sqrt{M^2-1}\,dV/[V(1+((\gamma-1)/2)M^2)]$. An expansion requires $dV\gt 0$, so Mach number rises, $\mu$ decreases, and the fan characteristics rotate apart; integration gives the Prandtl-Meyer function. A compression requires $dV\lt 0$, so characteristics of one family rotate toward each other and intersect at a finite distance. Beyond that point the smooth solution fails, and the Rankine-Hugoniot shock replaces it, selected by the entropy condition.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: simple waves, shock polar, and the entropy condition" depth={3}>
+    A centred expansion fan is a simple wave of the Euler equations: one family of characteristics consists of straight lines through the corner and the other carries constant Riemann invariants. Isentropy makes $p/\rho^{\gamma}$ constant and reduces the energy equation to the Prandtl-Meyer integral. For compression the smooth solution develops a caustic where gradients become infinite. The shock polar supplies the alternative: the locus of downstream velocity vectors satisfying the Rankine-Hugoniot conditions for a given $M_1$. Its tangent point at $\theta=0$ is the Mach wave, its maximum deflection is $\theta_{\max}$, and its weak and strong branches meet there. The entropy or Lax condition selects compressive jumps and excludes expansion shocks.
+  </WhyLevel>
+  <WhyLevel title="Research connections: from Busemann flow to hypersonic vehicles" depth={4}>
+    The interplay of shocks and fans is a design language. Busemann flow uses centred isentropic compression or expansion to focus characteristics and produce uniform supersonic flow with minimal entropy production, and the Busemann biplane cancels wave drag by arranging shocks and expansions to interfere destructively. Supersonic inlets use oblique shock ramps to compress air with acceptable pressure recovery; waveriders are named for the shock attached to the leading edge that confines high pressure beneath the vehicle. Underexpanded jets form shock diamonds from alternating fans and shocks, while shock-boundary-layer and shock-shock interactions remain active research areas. Godunov-type schemes, WENO reconstruction, and shock fitting are built to capture both smooth fans and sharp shocks. At hypersonic speeds, real-gas chemistry and radiation modify the jump conditions, but the geometric distinction between converging compression and diverging expansion remains.
+  </WhyLevel>
+</Why>
+
+<Intuition>
+Imagine a road that narrows suddenly versus one that widens smoothly. On the narrowing side, cars bunch up almost instantly and lost momentum is not recovered. On the widening side, cars spread apart gradually into open space. Turning into the flow is the narrowing road: Mach waves converge into an oblique shock that raises pressure and destroys total pressure. Turning away is the widening road: Mach waves spread into a Prandtl-Meyer fan that lowers pressure and accelerates the gas without loss. The pressure difference between the two sides of a supersonic wing produces lift, and the net drag along the flow is the price of irreversible compression.
+</Intuition>
+
+<Rigor>
+The oblique-shock relations assume a steady, planar, attached shock in a calorically perfect gas with constant $\gamma$, uniform inviscid upstream flow, and no heat transfer or body forces. Tangential velocity is continuous and the normal component satisfies the Rankine-Hugoniot conditions. Roots of the theta-beta-M relation must be filtered physically: the weak branch is usually selected for an isolated wedge, the strong branch when back pressure demands it, and no attached solution exists above $\theta_{\max}$. Prandtl-Meyer theory assumes steady, irrotational, isentropic supersonic flow with constant $\gamma$; expansions are continuous only for turning away from the flow, and $\nu(M)$ has a finite maximum of $130.45^\circ$ for $\gamma=1.4$. Real flows add viscous boundary layers, shock-boundary-layer interaction, wave reflections, finite-span effects, and high-temperature chemistry. Shock-expansion theory is a leading-order inviscid method, exact for an isolated sharp corner in a perfect gas but approximate for complete configurations.
+</Rigor>
+
+## 8. Research and engineering connections
+
+<Research>
+Oblique shocks and expansion fans organize supersonic and hypersonic engineering. Supersonic inlets compress air through oblique shock ramps because a single normal shock at high Mach number would destroy too much stagnation pressure. Waveriders and Busemann geometries use shock-expansion cancellation to reduce wave drag, while low-boom aircraft shape their bodies to control how shocks and expansions coalesce into the ground signature. Prandtl-Meyer theory explains Mach diamonds in underexpanded jets and rocket plumes. Shock-shock and shock-boundary-layer interactions govern separation, unsteady loads, and heating on control surfaces, and shock reflection puzzles such as the von Neumann paradox remain active research topics. Computational aerodynamics uses shock-expansion and method-of-characteristics solutions as verification baselines, while adjoint optimization and surrogate models explore inlet and waverider shapes over wide Mach ranges. At hypersonic speeds, thermochemical nonequilibrium, radiation, and ablation must be added to the inviscid wave picture.
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="aero-ch9-1-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.1947}
+  tolerance={0.005}
+  unit="dimensionless"
+  hints={[
+    'First solve the theta-beta-M relation for the weak shock angle beta at M1 = 2 and theta = 15 degrees; the weak root is about 45.34 degrees.',
+    'Compute the normal Mach number M1n = M1 sin beta, which is about 1.4227.',
+    'Apply the normal-shock pressure ratio 1 + 2 gamma (M1n² - 1)/(gamma + 1) with gamma = 1.4.',
+  ]}
+  solution={'For $M_1=2$ and $\\theta=15^\\circ$, the theta-beta-M relation has weak root $\\beta=45.3436^\\circ$. The normal component is $M_{1n}=2\\sin45.3436^\\circ=1.4227$. The pressure ratio across the oblique shock equals the normal-shock pressure ratio at $M_{1n}$: $p_2/p_1=1+1.1667(1.4227^2-1)=1+1.1667(1.0240)=2.1947$. As a check, the weak downstream Mach number is $M_2=1.4457$ and the total-pressure ratio is $p_{02}/p_{01}=0.9524$.'}
+  wrongAnswers={[
+    { value: 4.5, explanation: 'This is the normal-shock pressure ratio at M1 = 2 using the full Mach number instead of the normal component M1 sin beta. The oblique shock only compresses the normal component, which is 1.4227 here.' },
+    { value: 4.3546, explanation: 'This is the pressure ratio on the strong oblique shock branch at the same M1 and theta, where beta is 79.83 degrees and M1n = 1.969. The weak branch gives 2.1947.' },
+    { value: 0.3931, explanation: 'This is the static pressure ratio for an isentropic expansion through 15 degrees from Mach 2, not a compression shock. Expanding the flow lowers static pressure.' },
+  ]}
+>
+A Mach 2 stream of air turns through a 15-degree compression corner, producing a weak oblique shock. Compute the static-pressure ratio $p_2/p_1$ across the shock. Give the answer to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch9-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.5984}
+  tolerance={0.005}
+  unit="dimensionless"
+  hints={[
+    'Evaluate the Prandtl-Meyer function at M1 = 2; for gamma = 1.4 it is about 26.38 degrees.',
+    'An expansion through 15 degrees requires nu(M2) = nu(M1) + 15 degrees, about 41.38 degrees.',
+    'The Prandtl-Meyer function is monotone, so bisect on M between 1 and 4 until nu(M) matches 41.38 degrees.',
+  ]}
+  solution={'With $\\gamma=1.4$, $\\nu(M)=\\sqrt{6}\\tan^{-1}\\sqrt{(M^2-1)/6}-\\tan^{-1}\\sqrt{M^2-1}$. At $M_1=2$, $\\nu(2)=26.3798^\\circ$. The expansion fan turns the flow by $15^\\circ$, so $\\nu(M_2)=26.3798^\\circ+15^\\circ=41.3798^\\circ$. Solving numerically gives $M_2=2.5984$. The corresponding isentropic pressure ratio is $p_2/p_1=[(1+0.2\\times4)/(1+0.2\\times2.5984^2)]^{3.5}=0.3931$, confirming that the expansion lowers static pressure while accelerating the flow.'}
+  wrongAnswers={[
+    { value: 2.0, explanation: 'This assumes the Mach number is unchanged by the turn. A Prandtl-Meyer expansion accelerates the flow, so M2 must exceed M1 when the turning angle is positive.' },
+    { value: 1.4457, explanation: 'This is the downstream Mach number after a 15-degree oblique shock at Mach 2, not after an expansion. A shock decelerates the flow while an expansion accelerates it.' },
+    { value: 3.3683, explanation: 'This is the downstream Mach number for a 30-degree expansion from Mach 2. The specified turning angle here is 15 degrees, not 30.' },
+  ]}
+>
+A Mach 2 stream of air expands isentropically through a Prandtl-Meyer fan that turns it by 15 degrees. Compute the downstream Mach number $M_2$. Give the answer to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch9-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The shock raises static pressure and entropy and lowers total pressure, while the expansion lowers static pressure and keeps entropy and total pressure constant.',
+    'Both raise static pressure and lower the Mach number.',
+    'Both are isentropic but turn the flow in opposite directions.',
+    'The shock lowers total temperature while the expansion preserves total temperature.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Only the oblique shock raises static pressure and slows the flow. The expansion fan lowers static pressure and increases the Mach number as the flow accelerates.',
+    2: 'The oblique shock is not isentropic: entropy rises and total pressure falls. Only the Prandtl-Meyer expansion is isentropic.',
+    3: 'An adiabatic oblique shock preserves total temperature just as the expansion does; the difference is that the shock also loses total pressure while the expansion keeps it constant.',
+  }}
+  hints={[
+    'Compare the jump conditions for an oblique shock with the isentropic relations for a Prandtl-Meyer fan.',
+    'Ask which process generates entropy and which one keeps total pressure constant.',
+  ]}
+  solution={'A weak oblique shock is a compressive discontinuity. It raises static pressure, temperature, and density, lowers Mach number, and generates entropy, so total pressure falls while total temperature is unchanged for a calorically perfect gas. A Prandtl-Meyer expansion fan is a continuous isentropic process: static pressure, temperature, and density fall, Mach number rises, and both entropy and total pressure remain constant. Therefore option A is correct.'}
+>
+Which statement correctly contrasts a weak oblique shock with a Prandtl-Meyer expansion fan turning the same supersonic flow?
+</Exercise>
+
+<Exercise
+  id="aero-ch9-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Resolve the upstream velocity into components normal and tangential to the shock: Vn1 = V1 sin beta and Vt1 = V1 cos beta.',
+    'Tangential momentum gives Vt2 = Vt1 because there is no pressure gradient along the shock. Continuity gives rho1 Vn1 = rho2 Vn2.',
+    'Downstream, the velocity makes angle beta minus theta with the shock, so tan(beta - theta) = Vn2/Vt2. Divide by tan beta = Vn1/Vt1.',
+  ]}
+  solution={'Let the shock line define the tangential direction. Upstream, $V_{n1}=V_1\\sin\\beta$ and $V_{t1}=V_1\\cos\\beta$, so $\\tan\\beta=V_{n1}/V_{t1}$. Downstream, the flow has turned toward the shock by $\\theta$, so the velocity makes angle $\\beta-\\theta$ with the shock and $\\tan(\\beta-\\theta)=V_{n2}/V_{t2}$. Because there is no pressure gradient along the shock in steady inviscid flow, tangential momentum is conserved and $V_{t2}=V_{t1}$. Continuity across the shock gives $\\rho_1V_{n1}=\\rho_2V_{n2}$, hence $V_{n2}/V_{n1}=\\rho_1/\\rho_2$. Dividing the two tangent relations gives $\\tan(\\beta-\\theta)/\\tan\\beta=(V_{n2}/V_{t2})/(V_{n1}/V_{t1})=(V_{n2}/V_{n1})(V_{t1}/V_{t2})=\\rho_1/\\rho_2$. Substituting the normal-shock density ratio at $M_{1n}=M_1\\sin\\beta$ then leads to the theta-beta-M relation.'}
+>
+For an oblique shock inclined at angle $\beta$ to the upstream velocity, show that the tangential velocity is unchanged and derive the relation $\tan(\beta-\theta)/\tan\beta=\rho_1/\rho_2$ for the deflection angle $\theta$.
+</Exercise>
+
+## 10. Synthesis
+
+Supersonic flow turning is governed by two complementary wave structures. An oblique shock is a thin compression discontinuity inclined at angle $\beta$. Tangential velocity is continuous and the normal component obeys the normal-shock relations at $M_{1n}=M_1\sin\beta$. Static pressure, density, and temperature rise, the flow turns toward the shock by $\theta$, entropy increases, and stagnation pressure falls while stagnation temperature stays constant. The theta-beta-M relation links $M_1$, $\beta$, and $\theta$; below $\theta_{\max}$ it has weak and strong branches, and above it the shock detaches. The branches and the normal-shock limit provide checks on any calculation.
+
+A Prandtl-Meyer expansion fan turns the flow the other way around a convex corner. Mach waves spread into a continuous centred fan that accelerates the flow isentropically. The function $\nu(M)$ integrates the turning relation and satisfies $\nu(M_2)=\nu(M_1)+\theta$; for air $\nu(2)=26.3798^\circ$ and the maximum is $130.4541^\circ$. Static pressure, temperature, and density fall, Mach number rises, and entropy and total pressure stay constant. Smooth isentropic compression is impossible in steady supersonic flow because Mach waves converge into a shock.
+
+Combining the two gives shock-expansion theory. Flat panels joined by compression and convex corners carry uniform pressures whose integration gives lift and wave drag for supersonic airfoils, wedges, and inlet ramps. The asymmetry between shock compression and fan expansion is the source of wave drag and total-pressure loss in supersonic flight. The next chapter combines these wave relations with quasi-one-dimensional area-Mach theory to analyze nozzles, diffusers, and supersonic wind tunnels.
+
+<Synthesis title="Chapter 9 at a glance">
+- **Oblique shock:** tangential velocity is continuous; normal component obeys normal-shock relations at $M_{1n}=M_1\sin\beta$; $p_2/p_1=1+2\gamma(M_{1n}^2-1)/(\gamma+1)$ and $M_2=M_{2n}/\sin(\beta-\theta)$.
+- **Theta-beta-M:** $\tan\theta=2\cot\beta(M_1^2\sin^2\beta-1)/(M_1^2(\gamma+\cos2\beta)+2)$; weak and strong branches exist below $\theta_{\max}(M_1)$, and the shock detaches above it.
+- **Checks:** at $M_1=2$, $\theta_{\max}=22.97^\circ$; for $\theta=15^\circ$ the weak shock has $\beta=45.34^\circ$, $M_{1n}=1.423$, $p_2/p_1=2.195$, and the strong shock has $p_2/p_1=4.355$; the normal shock gives $p_2/p_1=4.5$ and $M_2=0.5774$.
+- **Prandtl-Meyer fan:** $\nu(M)=\sqrt{(\gamma+1)/(\gamma-1)}\tan^{-1}\sqrt{(\gamma-1)(M^2-1)/(\gamma+1)}-\tan^{-1}\sqrt{M^2-1}$; $\nu(M_2)=\nu(M_1)+\theta$; flow accelerates isentropically with constant $p_0$ and $T_0$.
+- **Example values:** at $M_1=2$, $\nu=26.3798^\circ$; a $15^\circ$ expansion gives $M_2=2.5984$ and $p_2/p_1=0.3931$; the maximum $\nu$ for air is $130.4541^\circ$.
+- **Shock-expansion theory:** integrate panel pressures from oblique shocks on compression corners and Prandtl-Meyer fans on expansion corners; for a flat plate at small angle of attack, $C_l\approx4\alpha/\sqrt{M_\infty^2-1}$ and $C_d\approx4\alpha^2/\sqrt{M_\infty^2-1}$.
+</Synthesis>

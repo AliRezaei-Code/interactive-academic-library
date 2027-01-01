@@ -1,0 +1,400 @@
+export const ratioSteps = [
+  {
+    op: 'Apply the steady-flow energy equation to an adiabatic streamline',
+    from: String.raw`h_0=h+\frac{V^2}{2}`,
+    to: String.raw`c_p T_0=c_p T+\frac{V^2}{2}`,
+    why: String.raw`For a steady adiabatic flow with no shaft work or body forces, stagnation enthalpy is constant along a streamline. A calorically perfect gas has constant specific heat $c_p$, so enthalpy is $c_pT$ and the energy equation becomes an algebraic relation between temperature and speed.`,
+    identity: String.raw`h=c_pT,\qquad h_0=c_pT_0`,
+  },
+  {
+    op: 'Replace speed by Mach number and specific heat by γ and R',
+    from: String.raw`T_0=T+\frac{V^2}{2c_p}`,
+    to: String.raw`\frac{T_0}{T}=1+\frac{\gamma-1}{2}M^2`,
+    why: String.raw`Write $V=Ma$ and use $a^2=\gamma RT$. For a perfect gas $c_p=\gamma R/(\gamma-1)$, so $V^2/(2c_pT)=M^2\gamma RT/(2T)\cdot(\gamma-1)/(\gamma R)=(\gamma-1)M^2/2$. Dividing by $T$ gives the temperature ratio.`,
+    identity: String.raw`a^2=\gamma RT,\qquad c_p=\frac{\gamma R}{\gamma-1}`,
+  },
+  {
+    op: 'Use the isentropic pressure-density-temperature relations',
+    from: String.raw`\frac{p}{\rho^\gamma}=\text{constant},\qquad \frac{p_0}{p}=\left(\frac{\rho_0}{\rho}\right)^\gamma`,
+    to: String.raw`\frac{p_0}{p}=\left(\frac{T_0}{T}\right)^{\gamma/(\gamma-1)}=\left(1+\frac{\gamma-1}{2}M^2\right)^{\gamma/(\gamma-1)}`,
+    why: String.raw`An isentropic process of a calorically perfect gas obeys $p/\rho^\gamma=\text{constant}$, so the pressure ratio between two states is the density ratio raised to $\gamma$. The ideal-gas law gives $p_0/p=(\rho_0/\rho)(T_0/T)$, and combining it with the density relation yields $p_0/p=(T_0/T)^{\gamma/(\gamma-1)}$. Substituting the energy result for $T_0/T$ finishes the pressure ratio.`,
+    identity: String.raw`\frac{\rho_0}{\rho}=\left(\frac{p_0}{p}\right)^{1/\gamma}=\left(\frac{T_0}{T}\right)^{1/(\gamma-1)}`,
+  },
+  {
+    op: 'Collect the density ratio and specialize to γ = 1.4',
+    from: String.raw`\frac{\rho_0}{\rho}=\left(\frac{T_0}{T}\right)^{1/(\gamma-1)}`,
+    to: String.raw`\frac{T_0}{T}=1+0.2M^2,\qquad \frac{p_0}{p}=\left(1+0.2M^2\right)^{3.5},\qquad \frac{\rho_0}{\rho}=\left(1+0.2M^2\right)^{2.5}`,
+    why: String.raw`Setting $\gamma=1.4$ gives $(\gamma-1)/2=0.2$, $\gamma/(\gamma-1)=3.5$, and $1/(\gamma-1)=2.5$. These are exactly the columns of the appendix table, which lists the reciprocals $T/T_0$, $p/p_0$, and $\rho/\rho_0$.`,
+    geometry: String.raw`Raising the Mach number converts thermal energy into kinetic energy. Temperature falls as $1/(1+0.2M^2)$, pressure falls more rapidly as the $3.5$ power, and density falls as the $2.5$ power. At high Mach number the static pressure becomes a tiny fraction of the stagnation value even though the stagnation temperature remains moderate.`,
+  },
+];
+
+export const areaSteps = [
+  {
+    op: 'Write steady quasi-one-dimensional continuity between a section and the sonic throat',
+    from: String.raw`\rho V A=\rho^* V^* A^*`,
+    to: String.raw`\frac{A}{A^*}=\frac{\rho^*}{\rho}\frac{V^*}{V}=\frac{\rho^*}{\rho_0}\frac{\rho_0}{\rho}\frac{a^*}{Ma}`,
+    why: String.raw`Mass flow is constant along a streamtube. A star denotes the sonic state at the throat, where $M=1$, $V^*=a^*$, and the area is $A^*$. Substitute $V=Ma$ and $V^*=a^*$, and insert $\rho_0$ to use the tabulated stagnation ratios.`,
+    identity: String.raw`V=Ma,\qquad a=\sqrt{\gamma RT},\qquad V^*=a^*`,
+  },
+  {
+    op: 'Express every factor through temperature ratios',
+    from: String.raw`\frac{A}{A^*}=\frac{\rho^*}{\rho_0}\frac{\rho_0}{\rho}\frac{a^*}{a}\frac{1}{M}`,
+    to: String.raw`\frac{A}{A^*}=\frac{\rho^*}{\rho_0}\frac{\rho_0}{\rho}\sqrt{\frac{T^*}{T}}\frac{1}{M}`,
+    why: String.raw`The speed of sound scales as the square root of temperature, so $a^*/a=\sqrt{T^*/T}$. Each density ratio is an isentropic function of the corresponding temperature ratio: $\rho^*/\rho_0=(T^*/T_0)^{1/(\gamma-1)}$ and $\rho_0/\rho=(T_0/T)^{1/(\gamma-1)}$.`,
+    identity: String.raw`\frac{a^*}{a}=\sqrt{\frac{T^*}{T}}=\sqrt{\frac{T^*/T_0}{T/T_0}}`,
+  },
+  {
+    op: 'Insert the sonic and local temperature ratios',
+    from: String.raw`\frac{A}{A^*}=\frac{1}{M}\left(\frac{T^*}{T_0}\right)^{1/(\gamma-1)}\left(\frac{T_0}{T}\right)^{1/(\gamma-1)}\sqrt{\frac{T^*}{T}}`,
+    to: String.raw`\frac{A}{A^*}=\frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{(\gamma+1)/[2(\gamma-1)]}`,
+    why: String.raw`Evaluate the energy relation at $M=1$: $T_0/T^*=1+(\gamma-1)/2=(\gamma+1)/2$, so $T^*/T_0=2/(\gamma+1)$. Also $T_0/T=t=1+(\gamma-1)M^2/2$. Substituting gives $(1/M)[(2/(\gamma+1))t]^{1/(\gamma-1)}$ times $\sqrt{2t/(\gamma+1)}$; combining exponents adds $1/2$ to $1/(\gamma-1)$, which equals $(\gamma+1)/[2(\gamma-1)]$.`,
+    identity: String.raw`\frac{1}{\gamma-1}+\frac12=\frac{\gamma+1}{2(\gamma-1)},\qquad t=1+\frac{\gamma-1}{2}M^2`,
+  },
+  {
+    op: 'Specialize to γ = 1.4',
+    from: String.raw`\frac{A}{A^*}=\frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{(\gamma+1)/[2(\gamma-1)]}`,
+    to: String.raw`\frac{A}{A^*}=\frac{1}{M}\left(\frac{5+M^2}{6}\right)^3`,
+    why: String.raw`For $\gamma=1.4$, $2/(\gamma+1)=2/2.4=5/6$, the bracket is $5/6+0.2M^2=(5+M^2)/6$, and the exponent is $2.4/0.8=3$. The expression has a minimum of one at $M=1$ because both branches of a converging-diverging duct reach sonic flow at the throat.`,
+    geometry: String.raw`Plot $A/A^*$ against $M$: it falls from infinity at $M=0$ to $1$ at $M=1$, then rises without bound. A horizontal line at a given area ratio cuts the curve twice, once on the subsonic branch and once on the supersonic branch. Those two intersections are the two Mach numbers that can pass the same area for the same stagnation conditions.`,
+  },
+];
+
+<PrereqNote>
+You need the steady-flow energy equation in the form $h_0=h+V^2/2$, the perfect-gas relations $p=\rho RT$ and $a^2=\gamma RT$, and the isentropic relation $p/\rho^\gamma=\text{constant}$ for a calorically perfect gas. You should also be comfortable with Mach number $M=V/a$, specific heats $c_p$ and $c_v$ with $c_p-c_v=R$ and $\gamma=c_p/c_v$, and steady one-dimensional mass conservation $\rho VA=\text{constant}$. The appendix table adds no new physics beyond these ingredients; it is a carefully tabulated set of consequences.
+</PrereqNote>
+
+Appendix A is a set of printed tables that many students use for years without asking where the numbers come from. The tables list, for a calorically perfect gas with $\gamma=1.4$, the ratios $T/T_0$, $p/p_0$, and $\rho/\rho_0$ as functions of Mach number, together with the area ratio $A/A^*$ relative to a sonic throat. They are compact, they are fast to use, and they are easy to misread. A pressure ratio looked up from the wrong column, a branch chosen without checking whether the flow is subsonic or supersonic, or an isentropic table applied across a shock can turn a reasonable calculation into nonsense.
+
+This appendix chapter treats the table as a consequence of two conservation laws and an equation of state. We derive the stagnation ratios from energy conservation and isentropy, derive the area-Mach relation from continuity, and inspect how the numbers behave as Mach number and specific heat ratio vary. Two live calculators and an isentropic-flow explorer let you reproduce table entries, invert them, and see the area ratio's two branches directly. The final sections show how to read the table in practice, where its assumptions break, and why the same relations still sit inside modern nozzle and propulsion calculations.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), Appendix A, pp. 1072–1077.</SourceRef>
+
+## 1. What the table contains and what it assumes
+
+Each row of the table is indexed by Mach number $M$. The columns give the static-to-stagnation ratios of temperature, pressure, and density, then the area ratio $A/A^*$. Stagnation conditions are denoted by subscript zero and represent the state the fluid would reach if it were decelerated to rest reversibly and adiabatically.
+
+<Definition term="Isentropic flow" symbol="ds = 0">
+Isentropic flow is steady flow that is both adiabatic and reversible, so entropy is constant along every streamline and the same entropy constant is shared throughout a connected region. For a calorically perfect gas, constant entropy implies $p/\rho^\gamma=\text{constant}$ and $T/\rho^{\gamma-1}=\text{constant}$. A normal shock is adiabatic but not reversible, so it is not isentropic even though the stagnation temperature is unchanged across it.
+</Definition>
+
+<Definition term="Stagnation temperature and pressure" symbol="T_0,\ p_0">
+Stagnation temperature $T_0$ is the temperature reached when the fluid is brought to rest adiabatically. Stagnation pressure $p_0$ is the pressure reached when the fluid is brought to rest reversibly and adiabatically. Both are reference states along a streamline rather than properties measured at the wall of a moving body. In an isentropic region $T_0$ and $p_0$ are constant along a streamline, which is why the table can use them as fixed normalizers; across a shock $T_0$ stays constant in an adiabatic flow while $p_0$ decreases.
+</Definition>
+
+<Definition term="Sonic condition and characteristic area" symbol="M=1,\quad A=A^*">
+The sonic condition is the state where the flow speed equals the local speed of sound, so $M=1$. For a given mass flow rate and stagnation conditions in a quasi-one-dimensional duct, $A^*$ denotes the throat area at which the flow would be sonic. The table's area ratio $A/A^*$ compares the local area to this characteristic throat area; it is not a geometric ratio to whatever throat the hardware happens to have unless that throat is choked.
+</Definition>
+
+<Definition term="Choking" symbol="\dot m=\dot m_{\max}">
+Choking is the limiting condition in which flow reaches $M=1$ at the minimum-area throat of a duct. For fixed stagnation conditions, the mass flow rate cannot increase beyond the value associated with the choked throat, no matter how low the back pressure is lowered. The sonic mass-flow parameter quoted later is the quantitative form of this statement.
+</Definition>
+
+<Intuition>
+Think of the table as a conversion chart between two ways of describing the same gas. One description uses static properties, the properties an instrument moving with the fluid would measure. The other uses stagnation properties, the properties an instrument at rest relative to a reservoir would measure after the fluid has been gently brought to rest. At zero speed the two descriptions agree. As speed increases, static temperature falls because the gas has converted thermal energy into kinetic energy, static pressure falls even faster because pressure depends on density as well as temperature, and density falls somewhere in between. The table is just these conversions written as ratios, so it does not care whether the stagnation pressure is one atmosphere or ten atmospheres.
+</Intuition>
+
+<Rigor>
+The table assumes a steady, adiabatic, reversible flow of a calorically perfect gas with constant specific heats and constant $\gamma=1.4$. It does not assume incompressible flow, irrotational flow, or one-dimensional flow locally; the stagnation ratios are properties of the local Mach number, while the area ratio comes from a quasi-one-dimensional continuity balance. In a real nozzle with boundary layers, throat curvature, or nonuniform inflow, the actual relation between geometric area and Mach number differs from the table because the effective flow area is reduced by displacement thickness and because the flow is not exactly one-dimensional. The table remains the inviscid design starting point, and corrections are applied afterward.
+</Rigor>
+
+## 2. Deriving the stagnation ratios
+
+The derivation uses only the energy equation, the definition of Mach number, and the isentropic relations. We start with a steady adiabatic streamline with no shaft work.
+
+<Derivation title="From energy conservation to the stagnation ratios" steps={ratioSteps} />
+
+The resulting formulas are
+
+$$
+\frac{T_0}{T}=1+\frac{\gamma-1}{2}M^2,\qquad
+\frac{p_0}{p}=\left(1+\frac{\gamma-1}{2}M^2\right)^{\gamma/(\gamma-1)},\qquad
+\frac{\rho_0}{\rho}=\left(1+\frac{\gamma-1}{2}M^2\right)^{1/(\gamma-1)}.
+$$
+
+The table prints the reciprocals $T/T_0$, $p/p_0$, and $\rho/\rho_0$. For $\gamma=1.4$ the temperature ratio is $T/T_0=1/(1+0.2M^2)$, the pressure ratio is $p/p_0=(1+0.2M^2)^{-3.5}$, and the density ratio is $\rho/\rho_0=(1+0.2M^2)^{-2.5}$. At $M=1$ these equal $0.8333$, $0.5283$, and $0.6339$; the pressure has fallen by almost half while the temperature has fallen by only about a sixth. At $M=3$ they are $0.3571$, $0.02722$, and $0.07623$. High-speed flow is therefore a low-pressure, low-density state relative to its own reservoir even when the reservoir is modest.
+
+<InteractiveEquation
+  title="Isentropic stagnation ratios for a perfect gas"
+  formula={String.raw`\frac{T}{T_0}=\left(1+\frac{\gamma-1}{2}M^2\right)^{-1},\qquad \frac{p}{p_0}=\left(1+\frac{\gamma-1}{2}M^2\right)^{-\gamma/(\gamma-1)},\qquad \frac{\rho}{\rho_0}=\left(1+\frac{\gamma-1}{2}M^2\right)^{-1/(\gamma-1)}`}
+  symbols={[
+    { symbol: 'M', label: 'Mach number', meaning: 'Flow speed divided by the local speed of sound. The static-to-stagnation ratios fall as M rises.' },
+    { symbol: '\\gamma', label: 'Ratio of specific heats', meaning: 'The appendix table uses gamma = 1.4. The slider lets you see how the ratios change for other perfect gases.' },
+    { symbol: 'T/T_0', label: 'Static-to-stagnation temperature', meaning: 'From the steady-flow energy equation. At M = 1 it equals 0.8333 for gamma = 1.4.' },
+    { symbol: 'p/p_0', label: 'Static-to-stagnation pressure', meaning: 'From isentropic energy and pressure-density relations. At M = 1 it equals 0.5283 for gamma = 1.4.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Mach number M', min: 0, max: 5, step: 0.01, defaultValue: 1.6, format: (v) => v.toFixed(2) },
+    { key: 'gamma', label: 'Ratio of specific heats γ', min: 1.1, max: 1.67, step: 0.01, defaultValue: 1.4, format: (v) => v.toFixed(2) },
+  ]}
+  readout={(v) => {
+    const M = v.M;
+    const g = v.gamma;
+    const t = 1 + ((g - 1) / 2) * M * M;
+    const T = 1 / t;
+    const p = Math.pow(t, -g / (g - 1));
+    const rho = Math.pow(t, -1 / (g - 1));
+    const regime = M < 0.3 ? 'incompressible' : M < 0.8 ? 'subsonic' : M < 1.2 ? 'transonic' : M < 5 ? 'supersonic' : 'hypersonic';
+    return [
+      { label: 'T / T₀', value: T.toFixed(4), tone: 'accent' },
+      { label: 'p / p₀', value: p.toFixed(4), tone: 'green' },
+      { label: 'ρ / ρ₀', value: rho.toFixed(4) },
+      { label: 'T₀ / T', value: (1 / T).toFixed(4) },
+      { label: 'a / a₀ = √(T/T₀)', value: Math.sqrt(T).toFixed(4) },
+      { label: 'Mach regime', value: regime },
+    ];
+  }}
+  note="At the defaults M = 1.6 and γ = 1.4, the readout gives T/T₀ = 0.6614, p/p₀ = 0.2353, and ρ/ρ₀ = 0.3557, matching the appendix table. Slide M to 0 to recover all ratios equal to one, and to 1 to see the sonic values 0.8333, 0.5283, and 0.6339. At M = 5 the static pressure is only 0.00189 of stagnation pressure while the temperature is still 0.1667 of stagnation temperature. Now lower γ to 1.3 at M = 1.6: the temperature ratio rises to 0.7225, the pressure to 0.2446, and the density to 0.3385, because a gas with more internal degrees of freedom stores the same energy with a smaller temperature rise and a different pressure response. The appendix table is tied to γ = 1.4; for other gases use these formulas directly."
+/>
+
+The controls are best explored in a fixed order. Leave $\gamma$ at $1.4$ and sweep $M$ from $0$ to $5$: every ratio starts at one, falls monotonically, and the pressure falls fastest. The temperature ratio is the slowest because it is a simple reciprocal of a linear function of $M^2$. Now hold $M=1.6$ and move $\gamma$ between $1.1$ and $1.67$: the table is not universal. A monatomic gas with $\gamma=1.67$ behaves differently from air with $\gamma=1.4$, and this is why tables for combustion products or refrigerants are computed separately.
+
+## 3. The area-Mach relation and choking
+
+Continuity is what turns the stagnation ratios into a relation between Mach number and duct area. The derivation below uses a sonic reference state at the throat and assumes steady quasi-one-dimensional flow with no losses.
+
+<Derivation title="Deriving the area-Mach relation from continuity" steps={areaSteps} />
+
+The general result is
+
+$$
+\frac{A}{A^*}=\frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{(\gamma+1)/[2(\gamma-1)]},
+$$
+
+and for $\gamma=1.4$ it simplifies to
+
+$$
+\frac{A}{A^*}=\frac{1}{M}\left(\frac{5+M^2}{6}\right)^3.
+$$
+
+At $M=1$ the area ratio equals one. For every area ratio greater than one there are two Mach numbers, one below one and one above one. This is the mathematical statement of why a converging duct can accelerate subsonic flow only to $M=1$ at its exit: the area is shrinking toward the minimum value, and the subsonic branch never crosses that minimum. A converging-diverging duct with a throat area $A^*$ can carry supersonic flow downstream only if the throat is choked and the diverging section follows the supersonic branch.
+
+<InteractiveEquation
+  title="Area ratio A/A* and its twin Mach number"
+  formula={String.raw`\frac{A}{A^*}=\frac{1}{M}\left(\frac{5+M^2}{6}\right)^3,\qquad \frac{A}{A^*}\Big|_{\mathrm{twin}}=\frac{A}{A^*}\Big|_{M}`}
+  symbols={[
+    { symbol: 'A/A^*', label: 'Area ratio', meaning: 'Local duct area divided by the characteristic sonic throat area for the same mass flow and stagnation conditions.' },
+    { symbol: 'M', label: 'Mach number', meaning: 'The slider selects one of the two branches. The minimum A/A* is one at M = 1.' },
+    { symbol: 'M_{twin}', label: 'Twin Mach number', meaning: 'The other Mach number on the opposite side of M = 1 that produces the same area ratio. It is computed by bisection each time the slider moves.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Mach number M', min: 0.05, max: 5, step: 0.01, defaultValue: 2, format: (v) => v.toFixed(2) },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const area = (m) => (1 / m) * Math.pow((5 + m * m) / 6, 3);
+    const target = area(v.M);
+    let twin;
+    if (Math.abs(v.M - 1) < 1e-9) {
+      twin = 1;
+    } else if (v.M > 1) {
+      let lo = 0.001;
+      let hi = 0.99999;
+      for (let i = 0; i < 80; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (area(mid) > target) lo = mid; else hi = mid;
+      }
+      twin = (lo + hi) / 2;
+    } else {
+      let lo = 1.00001;
+      let hi = 6;
+      for (let i = 0; i < 80; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (area(mid) < target) lo = mid; else hi = mid;
+      }
+      twin = (lo + hi) / 2;
+    }
+    const t = 1 + 0.2 * v.M * v.M;
+    const T = 1 / t;
+    const p = Math.pow(t, -3.5);
+    const branch = Math.abs(v.M - 1) < 0.005 ? 'sonic throat (minimum area)' : v.M < 1 ? 'subsonic branch' : 'supersonic branch';
+    return [
+      { label: 'A / A* at selected M', value: target.toFixed(4), tone: 'green' },
+      { label: 'Branch', value: branch, tone: 'accent' },
+      { label: 'Twin Mach number', value: twin.toFixed(4) },
+      { label: 'T / T₀ at selected M', value: T.toFixed(4) },
+      { label: 'p / p₀ at selected M', value: p.toFixed(4) },
+    ];
+  }}
+  note="At the default M = 2, A/A* = 1.6875 and the twin Mach number is 0.3722; the static pressure ratio is 0.1278. Move to M = 1: A/A* reaches its minimum of one and the twin collapses onto the same value. Move to M = 0.5: A/A* rises to 1.3398 and the twin moves to the supersonic value 1.7024. At M = 3 the area ratio is 4.2346 and the twin is near 0.14. The two branches are not interchangeable: at the same A/A* the supersonic state has much lower temperature and pressure than the subsonic one, so choosing the wrong branch can change a static-pressure estimate by a factor of ten."
+/>
+
+The calculator makes the branch structure concrete. Start at $M=2$ and confirm $A/A^*=1.6875$ with twin $0.3722$. Drag $M$ toward $1$: the area ratio falls to one and the twin meets the selected value. Drag below one: the selected value is now on the subsonic branch and the twin moves above one. This is exactly the ambiguity that arises when a nozzle area is known and the Mach number is unknown. A converging-diverging nozzle that is choked has sonic flow at the throat and then either a subsonic diffuser or a supersonic expander depending on the back pressure. The area ratio alone does not choose the branch; the pressure history and the throat condition do.
+
+The smart lab below puts the same isentropic table on sliders and graphs. It is the **Isentropic** tab of the aerodynamics explorer, which opens by default.
+
+<AerodynamicsExplorer mode="isentropic" title="Isentropic flow tables, live" subtitle="Slide the Mach number from 0.1 to 3 and watch static pressure, temperature, density, and the area ratio move along the table curves." />
+
+Use the lab controls deliberately. Leave the explorer at its default **Mach number M** of $1.6$: the readout shows $p/p_0=0.2353$, $T/T_0=0.6614$, $\rho/\rho_0=0.3557$, and $A/A^*=1.2502$, matching the fixed-value calculator above. Drag the Mach slider down to $1.00$: the pressure ratio rises to $0.5283$, the temperature ratio to $0.8333$, and the area ratio reaches its minimum of $1.000$. Now drag below one to $M=0.5$: the area ratio rises again to $1.340$, while the static ratios increase toward one. Drag above one to $M=3.0$: the pressure ratio collapses to $0.0272$, the temperature ratio falls to $0.3571$, and the area ratio climbs to $4.235$. The blue curve is pressure, red is temperature, and green is density; the readout tracks the selected point on the pressure curve. Use the reset button on the widget frame to return to $M=1.6$ before trying the other tabs, which preview normal shocks, thin-airfoil lift, boundary layers, and the standard atmosphere.
+
+## 4. Reading and inverting the table
+
+The printed table is used in two directions. In a **forward lookup**, the Mach number is known and the ratios are read directly. In an **inverse lookup**, a ratio is known and the Mach number must be found by interpolation or by applying the formulas. A few representative rows for $\gamma=1.4$ show the pattern.
+
+| $M$ | $T/T_0$ | $p/p_0$ | $\rho/\rho_0$ | $A/A^*$ |
+|---|---|---|---|---|
+| 0 | 1.0000 | 1.0000 | 1.0000 | $\infty$ |
+| 0.5 | 0.9524 | 0.8430 | 0.8852 | 1.3398 |
+| 1.0 | 0.8333 | 0.5283 | 0.6339 | 1.0000 |
+| 1.6 | 0.6614 | 0.2353 | 0.3557 | 1.2502 |
+| 2.0 | 0.5556 | 0.1278 | 0.2300 | 1.6875 |
+| 3.0 | 0.3571 | 0.0272 | 0.0762 | 4.2346 |
+
+Three habits prevent most table errors. First, identify which quantity is normalized by which. The table lists static divided by stagnation, so $p/p_0$ is less than one; if a problem gives $p_0$ and asks for $p$, multiply the table entry by $p_0$. Second, decide the branch before interpolating $A/A^*$. If the flow is subsonic, the Mach number is below one; if a converging-diverging nozzle is supersonic downstream of a choked throat, it is above one. Third, note that the table gives ratios only; it does not determine the absolute stagnation pressure or temperature unless those are supplied separately. The ratios are identical for any $p_0$ and $T_0$.
+
+<WorkedExample title="Reservoir conditions and static state at Mach 1.6" difficulty="Standard">
+A reservoir supplies air with stagnation pressure $p_0=500\ \mathrm{kPa}$ and stagnation temperature $T_0=500\ \mathrm{K}$. Treat air as a perfect gas with $\gamma=1.4$ and $R=287.05\ \mathrm{J/(kg\,K)}$. At a section where $M=1.6$, find the static temperature, static pressure, density, speed of sound, and flow speed.
+
+<Step n={1} title="Read the temperature ratio and compute T">
+From the table or the formula, $T/T_0=1/(1+0.2(1.6)^2)=1/1.512=0.66138$. Thus $T=0.66138(500)=330.69\ \mathrm{K}$.
+</Step>
+
+<Step n={2} title="Read the pressure ratio and compute p">
+The pressure ratio is $p/p_0=(1.512)^{-3.5}$. Since $\ln(1.512)=0.41343$, this is $\exp(-1.4470)=0.23527$. Therefore $p=0.23527(500\ \mathrm{kPa})=117.64\ \mathrm{kPa}$.
+</Step>
+
+<Step n={3} title="Compute the density from stagnation density and the density ratio">
+First $\rho_0=p_0/(R T_0)=500{,}000/(287.05\times500)=3.4837\ \mathrm{kg/m^3}$. The density ratio is $\rho/\rho_0=(1.512)^{-2.5}=\exp(-1.0336)=0.35573$, so $\rho=0.35573(3.4837)=1.2393\ \mathrm{kg/m^3}$. As a check, the ideal-gas law gives $p/(RT)=117{,}640/(287.05\times330.69)=1.239\ \mathrm{kg/m^3}$.
+</Step>
+
+<Step n={4} title="Compute the sound speed and flow speed">
+The local sound speed is $a=\sqrt{\gamma RT}=\sqrt{1.4(287.05)(330.69)}=364.55\ \mathrm{m/s}$. The flow speed is $V=Ma=1.6(364.55)=583.3\ \mathrm{m/s}$. Check energy: with $c_p=\gamma R/(\gamma-1)=1004.7\ \mathrm{J/(kg\,K)}$, $V^2/(2c_p)=340{,}239/2009.4=169.3\ \mathrm{K}$, so $T+V^2/(2c_p)=330.69+169.33=500.02\ \mathrm{K}$, matching $T_0$ to rounding. The static state is much colder and at roughly one-quarter of the stagnation pressure, as the table predicts.
+</Step>
+
+</WorkedExample>
+
+## 5. Where the isentropic table stops being valid
+
+The table is exact only within its assumptions. A shock is adiabatic but irreversible, so stagnation pressure drops across it while stagnation temperature stays constant. Viscous flow in a boundary layer converts kinetic energy into internal energy through friction, which also reduces stagnation pressure. Heat addition, as in a combustor or a scramjet, changes stagnation temperature and pressure according to the Rayleigh flow relations. At high temperatures the specific heats of air cease to be constant, so $\gamma$ is no longer $1.4$ and a table computed with constant $\gamma$ loses accuracy. Finally, the quasi-one-dimensional area relation assumes the flow properties are uniform across each cross-section; in a real nozzle the boundary layer occupies part of the area and modifies the effective area ratio.
+
+<Counterexample title="One area ratio, two Mach numbers">
+Suppose a duct has $A/A^*=2$ and the stagnation conditions are fixed at $\gamma=1.4$. The area-Mach equation has two positive solutions: $M\approx0.3059$ on the subsonic branch and $M\approx2.197$ on the supersonic branch. Use the ratios to see how different the resulting static states are. At $M=0.3059$, $T/T_0\approx0.9816$ and $p/p_0\approx0.9372$. At $M=2.197$, $T/T_0\approx0.5088$ and $p/p_0\approx0.0939$. Both states have exactly the same area ratio and the same mass flow through the same throat, yet the supersonic state has about half the static temperature and one-tenth the static pressure of the subsonic one. Quoting "the Mach number for $A/A^*=2$" without specifying the branch is therefore incomplete, and a calculation that silently picks 2.197 when the duct is actually a subsonic diffuser will be badly wrong.
+</Counterexample>
+
+<Misconception belief="The stagnation pressure p₀ is the pressure that would be measured at any stagnation point in the flow, so it stays constant everywhere and the table can be used across a shock by keeping p₀ fixed.">
+Stagnation pressure is defined by an imaginary reversible, adiabatic deceleration from the local state. Across a normal shock the flow is adiabatic, so stagnation temperature is unchanged, but the shock is irreversible, so stagnation pressure decreases. At a real solid stagnation point the fluid is brought to rest through a viscous boundary layer and a curved shock, which also introduce losses. Along a single isentropic region with no shocks, $p_0$ is constant along a streamline and the table applies directly. Across a shock one must use the upstream and downstream stagnation pressures separately; using the upstream $p_0$ with downstream isentropic ratios overpredicts the downstream static pressure. In rough numbers, a normal shock at $M_1=2$ leaves $p_{02}/p_{01}\approx0.721$, so about $28$ percent of the stagnation pressure is lost.
+</Misconception>
+
+## 6. Research and modern practice
+
+<Research>
+The appendix table is old technology in the best sense: it condenses the isentropic relations into a form that can be read on a shop floor or in an exam room, but the same relations are embedded in modern design tools. Supersonic wind tunnels use the area-Mach relation to size the throat and test section, then correct the ideal area ratio for boundary-layer blockage and throat curvature measured in calibration runs. Rocket nozzles use it to relate chamber pressure and throat area to exit Mach number, with corrections for combustion-product composition and variable specific heats. Scramjet and gas-turbine inlets compare measured pressures with isentropic predictions to diagnose shock trains and total-pressure losses.
+</Research>
+
+In computational fluid dynamics the isentropic relations serve as boundary conditions and sanity checks. A reservoir inlet specifies total pressure and total temperature, and the solver converts them to static values through the isentropic relations at the inlet Mach number. At an outlet the static pressure may be prescribed while the total pressure is inferred. When a computation predicts a Mach number and static pressure, comparing their ratio with the isentropic table is a quick test of whether the local flow is approximately isentropic or has passed through a shock. The table also provides the theoretical mass-flow limit for a choked nozzle, which is the baseline against which discharge coefficients and losses are measured.
+
+Real-gas extensions replace the constant-$\gamma$ formulas with numerical integrations of the equation of state and entropy for the actual gas mixture. At high enthalpy or in combustion products, $\gamma$ depends on temperature and composition, so the tabulated functions of Mach number no longer collapse onto a single curve. Equilibrium-chemistry nozzle codes solve the isentropic relations together with chemical equilibrium at each station, and frozen-flow codes hold composition fixed instead. Uncertainty in the stagnation pressure and temperature measurements then propagates through the same derivatives used to build the table, which is why careful experiments report not just a Mach number but its uncertainty.
+
+<Why question="Why do the isentropic ratios depend only on Mach number and γ, and why does the area ratio have a minimum at Mach 1?">
+  <WhyLevel title="Intuition: one energy scale and one compressibility scale" depth={1}>
+    The energy equation says that the drop in temperature from stagnation to static is proportional to the kinetic energy per unit mass, which is proportional to speed squared. Dividing speed squared by the gas's own thermal scale, the speed of sound squared, produces Mach number squared. So temperature ratio depends on Mach number. Once temperature ratio is fixed, the isentropic relation between pressure, density, and temperature supplies the other two ratios with exponents that depend only on how a gas's specific heats split between translation, rotation, and vibration, which is what gamma measures. The stagnation state is a fixed reference, so only dimensionless ratios remain.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: continuity has a maximum mass flux at sonic speed" depth={2}>
+    The area ratio comes from continuity, $A/A^*=(\rho^*V^*)/(\rho V)$. Expressing density through the isentropic temperature ratio and velocity through $V=M\sqrt{\gamma RT}$ leaves a function of $M$ and $\gamma$ alone. As $M$ rises from zero, density falls while velocity rises. The product $\rho V$, the mass flux per unit area, reaches a maximum exactly at $M=1$; beyond that, density falls faster than velocity rises, so the mass flux decreases. Since $A$ is inversely proportional to mass flux at fixed mass flow rate, the area must shrink to its minimum at $M=1$ and grow again on the supersonic side. Choking is the same statement in physical terms.
+  </WhyLevel>
+  <WhyLevel title="Calculus: the derivative vanishes only at M = 1" depth={3}>
+    Let $t=1+(\gamma-1)M^2/2$ and $p=(\gamma+1)/[2(\gamma-1)]$, so $A/A^*=M^{-1}t^p$. Taking a logarithmic derivative, $d\ln(A/A^*)/dM=-1/M+p(\gamma-1)M/t=-1/M+(\gamma+1)M/(2t)$. Putting the terms over a common denominator gives $[(M^2-1)]/[M t]$. The derivative is negative for $M$ below one, zero at $M=1$, and positive above one, so $M=1$ is the unique minimum. Differentiating the log once more at $M=1$ gives a positive second derivative, confirming a minimum rather than a stationary inflection. The two branches are monotone on either side, which is why each area ratio above one has exactly two solutions.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections: choking, losses, and variable gamma" depth={4}>
+    The maximum mass flux at $M=1$ is the inviscid reason a duct chokes. With friction or heat addition, the location of the sonic point can move away from the geometric throat, which is why Fanno and Rayleigh flow tables are needed alongside the isentropic table. In real gases and high-temperature flows, gamma varies with temperature, so the simple exponents $3.5$ and $2.5$ are replaced by integrals of $c_p(T)$ and the area-Mach relation becomes a numerical curve. Nonequilibrium chemical reactions add a second length scale, so the flow can be in chemical equilibrium in the nozzle and frozen in the test section. The constant-gamma table remains the universal reference state for defining isentropic efficiency, nozzle discharge coefficient, and the idealized performance against which real hardware is measured.
+  </WhyLevel>
+</Why>
+
+## 7. Exercises
+
+<Exercise
+  id="aero-appA-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={127.8}
+  tolerance={0.1}
+  unit="kPa"
+  hints={[
+    'Use p/p₀ = (1 + 0.2 M²)^(−3.5) with M = 2 and p₀ = 1.0 MPa.',
+    'Compute 1 + 0.2(2²) = 1.8 first, then raise 1.8 to the power −3.5.',
+    'Convert the result from MPa to kPa by multiplying by 1000.',
+  ]}
+  solution={String.raw`For $M=2$ and $\gamma=1.4$, the energy factor is $1+0.2M^2=1+0.2(4)=1.8$. The pressure ratio is $p/p_0=1.8^{-3.5}$. Since $\ln 1.8=0.58779$, the exponent gives $\exp(-3.5\times0.58779)=\exp(-2.0573)=0.12780$. With $p_0=1.0\ \mathrm{MPa}=1000\ \mathrm{kPa}$, the static pressure is $p=0.12780(1000)=127.8\ \mathrm{kPa}$. The temperature ratio at the same Mach number is $1/1.8=0.5556$, which is much larger than the pressure ratio; do not use the temperature ratio for pressure.`}
+  wrongAnswers={[
+    { value: 555.6, explanation: 'This is 0.5556 × 1000 kPa, using the temperature ratio T/T₀ as if it were the pressure ratio. Pressure falls with the 3.5 power while temperature falls with the first power.' },
+    { value: 0.1278, explanation: 'This is the dimensionless pressure ratio p/p₀. Multiply by p₀ = 1000 kPa to obtain the static pressure.' },
+    { value: 333.3, explanation: 'This is 600 K × 0.5556 = 333.3, the static temperature in kelvin, not the static pressure.' },
+  ]}
+>
+A reservoir holds air at stagnation pressure $p_0=1.0\ \mathrm{MPa}$ and stagnation temperature $T_0=600\ \mathrm{K}$. At a section where $M=2.0$, find the static pressure in kPa using $\gamma=1.4$.
+</Exercise>
+
+<Exercise
+  id="aero-appA-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Either $M \\approx 0.3059$ or $M \\approx 2.197$, depending on the branch.',
+    'Only $M \\approx 2.197$, because $A/A^*$ is greater than one.',
+    'Only $M \\approx 0.3059$, because area ratios below the throat are subsonic.',
+    'Exactly $M = 1$, because $A/A^* = 2$ is measured from the sonic throat.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'A value above one does not by itself mean supersonic. The area ratio has a minimum of one at M = 1 and rises on both sides, so there is also a subsonic solution near 0.3059.',
+    2: 'There is a subsonic solution, but there is also a supersonic solution near 2.197. A converging-diverging duct can pass the same area on either branch.',
+    3: 'At M = 1 the area ratio equals one, not two. The throat is the minimum-area section; A/A* = 2 describes a larger section on one of the two branches.',
+  }}
+  hints={[
+    'Recall that A/A* equals one at M = 1 and is larger than one on both sides of the sonic point.',
+    'Sketch the U-shaped curve of A/A* against M and draw a horizontal line at 2.',
+  ]}
+  solution={String.raw`For $\gamma=1.4$, $A/A^*=(5+M^2)^3/(6^3M)$. This function equals one at $M=1$, falls from infinity at $M=0$ to that minimum, and rises to infinity as $M$ grows. A horizontal line at $A/A^*=2$ therefore cuts the curve twice: at $M\approx0.3059$ on the subsonic branch and at $M\approx2.197$ on the supersonic branch. The flow history and throat condition decide which branch is realized.`}
+>
+For a choked duct with $\gamma=1.4$, a section has $A/A^*=2$. Which statement is correct?
+</Exercise>
+
+<Exercise
+  id="aero-appA-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from steady quasi-one-dimensional continuity between a section and the sonic throat: ρVA = ρ*V*A*.',
+    'Use V = Ma, V* = a*, and a*/a = sqrt(T*/T).',
+    'Express ρ*/ρ and T*/T using isentropic ratios, with T₀/T* = (γ+1)/2 and T₀/T = 1 + (γ−1)M²/2.',
+  ]}
+  solution={String.raw`Continuity gives $A/A^*=(\rho^* V^*)/(\rho V)$. Since $V^*=a^*$ and $V=Ma$, this is $A/A^*=(\rho^*/\rho)(a^*/a)/M$. The sound speeds satisfy $a^*/a=\sqrt{T^*/T}=\sqrt{(T^*/T_0)/(T/T_0)}$. Isentropic density ratios give $\rho^*/\rho=(\rho^*/\rho_0)(\rho_0/\rho)=(T^*/T_0)^{1/(\gamma-1)}(T_0/T)^{1/(\gamma-1)}$. From the energy relation at $M=1$, $T_0/T^*=1+(\gamma-1)/2=(\gamma+1)/2$, so $T^*/T_0=2/(\gamma+1)$. For the local state $T_0/T=t=1+(\gamma-1)M^2/2$. Substituting, $A/A^*=(1/M)[2/(\gamma+1)]^{1/(\gamma-1)}t^{1/(\gamma-1)}[2t/(\gamma+1)]^{1/2}=(1/M)[(2/(\gamma+1))t]^{1/(\gamma-1)+1/2}$. Since $1/(\gamma-1)+1/2=(\gamma+1)/[2(\gamma-1)]$, this is $A/A^*=(1/M)[(2/(\gamma+1))(1+(\gamma-1)M^2/2)]^{(\gamma+1)/[2(\gamma-1)]}$, as required.`}
+>
+Starting from steady quasi-one-dimensional continuity, derive the area-Mach relation $A/A^*=\frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{(\gamma+1)/[2(\gamma-1)]}$.
+</Exercise>
+
+<Exercise
+  id="aero-appA-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.197}
+  tolerance={0.005}
+  unit="Mach number"
+  hints={[
+    'For γ = 1.4, solve A/A* = (1/M)[(5 + M²)/6]³ = 2 on the supersonic branch.',
+    'Try M = 2.2: A/A* is about 2.005, so the required Mach number is slightly lower.',
+    'Interpolate between the table entries near M = 2.2, or solve the equation numerically.',
+  ]}
+  solution={String.raw`We need the supersonic root of $(1/M)[(5+M^2)/6]^3=2$. At $M=2.2$, $M^2=4.84$, $(5+4.84)/6=1.64$, $(1.64)^3=4.410944$, and $4.410944/2.2=2.00497$, slightly above two. At $M=2.19$, $M^2=4.7961$, $(9.7961/6)=1.632683$, its cube is $4.3522$, and dividing by $2.19$ gives $1.9873$. Interpolating between these, or using Newton's method, gives $M\approx2.1972$. Check: $M^2=4.8277$, $(9.8277/6)=1.63795$, cube $4.3946$, divide by $2.1972$ gives $2.0001$. The subsonic root is about $0.3059$, which is not the requested branch.`}
+  wrongAnswers={[
+    { value: 0.306, explanation: 'This is the subsonic twin of the same area ratio. The problem specifies the supersonic branch, so the Mach number must exceed one.' },
+    { value: 2.0, explanation: 'At M = 2 the area ratio is 1.6875, not 2. A larger area ratio requires a higher supersonic Mach number.' },
+    { value: 2.2, explanation: 'At M = 2.2 the area ratio is about 2.005, slightly above 2. The root is a little lower, near 2.197.' },
+  ]}
+>
+For $\gamma=1.4$, a section of a supersonic nozzle has area ratio $A/A^*=2$. Find the supersonic Mach number at that section.
+</Exercise>
+
+## 8. Synthesis
+
+The Appendix A table is a compact list of consequences of energy conservation, isentropy, and continuity for a calorically perfect gas with $\gamma=1.4$. Its first three ratios follow from $T_0/T=1+(\gamma-1)M^2/2$ and the isentropic relations $p_0/p=(T_0/T)^{\gamma/(\gamma-1)}$ and $\rho_0/\rho=(T_0/T)^{1/(\gamma-1)}$. For air these become $(1+0.2M^2)^{-1}$, $(1+0.2M^2)^{-3.5}$, and $(1+0.2M^2)^{-2.5}$ for the static-to-stagnation ratios. At $M=1.6$ they give $0.6614$, $0.2353$, and $0.3557$; at $M=1$ they give $0.8333$, $0.5283$, and $0.6339$.
+
+The area ratio comes from continuity and has the form $(1/M)[(2/(\gamma+1))(1+(\gamma-1)M^2/2)]^{(\gamma+1)/[2(\gamma-1)]}$, which reduces to $(1/M)[(5+M^2)/6]^3$ for $\gamma=1.4$. Its minimum is one at $M=1$, and every value above one corresponds to a subsonic and a supersonic Mach number. The table is inverted cleanly only after the branch is chosen. Its assumptions end at shocks, friction, heat addition, variable specific heats, and nonuniform flow; modern tools compute the same relations numerically for real gases and use them as boundary conditions and validation checks. With this appendix in hand, the nozzle, diffuser, and wind-tunnel calculations of the compressible-flow chapters become arithmetic on dimensionless ratios.
+
+<Synthesis title="Isentropic flow properties at a glance">
+- **Stagnation ratios:** $T/T_0=(1+0.2M^2)^{-1}$, $p/p_0=(1+0.2M^2)^{-3.5}$, $\rho/\rho_0=(1+0.2M^2)^{-2.5}$ for $\gamma=1.4$.
+- **General gas:** replace $0.2$ by $(\gamma-1)/2$ and the exponents by $-\gamma/(\gamma-1)$ and $-1/(\gamma-1)$; the table is specific to $\gamma=1.4$.
+- **Area ratio:** $A/A^*=(1/M)[(5+M^2)/6]^3$ for $\gamma=1.4$, with a minimum of one at $M=1$ and two Mach branches for every value above one.
+- **Stagnation conditions:** $T_0$ and $p_0$ are reference states reached by adiabatic reversible deceleration; $T_0$ survives a shock in adiabatic flow, while $p_0$ decreases.
+- **Validity:** shocks, friction, heat addition, variable $\gamma$, and nonuniform duct flow require additional relations beyond this isentropic table.
+</Synthesis>

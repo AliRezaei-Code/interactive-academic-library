@@ -1,0 +1,453 @@
+export const couetteVelocitySteps = [
+  {
+    op: 'Reduce the x-momentum equation for steady, fully developed flow with no pressure gradient',
+    from: String.raw`0 = -\frac{\partial p}{\partial x} + \mu \frac{\partial^2 u}{\partial y^2}`,
+    to: String.raw`\frac{d^2 u}{dy^2} = 0`,
+    why: String.raw`Steady flow removes the time derivative, and infinite plates make every $x$-derivative of velocity vanish. The assumed form $u = u(y)$ with $v = w = 0$ removes the remaining convective terms. With no streamwise pressure gradient and no body force along the plates, the equation reduces to $\mu\,d^2u/dy^2 = 0$. Since $\mu$ is nonzero, the second derivative itself is zero.`,
+    geometry: String.raw`A zero second derivative means the slope of the velocity profile is the same at every height: the fluid layers all shear at the same rate.`,
+  },
+  {
+    op: 'Integrate twice with respect to y',
+    from: String.raw`\frac{d^2 u}{dy^2} = 0`,
+    to: String.raw`u(y) = C_1 y + C_2`,
+    why: String.raw`The first integration gives a constant slope $du/dy = C_1$ because the derivative of a constant is zero. Integrating that constant once more gives a linear function $u = C_1y + C_2$. The two constants are fixed by the two boundary conditions.`,
+  },
+  {
+    op: 'Apply the no-slip condition at the stationary lower plate',
+    from: String.raw`u(y) = C_1 y + C_2`,
+    to: String.raw`u(0) = 0 \ \Rightarrow\ C_2 = 0`,
+    why: String.raw`A viscous fluid in contact with a solid surface moves with that surface. The lower plate at $y = 0$ is at rest, so $u(0) = 0$ and the additive constant vanishes.`,
+  },
+  {
+    op: 'Apply the moving-plate condition at the upper plate, then form the shear and skin friction',
+    from: String.raw`u(y) = C_1 y`,
+    to: String.raw`\frac{u}{U} = \frac{y}{D},\qquad \tau_w = \mu\frac{U}{D},\qquad C_f = \frac{2}{\mathrm{Re}_D}`,
+    why: String.raw`At $y = D$ the fluid moves with the upper plate, so $u(D) = U$ and $C_1 = U/D$. Substituting into Newton's law of viscosity gives $\tau = \mu\,du/dy = \mu U/D$, constant across the gap. Dividing by the dynamic pressure $\tfrac12\rho U^2$ gives $C_f = 2\mu/(\rho U D) = 2/\mathrm{Re}_D$, where $\mathrm{Re}_D = \rho U D/\mu$.`,
+    identity: String.raw`\tau = \mu\frac{du}{dy},\qquad \mathrm{Re}_D = \frac{\rho U D}{\mu}`,
+  },
+];
+
+export const couetteTemperatureSteps = [
+  {
+    op: 'Write the energy equation with uniform viscous dissipation and constant thermal conductivity',
+    from: String.raw`\rho c_p\left(u\frac{\partial T}{\partial x}+v\frac{\partial T}{\partial y}\right) = k\frac{\partial^2 T}{\partial y^2} + \mu\left(\frac{du}{dy}\right)^2`,
+    to: String.raw`k\frac{d^2 T}{dy^2} = -\mu\left(\frac{U}{D}\right)^2`,
+    why: String.raw`The flow is fully developed, so temperature depends only on $y$ and the convective terms vanish. The velocity gradient is the constant $U/D$, so the dissipation term becomes a constant source $\mu U^2/D^2$. With constant $k$, the energy balance is a constant-source conduction equation.`,
+    geometry: String.raw`Generation of thermal energy is the same in every slice of the gap, while conduction carries that energy toward the two walls.`,
+  },
+  {
+    op: 'Integrate twice',
+    from: String.raw`k\frac{d^2 T}{dy^2} = -\mu\left(\frac{U}{D}\right)^2`,
+    to: String.raw`T(y) = -\frac{\mu U^2}{2kD^2}y^2 + C_1 y + C_2`,
+    why: String.raw`Integrating once gives a linear temperature gradient with slope $-(\mu U^2/(kD^2))y + C_1$. Integrating again gives a downward-opening parabola plus a linear term and a constant. This is the general solution containing the two integration constants.`,
+  },
+  {
+    op: 'Impose the lower-wall temperature T(0) = T_0',
+    from: String.raw`T(y) = -\frac{\mu U^2}{2kD^2}y^2 + C_1 y + C_2`,
+    to: String.raw`T(y) = T_0 + C_1 y - \frac{\mu U^2}{2kD^2}y^2`,
+    why: String.raw`Substituting $y = 0$ gives $T(0) = C_2$, so the constant matches the prescribed lower-wall temperature $T_0$. The linear coefficient $C_1$ remains free until the upper-wall condition is imposed.`,
+  },
+  {
+    op: 'Impose the upper-wall temperature T(D) = T_e and collect the result',
+    from: String.raw`T(D) = T_0 + C_1 D - \frac{\mu U^2}{2kD} = T_e`,
+    to: String.raw`T(y) = T_0 + (T_e - T_0)\frac{y}{D} + \frac{\mu U^2}{2k}\frac{y}{D}\left(1-\frac{y}{D}\right)`,
+    why: String.raw`Solving for $C_1$ gives $C_1 = (T_e - T_0)/D + \mu U^2/(2kD)$. Substituting this into the parabola and grouping the linear conduction part separately from the dissipation part produces the stated superposition. Using $\mu/k = \mathrm{Pr}/c_p$ replaces $\mu/k$ with $\mathrm{Pr}/c_p$.`,
+    identity: String.raw`\frac{\mu}{k} = \frac{\mathrm{Pr}}{c_p},\qquad \frac{y}{D}\left(1-\frac{y}{D}\right) = \frac{y}{D} - \left(\frac{y}{D}\right)^2`,
+  },
+];
+
+<PrereqNote>
+You should be fluent with the Navier–Stokes equations and the no-slip and prescribed-temperature boundary conditions from the viscous-flow chapter. You need to integrate a second-order ordinary differential equation twice and fix the two constants from boundary values. From thermodynamics you need the definition of specific heat at constant pressure, thermal conductivity, the Prandtl number, and the stagnation temperature of a perfect gas. If the phrase "constant properties" feels like a strong restriction, keep it in mind: relaxing it is exactly what the compressible section at the end of this chapter begins to address.
+</PrereqNote>
+
+Most of aerodynamics is built on flows that slide past solid surfaces as if friction did not exist. Viscosity enters through a thin region near a wall, and the cleanest place to watch it work is between two infinite parallel plates. The lower plate is held at rest, the upper plate slides in its own plane at a constant speed, and the fluid fills the gap. There is no pressure gradient along the plates and no variation in the streamwise direction. Every streamline is straight. This is Couette flow.
+
+The simplicity is the point. Both velocity and temperature can be written down exactly, yet the ingredients are the same ones that control real boundary layers: no-slip at the wall, momentum transport by molecular friction, and the irreversible conversion of mechanical energy into internal energy known as viscous dissipation. The linear velocity profile gives a constant shear stress; the energy equation then makes the temperature a parabola whose height scales with the square of the plate speed.
+
+Couette flow is also the smallest laboratory for the Reynolds analogy, the link between wall shear and wall heat flux. In this chapter we derive the velocity and temperature solutions, compute the adiabatic wall temperature and recovery factor, and finish with the compressible version, where properties vary across the gap and numerical methods enter.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 16, pp. 927–964.</SourceRef>
+
+## 1. The Couette-flow idealization
+
+Place the lower plate at $y = 0$ and the upper plate at $y = D$. The upper plate moves in the positive $x$-direction with speed $U$, and the plates are infinite in the $x$ and $z$ directions. Because the geometry does not change with $x$ or $z$ and the motion is steady, every fluid property depends only on the wall-normal coordinate $y$. The velocity has only an $x$-component, $u = u(y)$, with $v = w = 0$. The conditions at the walls are the no-slip conditions $u(0) = 0$ and $u(D) = U$.
+
+<Definition term="Couette flow" symbol="u = u(y),\quad v = w = 0">
+Steady laminar flow of a viscous fluid between two infinite parallel plates separated by distance $D$, with the lower plate stationary and the upper plate moving at speed $U$ parallel to itself, in the absence of a streamwise pressure gradient, is called plane Couette flow. The flow is fully developed: $u$ depends only on $y$, and the pressure is uniform along the gap.
+</Definition>
+
+"Fully developed" means the profile is the same at every streamwise station; infinite plates remove the entrance region. Poiseuille flow, driven by a pressure gradient between stationary plates, is the sibling exact solution: there the velocity is parabolic in $y$, while here a moving wall produces a linear profile.
+
+<Intuition>
+Imagine two sheets of paper with a thin layer of honey between them. Hold the bottom sheet still and slide the top sheet sideways at a steady speed. The honey touching the bottom sheet stays still; honey touching the top sheet moves with it; layers between slide past one another. Because the honey is viscous, you must keep doing mechanical work to maintain the motion, and that work warms the honey slightly. Couette flow is this picture with constant-property fluid and with the edges removed.
+</Intuition>
+
+The idealization assumes steady laminar flow, constant density, viscosity, and conductivity, infinite smooth impermeable plates, and zero pressure gradient. At high plate speed kinetic heating changes the properties and compressibility matters; at high Reynolds number the laminar layer becomes unstable. The laminar solution is the base state for those richer problems.
+
+## 2. Velocity profile, shear stress, and power
+
+The streamwise momentum equation for steady incompressible flow with constant viscosity is
+
+$$
+\rho\left(u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y}\right) = -\frac{\partial p}{\partial x} + \mu\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right).
+$$
+
+With $v = 0$ and no variation in $x$, the left side vanishes and the $\partial^2u/\partial x^2$ term vanishes. With no pressure gradient, the equation reduces to $d^2u/dy^2 = 0$.
+
+<Derivation title="Linear velocity profile and wall shear in Couette flow" steps={couetteVelocitySteps} />
+
+The result is worth pausing over. The shear rate $du/dy = U/D$ is uniform, so the shear stress $\tau = \mu U/D$ is the same on every plane parallel to the plates. The wall shear is not concentrated at the moving plate; both walls feel the same stress per unit area. A total plate area $A$ requires a tangential force $F = \tau A = \mu A U/D$ to keep the upper plate moving, and the mechanical power delivered to the fluid is $F U = \mu A U^2/D$. Per unit plate area, the power input is $\tau U = \mu U^2/D$.
+
+<Definition term="Skin-friction coefficient in Couette flow" symbol="C_f = \dfrac{\tau_w}{\tfrac12\rho U^2} = \dfrac{2}{\mathrm{Re}_D},\qquad \mathrm{Re}_D = \dfrac{\rho U D}{\mu}">
+The wall shear stress is $\tau_w = \mu U/D$. The skin-friction coefficient uses the dynamic pressure based on plate speed, $C_f = \tau_w/(\tfrac12\rho U^2)$, and the Reynolds number uses the gap width $D$ as its length scale. Substituting the Couette shear gives $C_f = 2/\mathrm{Re}_D$. Some authors define $C_f$ with $\rho U^2$ in place of $\tfrac12\rho U^2$; the present chapter uses the factor of one half consistently.
+</Definition>
+
+The scaling with Reynolds number is easy to misread. Because $U$ appears linearly in $\tau_w$, the force per unit area grows in proportion to speed, while $C_f$ falls as $1/U$ because dynamic pressure grows as $U^2$. A narrower gap raises the velocity gradient and the stress, while the gap Reynolds number falls, so $C_f$ rises.
+
+<InteractiveEquation
+  title="Couette velocity profile and wall shear"
+  formula={String.raw`\frac{u}{U}=\frac{y}{D},\qquad \tau_w=\mu\frac{U}{D},\qquad C_f=\frac{2}{\mathrm{Re}_D},\qquad \mathrm{Re}_D=\frac{\rho U D}{\mu},\qquad \frac{\dot W}{A}=\tau_w U=\frac{\mu U^2}{D}`}
+  symbols={[
+    { symbol: 'U', label: 'Upper-plate speed', meaning: 'Speed of the moving plate relative to the stationary plate. The velocity profile is normalized by U, so u/U varies linearly from 0 to 1.' },
+    { symbol: 'D', label: 'Gap width', meaning: 'Distance between the plates in metres. The shear rate is U/D and the wall shear is mu times that rate.' },
+    { symbol: '\\mu', label: 'Dynamic viscosity', meaning: 'A measure of the fluid resistance to shear, in pascal-seconds. The slider is in units of 10^-5 Pa s; density is held at sea-level air density 1.225 kg/m^3.' },
+    { symbol: '\\mathrm{Re}_D', label: 'Gap Reynolds number', meaning: 'rho U D / mu using gap width as the length scale. The skin-friction coefficient equals 2/Re_D.' },
+    { symbol: '\\dot W/A', label: 'Power per unit area', meaning: 'Mechanical power supplied by the moving plate per unit plate area, equal to tau_w times U. It is the energy per unit area per second that viscous dissipation converts to heat.' },
+  ]}
+  controls={[
+    { key: 'U', label: 'Plate speed U', min: 0.5, max: 10, step: 0.1, defaultValue: 2, unit: 'm/s' },
+    { key: 'D', label: 'Gap width D', min: 1, max: 20, step: 0.5, defaultValue: 5, unit: 'mm' },
+    { key: 'mu', label: 'Viscosity μ (×10⁻⁵ Pa·s)', min: 1, max: 5, step: 0.01, defaultValue: 1.789 },
+  ]}
+  readout={(v) => {
+    const U = v.U;
+    const D = v.D / 1000;
+    const mu = v.mu * 1e-5;
+    const rho = 1.225;
+    const Re = (rho * U * D) / mu;
+    const grad = U / D;
+    const tau = mu * grad;
+    const cf = 2 / Re;
+    const power = tau * U;
+    return [
+      { label: 'Reynolds number Re_D = ρUD/μ', value: Re.toExponential(3), tone: 'accent' },
+      { label: 'Velocity gradient du/dy', value: grad.toFixed(0) + ' s⁻¹' },
+      { label: 'Wall shear τ = μU/D', value: (tau * 1000).toFixed(3) + ' mPa', tone: 'green' },
+      { label: 'Skin-friction coefficient C_f = 2/Re_D', value: cf.toExponential(4) },
+      { label: 'Power per area τU = μU²/D', value: power.toFixed(5) + ' W/m²' },
+    ];
+  }}
+  note="At the defaults (U = 2 m/s, D = 5 mm, μ = 1.789×10⁻⁵ Pa·s, density 1.225 kg/m³), Re_D = 685, du/dy = 400 s⁻¹, τ = 7.156 mPa, C_f = 2.921×10⁻³ and power per area = 0.01431 W/m². Double U to 4 m/s: the velocity gradient and wall shear double, the power per area quadruples, Re_D doubles, and C_f halves. Halve D to 2.5 mm at fixed U: the velocity gradient, wall shear, power per area, and C_f all double while Re_D halves. Raising viscosity at fixed U and D leaves the velocity profile unchanged but lowers Re_D and C_f in proportion. The fixed density is sea-level air; the viscosity slider is a what-if control rather than a fluid selector, and the default Re_D is modest enough that the laminar solution is a reasonable starting model."
+/>
+
+The readout shows the two faces of the same law: the dimensional shear and power depend on $\mu U/D$ and $\mu U^2/D$, while the dimensionless $C_f$ carries the dynamic pressure. Move the speed slider to see shear and power rise while $C_f$ falls; narrow the gap to see shear rise while the Reynolds number falls.
+
+## 3. Viscous dissipation and the temperature profile
+
+The mechanical power $\tau U$ delivered by the moving plate does not accumulate as kinetic energy, because the velocity field is steady. It is converted into internal energy by viscous friction. The local rate of conversion per unit volume is called the viscous dissipation function; for parallel flow with a single velocity component it equals
+
+$$
+\Phi = \mu\left(\frac{du}{dy}\right)^2 = \mu\left(\frac{U}{D}\right)^2.
+$$
+
+<Definition term="Viscous dissipation" symbol="\Phi = \mu (du/dy)^2">
+Viscous dissipation is the irreversible rate at which shear stresses convert mechanical energy into internal energy per unit volume. In Couette flow the velocity gradient is constant, so $\Phi = \mu U^2/D^2$ is uniform across the gap. Multiplying by the gap volume per unit plate area, $D$, recovers $\mu U^2/D = \tau U$, the mechanical power per unit area.
+</Definition>
+
+To find the temperature, we need an energy balance. For steady flow with constant properties, no internal heat sources, and negligible radiation, the energy equation for temperature is
+
+$$
+\rho c_p\left(u\frac{\partial T}{\partial x} + v\frac{\partial T}{\partial y}\right) = k\left(\frac{\partial^2 T}{\partial x^2} + \frac{\partial^2 T}{\partial y^2}\right) + \Phi.
+$$
+
+In Couette flow, $T = T(y)$, $v = 0$, and $\partial T/\partial x = 0$. The equation becomes $k\,d^2T/dy^2 = -\mu U^2/D^2$. This is a steady heat-conduction equation with a constant heat source. The general solution is a downward-opening parabola plus a linear function of $y$.
+
+<Derivation title="Temperature profile between walls at prescribed temperatures" steps={couetteTemperatureSteps} />
+
+The solution is a superposition of two effects: a straight line connecting the wall temperatures, and a parabolic bulge produced by dissipation. The bulge vanishes at both walls because the wall temperatures are fixed, and it is symmetric about the midplane. Its maximum at $y = D/2$ is
+
+$$
+T_{\max} - \text{line} = \frac{\mu U^2}{8k} = \frac{\mathrm{Pr}\,U^2}{8c_p},
+$$
+
+where the second equality uses the definition of the Prandtl number, $\mathrm{Pr} = \mu c_p/k$. Notice what is absent: the gap width $D$. A narrower gap generates more heat per unit volume, scaling as $1/D^2$, but conduction needs only a shorter distance to carry it to the walls, and the two effects cancel exactly.
+
+<Definition term="Prandtl number" symbol="\mathrm{Pr} = \dfrac{\mu c_p}{k} = \dfrac{\nu}{\alpha}">
+The Prandtl number is the ratio of momentum diffusivity $\nu = \mu/\rho$ to thermal diffusivity $\alpha = k/(\rho c_p)$. A large Prandtl number means momentum diffuses much faster than heat; a small one means heat spreads quickly relative to momentum. It controls the relative thickness of viscous and thermal regions and, in this chapter, sets the fraction of kinetic energy recovered at an insulated wall.
+</Definition>
+
+<InteractiveEquation
+  title="Temperature profile with viscous dissipation"
+  formula={String.raw`T(y)=T_0+\Delta T\,\frac{y}{D}+\frac{\mathrm{Pr}\,U^2}{2c_p}\frac{y}{D}\left(1-\frac{y}{D}\right),\qquad T_{aw}=T_0+\Delta T+\frac{\mathrm{Pr}\,U^2}{2c_p}`}
+  symbols={[
+    { symbol: 'y/D', label: 'Height ratio', meaning: 'Position across the gap, from 0 at the stationary lower wall to 1 at the moving upper wall. T is the local temperature at this height.' },
+    { symbol: '\\Delta T', label: 'Wall temperature difference', meaning: 'T_e minus T_0, the moving upper-wall temperature minus the lower-wall temperature. It tilts the linear conduction part of the profile.' },
+    { symbol: '\\mathrm{Pr}', label: 'Prandtl number', meaning: 'With thermal conductivity k = 0.02624 W/(m K) and c_p = 1004.7 J/(kg K) fixed to air-like values, the Prandtl slider sets the viscosity through mu = Pr k / c_p.' },
+    { symbol: 'T_{aw}', label: 'Adiabatic wall temperature', meaning: 'The temperature the lower wall would reach if it were insulated, keeping the upper wall at T_0 + Delta T. It equals the upper-wall temperature plus Pr U^2/(2 c_p).' },
+    { symbol: 'q', label: 'Wall heat flux', meaning: 'Heat conducted into a wall per unit area per second. Positive means heat flows from the fluid into the wall; negative means heat enters the fluid from the wall.' },
+  ]}
+  controls={[
+    { key: 'U', label: 'Plate speed U', min: 10, max: 200, step: 1, defaultValue: 100, unit: 'm/s' },
+    { key: 'D', label: 'Gap width D', min: 1, max: 20, step: 0.5, defaultValue: 5, unit: 'mm' },
+    { key: 'Pr', label: 'Prandtl number Pr', min: 0.5, max: 3, step: 0.01, defaultValue: 0.72 },
+    { key: 'dT', label: 'Wall difference T_e − T_0', min: -30, max: 30, step: 1, defaultValue: 0, unit: 'K' },
+    { key: 's', label: 'Height ratio y/D', min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
+  ]}
+  readout={(v) => {
+    const U = v.U;
+    const D = v.D / 1000;
+    const Pr = v.Pr;
+    const dT = v.dT;
+    const s = v.s;
+    const T0 = 300;
+    const cp = 1004.7;
+    const k = 0.02624;
+    const A = (Pr * U * U) / (2 * cp);
+    const T = T0 + dT * s + A * s * (1 - s);
+    const sStar = (A + dT) / (2 * A);
+    let Tmax = T0;
+    let where = 'at the lower wall';
+    if (sStar > 0 && sStar < 1) {
+      Tmax = T0 + dT * sStar + A * sStar * (1 - sStar);
+      where = 'at y/D = ' + sStar.toFixed(3);
+    } else if (sStar >= 1) {
+      Tmax = T0 + dT;
+      where = 'at the upper wall';
+    }
+    const Taw = T0 + dT + A;
+    const qLower = (k / D) * (dT + A);
+    const qUpper = (k / D) * (A - dT);
+    const power = ((Pr * k) / cp) * (U * U) / D;
+    return [
+      { label: 'Temperature at chosen y/D', value: T.toFixed(3) + ' K', tone: 'accent' },
+      { label: 'Maximum temperature', value: Tmax.toFixed(3) + ' K (' + where + ')' },
+      { label: 'Adiabatic wall temperature T_aw', value: Taw.toFixed(3) + ' K', tone: 'green' },
+      { label: 'Heat flux into lower wall', value: qLower.toFixed(2) + ' W/m²' },
+      { label: 'Heat flux into upper wall', value: qUpper.toFixed(2) + ' W/m²' },
+      { label: 'Mechanical power per area μU²/D', value: power.toFixed(2) + ' W/m²' },
+    ];
+  }}
+  note="At the defaults (U = 100 m/s, D = 5 mm, Pr = 0.72, ΔT = 0, y/D = 0.5), the dissipation amplitude Pr U²/(2c_p) is 3.583 K, so the mid-gap temperature and the maximum are 300.896 K, T_aw = 303.583 K, each wall receives 18.80 W/m², and the mechanical power per area is 37.61 W/m², exactly the sum of the two wall fluxes. Raise U to 150 m/s: the dissipation amplitude grows to 8.062 K, the peak to 302.016 K, and each wall flux to 42.31 W/m². Set ΔT = 20 K: the hottest point moves to the upper wall at 320 K, the lower-wall flux rises to 123.76 W/m², and the upper-wall flux becomes −86.16 W/m², meaning heat enters the fluid from the hotter plate; the net flux into the walls stays 37.61 W/m². Raise Pr to 2: the amplitude becomes 9.953 K and each wall receives 52.23 W/m² because at fixed k and c_p a larger Pr means a larger viscosity and stronger dissipation. Move the y/D slider to inspect the chosen height inside the profile."
+/>
+
+Try a few deliberate experiments. Keep $\Delta T = 0$ and sweep the height ratio: the temperature is symmetric and peaks at $y/D = 0.5$. Make one wall hotter and the parabola tilts until the maximum sits on the hotter wall. The wall fluxes need not be equal, but their sum always equals the mechanical power per unit area, $\mu U^2/D$. Vary the gap width at fixed speed: the temperature at any fixed $y/D$ does not change, even though the actual wall heat fluxes scale as $1/D$.
+
+## 4. The adiabatic wall, recovery factor, and the Reynolds analogy
+
+Engineers often cannot hold a wall at a chosen temperature; they can only insulate it. An adiabatic wall has zero temperature gradient at the surface, not a prescribed temperature. Suppose the lower wall at $y = 0$ is insulated and the upper moving wall is held at $T_e$. The boundary conditions are then $T(0) = T_{aw}$ with $dT/dy = 0$ at $y = 0$, and $T(D) = T_e$. Using the general parabolic solution and setting the linear coefficient to zero gives
+
+$$
+T(y) = T_e + \frac{\mu U^2}{2k}\left(1 - \frac{y^2}{D^2}\right).
+$$
+
+The temperature decreases from its maximum at the insulated lower wall to $T_e$ at the moving upper wall. The lower-wall temperature is the adiabatic wall temperature,
+
+$$
+T_{aw} = T_e + \frac{\mu U^2}{2k} = T_e + \mathrm{Pr}\frac{U^2}{2c_p}.
+$$
+
+All the generated heat leaves through the upper wall, and that flux equals the entire mechanical power input per unit area, $\mu U^2/D = \tau U$. For air with $\mathrm{Pr} \approx 0.7$ and $U = 100\ \mathrm{m/s}$, the rise $T_{aw} - T_e$ is about $3.5\ \mathrm{K}$; for $\mathrm{Pr} = 1$ it would equal $U^2/(2c_p) \approx 5.0\ \mathrm{K}$, the full kinetic energy per unit mass as a temperature.
+
+<Definition term="Recovery factor" symbol="r = \dfrac{T_{aw} - T_e}{U^2/(2c_p)}">
+The recovery factor measures how much of the kinetic energy per unit mass, written as $U^2/(2c_p)$ in temperature units, is recovered as a temperature rise at an insulated wall. For incompressible constant-property Couette flow, $r = \mathrm{Pr}$. When $\mathrm{Pr} = 1$, the recovery factor is one and the adiabatic wall temperature equals the stagnation temperature. At $\mathrm{Pr} \lt 1$, as for air, the adiabatic wall temperature lies between the static and stagnation temperatures.
+</Definition>
+
+The recovery factor separates an inviscid estimate from the real thermal load on a high-speed vehicle. An inviscid calculation would put stagnated air at the stagnation temperature, but when $\mathrm{Pr} \lt 1$ conduction carries heat away faster than dissipation replenishes it relative to momentum transport, so the insulated wall settles below stagnation temperature. Laminar flat-plate layers give $r \approx \sqrt{\mathrm{Pr}}$ and turbulent ones $r \approx \mathrm{Pr}^{1/3}$; the Couette value $r = \mathrm{Pr}$ is the simplest member of the family.
+
+Now consider both walls held at the same temperature $T_w$. The heat flux into either wall is $k\,|dT/dy|$ evaluated at that wall, and from the parabolic solution this is $\mu U^2/(2D) = \tau U/2$ at each wall, independent of $k$ and of the Prandtl number. Half the mechanical power flows into each wall. How does this connect to wall shear? Define a heat-transfer coefficient $h$ and a Stanton number using the adiabatic wall temperature as the driving temperature difference:
+
+$$
+h = \frac{q_w}{T_{aw} - T_w},\qquad \mathrm{St} = \frac{h}{\rho c_p U}.
+$$
+
+For equal wall temperatures, $T_{aw} - T_w = \mathrm{Pr}U^2/(2c_p)$, and $q_w = \tau U/2 = \mu U^2/(2D)$. Substituting gives $h = k/D$. The heat-transfer coefficient for Couette flow is simply conductivity divided by gap width. Forming the Stanton number,
+
+$$
+\mathrm{St} = \frac{k/D}{\rho c_p U} = \frac{\mu}{\rho U D\,\mathrm{Pr}} = \frac{C_f}{2\,\mathrm{Pr}},
+\qquad \text{so} \qquad \mathrm{St} = \frac{C_f}{2} \quad \text{when} \quad \mathrm{Pr} = 1.
+$$
+
+<Definition term="Reynolds analogy" symbol="\mathrm{St} = C_f / 2 \quad (\mathrm{Pr} = 1)">
+The Reynolds analogy states that the Stanton number, a dimensionless wall heat flux, equals half the skin-friction coefficient when the Prandtl number is one. It follows in Couette flow from the proportionality of momentum and heat transport by the same molecular motion. For other Prandtl numbers the Couette version is $\mathrm{St} = C_f/(2\mathrm{Pr})$ when the Stanton number is based on the adiabatic wall temperature.
+</Definition>
+
+The factor of one half is a symmetry: dissipation is uniform through the layer, so equal walls conduct away equal shares of the generated heat. A drag measurement in a simple shear experiment therefore also fixes the wall heat transfer when the wall temperatures are known.
+
+## 5. A worked example at 100 metres per second
+
+<WorkedExample title="Velocity, dissipation, and temperature in an air-filled gap" difficulty="Standard">
+
+Air at $300\ \mathrm{K}$ fills a $D = 5.0\ \mathrm{mm}$ gap between a stationary lower plate and an upper plate moving at $U = 100\ \mathrm{m/s}$. Take $\rho = 1.177\ \mathrm{kg/m^3}$, $\mu = 1.846\times10^{-5}\ \mathrm{Pa\cdot s}$, $k = 0.02624\ \mathrm{W/(m\cdot K)}$, and $c_p = 1007\ \mathrm{J/(kg\cdot K)}$. Find the Reynolds number, the wall shear and skin-friction coefficient, the maximum temperature rise when both walls are at $300\ \mathrm{K}$, and the adiabatic wall temperature when the lower wall is insulated and the upper wall is at $300\ \mathrm{K}$.
+
+<Step n={1} title="Check properties and compute the gap Reynolds number">
+The Prandtl number is $\mathrm{Pr} = \mu c_p/k = (1.846\times10^{-5})(1007)/0.02624 \approx 0.708$. The Reynolds number based on gap width is $\mathrm{Re}_D = \rho U D/\mu = (1.177)(100)(0.005)/(1.846\times10^{-5}) \approx 3.188\times10^4$. The Mach number is roughly $100/347 \approx 0.29$, low enough that constant-property incompressible theory is a reasonable first approximation.
+</Step>
+
+<Step n={2} title="Compute the shear stress, skin friction, and mechanical power">
+The shear rate is $U/D = 100/0.005 = 2.00\times10^4\ \mathrm{s^{-1}}$. Hence $\tau_w = \mu U/D = (1.846\times10^{-5})(2.00\times10^4) = 0.3692\ \mathrm{Pa}$. The skin-friction coefficient is $C_f = 2/\mathrm{Re}_D = 2/(3.188\times10^4) \approx 6.27\times10^{-5}$. The power supplied per unit area is $\tau_w U = (0.3692)(100) = 36.92\ \mathrm{W/m^2}$. The dissipation per unit volume is $\mu (U/D)^2 = (1.846\times10^{-5})(2.00\times10^4)^2 = 7.38\times10^3\ \mathrm{W/m^3}$; multiplying by the gap $D = 0.005\ \mathrm{m}$ gives $36.92\ \mathrm{W/m^2}$, matching $\tau_w U$.
+</Step>
+
+<Step n={3} title="Find the temperature rise for equal wall temperatures">
+With both walls at $T_w = 300\ \mathrm{K}$, the peak rise at the midplane is $\Delta T_{\max} = \mu U^2/(8k) = (1.846\times10^{-5})(100^2)/(8 \times 0.02624) \approx 0.879\ \mathrm{K}$. Using the Prandtl form gives the same number: $\mathrm{Pr}\,U^2/(8c_p) = (0.708)(10^4)/(8 \times 1007) \approx 0.879\ \mathrm{K}$. The heat flux into each wall is $\tau_w U/2 = 18.46\ \mathrm{W/m^2}$, and the sum of the two wall fluxes equals the mechanical power $36.92\ \mathrm{W/m^2}$.
+</Step>
+
+<Step n={4} title="Find the adiabatic wall temperature and recovery factor">
+If the lower wall is insulated and the upper wall is at $T_e = 300\ \mathrm{K}$, the lower wall reaches $T_{aw} = T_e + \mathrm{Pr}\,U^2/(2c_p) = 300 + (0.708)(10^4)/(2 \times 1007) \approx 303.52\ \mathrm{K}$, a rise of about $3.52\ \mathrm{K}$. The stagnation temperature is $T_{0e} = 300 + U^2/(2c_p) = 300 + 10^4/(2\times1007) \approx 304.97\ \mathrm{K}$. The ratio of the actual rise to the stagnation rise is $3.52/4.97 \approx 0.708$, confirming $r = \mathrm{Pr}$. In this insulated-wall configuration all $36.92\ \mathrm{W/m^2}$ leaves through the moving upper wall.
+</Step>
+
+</WorkedExample>
+
+The last step shows the main lesson: with constant properties, the adiabatic wall temperature and the half-and-half heat split follow from the same constant velocity gradient and energy balance. The peak rise is less than one kelvin here, but it grows with $U^2$ and soon becomes a design constraint.
+
+## 6. Compressible Couette flow and numerical solution
+
+At higher plate speeds the constant-property picture breaks down. The temperature rise of order $U^2/(2c_p)$ becomes an appreciable fraction of the absolute wall temperature, so $\rho = p/(RT)$, $\mu(T)$, and $k(T)$ vary across the gap, and compressibility enters the energy equation. Continuity still demands that $\rho u$ be constant if $v = 0$, and momentum still demands that $\tau = \mu\,du/dy$ be constant. Where $\mu$ rises with temperature, the velocity gradient must fall, bending the velocity profile even though the plates are flat and there is no pressure gradient.
+
+The energy equation still balances conduction against dissipation and, for a perfect gas, takes the form in which total enthalpy $h_0 = c_p T + u^2/2$ plays the central role. When $\mathrm{Pr} = 1$ and $c_p$ is constant, the momentum and energy equations can be combined by using velocity as the independent variable. The result is the Crocco–Busemann relation, which expresses temperature as a quadratic function of velocity:
+
+$$
+\frac{T}{T_e} = \frac{T_w}{T_e} + \left(1 - \frac{T_w}{T_e} + \frac{\gamma-1}{2}M_e^2\right)\frac{u}{U} - \frac{\gamma-1}{2}M_e^2\left(\frac{u}{U}\right)^2.
+$$
+
+The relation uses wall temperatures at the lower ($T_w$, where $u = 0$) and upper ($T_e$, where $u = U$) plates. It holds independently of the viscosity law because eliminating $y$ between the two equations gives a relation between $T$ and $u$ that does not require knowing $\mu(T)$; only the mapping from $y$ to $u$ depends on the viscosity. For an adiabatic lower wall with $\mathrm{Pr} = 1$, the wall temperature is the stagnation temperature $T_{0e} = T_e[1 + (\gamma-1)M_e^2/2]$, and the relation collapses to
+
+$$
+T = T_{0e} - \frac{U^2}{2c_p}\left(\frac{u}{U}\right)^2,
+$$
+
+so total temperature is constant across the layer. The gas is hottest at the stationary insulated wall, where velocity vanishes, and coolest at the moving wall.
+
+When $\mathrm{Pr}$ differs from one, the quadratic relation no longer closes the problem; the momentum and energy equations must be solved together with a viscosity law such as Sutherland's formula and an equation of state. In the shooting method, one guesses the unknown wall temperature or wall gradient, integrates the coupled ordinary differential equations across the gap, and adjusts the guess until the boundary condition is met. In the time-dependent finite-difference method, one starts from an initial distribution and marches the parabolic equations forward in time until they relax to steady state. Both reproduce the Crocco–Busemann result at $\mathrm{Pr} = 1$, the standard code-verification check.
+
+## 7. Where the idealized picture breaks
+
+The linear velocity profile is often presented as if it were a property of any flow between parallel plates. It is a consequence of constant viscosity. When the viscosity varies across the gap, the shear stress stays constant but the velocity gradient does not.
+
+<Counterexample title="Variable viscosity bends the velocity profile">
+Suppose the fluid in the lower half of the gap has twice the viscosity of the fluid in the upper half, with the same constant shear stress $\tau$ throughout and the same plates and boundary conditions. In the lower half, the velocity gradient is $\tau/(2\mu_0)$; in the upper half, it is $\tau/\mu_0$. The velocity gained across the lower half is therefore half the velocity gained across the upper half. With equal halves of thickness $D/2$, the velocity at the midplane is $U/3$, not $U/2$. Constant viscosity gives the symmetric linear profile $u/U = y/D$; a temperature-dependent viscosity, as in compressible Couette flow with a hot insulated wall, produces exactly this kind of curvature. The shear stress remains uniform, but the profile is no longer linear.
+</Counterexample>
+
+<Misconception belief="An adiabatic wall must be at the temperature of the moving plate, because no heat crosses the insulated boundary and therefore no temperature difference can be sustained.">
+An adiabatic boundary condition sets the normal temperature gradient to zero, not the temperature itself. In Couette flow with the lower wall insulated and the upper wall at $T_e$, viscous dissipation generates heat throughout the gap, and all of it must leave through the upper wall. The lower wall therefore rises to $T_{aw} = T_e + \mathrm{Pr}\,U^2/(2c_p)$. At $U = 100\ \mathrm{m/s}$ in air this is about $3.5\ \mathrm{K}$ above $T_e$, and at $U = 600\ \mathrm{m/s}$ it is 36 times larger, about $127\ \mathrm{K}$, if constant properties are extrapolated. The insulated wall is the hottest point in the layer, not the coldest, precisely because heat cannot escape through it.
+</Misconception>
+
+<Why question="Why does the dissipation temperature rise in constant-property Couette flow peak at a value independent of the gap width, and why does an insulated wall settle above the moving-plate temperature?">
+  <WhyLevel title="Intuition: friction generates heat everywhere, and escape distance matters" depth={1}>
+    Friction is distributed throughout the gap. Make the gap thinner and each slice shears faster, generating more heat per unit volume, but the heat is closer to the walls and escapes more easily. For constant properties the two effects cancel at a given fractional position, leaving a profile that depends on $y/D$ and not on $D$. With one wall insulated, heat can leave only through the other wall, so the insulated wall must become hotter to drive the flux out.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: constant source and constant second derivative" depth={2}>
+    The velocity gradient is constant, so dissipation $\mu U^2/D^2$ is constant. Constant generation and constant conductivity make the second derivative of temperature constant and negative, $d^2T/dy^2 = -\mu U^2/(kD^2)$, so the profile is a parabola. With equal wall temperatures the parabola is centered, and its height is proportional to $\mu U^2/(kD^2)$ times $(D/2)^2$, hence proportional to $\mu U^2/k$ with $D$ gone. With an insulated wall, the vertex sits on that wall and exceeds the fixed wall temperature by $\mu U^2/(2k)$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: nondimensional energy balance and the Brinkman number" depth={3}>
+    With $y = D\eta$, the energy equation for equal wall temperatures becomes $\theta'' = -\mathrm{Br}$, where the Brinkman number $\mathrm{Br} = \mu U^2/[k(T_e - T_0)]$ measures viscous generation relative to conduction. Scaling temperature by $\mu U^2/k$ instead makes the dimensionless peak simply $1/8$ at $\eta = 1/2$. Referencing the adiabatic wall temperature makes the recovery factor the natural dimensionless group, $r = (T_{aw} - T_e)/(U^2/(2c_p)) = \mathrm{Pr}$. The compressible analogue is the Crocco–Busemann relation, for which $\mathrm{Pr} = 1$ makes total temperature constant.
+  </WhyLevel>
+  <WhyLevel title="Research connections: high-speed heating, microflows, and stability" depth={4}>
+    At high Mach numbers the adiabatic wall temperature becomes large and variable viscosity bends the velocity profile. Compressible Couette flow is a benchmark for compressible Navier–Stokes solvers and reference-temperature approximations. At the microscale, the Brinkman number can be order one in narrow lubricating films and microchannels, so viscous heating is not a small correction. Plane Couette flow is also a famous transition test case: the laminar solution is linearly stable at every Reynolds number, yet finite-amplitude disturbances trigger turbulence at large Reynolds numbers.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The derivation assumes steady, two-dimensional, laminar flow; incompressible fluid with constant $\rho$, $\mu$, $k$, and $c_p$; infinite plates so streamwise derivatives vanish; zero pressure gradient; impermeable no-slip walls; and negligible radiation, body forces, and internal heat sources. Under these assumptions continuity is satisfied by $v = 0$ and $u = u(y)$; momentum reduces to $d^2u/dy^2 = 0$ with the unique solution $u = Uy/D$; and energy reduces to $k\,d^2T/dy^2 = -\mu(U/D)^2$, a linear problem with a unique solution whose wall derivatives give the heat fluxes and satisfy $q_0 + q_D = \mu U^2/D$. The adiabatic condition is a zero-gradient condition and yields $T_{aw} = T_e + \mu U^2/(2k)$. The Reynolds analogy is exact only within these assumptions. The Crocco–Busemann relation requires $\mathrm{Pr} = 1$, constant $c_p$, and constant shear stress; general properties require numerical solution of the coupled two-point boundary-value problem.
+</Rigor>
+
+<Research>
+In tribology, the oil film between a rotating shaft and its bearing approximates Couette flow: shear stress sets the friction torque and dissipation $\mu U^2/D$ sets the film temperature rise, which lowers oil viscosity and can lead to thermal runaway. In polymer processing the same balance determines whether viscous heating softens or damages the material, with the Brinkman number comparing generation to conduction. Concentric-cylinder Couette rheometers measure the viscosity of suspensions, blood, and polymer melts from torque and rotation rate, and the narrow-gap limit of a Taylor–Couette cell is Couette flow.
+
+In high-speed aerodynamics, the Reynolds analogy and recovery factor remain in the preliminary design toolkit for estimating wall heat flux from skin friction. Compressible Couette flow is a verification benchmark for compressible Navier–Stokes codes because the Crocco–Busemann solution is exact at $\mathrm{Pr} = 1$, while solutions at other Prandtl numbers test the coupling of variable viscosity, conduction, and energy. Modern studies of plane Couette flow focus on subcritical transition, where the linearly stable laminar profile coexists with turbulent states.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-ch16-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.3165}
+  tolerance={0.002}
+  unit="K"
+  hints={[
+    'For equal wall temperatures, use the maximum of the parabolic bulge, not the adiabatic wall rise.',
+    'The formula is ΔT_max = μ U² / (8 k) with U = 60 m/s and the gap cancelling out.',
+    'Use μ = 1.85×10⁻⁵ Pa·s and k = 0.0263 W/(m·K); square the speed before multiplying.'
+  ]}
+  solution={String.raw`With both walls at the same temperature, the temperature rise at the midplane is $\Delta T_{\max} = \mu U^2/(8k)$. Substituting $\mu = 1.85\times10^{-5}\ \mathrm{Pa\cdot s}$, $U = 60\ \mathrm{m/s}$, and $k = 0.0263\ \mathrm{W/(m\cdot K)}$ gives $\Delta T_{\max} = (1.85\times10^{-5})(3600)/(8 \times 0.0263) = 0.0666/0.2104 \approx 0.3165\ \mathrm{K}$. The gap width cancels from the normalized profile and does not appear. The rise is small because the kinetic energy per unit mass of a 60 m/s airstream is modest and air conducts the heat to the walls readily.`}
+  wrongAnswers={[
+    { value: 2.532, explanation: 'This is eight times too large. It is μU²/k, which would be the result if all the dissipation were balanced across one eighth of the gap without the 1/8 factor; recheck the peak of η(1−η), which is 1/4 at the midplane combined with the factor 1/2 in the full rise.' },
+    { value: 1.266, explanation: 'This equals μU²/(2k), the coefficient multiplying η(1−η), but it omits the midplane value η(1−η) = 1/4. Multiplying gives the peak μU²/(8k) = 0.3165 K.' },
+    { value: 1.79, explanation: 'This is the stagnation temperature rise U²/(2c_p) for air (about 1.79 K), which would be the adiabatic wall rise if Pr = 1. With equal wall temperatures the mid-gap bulge is μU²/(8k) = 0.3165 K.' },
+  ]}
+>
+Air with $\mu = 1.85\times10^{-5}\ \mathrm{Pa\cdot s}$ and $k = 0.0263\ \mathrm{W/(m\cdot K)}$ fills a Couette gap whose upper plate moves at $U = 60\ \mathrm{m/s}$. Both walls are held at the same temperature. Find the maximum temperature rise above the wall temperature, in kelvin, to four significant figures.
+</Exercise>
+
+<Exercise
+  id="aero-ch16-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`It equals the moving-plate temperature $T_e$, because no heat crosses an insulated wall.`,
+    String.raw`It is higher than $T_e$ by about $\mathrm{Pr}\,U^2/(2c_p)$, even though no heat crosses the insulated wall.`,
+    String.raw`It is lower than $T_e$ by about $\mathrm{Pr}\,U^2/(2c_p)$, because the fluid loses momentum near the wall.`,
+    String.raw`It equals the stagnation temperature for every Prandtl number.`,
+  ]}
+  correct={1}
+  wrongExplanations={{
+    0: 'An adiabatic wall has zero temperature gradient, not a prescribed temperature. Viscous dissipation heats the entire gap and all of that heat must leave through the moving wall, which drives the insulated wall above the moving-plate temperature.',
+    2: 'Dissipation adds thermal energy; it does not lower the wall temperature. The insulated lower wall is the hottest point in the layer in this configuration.',
+    3: 'Only when Pr = 1 does the adiabatic wall temperature equal the stagnation temperature. For air, Pr is about 0.7, so the rise is roughly 70 percent of the stagnation temperature rise.',
+  }}
+  hints={[
+    'Distinguish the condition of zero heat flux from a condition of fixed temperature.',
+    'Write the recovery factor r = (T_aw − T_e)/(U²/(2c_p)) for incompressible Couette flow.',
+  ]}
+  solution={String.raw`In incompressible Couette flow with the lower wall insulated and the upper wall at $T_e$, the solution is $T(y) = T_e + (\mu U^2/(2k))(1 - y^2/D^2)$, so the insulated wall temperature is $T_{aw} = T_e + \mu U^2/(2k) = T_e + \mathrm{Pr}\,U^2/(2c_p)$. The temperature is highest at the insulated wall and all generated heat exits through the upper wall. Only for $\mathrm{Pr} = 1$ does this equal the stagnation temperature. Option B is correct.`}
+>
+In incompressible Couette flow with the stationary lower wall insulated and the moving upper wall held at temperature $T_e$, which statement about the lower-wall temperature is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch16-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from the parabolic temperature profile with equal wall temperatures and differentiate once with respect to y.',
+    'Evaluate k |dT/dy| at y = 0 and compare with τ_w U / 2.',
+    'Define St = q_w / [ρ c_p U (T_aw − T_w)] and substitute T_aw − T_w = Pr U²/(2c_p).',
+  ]}
+  solution={String.raw`For equal wall temperatures $T(0) = T(D) = T_w$, the temperature profile is $T(y) = T_w + (\mu U^2/(2k))\,(y/D)(1 - y/D)$. Differentiating gives $dT/dy = (\mu U^2/(2kD))(1 - 2y/D)$, so the magnitude of the gradient at each wall is $\mu U^2/(2kD)$. The heat flux into either wall is $q_w = k\,|dT/dy| = \mu U^2/(2D) = \tau_w U/2$, with $\tau_w = \mu U/D$ being the constant Couette shear stress. Thus $q_w = \tau_w U/2$ is independent of the thermal conductivity: half of the mechanical power per unit area enters each wall. For the Stanton number, use the recovery-temperature driving difference $T_{aw} - T_w = \mathrm{Pr}\,U^2/(2c_p)$ from the insulated-wall solution. The heat-transfer coefficient is $h = q_w/(T_{aw} - T_w) = [\mu U^2/(2D)]/[\mathrm{Pr}\,U^2/(2c_p)] = \mu c_p/(\mathrm{Pr}\,D) = k/D$. Then $\mathrm{St} = h/(\rho c_p U) = k/(\rho c_p U D) = (\mu/(\rho U D))/\mathrm{Pr} = C_f/(2\mathrm{Pr})$, since $C_f = 2\mu/(\rho U D)$. Setting $\mathrm{Pr} = 1$ gives $\mathrm{St} = C_f/2$, the Reynolds analogy.`}
+>
+For incompressible Couette flow with both walls at the same temperature $T_w$, prove that the heat flux into each wall is $q_w = \tau_w U/2$ and that the Stanton number based on the adiabatic wall temperature satisfies $\mathrm{St} = C_f/(2\mathrm{Pr})$.
+</Exercise>
+
+<Exercise
+  id="aero-ch16-4-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.1125}
+  tolerance={0.002}
+  unit="N"
+  hints={[
+    'Compute the shear stress τ = μ U / D with the gap converted to metres.',
+    'The force on one plate is τ times the plate area; both plates carry the same shear stress magnitude.',
+    'Use μ = 1.8×10⁻⁵ Pa·s, U = 25 m/s, D = 2 mm, and area A = 0.5 m².',
+  ]}
+  solution={String.raw`The velocity gradient is $U/D = 25/(2\times10^{-3}) = 1.25\times10^4\ \mathrm{s^{-1}}$. Newton's law of viscosity gives $\tau_w = \mu U/D = (1.8\times10^{-5})(1.25\times10^4) = 0.225\ \mathrm{Pa}$, constant across the gap. The tangential force on a plate of area $A = 0.5\ \mathrm{m^2}$ is $F = \tau_w A = (0.225)(0.5) = 0.1125\ \mathrm{N}$. For comparison, $\mathrm{Re}_D = \rho U D/\mu = (1.2)(25)(0.002)/(1.8\times10^{-5}) \approx 3.33\times10^3$ and $C_f = 2/\mathrm{Re}_D = 6.0\times10^{-4}$. The force is small but the mechanical power per unit area is $\tau_w U = 5.625\ \mathrm{W/m^2}$, which is converted entirely into heat.`}
+  wrongAnswers={[
+    { value: 0.225, explanation: 'This is the shear stress in pascals, not the force. You still need to multiply by the plate area of 0.5 m².' },
+    { value: 0.05625, explanation: 'This is half the force, as if only half the plate area were sheared. The shear acts over the full 0.5 m².' },
+    { value: 0.45, explanation: 'This is twice the shear stress times area, using a gap or speed factor of two incorrectly. τ = μU/D = 0.225 Pa and F = τA = 0.1125 N.' },
+  ]}
+>
+A Couette viscometer has two parallel plates separated by $D = 2.0\ \mathrm{mm}$, filled with oil of viscosity $\mu = 1.8\times10^{-5}\ \mathrm{Pa\cdot s}$ and density $1.2\ \mathrm{kg/m^3}$. The upper plate, of area $A = 0.5\ \mathrm{m^2}$, moves at $U = 25\ \mathrm{m/s}$. Find the tangential force required to maintain the motion, in newtons.
+</Exercise>
+
+## 9. Synthesis
+
+<Synthesis title="Couette flow at a glance">
+
+Couette flow turns the Navier–Stokes equations into a pair of hand-solvable boundary-value problems. The momentum equation collapses to $d^2u/dy^2 = 0$, the no-slip conditions produce the linear profile $u/U = y/D$, and the shear stress is constant at $\tau_w = \mu U/D$. The skin-friction coefficient $C_f = 2/\mathrm{Re}_D$ falls with the gap Reynolds number while the dimensional drag grows with speed and inverse gap width. The mechanical power per unit area, $\tau_w U$, is the bridge to thermodynamics: it is exactly the heat that viscous dissipation must remove.
+
+The energy equation is constant-source conduction, $k\,d^2T/dy^2 = -\mu(U/D)^2$. With prescribed wall temperatures the solution is a linear conduction profile plus the parabolic bulge $(\mu U^2/(2k))(y/D)(1-y/D)$, whose peak $\mu U^2/(8k)$ is independent of gap width. With an insulated wall the vertex of the parabola moves to that wall and the adiabatic wall temperature rises to $T_e + \mathrm{Pr}\,U^2/(2c_p)$. The recovery factor for incompressible Couette flow is $r = \mathrm{Pr}$. With equal wall temperatures each wall receives half of $\tau_w U$, and the Stanton number based on the recovery-temperature difference obeys $\mathrm{St} = C_f/(2\mathrm{Pr})$, reducing to the Reynolds analogy $\mathrm{St} = C_f/2$ at $\mathrm{Pr} = 1$.
+
+Compressibility enters when the plate speed makes kinetic heating comparable to the absolute temperature. Density and viscosity then vary across the gap, the velocity profile bends, and the energy equation couples to momentum. For $\mathrm{Pr} = 1$ the Crocco–Busemann relation gives temperature as a quadratic function of velocity and predicts a constant total temperature for an adiabatic wall; for general Prandtl numbers, shooting and time-dependent finite-difference methods supply the solution. The next chapters let the boundary layer grow along a surface and let the pressure gradient vary, adding streamwise convection and the thickness measures that turn these local balance ideas into boundary-layer theory.
+</Synthesis>

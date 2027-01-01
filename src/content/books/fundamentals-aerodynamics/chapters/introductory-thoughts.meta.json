@@ -1,0 +1,138 @@
+{
+  "id": "introductory-thoughts",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Aerodynamics: Some Introductory Thoughts",
+  "subtitle": "Aerodynamic variables, the standard atmosphere, force and moment coefficients, and the similarity rules that make wind-tunnel data portable",
+  "chapterLabel": "Chapter 1 · Sections 1.1–1.16",
+  "pageRefs": "pp. 28–127 (ch. 1: §§1.1–1.16, Summary p. 122, Problems p. 123)",
+  "estimatedMinutes": 45,
+  "difficulty": "Introductory",
+  "coverage": {
+    "chapters": [
+      "1"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Newton's laws of motion, including the distinction between mass and weight in SI and English engineering units"
+    },
+    {
+      "label": "Pressure, density, and the ideal gas law p = ρRT, with familiarity with hydrostatic equilibrium"
+    },
+    {
+      "label": "Separable first-order differential equations and the basic rules of dimensional analysis"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "aerodynamic-variables",
+      "label": "Aerodynamic state variables",
+      "description": "Pressure, density, temperature, velocity, viscosity, Mach number, and Reynolds number as fields that describe a moving fluid."
+    },
+    {
+      "id": "standard-atmosphere",
+      "label": "The international standard atmosphere",
+      "description": "A layered reference atmosphere with a specified sea-level state, a 6.5 K/km tropospheric lapse rate, an isothermal lower stratosphere, and hydrostatic pressure laws."
+    },
+    {
+      "id": "force-and-moment-coefficients",
+      "label": "Aerodynamic forces, moments, and coefficients",
+      "description": "Resultant lift, drag, and pitching moment normalized by dynamic pressure and a reference area or chord, with center of pressure and aerodynamic center as reference points."
+    },
+    {
+      "id": "dimensional-analysis",
+      "label": "Dimensional analysis and flow similarity",
+      "description": "The Buckingham Pi theorem applied to aerodynamic force, yielding lift and drag coefficients as functions of Reynolds number, Mach number, and angle of attack; geometric, kinematic, and dynamic similarity."
+    },
+    {
+      "id": "flow-classification",
+      "label": "Types of flow",
+      "description": "Continuum versus rarefied flow, inviscid versus viscous flow, incompressible versus compressible flow, laminar versus turbulent flow, and the Mach-number regimes."
+    },
+    {
+      "id": "boundary-layer-basics",
+      "label": "Boundary layers and drag",
+      "description": "The thin no-slip region near a wall, laminar and turbulent boundary-layer growth, skin-friction drag, pressure drag from separation, and induced drag on finite wings."
+    }
+  ],
+  "objectives": [
+    "Define the fundamental aerodynamic variables and convert consistently between SI and English engineering units.",
+    "Compute temperature, pressure, density, and speed of sound in the troposphere and lower stratosphere of the standard atmosphere.",
+    "Express lift, drag, and pitching moment as dimensionless coefficients and interpret the roles of dynamic pressure, reference area, chord, and reference point.",
+    "Apply dimensional analysis to reduce the drag force to a function of Reynolds number, Mach number, and angle of attack, and explain the conditions for dynamic similarity.",
+    "Classify a flow by Knudsen number, viscosity, Mach number, and Reynolds number, and explain how boundary layers resolve the drag paradox of inviscid theory."
+  ],
+  "definitions": [
+    {
+      "term": "Fluid pressure and density",
+      "symbol": "p,\\ \\rho",
+      "meaning": "Pressure is normal force per unit area in pascals; density is mass per unit volume in kilograms per cubic metre. For a perfect gas they are related to absolute temperature by p = ρRT with R = 287.05 J/(kg·K) for air."
+    },
+    {
+      "term": "Mach number",
+      "symbol": "M=\\frac{V}{a}",
+      "meaning": "The ratio of flow speed to local sound speed a = sqrt(γRT). It measures compressibility, with M below 0.3 often treated as incompressible, 0.3–0.8 subsonic, 0.8–1.2 transonic, 1.2–5 supersonic, and above 5 hypersonic."
+    },
+    {
+      "term": "Reynolds number",
+      "symbol": "Re=\\frac{\\rho V L}{\\mu}",
+      "meaning": "The ratio of inertial to viscous forces for a body of characteristic length L in a fluid of dynamic viscosity μ. It controls boundary-layer transition, separation, and skin friction."
+    },
+    {
+      "term": "Aerodynamic coefficients",
+      "symbol": "C_L=\\frac{L}{q_\\infty S},\\quad C_D=\\frac{D}{q_\\infty S},\\quad C_m=\\frac{M}{q_\\infty S c}",
+      "meaning": "Dimensionless force and moment coefficients normalized by dynamic pressure q∞ = ½ρ∞V∞², reference area S, and reference chord c. They depend on Re, M, angle of attack, and geometry, not on the reference point unless the moment reference is stated."
+    },
+    {
+      "term": "Center of pressure and aerodynamic center",
+      "symbol": "x_{cp},\\ x_{ac}",
+      "meaning": "The center of pressure is the point where the pitching moment vanishes; it moves with angle of attack. The aerodynamic center is the point about which the pitching moment is nearly independent of angle of attack."
+    },
+    {
+      "term": "Boundary layer",
+      "symbol": "\\delta",
+      "meaning": "The thin layer next to a solid surface where viscous shear enforces the no-slip condition and the velocity rises from zero at the wall to the outer inviscid value across a thickness δ."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Ideal gas and speed of sound",
+      "latex": "p=\\rho R T,\\qquad a=\\sqrt{\\gamma R T}",
+      "note": "For air R = 287.05 J/(kg·K) and γ = 1.4, giving a = 340.29 m/s at standard sea level."
+    },
+    {
+      "label": "Standard troposphere",
+      "latex": "T=T_0-Lh,\\qquad p=p_0\\left(\\frac{T}{T_0}\\right)^{g/(RL)}",
+      "note": "Valid from 0 to 11 km with T₀ = 288.15 K, p₀ = 101325 Pa, L = 0.0065 K/m, g = 9.80665 m/s², and g/(RL) = 5.25588."
+    },
+    {
+      "label": "Dynamic pressure and coefficients",
+      "latex": "q_\\infty=\\tfrac12\\rho_\\infty V_\\infty^2,\\qquad C_L=\\frac{L}{q_\\infty S},\\qquad C_D=\\frac{D}{q_\\infty S}",
+      "note": "Doubling airspeed quadruples dynamic pressure and forces at fixed coefficients; reference area and chord must be reported with every coefficient."
+    },
+    {
+      "label": "Similarity form of drag",
+      "latex": "C_D=f(Re,M,\\alpha),\\qquad Re=\\frac{\\rho V L}{\\mu},\\qquad M=\\frac{V}{a}",
+      "note": "For a fixed geometry and specific-heat ratio, dynamic similarity requires equal Reynolds number, Mach number, and angle of attack."
+    },
+    {
+      "label": "Boundary-layer thickness and skin friction",
+      "latex": "\\delta\\sim\\frac{5x}{\\sqrt{Re_x}},\\qquad C_{f,\\mathrm{lam}}=\\frac{1.328}{\\sqrt{Re_x}}",
+      "note": "Laminar flat-plate estimates; the turbulent boundary layer is thicker and has higher skin friction but resists separation better."
+    }
+  ],
+  "researchConnections": [
+    "Computational fluid dynamics and adjoint shape optimization solve discretized conservation equations on meshes and require the same coefficient definitions and similarity parameters to compare with wind-tunnel data.",
+    "Machine-learning surrogates and physics-informed neural networks predict lift and drag coefficients over Mach, Reynolds, and shape parameter spaces, and their generalization depends on respecting the dimensionless scaling developed in this chapter.",
+    "Rarefied aerodynamics for reusable rockets, very-low-Earth-orbit satellites, and Mars entry leaves the continuum regime and requires free-molecular or direct-simulation Monte Carlo methods.",
+    "Uncertainty quantification for wind-tunnel-to-flight extrapolation treats Reynolds and Mach mismatches as structured model errors rather than random noise."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "introductory-thoughts",
+  "status": "implemented"
+}

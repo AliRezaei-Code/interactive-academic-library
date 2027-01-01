@@ -1,0 +1,159 @@
+{
+  "id": "couette-flow",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Couette Flow: Viscous Shear, Dissipation, and the Reynolds Analogy",
+  "subtitle": "Exact solutions for viscous flow and heat transfer between parallel plates, from the linear velocity profile to adiabatic wall temperature and compressible corrections",
+  "chapterLabel": "Chapter 16 · Sections 16.1–16.5",
+  "pageRefs": "pp. 927–964 (ch. 16: §§16.1–16.5)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "16"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "The Navier–Stokes equations, continuity, and the no-slip and thermal boundary conditions for viscous flow (Chapter 15)"
+    },
+    {
+      "label": "Separable ordinary differential equations and integration of polynomials with two-point boundary conditions"
+    },
+    {
+      "label": "Basic thermodynamics of a perfect gas: specific heat, thermal conductivity, the Prandtl number, and stagnation temperature"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "couette-flow-model",
+      "label": "The Couette-flow idealization",
+      "description": "Steady, fully developed flow between two infinite parallel plates, one stationary and one moving with constant speed, with no streamwise pressure gradient."
+    },
+    {
+      "id": "linear-velocity-profile",
+      "label": "Linear velocity profile and constant shear",
+      "description": "The momentum equation reduces to a zero second derivative, giving a linear velocity profile, constant shear stress across the gap, and a skin-friction coefficient inversely proportional to the Reynolds number based on gap width."
+    },
+    {
+      "id": "viscous-dissipation",
+      "label": "Viscous dissipation",
+      "description": "The irreversible conversion of mechanical energy into internal energy by shear, with dissipation per unit volume equal to viscosity times the square of the velocity gradient."
+    },
+    {
+      "id": "equal-wall-temperature-solution",
+      "label": "Temperature profile for fixed wall temperatures",
+      "description": "The energy balance between uniform dissipation and conduction produces a parabolic temperature bulge superposed on the linear conduction profile between the walls."
+    },
+    {
+      "id": "adiabatic-wall-temperature",
+      "label": "Adiabatic wall temperature and recovery factor",
+      "description": "When one wall is insulated, its equilibrium temperature rises above the moving-plate temperature by a fraction of the kinetic energy per unit mass; for incompressible Couette flow the recovery factor equals the Prandtl number."
+    },
+    {
+      "id": "reynolds-analogy-couette",
+      "label": "The Reynolds analogy",
+      "description": "Wall heat transfer and wall shear are proportional because both originate from the same velocity gradient; with equal wall temperatures the heat flux to each wall is half the mechanical power input."
+    },
+    {
+      "id": "compressible-couette-flow",
+      "label": "Compressible Couette flow",
+      "description": "At high Mach numbers variable properties and density couple the momentum and energy equations; the Crocco–Busemann relation gives the temperature as a quadratic function of velocity when the Prandtl number is one, and numerical shooting or time-dependent methods handle general properties."
+    }
+  ],
+  "objectives": [
+    "Derive the linear velocity profile u/U = y/D from the reduced momentum equation and apply the no-slip boundary conditions.",
+    "Compute shear stress, skin-friction coefficient, and mechanical dissipation per unit area for a given plate speed, gap, and fluid.",
+    "Solve the energy equation with viscous dissipation for prescribed wall temperatures and interpret the parabolic temperature profile.",
+    "Derive and use the adiabatic wall temperature and recovery factor, and explain why an insulated wall is hotter than the moving plate.",
+    "State the Reynolds analogy in Couette flow and connect wall heat flux to wall shear.",
+    "Explain how compressibility and temperature-dependent viscosity alter the solution and why numerical methods are needed for general property laws."
+  ],
+  "definitions": [
+    {
+      "term": "Couette flow",
+      "symbol": "u = u(y),\\ v = w = 0",
+      "meaning": "Steady laminar flow of a viscous fluid between two infinite parallel plates separated by D, with the lower plate at rest, the upper plate moving at speed U in its own plane, and no pressure gradient along the plates."
+    },
+    {
+      "term": "Shear stress and skin-friction coefficient",
+      "symbol": "\\tau = \\mu\\,\\dfrac{du}{dy},\\qquad C_f = \\dfrac{\\tau_w}{\\tfrac12\\rho U^2}",
+      "meaning": "Newton's law of viscosity gives the shear stress in a parallel flow. For Couette flow it is constant across the gap, and the skin-friction coefficient based on plate speed and gap Reynolds number Re_D = rho U D / mu equals 2/Re_D."
+    },
+    {
+      "term": "Viscous dissipation",
+      "symbol": "\\Phi = \\mu\\left(\\dfrac{du}{dy}\\right)^2",
+      "meaning": "The rate at which viscous shear converts ordered kinetic energy into internal energy per unit volume. In Couette flow the velocity gradient is constant, so the dissipation is uniform across the gap and equals mu U^2 / D^2."
+    },
+    {
+      "term": "Prandtl number",
+      "symbol": "\\mathrm{Pr} = \\dfrac{\\mu c_p}{k}",
+      "meaning": "The ratio of momentum diffusivity nu to thermal diffusivity alpha = k/(rho c_p). It measures how efficiently momentum diffuses compared with heat and controls the amplitude of the dissipation temperature rise for a given gas."
+    },
+    {
+      "term": "Adiabatic wall temperature and recovery factor",
+      "symbol": "T_{aw} = T_e + \\mathrm{Pr}\\,\\dfrac{U^2}{2c_p},\\qquad r = \\dfrac{T_{aw}-T_e}{U^2/(2c_p)} = \\mathrm{Pr}",
+      "meaning": "The temperature reached by an insulated wall when viscous dissipation is balanced by conduction away through the fluid. The recovery factor r is the fraction of the kinetic energy per unit mass, expressed as U^2/(2c_p), that appears as wall temperature rise; for incompressible Couette flow r equals Pr."
+    },
+    {
+      "term": "Stanton number and Reynolds analogy",
+      "symbol": "\\mathrm{St} = \\dfrac{q_w}{\\rho c_p U (T_{aw}-T_w)}",
+      "meaning": "A dimensionless wall heat-transfer coefficient. In Couette flow with equal wall temperatures the flux into each wall is half the mechanical power input, tau U / 2; with the recovery-temperature driving difference this gives St = C_f/(2 Pr), which becomes St = C_f/2 when Pr = 1, the Reynolds analogy."
+    },
+    {
+      "term": "Crocco–Busemann relation",
+      "symbol": "T = T_w + \\left(T_e - T_w + \\dfrac{U^2}{2c_p}\\right)\\dfrac{u}{U} - \\dfrac{U^2}{2c_p}\\left(\\dfrac{u}{U}\\right)^2",
+      "meaning": "For steady compressible Couette flow with Pr = 1 and constant specific heat, eliminating the wall-normal coordinate between the momentum and energy equations expresses temperature as a quadratic function of velocity, independent of the viscosity law."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Linear velocity profile",
+      "latex": "\\dfrac{u}{U} = \\dfrac{y}{D}",
+      "note": "Follows from d^2u/dy^2 = 0 with no-slip at both plates; the shear rate U/D is constant."
+    },
+    {
+      "label": "Wall shear and skin-friction coefficient",
+      "latex": "\\tau_w = \\mu\\dfrac{U}{D},\\qquad C_f = \\dfrac{2}{\\mathrm{Re}_D},\\qquad \\mathrm{Re}_D = \\dfrac{\\rho U D}{\\mu}",
+      "note": "The force on a plate of area A is tau_w A, and the mechanical power supplied per unit area is tau_w U = mu U^2 / D."
+    },
+    {
+      "label": "Energy equation with viscous dissipation",
+      "latex": "k\\dfrac{d^2T}{dy^2} + \\mu\\left(\\dfrac{U}{D}\\right)^2 = 0",
+      "note": "Uniform dissipation balanced by heat conduction across the gap; radiation and streamwise gradients are neglected."
+    },
+    {
+      "label": "Temperature with prescribed wall temperatures",
+      "latex": "T(y) = T_0 + (T_e - T_0)\\dfrac{y}{D} + \\dfrac{\\mu U^2}{2k}\\dfrac{y}{D}\\left(1-\\dfrac{y}{D}\\right)",
+      "note": "With equal wall temperatures T_0 = T_e = T_w, the maximum rise at the midplane is mu U^2/(8k) = Pr U^2/(8 c_p)."
+    },
+    {
+      "label": "Adiabatic wall temperature and recovery factor",
+      "latex": "T_{aw} = T_e + \\dfrac{\\mu U^2}{2k} = T_e + \\mathrm{Pr}\\dfrac{U^2}{2c_p},\\qquad r = \\mathrm{Pr}",
+      "note": "For Pr = 1 the adiabatic wall temperature equals the stagnation temperature; for air with Pr around 0.7 it is well below stagnation temperature."
+    },
+    {
+      "label": "Reynolds analogy in Couette flow",
+      "latex": "q_w = \\dfrac{\\tau_w U}{2}\\ \\ (T_0 = T_e),\\qquad \\mathrm{St} = \\dfrac{C_f}{2\\,\\mathrm{Pr}}",
+      "note": "For Pr = 1 this reduces to the classical Reynolds analogy St = C_f/2; the wall heat flux into each wall is half of tau_w U when both walls are at the same temperature."
+    },
+    {
+      "label": "Crocco–Busemann relation",
+      "latex": "\\dfrac{T}{T_e} = \\dfrac{T_w}{T_e} + \\left(1 - \\dfrac{T_w}{T_e} + \\dfrac{\\gamma-1}{2}M_e^2\\right)\\dfrac{u}{U} - \\dfrac{\\gamma-1}{2}M_e^2\\left(\\dfrac{u}{U}\\right)^2",
+      "note": "Valid for Pr = 1, constant c_p; for an adiabatic wall with Pr = 1, T_w = T_0e and total temperature is constant across the layer."
+    }
+  ],
+  "researchConnections": [
+    "Viscous dissipation in narrow gaps governs heating and torque in journal bearings, polymer extrusion dies, and microfluidic devices, where Couette-type scaling tau = mu U/D sets both load and thermal limits.",
+    "Concentric-cylinder Couette rheometers (Taylor–Couette devices at low rotation rates) measure viscosity and normal-stress differences of complex fluids by relating measured torque to wall shear, using the same constant-shear-stress principle.",
+    "Compressible Couette flow between a moving adiabatic wall and a stationary wall is a standard verification case for compressible Navier–Stokes solvers, shooting methods, and turbulence and transition studies of plane Couette flow.",
+    "The Reynolds analogy and recovery factor remain working tools in high-speed aerodynamics for estimating wall heat flux from skin friction, with Prandtl-number corrections and reference-temperature methods supplying engineering accuracy when variable properties matter."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "Why",
+    "Derivation"
+  ],
+  "narrationId": "couette-flow",
+  "status": "implemented"
+}

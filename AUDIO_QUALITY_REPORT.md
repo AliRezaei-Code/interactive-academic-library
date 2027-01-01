@@ -1,14 +1,14 @@
 # Audio Quality Report
 
-Generated: 2026-12-28T07:35:00.276306+00:00 by `scripts/validate_audiobooks.py`
+Generated: 2027-01-01T14:53:02.949772+00:00 by `scripts/validate_audiobooks.py`
 
 ## Summary
 
-- Implemented chapters: **91**
-- Lectures with narration scripts: **91**
+- Implemented chapters: **116**
+- Lectures with narration scripts: **116**
 - Lectures with generated audio: **14** (185.05 min, 3.084 h, 63.54 MB at 48 kbps mono MP3)
-- Narration-ready (browser voice fallback): **77**
-- Narration words: **209,829** (estimated 1398.9 min at 150 wpm)
+- Narration-ready (browser voice fallback): **102**
+- Narration words: **279,776** (estimated 1865.2 min at 150 wpm)
 - Validation errors: **0** · warnings: **0**
 
 ## Automated checks
@@ -64,6 +64,31 @@ Every generated lecture is checked for: MP3 decode errors (`ffmpeg -f null`), se
 | fm-3-36-electronic-warfare · Electronic Warfare in the Army: Three Divisions and the Logic of Spectrum Control | 14 | 1787 | 11.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fourier-transform-signal-processing · Jacket Matrices and Recursive Fast Fourier Analysis | 13 | 2251 | 15.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | fpv-drone-tactics-handbook · FPV Drone Tactics: Classic Strikes, Free Hunt, and Swarms | 16 | 2260 | 15.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Appendix A Isentropic Flow Properties: Reading and Deriving the Tables | 14 | 2134 | 14.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Normal Shock Properties: Reading and Deriving the Appendix B Tables | 14 | 2373 | 15.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Prandtl–Meyer Function and Mach Angle: Turning Supersonic Flow | 14 | 2583 | 17.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · The Standard Atmosphere in SI Units: Altitude, Temperature, Pressure, and Speed of Sound | 14 | 2449 | 16.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · The Standard Atmosphere in English Engineering Units: Altitude, Rankine Temperature, Pressure, and Density | 16 | 2086 | 13.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Nozzles, Diffusers, and Wind Tunnels: One-Dimensional Compressible Flow in Varying-Area Ducts | 15 | 2696 | 18.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Compressible Flow: Some Preliminary Aspects | 13 | 1979 | 13.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Couette Flow: Viscous Shear, Dissipation, and the Reynolds Analogy | 15 | 2736 | 18.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Elements of Hypersonic Flow: Newtonian Theory, Shock Relations, and Mach Number Independence | 15 | 2662 | 17.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Aerodynamics: Some Fundamental Principles and Equations | 16 | 2951 | 19.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Incompressible Flow over Airfoils: Thin-Airfoil Theory, Circulation, and the Center of Pressure | 15 | 3152 | 21.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Incompressible Flow over Finite Wings: Lifting-Line Theory, Downwash, and Induced Drag | 16 | 3276 | 21.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Introduction to Boundary Layers: Thin Viscous Regions That Govern Drag and Heat Transfer | 16 | 3186 | 21.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Aerodynamics: Some Introductory Thoughts | 14 | 2516 | 16.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Fundamentals of Inviscid, Incompressible Flow | 17 | 3550 | 23.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Laminar Boundary Layers: Blasius Similarity, von Kármán Momentum Integral, and Compressible Corrections | 17 | 4194 | 28.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Linearized Supersonic Flow: Mach Waves, Ackeret Theory, and Wave Drag | 15 | 3174 | 21.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Navier-Stokes Solutions: Channel, Pipe, Stagnation Point, and Complex Flows | 14 | 2446 | 16.3 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Nonlinear Supersonic Flow: Characteristics, Compatibility, and Shock-Expansion Marching | 15 | 2309 | 15.4 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Normal Shock Waves and Related Topics | 14 | 2621 | 17.5 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Oblique Shock and Expansion Waves | 15 | 2977 | 19.8 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Subsonic Compressible Flow over Airfoils: Linear Theory and Compressibility Corrections | 15 | 3278 | 21.9 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Three-Dimensional Incompressible Flow: Sources, Spheres, Vorticity, and Biot–Savart | 17 | 3783 | 25.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Turbulent Boundary Layers: Flat-Plate Laws, Velocity Profiles, and Models | 14 | 1962 | 13.1 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
+| fundamentals-aerodynamics · Viscous Flow: Viscosity, the Navier–Stokes Equations, Similarity, and Boundary Layers | 15 | 2874 | 19.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | gaussian-processes-machine-learning · Gaussian Process Regression: Weight-Space and Function-Space Views | 15 | 2731 | 18.2 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | generic-hypersonic-vehicles · Sizing a Hypersonic Cruise Vehicle: Mission, Thrust, Range, and Engine Scaling | 16 | 2696 | 18.0 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |
 | girard-evolution · The Mimetic Mechanism: Desire, Rivalry, Crisis, and the Scapegoat | 15 | 1898 | 12.7 | narration-ready | — | browser SpeechSynthesis | n/a | n/a | n/a |

@@ -1,0 +1,138 @@
+{
+  "id": "appendix-d-standard-atmosphere-si",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "The Standard Atmosphere in SI Units: Altitude, Temperature, Pressure, and Speed of Sound",
+  "subtitle": "The ISA layer model behind the Appendix D table, the hydrostatic integration that produces pressure and density, and live checks of altitude, Mach number, and dynamic pressure",
+  "chapterLabel": "Appendix D",
+  "pageRefs": "pp. 1086–1095 (Appendix D, Standard Atmosphere, SI Units)",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Appendix D Standard Atmosphere, SI Units"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "The ideal-gas law and the definition of density, pressure, and temperature for a pure gas"
+    },
+    {
+      "label": "Hydrostatic balance and integration of separable first-order differential equations"
+    },
+    {
+      "label": "The speed of sound, Mach number, and the isentropic stagnation relations for a calorically perfect gas"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "standard-atmosphere",
+      "label": "The International Standard Atmosphere as a model",
+      "description": "A defined reference atmosphere with fixed sea-level constants, specified temperature lapse rates in layers, and hydrostatic pressure and density profiles, used to compare aircraft, engines, and wind-tunnel data."
+    },
+    {
+      "id": "hydrostatic-lapse",
+      "label": "Hydrostatic balance with a linear lapse rate",
+      "description": "In the troposphere the temperature decreases linearly with altitude. Combining the hydrostatic equation with the ideal-gas law yields power-law profiles for pressure and density against temperature."
+    },
+    {
+      "id": "isothermal-stratosphere",
+      "label": "The isothermal lower stratosphere",
+      "description": "Between eleven and twenty kilometres the standard temperature is constant at 216.65 kelvin. Pressure and density then decay exponentially with altitude, with a scale height set by temperature."
+    },
+    {
+      "id": "speed-of-sound-altitude",
+      "label": "Speed of sound and Mach number versus altitude",
+      "description": "For a calorically perfect gas the speed of sound depends only on temperature, so it falls through the troposphere and stays constant through the isothermal layer even though pressure and density keep dropping."
+    },
+    {
+      "id": "pressure-altitude",
+      "label": "Pressure altitude, density altitude, and dynamic pressure",
+      "description": "Pressure altitude is the standard-atmosphere altitude corresponding to a measured pressure. Dynamic pressure in terms of Mach number and static pressure, q equals one half gamma p M squared, links the atmosphere table to aircraft loads and airspeed measurement."
+    }
+  ],
+  "objectives": [
+    "State the sea-level constants and the layer structure of the International Standard Atmosphere in SI units.",
+    "Derive the tropospheric pressure and density laws from hydrostatic balance and the ideal-gas law with a constant lapse rate.",
+    "Derive the exponential pressure law for an isothermal layer and compute the scale height.",
+    "Compute temperature, pressure, density, and speed of sound at a given altitude and check the result against the Appendix D table.",
+    "Relate altitude to Mach number, true airspeed, and dynamic pressure using the live standard-atmosphere equations and explorer."
+  ],
+  "definitions": [
+    {
+      "term": "Standard atmosphere",
+      "symbol": "T_0=288.15\\ \\mathrm{K},\\quad p_0=101325\\ \\mathrm{Pa}",
+      "meaning": "A reference model of the atmosphere defined by sea-level temperature, pressure, density, and gravity, together with a specified temperature lapse rate in each altitude layer. It is a standard for comparing and calibrating vehicles and instruments, not a forecast of the actual atmosphere."
+    },
+    {
+      "term": "Lapse rate",
+      "symbol": "L=-\\frac{dT}{dh}",
+      "meaning": "The rate at which temperature decreases with altitude in a layer. In the troposphere L equals 0.0065 kelvin per metre, so temperature falls by 6.5 kelvin per kilometre; in an isothermal layer L equals zero; above twenty kilometres the sign reverses in the standard model."
+    },
+    {
+      "term": "Isothermal layer and scale height",
+      "symbol": "p=p_b\\exp\\!\\left[-\\frac{g(h-h_b)}{RT_b}\\right],\\qquad H=\\frac{RT_b}{g}",
+      "meaning": "A layer in which temperature is constant, so hydrostatic balance gives exponential pressure decay with altitude. The scale height H is the altitude increment over which pressure falls by a factor of e; at 216.65 kelvin it is about 6.34 kilometres."
+    },
+    {
+      "term": "Speed of sound",
+      "symbol": "a=\\sqrt{\\gamma R T}",
+      "meaning": "The speed at which infinitesimal pressure disturbances propagate in a calorically perfect gas. It depends only on temperature and the gas properties, not on pressure or density separately."
+    },
+    {
+      "term": "Pressure altitude",
+      "symbol": "h_p=\\frac{T_0}{L}\\left[1-\\left(\\frac{p}{p_0}\\right)^{RL/g}\\right]",
+      "meaning": "The standard-atmosphere altitude in the troposphere at which the pressure equals a given value p. It is the quantity an altimeter calibrated to the standard atmosphere reports when set to the standard sea-level pressure."
+    },
+    {
+      "term": "Dynamic pressure",
+      "symbol": "q=\\tfrac12\\rho V^2=\\tfrac12\\gamma p M^2",
+      "meaning": "The pressure scale associated with the kinetic energy of the flow. Expressing it in terms of static pressure and Mach number shows why the same Mach number at altitude produces a much smaller dynamic pressure and lift than at sea level."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Hydrostatic balance and ideal gas",
+      "latex": "\\frac{dp}{dh}=-\\rho g=-\\frac{pg}{RT},\\qquad p=\\rho RT",
+      "note": "The starting point for every layer profile. The acceleration of gravity is treated as constant over the altitude range of the appendix."
+    },
+    {
+      "label": "Tropospheric temperature and pressure",
+      "latex": "T=T_0-Lh,\\qquad \\frac{p}{p_0}=\\left(\\frac{T}{T_0}\\right)^{g/(RL)},\\qquad \\frac{\\rho}{\\rho_0}=\\left(\\frac{T}{T_0}\\right)^{g/(RL)-1}",
+      "note": "Valid from sea level to 11 kilometres with L equal to 0.0065 kelvin per metre. The pressure exponent g/(RL) is about 5.2559 and the density exponent is about 4.2559."
+    },
+    {
+      "label": "Isothermal layer pressure",
+      "latex": "p=p_b\\exp\\!\\left[-\\frac{g(h-h_b)}{RT_b}\\right],\\qquad \\rho=\\frac{p}{RT_b}",
+      "note": "Valid from 11 to 20 kilometres in the standard model, where temperature is constant at 216.65 kelvin. The exponential continues to apply with updated base values in higher isothermal layers."
+    },
+    {
+      "label": "Speed of sound and Mach number",
+      "latex": "a=\\sqrt{\\gamma RT},\\qquad V=Ma,\\qquad q=\\tfrac12\\rho V^2=\\tfrac12\\gamma p M^2",
+      "note": "For gamma equal to 1.4 and R equal to 287.05 joules per kilogram kelvin, the sea-level speed of sound is about 340.29 metres per second and in the eleven-to-twenty-kilometre layer it is about 295.07 metres per second."
+    },
+    {
+      "label": "Pressure altitude in the troposphere",
+      "latex": "h_p=\\frac{T_0}{L}\\left[1-\\left(\\frac{p}{p_0}\\right)^{RL/g}\\right]",
+      "note": "Inverts the tropospheric pressure law. It is the basis for standard altimeter calibration when the altimeter reference pressure is set to 101325 pascals."
+    },
+    {
+      "label": "Scale height of the isothermal layer",
+      "latex": "H=\\frac{RT_b}{g}=\\frac{287.05\\times216.65}{9.80665}\\approx 6341.6\\ \\mathrm{m}",
+      "note": "Pressure and density each fall by a factor of e over one scale height in the isothermal layer."
+    }
+  ],
+  "researchConnections": [
+    "Flight-test data reduction and aircraft performance modeling use the International Standard Atmosphere to convert measured pressure altitude, temperature, and airspeed into reference density and Mach number, so that performance can be compared across days and locations.",
+    "Computational fluid dynamics simulations initialize far-field pressure, temperature, density, and speed of sound from a standard-atmosphere profile; reentry and high-altitude vehicle studies replace the 0-to-20-kilometre model with extended layers or with Mars and Titan standard atmospheres.",
+    "Pressure altimeters and air-data computers combine a standard-atmosphere pressure law with measurements of static pressure and temperature; modern numerical weather prediction models provide the actual atmosphere and are far more detailed than the standard model, but aviation still relies on the standard atmosphere as its common reference.",
+    "High-altitude balloons, solar-powered aircraft, and low-Earth-orbit reentry trajectories operate where density is a small fraction of sea-level density, so exponential isothermal scale-height estimates and the full layer model determine aerodynamic loads and convective heating."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "appendix-d-standard-atmosphere-si",
+  "status": "implemented"
+}

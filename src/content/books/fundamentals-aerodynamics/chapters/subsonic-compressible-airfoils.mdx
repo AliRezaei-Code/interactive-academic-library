@@ -1,0 +1,370 @@
+export const prandtlGlauertSteps = [
+  {
+    op: 'Start from the full two-dimensional potential equation',
+    from: String.raw`\phi=V_\infty x+\varphi,\qquad u=V_\infty+\varphi_x,\qquad v=\varphi_y`,
+    to: String.raw`\left(a^2-u^2\right)\phi_{xx}-2uv\,\phi_{xy}+\left(a^2-v^2\right)\phi_{yy}=0`,
+    why: String.raw`For steady irrotational flow of a calorically perfect gas, continuity combined with the velocity-potential definition gives this second-order equation for the total potential $\phi$. The uniform stream carries velocity $V_\infty$ along $x$, and $\varphi$ is the disturbance potential whose derivatives are assumed small compared with $V_\infty$.`,
+  },
+  {
+    op: 'Linearize by dropping quadratic perturbation terms and freezing the sound speed',
+    from: String.raw`a^2-u^2\approx a_\infty^2-V_\infty^2,\qquad a^2-v^2\approx a_\infty^2,\qquad uv\approx V_\infty\varphi_y`,
+    to: String.raw`\left(1-M_\infty^2\right)\varphi_{xx}+\varphi_{yy}=0`,
+    why: String.raw`Terms such as $\varphi_x\varphi_{xx}$, $\varphi_y\varphi_{xy}$, and $\varphi_y^2$ are products of two small perturbation quantities and are discarded. The sound speed is replaced by its freestream value, so $a^2-u^2\approx a_\infty^2-V_\infty^2=-a_\infty^2(M_\infty^2-1)$ and $a^2-v^2\approx a_\infty^2$. Dividing by $a_\infty^2$ leaves the linearized equation. It is elliptic for $M_\infty \lt 1$ and hyperbolic for $M_\infty \gt 1$.`,
+    identity: String.raw`M_\infty=\frac{V_\infty}{a_\infty},\qquad a_\infty^2=\gamma R T_\infty`,
+  },
+  {
+    op: 'Rescale the vertical coordinate to turn the equation into Laplace’s equation',
+    from: String.raw`\left(1-M_\infty^2\right)\varphi_{xx}+\varphi_{yy}=0`,
+    to: String.raw`\varphi_{\xi\xi}+\varphi_{\eta\eta}=0,\qquad \xi=x,\quad \eta=\beta y,\quad \beta=\sqrt{1-M_\infty^2}`,
+    why: String.raw`With $\xi=x$ and $\eta=\beta y$, the chain rule gives $\partial/\partial y=\beta\,\partial/\partial\eta$, so $\varphi_{yy}=\beta^2\varphi_{\eta\eta}$. Since $\beta^2=1-M_\infty^2$, the equation becomes $\beta^2(\varphi_{\xi\xi}+\varphi_{\eta\eta})=0$. Dividing by $\beta^2$ gives Laplace’s equation in the $(\xi,\eta)$ plane, which is the equation governing incompressible irrotational flow.`,
+    geometry: String.raw`The transformation stretches the vertical coordinate by the factor $\beta \lt 1$. Lines of constant disturbance potential and streamlines in the compressible problem map to the geometry of an incompressible problem in the stretched plane.`,
+  },
+  {
+    op: 'Transform the wall boundary condition and the pressure coefficient',
+    from: String.raw`C_p=-\frac{2\varphi_x}{V_\infty},\qquad \left.\varphi_y\right|_{y=f(x)}=V_\infty\frac{df}{dx}`,
+    to: String.raw`C_p=-\frac{2\varphi_\xi}{V_\infty},\qquad \left.\varphi_\eta\right|_{\eta=\beta f}=\frac{V_\infty}{\beta}\frac{df}{d\xi}`,
+    why: String.raw`The pressure coefficient in small-disturbance flow is linear in the perturbation velocity $u'=\varphi_x=\varphi_\xi$. On the surface $y=f(x)$ the flow must be tangent to the wall, so the vertical perturbation velocity equals $V_\infty$ times the surface slope. Because $\varphi_y=\beta\varphi_\eta$, the transformed boundary condition has the slope divided by $\beta$, which is the incompressible boundary condition for a fictitious profile with slopes enlarged by $1/\beta$.`,
+    identity: String.raw`C_p=\frac{p-p_\infty}{\tfrac12\rho_\infty V_\infty^2}\approx-\frac{2u'}{V_\infty}`,
+  },
+  {
+    op: 'Read off the scaled perturbation velocity and integrate for lift',
+    from: String.raw`\varphi_\xi=\frac{1}{\beta}\,\varphi_{\xi,0}`,
+    to: String.raw`C_p=\frac{C_{p0}}{\beta},\qquad C_l=\frac{C_{l0}}{\beta},\qquad C_{l,\alpha}=\frac{2\pi}{\beta}`,
+    why: String.raw`Thin-airfoil perturbation velocities are linear in the surface slopes, so enlarging every slope and the angle of attack by $1/\beta$ multiplies the incompressible perturbation velocity by $1/\beta$. The actual surface sits at $\eta=\beta f$ rather than at the fictitious profile, but the difference in perturbation velocity is second order in thickness and incidence. Hence $C_p=C_{p0}/\beta$ to first order. Integrating the pressure coefficient over the chord multiplies the normal-force and lift coefficients by the same factor, and the incompressible flat-plate result $C_{l0}=2\pi\alpha$ gives the compressible lift slope. At $M_\infty=1$ the factor $\beta$ vanishes, so the linear approximation loses validity before the formula can become infinite.`,
+    geometry: String.raw`Compressibility acts, to first order, like a geometrically thicker and more highly inclined airfoil in an incompressible stream. That is why pressure differences and lift grow as the freestream Mach number approaches one.`,
+  },
+];
+
+<PrereqNote>
+You need incompressible thin-airfoil theory: the vortex-sheet representation, the Kutta condition, the result $C_l=2\pi\alpha$ for a flat plate, and the pressure coefficient $C_p=(p-p_\infty)/(\tfrac12\rho_\infty V_\infty^2)$. You also need the isentropic relations, stagnation quantities, and the speed of sound, plus the chain rule for changing variables in partial differential equations. The linearization step assumes small perturbations, so review what “small” means relative to the freestream velocity.
+</PrereqNote>
+
+At low speed, airfoil lift is almost independent of Mach number. A wing section at four degrees of attack produces the same lift coefficient at fifty metres per second as at a hundred and fifty. As the speed approaches the speed of sound, that comfortable picture changes. The same section at the same geometric angle produces more lift, the pressure minimum on the upper surface deepens, and once the local flow reaches sonic speed a shock appears and drag climbs rapidly. A transport wing designed for Mach 0.78 and a straight wing designed for Mach 0.4 are not simply scaled versions of each other; they obey different compressibility physics.
+
+This chapter constructs the first quantitative account of those changes. Starting from the full nonlinear potential equation for compressible irrotational flow, we linearize for thin airfoils at small incidence and obtain a two-dimensional equation whose coefficient depends on freestream Mach number. A coordinate scaling turns it into Laplace’s equation, and the boundary condition delivers the Prandtl–Glauert rule: pressure coefficients and lift coefficients equal their incompressible values divided by the square root of one minus Mach number squared. The rule explains the rise of lift slope with Mach number, predicts the critical Mach number at which sonic flow first appears, and breaks down as Mach one is approached.
+
+The breakdown is as instructive as the rule. Improved corrections such as the Karman–Tsien relation stretch the range of usefulness. The critical Mach number marks the onset of an embedded supersonic region; the drag-divergence Mach number marks the steep drag rise that follows. The final sections connect these ideas to supercritical airfoils, swept wings, the area rule, and modern transonic design, where CFD and optimization search shapes that delay or soften the shock.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 11, pp. 736–803.</SourceRef>
+
+## 1. From incompressible theory to small-disturbance compressible flow
+
+In incompressible thin-airfoil theory the airfoil is replaced by a vortex sheet along its camber line. The Kutta condition fixes the circulation, and the lift coefficient of a flat plate at angle of attack $\alpha$ is $C_{l0}=2\pi\alpha$ with $\alpha$ in radians. The pressure coefficient is $C_{p0}=-2u'/V_\infty$, linear in the perturbation velocity. That theory assumes density is constant, so it cannot describe what happens when pressure changes are large enough to compress the air.
+
+For compressible flow we use the velocity potential $\phi$ for irrotational flow. The full two-dimensional potential equation is exact for steady, inviscid, adiabatic flow of a calorically perfect gas before shocks appear. It is nonlinear because the local speed of sound depends on velocity through the energy equation. For a thin airfoil at a small angle of attack, the disturbance potential $\varphi$ is small compared with the freestream velocity, so products of perturbation velocities can be dropped. The result is a linear equation that retains the essential effect of compressibility.
+
+<Definition term="Linearized velocity potential equation" symbol="(1-M_\infty^2)\varphi_{xx}+\varphi_{yy}=0">
+For steady, irrotational, isentropic flow of a calorically perfect gas at freestream Mach number $M_\infty$, the perturbation velocity potential $\varphi$ of a thin body at small incidence satisfies $(1-M_\infty^2)\varphi_{xx}+\varphi_{yy}=0$. The perturbation velocity components are $u'=\varphi_x$ and $v'=\varphi_y$, and the pressure coefficient is $C_p=-2\varphi_x/V_\infty$. The equation is elliptic for $M_\infty \lt 1$ and hyperbolic for $M_\infty \gt 1$; at $M_\infty=1$ it degenerates to $\varphi_{yy}=0$.
+</Definition>
+
+<Intuition>
+Why should flying faster make an airfoil produce more lift? One way to see it is that pressure disturbances communicate through the air at the speed of sound. As the freestream approaches that speed, the airfoil moves almost as fast as the signals it sends upstream, so the disturbance field is compressed into a thinner layer around the section. To first order, this thinning of the disturbance field acts like an airfoil that is geometrically thicker and set at a larger angle of attack. Larger effective slope means larger pressure differences and more lift. When the freestream reaches the sound speed, the linear description predicts an infinite factor, which is nature's way of saying that the small-disturbance approximation has run out of room.
+</Intuition>
+
+<Derivation title="The Prandtl–Glauert rule from the full potential equation" intro="The derivation proceeds from the exact two-dimensional potential equation to a linear small-disturbance equation, rescales it into Laplace’s equation, and reads the pressure and lift scaling from the transformed boundary condition." steps={prandtlGlauertSteps} />
+
+## 2. The Prandtl–Glauert rule and the compressible airfoil explorer
+
+The heart of the result is a single factor. Define $\beta=\sqrt{1-M_\infty^2}$ for subsonic freestream flow. Then, to first order in thickness and angle of attack,
+
+$$
+C_p=\frac{C_{p0}}{\sqrt{1-M_\infty^2}},\qquad C_l=\frac{C_{l0}}{\sqrt{1-M_\infty^2}},\qquad C_{l,\alpha}=\frac{2\pi}{\sqrt{1-M_\infty^2}}.
+$$
+
+<Definition term="Prandtl–Glauert rule" symbol="\beta=\sqrt{1-M_\infty^2},\qquad C_p=C_{p0}/\beta">
+For subsonic small-disturbance flow, the Prandtl–Glauert rule states that the compressible pressure coefficient at a point on an airfoil equals the incompressible pressure coefficient for the same section at the same angle of attack divided by $\beta=\sqrt{1-M_\infty^2}$. Lift coefficient, lift slope, and pitching-moment coefficient about the quarter chord scale by the same factor. The rule is a similarity law for linearized subsonic flow, not an exact relation for finite-thickness sections.
+</Definition>
+
+At $M_\infty=0.5$ the factor is $1/\sqrt{0.75}=1.155$; at $M_\infty=0.6$ it is $1.25$; at $M_\infty=0.7$ it is $1.400$; at $M_\infty=0.8$ it is $1.667$. A section with incompressible minimum pressure coefficient $C_{p0,\min}=-1.0$ reaches $C_{p,\min}=-1.25$ at Mach $0.6$ and $-1.40$ at Mach $0.7$. Since the suction peak deepens, the local flow reaches sonic speed sooner than an incompressible estimate would suggest. The rule says nothing about drag at first order: in linearized subsonic flow the drag of a thin section remains zero, so the wave drag that appears near Mach one lies outside the model.
+
+<AerodynamicsExplorer mode="airfoil" title="Compressible airfoil lift: Prandtl–Glauert scaling" subtitle="Explore the incompressible thin-airfoil lift baseline, then carry its lift coefficient into the live Prandtl–Glauert equation below to see the compressible amplification." />
+
+Use the airfoil tab of the explorer as the incompressible baseline. At its starting values $\alpha=4^\circ$, $V=60\ \mathrm{m/s}$, chord $c=1.5\ \mathrm{m}$, and density $\rho=1.225\ \mathrm{kg/m^3}$, the panel reports $C_l=0.439$ from $C_l=2\pi\alpha$, dynamic pressure $q=2205\ \mathrm{Pa}$, and lift per unit span $L'=q c C_l\approx 1451\ \mathrm{N/m}$. Drag the angle of attack slider to $8^\circ$: the lift coefficient doubles to about $0.877$ and the lift arrow lengthens. Raise airspeed to $120\ \mathrm{m/s}$: dynamic pressure and lift both roughly quadruple, while $C_l$ stays fixed because thin-airfoil lift depends on angle, not speed. Change the chord and density and confirm that lift per span is linear in both. Notice what the tab does not contain: there is no Mach-number slider and no compressibility factor. The tab computes the incompressible relation $C_l=2\pi\alpha$ and $L'=\tfrac12\rho V^2cC_l$ only. To include compressibility, read the panel's $C_l$ as $C_{l0}$ and carry it into the interactive equation below: at $M_\infty=0.6$ the same $4^\circ$ section has $C_l=0.439\times1.25=0.549$, and at the explorer's default dynamic pressure and chord its lift per span would be about $1815\ \mathrm{N/m}$. The difference is the Prandtl–Glauert factor, not a change in the explorer's incompressible formula.
+
+<InteractiveEquation
+  title="Prandtl–Glauert scaling, Karman–Tsien correction, and critical Mach number"
+  formula={String.raw`C_p=\frac{C_{p0}}{\sqrt{1-M_\infty^2}},\quad C_l=\frac{C_{l0}}{\sqrt{1-M_\infty^2}},\quad C_p^{\rm KT}=\frac{C_{p0}}{\sqrt{1-M_\infty^2}+\frac{M_\infty^2}{1+\sqrt{1-M_\infty^2}}\frac{C_{p0}}{2}},\quad C_{p,\rm cr}=\frac{2}{\gamma M_\infty^2}\left[\left(\frac{2+(\gamma-1)M_\infty^2}{\gamma+1}\right)^{\frac{\gamma}{\gamma-1}}-1\right]`}
+  symbols={[
+    { symbol: 'M_\\infty', label: 'Freestream Mach number', meaning: 'Flight Mach number of the undisturbed air. The slider stays below 0.85 because the linear rule is not trustworthy near Mach one.' },
+    { symbol: 'C_{p0}, C_{l0}', label: 'Incompressible values', meaning: 'Pressure coefficient at a point and lift coefficient of the same section at the same angle of attack in incompressible flow. The sliders let you vary the low-speed lift and the minimum pressure coefficient.' },
+    { symbol: '\\beta', label: 'Prandtl–Glauert factor', meaning: 'The square root of 1 minus M infinity squared. Its reciprocal multiplies both pressure and lift coefficients.' },
+    { symbol: 'C_p^{\\rm KT}', label: 'Karman–Tsien pressure coefficient', meaning: 'A nonlinear improved correction evaluated at the minimum-pressure point. For negative C p zero it predicts stronger suction than Prandtl–Glauert.' },
+    { symbol: 'C_{p,\\rm cr}', label: 'Sonic pressure coefficient', meaning: 'Exact isentropic pressure coefficient at local Mach one, written as a function of freestream Mach number. The critical Mach number occurs where the corrected minimum pressure equals this value.' },
+    { symbol: 'M_{\\rm cr}', label: 'Critical Mach number', meaning: 'Computed by solving C p crit of M infinity equals C p min zero divided by beta. It depends on the section shape through C p min zero.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Freestream Mach M∞', min: 0.3, max: 0.85, step: 0.01, defaultValue: 0.6 },
+    { key: 'Cl0', label: 'Incompressible lift C_l0', min: 0, max: 1.5, step: 0.05, defaultValue: 0.8 },
+    { key: 'Cp0min', label: 'Incompressible minimum C_p0', min: -2, max: -0.4, step: 0.05, defaultValue: -1.0 },
+  ]}
+  readout={(v) => {
+    const M = v.M;
+    const m2 = M * M;
+    const beta = Math.sqrt(1 - m2);
+    const factor = 1 / beta;
+    const cl = v.Cl0 * factor;
+    const cpMin = v.Cp0min * factor;
+    const kt = v.Cp0min / (beta + (m2 / (1 + beta)) * (v.Cp0min / 2));
+    const cpCrit = (m) => {
+      const q = m * m;
+      return (2 / (1.4 * q)) * (Math.pow((2 + 0.4 * q) / 2.4, 3.5) - 1);
+    };
+    let lo = 0.01;
+    let hi = 0.999;
+    for (let i = 0; i < 120; i++) {
+      const mid = (lo + hi) / 2;
+      const f = cpCrit(mid) - v.Cp0min / Math.sqrt(1 - mid * mid);
+      if (f < 0) lo = mid; else hi = mid;
+    }
+    const mcr = (lo + hi) / 2;
+    const pp = 1 + 0.5 * 1.4 * m2 * cpMin;
+    let mloc = NaN;
+    if (pp > 0) {
+      const p0p = Math.pow(1 + 0.2 * m2, 3.5);
+      const ratio = p0p / pp;
+      const qq = Math.pow(ratio, 1 / 3.5);
+      mloc = Math.sqrt(Math.max(0, (qq - 1) / 0.2));
+    }
+    const verdict = M < mcr - 0.002 ? 'Subcritical: local Mach below 1' : M > mcr + 0.002 ? 'Supercritical: PG unreliable past sonic' : 'Near critical: local Mach about 1';
+    return [
+      { label: 'Prandtl–Glauert factor 1/β', value: factor.toFixed(3), tone: 'accent' },
+      { label: 'Lift coefficient C_l', value: cl.toFixed(3), tone: 'green' },
+      { label: 'Minimum C_p (Prandtl–Glauert)', value: cpMin.toFixed(3) },
+      { label: 'Minimum C_p (Karman–Tsien)', value: kt.toFixed(3) },
+      { label: 'Critical Mach number M_cr', value: mcr.toFixed(3) },
+      { label: 'Local Mach estimate at pressure minimum', value: Number.isFinite(mloc) ? mloc.toFixed(3) : 'undefined (pressure below zero)', tone: Number.isFinite(mloc) && mloc > 1 ? 'red' : undefined },
+      { label: 'Regime verdict', value: verdict },
+    ];
+  }}
+  note="At the defaults M∞ = 0.6, Cl0 = 0.8, and Cp0min = −1.0, the Prandtl–Glauert factor is 1.250, lift rises to 1.000, the minimum pressure coefficient deepens to −1.250, the Karman–Tsien estimate is −1.429, and the critical Mach number is 0.606. The local Mach estimate at the pressure minimum is 0.986, so the section is just subcritical at M∞ = 0.6. Raise M∞ to 0.7: lift reaches 1.120, the minimum pressure coefficient becomes −1.400, and the local Mach estimate jumps to 1.272, so the flow is supercritical and the linear rule is no longer reliable. Make Cp0min more negative (a more highly loaded or thicker-leading-edge section) and M_cr falls; make it less negative and the critical Mach number rises. The Karman–Tsien value always sits below the Prandtl–Glauert value for negative C_p."
+/>
+
+## 3. Critical Mach number and improved corrections
+
+The minimum-pressure point is where the local flow first reaches Mach one as freestream speed increases. Let $C_{p0,\min}$ be the incompressible minimum pressure coefficient of the section at a given angle of attack. Prandtl–Glauert estimates the actual minimum as $C_{p0,\min}/\beta$. The exact isentropic pressure coefficient at a point where the local Mach number is one, expressed in terms of the freestream Mach number, is
+
+$$
+C_{p,\rm cr}(M_\infty)=\frac{2}{\gamma M_\infty^2}\left[\left(\frac{2+(\gamma-1)M_\infty^2}{\gamma+1}\right)^{\frac{\gamma}{\gamma-1}}-1\right].
+$$
+
+<Definition term="Sonic pressure coefficient and critical Mach number" symbol="C_{p,\rm cr}(M_\infty),\qquad M_{\rm cr}">
+The sonic pressure coefficient $C_{p,\rm cr}(M_\infty)$ is the pressure coefficient at a point where the local Mach number is one, with the same stagnation pressure as the freestream. The critical Mach number $M_{\rm cr}$ is the freestream Mach number at which the corrected minimum pressure coefficient equals $C_{p,\rm cr}(M_\infty)$. For $\gamma=1.4$, $C_{p,\rm cr}=-1.294$ at $M_\infty=0.6$, $-0.779$ at $M_\infty=0.7$, and $-0.435$ at $M_\infty=0.8$.
+</Definition>
+
+The critical Mach number is found by solving $C_{p0,\min}/\sqrt{1-M_\infty^2}=C_{p,\rm cr}(M_\infty)$ numerically. For $C_{p0,\min}=-1.0$ the solution is $M_{\rm cr}=0.606$; for $C_{p0,\min}=-1.2$ it is $M_{\rm cr}=0.575$; for $C_{p0,\min}=-0.9$ it is $M_{\rm cr}=0.624$. Thicker or more highly loaded sections have more negative $C_{p0,\min}$ and therefore smaller critical Mach numbers. The interaction with lift matters operationally: raising the angle of attack at fixed Mach number deepens the suction peak and can push a wing from subcritical to supercritical flight.
+
+Prandtl–Glauert is only a first-order rule. It treats the pressure–velocity relation linearly and ignores the nonlinear steepening of the pressure field as sonic speed is approached. The Karman–Tsien rule improves the estimate by using a nonlinear pressure–velocity relation while retaining the same transformation idea:
+
+$$
+C_p^{\rm KT}=\frac{C_{p0}}{\sqrt{1-M_\infty^2}+\frac{M_\infty^2}{1+\sqrt{1-M_\infty^2}}\,\frac{C_{p0}}{2}}.
+$$
+
+<Definition term="Karman–Tsien rule" symbol="C_p^{\rm KT}=\dfrac{C_{p0}}{\beta+\frac{M_\infty^2}{1+\beta}\frac{C_{p0}}{2}}">
+The Karman–Tsien rule is a semi-empirical compressibility correction that replaces the linear pressure–velocity relation with a nonlinear one. For small $M_\infty$ and small $C_p$ its denominator approaches $\beta$ and it reduces to Prandtl–Glauert. For negative $C_p$ the last term in the denominator is negative, partly cancelling $\beta$, so it predicts stronger suction than Prandtl–Glauert at the same point. It is still invalid once sonic flow and shocks appear on the section.
+</Definition>
+
+<WorkedExample title="Critical Mach number of a section with C_p,min0 = −1.2" difficulty="Standard">
+
+An airfoil section has an incompressible minimum pressure coefficient $C_{p0,\min}=-1.2$ at its design lift coefficient. Use $\gamma=1.4$, the Prandtl–Glauert estimate for the actual minimum pressure, and the exact sonic pressure coefficient to find the critical Mach number. Then evaluate the lift multiplier at that Mach number for an incompressible lift coefficient $C_{l0}=0.5$.
+
+<Step n={1} title="Write the two pressure coefficients to be equated">
+The sonic pressure coefficient for air is $C_{p,\rm cr}(M)=\frac{2}{1.4M^2}[(\frac{2+0.4M^2}{2.4})^{3.5}-1]$. The Prandtl–Glauert estimate of the actual minimum pressure at freestream Mach $M$ is $C_{p,\min}(M)=-1.2/\sqrt{1-M^2}$. The critical Mach number satisfies $C_{p,\rm cr}(M)=C_{p,\min}(M)$.
+</Step>
+
+<Step n={2} title="Bracket the root using two trial Mach numbers">
+At $M=0.55$, $M^2=0.3025$, so $C_{p,\rm cr}=(2/0.4235)[((2.121)/2.4)^{3.5}-1]=-1.658$. The Prandtl–Glauert estimate is $-1.2/\sqrt{0.6975}=-1.437$. Since $-1.437$ is less negative than the sonic value $-1.658$, the local flow is still subsonic. At $M=0.60$, $C_{p,\rm cr}=-1.294$ while the Prandtl–Glauert estimate is $-1.2/0.8=-1.500$. Now the estimate is more negative than the sonic value, so the local flow has become supersonic. The critical Mach number lies between $0.55$ and $0.60$.
+</Step>
+
+<Step n={3} title="Refine the root near M = 0.575">
+At $M=0.575$, $M^2=0.330625$, $2+0.4M^2=2.13225$, and the ratio to $2.4$ is $0.88844$. Raising to the $3.5$ power gives $0.6611$, so $C_{p,\rm cr}=\frac{2}{1.4\times0.330625}(0.6611-1)=-1.4648$. The Prandtl–Glauert estimate is $-1.2/\sqrt{0.669375}=-1.4667$. The two agree to within $0.002$, so $M_{\rm cr}\approx 0.575$ (refining slightly gives $0.5748$).
+</Step>
+
+<Step n={4} title="Interpret the lift scaling at the critical Mach number">
+At $M_{\rm cr}=0.575$ the Prandtl–Glauert factor is $1/\sqrt{0.6694}=1.222$. With $C_{l0}=0.5$, the corrected lift coefficient is $C_l=0.5\times1.222=0.611$. This is the lift at the edge of the regime where the section can still be treated as wholly subsonic. Above this Mach number the local flow is supersonic somewhere on the upper surface, Prandtl–Glauert is no longer trustworthy, and the drag rise that follows is not described by linear theory at all.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Prandtl–Glauert at M∞ = 0.8 for the same section">
+Take the same section with $C_{p0,\min}=-1.2$ and raise the freestream Mach number to $0.8$. Prandtl–Glauert gives $C_{p,\min}=-1.2/0.6=-2.0$ and a lift multiplier of $1.667$. Converting that pressure coefficient into a local Mach number through the isentropic pressure relation gives $p/p_\infty=1+\tfrac12\gamma M_\infty^2 C_p=1+0.5\times1.4\times0.64\times(-2.0)=0.104$, and then a local Mach number of about $2.40$ at a freestream Mach number of $0.8$. A local Mach number of $2.4$ on a transport airfoil at $M_\infty=0.8$ is physically absurd: the flow would have shocked long before reaching such a speed, and the actual sonic pressure coefficient at $M_\infty=0.8$ is only $-0.435$, far above the predicted $-2.0$. The example shows that the linear rule has left its domain of validity well before $M_\infty=1$; the critical Mach number, $0.575$, is the practical boundary.
+</Counterexample>
+
+## 4. Drag rise, drag divergence, and transonic design
+
+Once the local flow becomes supersonic, a shock wave forms somewhere near the aft part of the suction region to recover pressure. The shock raises the pressure abruptly, thickens the boundary layer, and can separate the flow. The result is wave drag, an inviscid drag source that grows rapidly with Mach number. The critical Mach number marks the beginning of this process; the drag-divergence Mach number marks the point where the drag rise becomes steep enough to matter for aircraft performance. A common empirical model for the drag coefficient is Lock’s fourth-power rule,
+
+$$
+C_d=C_{d0}+20\,(M_\infty-M_{\rm cr})^4\qquad (M_\infty \gt M_{\rm cr}),
+$$
+
+where $C_{d0}$ is the low-speed profile drag coefficient. <Definition term="Drag-divergence Mach number" symbol="dC_d/dM = 0.1">The drag-divergence Mach number $M_{\rm dd}$ is conventionally the freestream Mach number at which the slope $dC_d/dM$ reaches 0.1. For a lift-drag rise of the fourth-power form, $dC_d/dM=80(M_\infty-M_{\rm cr})^3$, so the divergence Mach number lies at $M_{\rm dd}=M_{\rm cr}+(0.1/80)^{1/3}=M_{\rm cr}+0.108$. The gap between critical and drag-divergence Mach numbers depends on airfoil shape, thickness, and lift coefficient.</Definition>
+
+<InteractiveEquation
+  title="Compressibility drag rise beyond the critical Mach number"
+  formula={String.raw`\Delta C_d=20\,\max\!\left(M_\infty-M_{\rm cr},\,0\right)^4,\qquad C_d=C_{d0}+\Delta C_d,\qquad M_{\rm dd}=M_{\rm cr}+\left(\frac{0.1}{80}\right)^{1/3}`}
+  symbols={[
+    { symbol: 'M_\\infty', label: 'Freestream Mach number', meaning: 'Current flight Mach number. The drag rise is zero below the critical Mach number and grows as the fourth power of the excess above it.' },
+    { symbol: 'M_{\\rm cr}', label: 'Critical Mach number', meaning: 'Mach number at which the local flow first becomes sonic. In this empirical model it is the onset threshold for the drag rise.' },
+    { symbol: 'C_{d0}', label: 'Low-speed drag coefficient', meaning: 'Baseline profile drag coefficient of the section before compressibility effects. Adjustable to represent different sections or Reynolds numbers.' },
+    { symbol: 'M_{\\rm dd}', label: 'Drag-divergence Mach number', meaning: 'Mach number where dC_d/dM reaches 0.1, about 0.108 above M_cr in this fourth-power model.' },
+    { symbol: '\\Delta C_d', label: 'Compressibility drag increment', meaning: 'Additional drag coefficient caused by the transonic flow and shock system. It is positive only above M_cr.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Freestream Mach M∞', min: 0.5, max: 0.9, step: 0.005, defaultValue: 0.82 },
+    { key: 'Mcr', label: 'Critical Mach number M_cr', min: 0.5, max: 0.78, step: 0.005, defaultValue: 0.7 },
+    { key: 'Cd0', label: 'Baseline drag C_d0', min: 0.004, max: 0.02, step: 0.0005, defaultValue: 0.008, format: (v) => v.toFixed(4) },
+  ]}
+  readout={(v) => {
+    const diff = v.M - v.Mcr;
+    const delta = diff > 0 ? 20 * Math.pow(diff, 4) : 0;
+    const cd = v.Cd0 + delta;
+    const pct = v.Cd0 > 0 ? (100 * delta) / v.Cd0 : 0;
+    const slope = diff > 0 ? 80 * Math.pow(diff, 3) : 0;
+    const mdd = v.Mcr + Math.cbrt(0.1 / 80);
+    const regime = v.M <= v.Mcr ? 'Subcritical: no wave-drag rise' : v.M < mdd ? 'Supercritical, below drag divergence' : 'Beyond drag divergence (dC_d/dM above 0.1)';
+    return [
+      { label: 'Drag increment ΔC_d', value: delta.toFixed(5), tone: delta > 0 ? 'accent' : undefined },
+      { label: 'Total drag coefficient C_d', value: cd.toFixed(5), tone: 'green' },
+      { label: 'Drag increase over C_d0', value: pct.toFixed(1) + '%' },
+      { label: 'Drag slope dC_d/dM', value: slope.toFixed(4) },
+      { label: 'Drag-divergence Mach M_dd', value: mdd.toFixed(3) },
+      { label: 'Regime', value: regime },
+    ];
+  }}
+  note="At the defaults M∞ = 0.82, M_cr = 0.70, and Cd0 = 0.008, the model gives a drag increment of 0.00415, total drag 0.01215, a 51.8 percent increase, and a slope of 0.1382. The drag-divergence Mach number for M_cr = 0.70 is 0.808, so the section is already beyond drag divergence. Lower M∞ to 0.70 and the increment vanishes and the total drag returns to 0.008. Raise the critical Mach number to 0.75 and the divergence Mach number moves to 0.858, pushing the drag rise out of the displayed range. Increase C_d0 and the same drag increment becomes a smaller percentage increase, which is why comparing sections at the same lift and Reynolds number matters."
+/>
+
+The practical response to drag rise is to shape the airfoil and the wing so that the supersonic region is weaker or delayed. A supercritical airfoil uses a flattened upper surface to spread the supersonic region and a rear-loaded camber distribution to recover lift, reducing the strength of the terminating shock for the same thickness and lift. The result is a higher drag-divergence Mach number and better transonic cruise efficiency. Whitcomb’s supercritical wing and the area rule transformed transport and fighter design in the 1960s and 1970s; the area rule smooths the streamwise distribution of cross-sectional area so that the equivalent body of revolution has a gentler area progression and weaker wave drag.
+
+Sweep is the other classical lever. On a wing swept back by angle $\Lambda$, the component of the freestream normal to the leading edge is $M_\infty\cos\Lambda$ to a first approximation, so a wing swept at $30^\circ$ flying at Mach $0.8$ sees a normal Mach number of about $0.69$, postponing the critical condition. Sweep introduces its own penalties: spanwise flow, reduced lift slope, tip stall tendencies, and a thicker effective root section. Modern transonic wing design balances these effects with three-dimensional twist, variable camber, and careful area distribution.
+
+<Rigor>
+The linearized equation and the Prandtl–Glauert rule assume steady, irrotational, isentropic flow of a calorically perfect gas with small perturbations: thickness ratio and angle of attack small, and perturbation velocities small compared with $V_\infty$. The perturbation expansion drops terms quadratic in $\varphi_x,\varphi_y$; it also freezes the coefficient $a^2-u^2$ at its freestream value. This is why the rule predicts only the first-order change of pressure and lift with Mach number and says nothing about wave drag. The transformation shows that the linearized subsonic problem at Mach $M_\infty$ is equivalent to an incompressible problem for a section with slopes magnified by $1/\beta$; the factor $1/\beta$ is the source of the lift amplification and of the singularity at $M_\infty=1$. The Karman–Tsien rule is not derived from a consistent similarity transformation of the potential equation; it is a local nonlinear correction that matches the low-Mach expansion and improves agreement with experiment for moderate suction. Neither rule captures the mixed subsonic–supersonic region, shocks, entropy production, or boundary-layer separation; those require transonic small-disturbance equations, full potential, Euler, or Reynolds-averaged Navier–Stokes methods. The exact sonic pressure coefficient, by contrast, follows directly from the isentropic relation between pressure and Mach number with the same stagnation pressure, so using it to define the onset of sonic flow is exact once the actual minimum pressure coefficient is known.
+</Rigor>
+
+<Misconception belief="Prandtl–Glauert predicts that the lift coefficient becomes infinite at Mach one, so an airfoil flying at Mach one would produce unbounded lift.">
+The divergence of $1/\sqrt{1-M_\infty^2}$ is a property of the linearized approximation, not of real air. The derivation assumes that perturbations are small and drops quadratic terms; as $M_\infty$ approaches one, the coefficient of $\varphi_{xx}$ vanishes and the small-disturbance ordering fails before the singular factor is reached. Real transonic flow contains a finite supersonic region, a shock wave, entropy production, and often boundary-layer separation. The lift coefficient rises with Mach number and then levels off or falls, while drag rises steeply; it does not diverge. The singularity is a signal that the linear model must be replaced by nonlinear transonic theory, CFD, or experiment.
+</Misconception>
+
+<Why question="Why does compressibility amplify pressure and lift as Mach number rises, and why does the linear theory fail at Mach one?">
+  <WhyLevel title="Intuition" depth={1}>
+    Pressure signals travel at the speed of sound. As the aircraft speeds up, its disturbance field is swept backward and compressed in the streamwise direction, because the airfoil is travelling nearly as fast as the signals that would warn the air ahead of it. A disturbance packed into a thinner streamwise layer produces steeper local velocity changes, hence deeper suction and more lift. At Mach one the airfoil moves at the same speed as its own acoustic signals, so the linear picture of a smooth, small perturbation becomes ill-ordered and shocks appear.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    In the linearized equation $(1-M_\infty^2)\varphi_{xx}+\varphi_{yy}=0$, the coefficient of the streamwise second derivative shrinks as Mach number rises. Dividing by it produces an effective equation $\varphi_{xx}+\frac{1}{1-M_\infty^2}\varphi_{yy}=0$, so vertical derivatives are weighted more strongly. After the rescaling $\eta=\beta y$ with $\beta=\sqrt{1-M_\infty^2}$, the boundary condition on the airfoil carries a factor $1/\beta$ multiplying the surface slope, meaning the incompressible solution behaves as if the airfoil were thicker and at a larger angle of attack. Since thin-airfoil pressure and lift are proportional to slope, they gain the same factor $1/\beta$. At $M_\infty=1$ the coefficient of $\varphi_{xx}$ vanishes, the equation is degenerate, and the perturbation expansion loses its ordering parameter.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: elliptic to parabolic to hyperbolic" depth={3}>
+    The linearized potential equation is elliptic for $M_\infty \lt 1$, parabolic at $M_\infty=1$, and hyperbolic for $M_\infty \gt 1$. In the subsonic regime, disturbances influence the whole field smoothly and the Prandtl–Glauert transformation maps the problem to Laplace’s equation; the factor $\beta$ appears as the Jacobian of the vertical stretch. As $M_\infty \to 1^-$ the mapping becomes singular: the transformed profile has infinite slopes and the perturbation velocities diverge. The full nonlinear equation prevents this by generating characteristics (Mach waves and shocks) and by changing the local coefficient $1-M_{\rm local}^2$ as the flow accelerates. The transonic small-disturbance equation retains cubic nonlinearity and describes a mixed elliptic–hyperbolic region; the critical Mach number is where the local Mach number first reaches one and the equation type changes locally. This is a genuine change of mathematical character, not a removable singularity of the linear model.
+  </WhyLevel>
+  <WhyLevel title="Research and design consequences" depth={4}>
+    Understanding the elliptic–hyperbolic transition drives transonic airfoil and wing design. Supercritical sections deliberately create a controlled supersonic region with a weak shock, reducing wave drag at high subsonic Mach numbers; the area rule treats the whole aircraft as an equivalent area distribution to minimize wave drag; sweep reduces the normal Mach number to keep the wing locally subcritical. Transonic buffet, shock-induced separation, and aeroelastic coupling are nonlinear phenomena outside Prandtl–Glauert. Modern design uses transonic small-disturbance, full-potential, Euler, and Reynolds-averaged Navier–Stokes solvers, adjoint optimization for shape gradients, and increasingly machine-learning surrogates trained on CFD or wind-tunnel data to map shape and freestream conditions to critical and drag-divergence Mach numbers.
+  </WhyLevel>
+</Why>
+
+<Research>
+Transonic airfoil design is a showcase of how theory, computation, and experiment interact. Supercritical airfoils developed by Richard Whitcomb and others in the 1960s used flattened upper surfaces and aft camber to weaken the terminating shock, raising the drag-divergence Mach number for a given thickness and lift. The area rule reduced wave drag by smoothing the longitudinal distribution of cross-sectional area, and swept wings reduced the effective normal Mach number. Modern transonic wing design uses three-dimensional CFD with adjoint shape optimization, wind-tunnel campaigns, and flight testing to balance cruise efficiency, buffet margins, and low-speed performance. Data-driven methods are now being applied to predict transonic pressure distributions, buffet onset, and drag rise from shape parameters, using CFD or wind-tunnel datasets; the classical critical Mach number and drag-rise correlations remain the first sanity checks. Supersonic and low-boom designs extend the compressibility story to finite supersonic regions, where linear theory must be replaced by nonlinear shock-expansion and CFD methods.
+</Research>
+
+## 5. Exercises
+
+<Exercise
+  id="aero-ch11-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.700}
+  tolerance={0.002}
+  unit="dimensionless"
+  hints={[
+    'The Prandtl–Glauert rule gives C_l = C_l0 / sqrt(1 - M∞^2).',
+    'At M∞ = 0.7, compute 1 - 0.49 = 0.51 and take the square root: beta ≈ 0.7141.',
+    'Divide C_l0 = 0.5 by beta; the result should be larger than 0.5.',
+  ]}
+  solution={String.raw`With $M_\infty=0.7$, $1-M_\infty^2=1-0.49=0.51$, so $\beta=\sqrt{0.51}=0.71414$. The Prandtl–Glauert scaling gives $C_l=C_{l0}/\beta=0.5/0.71414=0.7001$. Rounded to three decimal places, $C_l=0.700$. The compressibility factor is $1.400$, so the lift coefficient is forty percent larger than its incompressible value at the same angle of attack.`}
+  wrongAnswers={[
+    { value: 0.357, explanation: 'This is 0.5 × 0.7141: you multiplied by beta instead of dividing by it. Compressibility amplifies lift, so the corrected coefficient must be larger than 0.5.' },
+    { value: 1.400, explanation: 'This is the amplification factor 1/beta alone. You still need to multiply by the incompressible lift coefficient 0.5.' },
+    { value: 0.714, explanation: 'This is beta itself (the square root of 0.51), not the corrected lift coefficient.' },
+  ]}
+>
+A thin symmetric airfoil has an incompressible lift coefficient $C_{l0}=0.5$ at a given angle of attack. Using the Prandtl–Glauert rule, find its lift coefficient at $M_\infty=0.7$. Give the answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch11-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.01371}
+  tolerance={0.0001}
+  unit="dimensionless"
+  hints={[
+    'Lock’s empirical drag-rise model is C_d = C_d0 + 20(M∞ − M_cr)^4 for M∞ greater than M_cr.',
+    'Here M∞ − M_cr = 0.83 − 0.70 = 0.13. Compute 0.13^4, multiply by 20, then add C_d0 = 0.008.',
+    'The drag increment is about 0.00571; do not forget to add the baseline drag 0.008.',
+  ]}
+  solution={String.raw`The excess Mach number above the critical value is $M_\infty-M_{\rm cr}=0.83-0.70=0.13$. Its fourth power is $0.13^4=0.00028561$. Multiplying by the empirical coefficient $20$ gives the drag increment $\Delta C_d=20\times0.00028561=0.0057122$. Adding the baseline drag $C_{d0}=0.008$ gives $C_d=0.008+0.0057122=0.0137122$, which rounds to $0.01371$. This is a $71.4$ percent increase over the baseline drag, which is why the drag-divergence region matters for cruise efficiency.`}
+  wrongAnswers={[
+    { value: 0.00571, explanation: 'This is only the compressibility drag increment ΔC_d. The total drag coefficient also includes the baseline C_d0 = 0.008.' },
+    { value: 0.00829, explanation: 'This adds 0.13^4 directly to C_d0 without multiplying by the factor 20 in the empirical model.' },
+    { value: 0.008, explanation: 'This is the baseline drag alone, as if the flow were subcritical. Since M∞ = 0.83 exceeds M_cr = 0.70, the drag rise must be included.' },
+  ]}
+>
+An airfoil has critical Mach number $M_{\rm cr}=0.70$ and low-speed drag coefficient $C_{d0}=0.008$. Using the fourth-power drag-rise model $C_d=C_{d0}+20(M_\infty-M_{\rm cr})^4$, find the total drag coefficient at $M_\infty=0.83$. Give the answer to five decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch11-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'It divides pressure and lift coefficients by the square root of one minus freestream Mach number squared, and becomes unreliable once the local flow reaches sonic speed.',
+    'It predicts the transonic drag rise exactly, including the strength of the terminating shock.',
+    'Its correction factor decreases as the freestream Mach number approaches one, reducing the lift coefficient.',
+    'The critical Mach number is the freestream Mach number at which the lift coefficient becomes zero.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Linearized subsonic theory has no wave drag at all. The drag rise from an embedded supersonic region and shock lies outside the model and must be estimated empirically or computed with nonlinear methods.',
+    2: 'The factor is 1 divided by the square root of 1 minus M squared, which increases as M approaches one, not decreases. It amplifies pressure and lift coefficients.',
+    3: 'The critical Mach number is where the local flow somewhere on the airfoil first reaches Mach one, found from the minimum pressure coefficient. Lift does not vanish there.',
+  }}
+  hints={[
+    'Recall the definition of beta and how Cp scales with it.',
+    'Think about what happens to the small-disturbance assumption when the local Mach number reaches one.',
+  ]}
+  solution={String.raw`The Prandtl–Glauert rule is $C_p=C_{p0}/\sqrt{1-M_\infty^2}$ and $C_l=C_{l0}/\sqrt{1-M_\infty^2}$, so option A is correct. The factor increases with Mach number and diverges at Mach one, ruling out option C. Linear theory ignores wave drag, ruling out option B. The critical Mach number is the freestream Mach number at which the local speed first reaches Mach one, not where lift vanishes, ruling out option D.`}
+>
+Which statement about the Prandtl–Glauert compressibility correction is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch11-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from the claim that Prandtl–Glauert scales the pressure coefficient at every point by the same factor 1/beta.',
+    'The lift coefficient is the integral of the pressure jump between lower and upper surfaces over the chord; the factor can be pulled outside the integral.',
+    'For a thin symmetric flat plate, incompressible thin-airfoil theory gives Cl0 = 2πα radians; substitute this to obtain the compressible lift slope.',
+  ]}
+  solution={String.raw`Let the incompressible pressure coefficient on the section be $C_{p0}(x)$ and the compressible one be $C_p(x)$. The Prandtl–Glauert transformation gives $C_p(x)=C_{p0}(x)/\beta$ at every point, where $\beta=\sqrt{1-M_\infty^2}$ is independent of $x$ for a fixed freestream Mach number.
+
+For a thin airfoil at small angle of attack, the lift coefficient per unit span is obtained by integrating the pressure difference between the lower and upper surfaces over the chord: $C_l=\frac{1}{c}\int_0^c[C_{p,l}(x)-C_{p,u}(x)]\,dx$. Substituting $C_{p,l}=C_{p0,l}/\beta$ and $C_{p,u}=C_{p0,u}/\beta$ and pulling the constant factor outside the integral gives $C_l=\frac{1}{\beta}\frac{1}{c}\int_0^c[C_{p0,l}(x)-C_{p0,u}(x)]\,dx=C_{l0}/\beta$. Thus the lift coefficient and lift slope are amplified by the same factor $1/\sqrt{1-M_\infty^2}$ as the pressure coefficient. For a flat plate at small angle of attack $\alpha$, incompressible thin-airfoil theory gives $C_{l0}=2\pi\alpha$ with $\alpha$ in radians, so the compressible lift slope is $C_{l,\alpha}=2\pi/\sqrt{1-M_\infty^2}$. This derivation assumes the flow remains subsonic everywhere and the section is thin at small incidence; it breaks down when local sonic conditions or shocks appear, and it lies outside the model entirely for supersonic freestream flow.`}
+>
+Show that the Prandtl–Glauert scaling of the pressure coefficient implies $C_l=C_{l0}/\sqrt{1-M_\infty^2}$, and hence that the lift slope of a thin flat plate in subsonic compressible flow is $2\pi/\sqrt{1-M_\infty^2}$.
+</Exercise>
+
+## 6. Synthesis
+
+Subsonic compressibility over thin airfoils begins with the full potential equation and ends, to first order, with a single factor. Linearizing for small thickness and incidence gives $(1-M_\infty^2)\varphi_{xx}+\varphi_{yy}=0$. Rescaling the vertical coordinate by $\beta=\sqrt{1-M_\infty^2}$ turns this into Laplace’s equation, and the transformed wall boundary condition magnifies the effective slope and angle of attack by $1/\beta$. Pressure coefficients, lift coefficients, and lift slope therefore scale by $1/\beta$. At Mach $0.6$ the factor is $1.25$, at Mach $0.7$ it is $1.400$, and at Mach $0.8$ it is $1.667$.
+
+The same scaling predicts that the suction peak deepens and the local flow reaches sonic speed at the critical Mach number. That number is found by equating the Prandtl–Glauert minimum pressure coefficient $C_{p0,\min}/\beta$ with the exact sonic pressure coefficient $C_{p,\rm cr}(M_\infty)$. For a section with $C_{p0,\min}=-1.2$ the result is $M_{\rm cr}\approx0.575$; more highly loaded or thicker sections have lower critical Mach numbers. The Karman–Tsien rule strengthens the suction prediction and extends the agreement closer to Mach one, but no linear rule survives an embedded supersonic region and shock.
+
+Beyond the critical Mach number, wave drag rises rapidly. The drag-divergence Mach number, conventionally where $dC_d/dM=0.1$, sits above the critical Mach number, and a fourth-power empirical model with the measured or estimated critical Mach number captures the steep rise. Design responds with supercritical airfoils, sweep, and area-rule shaping, while modern analysis uses nonlinear CFD and optimization. The next chapter takes the small-disturbance potential equation into the supersonic regime, where the sign of $1-M_\infty^2$ flips, characteristics replace elliptic smoothing, and the pressure coefficient depends on local surface slope through Mach waves.
+
+<Synthesis title="Subsonic compressible airfoils at a glance">
+- **Linearized equation:** $(1-M_\infty^2)\varphi_{xx}+\varphi_{yy}=0$ for small perturbations; $C_p=-2\varphi_x/V_\infty$.
+- **Prandtl–Glauert:** $C_p=C_{p0}/\sqrt{1-M_\infty^2}$, $C_l=C_{l0}/\sqrt{1-M_\infty^2}$, $C_{l,\alpha}=2\pi/\sqrt{1-M_\infty^2}$; singular at $M_\infty=1$ only because the linearization breaks down.
+- **Critical Mach number:** solve $C_{p0,\min}/\sqrt{1-M_\infty^2}=C_{p,\rm cr}(M_\infty)$ with $C_{p,\rm cr}=\frac{2}{\gamma M_\infty^2}[(\frac{2+(\gamma-1)M_\infty^2}{\gamma+1})^{\gamma/(\gamma-1)}-1]$; it decreases as $|C_{p0,\min}|$ increases.
+- **Improved corrections:** Karman–Tsien $C_p=C_{p0}/[\beta+\frac{M_\infty^2}{1+\beta}\frac{C_{p0}}{2}]$ gives stronger suction than Prandtl–Glauert for negative $C_p$ and remains empirical.
+- **Drag rise:** beyond $M_{\rm cr}$, wave drag is modeled by $C_d=C_{d0}+20(M_\infty-M_{\rm cr})^4$; drag divergence occurs at $dC_d/dM=0.1$, about $M_{\rm cr}+0.108$ in this model.
+- **Design responses:** supercritical airfoils weaken the shock, sweep reduces the normal Mach number, and the area rule smooths the equivalent cross-sectional area distribution.
+</Synthesis>

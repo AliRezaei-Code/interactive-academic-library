@@ -1,0 +1,143 @@
+{
+  "id": "appendix-a-isentropic-flow-properties",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Appendix A Isentropic Flow Properties: Reading and Deriving the Tables",
+  "subtitle": "How the stagnation ratios and area-Mach relation are built, when the table applies, and how to invert it without choosing the wrong branch",
+  "chapterLabel": "Appendix A · Isentropic Flow Properties",
+  "pageRefs": "pp. 1072–1077 (Appendix A: Isentropic Flow Properties)",
+  "estimatedMinutes": 40,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Appendix A Isentropic Flow Properties"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Perfect-gas relations for enthalpy, internal energy, and the speed of sound"
+    },
+    {
+      "label": "Steady-flow energy equation and the definition of stagnation temperature"
+    },
+    {
+      "label": "Mach number, isentropic process relations, and quasi-one-dimensional mass conservation"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "isentropic-flow-tables",
+      "label": "Isentropic flow tables",
+      "description": "Tabulated ratios of static to stagnation temperature, pressure, and density plus area ratio relative to the sonic throat, all as functions of Mach number for a calorically perfect gas with gamma equal to 1.4."
+    },
+    {
+      "id": "stagnation-conditions",
+      "label": "Stagnation (total) conditions",
+      "description": "The static properties a fluid element would reach if decelerated to rest reversibly and adiabatically, serving as reference states independent of the local Mach number along an isentropic streamline."
+    },
+    {
+      "id": "isentropic-ratios",
+      "label": "Temperature, pressure, and density ratios",
+      "description": "Energy conservation gives T0/T as a linear function of Mach number squared; isentropic pressure-density relations then turn that ratio into p0/p and rho0/rho with exponents gamma/(gamma-1) and 1/(gamma-1)."
+    },
+    {
+      "id": "area-mach-relation",
+      "label": "Area-Mach relation and choking",
+      "description": "Continuity combined with isentropic ratios gives A/A* as a function of Mach number with a minimum of one at M = 1; the same area ratio corresponds to one subsonic and one supersonic Mach number."
+    },
+    {
+      "id": "table-interpolation-inversion",
+      "label": "Interpolation and inversion",
+      "description": "Reading a table between rows, inverting for Mach number, and choosing between the subsonic and supersonic branch in nozzle and diffuser problems."
+    },
+    {
+      "id": "validity-limits-isentropic-tables",
+      "label": "Limits of the isentropic table",
+      "description": "The table assumes reversible adiabatic flow of a calorically perfect gas; shocks, friction, heat addition, and high-temperature variable specific heats break one or more assumptions."
+    }
+  ],
+  "objectives": [
+    "Explain which physical assumptions produce the isentropic flow table and when those assumptions fail.",
+    "Derive the temperature, pressure, and density stagnation ratios from the steady-flow energy equation and isentropic relations.",
+    "Derive the area-Mach relation from continuity and identify why A/A* reaches a minimum of one at M = 1.",
+    "Use the table and live calculators to convert between Mach number and static or stagnation properties, including gamma sensitivity.",
+    "Invert the area ratio correctly by selecting the subsonic or supersonic branch and explain the resulting choking condition."
+  ],
+  "definitions": [
+    {
+      "term": "Isentropic flow",
+      "symbol": "ds = 0",
+      "meaning": "A flow that is both adiabatic and reversible, so entropy is constant along particle paths and in a steady flow throughout a connected region without shocks. For a calorically perfect gas this implies p/rho^gamma = constant."
+    },
+    {
+      "term": "Stagnation (total) temperature",
+      "symbol": "T_0 = T + \\frac{V^2}{2c_p}",
+      "meaning": "The temperature reached by bringing the fluid to rest adiabatically. It is constant along a steady adiabatic streamline even when the flow is not isentropic, such as across a normal shock."
+    },
+    {
+      "term": "Stagnation (total) pressure",
+      "symbol": "p_0 = p\\left(1 + \\frac{\\gamma-1}{2}M^2\\right)^{\\gamma/(\\gamma-1)}",
+      "meaning": "The pressure reached by decelerating the fluid to rest reversibly and adiabatically. Unlike stagnation temperature, it decreases across a shock and through friction, so the local value matters when applying the isentropic table."
+    },
+    {
+      "term": "Sonic condition and characteristic area",
+      "symbol": "M=1, \\quad A=A^*",
+      "meaning": "The state at which flow speed equals the local speed of sound. The area A* is the throat area that would produce sonic flow for the given mass flow rate and stagnation conditions; it is the reference for the tabulated area ratio A/A*."
+    },
+    {
+      "term": "Choking",
+      "symbol": "\\dot m = \\dot m_{\\max}",
+      "meaning": "The condition in which a duct carries the maximum mass flow rate permitted by its stagnation conditions because the flow reaches Mach one at the minimum-area throat; lowering the back pressure further cannot increase the mass flow through a simple converging duct."
+    },
+    {
+      "term": "Calorically perfect gas",
+      "symbol": "c_p = \\text{constant}, \\quad \\gamma = 1.4",
+      "meaning": "An ideal gas whose specific heats are constant over the temperature range of interest. The standard appendix tables are computed for gamma = 1.4 and are independent of the actual values of stagnation pressure and temperature."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Stagnation temperature ratio",
+      "latex": "\\frac{T_0}{T} = 1 + \\frac{\\gamma-1}{2}M^2",
+      "note": "Follows from the steady-flow energy equation for an adiabatic process with no shaft work. For gamma = 1.4 it becomes 1 + 0.2 M^2."
+    },
+    {
+      "label": "Stagnation pressure ratio",
+      "latex": "\\frac{p_0}{p} = \\left(1 + \\frac{\\gamma-1}{2}M^2\\right)^{\\gamma/(\\gamma-1)}",
+      "note": "For gamma = 1.4 the exponent is 3.5, giving (1 + 0.2 M^2)^3.5."
+    },
+    {
+      "label": "Stagnation density ratio",
+      "latex": "\\frac{\\rho_0}{\\rho} = \\left(1 + \\frac{\\gamma-1}{2}M^2\\right)^{1/(\\gamma-1)}",
+      "note": "For gamma = 1.4 the exponent is 2.5, giving (1 + 0.2 M^2)^2.5."
+    },
+    {
+      "label": "Area-Mach relation",
+      "latex": "\\frac{A}{A^*} = \\frac{1}{M}\\left[\\frac{2}{\\gamma+1}\\left(1 + \\frac{\\gamma-1}{2}M^2\\right)\\right]^{(\\gamma+1)/[2(\\gamma-1)]}",
+      "note": "For gamma = 1.4 this simplifies to A/A* = (1/M)[(5 + M^2)/6]^3, which reaches its minimum of one at M = 1."
+    },
+    {
+      "label": "Speed-of-sound ratio",
+      "latex": "\\frac{a}{a_0} = \\sqrt{\\frac{T}{T_0}} = \\left(1 + \\frac{\\gamma-1}{2}M^2\\right)^{-1/2}",
+      "note": "Useful for converting between velocity and Mach number when stagnation temperature is known."
+    },
+    {
+      "label": "Sonic mass-flow parameter",
+      "latex": "\\frac{\\dot m}{A^*}\\frac{\\sqrt{RT_0}}{p_0} = \\sqrt{\\gamma}\\left(\\frac{2}{\\gamma+1}\\right)^{(\\gamma+1)/[2(\\gamma-1)]}",
+      "note": "For gamma = 1.4 the numeric factor is about 0.6847, giving the maximum mass flux for given stagnation conditions."
+    }
+  ],
+  "researchConnections": [
+    "Supersonic wind-tunnel and rocket-nozzle design uses the area-Mach relation to set throat and exit areas, while real hardware must correct the ideal area ratio for boundary-layer displacement thickness, throat curvature, and nonuniform inflow.",
+    "Compact real-time engine and scramjet models store isentropic tables or fit the same relations as polynomials so that controllers can convert measured pressures and temperatures into Mach number and mass flow within milliseconds.",
+    "Variable-specific-heat and equilibrium-chemistry codes replace the constant-gamma appendix table with computed isentropic maps for combustion products and high-enthalpy flows, where gamma varies with temperature and composition.",
+    "Uncertainty quantification for compressible-flow experiments propagates errors in measured stagnation pressure and temperature through the isentropic relations to report uncertainty in Mach number, mass flow, and thrust."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "appendix-a-isentropic-flow-properties",
+  "status": "implemented"
+}

@@ -1,0 +1,400 @@
+export const isentropicSteps = [
+  {
+    op: 'Set the entropy change of a reversible adiabatic process to zero',
+    from: String.raw`ds = c_p \frac{dT}{T} - R \frac{dp}{p}`,
+    to: String.raw`0 = c_p \frac{dT}{T} - R \frac{dp}{p}`,
+    why: String.raw`For a calorically perfect gas the entropy differential is $ds=c_p\,dT/T-R\,dp/p$. A reversible adiabatic process has $ds=0$, so the two terms on the right must balance. This is the definition of an isentropic path, not an extra assumption about the fluid.`,
+  },
+  {
+    op: 'Differentiate the equation of state logarithmically',
+    from: String.raw`0 = c_p \frac{dT}{T} - R \frac{dp}{p}`,
+    to: String.raw`\frac{dp}{p} = \frac{d\rho}{\rho} + \frac{dT}{T}`,
+    why: String.raw`Taking logarithms of $p=\rho R T$ gives $\ln p=\ln\rho+\ln R+\ln T$. Because $R$ is constant, differentiating gives $dp/p=d\rho/\rho+dT/T$. This identity lets us replace the pressure differential by density and temperature differentials.`,
+    identity: String.raw`p=\rho R T \quad\Longrightarrow\quad \frac{dp}{p}=\frac{d\rho}{\rho}+\frac{dT}{T}`,
+  },
+  {
+    op: 'Substitute and collect the temperature differential',
+    from: String.raw`0 = c_p \frac{dT}{T} - R\left(\frac{d\rho}{\rho}+\frac{dT}{T}\right)`,
+    to: String.raw`\frac{dT}{T} = (\gamma-1)\frac{d\rho}{\rho}`,
+    why: String.raw`Expanding gives $(c_p-R)\,dT/T=R\,d\rho/\rho$. Since $c_p-c_v=R$, the coefficient of $dT/T$ is $c_v$. Dividing by $c_v$ leaves $dT/T=(R/c_v)\,d\rho/\rho$, and $R/c_v=(c_p-c_v)/c_v=\gamma-1$.`,
+    identity: String.raw`c_p-c_v=R,\qquad \frac{R}{c_v}=\gamma-1`,
+  },
+  {
+    op: 'Integrate between two states on the same isentropic path',
+    from: String.raw`\frac{dT}{T} = (\gamma-1)\frac{d\rho}{\rho}`,
+    to: String.raw`\frac{T_2}{T_1} = \left(\frac{\rho_2}{\rho_1}\right)^{\gamma-1}`,
+    why: String.raw`Both sides are exact differentials of logarithms: $d(\ln T)=(\gamma-1)\,d(\ln\rho)$. Integrating from state 1 to state 2 gives $\ln(T_2/T_1)=(\gamma-1)\ln(\rho_2/\rho_1)$. Exponentiating both sides produces the temperature-density relation. Constant $\gamma$ is what makes the integration elementary.`,
+    identity: String.raw`\int \frac{dT}{T}=\ln T,\qquad \int \frac{d\rho}{\rho}=\ln\rho`,
+  },
+  {
+    op: 'Convert the temperature ratio into pressure and density ratios',
+    from: String.raw`\frac{T_2}{T_1} = \left(\frac{\rho_2}{\rho_1}\right)^{\gamma-1}`,
+    to: String.raw`\frac{p_2}{p_1} = \left(\frac{\rho_2}{\rho_1}\right)^{\gamma} = \left(\frac{T_2}{T_1}\right)^{\gamma/(\gamma-1)}`,
+    why: String.raw`Divide the equation of state at state 2 by its value at state 1 to get $p_2/p_1=(\rho_2/\rho_1)(T_2/T_1)$. Replacing the temperature ratio by $(\rho_2/\rho_1)^{\gamma-1}$ multiplies the density ratio by one more power, giving exponent $\gamma$. Solving the temperature relation for the density ratio and substituting gives the alternative form with exponent $\gamma/(\gamma-1)$. For air, $\gamma/(\gamma-1)=3.5$ and $1/(\gamma-1)=2.5$.`,
+    geometry: String.raw`In the log-pressure versus log-density plane an isentropic path is a straight line of slope $\gamma$. Because $\gamma$ exceeds one, pressure rises more sharply than density, and temperature rises as the density ratio raised to the smaller power $\gamma-1$.`,
+  },
+];
+
+<PrereqNote>
+You need the steady control-volume equations for mass, momentum, and energy from the earlier chapters, especially the idea that total enthalpy is conserved when a stream is adiabatic and does no shaft work. You should be able to use the perfect-gas law $p=\rho R T$, the relations $c_p-c_v=R$ and $\gamma=c_p/c_v$, and the entropy differential $ds=c_p\,dT/T-R\,dp/p$. On the calculus side, logarithmic differentiation and integrating $dT/T$ and $d\rho/\rho$ are enough; every thermodynamic step is carried out in full below.
+</PrereqNote>
+
+For the first half of this book density behaved as a constant. Streamlines crowded together, pressure fell where speed rose, and Bernoulli's equation connected the two without ever asking how the gas itself was being squeezed. That approximation works well for cars, buildings, and low-speed airfoils, but it fails as soon as an aircraft approaches the speed of sound. At Mach 2 the air brought to rest at the nose of a probe reaches a pressure 7.824 times its static value and a density 4.347 times its static value while its temperature rises to 1.8 times ambient. No model that holds density fixed can describe such a flow.
+
+Compressible flow theory repairs the omission by keeping density in the conservation laws and adding an equation of state and an energy equation. The payoff is a new dimensionless variable, the Mach number, which compares the flow speed with the speed at which pressure disturbances travel through the gas. Below Mach 0.3 the fractional density changes remain below about five percent and incompressible aerodynamics is an excellent approximation. Above Mach 1 the flow is supersonic, pressure disturbances cannot run upstream, and entirely new phenomena appear: shock waves, expansion fans, sonic throats, and wave drag. This chapter builds the thermodynamic and kinematic tools that chapters 8, 9, and 10 use to analyze those phenomena.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 7, pp. 540–573.</SourceRef>
+
+## 1. When density changes matter
+
+A gas is compressible in the ordinary sense because pushing on a parcel changes both its pressure and its volume. The question that matters in aerodynamics is quantitative: how large is the density change compared with the change in pressure or temperature driving it? For steady isentropic flow of a calorically perfect gas, the ratio of stagnation density to static density is
+
+$$
+\frac{\rho_0}{\rho} = \left(1+\frac{\gamma-1}{2}M^2\right)^{1/(\gamma-1)} = 1+\frac{1}{2}M^2+O(M^4).
+$$
+
+The expansion follows from the binomial series applied to $(1+\epsilon)^{1/(\gamma-1)}$ with $\epsilon=(\gamma-1)M^2/2$: the factor $1/(\gamma-1)$ cancels $\gamma-1$, leaving $M^2/2$. At $M=0.3$ the leading term is $0.045$, so bringing the flow to rest raises density by about 4.6 percent, and the higher-order correction is small. At $M=0.8$ the same formula gives $\rho_0/\rho=1.351$, a 35 percent change from free stream to stagnation, and incompressible theory is no longer trustworthy. This is the origin of the familiar engineering rule that flows below Mach 0.3 may be treated as incompressible.
+
+<Definition term="Compressible flow" symbol="M \gtrsim 0.3">
+A compressible flow is one in which fractional changes in fluid density are large enough to affect the physics and the governing equations. For air, the conventional dividing line is approximately $M=0.3$, where density changes associated with slowing the flow reach about five percent. The label describes the regime, not the chemical substance: a gas can flow incompressibly at low speed, and a liquid can exhibit compressibility in a violent water-hammer transient because its density changes abruptly even though the change is small in absolute terms.
+</Definition>
+
+Density changes are not limited to deceleration to rest. A sound wave, a converging duct, a wing surface, and a shock all redistribute pressure and temperature, and the gas responds by changing density. The right question is always whether the density change is negligible relative to the changes in velocity and pressure that the problem requires us to predict.
+
+## 2. Thermodynamics for compressible flow
+
+For aerodynamics at speeds below roughly Mach 5 and temperatures below a few thousand kelvin, air is modeled as a **calorically perfect gas**: the ideal-gas law $p=\rho R T$ holds, and the specific heats at constant pressure and volume, $c_p$ and $c_v$, are constant. For air at ordinary conditions $R=287.05\ \mathrm{J/(kg\cdot K)}$ and $\gamma=c_p/c_v=1.4$, which gives $c_p=\gamma R/(\gamma-1)=1004.7\ \mathrm{J/(kg\cdot K)}$ and $c_v=R/(\gamma-1)=717.6\ \mathrm{J/(kg\cdot K)}$. Internal energy and enthalpy per unit mass are then $e=c_v T$ and $h=e+p/\rho=c_p T$, and the specific heats satisfy $c_p-c_v=R$.
+
+<Definition term="Calorically perfect gas" symbol="p=\rho R T,\quad h=c_p T,\quad \gamma=\text{constant}">
+A calorically perfect gas obeys the ideal equation of state with constant specific heats. The entropy density is $s=c_v\ln(T/T_{\mathrm{ref}})-R\ln(\rho/\rho_{\mathrm{ref}})$ up to constants, and its differential in terms of temperature and pressure is $ds=c_p\,dT/T-R\,dp/p$. The internal energy of a calorically perfect gas depends only on temperature, so internal energy changes whenever temperature changes, independent of density.
+</Definition>
+
+The energy equation for steady flow through a control volume with no shaft work, no heat transfer, and negligible body forces is
+
+$$
+h_1+\frac{V_1^2}{2}=h_2+\frac{V_2^2}{2}=h_0,
+$$
+
+where $h_0$ is the **total enthalpy**, a constant along each streamline. For a calorically perfect gas $h=c_p T$, so the total temperature $T_0=h_0/c_p$ is also constant along the stream. That statement uses only the first law of thermodynamics. Entropy, in contrast, is governed by the second law: in an adiabatic process it can stay constant in a reversible process or increase in an irreversible one, but it cannot decrease. This distinction will become decisive when shocks are introduced in chapter 8.
+
+<Definition term="Isentropic flow" symbol="ds=0,\quad p/\rho^{\gamma}=\text{constant}">
+Isentropic flow is flow that is both adiabatic and reversible, so entropy is constant along each streamline and throughout any uniform region. For a calorically perfect gas this is equivalent to $p/\rho^{\gamma}=\text{constant}$ along a particle path, together with the temperature and density relations obtained below. Isentropic does not mean the same as adiabatic: a normal shock is adiabatic but strongly non-isentropic, because viscosity and heat conduction inside the shock generate entropy even though no heat is exchanged with the surroundings.
+</Definition>
+
+The relations among pressure, density, and temperature along an isentropic path follow from setting the entropy differential to zero and using the equation of state.
+
+<Derivation title="Isentropic relations from the entropy differential" steps={isentropicSteps} />
+
+The results for air with $\gamma=1.4$ are especially easy to remember: pressure scales as the 3.5 power of temperature and as the 1.4 power of density, density scales as the 2.5 power of temperature, and temperature scales as the 0.4 power of density. These exponents reappear in every isentropic calculation in the rest of the book.
+
+## 3. The speed of sound and the Mach number
+
+Imagine a thin membrane at the end of a long tube filled with stationary gas. Tapping the membrane sends a weak compression pulse down the tube. The pulse travels at a definite speed $a$ because the gas just ahead is compressed and then pushes on the gas ahead of it, which then pushes on the next slice, and so on. To find $a$, move into a frame moving with the pulse so that the wave stands still. Let the undisturbed gas enter the thin wave zone at speed $a$ with density $\rho$ and pressure $p$, and leave at speed $a-dV$ with density $\rho+d\rho$ and pressure $p+dp$. Conservation of mass across the wave gives $\rho a=(\rho+d\rho)(a-dV)$, which to first order in small changes is $\rho\,dV=a\,d\rho$. Momentum balance across the same thin wave zone gives $p+\rho a^2=(p+dp)+(\rho+d\rho)(a-dV)^2$; expanding and keeping first-order terms gives $0=dp+a^2\,d\rho-2\rho a\,dV$. Using $\rho a\,dV=a^2\,d\rho$ from continuity eliminates the velocity disturbance and leaves
+
+$$
+a^2 = \left(\frac{\partial p}{\partial \rho}\right)_s.
+$$
+
+The derivative is taken at constant entropy because the pressure and density changes in a weak sound wave are so small that heat conduction and viscosity have no time to act; the disturbance is essentially reversible and adiabatic.
+
+<Definition term="Speed of sound" symbol="a^2=(\partial p/\partial\rho)_s=\gamma R T">
+The speed of sound is the propagation speed of an infinitesimal pressure disturbance through a fluid at rest. Thermodynamically it equals the square root of the isentropic derivative of pressure with respect to density. For a calorically perfect gas, substituting $p=\rho R T$ into $(\partial p/\partial\rho)_s=\gamma p/\rho$ gives $a=\sqrt{\gamma R T}$. The speed therefore depends on the square root of the absolute temperature and on the gas properties $\gamma$ and $R$; changing pressure at fixed temperature changes density in the same proportion and leaves $a$ unchanged.
+</Definition>
+
+For air at sea-level standard temperature $T=288.15\ \mathrm{K}$, the formula gives $a=\sqrt{1.4\times 287.05\times 288.15}=340.3\ \mathrm{m/s}$. At $11\ \mathrm{km}$ altitude in the standard atmosphere the temperature is $216.65\ \mathrm{K}$ and the speed of sound drops to $295.1\ \mathrm{m/s}$. An aircraft flying at $255\ \mathrm{m/s}$ is therefore at Mach $0.749$ at sea level and Mach $0.864$ at $11\ \mathrm{km}$ even though its speed relative to the ground is unchanged. This is why high-altitude flight moves the transonic regime closer in true airspeed.
+
+<Definition term="Mach number" symbol="M=V/a">
+The Mach number is the ratio of the local flow speed $V$ to the local speed of sound $a$. It measures how fast the fluid moves compared with pressure information in that same fluid. Flow with $M\lt 0.3$ is called incompressible for engineering purposes, flow with $0.3\lesssim M\lt 0.8$ is subsonic, flow around $M=1$ is transonic, flow with $1\lt M\lt 5$ is supersonic, and flow above roughly $M=5$ is hypersonic. The boundaries are conventions that reflect where different physical effects become important, not sharp changes in the equations.
+</Definition>
+
+<InteractiveEquation
+  title="Speed of sound and Mach number in air"
+  formula={String.raw`a=\sqrt{\gamma R T},\qquad M=\frac{V}{a},\qquad \mu=\sin^{-1}\!\left(\frac{1}{M}\right)\ \ (M\gt 1)`}
+  symbols={[
+    { symbol: 'a', label: 'Speed of sound', meaning: 'Computed from the local static temperature T with gamma = 1.4 and R = 287.05 J/(kg·K). It is a property of the gas state, not of the aircraft speed.' },
+    { symbol: 'T', label: 'Static temperature', meaning: 'Absolute temperature in kelvin. The first slider varies T from 180 K to 320 K.' },
+    { symbol: 'V', label: 'Flow speed', meaning: 'Speed of the fluid relative to the body in metres per second. The second slider varies V from 0 to 900 m/s.' },
+    { symbol: 'M', label: 'Mach number', meaning: 'Ratio V/a computed live from the two sliders; the readout also labels the Mach regime.' },
+    { symbol: '\\mu', label: 'Mach angle', meaning: 'Angle of the Mach wave cone when M is above one, equal to the inverse sine of 1/M. It is undefined in subsonic flow because disturbances spread in all directions.' },
+  ]}
+  controls={[
+    { key: 'T', label: 'Static temperature T', min: 180, max: 320, step: 0.1, defaultValue: 288.15, unit: 'K', format: (v) => v.toFixed(1) },
+    { key: 'V', label: 'Flow speed V', min: 0, max: 900, step: 1, defaultValue: 255, unit: 'm/s' },
+  ]}
+  readout={(v) => {
+    const g = 1.4;
+    const R = 287.05;
+    const a = Math.sqrt(g * R * v.T);
+    const M = v.V / a;
+    const regime = M < 0.3 ? 'Incompressible (below M = 0.3)' : M < 0.8 ? 'Subsonic' : M < 1.2 ? 'Transonic' : M < 5 ? 'Supersonic' : 'Hypersonic';
+    const mu = M > 1 ? (Math.asin(1 / M) * 180) / Math.PI : NaN;
+    return [
+      { label: 'Speed of sound a', value: a.toFixed(1) + ' m/s', tone: 'accent' },
+      { label: 'Mach number M', value: M.toFixed(3), tone: 'green' },
+      { label: 'Mach angle μ', value: M > 1 ? mu.toFixed(2) + '°' : 'undefined below M = 1' },
+      { label: 'Flow regime', value: regime },
+    ];
+  }}
+  note="At the default T = 288.15 K and V = 255 m/s, a = 340.3 m/s and M = 0.749. Raise V past 341 m/s to cross Mach 1 and watch the Mach angle appear; lower T to 216.65 K to see a fall to 295.1 m/s so that the same 255 m/s becomes M = 0.864. Use the reset button to return to the default state."
+/>
+
+The Mach number is local. The same true airspeed can be subsonic in warm air and supersonic in cold air because the sound speed falls with temperature, and a hot jet exhaust can be supersonic even when the aircraft is subsonic.
+
+## 4. Stagnation conditions and isentropic ratios
+
+Bringing a flowing gas to rest converts ordered kinetic energy into thermal energy and raises its temperature and pressure. The state reached by a reversible adiabatic deceleration to zero speed is called the **stagnation state**, with properties $T_0$, $p_0$, and $\rho_0$. The total temperature is fixed by energy conservation alone. Starting from $h_0=h+V^2/2$ and $h=c_p T$,
+
+$$
+c_p T_0 = c_p T + \frac{V^2}{2}.
+$$
+
+<Definition term="Stagnation (total) state" symbol="p_0,\ T_0,\ \rho_0">
+The stagnation state of a fluid element is the thermodynamic state it would attain if brought to rest isentropically, with no work or heat transfer. Stagnation temperature $T_0$ is determined by the steady adiabatic energy equation and remains constant along an adiabatic stream without shaft work. Stagnation pressure $p_0$ and stagnation density $\rho_0$ require the additional assumption of an isentropic deceleration from the static state to rest; they decrease across a shock while $T_0$ does not.
+</Definition>
+
+Dividing by $c_p T$ turns the temperature equation into a relation between $T_0/T$ and $M$:
+
+$$
+\frac{T_0}{T} = 1 + \frac{V^2}{2c_p T} = 1 + \frac{\gamma-1}{2}M^2.
+$$
+
+The last step uses $M^2=V^2/a^2=V^2/(\gamma R T)$ and $c_p=\gamma R/(\gamma-1)$, so $V^2/(2c_p T)=(\gamma-1)M^2/2$. For air, $(\gamma-1)/2=0.2$. If the deceleration from the static state to stagnation is also isentropic, the pressure and density follow from the relations proved earlier:
+
+$$
+\frac{p_0}{p}=\left(1+\frac{\gamma-1}{2}M^2\right)^{\gamma/(\gamma-1)},\qquad \frac{\rho_0}{\rho}=\left(1+\frac{\gamma-1}{2}M^2\right)^{1/(\gamma-1)}.
+$$
+
+At $M=2$ these give $T_0/T=1.8$, $p_0/p=1.8^{3.5}=7.824$, and $\rho_0/\rho=1.8^{2.5}=4.347$. The pressure ratio grows much faster than the temperature ratio because compressing a gas raises its temperature, which in turn raises the pressure further at constant volume.
+
+<InteractiveEquation
+  title="Stagnation-to-static ratios on an isentropic streamline"
+  formula={String.raw`\frac{T_0}{T}=1+\frac{\gamma-1}{2}M^2,\qquad \frac{p_0}{p}=\left(1+\frac{\gamma-1}{2}M^2\right)^{\gamma/(\gamma-1)},\qquad \frac{A}{A^*}=\frac{1}{M}\left(\frac{5+M^2}{6}\right)^3`}
+  symbols={[
+    { symbol: 'M', label: 'Local Mach number', meaning: 'The slider sets M between 0.1 and 5 with gamma fixed at 1.4.' },
+    { symbol: 'T_0/T', label: 'Stagnation temperature ratio', meaning: 'Total temperature divided by static temperature, equal to 1 + 0.2 M² for air. It follows from adiabatic energy conservation.' },
+    { symbol: 'p_0/p', label: 'Stagnation pressure ratio', meaning: 'Total pressure divided by static pressure for an isentropic deceleration, equal to (1 + 0.2 M²) raised to the 3.5 power for air.' },
+    { symbol: '\\rho_0/\\rho', label: 'Stagnation density ratio', meaning: 'Total density divided by static density, equal to (1 + 0.2 M²) raised to the 2.5 power for air.' },
+    { symbol: 'A/A^*', label: 'Area ratio', meaning: 'Cross-sectional area divided by the sonic area, equal to 1 at M = 1 and larger than 1 on both the subsonic and supersonic branches.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Local Mach number M', min: 0.1, max: 5, step: 0.01, defaultValue: 2, format: (v) => v.toFixed(2) },
+  ]}
+  readout={(v) => {
+    const M = v.M;
+    const t = 1 + 0.2 * M * M;
+    const p0p = Math.pow(t, 3.5);
+    const r0r = Math.pow(t, 2.5);
+    const AA = (1 / M) * Math.pow((5 + M * M) / 6, 3);
+    const regime = M < 0.3 ? 'Incompressible' : M < 0.8 ? 'Subsonic' : M < 1.2 ? 'Transonic' : M < 5 ? 'Supersonic' : 'Hypersonic';
+    return [
+      { label: 'T₀ / T', value: t.toFixed(4), tone: 'accent' },
+      { label: 'p₀ / p', value: p0p.toFixed(4), tone: 'green' },
+      { label: 'ρ₀ / ρ', value: r0r.toFixed(4) },
+      { label: 'Static pressure fraction p / p₀', value: (1 / p0p).toFixed(4) },
+      { label: 'Area ratio A / A*', value: AA.toFixed(4) },
+      { label: 'Mach regime', value: regime },
+    ];
+  }}
+  note="At the default M = 2 the readouts are T₀/T = 1.8000, p₀/p = 7.8244, ρ₀/ρ = 4.3469, p/p₀ = 0.1278, and A/A* = 1.6875. Drag the slider down to M = 0.5: p₀/p falls to 1.1862 and A/A* = 1.3398, a value that also occurs on the supersonic branch near M = 1.70. Slide to M = 3 and p₀/p climbs to 36.7327 while T₀/T is only 2.8000; the power-law exponent is what makes total pressure so sensitive."
+/>
+
+<AerodynamicsExplorer mode="isentropic" title="Isentropic compressible flow" subtitle="Sweep the Mach slider and watch static-to-stagnation ratios, the Mach regime, and the sonic area ratio respond along an isentropic streamtube." />
+
+The **Isentropic** tab of the lab above isolates the same relations in a different display. Its single slider sets the Mach number from 0.1 to 3. At the default $M=1.6$ the readouts show $p/p_0=0.2353$, $T/T_0=0.6614$, $\rho/\rho_0=0.3557$, and $A/A^*=1.250$, and the curve marks the current point on the pressure, temperature, and density curves. Drag the slider down to $M=1$: the area ratio reaches its minimum value of $1$, the regime label reads transonic, and $p/p_0$ rises to $0.5283$. Drag it to $M=3$: $p/p_0$ drops to $0.0272$, $T/T_0=0.3571$, and $A/A^*$ climbs to $4.235$. Use the reset button to restore $M=1.6$. The other tabs in the same frame preview normal shocks, thin-airfoil lift, boundary layers, and the standard atmosphere, which are developed in later chapters.
+
+<WorkedExample title="Stagnation state of air at Mach 2" difficulty="Standard">
+
+Air flows at $M=2$ with static temperature $T=250\ \mathrm{K}$ and static pressure $p=40\ \mathrm{kPa}$. Find the local sound speed, the flow speed, the stagnation temperature, the stagnation pressure, and the stagnation density. Take $\gamma=1.4$ and $R=287.05\ \mathrm{J/(kg\cdot K)}$.
+
+<Step n={1} title="Compute the sound speed and flow speed">
+The local sound speed is $a=\sqrt{\gamma R T}=\sqrt{1.4\times287.05\times250}=\sqrt{100467.5}=316.97\ \mathrm{m/s}$. Since $M=V/a$, the flow speed is $V=Ma=2\times316.97=633.93\ \mathrm{m/s}$.
+</Step>
+
+<Step n={2} title="Find the stagnation temperature from energy conservation">
+The temperature ratio is $T_0/T=1+0.2M^2=1+0.2(4)=1.8$. Therefore $T_0=1.8\times250=450\ \mathrm{K}$. This result uses only steady adiabatic energy conservation; it does not require the deceleration to be reversible.
+</Step>
+
+<Step n={3} title="Apply the isentropic pressure and density ratios">
+With $T_0/T=1.8$, the pressure ratio is $p_0/p=1.8^{3.5}=7.8244$, so $p_0=7.8244\times40\ \mathrm{kPa}=312.98\ \mathrm{kPa}$. The density ratio is $\rho_0/\rho=1.8^{2.5}=4.3469$. The static density from the equation of state is $\rho=p/(RT)=40000/(287.05\times250)=0.5574\ \mathrm{kg/m^3}$, so $\rho_0=0.5574\times4.3469=2.4229\ \mathrm{kg/m^3}$.
+</Step>
+
+<Step n={4} title="Check the result against the equation of state">
+At stagnation, $p_0/(\rho_0 R T_0)=312980/(2.4229\times287.05\times450)=1.000$, so the three stagnation quantities are mutually consistent. The pressure ratio is far larger than the temperature ratio because the exponent $3.5$ compounds the temperature increase.
+</Step>
+
+</WorkedExample>
+
+## 5. Mass flow and the sonic area ratio
+
+Consider steady quasi-one-dimensional flow through a streamtube of cross-sectional area $A$, with uniform properties across each section. Conservation of mass requires $\dot m=\rho A V$ to be the same at every station. Taking logarithmic differentials gives
+
+$$
+\frac{d\rho}{\rho}+\frac{dA}{A}+\frac{dV}{V}=0.
+$$
+
+Euler's equation for steady inviscid flow without body forces along a streamline is $dp=-\rho V\,dV$, and for an isentropic change $dp=a^2\,d\rho$. Combining them gives $d\rho/\rho=-V\,dV/a^2=-M^2\,dV/V$. Substituting into continuity yields the area-velocity relation
+
+$$
+\frac{dA}{A} = (M^2-1)\frac{dV}{V}.
+$$
+
+This single equation explains the geometry of every compressible duct. In subsonic flow $M\lt 1$, the factor $M^2-1$ is negative, so a converging area ($dA\lt 0$) accelerates the flow ($dV\gt 0$) and a diverging area decelerates it, just as in incompressible flow. In supersonic flow $M\gt 1$, the factor is positive, so a diverging area accelerates the flow and a converging area decelerates it. At $M=1$ the factor vanishes, so $dA=0$: a smooth transition between subsonic and supersonic speeds can occur only at a minimum area, called the **throat**. Integrating the mass-flow equation from the throat, where $A=A^*$ and $M=1$, to a station with Mach number $M$ gives the area-Mach relation
+
+$$
+\frac{A}{A^*} = \frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{\frac{\gamma+1}{2(\gamma-1)}}.
+$$
+
+For air with $\gamma=1.4$ this collapses to $(1/M)[(5+M^2)/6]^3$, the expression used in the interactive equation and the lab. The function equals $1$ at $M=1$, rises to $1.3398$ at $M=0.5$ and also at $M\approx 1.70$, and grows without bound as $M\to 0$ or $M\to\infty$ on the two branches.
+
+<Definition term="Sonic throat and critical area" symbol="M=1,\quad A=A^*">
+The sonic throat of a quasi-one-dimensional isentropic duct is the station where the Mach number equals one and the area attains its minimum, $A^*$. The mass flux per unit area $\rho V$ is maximum there, so the mass-flow ratio $\dot m/A^*$ is a function of stagnation conditions alone. A duct with a throat can pass a subsonic flow at a given mass flow, but once the throat reaches Mach 1 the mass flow is limited to the sonic value and the flow is said to be choked; further lowering the back pressure does not increase the mass flow until the upstream stagnation state changes.
+</Definition>
+
+Choking explains why a converging nozzle cannot accelerate a flow past Mach 1: a diverging passage is needed after the throat for supersonic acceleration. Chapter 10 develops the quasi-one-dimensional theory, mass-flow tables, and back-pressure effects in full; here the essential point is that the sonic area ratio couples Mach number to streamtube geometry.
+
+## 6. Where intuition slips
+
+Constant-density intuition is reliable only while the Mach number is small, and extrapolating it can produce errors that look deceptively moderate until a shock appears. Consider comparing the exact isentropic stagnation pressure with the incompressible prediction $p_0-p=\rho V^2/2$ for $\gamma=1.4$. Since $\rho V^2/2=\gamma p M^2/2=0.7\,p M^2$, the incompressible formula predicts $p_0/p=1+0.7M^2$.
+
+<Counterexample title="Constant-density Bernoulli underpredicts pressure rise at Mach 0.8">
+At $M=0.8$, the exact isentropic relation gives $p_0/p=(1+0.128)^{3.5}=1.5243$. The constant-density Bernoulli prediction is $1+0.7(0.8)^2=1.4480$, which underpredicts the pressure rise by $0.0763\,p$, or about 17 percent of the predicted rise itself. The stagnation density ratio is $\rho_0/\rho=1.3514$, so density is far from constant. At $M=0.3$ the same comparison gives $1.0644$ exact versus $1.0630$ incompressible, a difference of only $0.0014\,p$; this is why the Mach 0.3 rule is useful rather than arbitrary.
+</Counterexample>
+
+<Misconception belief="Because sound is a pressure wave, doubling the pressure of air at fixed temperature must double the speed of sound.">
+The speed of sound is fixed by the isentropic derivative $(\partial p/\partial\rho)_s=\gamma p/\rho=\gamma R T$, not by pressure alone. Doubling pressure at fixed temperature also doubles density in a perfect gas, leaving $p/\rho$ and therefore $a$ unchanged. Sound speed changes when the temperature changes: doubling absolute temperature multiplies $a$ by $\sqrt{2}$, while doubling pressure at fixed temperature has no effect. The gas also matters through $\gamma$ and $R$; helium has a much higher sound speed than air at the same temperature because its molecules are lighter.
+</Misconception>
+
+A second subtlety concerns the word **total**. Total temperature and total pressure are not equally robust. An adiabatic flow with no shaft work keeps $T_0$ constant even when it passes through an irreversible shock, but $p_0$ falls whenever entropy rises. Chapter 8 makes this quantitative with the normal-shock total-pressure ratio, which at $M_1=2$ is $0.7209$: nearly 28 percent of the stagnation pressure is lost even though total temperature is unchanged.
+
+<Intuition>
+Think of a gas as a crowd of particles that carry pressure and temperature with them. When the crowd slows down against a wall, the particles pile up, their random jiggling increases, and both pressure and temperature rise; the temperature rise is simply the ordered kinetic energy of the flow converted into random thermal energy. Compressibility becomes important when the crowd moves so fast that its speed is no longer small compared with the speed at which a pressure message propagates through the crowd. Below roughly one third of that message speed, the crowd barely notices the squeezing and density stays nearly constant. Above the message speed, the crowd cannot warn the air ahead, so it arrives as a sharp front rather than a gentle wave.
+</Intuition>
+
+## 7. Why Mach number, not speed alone, governs compressibility
+
+<Why question="Why does the Mach number, rather than the flow speed by itself, decide whether density changes matter?">
+  <WhyLevel title="Intuition: the flow versus its own pressure messenger" depth={1}>
+    Sound is how a gas tells its neighbours that something is about to push it. If the flow moves much more slowly than those messages travel, the gas ahead has time to adjust smoothly and the density changes are small. If the flow moves at a substantial fraction of the message speed, the gas ahead cannot adjust in time; pressure piles up, temperature rises, and density changes become large. Mach number is exactly the ratio of the flow speed to this message speed, so it compares the flow with its own ability to communicate through pressure waves. The threshold near Mach 0.3 is where the leading density correction $M^2/2$ reaches about five percent.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: kinetic energy versus thermal energy" depth={2}>
+    The energy equation gives $T_0/T=1+(\gamma-1)M^2/2$. The term $(\gamma-1)M^2/2=V^2/(2c_p T)$ is the ratio of directed kinetic energy to thermal enthalpy. Doubling the flow speed quadruples this term; doubling the temperature lowers the Mach number at fixed speed and reduces the relative heating. The isentropic pressure relation expands as $p_0/p=1+\gamma M^2/2+\gamma M^4/8+\cdots$, and the density relation expands as $\rho_0/\rho=1+M^2/2+M^4/24+\cdots$. Every correction is a function of $M^2$ at leading order for a calorically perfect gas, so the size of compressibility effects is controlled by the single dimensionless group $M$, not by $V$ or $T$ separately.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: characteristic speeds and the type of the equations" depth={3}>
+    The steady Euler equations for irrotational compressible flow can be written as $(1-M^2)\phi_{xx}+\phi_{yy}=0$ in two dimensions, the linearized potential equation. When $M\lt 1$ the coefficient is positive and the equation is elliptic, so disturbances affect the whole field smoothly; when $M\gt 1$ the coefficient is negative and the equation is hyperbolic, so disturbances travel along characteristic lines at the Mach angle $\mu=\sin^{-1}(1/M)$ and cannot move upstream. The transition at $M=1$ is a change of partial-differential-equation type, not a gradual increase in the size of a perturbation. The Prandtl-Glauert factor $(1-M_\infty^2)^{-1/2}$ amplifies pressure coefficients and lift slope as Mach approaches one from below and becomes imaginary above it, signalling the breakdown of the linear subsonic approximation.
+  </WhyLevel>
+  <WhyLevel title="Research implications: computation, acoustics, and hypersonics" depth={4}>
+    Because compressibility changes the mathematical type of the governing equations, numerical solvers behave differently in each regime. Subsonic flow solvers can use central schemes with modest time steps, but supersonic and transonic solvers need upwinding, characteristic-based fluxes, and shock-capturing limiters, and low-Mach preconditioning to avoid stiffness as $M$ becomes small. Aeroacoustic radiation, sonic boom propagation, and the design of supersonic inlets all depend on Mach number because it fixes both the direction and the strength of pressure waves. At hypersonic Mach numbers the calorically perfect assumption itself breaks down: vibrational excitation and dissociation absorb energy, gamma becomes an effective variable, and the clean isentropic relations of this chapter must be replaced by thermochemical models while the Mach-number-based bookkeeping survives.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The derivation of the isentropic relations assumes a calorically perfect gas, steady inviscid flow without shaft work or body forces, and a reversible adiabatic path. Under those assumptions $ds=0$ implies $p/\rho^{\gamma}$ is constant, and the energy equation makes $T_0$ constant along streamlines. The speed of sound is defined thermodynamically by $a^2=(\partial p/\partial\rho)_s$; for a general equation of state this derivative must be evaluated from the fluid properties rather than replaced by $\gamma R T$. Stagnation pressure and density are defined by an isentropic deceleration to rest, so they can change across a shock even when $T_0$ does not. The area-velocity relation assumes quasi-one-dimensional flow with uniform properties across each section. In real ducts boundary layers reduce the effective area, and in transonic passages shock-induced separation can invalidate the one-dimensional approximation. Above roughly Mach 5 or at temperatures exceeding a few thousand kelvin, vibration, dissociation, and ionization make $\gamma$ depend on temperature and the perfect-gas model must be replaced by real-gas or equilibrium-air tables.
+</Rigor>
+
+## 8. Research and engineering connections
+
+<Research>
+Compressible flow is the regime where computational fluid dynamics becomes genuinely nonlinear and where most industrial aerodynamic design is now carried out. Density-based finite-volume solvers integrate the conservation laws for mass, momentum, and total energy; they must resolve shock waves without smearing them into unphysical regions or generating oscillations, which is why approximate Riemann solvers, limiters, and essentially non-oscillatory reconstructions are central research topics. At low Mach numbers, the same density-based solvers become stiff because acoustic waves travel far faster than the fluid, so low-Mach preconditioning reformulates the time derivatives to keep convergence practical.
+
+In aerospace engineering, these relations underpin nozzle and inlet analysis, compressible wind-tunnel design, and air-data estimation from pressure probes. Transonic and supersonic design balances wave drag against lift near Mach 1, while hypersonic programmes add thermochemistry because vibration, dissociation, and ionization change gamma. Mach number also controls jet-noise directivity and sonic-boom focusing. Modern work couples the equations to adjoint optimization and machine-learned surrogates, using the same conservation and isentropic relations as constraints.
+</Research>
+
+## 9. Exercises
+
+<Exercise
+  id="aero-ch7-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.7053}
+  tolerance={0.002}
+  unit="dimensionless"
+  hints={[
+    'First compute the local speed of sound with a = sqrt(gamma R T) using gamma = 1.4, R = 287.05 J/(kg·K), and T = 288.15 K.',
+    'The Mach number is the ratio of the flight speed to the local speed of sound, M = V/a.',
+  ]}
+  solution={'Compute the speed of sound: $a=\\sqrt{1.4\\times287.05\\times288.15}=\\sqrt{115798.8}=340.29\\ \\mathrm{m/s}$. Then divide the flight speed by the sound speed: $M=240/340.29=0.7053$. The same 240 m/s flight speed at a colder temperature would produce a larger Mach number because the speed of sound falls with temperature.'}
+  wrongAnswers={[
+    { value: 0.8329, explanation: 'This is 240 divided by 288.15, treating the numerical value of temperature in kelvin as if it were the speed of sound. The speed of sound requires sqrt(gamma R T) and has units of metres per second.' },
+    { value: 1.4179, explanation: 'This is a/V, the reciprocal of the Mach number. Mach number is speed divided by sound speed, not sound speed divided by speed.' },
+    { value: 0.5037, explanation: 'This results from dividing 240 by gamma times a, or 476.4 m/s. The factor gamma belongs inside the square root in a = sqrt(gamma R T), not as an extra multiplier outside it.' },
+  ]}
+>
+An aircraft flies at $V=240\ \mathrm{m/s}$ through air at static temperature $T=288.15\ \mathrm{K}$. Taking $\gamma=1.4$ and $R=287.05\ \mathrm{J/(kg\cdot K)}$, compute the Mach number to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch7-2-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={3.6710}
+  tolerance={0.002}
+  unit="dimensionless"
+  hints={[
+    'Use the stagnation temperature ratio T0/T = 1 + 0.2 M^2 with M = 1.5.',
+    'Then use p0/p = (T0/T)^(3.5) because gamma/(gamma - 1) = 3.5 for gamma = 1.4.',
+  ]}
+  solution={'At $M=1.5$, $T_0/T=1+0.2(1.5)^2=1+0.45=1.45$. The isentropic pressure ratio is $p_0/p=(T_0/T)^{3.5}=1.45^{3.5}=3.6710$. As a check, the density ratio is $1.45^{2.5}=2.5317$, and multiplying the density ratio by the temperature ratio gives $2.5317\\times1.45=3.6710$, consistent with $p=\\rho R T$.'}
+  wrongAnswers={[
+    { value: 1.45, explanation: 'This is the stagnation temperature ratio T0/T. It is an intermediate step, not the pressure ratio; raising it to the 3.5 power converts temperature ratio to pressure ratio.' },
+    { value: 2.5317, explanation: 'This is the stagnation density ratio rho0/rho = 1.45^2.5. Pressure ratio equals density ratio times temperature ratio, so it must be larger than the density ratio by the factor 1.45.' },
+    { value: 7.8244, explanation: 'This is the pressure ratio at M = 2, not M = 1.5. Recheck T0/T = 1 + 0.2(2.25) = 1.45.' },
+  ]}
+>
+For air with $\gamma=1.4$, compute the isentropic stagnation-to-static pressure ratio $p_0/p$ at Mach number $M=1.5$. Give the result to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch7-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'It is proportional to the square root of the absolute temperature and is independent of pressure at fixed temperature.',
+    'It doubles when the pressure is doubled at fixed temperature.',
+    'It depends on the Mach number of the flow.',
+    'It equals the square root of R T because sound propagation is isothermal.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'At fixed temperature, doubling pressure also doubles density in a perfect gas, so p/rho and therefore a = sqrt(gamma R T) are unchanged. Sound speed responds to temperature, not pressure at fixed temperature.',
+    2: 'The speed of sound is a local thermodynamic property of the gas state. The Mach number is defined as V/a and depends on the flow speed, but a itself does not depend on the Mach number.',
+    3: 'A sound wave is a weak isentropic disturbance, so a^2 = (dp/drho)_s = gamma R T. The isothermal expression sqrt(R T) is smaller by a factor sqrt(gamma) and does not apply to ordinary sound waves in air.',
+  }}
+  hints={[
+    'Recall a = sqrt(gamma R T) for a calorically perfect gas.',
+    'Ask whether changing pressure at fixed temperature changes p/rho.',
+  ]}
+  solution={'For a calorically perfect gas, $a^2=(\\partial p/\\partial\\rho)_s=\\gamma p/\\rho=\\gamma R T$. Thus $a=\\sqrt{\\gamma R T}$ depends on the absolute temperature and on the gas through $\\gamma$ and $R$, but not on pressure when temperature is held fixed. Doubling pressure at constant temperature doubles density in proportion, leaving $p/\\rho$ unchanged. The Mach number is the ratio $V/a$ and does not feed back into $a$.'}
+>
+For a calorically perfect gas, which statement about the speed of sound is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch7-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from steady adiabatic energy conservation h0 = h + V^2/2 with h = cp T and h0 = cp T0.',
+    'Use a^2 = gamma R T and cp = gamma R/(gamma - 1) to convert V^2/(2 cp T) into a multiple of M^2.',
+    'For the pressure ratio, apply the isentropic relation p0/p = (T0/T)^(gamma/(gamma - 1)) proved in this chapter, then set gamma = 1.4 to obtain the exponent 3.5.',
+  ]}
+  solution={'From the steady energy equation with no shaft work or heat transfer, $h_0=h+V^2/2$. For a calorically perfect gas $h=c_p T$ and $h_0=c_p T_0$, so $c_p T_0=c_p T+V^2/2$. Divide by $c_p T$: $T_0/T=1+V^2/(2c_p T)$. Since $M^2=V^2/(\\gamma R T)$ and $c_p=\\gamma R/(\\gamma-1)$, the ratio $V^2/(2c_p T)=M^2\\gamma R T/(2\\gamma R T/(\\gamma-1))=(\\gamma-1)M^2/2$. Thus $T_0/T=1+((\\gamma-1)/2)M^2$. For the pressure relation, the deceleration from static to stagnation is isentropic by definition, so $p_0/p=(T_0/T)^{\\gamma/(\\gamma-1)}=(1+((\\gamma-1)/2)M^2)^{\\gamma/(\\gamma-1)}$. For air with $\\gamma=1.4$, this becomes $(1+0.2M^2)^{3.5}$.'}
+>
+Derive the stagnation temperature and pressure ratios $T_0/T=1+((\gamma-1)/2)M^2$ and $p_0/p=(1+((\gamma-1)/2)M^2)^{\gamma/(\gamma-1)}$ for steady isentropic flow of a calorically perfect gas.
+</Exercise>
+
+## 10. Synthesis
+
+Compressibility enters aerodynamics when a flow moves fast enough that density can no longer be held constant, and the Mach number is the dimensionless comparison that decides when this happens. For a calorically perfect gas the speed of sound is $a=\sqrt{\gamma R T}$, set by the isentropic derivative of pressure with respect to density; it depends on temperature and gas properties rather than on pressure alone. The Mach number $M=V/a$ therefore changes with altitude and temperature even at fixed true airspeed.
+
+The thermodynamic backbone is the pair of statements $ds=0\Rightarrow p/\rho^{\gamma}=\text{constant}$ and $h_0=h+V^2/2=\text{constant}$ for steady adiabatic flow. Together they yield the isentropic stagnation ratios $T_0/T=1+((\gamma-1)/2)M^2$, $p_0/p=(T_0/T)^{\gamma/(\gamma-1)}$, and $\rho_0/\rho=(T_0/T)^{1/(\gamma-1)}$. Total temperature is conserved along an adiabatic streamline by energy conservation alone, whereas total pressure requires an isentropic path and will fall across the shocks of chapter 8.
+
+Geometry enters through quasi-one-dimensional mass conservation, which combines with the isentropic relations to give $dA/A=(M^2-1)\,dV/V$ and the area-Mach relation. A smooth passage between subsonic and supersonic speeds must have a throat at $M=1$, where $A=A^*$ and the mass flux per unit area is maximum; the same area ratio occurs once on the subsonic branch and once on the supersonic branch. This is the foundation for nozzle and diffuser analysis in chapter 10. Before reaching nozzles, however, the next chapter examines what happens when a supersonic stream is compressed abruptly rather than smoothly: the normal shock, an adiabatic discontinuity that raises static pressure and temperature, lowers Mach number below one, preserves total temperature, and destroys total pressure.
+
+<Synthesis title="Chapter 7 at a glance">
+- **Compressibility:** density changes are governed by Mach number; below about $M=0.3$ the leading density correction $M^2/2$ is under five percent.
+- **Thermodynamics:** for a calorically perfect gas $p=\rho R T$, $c_p-c_v=R$, and $h=c_p T$; isentropically $p/\rho^{\gamma}$ and $T/\rho^{\gamma-1}$ are constant.
+- **Sound and Mach:** $a^2=(\partial p/\partial\rho)_s=\gamma R T$ and $M=V/a$; for air at 288.15 K, $a=340.3\ \mathrm{m/s}$.
+- **Stagnation:** $T_0/T=1+((\gamma-1)/2)M^2$ is set by energy conservation; $p_0/p$ and $\rho_0/\rho$ follow from isentropic deceleration and are not conserved across shocks.
+- **Area ratio:** $dA/A=(M^2-1)\,dV/V$ and $A/A^*$ has its minimum at the sonic throat; the same area ratio occurs at one subsonic and one supersonic Mach number.
+- **Next:** chapter 8 replaces smooth compression with the normal shock, where the conservation laws still hold, total temperature stays constant, and total pressure drops.
+</Synthesis>

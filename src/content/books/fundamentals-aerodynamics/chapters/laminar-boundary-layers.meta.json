@@ -1,0 +1,160 @@
+{
+  "id": "laminar-boundary-layers",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Laminar Boundary Layers: Blasius Similarity, von Kármán Momentum Integral, and Compressible Corrections",
+  "subtitle": "The exact flat-plate solution, its thicknesses and skin friction, integral drag prediction, and high-speed heating estimates",
+  "chapterLabel": "Chapter 18 · Sections 18.1–18.8",
+  "pageRefs": "pp. 981–1018 (ch. 18: §§18.1–18.8)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "18"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "The Prandtl boundary-layer equations, no-slip and matching conditions, and the thickness definitions from Chapter 17"
+    },
+    {
+      "label": "Ordinary differential equations: similarity transformations, reduction of order, and shooting for two-point boundary-value problems"
+    },
+    {
+      "label": "Compressible-flow fundamentals: Mach number, stagnation temperature, the energy equation, and perfect-gas properties (Chapters 7 and 8)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "blasius-similarity",
+      "label": "Blasius similarity solution",
+      "description": "For a flat plate with zero pressure gradient, the stream function and wall-normal coordinate combine into a similarity variable, reducing the boundary-layer equations to the ordinary differential equation f''' + (1/2) f f'' = 0 with f(0) = f'(0) = 0 and f'(infinity) = 1."
+    },
+    {
+      "id": "blasius-skin-friction",
+      "label": "Blasius wall shear and flat-plate drag",
+      "description": "The shooting value f''(0) = 0.33206 fixes the wall shear, local skin-friction coefficient 0.664/sqrt(Re_x), and total one-side drag coefficient 1.328/sqrt(Re_L)."
+    },
+    {
+      "id": "blasius-thicknesses",
+      "label": "Blasius thicknesses and shape factor",
+      "description": "The 99 percent thickness is about 5.0 x/sqrt(Re_x), the displacement thickness 1.721 x/sqrt(Re_x), the momentum thickness 0.664 x/sqrt(Re_x), and the shape factor about 2.59."
+    },
+    {
+      "id": "momentum-integral-method",
+      "label": "von Kármán momentum integral equation",
+      "description": "An exact integral form of the boundary-layer momentum balance relating the streamwise growth of momentum thickness to wall shear and pressure gradient; for a flat plate it reduces to d(theta)/dx = C_f/2 and predicts drag through rho_e u_e^2 theta."
+    },
+    {
+      "id": "pohlhausen-integral-method",
+      "label": "Pohlhausen integral method",
+      "description": "An approximate method that inserts a one-parameter polynomial profile family such as the quartic 2 eta - 2 eta^3 + eta^4 into the von Kármán equation and integrates for the thickness, giving skin friction and drag within about three percent of the Blasius values."
+    },
+    {
+      "id": "compressible-flat-plate",
+      "label": "Compressible flat-plate boundary layer",
+      "description": "At high Mach number, kinetic heating raises the temperature within the layer, density and viscosity vary, and the recovery factor selects the adiabatic wall temperature; the reference temperature method approximates drag by evaluating incompressible correlations at a single representative temperature."
+    },
+    {
+      "id": "stagnation-point-heating",
+      "label": "Stagnation-point aerodynamic heating",
+      "description": "At the stagnation point of a blunt body, the thin boundary layer produces intense heat transfer that scales inversely with the square root of the nose radius, shaping the design of re-entry capsules and hypersonic leading edges."
+    },
+    {
+      "id": "finite-difference-boundary-layers",
+      "label": "Finite-difference boundary-layer marching",
+      "description": "Parabolic boundary-layer equations are advanced downstream with implicit finite-difference schemes for arbitrary body shapes and pressure gradients, supplying wall shear and heat transfer when similarity solutions do not exist."
+    }
+  ],
+  "objectives": [
+    "Transform the flat-plate boundary-layer equations into the Blasius ordinary differential equation using a similarity variable and stream function.",
+    "Extract the wall shear, skin-friction coefficient, displacement and momentum thicknesses, and total drag from the Blasius solution.",
+    "Derive the von Kármán momentum integral equation from a control-volume balance and apply it to the zero-pressure-gradient flat plate.",
+    "Apply the Pohlhausen quartic integral method and compare its predictions with the exact Blasius results.",
+    "Explain how compressibility and wall heating modify the laminar flat-plate boundary layer and use the reference temperature method with a recovery factor.",
+    "Describe how stagnation-point heating and finite-difference marching extend boundary-layer analysis to blunt bodies and arbitrary shapes."
+  ],
+  "definitions": [
+    {
+      "term": "Blasius similarity variable and stream function",
+      "symbol": "\\eta = y\\sqrt{\\dfrac{u_e}{\\nu x}},\\qquad \\psi = \\sqrt{\\nu u_e x}\\,f(\\eta)",
+      "meaning": "For flat-plate flow with constant external speed u_e, the combination eta collapses the two independent variables x and y into one, and the stream function psi automatically satisfies continuity with u = u_e f'(eta)."
+    },
+    {
+      "term": "Blasius equation",
+      "symbol": "f''' + \\dfrac{1}{2} f f'' = 0,\\qquad f(0)=f'(0)=0,\\quad f'(\\infty)=1",
+      "meaning": "Third-order nonlinear ordinary differential equation for the normalized stream function of the laminar flat-plate boundary layer. Shooting on f''(0) gives 0.33206, and f'(eta) approaches 1 as eta grows beyond about 5."
+    },
+    {
+      "term": "von Kármán momentum integral equation",
+      "symbol": "\\dfrac{d\\theta}{dx} + \\dfrac{2\\theta + \\delta^*}{u_e}\\dfrac{du_e}{dx} = \\dfrac{C_f}{2}",
+      "meaning": "Exact integral form of the steady two-dimensional incompressible boundary-layer momentum equation for a smooth wall. For zero pressure gradient it reduces to d(theta)/dx = C_f/2, so total drag per unit width equals rho_e u_e^2 theta at the trailing edge."
+    },
+    {
+      "term": "Reference temperature",
+      "symbol": "\\dfrac{T^*}{T_e} = 1 + 0.032 M_e^2 + 0.58\\left(\\dfrac{T_w}{T_e} - 1\\right)",
+      "meaning": "A representative temperature at which fluid properties are evaluated so that incompressible flat-plate correlations can be applied to a compressible laminar boundary layer. Density follows from rho* = rho_e T_e/T*, and viscosity and conductivity are evaluated at T*."
+    },
+    {
+      "term": "Recovery factor for a laminar flat plate",
+      "symbol": "r = \\dfrac{T_{aw} - T_e}{T_{0e} - T_e} \\approx 0.84",
+      "meaning": "The fraction of the stagnation temperature rise recovered at an insulated wall. For laminar flat-plate flow with Pr about 0.72, r is approximately the square root of Pr, about 0.84; for turbulent flow it is approximately Pr^(1/3), about 0.89."
+    },
+    {
+      "term": "Stagnation-point heating",
+      "symbol": "q_w \\propto \\dfrac{1}{\\sqrt{R_n}}",
+      "meaning": "Heat transfer per unit area at the forward stagnation point of a blunt body with nose radius R_n scales inversely with the square root of the nose radius, so a blunter nose spreads the same total heating over a larger area and lowers the peak heat flux."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Blasius transformation",
+      "latex": "\\eta = y\\sqrt{\\frac{u_e}{\\nu x}},\\qquad \\psi = \\sqrt{\\nu u_e x}\\,f(\\eta),\\qquad f''' + \\frac{1}{2} f f'' = 0",
+      "note": "Boundary conditions f(0) = f'(0) = 0 and f'(infinity) = 1; shooting gives f''(0) = 0.33206."
+    },
+    {
+      "label": "Blasius wall shear and skin friction",
+      "latex": "\\tau_w = 0.332\\,\\rho u_e^2\\sqrt{\\frac{\\nu}{u_e x}},\\qquad C_f = \\frac{0.664}{\\sqrt{\\mathrm{Re}_x}},\\qquad C_F = \\frac{1.328}{\\sqrt{\\mathrm{Re}_L}}",
+      "note": "C_f is local, C_F is the average over a plate of length L, and the drag per unit width on one side is D' = 0.664 rho u_e^2 L/sqrt(Re_L) = rho u_e^2 theta(L)."
+    },
+    {
+      "label": "Blasius thicknesses and shape factor",
+      "latex": "\\delta = \\frac{5.0\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\delta^* = \\frac{1.721\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\theta = \\frac{0.664\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad H = 2.59",
+      "note": "Here delta uses the 99 percent velocity convention; the displacement thickness is about 0.344 delta and the momentum thickness about 0.133 delta."
+    },
+    {
+      "label": "von Kármán momentum integral equation",
+      "latex": "\\frac{d\\theta}{dx} + \\frac{2\\theta + \\delta^*}{u_e}\\frac{du_e}{dx} = \\frac{C_f}{2},\\qquad \\text{flat plate:}\\ \\frac{d\\theta}{dx} = \\frac{C_f}{2}",
+      "note": "Derived from a control-volume balance; for zero pressure gradient the drag on one side of a plate of length L is rho_e u_e^2 theta(L) per unit width."
+    },
+    {
+      "label": "Pohlhausen quartic integral prediction",
+      "latex": "\\frac{u}{u_e} = 2\\eta - 2\\eta^3 + \\eta^4,\\qquad \\theta = \\frac{37}{315}\\delta,\\qquad \\delta = \\sqrt{\\frac{1260}{37}}\\sqrt{\\frac{\\nu x}{u_e}},\\qquad C_f = \\frac{0.685}{\\sqrt{\\mathrm{Re}_x}}",
+      "note": "An approximate integral-method result about 3.2 percent above the exact Blasius skin friction 0.664/sqrt(Re_x)."
+    },
+    {
+      "label": "Compressible reference temperature method",
+      "latex": "\\frac{T^*}{T_e} = 1 + 0.032 M_e^2 + 0.58\\left(\\frac{T_w}{T_e} - 1\\right),\\qquad C_f \\approx \\frac{\\rho^*}{\\rho_e}\\frac{0.664}{\\sqrt{\\mathrm{Re}_x^*}} = \\frac{0.664}{\\sqrt{\\mathrm{Re}_x}}\\sqrt{\\frac{\\mu^*/\\mu_e}{T^*/T_e}}",
+      "note": "Re_x* = rho* u_e x / mu*, with properties at T*. For an adiabatic wall and M_e = 2, the predicted skin friction is about 5.5 percent below the incompressible value at the same Re_x."
+    },
+    {
+      "label": "Recovery factor and adiabatic wall temperature",
+      "latex": "T_{aw} = T_e\\left[1 + r\\frac{\\gamma-1}{2}M_e^2\\right],\\qquad r\\approx \\sqrt{\\mathrm{Pr}}\\ \\text{(laminar)},\\qquad r\\approx \\mathrm{Pr}^{1/3}\\ \\text{(turbulent)}",
+      "note": "For air, laminar r is about 0.84 and turbulent r about 0.89; these differ from the incompressible Couette value r = Pr."
+    }
+  ],
+  "researchConnections": [
+    "The Blasius solution is a canonical verification benchmark for Navier–Stokes and boundary-layer codes; its shooting value f''(0) = 0.33206 and integral thicknesses are used to check numerical schemes, similarity transformations, and physics-informed neural network solvers.",
+    "High-speed vehicle design relies on recovery factors, reference-temperature methods, and stagnation-point heating correlations to size thermal protection systems; the Meador–Smart reference temperature method recalibrates the classical Eckert relation against computational data for improved accuracy.",
+    "Laminar-flow control and natural-laminar-flow airfoils exploit the low skin friction of the Blasius boundary layer and delay Tollmien–Schlichting transition to reduce drag; compressible laminar boundary layers and their stability also govern hypersonic leading-edge heating.",
+    "Finite-difference marching of the boundary-layer equations and coupling to inviscid solvers remains the backbone of interactive boundary-layer methods and wall models used in Reynolds-averaged and large-eddy simulation of turbulent flows."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why",
+    "Derivation"
+  ],
+  "narrationId": "laminar-boundary-layers",
+  "status": "implemented"
+}

@@ -1,0 +1,154 @@
+{
+  "id": "compressible-flow-preliminaries",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Compressible Flow: Some Preliminary Aspects",
+  "subtitle": "Thermodynamics, the speed of sound, Mach number, stagnation states, and isentropic area relations for flows where density changes",
+  "chapterLabel": "Chapter 7 · Compressible Flow: Some Preliminary Aspects",
+  "pageRefs": "pp. 540–573 (ch. 7: §§7.1–7.8)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "7"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Steady control-volume conservation of mass, momentum, and energy from earlier chapters"
+    },
+    {
+      "label": "The perfect-gas law and elementary thermodynamics: internal energy, enthalpy, entropy, and specific heats"
+    },
+    {
+      "label": "Calculus with partial derivatives, logarithmic differentiation, and small-argument expansions"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "compressibility",
+      "label": "Compressibility and Mach regimes",
+      "description": "A flow is compressible when fractional density changes are significant. The Mach number measures the ratio of flow speed to the local speed of sound, and below roughly Mach 0.3 density changes are small enough for incompressible theory."
+    },
+    {
+      "id": "thermodynamics-perfect-gas",
+      "label": "Perfect-gas thermodynamics and isentropic relations",
+      "description": "The equation of state, caloric equations h = c_p T and e = c_v T, the specific-heat relation c_p − c_v = R, and the pressure-density-temperature relations along a reversible adiabatic path."
+    },
+    {
+      "id": "speed-of-sound",
+      "label": "Speed of sound",
+      "description": "The speed at which infinitesimal pressure disturbances propagate through a fluid, fixed by the isentropic derivative of pressure with respect to density; for a calorically perfect gas it equals the square root of gamma R T."
+    },
+    {
+      "id": "mach-number",
+      "label": "Mach number",
+      "description": "The dimensionless ratio of local flow speed to local speed of sound, classifying flow as subsonic, transonic, supersonic, or hypersonic and controlling the mathematical character of the governing equations."
+    },
+    {
+      "id": "stagnation-conditions",
+      "label": "Stagnation and total conditions",
+      "description": "The temperature, pressure, and density a stream would reach if brought to rest adiabatically and reversibly. Total temperature follows from energy conservation alone, while total pressure also requires an isentropic path."
+    },
+    {
+      "id": "isentropic-area-ratio",
+      "label": "Mass flow and the sonic area ratio",
+      "description": "Quasi-one-dimensional continuity combined with isentropic flow gives the area-Mach relation, whose minimum at Mach 1 defines the sonic throat area A* and explains two branches for a given area ratio."
+    }
+  ],
+  "objectives": [
+    "Explain why density can be treated as constant at low Mach number and estimate the fractional density change from the Mach number.",
+    "Derive the isentropic pressure, density, and temperature relations from the entropy differential for a perfect gas.",
+    "Derive the speed of sound as the isentropic derivative of pressure with respect to density and evaluate it for air at a given temperature.",
+    "Compute the Mach number, stagnation temperature, stagnation pressure, and stagnation density from a static state using energy and isentropic relations.",
+    "Use the area-Mach relation to identify the sonic throat, compare subsonic and supersonic branches, and explain the qualitative meaning of choking.",
+    "Distinguish total temperature conservation from total pressure conservation and predict where an adiabatic process can still be non-isentropic."
+  ],
+  "definitions": [
+    {
+      "term": "Compressible flow",
+      "symbol": "M \\gtrsim 0.3",
+      "meaning": "A flow in which fractional changes in density are large enough to alter the governing equations and the pressure-velocity relationship. For air the threshold is conventionally placed near Mach 0.3, where density changes reach about five percent."
+    },
+    {
+      "term": "Calorically perfect gas",
+      "symbol": "p=\\rho R T,\\quad h=c_p T,\\quad e=c_v T",
+      "meaning": "A gas obeying the ideal equation of state with constant specific heats. Then c_p − c_v = R and gamma = c_p/c_v is constant; for air at ordinary temperatures gamma is approximately 1.4 and R is 287.05 J/(kg·K)."
+    },
+    {
+      "term": "Speed of sound",
+      "symbol": "a^2=\\left(\\frac{\\partial p}{\\partial \\rho}\\right)_s=\\gamma R T",
+      "meaning": "The propagation speed of an infinitesimal pressure disturbance. The derivative is taken at constant entropy because a weak sound wave is nearly isentropic. For a calorically perfect gas it depends on temperature and gas properties but not on pressure separately."
+    },
+    {
+      "term": "Mach number",
+      "symbol": "M=\\frac{V}{a}",
+      "meaning": "The ratio of local flow speed V to the local speed of sound a. It compares the flow speed with the speed at which pressure information travels through the gas."
+    },
+    {
+      "term": "Isentropic flow",
+      "symbol": "ds=0,\\qquad \\frac{p}{\\rho^{\\gamma}}=\\text{constant}",
+      "meaning": "A flow that is both adiabatic and reversible, so entropy is constant along a streamline or throughout a uniform region. Isentropic relations do not apply across shocks, where entropy is generated even though no heat is added."
+    },
+    {
+      "term": "Stagnation (total) state",
+      "symbol": "p_0,\\ T_0,\\ \\rho_0",
+      "meaning": "The thermodynamic state reached by bringing a fluid element to rest adiabatically and reversibly. Total temperature T0 follows from energy conservation for any adiabatic process with no shaft work; total pressure p0 and total density rho0 are defined through an isentropic deceleration."
+    },
+    {
+      "term": "Sonic throat and critical area",
+      "symbol": "M=1 \\text{ at } A=A^*",
+      "meaning": "In quasi-one-dimensional isentropic flow the mass flux per unit area reaches a maximum at Mach 1, so the area at that location, A*, is the minimum area for a smooth passage between subsonic and supersonic speeds."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Perfect-gas relations",
+      "latex": "p=\\rho R T,\\qquad c_p-c_v=R,\\qquad \\gamma=\\frac{c_p}{c_v},\\qquad h=c_p T",
+      "note": "R = 287.05 J/(kg·K) and gamma = 1.4 are used for air unless stated otherwise."
+    },
+    {
+      "label": "Isentropic relations",
+      "latex": "\\frac{p_2}{p_1}=\\left(\\frac{\\rho_2}{\\rho_1}\\right)^{\\gamma}=\\left(\\frac{T_2}{T_1}\\right)^{\\gamma/(\\gamma-1)}",
+      "note": "Valid along a reversible adiabatic path with constant specific heats; invalid across a shock."
+    },
+    {
+      "label": "Speed of sound",
+      "latex": "a^2=\\left(\\frac{\\partial p}{\\partial \\rho}\\right)_s=\\frac{\\gamma p}{\\rho}=\\gamma R T",
+      "note": "For air at T = 288.15 K, a = 340.3 m/s; at T = 216.65 K, a = 295.1 m/s."
+    },
+    {
+      "label": "Mach number",
+      "latex": "M=\\frac{V}{a}=\\frac{V}{\\sqrt{\\gamma R T}}",
+      "note": "The Mach number uses the local speed of sound, which changes with temperature."
+    },
+    {
+      "label": "Stagnation temperature",
+      "latex": "\\frac{T_0}{T}=1+\\frac{\\gamma-1}{2}M^2",
+      "note": "Follows from steady adiabatic energy conservation h0 = h + V²/2 with no shaft work."
+    },
+    {
+      "label": "Isentropic stagnation ratios",
+      "latex": "\\frac{p_0}{p}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{\\gamma/(\\gamma-1)},\\qquad \\frac{\\rho_0}{\\rho}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{1/(\\gamma-1)}",
+      "note": "Require an isentropic deceleration from the static state to rest. At M = 2 with gamma = 1.4: T0/T = 1.8, p0/p = 7.824, rho0/rho = 4.347."
+    },
+    {
+      "label": "Area-Mach relation",
+      "latex": "\\frac{A}{A^*}=\\frac{1}{M}\\left[\\frac{2}{\\gamma+1}\\left(1+\\frac{\\gamma-1}{2}M^2\\right)\\right]^{\\frac{\\gamma+1}{2(\\gamma-1)}}=\\frac{1}{M}\\left(\\frac{5+M^2}{6}\\right)^3",
+      "note": "The last equality is for gamma = 1.4. The minimum A/A* = 1 occurs at M = 1; each larger value corresponds to one subsonic and one supersonic Mach number."
+    }
+  ],
+  "researchConnections": [
+    "Compressible computational fluid dynamics relies on the Euler and Navier-Stokes equations with density variation retained; shock-capturing schemes such as Godunov, Roe, HLLC, and WENO methods resolve discontinuities while low-Mach preconditioning keeps time integrators efficient when the Mach number is small.",
+    "Transonic and supersonic aircraft design turns on the Mach-dependent growth of pressure disturbances and wave drag near Mach 1, and on aeroacoustic radiation whose directivity is controlled by Mach number and the convective amplification of sound sources.",
+    "Hypersonic flight and atmospheric reentry push gases far from the calorically perfect model: vibrational excitation, dissociation, and ionization change gamma and require thermochemical nonequilibrium models coupled to the flow equations.",
+    "Wind-tunnel testing matches Mach number and Reynolds number to reproduce full-scale compressibility effects, while modern aerodynamic surrogates and adjoint optimization use flow solvers built on these same conservation and isentropic relations."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "compressible-flow-preliminaries",
+  "status": "implemented"
+}

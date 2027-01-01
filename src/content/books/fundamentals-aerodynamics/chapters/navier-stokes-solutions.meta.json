@@ -1,0 +1,143 @@
+{
+  "id": "navier-stokes-solutions",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Navier-Stokes Solutions: Channel, Pipe, Stagnation Point, and Complex Flows",
+  "subtitle": "Exact laminar solutions that build intuition for viscosity, pressure gradients, and the computational fluid dynamics of separated flows",
+  "chapterLabel": "Chapter 20 · Navier-Stokes Solutions: Some Examples",
+  "pageRefs": "pp. 1056–1071 (ch. 20: §§20.1–20.5)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "20"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Control-volume continuity and momentum, and the boundary-layer equations of earlier chapters"
+    },
+    {
+      "label": "Partial derivatives and the distinction between steady, fully developed, and developing flows"
+    },
+    {
+      "label": "Reynolds number, dynamic viscosity, and the no-slip boundary condition"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "navier-stokes-equations",
+      "label": "The incompressible Navier-Stokes equations",
+      "description": "Continuity and momentum balance for a Newtonian constant-density fluid, combining inertia, pressure forces, and viscous diffusion."
+    },
+    {
+      "id": "poiseuille-channel-flow",
+      "label": "Plane Poiseuille flow",
+      "description": "Fully developed pressure-driven flow between parallel plates, with a parabolic velocity profile, zero wall velocity, and a flow rate proportional to the pressure gradient and the cube of the half-gap."
+    },
+    {
+      "id": "hagen-poiseuille-pipe-flow",
+      "label": "Hagen-Poiseuille pipe flow",
+      "description": "Fully developed flow in a circular pipe, where the radial Laplacian gives a paraboloid with a factor of four in the maximum velocity and a flow rate proportional to radius to the fourth power."
+    },
+    {
+      "id": "stagnation-point-similarity",
+      "label": "Stagnation-point and Hiemenz flow",
+      "description": "An outer straining flow with a saddle streamline pattern matched to a viscous no-slip wall through a similarity ODE, producing a boundary layer whose thickness is set by viscosity and strain rate."
+    },
+    {
+      "id": "separated-and-interacting-flows",
+      "label": "Separated and interacting flows",
+      "description": "Rearward-facing steps, shock-wave/boundary-layer interactions, protuberances, and full aircraft configurations where separation, transition, and pressure gradients defeat simple flat-plate estimates."
+    },
+    {
+      "id": "turbulence-closures-cfd",
+      "label": "Turbulence closure and CFD accuracy",
+      "description": "Reynolds averaging produces unknown Reynolds stresses; turbulence models supply approximations whose calibration limits the reliability of drag and separation predictions."
+    }
+  ],
+  "objectives": [
+    "State the assumptions that turn the Navier-Stokes equations into solvable laminar channel, pipe, and stagnation-point problems.",
+    "Derive the parabolic velocity profile, mean velocity, wall shear stress, and volume flow rate for plane Poiseuille flow.",
+    "Derive and interpret Hagen-Poiseuille pipe flow, including the fourth-power dependence of flow rate on radius and the laminar Reynolds-number restriction.",
+    "Explain how the inviscid stagnation-point saddle field becomes the viscous Hiemenz similarity solution and evaluate its wall shear scaling.",
+    "Describe why separated and shock-interacting flows require turbulence modeling and why skin-friction drag predictions for real geometries remain uncertain."
+  ],
+  "definitions": [
+    {
+      "term": "Navier-Stokes solution",
+      "symbol": "\\rho\\frac{D\\mathbf V}{Dt} = -\\nabla p + \\mu\\nabla^2\\mathbf V",
+      "meaning": "A velocity and pressure field that satisfies the incompressible continuity and momentum equations together with the specified initial and boundary conditions. The equations express momentum balance for a Newtonian fluid; an exact solution satisfies them identically, while a numerical solution satisfies a discretized approximation on a mesh."
+    },
+    {
+      "term": "Fully developed flow",
+      "symbol": "\\frac{\\partial u}{\\partial x} = 0",
+      "meaning": "A flow in which the axial velocity profile does not change with streamwise distance. Continuity then forces the transverse velocity to be constant across the section, and in a channel or pipe with impermeable walls that constant is zero."
+    },
+    {
+      "term": "Plane Poiseuille flow",
+      "symbol": "u(y) = \\frac{G}{2\\mu}(h^2-y^2)",
+      "meaning": "Steady, laminar, fully developed pressure-driven flow between parallel plates at y = +h and y = -h, with G = -dp/dx the magnitude of the favorable pressure gradient. The velocity is zero at both walls and maximum on the centerline."
+    },
+    {
+      "term": "Hagen-Poiseuille flow",
+      "symbol": "u(r) = \\frac{G}{4\\mu}(R^2-r^2)",
+      "meaning": "Steady, laminar, fully developed pressure-driven flow in a circular pipe of radius R. The extra factor of two relative to the channel comes from the cylindrical radial Laplacian, and the volume flow rate is proportional to R to the fourth power."
+    },
+    {
+      "term": "Hiemenz stagnation-point flow",
+      "symbol": "u = c x f'(\\eta), \\quad \\eta = y\\sqrt{c/\\nu}",
+      "meaning": "A similarity solution for a viscous fluid above a flat wall in an outer straining flow u_e = c x. The velocity profile is self-similar in eta, and the wall shear stress grows linearly with x through the constant f''(0) ≈ 1.2326."
+    },
+    {
+      "term": "Reynolds decomposition and eddy viscosity",
+      "symbol": "u = \\bar u + u', \\qquad \\tau_t = \\mu_t\\frac{\\partial \\bar u}{\\partial y}",
+      "meaning": "Time-averaging the Navier-Stokes equations separates mean velocity from turbulent fluctuations and leaves unknown Reynolds stresses such as -rho times the mean of u-prime v-prime. Eddy-viscosity models relate those stresses to mean gradients through a modeled mu_t."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Incompressible continuity and x-momentum",
+      "latex": "\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0, \\qquad \\rho\\left(u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}\\right)=-\\frac{\\partial p}{\\partial x}+\\mu\\left(\\frac{\\partial^2 u}{\\partial x^2}+\\frac{\\partial^2 u}{\\partial y^2}\\right)",
+      "note": "For steady two-dimensional flow with constant density and viscosity. Setting all x-derivatives of u to zero leaves a balance between pressure gradient and viscous diffusion."
+    },
+    {
+      "label": "Plane Poiseuille velocity profile",
+      "latex": "u(y)=\\frac{G}{2\\mu}(h^2-y^2), \\qquad G=-\\frac{dp}{dx}",
+      "note": "Zero at y = ±h, maximum G h^2/(2 μ) at the centerline, and symmetric about the centerline."
+    },
+    {
+      "label": "Plane Poiseuille mean velocity and flow rate",
+      "latex": "\\bar u = \\frac{2}{3}u_{\\max} = \\frac{G h^2}{3\\mu}, \\qquad \\frac{Q}{b} = \\frac{2G h^3}{3\\mu}",
+      "note": "The mean is two-thirds of the maximum. The flow rate per unit width scales with the cube of the half-gap."
+    },
+    {
+      "label": "Plane Poiseuille wall shear stress",
+      "latex": "\\tau_w = \\mu\\left|\\frac{du}{dy}\\right|_{y=h} = G h",
+      "note": "The magnitude is independent of viscosity for a prescribed pressure gradient; viscosity sets the velocity, while the force balance between pressure and wall shear sets the stress."
+    },
+    {
+      "label": "Hagen-Poiseuille pipe flow",
+      "latex": "u(r)=\\frac{G}{4\\mu}(R^2-r^2), \\qquad Q=\\frac{\\pi G R^4}{8\\mu}, \\qquad \\tau_w=\\frac{G R}{2}",
+      "note": "Mean velocity is u_max/2 and the flow rate is proportional to the fourth power of the radius."
+    },
+    {
+      "label": "Hiemenz similarity equation",
+      "latex": "f'''(\\eta)+f(\\eta)f''(\\eta)-[f'(\\eta)]^2+1=0",
+      "note": "Boundary conditions f(0)=0, f'(0)=0, and f'(∞)=1. The wall shear is τ_w = μ c x √(c/ν) f''(0) with f''(0) ≈ 1.2326."
+    }
+  ],
+  "researchConnections": [
+    "Reynolds-averaged Navier-Stokes codes used in aircraft design solve the averaged equations on body-fitted meshes and close them with models such as Spalart-Allmaras or k-omega SST; wall resolution measured in y+ controls whether skin friction is computed directly or through a wall function.",
+    "Direct numerical simulation resolves every turbulent scale and has produced benchmark channel and zero-pressure-gradient boundary-layer data, but its Reynolds-number reach remains far below flight values, which motivates wall-modeled large-eddy simulation.",
+    "AI-assisted turbulence closures train neural networks or tensor-basis models on high-fidelity simulation data to predict Reynolds stresses; physical consistency, stability inside a solver, and generalization to unseen geometries remain open problems.",
+    "Aerodynamic shape optimization uses adjoint solutions of the Navier-Stokes equations to compute drag gradients with respect to hundreds of shape parameters, making the accuracy of the turbulence model a direct driver of the optimized design."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "VectorFieldExplorer",
+    "Why"
+  ],
+  "narrationId": "navier-stokes-solutions",
+  "status": "implemented"
+}

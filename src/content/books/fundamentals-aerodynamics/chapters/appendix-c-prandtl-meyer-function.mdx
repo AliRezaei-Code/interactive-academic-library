@@ -1,0 +1,406 @@
+export const prandtlMeyerSteps = [
+  {
+    op: 'Relate an infinitesimal turn to the velocity change across a Mach wave',
+    from: String.raw`V\cos\mu=(V+dV)\cos(\mu+d\theta),\qquad \sin\mu=\frac{a}{V}=\frac{1}{M}`,
+    to: String.raw`d\theta=\sqrt{M^2-1}\,\frac{dV}{V}`,
+    why: String.raw`Think of the flow turning through a fan of Mach waves. Across one infinitesimal wave, the velocity component tangential to the wave is continuous; only the normal component changes. The upstream velocity makes angle $\mu$ with the wave, and the downstream velocity makes angle $\mu+d\theta$ with it for an expansion turn. Expanding $\cos(\mu+d\theta)$ to first order gives $\cos\mu-\sin\mu\,d\theta$. Cancelling the common $V\cos\mu$ leaves $d\theta=(\cos\mu/\sin\mu)\,dV/V$. Since $\sin\mu=1/M$ and $\cos\mu=\sqrt{M^2-1}/M$, the cotangent equals $\sqrt{M^2-1}$ and the relation follows.`,
+    identity: String.raw`\cot\mu=\frac{\cos\mu}{\sin\mu}=\sqrt{M^2-1},\qquad \cos(\mu+d\theta)\approx\cos\mu-\sin\mu\,d\theta`,
+  },
+  {
+    op: 'Convert the velocity change into a Mach-number change using the energy relation',
+    from: String.raw`V=Ma,\qquad a^2=\frac{a_0^2}{1+\frac{\gamma-1}{2}M^2}`,
+    to: String.raw`\frac{dV}{V}=\frac{dM}{M\left(1+\frac{\gamma-1}{2}M^2\right)}`,
+    why: String.raw`Take logarithms of $V=Ma$ and differentiate: $dV/V=dM/M+da/a$. The sound speed satisfies $a^2=a_0^2/T$ in proportional form, more precisely $a^2=a_0^2/[1+(\gamma-1)M^2/2]$, so logarithmic differentiation gives $da/a=-[(\gamma-1)M/2]/[1+(\gamma-1)M^2/2]\,dM$. Adding $dM/M$ over the common denominator produces $[1+(\gamma-1)M^2/2-(\gamma-1)M^2/2]/[M(1+(\gamma-1)M^2/2)]\,dM$, which simplifies to the displayed result.`,
+    identity: String.raw`\frac{da}{a}=-\frac{\frac{\gamma-1}{2}M}{1+\frac{\gamma-1}{2}M^2}\,dM`,
+  },
+  {
+    op: 'Assemble the differential equation and define the Prandtl–Meyer integral',
+    from: String.raw`d\theta=\sqrt{M^2-1}\,\frac{dV}{V},\qquad \frac{dV}{V}=\frac{dM}{M\left(1+\frac{\gamma-1}{2}M^2\right)}`,
+    to: String.raw`d\theta=\frac{\sqrt{M^2-1}}{M\left(1+\frac{\gamma-1}{2}M^2\right)}\,dM \quad\Longrightarrow\quad \nu(M)=\int_1^M\frac{\sqrt{u^2-1}}{u\left(1+\frac{\gamma-1}{2}u^2\right)}\,du`,
+    why: String.raw`Substituting the expression for $dV/V$ gives a differential equation for $\theta$ that depends only on $M$. Because the right-hand side is a function of $M$ alone, the turning between any two states is the difference of a single primitive evaluated at the two Mach numbers. We choose the reference at the sonic state $M=1$, where $\nu=0$, and define the primitive as the Prandtl–Meyer function $\nu(M)$. Then an expansion from $M_1$ to $M_2$ collects total angle $\theta=\nu(M_2)-\nu(M_1)$.`,
+  },
+  {
+    op: 'Evaluate the integral with the substitution t equal to the square root of M squared minus one',
+    from: String.raw`\nu(M)=\int_1^M\frac{\sqrt{u^2-1}}{u\left(1+\frac{\gamma-1}{2}u^2\right)}\,du`,
+    to: String.raw`\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}`,
+    why: String.raw`Set $t=\sqrt{M^2-1}$, so $M^2=1+t^2$ and $dM=(t/M)\,dt$. The integrand becomes $t^2/[(1+t^2)(A+Bt^2)]$ with $A=(\gamma+1)/2$ and $B=(\gamma-1)/2$. Partial fractions give $-1/(1+t^2)+A/(A+Bt^2)=-1/(1+t^2)+1/[1+(B/A)t^2]$. Integrating from $t=0$ gives $-\arctan t+\sqrt{A/B}\arctan(t\sqrt{B/A})$. Since $\sqrt{A/B}=\sqrt{(\gamma+1)/(\gamma-1)}$ and $t=\sqrt{M^2-1}$, the displayed closed form follows.`,
+    identity: String.raw`\frac{t^2}{(1+t^2)(A+Bt^2)}=-\frac{1}{1+t^2}+\frac{1}{1+\frac{B}{A}t^2},\qquad \int\frac{dt}{1+c^2t^2}=\frac{1}{c}\arctan(ct)`,
+  },
+  {
+    op: 'Take the infinite-Mach limit to obtain the maximum isentropic turning',
+    from: String.raw`\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}`,
+    to: String.raw`\nu_{\max}=\frac{\pi}{2}\left(\sqrt{\frac{\gamma+1}{\gamma-1}}-1\right),\qquad \nu_{\max}=130.454^{\circ}\ \text{for}\ \gamma=1.4`,
+    why: String.raw`As $M$ tends to infinity, both arguments of the arctangent tend to positive infinity, so each arctangent tends to $\pi/2$. The first term therefore tends to $\sqrt{(\gamma+1)/(\gamma-1)}\,\pi/2$ and the second to $\pi/2$. Factoring $\pi/2$ gives the maximum. For $\gamma=1.4$, $\sqrt{6}=2.44949$, and $(\pi/2)(1.44949)=2.27608$ radians, which is $130.454^{\circ}$. The finite limit is the point at which temperature, pressure, and density have fallen to zero and the flow speed has reached its maximum possible value.`,
+  },
+];
+
+<PrereqNote>
+You should be fluent with the isentropic relations for a calorically perfect gas, especially $T_0/T=1+(\gamma-1)M^2/2$ and the corresponding pressure and density relations. You should know the definitions of Mach number and speed of sound and the geometry of Mach waves. The derivation also uses logarithmic differentiation and the standard integral of $1/(1+x^2)$. If the Mach-wave picture is new, review the difference between subsonic and supersonic communication before beginning: a supersonic stream cannot warn the fluid ahead of it, which is why disturbances collect into waves and shocks instead of spreading smoothly.
+</PrereqNote>
+
+A supersonic stream has a sharp edge to its influence. A small disturbance cannot run ahead of the flow, so it travels along a cone whose half-angle shrinks as the flow speeds up. That angle is the Mach angle, and it is the doorway into this appendix. When a supersonic flow turns around a convex corner, the turning is not concentrated into a shock; it spreads across a fan of Mach waves, one for each small increment of angle. Across the fan the flow accelerates smoothly, pressure and temperature fall, and the process stays isentropic. The bookkeeping function that converts the total turning angle into the change in Mach number is the Prandtl–Meyer function, tabulated in Appendix C.
+
+This chapter derives that function from wave geometry and the isentropic energy relation, explains why the turning angle is a difference of function values, and shows how to use the Appendix C table for both forward and inverse problems. The forward problem starts from an upstream Mach number and corner angle and asks for the downstream state; the inverse problem asks how much the wall must turn for a desired downstream state. Both become transparent in the two interactive equations below, where sliders change the Mach number or the turning angle and every quantity updates live.
+
+There is also a hard ceiling on isentropic turning. The Prandtl–Meyer function approaches a finite maximum as Mach number becomes infinite, about $130.45^\circ$ for air, so no convex corner can turn a supersonic stream isentropically through more than the remaining budget $\nu_{\max}-\nu(M_1)$. That finite ceiling connects geometry to thermodynamics and shows where the isentropic model reaches vacuum conditions.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), Appendix C, pp. 1082–1085.</SourceRef>
+
+## 1. Mach waves and the Mach angle
+
+Consider a point disturbance created in a fluid moving at speed $V$. Sound travels outward from the disturbance at speed $a$. If the flow is subsonic, $V$ is less than $a$, and the sound waves can outrun the disturbance upstream, filling the flow with warning. If the flow is supersonic, the disturbance is left behind, and the sound waves pile up along a cone with the disturbance at its apex. The half-angle of that cone, measured from the direction of motion, is the Mach angle $\mu$.
+
+<Definition term="Mach angle" symbol="\mu=\arcsin\dfrac{1}{M}">
+For a steady supersonic flow with Mach number $M$ greater than one, the Mach angle is $\mu=\arcsin(1/M)$. It is the angle between a Mach wave and the local flow direction, and it is also the half-angle of the Mach cone that bounds the region influenced by a point disturbance. At $M=1$ the angle is $90^\circ$; at $M=2$ it is $30^\circ$; as $M$ grows it tends to zero.
+</Definition>
+
+The formula is a right-triangle statement. In time $t$ the disturbance moves a distance $Vt$ downstream while the sound wave moves a distance $at$ outward. The wave front that joins these events makes an angle $\mu$ with the flow direction, and in the right triangle the side opposite $\mu$ is $at$ while the hypotenuse is $Vt$. Hence $\sin\mu=at/(Vt)=a/V=1/M$. The same angle can be written $\mu=\arctan[1/\sqrt{M^2-1}]$ because $\cos\mu=\sqrt{M^2-1}/M$. The tangent form is convenient when the Mach number is large, since the small angle is computed without subtracting nearly equal numbers.
+
+<Intuition>
+Think of a speedboat moving faster than the waves it makes. The bow wave trails behind at a fixed half-angle that depends only on the ratio of boat speed to wave speed. A supersonic aircraft makes the same kind of pattern in three dimensions: a Mach cone trailing from each disturbance. Inside the cone the aircraft can be heard; outside it, the air is undisturbed. When the aircraft accelerates, the cone narrows, and when it approaches Mach one, the cone flattens toward the direction of travel and its half-angle approaches ninety degrees. The Mach angle is therefore a purely kinematic fact about how fast information can move relative to the flow.
+</Intuition>
+
+Mach waves are also weak disturbances. Unlike a shock, a Mach wave is infinitesimally weak: pressure, temperature, and velocity change only infinitesimally across it. A finite turn is built by stacking infinitely many Mach waves, each rotated slightly relative to the previous one. That stack is the centered expansion fan, and its geometry is the subject of the next section.
+
+## 2. Centered expansion fans: turning without a shock
+
+Suppose a uniform supersonic stream with Mach number $M_1$ flows along a wall that turns away from the flow through a convex angle $\theta$. The corner is a sharp convex kink. Near the corner, the flow cannot adjust upstream because it is supersonic, so the adjustment begins at the corner itself. A fan of Mach waves radiates from the corner, turning the flow gradually from its upstream direction to a direction parallel to the downstream wall. The first wave is inclined at the upstream Mach angle $\mu_1$; the last is inclined at the downstream Mach angle $\mu_2$ relative to the turned flow. Because the flow is accelerating, $\mu_2$ is smaller than $\mu_1$, and the waves within the fan correspond to intermediate Mach numbers.
+
+<Definition term="Prandtl–Meyer expansion fan" symbol="\theta=\nu(M_2)-\nu(M_1)">
+A centered expansion fan is the fan-shaped isentropic region around a convex corner in steady supersonic flow. It is bounded by the upstream and downstream Mach waves and filled with Mach waves radiating from the corner. Along each straight ray through the corner, the flow properties are constant; across the fan they vary continuously, with Mach number increasing, pressure and temperature decreasing, and the flow direction turning through angle $\theta$.
+</Definition>
+
+The physical contrast with a compression corner is worth fixing in mind. At a concave corner, where the wall turns into the flow, the Mach waves converge and steepen into an oblique shock; that process is irreversible and increases entropy. At a convex corner, the Mach waves diverge and the flow is accelerated and cooled isentropically. Expansion is smooth, while compression is abrupt. Real corners have some rounding and boundary layers, but the centered-fan idealization is the basis of supersonic design methods.
+
+Inside the fan, every ray through the corner is a Mach wave for the local flow. The flow is irrotational because it started uniform and the changes are isentropic, so the velocity magnitude and direction depend only on the angle from the corner. This special structure is called a simple wave. Across each ray the tangential velocity is continuous; the normal velocity adjusts so that the local Mach angle matches the ray inclination. Integrating that adjustment from the upstream edge of the fan to the downstream edge produces the Prandtl–Meyer relation.
+
+<Rigor>
+The expansion fan is a steady, two-dimensional, inviscid, adiabatic, and isentropic flow of a calorically perfect gas. It satisfies the full potential or Euler equations, and in the supersonic region those equations are hyperbolic. The two families of characteristics carry Riemann invariants; in a simple wave one family is straight and the other family is constant, which reduces the two-dimensional problem to an ordinary differential relation between flow angle and Mach number. The relation is exact within the assumptions, not a small-disturbance approximation. The fan boundaries are Mach waves, and the flow is uniform outside the fan and parallel to each wall segment.
+</Rigor>
+
+## 3. Deriving the Prandtl–Meyer function
+
+The derivation has two independent ingredients: the kinematic relation between a small turn and a small velocity change across a Mach wave, and the thermodynamic relation between velocity and Mach number for isentropic flow. Combining them gives a separable differential equation that integrates in closed form.
+
+<Derivation title="From Mach-wave geometry to the Prandtl–Meyer function" steps={prandtlMeyerSteps} />
+
+The differential form is worth reading physically. Since $d\nu/dM=\sqrt{M^2-1}/[M(1+(\gamma-1)M^2/2)]$ vanishes at $M=1$, a small turning angle near sonic conditions moves the Mach number substantially. At large $M$, $d\nu/dM$ decays like $2/[(\gamma-1)M^2]$, so each additional degree of turning requires a larger and larger Mach number, approaching the finite asymptote $\nu_{\max}$. In both limits the graph of $\nu$ against $M$ flattens: near Mach one because the wave angle is close to ninety degrees and the velocity triangles are awkward, and at high Mach number because the turning efficiency per unit speed falls as the flow becomes very fast.
+
+The closed form is
+
+$$
+\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}.
+$$
+
+Both arctangent arguments are real for $M$ greater than or equal to one, and the principal branch of the arctangent lies between $0$ and $\pi/2$. At $M=1$ both terms vanish. The derivative of this expression is the integrand of the derivation, positive for all $M$ greater than one, so $\nu$ is strictly increasing and can be inverted uniquely. For $\gamma=1.4$ the coefficient is $\sqrt{2.4/0.4}=\sqrt{6}=2.44949$, and the table in Appendix C lists $\nu$ and $\mu$ in degrees as functions of Mach number.
+
+| $M$ | $\nu(M)$ (degrees) | $\mu(M)$ (degrees) |
+|---|---|---|
+| 1.0 | 0.0000 | 90.0000 |
+| 1.5 | 11.9052 | 41.8103 |
+| 2.0 | 26.3798 | 30.0000 |
+| 2.5 | 39.1236 | 23.5782 |
+| 3.0 | 49.7573 | 19.4712 |
+| 4.0 | 65.7848 | 14.4775 |
+| 5.0 | 76.9202 | 11.5370 |
+| $\infty$ | 130.4541 | 0.0000 |
+
+The first interactive equation lets you compute $\nu$ and $\mu$ continuously, including the effect of changing $\gamma$. It is the cleanest way to see how the entries of Appendix C are generated and how the infinite-Mach limit depends on the gas.
+
+<InteractiveEquation
+  title="Prandtl–Meyer function and Mach angle, live"
+  formula={String.raw`\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1},\qquad \mu(M)=\arcsin\frac{1}{M}`}
+  symbols={[
+    { symbol: 'M', label: 'Local Mach number', meaning: 'A supersonic Mach number. The slider starts at 1.02 so that the Mach angle is finite and the square root in nu is real; at exactly one, nu vanishes and mu equals ninety degrees.' },
+    { symbol: '\\gamma', label: 'Specific-heat ratio', meaning: 'Equal to 1.4 for air at ordinary temperatures. Larger gamma reduces the maximum turning angle and changes how quickly nu approaches it.' },
+    { symbol: '\\nu(M)', label: 'Prandtl–Meyer function', meaning: 'Angle in radians accumulated in isentropic turning from Mach one to Mach M. The readout reports it in both degrees and radians.' },
+    { symbol: '\\mu', label: 'Mach angle', meaning: 'Inclination of a Mach wave to the local flow, equal to arcsin(1/M). It decreases from ninety degrees at the sonic limit toward zero at infinite Mach number.' },
+    { symbol: '\\nu_{\\max}', label: 'Maximum Prandtl–Meyer angle', meaning: 'The limiting value of nu as Mach number becomes infinite. It is the total angle budget available from Mach one.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Mach number M', min: 1.02, max: 5, step: 0.01, defaultValue: 2 },
+    { key: 'gamma', label: 'Specific-heat ratio γ', min: 1.1, max: 1.67, step: 0.01, defaultValue: 1.4 },
+  ]}
+  readout={(v) => {
+    const M = v.M;
+    const g = v.gamma;
+    const k = Math.sqrt((g + 1) / (g - 1));
+    const s = Math.sqrt(M * M - 1);
+    const nu = k * Math.atan(s / k) - Math.atan(s);
+    const mu = Math.asin(1 / M);
+    const nuMax = (Math.PI / 2) * (k - 1);
+    const deg = (r) => (r * 180) / Math.PI;
+    return [
+      { label: 'ν(M) in degrees', value: deg(nu).toFixed(4), tone: 'accent' },
+      { label: 'ν(M) in radians', value: nu.toFixed(4) },
+      { label: 'Mach angle μ', value: deg(mu).toFixed(4) + '°', tone: 'green' },
+      { label: 'Maximum ν for this γ', value: deg(nuMax).toFixed(4) + '°' },
+      { label: 'Remaining turning budget', value: deg(nuMax - nu).toFixed(4) + '°' },
+      { label: 'Share of turning budget used', value: ((100 * nu) / nuMax).toFixed(2) + '%' },
+    ];
+  }}
+  note="At the default M = 2 and γ = 1.4, ν = 26.3798° (0.4604 rad), μ = 30.0000°, and the remaining budget to the infinite-Mach limit is 104.0743°, out of a total νmax = 130.4541°. Move M to 3 and ν rises to 49.7573° while μ falls to 19.4712°. Move M toward 1.02 and ν collapses toward zero while μ approaches ninety degrees. Lower γ to 1.1 and the maximum angle rises to 322.4318°; raise γ to 1.67 and it falls to 89.6639°."
+/>
+
+Use the sliders deliberately. Start at $M=2$ and confirm $\nu=26.3798^\circ$ and $\mu=30.0000^\circ$ against the Appendix C row. Double the Mach number to $M=4$: $\nu$ grows to $65.7848^\circ$, which is less than three times its value at $M=2$, because each additional degree of turning demands a larger Mach increment. At $M=5$, $\nu=76.9202^\circ$ and the remaining isentropic turn is only $53.5339^\circ$, even though the Mach number is already five. The angle budget is finite and gets used up quickly once the flow is strongly supersonic.
+
+## 4. Turning angle and the inverse problem
+
+For a centered expansion from an upstream Mach number $M_1$ to a downstream Mach number $M_2$, the flow turns through
+
+$$
+\theta=\nu(M_2)-\nu(M_1).
+$$
+
+This relation is the practical heart of Appendix C. If $M_1$ and the corner angle $\theta$ are known, the downstream state is found in two steps: compute $\nu_2=\nu(M_1)+\theta$, then invert the table or the formula to find $M_2$. If $M_1$ and $M_2$ are known, the turning angle is simply the difference of their tabulated values. The pressure, temperature, density, and velocity ratios then follow from the isentropic relations, because stagnation pressure and stagnation temperature are unchanged through the fan:
+
+$$
+\frac{T_2}{T_1}=\frac{1+\frac{\gamma-1}{2}M_1^2}{1+\frac{\gamma-1}{2}M_2^2},\qquad \frac{p_2}{p_1}=\left(\frac{T_2}{T_1}\right)^{\gamma/(\gamma-1)},\qquad \frac{\rho_2}{\rho_1}=\left(\frac{T_2}{T_1}\right)^{1/(\gamma-1)}.
+$$
+
+Velocities follow from $V=Ma$ and $a\propto\sqrt{T}$, so $V_2/V_1=(M_2/M_1)\sqrt{T_2/T_1}$. Notice that an expansion lowers static pressure while raising velocity: the energy that leaves the gas internally reappears as directed kinetic energy. The stagnation pressure, which is the pressure the flow would reach if brought to rest isentropically, stays fixed; in that sense an expansion fan is a perfect energy converter.
+
+<Definition term="Turning relation and inverse problem" symbol="\theta=\nu(M_2)-\nu(M_1)">
+For an isentropic Prandtl–Meyer expansion turning a supersonic stream through angle $\theta$, the downstream Mach number $M_2$ satisfies $\nu(M_2)=\nu(M_1)+\theta$. Because $\nu$ is strictly increasing on the interval from one to infinity, this equation has a unique solution whenever $\nu(M_1)+\theta$ is less than or equal to $\nu_{\max}$. If the target exceeds $\nu_{\max}$, no isentropic expansion solution exists.
+</Definition>
+
+The second interactive equation solves the inverse problem numerically. Set the upstream Mach number $M_1$ and the turning angle $\theta$, and the readout inverts $\nu(M)$ by bisection to find $M_2$, then reports the Mach angles, the isentropic pressure and temperature ratios, and the velocity ratio. The default state is $M_1=2$ with a ten-degree turn.
+
+<InteractiveEquation
+  title="Expansion turning angle and downstream Mach number"
+  formula={String.raw`\theta=\nu(M_2)-\nu(M_1),\qquad M_2=\nu^{-1}\!\left(\nu(M_1)+\theta\right),\qquad \nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}`}
+  symbols={[
+    { symbol: 'M_1', label: 'Upstream Mach number', meaning: 'Mach number ahead of the convex corner. The slider runs from 1.1 to 4.5.' },
+    { symbol: '\\theta', label: 'Turning angle', meaning: 'Angle through which the wall turns away from the flow. Positive values describe an expansion fan; zero leaves the flow unchanged.' },
+    { symbol: 'M_2', label: 'Downstream Mach number', meaning: 'Solved from nu(M2) equals nu(M1) plus theta. It is larger than M1 for any positive turning angle.' },
+    { symbol: 'p_2/p_1', label: 'Isentropic pressure ratio', meaning: 'Static pressure falls through an expansion because stagnation pressure is constant and Mach number rises.' },
+  ]}
+  controls={[
+    { key: 'M1', label: 'Upstream Mach number M₁', min: 1.1, max: 4.5, step: 0.05, defaultValue: 2 },
+    { key: 'theta', label: 'Turning angle θ', min: 0, max: 70, step: 0.5, defaultValue: 10, unit: '°' },
+    { key: 'gamma', label: 'Specific-heat ratio γ', min: 1.1, max: 1.67, step: 0.01, defaultValue: 1.4 },
+  ]}
+  readout={(v) => {
+    const g = v.gamma;
+    const k = Math.sqrt((g + 1) / (g - 1));
+    const nu = (M) => k * Math.atan(Math.sqrt(M * M - 1) / k) - Math.atan(Math.sqrt(M * M - 1));
+    const mu = (M) => Math.asin(1 / M);
+    const deg = (r) => (r * 180) / Math.PI;
+    const nu1 = nu(v.M1);
+    const nuMax = (Math.PI / 2) * (k - 1);
+    const thetaRad = (v.theta * Math.PI) / 180;
+    const target = nu1 + thetaRad;
+    if (target > nuMax - 1e-9) {
+      return [
+        { label: 'Upstream ν(M₁)', value: deg(nu1).toFixed(4) + '°' },
+        { label: 'Maximum ν for this γ', value: deg(nuMax).toFixed(4) + '°' },
+        { label: 'Requested turn', value: v.theta.toFixed(1) + '°', tone: 'red' },
+        { label: 'Verdict', value: 'No isentropic solution: request exceeds νmax − ν(M₁)', tone: 'red' },
+      ];
+    }
+    let lo = 1.0000001;
+    let hi = 1000;
+    for (let i = 0; i < 100; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (nu(mid) > target) hi = mid;
+      else lo = mid;
+    }
+    const M2 = 0.5 * (lo + hi);
+    const M1 = v.M1;
+    const Tr = (1 + 0.5 * (g - 1) * M1 * M1) / (1 + 0.5 * (g - 1) * M2 * M2);
+    const pr = Math.pow(Tr, g / (g - 1));
+    const rhor = Math.pow(Tr, 1 / (g - 1));
+    const Vr = Math.sqrt(Tr) * (M2 / M1);
+    return [
+      { label: 'ν(M₁)', value: deg(nu1).toFixed(4) + '°' },
+      { label: 'ν(M₂) = ν(M₁) + θ', value: deg(target).toFixed(4) + '°' },
+      { label: 'Downstream Mach M₂', value: M2.toFixed(4), tone: 'green' },
+      { label: 'Mach angles μ₁ → μ₂', value: deg(mu(M1)).toFixed(2) + '° → ' + deg(mu(M2)).toFixed(2) + '°' },
+      { label: 'p₂ / p₁ (isentropic)', value: pr.toFixed(4), tone: 'accent' },
+      { label: 'T₂ / T₁', value: Tr.toFixed(4) },
+      { label: 'ρ₂ / ρ₁', value: rhor.toFixed(4) },
+      { label: 'V₂ / V₁', value: Vr.toFixed(4) },
+    ];
+  }}
+  note="At the default M₁ = 2 and θ = 10° with γ = 1.4, the readout gives ν(M₁) = 26.3798°, ν(M₂) = 36.3798°, M₂ = 2.3849, μ₁ = 30.00°, μ₂ = 24.79°, p₂/p₁ = 0.5480, T₂/T₁ = 0.8421, and V₂/V₁ = 1.0943. Set θ = 0 and M₂ returns to M₁ with all ratios equal to one. Increase θ to 20° and M₂ rises to 2.8306 with p₂/p₁ = 0.2752. Try a large θ from a high M₁: the readout switches to a red no-solution verdict once the request passes the maximum angle budget."
+/>
+
+Work the sliders through a few regimes. At $M_1=2$, increasing the turn from $0^\circ$ to $10^\circ$ raises the Mach number from $2.0000$ to $2.3849$ and lowers static pressure to $0.5480$ of its upstream value. A $20^\circ$ turn raises the Mach number to $2.8306$ and lowers pressure to $0.2752$; the pressure drop accelerates because the flow is moving faster and the same angular increment requires a larger Mach increment. At $M_1=3$ and $\theta=20^\circ$, $\nu(M_1)=49.7573^\circ$ and $\nu_2=69.7573^\circ$, giving $M_2\approx 4.318$. The remaining budget at $M_1=3$ is $80.6967^\circ$, so a turn of more than that cannot be achieved isentropically. If the requested angle exceeds the budget, the interactive equation refuses to return a bogus Mach number and displays the reason instead.
+
+<WorkedExample title="A ten-degree expansion from Mach 2" difficulty="medium">
+<Step n={1} title="Look up the upstream Prandtl–Meyer angle">
+For $M_1=2.0$ and $\gamma=1.4$, the Appendix C table gives $\nu(M_1)=26.3798^\circ$ and the Mach angle $\mu_1=\arcsin(1/2)=30.0000^\circ$.
+</Step>
+<Step n={2} title="Add the turning angle to find the downstream value">
+The flow turns through $\theta=10^\circ$, so $\nu(M_2)=26.3798^\circ+10^\circ=36.3798^\circ$. Inverting the table or the analytic formula gives $M_2=2.3849$.
+</Step>
+<Step n={3} title="Compute the downstream Mach angle and isentropic ratios">
+The downstream Mach angle is $\mu_2=\arcsin(1/2.3849)=24.7908^\circ$. The temperature ratio is $T_2/T_1=[1+0.2(4)]/[1+0.2(2.3849^2)]=1.8/2.13754=0.8421$. The pressure ratio is $0.8421^{3.5}=0.5480$, and the density ratio is $0.8421^{2.5}=0.6507$.
+</Step>
+<Step n={4} title="Check velocity, stagnation quantities, and fan geometry">
+The velocity ratio is $V_2/V_1=(M_2/M_1)\sqrt{T_2/T_1}=1.1924(0.9177)=1.0943$, so the flow speeds up by about nine percent. Stagnation pressure and temperature are unchanged because the fan is isentropic. The fan occupies an angular sector of width $\mu_1+\theta-\mu_2=30.0000^\circ+10^\circ-24.7908^\circ=15.2092^\circ$ between its first and last Mach waves, measured at the corner. The leading edge makes angle $\mu_1$ with the upstream flow, while the trailing edge makes angle $\mu_2$ with the turned downstream flow, so the sector width combines the turning angle and the change in Mach angle.
+</Step>
+</WorkedExample>
+
+## 5. The maximum turning angle and the vacuum limit
+
+The maximum of $\nu(M)$ is finite. For $\gamma=1.4$,
+
+$$
+\nu_{\max}=\frac{\pi}{2}\left(\sqrt{6}-1\right)=130.4541^\circ.
+$$
+
+This number is not merely a numerical curiosity. It says that the total isentropic turning available from the sonic state is about $130.45^\circ$. From a finite upstream Mach number the available turn is even smaller: at $M_1=2$ it is $130.4541^\circ-26.3798^\circ=104.0743^\circ$; at $M_1=3$ it is $80.6967^\circ$. When the budget is exhausted, $M_2$ becomes infinite and the isentropic relations give $T_2=0$, $p_2=0$, $\rho_2=0$, and $V_2=V_{\max}=\sqrt{2h_0}$. The gas has been accelerated to its maximum possible speed with all of its enthalpy converted to kinetic energy. That state is the vacuum limit of steady isentropic expansion, and it cannot be crossed by turning the wall further.
+
+<Definition term="Maximum Prandtl–Meyer angle" symbol="\nu_{\max}=\dfrac{\pi}{2}\left(\sqrt{\dfrac{\gamma+1}{\gamma-1}}-1\right)">
+The limit of the Prandtl–Meyer function as $M$ tends to infinity. For $\gamma=1.4$ it equals $130.4541^\circ$. A centered expansion starting from Mach $M_1$ can turn at most through $\nu_{\max}-\nu(M_1)$ before static temperature and pressure vanish and the flow reaches its maximum speed.
+</Definition>
+
+The existence of this limit follows directly from the differential equation. As $M$ becomes large, the derivative $d\nu/dM$ is asymptotic to $2/[(\gamma-1)M^2]$, which is integrable at infinity. The total area under the curve is finite. A different value of $\gamma$ changes the area: for $\gamma=1.1$ the maximum is $322.43^\circ$, for $\gamma=1.4$ it is $130.45^\circ$, and for $\gamma=1.67$ it is $89.66^\circ$. Gases with more internal degrees of freedom, modeled by a smaller $\gamma$, store more energy in rotation and vibration and therefore allow more isentropic turning before running out of enthalpy.
+
+## 6. Misconceptions, limits, and a counterexample
+
+Expansion fans are easy to confuse with shocks because both turn a supersonic flow. The sign of the turn and the thermodynamics are opposite. It is also tempting to treat the Prandtl–Meyer function as a property that can be applied to any turning process, including compression, or to assume that a sufficiently large wall angle can always be accommodated by a bigger expansion fan. Neither thought survives the formulas.
+
+<Misconception belief="The Prandtl–Meyer relation applies to any supersonic turn, including a concave compression corner, and a supersonic stream can be turned through an arbitrarily large angle by expanding it.">
+The Prandtl–Meyer fan is an isentropic expansion, valid only when the wall turns away from the flow and the Mach number increases. A concave compression corner produces an oblique shock, which is irreversible; pressure rises and stagnation pressure falls, and the Prandtl–Meyer difference relation does not apply. Even for expansion, the function $\nu(M)$ has a finite maximum, so from a given upstream Mach number the largest possible isentropic turn is $\nu_{\max}-\nu(M_1)$. Requesting more than that does not produce a stronger fan; it asks for a state beyond the vacuum limit.
+</Misconception>
+
+<Counterexample title="Same ten-degree turn, opposite directions">
+Take $M_1=2$ and turn the flow through $10^\circ$. If the corner is convex, the expansion fan gives $M_2=2.3849$, static pressure ratio $p_2/p_1=0.5480$, and no loss of stagnation pressure. If the corner is concave, the compression is an oblique shock; the weak-shock solution at $M_1=2$ and $\theta=10^\circ$ has shock angle $\beta\approx 39.31^\circ$, normal Mach number $M_{n1}=1.2671$, downstream Mach number $M_2=1.6405$, static pressure ratio $p_2/p_1=1.7066$, and stagnation-pressure ratio $p_{02}/p_{01}=0.9846$. The flow slows and pressurizes in compression, accelerates and depressurizes in expansion, and only the expansion is isentropic. Applying $\theta=\nu(M_2)-\nu(M_1)$ to the compression corner would give the wrong direction and ignore the shock altogether.
+</Counterexample>
+
+<Why question="Why does isentropic turning obey θ = ν(M₂) − ν(M₁), and why does ν have a finite maximum?">
+  <WhyLevel title="Intuition" depth={1}>
+    Each Mach wave in an expansion fan turns the flow by an infinitesimal angle and changes its speed by a proportional infinitesimal amount. A Mach wave is weaker and turns the flow less when the flow is faster, because the Mach angle is small and the velocity triangles are skinny. Adding up infinitely many of these tiny turns gives a smooth fan. The total angle accumulates as a state function of Mach number, measured from the sonic reference. Because the flow's ability to turn per unit Mach number shrinks roughly like one over Mach number squared, the accumulated angle converges to a finite number rather than growing without bound.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Tangential velocity continuity across an infinitesimal Mach wave gives $d\theta=\cot\mu\,dV/V$, and $\cot\mu=\sqrt{M^2-1}$. Logarithmic differentiation of $V=Ma$ with $a^2$ tied to temperature gives $dV/V=dM/[M(1+(\gamma-1)M^2/2)]$. Multiplying the two produces a differential equation for $\theta$ that depends only on $M$, so its solution is the difference of a single primitive between the initial and final Mach numbers. The primitive is positive, zero at $M=1$, and has derivative asymptotic to $2/[(\gamma-1)M^2]$ at large $M$, which is integrable on the half-line. The asymptote is therefore finite, and its value follows from the arctangent limits as $M$ tends to infinity.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: characteristics and simple waves" depth={3}>
+    The steady supersonic Euler equations are hyperbolic, with two characteristic families. In a simple wave one family consists of straight lines along which the Riemann invariant from the other family is constant. For a centered expansion fan the straight lines all pass through the corner, and the characteristic relation reduces to $\theta+\nu(M)=\text{constant}$ along one family and $\theta-\nu(M)=\text{constant}$ along the other. The presence of a centered fan means that the solution is self-similar in the polar angle about the corner. The Prandtl–Meyer function is the Riemann invariant expressed in terms of Mach number, and its inverse determines the characteristic angle through the Mach angle. The finite maximum is the boundary of the hyperbolic domain where the characteristic speed remains real; beyond vacuum the model has no state left to describe.
+  </WhyLevel>
+  <WhyLevel title="Research connections: design, computation, and real-gas corrections" depth={4}>
+    Supersonic nozzle contours and waverider forebodies are designed by the method of characteristics, which uses the Prandtl–Meyer relation to cancel reflected waves and produce uniform flow. Expansion fans at nozzle lips and over control surfaces set the exit Mach number and contribute to thrust and drag, and approximate formulas built from $\nu(M)$ give quick estimates before wind-tunnel or CFD work. In computation, the centered rarefaction of a one-dimensional shock tube is the unsteady analog of the steady expansion fan; exact and approximate Riemann solvers use the same wave-curve structure. At high temperature the specific-heat ratio is not constant, so engineers integrate the differential relation numerically with a temperature-dependent equation of state; the qualitative finite-angle budget remains, but its numerical value changes. Schlieren imaging of supersonic expansions compares measured density gradients with the analytic fan structure.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The Prandtl–Meyer function is defined on the interval $M$ greater than or equal to one. Its derivative,
+$$
+\frac{d\nu}{dM}=\frac{\sqrt{M^2-1}}{M\left(1+\frac{\gamma-1}{2}M^2\right)},
+$$
+is positive for $M$ greater than one, so $\nu$ is strictly increasing and has a unique inverse on its range $[0,\nu_{\max})$. The function is continuous and differentiable at $M=1$, with derivative zero there, and it is bounded above by the limit $\nu_{\max}$. The turning relation $\theta=\nu(M_2)-\nu(M_1)$ is an exact consequence of the characteristic equations for steady two-dimensional isentropic flow, not a linearization. The isentropic property ratios through the fan are exact for the calorically perfect gas and follow from constant stagnation temperature and pressure. All formulas assume steady, inviscid, adiabatic, two-dimensional flow with constant specific heats. When these assumptions hold, the maps $M_1,\theta\mapsto M_2$ and $M_1,M_2\mapsto\theta$ are single-valued on the admissible domain; outside it, the no-solution branch is the honest answer.
+</Rigor>
+
+## 7. Where expansion fans meet engineering and physics
+
+<Research>
+The Prandtl–Meyer function is a design tool as much as an analysis result. In the method of characteristics, a supersonic nozzle is contoured so that expansion waves generated at the throat and walls cancel at the exit, producing a uniform test section. The turning angle at each wall point is fixed by the local Prandtl–Meyer angle needed to reach the design Mach number, and wall coordinates are obtained by intersecting characteristics. Supersonic aircraft inlets and hypersonic waveriders use similar expansions over compression ramps and shoulders, where the expansion fan turns the flow back toward the freestream while accelerating it.
+
+Expansion fans are visible in everyday supersonic phenomena. The exhaust of an underexpanded rocket nozzle forms a fan at the lip; the fan turns the exhaust outward and lowers its pressure until the jet boundary can adjust. Schlieren and shadowgraph images of supersonic jets show the fan as a smooth dark wedge radiating from the lip, followed by repeating shock diamonds. Wind-tunnel tests of expansion-deflection nozzles and plug nozzles rely on the same fan calculations to predict thrust and exit flow angle.
+
+In computational fluid dynamics, the expansion fan is the steady two-dimensional counterpart of the centered rarefaction wave in a shock tube. Exact Riemann solvers for the one-dimensional Euler equations represent rarefactions through the same characteristic wave curves, and code verification often tests whether a computed centered rarefaction matches the analytic profile to high order. For steady supersonic flows, approximate Riemann solvers such as Roe and HLLC must reproduce rarefactions without introducing spurious entropy, and the Prandtl–Meyer fan provides an exact benchmark.
+
+Real gases change the numbers but not the structure. At high stagnation temperatures, vibrational excitation and dissociation reduce the effective specific-heat ratio and absorb energy, allowing more turning before the vacuum limit, so hypersonic design integrates the differential turning relation numerically with a temperature-dependent equation of state. Nonequilibrium expansion flows add a relaxation length scale, so the flow can depart from the simple isentropic fan near the corner and relax toward equilibrium downstream.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-appC-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={27.2184}
+  tolerance={0.01}
+  unit="degrees"
+  hints={[
+    'Compute ν(M₂) and ν(M₁) from the Appendix C table or the formula at γ = 1.4, then subtract.',
+    'At γ = 1.4, ν(2.5) = 39.1236° and ν(1.5) = 11.9052°.',
+    'For an expansion, θ = ν(M₂) − ν(M₁); the sign is positive when the Mach number increases.',
+  ]}
+  solution={String.raw`For $\gamma=1.4$, the Appendix C values are $\nu(2.5)=39.1236^\circ$ and $\nu(1.5)=11.9052^\circ$. The turning angle for an isentropic expansion from $M_1=1.5$ to $M_2=2.5$ is $\theta=\nu(M_2)-\nu(M_1)=39.1236^\circ-11.9052^\circ=27.2184^\circ$. The flow accelerates through the fan, so $\theta$ is positive. One can check with the analytic formula: for $M=2.5$, the first arctangent argument is $\sqrt{(0.4/2.4)(5.25)}=\sqrt{0.875}=0.9354$, giving $\nu=2.44949\arctan(0.9354)-\arctan\sqrt{5.25}=2.44949(0.75204)-1.15928=1.84211-1.15928=0.68284$ radians, which is $39.1236^\circ$.`}
+  wrongAnswers={[
+    { value: 11.9052, explanation: 'This is ν(1.5) alone, the upstream Prandtl–Meyer angle. The turning angle is the difference between downstream and upstream values, not the upstream value.' },
+    { value: 39.1236, explanation: 'This is ν(2.5) alone, the downstream angle measured from Mach one. Subtract ν(1.5) to get the turn through the fan.' },
+    { value: -27.2184, explanation: 'The magnitude is right, but the sign is reversed. An expansion accelerates the flow and turns it in the positive fan direction, so ν increases.' },
+  ]}
+>
+A supersonic stream expands isentropically and accelerates from $M_1=1.5$ to $M_2=2.5$ in air with $\gamma=1.4$. Compute the flow turning angle in degrees to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-appC-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Across a centered Prandtl–Meyer expansion fan the entropy is constant, the Mach number increases, and the static pressure decreases.',
+    'Across a centered expansion fan the stagnation pressure decreases while the Mach number increases.',
+    'The Prandtl–Meyer function grows without bound as the Mach number increases, so any turning angle is possible.',
+    'The Mach angle increases as the Mach number increases, approaching ninety degrees at high Mach number.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'A centered expansion fan is isentropic by assumption and by construction: stagnation pressure and temperature are constant. It is a compression shock that lowers stagnation pressure.',
+    2: 'The Prandtl–Meyer function approaches a finite maximum, about 130.45 degrees for air, so the available isentropic turning from any finite Mach number is bounded.',
+    3: 'The Mach angle is arcsin(1/M), which decreases as M increases. It is ninety degrees at Mach one and tends to zero at high Mach number.',
+  }}
+  hints={[
+    'Recall whether an expansion fan is isentropic or dissipative.',
+    'Check each option against the limiting behavior of μ and ν as M grows.',
+  ]}
+  solution={String.raw`A centered Prandtl–Meyer expansion fan is a smooth, adiabatic, inviscid turning of a supersonic stream, so it is isentropic: stagnation temperature and stagnation pressure are constant, and entropy does not change. Across the fan the flow accelerates, so the Mach number rises and the static pressure, temperature, and density fall. The first choice is therefore correct. The second choice is wrong because stagnation pressure falls only in irreversible processes such as shocks. The third is wrong because $\nu(M)$ tends to a finite maximum, about $130.45^\circ$ for $\gamma=1.4$. The fourth is wrong because $\mu=\arcsin(1/M)$ decreases with increasing $M$.`}
+>
+Which statement correctly describes a centered Prandtl–Meyer expansion fan in a calorically perfect gas?
+</Exercise>
+
+<Exercise
+  id="aero-appC-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Draw a Mach wave inclined at angle μ to the upstream flow. The tangential component of velocity is continuous across it, and the downstream velocity is turned by dθ.',
+    'Write V cos μ = (V + dV) cos(μ + dθ) and expand the cosine to first order in dθ.',
+    'Use sin μ = 1/M and cos μ = √(M² − 1)/M to simplify cot μ.',
+  ]}
+  solution={String.raw`Take a Mach wave making angle $\mu$ with the upstream velocity $V$. The downstream velocity has magnitude $V+dV$ and makes angle $\mu+d\theta$ with the wave for an expansion turn. Since pressure forces across an infinitesimal wave are negligible to first order, the velocity component tangential to the wave is continuous: $V\cos\mu=(V+dV)\cos(\mu+d\theta)$. Expand the right side to first order in the infinitesimal increments: $\cos(\mu+d\theta)\approx\cos\mu-\sin\mu\,d\theta$. Then $V\cos\mu\approx V\cos\mu+dV\cos\mu-V\sin\mu\,d\theta$. Cancelling $V\cos\mu$ gives $d\theta=\cot\mu\,dV/V$. For a Mach wave, $\sin\mu=a/V=1/M$ and $\cos\mu=\sqrt{1-\sin^2\mu}=\sqrt{M^2-1}/M$. Therefore $\cot\mu=\cos\mu/\sin\mu=\sqrt{M^2-1}$, and $d\theta=\sqrt{M^2-1}\,dV/V$. The result is a first-order kinematic identity; integrating it along a fan requires the isentropic relation between $V$ and $M$, which turns the right side into a function of $M$ alone.`}
+>
+Derive the differential relation $d\theta=\sqrt{M^2-1}\,dV/V$ for an infinitesimal expansion turn across a Mach wave.
+</Exercise>
+
+<Exercise
+  id="aero-appC-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={2.8306}
+  tolerance={0.005}
+  unit=""
+  hints={[
+    'First compute ν(M₁) at M₁ = 2 and γ = 1.4; the table gives 26.3798°.',
+    'Add the turning angle 20° to get ν(M₂) = 46.3798°, then invert ν by searching for the Mach number that produces this value.',
+    'Try M = 2.8: its ν is about 45.6°; M = 2.83 gives about 46.4°.',
+  ]}
+  solution={String.raw`For $\gamma=1.4$ and $M_1=2$, $\nu(M_1)=26.3798^\circ$. A $20^\circ$ expansion therefore requires $\nu(M_2)=26.3798^\circ+20^\circ=46.3798^\circ$. Inverting the Prandtl–Meyer function by table lookup or numerical root finding gives $M_2\approx 2.8306$. As a check, evaluating the function at $M=2.8306$ gives $\nu(2.8306)\approx 46.3799^\circ$, so $\nu(2.8306)-\nu(2)=46.3799^\circ-26.3798^\circ=20.0001^\circ$, matching the requested turn within rounding. The static pressure ratio follows from the isentropic relation: $T_2/T_1=1.8/[1+0.2(2.8306^2)]=1.8/2.60246=0.69165$, so $p_2/p_1=0.69165^{3.5}=0.2752$.`}
+  wrongAnswers={[
+    { value: 2.3849, explanation: 'This is the downstream Mach number for a 10° turn, not 20°. Recompute ν(M₂) using the full 20° turn.' },
+    { value: 2.6850, explanation: 'At M = 2.685 the Prandtl–Meyer angle is about 43.30°, which corresponds to a turn of only about 17°. Check that ν(M₂) equals 46.3798°.' },
+    { value: 3.1420, explanation: 'This overshoots the inverse. At M = 3.14 the Prandtl–Meyer angle is about 52°, so the turn is too large.' },
+  ]}
+>
+Air with $\gamma=1.4$ expands through a centered Prandtl–Meyer fan from $M_1=2$ through a turning angle of $20^\circ$. Find the downstream Mach number $M_2$ to four decimal places.
+</Exercise>
+
+## 9. Synthesis
+
+A supersonic stream carries its disturbances along Mach waves inclined at the Mach angle $\mu=\arcsin(1/M)$. When the flow turns away from itself at a convex corner, those waves fan out into a centered isentropic expansion: Mach number and velocity rise, pressure, temperature, and density fall, and stagnation properties stay constant. The relation between the turning angle and the change of Mach number is the difference of a single function, $\theta=\nu(M_2)-\nu(M_1)$, where $\nu(M)$ is the Prandtl–Meyer function obtained by integrating the first-order wave relation together with the isentropic energy equation.
+
+The function $\nu$ is monotone, vanishes at Mach one, and approaches a finite maximum $\nu_{\max}=(\pi/2)(\sqrt{(\gamma+1)/(\gamma-1)}-1)$, equal to $130.4541^\circ$ for air. That maximum is the total isentropic turning budget from the sonic state; from a finite Mach number $M_1$ the budget is $\nu_{\max}-\nu(M_1)$, and exhausting it drives the flow to the vacuum limit. Appendix C tabulates $\nu$ and $\mu$ in degrees for $\gamma=1.4$, and the interactive equations reproduce every entry, solve the inverse problem for a specified turning angle, and flag requests that exceed the budget. Expansion is not compression: concave corners form oblique shocks with entropy production, so the Prandtl–Meyer relation must never be applied to them.
+
+<Synthesis title="Mach angle and Prandtl–Meyer function at a glance">
+- **Mach angle:** $\mu=\arcsin(1/M)=\arctan[1/\sqrt{M^2-1}]$; ninety degrees at Mach one, thirty degrees at Mach two, and decreases toward zero as Mach number grows.
+- **Prandtl–Meyer function:** $\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}$, with $\nu(1)=0$ and $\nu_{\max}=\frac{\pi}{2}(\sqrt{\frac{\gamma+1}{\gamma-1}}-1)$.
+- **Turning relation:** for an isentropic expansion from $M_1$ to $M_2$, $\theta=\nu(M_2)-\nu(M_1)$; the inverse problem solves $\nu(M_2)=\nu(M_1)+\theta$ by inverting the monotone function $\nu$.
+- **Property changes:** stagnation pressure and temperature are constant; $T_2/T_1=[1+\frac{\gamma-1}{2}M_1^2]/[1+\frac{\gamma-1}{2}M_2^2]$, with pressure and density ratios following the isentropic exponents.
+- **Limits:** $\nu_{\max}=130.4541^\circ$ for $\gamma=1.4$; from $M_1=2$ the maximum isentropic turn is $104.0743^\circ$, beyond which no solution exists.
+- **Contrast with shocks:** expansion fans accelerate supersonically and are isentropic; compression corners form oblique shocks, decelerate the flow, and raise entropy.
+</Synthesis>

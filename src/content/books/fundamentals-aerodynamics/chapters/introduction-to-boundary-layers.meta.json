@@ -1,0 +1,155 @@
+{
+  "id": "introduction-to-boundary-layers",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Introduction to Boundary Layers: Thin Viscous Regions That Govern Drag and Heat Transfer",
+  "subtitle": "Boundary-layer thickness, displacement and momentum thickness, the Prandtl boundary-layer equations, and how engineers estimate viscous effects on real surfaces",
+  "chapterLabel": "Chapter 17 · Sections 17.1–17.5",
+  "pageRefs": "pp. 965–980 (ch. 17: §§17.1–17.5)",
+  "estimatedMinutes": 45,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "17"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "The Navier–Stokes equations, continuity, and the no-slip and wall pressure conditions (Chapter 15)"
+    },
+    {
+      "label": "Order-of-magnitude reasoning with partial derivatives and the definition of the Reynolds number (Chapter 1)"
+    },
+    {
+      "label": "Viscous shear, the no-slip condition, and the concept of a thin shear layer from Couette flow (Chapter 16)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "boundary-layer-concept",
+      "label": "The boundary-layer concept",
+      "description": "At high Reynolds number, viscosity matters only in a thin layer next to a solid surface, while the flow outside behaves as an inviscid stream with a small displacement correction."
+    },
+    {
+      "id": "boundary-layer-thickness",
+      "label": "Boundary-layer thickness",
+      "description": "The distance from the wall where the velocity reaches 99 percent of the local external velocity, with the flat-plate estimate growing as the square root of kinematic viscosity times distance over speed."
+    },
+    {
+      "id": "displacement-thickness",
+      "label": "Displacement thickness",
+      "description": "The thickness of an imaginary layer of uniform external-speed fluid with the same mass-flow deficit as the real boundary layer; it measures blockage and the outward displacement of outer streamlines."
+    },
+    {
+      "id": "momentum-thickness",
+      "label": "Momentum thickness",
+      "description": "The thickness of a layer of external-speed fluid carrying the same momentum flux deficit as the real boundary layer; it connects wall shear to the rate of momentum loss and sets the drag through the von Kármán relation."
+    },
+    {
+      "id": "shape-factor",
+      "label": "Shape factor",
+      "description": "The ratio of displacement thickness to momentum thickness, which summarizes how full or sluggish a velocity profile is and rises toward separation under an adverse pressure gradient."
+    },
+    {
+      "id": "boundary-layer-equations",
+      "label": "Prandtl boundary-layer equations",
+      "description": "The reduced continuity and streamwise momentum equations obtained by retaining wall-normal viscous diffusion and inertia while dropping streamwise diffusion and the wall-normal pressure gradient."
+    },
+    {
+      "id": "skin-friction-coefficient",
+      "label": "Skin-friction and drag coefficients",
+      "description": "Dimensionless wall shear normalized by dynamic pressure, locally or averaged over a plate, which connects boundary-layer theory to forces measured in wind tunnels."
+    }
+  ],
+  "objectives": [
+    "Explain why a thin boundary layer forms at high Reynolds number and identify situations where the thin-layer picture fails.",
+    "Define boundary-layer thickness, displacement thickness, momentum thickness, and shape factor, and compute them from a given velocity profile.",
+    "Derive Prandtl's boundary-layer equations from the Navier–Stokes equations using order-of-magnitude estimates.",
+    "Use flat-plate scaling estimates for boundary-layer thickness and skin friction, and compare laminar and turbulent trends.",
+    "Interpret the displacement and momentum deficits as mass-flow and momentum-flow deficits and connect them to drag.",
+    "Describe the main routes for solving the boundary-layer equations and the limitations of boundary-layer theory near separation, transition, and low Reynolds number."
+  ],
+  "definitions": [
+    {
+      "term": "Boundary layer",
+      "symbol": "u \\to u_e \\ \\text{as} \\ y/\\delta \\to \\infty",
+      "meaning": "The thin region adjacent to a solid surface in which velocity changes from zero at the wall to the local external velocity u_e, and in which viscous shear and rotation are concentrated. Outside it the flow is approximated as inviscid."
+    },
+    {
+      "term": "Boundary-layer thickness (99 percent convention)",
+      "symbol": "u(x,\\delta_{99}) = 0.99\\,u_e(x)",
+      "meaning": "The wall-normal distance at which the streamwise velocity first reaches 99 percent of the local external velocity. It is a conventional engineering measure because the profile approaches the external velocity asymptotically."
+    },
+    {
+      "term": "Displacement thickness",
+      "symbol": "\\delta^* = \\int_0^\\infty \\left(1-\\frac{\\rho u}{\\rho_e u_e}\\right)dy",
+      "meaning": "The thickness of a uniform external-density, external-speed stream whose mass flux equals the mass-flow deficit caused by the boundary layer. For incompressible flow the density ratio drops out, giving the integral of 1 minus u/u_e."
+    },
+    {
+      "term": "Momentum thickness",
+      "symbol": "\\theta = \\int_0^\\infty \\frac{\\rho u}{\\rho_e u_e}\\left(1-\\frac{u}{u_e}\\right)dy",
+      "meaning": "The thickness of a uniform external-speed stream whose momentum flux equals the momentum deficit of the boundary layer. For a flat plate with zero pressure gradient, the drag per unit span on one side equals rho_e u_e squared times theta at the trailing edge."
+    },
+    {
+      "term": "Shape factor",
+      "symbol": "H = \\dfrac{\\delta^*}{\\theta}",
+      "meaning": "The ratio of displacement thickness to momentum thickness. For laminar flat-plate flow H is about 2.59, for typical turbulent flat-plate flow about 1.3 to 1.4, and it grows toward roughly 2.5 to 4 as a boundary layer approaches separation."
+    },
+    {
+      "term": "Local skin-friction coefficient",
+      "symbol": "C_f = \\dfrac{\\tau_w}{\\tfrac12 \\rho_e u_e^2}",
+      "meaning": "Dimensionless local wall shear stress normalized by the external dynamic pressure. A plate-averaged coefficient replaces local wall shear by the total skin-friction drag divided by the plate area and dynamic pressure."
+    },
+    {
+      "term": "Prandtl boundary-layer equations",
+      "symbol": "\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0,\\quad u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}=-\\frac{1}{\\rho}\\frac{dp_e}{dx}+\\nu\\frac{\\partial^2 u}{\\partial y^2}",
+      "meaning": "Steady two-dimensional incompressible boundary-layer equations. Streamwise viscous diffusion and the wall-normal pressure gradient are neglected, and pressure is set by the external inviscid flow, so p = p_e(x)."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Boundary-layer thickness convention and scaling",
+      "latex": "u(x,\\delta_{99}) = 0.99\\,u_e,\\qquad \\frac{\\delta}{x} \\sim \\frac{1}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\mathrm{Re}_x = \\frac{\\rho_e u_e x}{\\mu_e}",
+      "note": "The square-root scaling comes from balancing inertia rho u squared over x against viscous diffusion rho nu u over delta squared."
+    },
+    {
+      "label": "Displacement thickness",
+      "latex": "\\delta^* = \\int_0^\\infty \\left(1-\\frac{\\rho u}{\\rho_e u_e}\\right)dy",
+      "note": "Measures the mass-flow deficit; for incompressible flow it is the integral of 1 minus u/u_e. It sets the effective outward displacement of the external stream."
+    },
+    {
+      "label": "Momentum thickness",
+      "latex": "\\theta = \\int_0^\\infty \\frac{\\rho u}{\\rho_e u_e}\\left(1-\\frac{u}{u_e}\\right)dy",
+      "note": "Measures the momentum-flow deficit; in incompressible flow it is the integral of u/u_e times 1 minus u/u_e."
+    },
+    {
+      "label": "Shape factor",
+      "latex": "H = \\frac{\\delta^*}{\\theta}",
+      "note": "For a linear profile H = 3; for a quadratic profile H = 2.5; for the Blasius flat-plate profile H is about 2.59."
+    },
+    {
+      "label": "Prandtl boundary-layer equations",
+      "latex": "\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0,\\qquad u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}=-\\frac{1}{\\rho}\\frac{dp_e}{dx}+\\nu\\frac{\\partial^2 u}{\\partial y^2},\\qquad \\frac{\\partial p}{\\partial y}=0",
+      "note": "Valid for steady two-dimensional incompressible laminar or time-averaged turbulent flow when the layer is thin compared with the streamwise length scale."
+    },
+    {
+      "label": "Flat-plate laminar estimates previewed in the lab",
+      "latex": "\\delta \\approx \\frac{5.0\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad C_{f,\\mathrm{avg}} \\approx \\frac{1.328}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\delta^* \\approx \\frac{1.721\\,x}{\\sqrt{\\mathrm{Re}_x}},\\qquad \\theta \\approx \\frac{0.664\\,x}{\\sqrt{\\mathrm{Re}_x}}",
+      "note": "Zero-pressure-gradient laminar flat-plate results derived from the Blasius solution in Chapter 18; the lab also shows a turbulent correlation delta = 0.37 x / Re_x^(1/5) and average C_f = 0.074 / Re_x^(1/5)."
+    }
+  ],
+  "researchConnections": [
+    "Boundary-layer theory supplies the wall shear and heat transfer that inviscid aerodynamics cannot predict; RANS, LES, and DNS simulations resolve or model the near-wall layer, and wall functions rely on the logarithmic profile that replaces the laminar estimate in turbulent flow.",
+    "Transition from laminar to turbulent flow, triggered by Tollmien–Schlichting instabilities and environmental disturbances, changes skin friction by roughly a factor of five to seven; laminar-flow-control airfoils and natural-laminar-flow design depend on predicting and delaying this transition.",
+    "Shock-wave/boundary-layer interaction in supersonic inlets and transonic wings can separate the boundary layer, causing loss of lift and inlet unstart; boundary-layer prediction is therefore a design constraint for high-speed aircraft.",
+    "Machine-learning wall models and physics-informed neural networks are now trained to reconstruct wall shear stress and temperature from sparse near-wall measurements or to emulate boundary-layer solutions, while retaining the governing scaling from Prandtl's equations."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why",
+    "Derivation"
+  ],
+  "narrationId": "introduction-to-boundary-layers",
+  "status": "implemented"
+}

@@ -19,6 +19,7 @@ import { GradientDescentLab } from '../visualizations/GradientDescentLab';
 import { ActionExplorer } from '../visualizations/ActionExplorer';
 import { VariationalExplorer } from '../visualizations/VariationalExplorer';
 import { MultivariableExplorer } from '../visualizations/MultivariableExplorer';
+import { AerodynamicsExplorer } from '../visualizations/AerodynamicsExplorer';
 import { LorentzExplorer } from '../visualizations/LorentzExplorer';
 import { EnergyLab } from '../visualizations/EnergyLab';
 import { VectorFieldExplorer } from '../visualizations/VectorFieldExplorer';
@@ -136,6 +137,7 @@ export const mdxComponents: Record<string, unknown> = {
   ActionExplorer: embed(ActionExplorer, 'ActionExplorer'),
   VariationalExplorer: embed(VariationalExplorer, 'VariationalExplorer'),
   MultivariableExplorer: embed(MultivariableExplorer, 'MultivariableExplorer'),
+  AerodynamicsExplorer: embed(AerodynamicsExplorer, 'AerodynamicsExplorer'),
   LorentzExplorer: embed(LorentzExplorer, 'LorentzExplorer'),
   EnergyLab: embed(EnergyLab, 'EnergyLab'),
   VectorFieldExplorer: embed(VectorFieldExplorer, 'VectorFieldExplorer'),

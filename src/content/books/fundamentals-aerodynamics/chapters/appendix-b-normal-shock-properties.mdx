@@ -1,0 +1,397 @@
+export const normalShockSteps = [
+  {
+    op: 'Write the conservation laws and use continuity to eliminate the downstream velocity',
+    from: String.raw`\rho_1 u_1=\rho_2 u_2,\qquad p_1+\rho_1 u_1^2=p_2+\rho_2 u_2^2,\qquad \frac{\gamma}{\gamma-1}\left(\frac{p_2}{\rho_2}-\frac{p_1}{\rho_1}\right)=\frac{u_1^2-u_2^2}{2}`,
+    to: String.raw`\frac{p_2-p_1}{\rho_1 u_1^2}=1-\frac{1}{r},\qquad \frac{1}{\gamma-1}\left(\frac{P}{r}-1\right)=\frac{M_1^2}{2}\left(1-\frac{1}{r^2}\right)`,
+    why: String.raw`Introduce the density ratio $r=\rho_2/\rho_1$ and the pressure ratio $P=p_2/p_1$. Continuity gives $u_2/u_1=\rho_1/\rho_2=1/r$. Dividing the momentum equation by $\rho_1u_1^2$ gives $P-1$ on the left because $p_1/(\rho_1u_1^2)=1/(\gamma M_1^2)$, and $\rho_2u_2^2/(\rho_1u_1^2)=\rho_1/\rho_2=1/r$ on the right. For the energy equation, write the enthalpy of a calorically perfect gas as $h=\gamma p/[(\gamma-1)\rho]$, divide by $p_1/\rho_1=u_1^2/(\gamma M_1^2)$, and cancel the common factor $\gamma$ to obtain the second equation.`,
+    identity: String.raw`\frac{p_1}{\rho_1}=\frac{a_1^2}{\gamma}=\frac{u_1^2}{\gamma M_1^2},\qquad \frac{\rho_2u_2^2}{\rho_1u_1^2}=\frac{\rho_1}{\rho_2}=\frac{1}{r}`,
+  },
+  {
+    op: 'Eliminate the pressure ratio between momentum and energy',
+    from: String.raw`\frac{1}{\gamma-1}\left(\frac{P}{r}-1\right)=\frac{M_1^2}{2}\left(1-\frac{1}{r^2}\right),\qquad P=1+\gamma M_1^2\left(1-\frac{1}{r}\right)`,
+    to: String.raw`2r-2r^2+2\gamma M_1^2(r-1)=(\gamma-1)M_1^2(r^2-1)`,
+    why: String.raw`Substitute $P$ into the energy equation. The left side becomes $\frac{1}{\gamma-1}\left[\frac{1}{r}-1+\gamma M_1^2\left(\frac{1}{r}-\frac{1}{r^2}\right)\right]$. Multiply every term by $2(\gamma-1)r^2$ to clear denominators. The factor $r^2$ removes the reciprocal powers and leaves a polynomial in $r$ whose coefficients depend only on $\gamma$ and $M_1$.`,
+  },
+  {
+    op: 'Collect powers of the density ratio',
+    from: String.raw`2r-2r^2+2\gamma M_1^2(r-1)=(\gamma-1)M_1^2(r^2-1)`,
+    to: String.raw`\left[2+(\gamma-1)M_1^2\right]r^2-\left[2+2\gamma M_1^2\right]r+(\gamma+1)M_1^2=0`,
+    why: String.raw`Move the right-hand side to the left, group the $r^2$ terms, the $r$ terms, and the constant terms. The constant is $-2\gamma M_1^2+(\gamma-1)M_1^2=-(\gamma+1)M_1^2$; multiplying the whole equation by minus one puts it in the displayed standard form.`,
+  },
+  {
+    op: 'Factor out the no-shock root and select the compressive root',
+    from: String.raw`\left[2+(\gamma-1)M_1^2\right]r^2-\left[2+2\gamma M_1^2\right]r+(\gamma+1)M_1^2=0`,
+    to: String.raw`(r-1)\left(\left[2+(\gamma-1)M_1^2\right]r-(\gamma+1)M_1^2\right)=0 \quad\Longrightarrow\quad r=\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2}`,
+    why: String.raw`Evaluate the polynomial at $r=1$: the coefficients sum to $2+(\gamma-1)M_1^2-2-2\gamma M_1^2+(\gamma+1)M_1^2=0$, so $r-1$ is a factor. Dividing by $r-1$ leaves the linear factor shown. The root $r=1$ would give $u_2=u_1$ and, from momentum, $p_2=p_1$, so it describes no shock at all. The other root is the physical one; for $M_1$ above one it satisfies $r$ greater than one, as a compressive shock must.`,
+    identity: String.raw`(\gamma-1)-2\gamma+(\gamma+1)=0`,
+  },
+  {
+    op: 'Substitute the density ratio back into momentum and use the equation of state',
+    from: String.raw`P=1+\gamma M_1^2\left(1-\frac{1}{r}\right),\qquad r=\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2}`,
+    to: String.raw`\frac{p_2}{p_1}=1+\frac{2\gamma}{\gamma+1}\left(M_1^2-1\right),\qquad \frac{T_2}{T_1}=\frac{p_2/p_1}{\rho_2/\rho_1},\qquad \frac{u_2}{u_1}=\frac{1}{r}`,
+    why: String.raw`Replacing $1/r$ by $[2+(\gamma-1)M_1^2]/([(\gamma+1)M_1^2])$ makes the bracket equal to $[2M_1^2-2]/([(\gamma+1)M_1^2])$, and multiplying by $\gamma M_1^2$ gives the pressure-ratio formula. The ideal-gas law $p=\rho RT$ makes the temperature ratio the quotient of the pressure and density ratios, and continuity gives the velocity ratio as the inverse density ratio.`,
+    geometry: String.raw`Think of the shock as a thin control volume. Upstream, a supersonic stream carries large momentum flux and low static pressure. Inside the shock, molecular collisions convert directed kinetic energy into random thermal motion. Downstream, pressure and temperature are higher, the gas is denser, and the velocity is lower. Energy is conserved, so the loss of kinetic energy appears as enthalpy; entropy is produced, so the process cannot run backward.`,
+  },
+];
+
+<PrereqNote>
+You should be able to write steady control-volume balances of mass, momentum, and energy for a calorically perfect gas, and you should know the definitions of Mach number, speed of sound, static and stagnation properties, and the isentropic relations. The derivation below also uses the ideal-gas equation of state $p=\rho RT$ and the enthalpy $h=\gamma p/[(\gamma-1)\rho]$ for a gas with constant specific heats. If the isentropic relations feel unfamiliar, review the stagnation-property formulas before continuing; the normal shock is the first place where they fail.
+</PrereqNote>
+
+A supersonic stream carries information only inside a Mach cone, and when something forces the flow to decelerate abruptly, the adjustment does not spread smoothly through the fluid. It concentrates into a very thin layer, a shock wave, across which pressure, temperature, and density jump while the flow slows from supersonic to subsonic. Appendix B collects the numbers that describe this jump for a calorically perfect gas with $\gamma=1.4$, the value appropriate to air at ordinary temperatures. The table is short, but it encodes three conservation laws, the ideal-gas equation of state, and the second law of thermodynamics.
+
+The purpose of this chapter is not to memorize rows of a table. It is to derive the entries, understand why each column bends the way it does, and learn to read the table as a compact statement about momentum, energy, and irreversibility. That skill matters wherever compressible flow is analyzed: supersonic inlets, scramjet isolators, ejector nozzles, pitot probes, shock tubes, and the numerical schemes that capture shocks in modern flow solvers. A single number such as $p_{02}/p_{01}=0.7209$ at $M_1=2$ tells an engineer how much stagnation pressure, and therefore how much useful thrust potential, is lost across the shock.
+
+We will work in the shock's rest frame, so the shock is stationary and the flow passes through it from state 1 upstream to state 2 downstream. The live lab below uses the same formulas as the Appendix B table, so every number you compute can be checked against the table and against limiting cases. Keep the direction of the inequalities in mind: $M_1$ begins above one, $M_2$ ends below one, static pressure and temperature rise, density rises, and total pressure falls.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), Appendix B, pp. 1078–1081.</SourceRef>
+
+## 1. What a normal shock is and what conservation permits
+
+A normal shock is a stationary discontinuity perpendicular to the local flow direction. Upstream conditions are labeled with subscript 1 and downstream conditions with subscript 2. The shock is treated as infinitely thin compared with the scale of the flow field, which lets us wrap a control volume around it and ignore accumulation, body forces, wall shear, and heat transfer. What remains is a balance of fluxes across the two faces.
+
+<Definition term="Normal shock" symbol="M_1 \gt 1 \;\longrightarrow\; M_2 \lt 1">
+A normal shock is a stationary discontinuity normal to a steady one-dimensional flow of a calorically perfect gas, across which mass, momentum, and energy are conserved, the upstream Mach number exceeds one, the downstream Mach number is less than one, static pressure, temperature, and density increase, and stagnation pressure decreases. It is the one-dimensional model of the abrupt compression region in supersonic flow.
+</Definition>
+
+The three conservation statements are
+
+$$
+\rho_1 u_1=\rho_2 u_2,\qquad p_1+\rho_1 u_1^2=p_2+\rho_2 u_2^2,\qquad h_1+\tfrac12 u_1^2=h_2+\tfrac12 u_2^2.
+$$
+
+The first is conservation of mass, the second is the momentum balance with pressure forces and momentum flux, and the third is the steady-flow energy equation for an adiabatic shock with no shaft work. The last equation says that total enthalpy, and therefore stagnation temperature for a calorically perfect gas, is the same on both sides:
+
+$$
+T_{01}=T_1\left(1+\frac{\gamma-1}{2}M_1^2\right)=T_2\left(1+\frac{\gamma-1}{2}M_2^2\right)=T_{02}.
+$$
+
+That single fact is one of the most useful checks on any shock calculation: the shock can change stagnation pressure but not stagnation temperature.
+
+<Intuition>
+Picture a crowd of particles streaming through a doorway and then hitting a thick wall of other particles. The far side becomes crowded, hot, and slow; the near side was fast and spread out. Nothing disappears: each particle that enters must leave, each unit of momentum flux must be balanced by pressure, and each unit of energy must be conserved. But the rearrangement is violent, so the orderly information represented by stagnation pressure is partly scrambled into heat. That scrambling is why a shock heats the flow while destroying available work.
+</Intuition>
+
+The assumptions behind the jump relations are worth stating explicitly, because every table entry inherits them. The flow is steady, one-dimensional, and adiabatic; the gas is calorically perfect with constant $\gamma$ and $R$; viscous effects, heat conduction, and diffusion are confined to the shock interior and are negligible outside; the shock is stationary in the coordinate frame. At high flight Mach numbers the post-shock temperature can exceed the range where $\gamma=1.4$ is accurate, and then the table is only a first estimate. Within its range, however, the agreement with experiment is excellent.
+
+## 2. The static ratios: deriving p₂/p₁, ρ₂/ρ₁, and T₂/T₁
+
+All three static ratios follow from one algebraic elimination. The key is to use continuity to express the downstream velocity in terms of the density ratio, then use momentum to express the pressure ratio, and finally substitute into energy. The result is a quadratic in the density ratio with one root at $r=1$ and one physical root.
+
+<Derivation title="Static jump ratios across a normal shock" steps={normalShockSteps} />
+
+The quadratic in the derivation has a transparent structure: the root $r=1$ is always present because a uniform flow with no disturbance trivially satisfies conservation, and the product of the roots equals $(\gamma+1)M_1^2/[2+(\gamma-1)M_1^2]$, which is the physical density ratio. The pressure ratio then follows by substitution, and the temperature ratio follows from the ideal-gas law. For $\gamma=1.4$ the formulas become
+
+$$
+\frac{p_2}{p_1}=1+\frac{7}{6}\left(M_1^2-1\right),\qquad \frac{\rho_2}{\rho_1}=\frac{12M_1^2}{2+2M_1^2/5}=\frac{6M_1^2}{1+M_1^2/5},\qquad \frac{T_2}{T_1}=\frac{p_2/p_1}{\rho_2/\rho_1}.
+$$
+
+At $M_1=2$ the pressure ratio is $1+(7/6)(3)=4.5$. The density ratio is $12(4)/(2+1.6)=48/3.6=2.6667$, so the temperature ratio is $4.5/2.6667=1.6875$. Pressure rises by a factor of four and a half, density by a factor of about two and two-thirds, and temperature by about sixty-nine percent. Those are not small changes, yet they come from a discontinuity thinner than the mean free path in ordinary air. At $M_1=3$ the pressure ratio is $10.3333$, the density ratio is $3.8571$, and the temperature ratio is $2.6790$. The pressure ratio grows quadratically in $M_1$, while density approaches a ceiling set by the specific-heat ratio:
+
+$$
+\lim_{M_1\to\infty}\frac{\rho_2}{\rho_1}=\frac{\gamma+1}{\gamma-1}=6\quad(\gamma=1.4).
+$$
+
+The physical reason for the density ceiling is that a very strong shock converts almost all of the directed kinetic energy into thermal energy, and the maximum compression ratio of a classic strong shock is fixed by energy and momentum conservation to the factor above. No matter how fast the incoming stream, the shock can compress the gas by at most sixfold in the calorically perfect model. A different specific-heat ratio changes the ceiling: for $\gamma=1.2$ the limit is eleven, and for $\gamma=1.67$ it is four. That is why the tables are labeled with the value of $\gamma$ used to generate them.
+
+<InteractiveEquation
+  title="Normal-shock static ratios, live"
+  formula={String.raw`\frac{p_2}{p_1}=1+\frac{2\gamma}{\gamma+1}\left(M_1^2-1\right),\qquad \frac{\rho_2}{\rho_1}=\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2},\qquad \frac{T_2}{T_1}=\frac{p_2/p_1}{\rho_2/\rho_1}`}
+  symbols={[
+    { symbol: 'M_1', label: 'Upstream Mach number', meaning: 'Mach number of the flow approaching the shock in the shock rest frame. The shock formulas are physical for values above one; the slider starts just above one so the sonic limit can be approached without division by zero.' },
+    { symbol: '\\gamma', label: 'Specific-heat ratio', meaning: 'Ratio of specific heats, equal to 1.4 for air at ordinary temperatures. Changing it changes both the slope of the pressure ratio and the density-ratio ceiling (gamma plus one) over (gamma minus one).' },
+    { symbol: '\\rho_2/\\rho_1', label: 'Density ratio', meaning: 'Continuity gives u2/u1 equal to rho1/rho2. The density ratio increases monotonically toward the finite ceiling shown in the readout.' },
+    { symbol: 'T_2/T_1', label: 'Temperature ratio', meaning: 'From the ideal-gas law, T2/T1 equals (p2/p1) divided by (rho2/rho1). It grows without bound as M1 grows, approximately as 0.1944 M1 squared when gamma equals 1.4.' },
+  ]}
+  controls={[
+    { key: 'M1', label: 'Upstream Mach number M₁', min: 1.02, max: 5, step: 0.01, defaultValue: 2 },
+    { key: 'gamma', label: 'Specific-heat ratio γ', min: 1.1, max: 1.67, step: 0.01, defaultValue: 1.4 },
+  ]}
+  readout={(v) => {
+    const M1 = v.M1;
+    const g = v.gamma;
+    const m2 = M1 * M1;
+    const pr = 1 + (2 * g / (g + 1)) * (m2 - 1);
+    const rr = ((g + 1) * m2) / (2 + (g - 1) * m2);
+    const tr = pr / rr;
+    const ceiling = (g + 1) / (g - 1);
+    return [
+      { label: 'p₂ / p₁', value: pr.toFixed(4), tone: 'accent' },
+      { label: 'ρ₂ / ρ₁', value: rr.toFixed(4), tone: 'green' },
+      { label: 'T₂ / T₁', value: tr.toFixed(4) },
+      { label: 'u₂ / u₁ = ρ₁ / ρ₂', value: (1 / rr).toFixed(4) },
+      { label: 'Density ceiling (γ+1)/(γ−1)', value: ceiling.toFixed(3) },
+      { label: 'Share of ceiling still open', value: (100 * (1 - rr / ceiling)).toFixed(1) + '%' },
+    ];
+  }}
+  note="At the default M₁ = 2 and γ = 1.4 the readout gives p₂/p₁ = 4.5000, ρ₂/ρ₁ = 2.6667, and T₂/T₁ = 1.6875, matching the Appendix B row at M₁ = 2.00. Raise M₁ toward 5 and watch the pressure ratio climb toward 29 while the density ratio approaches 5, still short of the ceiling 6. Lower γ and watch both the compression and the density ceiling change."
+/>
+
+Move the upstream Mach number slider slowly from 2 toward 1.02. All three ratios fall toward one, and the shock becomes weak and nearly isentropic. Now raise it toward 5. The pressure ratio climbs steeply because it contains $M_1^2$; the density ratio flattens toward the ceiling; the temperature ratio keeps rising because temperature must absorb the kinetic energy that density can no longer absorb. Change the specific-heat ratio slider to 1.67 and the ceiling drops to four; the same upstream Mach number then produces a somewhat different pressure and density jump. The Appendix B table fixes $\gamma$ at 1.4 so that engineers can share a single reference page.
+
+## 3. The downstream Mach number and the loss of total pressure
+
+The static ratios tell us how much the gas is compressed and heated. They do not yet tell us how fast the flow leaves the shock. The downstream Mach number is determined by the same density and pressure ratios through continuity and the definitions of Mach number and sound speed.
+
+Since $u_2/u_1=1/r$ and $a^2=\gamma RT$, the downstream Mach number satisfies
+
+$$
+M_2^2=\frac{u_2^2}{a_2^2}=\frac{u_1^2/r^2}{\gamma R T_2}=M_1^2\frac{a_1^2}{a_2^2}\frac{1}{r^2}=M_1^2\frac{T_1}{T_2}\frac{1}{r^2}=\frac{M_1^2}{r\,P}.
+$$
+
+Substituting the formulas for $r$ and $P$ and simplifying yields the compact result
+
+$$
+M_2^2=\frac{1+\frac{\gamma-1}{2}M_1^2}{\gamma M_1^2-\frac{\gamma-1}{2}}.
+$$
+
+For $\gamma=1.4$ this reads $M_2^2=(1+0.2M_1^2)/(1.4M_1^2-0.2)$. At $M_1=2$ the numerator is $1.8$ and the denominator is $5.4$, so $M_2^2=1/3$ and $M_2=0.5774$. At $M_1=3$, $M_2=0.4752$. As $M_1$ grows without bound, the numerator is dominated by $0.2M_1^2$ and the denominator by $1.4M_1^2$, so
+
+$$
+\lim_{M_1\to\infty}M_2=\sqrt{\frac{\gamma-1}{2\gamma}}=\sqrt{\frac{1}{7}}=0.3780\quad(\gamma=1.4).
+$$
+
+The downstream flow is always subsonic for $M_1$ above one, and it never becomes arbitrarily slow. At the sonic limit $M_1=1$ the formula returns $M_2=1$, which is the no-shock case. The fact that a shock always converts supersonic flow to subsonic flow is not an accident of a particular gas; it follows from the entropy condition: only the compressive root is physically admissible, and that root places $M_2$ below one. The mathematical root selection in the derivation above and the second law of thermodynamics select the same branch.
+
+<Definition term="Downstream Mach number" symbol="M_2^2=\dfrac{1+\frac{\gamma-1}{2}M_1^2}{\gamma M_1^2-\frac{\gamma-1}{2}}">
+The Mach number immediately behind a stationary normal shock, expressed entirely in terms of the upstream Mach number and the specific-heat ratio. It is less than one for every upstream Mach number greater than one and tends to the square root of $(\gamma-1)/(2\gamma)$ as the upstream Mach number becomes large.
+</Definition>
+
+Static pressure rises across the shock, but stagnation pressure does not. To compute the stagnation-pressure ratio, write the upstream and downstream stagnation pressures in terms of the local static pressure and Mach number using the isentropic relation $p_0/p=[1+(\gamma-1)M^2/2]^{\gamma/(\gamma-1)}$. The ratio $p_{02}/p_{01}$ becomes
+
+$$
+\frac{p_{02}}{p_{01}}=\frac{p_2}{p_1}\left[\frac{1+\frac{\gamma-1}{2}M_2^2}{1+\frac{\gamma-1}{2}M_1^2}\right]^{\gamma/(\gamma-1)}.
+$$
+
+After substituting the formulas for $p_2/p_1$ and $M_2^2$ and simplifying, the textbook form is
+
+$$
+\frac{p_{02}}{p_{01}}=\left[\frac{(\gamma+1)M_1^2}{(\gamma-1)M_1^2+2}\right]^{\gamma/(\gamma-1)}\left[\frac{\gamma+1}{2\gamma M_1^2-(\gamma-1)}\right]^{1/(\gamma-1)}.
+$$
+
+At $M_1=2$ this gives $0.7209$; at $M_1=3$ it gives $0.3283$; at $M_1=5$ it gives $0.0617$. Stagnation pressure falls monotonically and sharply, while stagnation temperature remains constant. The lost mechanical energy has become entropy. Because $T_{02}=T_{01}$, the Gibbs relation for each stream between its static and stagnation states gives the specific entropy increase as
+
+$$
+s_2-s_1=-R\ln\frac{p_{02}}{p_{01}}=-R\ln\frac{p_2}{p_1}+\frac{\gamma R}{\gamma-1}\ln\frac{T_2}{T_1}.
+$$
+
+The two expressions are equal once the static ratios are substituted. At $M_1=2$ the dimensionless entropy rise is $(s_2-s_1)/R=0.3273$; at $M_1=3$ it is $1.1137$. Entropy rises because the shock is an irreversible process, and its rise is the thermodynamic signature of the lost stagnation pressure.
+
+<InteractiveEquation
+  title="Downstream Mach number, total-pressure loss, and entropy rise"
+  formula={String.raw`M_2^2=\frac{1+\frac{\gamma-1}{2}M_1^2}{\gamma M_1^2-\frac{\gamma-1}{2}},\qquad \frac{p_{02}}{p_{01}}=\left[\frac{(\gamma+1)M_1^2}{(\gamma-1)M_1^2+2}\right]^{\gamma/(\gamma-1)}\left[\frac{\gamma+1}{2\gamma M_1^2-(\gamma-1)}\right]^{1/(\gamma-1)}`}
+  symbols={[
+    { symbol: 'M_2', label: 'Downstream Mach number', meaning: 'Mach number behind the shock. It is always below one for M1 above one, and it approaches 0.3780 for gamma = 1.4 as M1 grows.' },
+    { symbol: 'p_{02}/p_{01}', label: 'Stagnation-pressure ratio', meaning: 'Ratio of downstream to upstream stagnation pressure. It falls below one because the shock is irreversible; stagnation temperature is unchanged.' },
+    { symbol: '\\Delta s/R', label: 'Dimensionless entropy rise', meaning: 'Specific entropy increase divided by the gas constant, equal to the negative natural logarithm of p02/p01 because T02 equals T01.' },
+    { symbol: 'p_{02}/p_1', label: 'Pitot pressure ratio', meaning: 'Downstream stagnation pressure divided by upstream static pressure. A supersonic pitot probe measures p02, so this ratio is the working quantity in the Rayleigh pitot formula.' },
+  ]}
+  controls={[
+    { key: 'M1', label: 'Upstream Mach number M₁', min: 1.02, max: 5, step: 0.01, defaultValue: 2 },
+    { key: 'gamma', label: 'Specific-heat ratio γ', min: 1.1, max: 1.67, step: 0.01, defaultValue: 1.4 },
+  ]}
+  readout={(v) => {
+    const M1 = v.M1;
+    const g = v.gamma;
+    const m2 = M1 * M1;
+    const M2 = Math.sqrt((1 + 0.5 * (g - 1) * m2) / (g * m2 - 0.5 * (g - 1)));
+    const p02p01 = Math.pow(((g + 1) * m2) / ((g - 1) * m2 + 2), g / (g - 1)) * Math.pow((g + 1) / (2 * g * m2 - (g - 1)), 1 / (g - 1));
+    const ds = -Math.log(p02p01);
+    const p01p1 = Math.pow(1 + 0.5 * (g - 1) * m2, g / (g - 1));
+    const pitot = p02p01 * p01p1;
+    const rr = ((g + 1) * m2) / (2 + (g - 1) * m2);
+    return [
+      { label: 'Downstream Mach M₂', value: M2.toFixed(4), tone: M2 > 1 ? 'red' : 'green' },
+      { label: 'p₀₂ / p₀₁', value: p02p01.toFixed(4), tone: 'accent' },
+      { label: 'Entropy rise Δs / R', value: ds.toFixed(4) },
+      { label: 'u₂ / u₁', value: (1 / rr).toFixed(4) },
+      { label: 'Pitot ratio p₀₂ / p₁', value: pitot.toFixed(4) },
+      { label: 'Downstream regime', value: M2 > 1 ? 'Supersonic (outside the physical range)' : 'Subsonic', tone: 'green' },
+    ];
+  }}
+  note="At M₁ = 2 and γ = 1.4 the readout gives M₂ = 0.5774, p₀₂/p₀₁ = 0.7209, Δs/R = 0.3273, and the pitot ratio p₀₂/p₁ = 5.640. Slide M₁ toward 1.02: M₂ approaches one, the total-pressure ratio approaches one, and the entropy rise vanishes. Raise M₁ to 5: M₂ reaches 0.4152, p₀₂/p₀₁ falls to 0.0617, and the entropy rise grows to 2.7852."
+/>
+
+Use the second interactive equation to compare the two stagnation quantities. Total pressure falls, entropy rises, and total temperature stays constant; that is the complete thermodynamic story of an adiabatic shock. The dimensionless entropy rise is the negative logarithm of the total-pressure ratio, so a small loss of total pressure at low Mach number corresponds to a very small entropy rise, consistent with the second law. For weak shocks the entropy increase is cubic in $M_1^2-1$: at $M_1=1.05$ the total-pressure ratio is already $0.99985$ and the entropy rise is only $0.00015R$. The table's rows near $M_1=1$ are therefore crowded together in $p_{02}/p_{01}$ but remain smooth and positive.
+
+## 4. Reading and interpolating Appendix B
+
+The Appendix B table lists, for $\gamma=1.4$, the upstream Mach number together with the downstream Mach number and the ratios $p_2/p_1$, $\rho_2/\rho_1$, $T_2/T_1$, $p_{02}/p_{01}$, $p_{02}/p_1$, and $V_2/V_1$. Different printings order the columns differently, but the content is the same. The table is monotone in every column: static ratios increase with $M_1$, downstream Mach number and total-pressure ratio decrease, and velocity ratio decreases. That monotonicity is a practical gift, because it means linear interpolation between adjacent rows is accurate when the rows are close enough.
+
+| $M_1$ | $p_2/p_1$ | $\rho_2/\rho_1$ | $T_2/T_1$ | $M_2$ | $p_{02}/p_{01}$ |
+|---|---|---|---|---|---|
+| 1.50 | 2.4583 | 1.8621 | 1.3202 | 0.7011 | 0.9298 |
+| 2.00 | 4.5000 | 2.6667 | 1.6875 | 0.5774 | 0.7209 |
+| 2.40 | 6.5533 | 3.2119 | 2.0403 | 0.5231 | 0.5401 |
+| 3.00 | 10.3333 | 3.8571 | 2.6790 | 0.4752 | 0.3283 |
+| 5.00 | 29.0000 | 5.0000 | 5.8000 | 0.4152 | 0.0617 |
+
+To look up a value between printed rows, interpolate the column you need. Suppose you need $p_2/p_1$ at $M_1=2.4$ and your table prints rows at intervals of $0.1$. Rows at $2.3$ and $2.4$ bracket the value; because the table already contains $2.4$, no interpolation is needed. If the table printed only $2.0$ and $2.5$, linear interpolation would give $p_2/p_1=4.5000+(0.8)(6.5533-4.5000)=4.5000+1.6427=6.1427$ at $M_1=2.4$, which differs from the exact $6.5533$ by about six percent because the pressure ratio is quadratic, not linear, in $M_1$. For accurate work, interpolate in $M_1^2$ for the pressure ratio or use a table with fine spacing. The density ratio is gentler and interpolates well linearly.
+
+<WorkedExample title="Post-shock conditions for M₁ = 2.4 in air" difficulty="easy">
+<Step n={1} title="Find the ratios at the upstream Mach number">
+For $M_1=2.4$, $M_1^2=5.76$. The pressure ratio is $p_2/p_1=1+(7/6)(5.76-1)=1+5.5533=6.5533$. The density ratio is $\rho_2/\rho_1=12(5.76)/(2+0.4(5.76))=69.12/4.304=3.2119$. The temperature ratio is $6.5533/3.2119=2.0403$.
+</Step>
+<Step n={2} title="Compute downstream Mach number and stagnation-pressure ratio">
+$M_2^2=(1+0.2(5.76))/(1.4(5.76)-0.2)=2.152/7.864=0.27365$, so $M_2=0.5231$. The stagnation-pressure ratio is $p_{02}/p_{01}=[2.4(5.76)/(0.4(5.76)+2)]^{3.5}[2.4/(2.8(5.76)-0.4)]^{2.5}=0.5401$.
+</Step>
+<Step n={3} title="Apply the ratios to a stated upstream state">
+Take $p_1=20.0\ \mathrm{kPa}$ and $T_1=250.0\ \mathrm{K}$. Then $p_2=6.5533(20.0)=131.07\ \mathrm{kPa}$ and $T_2=2.0403(250.0)=510.08\ \mathrm{K}$. The upstream speed of sound is $a_1=\sqrt{1.4(287.05)(250.0)}=316.97\ \mathrm{m/s}$, so $u_1=M_1a_1=760.72\ \mathrm{m/s}$. Continuity gives $u_2=u_1/3.2119=236.84\ \mathrm{m/s}$.
+</Step>
+<Step n={4} title="Check consistency and physical plausibility">
+The downstream speed of sound is $a_2=\sqrt{1.4(287.05)(510.08)}=452.75\ \mathrm{m/s}$, and $u_2/a_2=236.84/452.75=0.5231=M_2$, as it must be. The upstream stagnation pressure is $p_{01}=20.0[1+0.2(5.76)]^{3.5}=292.40\ \mathrm{kPa}$. The downstream stagnation pressure is $0.5401(292.40)=157.94\ \mathrm{kPa}$, which is lower, while $T_{01}=T_{02}=250.0(1+0.2(5.76))=538.0\ \mathrm{K}$ is unchanged. Every check passes, and the answer agrees with the $M_1=2.4$ row of the table.
+</Step>
+</WorkedExample>
+
+## 5. Inside the live normal-shock lab
+
+The interactive panel below is the same calculation as the table, with a slider instead of printed rows. It is set to normal-shock mode. The slider changes the upstream Mach number $M_1$ between 1.02 and 4.00. The readouts show $p_2/p_1$, $T_2/T_1$, $\rho_2/\rho_1$, $M_2$, $p_{02}/p_{01}$, and the percentage static-pressure rise. The red curve plots $p_2/p_1$ against $M_1$ on a vertical scale from 1 to 16, and the red dot marks the current Mach number.
+
+<AerodynamicsExplorer mode="shock" title="Normal shock tables, live" subtitle="Move the upstream Mach number slider and watch the Appendix B quantities update: static pressure, temperature and density ratios, downstream Mach number, and total-pressure loss." />
+
+Use the lab in three passes. First set $M_1=2.00$ and confirm that the readouts are $p_2/p_1=4.5000$, $T_2/T_1=1.6875$, $\rho_2/\rho_1=2.6667$, $M_2=0.5774$, and $p_{02}/p_{01}=0.7209$. Second, raise $M_1$ to $3.00$: the static-pressure rise jumps to $933.3\%$, $M_2$ falls to $0.4752$, and the total-pressure ratio falls to $0.3283$. Third, move $M_1$ just above one, around $1.05$: the percentages and ratios collapse toward their no-shock values while the red dot approaches the lower-left corner of the curve. The shape of the curve explains why the high-Mach rows of the table are spread far apart in pressure ratio but close together in density ratio: the curve is quadratic at large $M_1$ while the density ratio saturates.
+
+The lab uses $\gamma=1.4$ throughout, which is why it matches Appendix B directly. The interactive equations above additionally let you vary $\gamma$, so you can see what the tables would look like for other gases. The pressure-ratio curve in the lab is drawn from the same formula as the readout, not from a separate fit. At $M_1=4$ the readout gives $p_2/p_1=18.5$, $M_2=0.4350$, and $p_{02}/p_{01}=0.1388$, matching the table row. Notice that the downstream Mach number changes much less between $M_1=3$ and $M_1=4$ than the pressure ratio does: once the incoming flow is strongly supersonic, further increases in $M_1$ heat the gas more than they accelerate the post-shock flow.
+
+## 6. Limits, misconceptions, and counterexamples
+
+The normal-shock formulas have a clean structure at both ends of the Mach-number range. As $M_1$ approaches one from above, every ratio approaches one and the shock disappears. The entropy rise vanishes faster than the pressure jump, which is why weak shocks are nearly isentropic and why linearized acoustics works for small disturbances. As $M_1$ becomes large, pressure and temperature ratios grow without bound, the density ratio approaches the ceiling $(\gamma+1)/(\gamma-1)$, the downstream Mach number approaches $\sqrt{(\gamma-1)/(2\gamma)}$, and the total-pressure ratio decays to zero. The last limit is the reason a very strong shock is such an effective total-pressure destroyer: at $M_1=5$ less than seven percent of the upstream stagnation pressure survives, even though the static pressure rises by a factor of twenty-nine.
+
+<Misconception belief="An adiabatic shock conserves total pressure because no heat is added, and the density across a shock can become arbitrarily large at high Mach number.">
+An adiabatic shock conserves total enthalpy and total temperature, not total pressure. The process is irreversible: molecular viscosity and heat conduction inside the thin shock layer generate entropy, and the second law requires $p_{02}$ to be less than $p_{01}$ for any shock of nonzero strength. The density ratio is bounded by $(\gamma+1)/(\gamma-1)$, which equals six for air with $\gamma=1.4$, because energy and momentum conservation limit how much compression a strong shock can produce. Total pressure falls by the factor $p_{02}/p_{01}$ while total temperature stays fixed; conflating the two is a frequent error in thrust and inlet calculations.
+</Misconception>
+
+<Counterexample title="A weak shock is almost invisible, but it is not nothing">
+At $M_1=1.05$ the formulas give $p_2/p_1=1.1196$, $\rho_2/\rho_1=1.0840$, $T_2/T_1=1.0328$, and $M_2=0.9531$. The total-pressure ratio is $0.99985$, so the entropy rise is only $0.00015R$. It may look as if nothing happened, and many engineering approximations treat such a disturbance as a Mach wave. Yet the shock is genuinely compressive and irreversible: $p_{02}$ is strictly less than $p_{01}$, the downstream Mach number is strictly below one, and repeated weak shocks accumulate entropy. The smooth isentropic formulas do not reproduce the tiny loss. The lesson is that "nearly isentropic" is an approximation with a quantifiable error, not an identity.
+</Counterexample>
+
+<Why question="Why must a normal shock turn supersonic flow subsonic and lower total pressure, and why does the density ratio approach a finite ceiling?">
+  <WhyLevel title="Intuition" depth={1}>
+    Supersonic flow adjusts upstream only through Mach waves, which cannot communicate a compression back upstream. When a boundary forces the flow to slow, the adjustment piles up into a thin shock. Inside that layer the gas is compressed and heated, so it exits slower and hotter. The rearrangement is violent and irreversible: orderly kinetic energy becomes random thermal motion, which is why stagnation pressure drops even though total temperature is conserved. The density cannot grow without limit because once the gas is hot, additional compression raises pressure and temperature rather than packing more mass into the same volume; momentum and energy balances fix the maximum compression factor.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Continuity gives the velocity ratio as the inverse density ratio. Momentum gives the pressure rise in terms of the density ratio and the upstream dynamic pressure. Energy gives a second relation between the pressure ratio and the density ratio. Eliminating the pressure ratio produces a quadratic in the density ratio whose roots are one and the physical value $(\gamma+1)M_1^2/[2+(\gamma-1)M_1^2]$. That expression is increasing in $M_1$ and approaches $(\gamma+1)/(\gamma-1)$ from below. The downstream Mach number follows from $M_2^2=M_1^2/(rP)$, and simplifying gives a numerator that grows like $(\gamma-1)M_1^2/2$ and a denominator that grows like $\gamma M_1^2$, so the limiting Mach number is $\sqrt{(\gamma-1)/(2\gamma)}$, below one for every $\gamma$ greater than one.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: entropy condition and the Hugoniot curve" depth={3}>
+    The conservation laws admit two mathematical branches: a compressive one with $r$ greater than one and $M_2$ less than one, and an expansion discontinuity with $r$ less than one and $M_2$ greater than one. The expansion branch violates the second law because it would decrease entropy. On the Hugoniot curve of final states reachable from a fixed upstream state, entropy increases monotonically with compression up to the strong-shock limit, and the Rayleigh line of momentum balance intersects the Hugoniot at the upstream state and at the compressive post-shock state. The tangency of the Rayleigh line and Hugoniot at the upstream state defines the sonic point and the weak-shock limit. This is the formal reason the shock is stable and one-directional: only the compressive intersection has positive entropy production.
+  </WhyLevel>
+  <WhyLevel title="Research connections: real-gas shocks and numerical capturing" depth={4}>
+    At high temperatures the calorically perfect assumption fails: vibrational modes excite, molecules dissociate, and the effective specific-heat ratio falls, so the density ceiling can rise and the jump relations must be solved with real-gas equations of state. Hypersonic reentry and shock-tube experiments measure post-shock temperatures and densities that deviate from the gamma-equals-1.4 table for exactly this reason. Numerically, finite-volume solvers do not place a table lookup at a discontinuity; they compute numerical fluxes from approximate Riemann solvers, and the jump conditions of this appendix are the exact solution those schemes are designed to approximate. Grid refinement studies often compare computed shock profiles and total-pressure losses against these Rankine–Hugoniot values.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The derivation is an existence and uniqueness argument as much as an algebraic exercise. Given an upstream state with $M_1$ greater than one, the three conservation laws plus the equation of state reduce to a quadratic in the density ratio. One root is $r=1$. The other is physical precisely when the shock is compressive. The entropy change computed from the downstream state is strictly positive for every $M_1$ greater than one and tends to zero as $M_1$ tends to one from above. The normal-shock relations therefore define a one-parameter family of admissible discontinuities parameterized by upstream Mach number and $\gamma$. Stagnation temperature is constant because the shock is adiabatic and there is no shaft work; stagnation pressure is not, because the stagnation states on the two sides are connected by an irreversible process. Every table column is a monotone function of $M_1$, so the table can be inverted uniquely, and the limiting values at $M_1$ equal to one and at infinity provide two independent checks on any numerical evaluation.
+</Rigor>
+
+## 7. Where normal-shock tables meet real engineering
+
+<Research>
+Normal-shock relations are the simplest model of a shock, yet they sit inside a surprising number of modern calculations. A supersonic pitot probe measures the stagnation pressure behind the standing bow shock ahead of its tip; the Rayleigh pitot formula combines the normal-shock stagnation-pressure ratio with the isentropic relation ahead of the shock to convert that measurement into flight Mach number. The same algebra is inverted in supersonic air-data computers, where small errors in $p_{02}/p_{01}$ translate into noticeable Mach errors at high speed.
+
+In propulsion, a scramjet isolator contains a shock train whose job is to hold a pressure rise without unstarting the inlet. Each weak shock in the train costs stagnation pressure according to the ratio $p_{02}/p_{01}$, and the accumulated loss sets the thrust margin. Engine cycle codes use the closed-form relations as a fast surrogate for the shock train before running expensive computational fluid dynamics. Supersonic ejectors, jet pumps, and nozzle diffusers use the same relations to estimate mixing and pressure recovery.
+
+In computational fluid dynamics, shock waves are captured on grids rather than fitted as surfaces. Godunov-type finite-volume methods update cell averages using numerical fluxes; approximate Riemann solvers such as Roe, HLL, and HLLC are constructed so that a stationary discontinuity satisfies the Rankine–Hugoniot jump conditions to machine precision. WENO reconstruction controls oscillations near the discontinuity, and limiters trade shock sharpness against smearing. Verification studies often run a one-dimensional shock tube or a steady normal shock and compare the computed jumps with the formulas derived here.
+
+At high enthalpy the calorically perfect assumption breaks down. Shock tubes used to study combustion and hypersonic reentry heat the gas behind a shock to thousands of kelvin, exciting vibrational modes and causing dissociation. The measured density ratio can then exceed six, and total pressure and temperature are related through a temperature-dependent specific heat. The gamma-equals-1.4 Appendix B table is still the starting point, but high-temperature tables and chemical-equilibrium solvers replace it when the post-shock temperature leaves the range where air behaves as a calorically perfect gas.
+</Research>
+
+## 8. Exercises
+
+<Exercise
+  id="aero-appB-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={6.5533}
+  tolerance={0.002}
+  unit=""
+  hints={[
+    'Use p₂/p₁ = 1 + (2γ/(γ+1))(M₁² − 1) with γ = 1.4 and M₁ = 2.4.',
+    'First compute M₁² = 5.76, then 2γ/(γ+1) = 2.8/2.4 = 7/6.',
+    'The result should be close to the M₁ = 2.4 row of the Appendix B table.',
+  ]}
+  solution={String.raw`For $\gamma=1.4$ and $M_1=2.4$, $M_1^2=5.76$. The pressure-ratio formula gives $p_2/p_1=1+[2(1.4)/(1.4+1)](5.76-1)=1+(2.8/2.4)(4.76)=1+(7/6)(4.76)=1+5.5533=6.5533$. The table at $M_1=2.40$ lists $p_2/p_1=6.553$, so the result matches. The static pressure rises by $555.3\%$ across the shock.`}
+  wrongAnswers={[
+    { value: 5.76, explanation: 'This is M₁² itself. The pressure ratio is 1 plus (7/6)(M₁² − 1), not M₁².' },
+    { value: 4.96, explanation: 'This uses 5/6 instead of 7/6 as the coefficient, which would correspond to a different value of gamma. For gamma = 1.4, 2γ/(γ+1) = 7/6.' },
+    { value: 7.5533, explanation: 'This adds 1 + (7/6)(5.76) without subtracting 1 inside the parentheses. The shock strength is M₁² − 1, not M₁².' },
+  ]}
+>
+Air at $\gamma=1.4$ approaches a normal shock at $M_1=2.4$. Compute the static pressure ratio $p_2/p_1$ to four decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-appB-2-mc"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Static pressure, static temperature, and density increase; downstream Mach number decreases; stagnation temperature stays constant; stagnation pressure decreases.',
+    'Static pressure and density increase, but static temperature decreases because the gas is compressed adiabatically.',
+    'Stagnation temperature increases across the shock while stagnation pressure stays constant.',
+    'Downstream Mach number can remain above one if the upstream Mach number is sufficiently large.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'An adiabatic compression raises temperature. Across a normal shock the temperature ratio T₂/T₁ is greater than one; it is the quotient of the pressure and density ratios, both of which exceed one.',
+    2: 'The shock is adiabatic with no shaft work, so total enthalpy and stagnation temperature are conserved. It is stagnation pressure that falls because the process is irreversible.',
+    3: 'The downstream Mach number is always below one for M₁ above one, and it approaches about 0.378 as M₁ grows. Stronger shocks do not restore supersonic downstream flow.',
+  }}
+  hints={[
+    'Use the energy equation to decide whether stagnation temperature can change in an adiabatic shock.',
+    'Remember that the shock is irreversible, so entropy rises even though total enthalpy is fixed.',
+  ]}
+  solution={String.raw`Across a stationary adiabatic normal shock, mass, momentum, and energy are conserved. The energy equation with no shaft work and no heat transfer fixes total enthalpy, hence $T_{02}=T_{01}$. Static pressure, temperature, and density all rise: $p_2/p_1$ and $T_2/T_1$ increase with $M_1$, and $\rho_2/\rho_1$ rises toward $(\gamma+1)/(\gamma-1)$. The flow decelerates from supersonic to subsonic, so $M_2$ is less than one for every $M_1$ greater than one. Entropy rises because the shock is irreversible, and since stagnation temperature is fixed, the entropy rise is equivalent to a drop in stagnation pressure, $p_{02}$ less than $p_{01}$. Only the first choice states all of these correctly.`}
+>
+Which set of statements correctly describes the changes across a stationary adiabatic normal shock in a calorically perfect gas with upstream Mach number greater than one?
+</Exercise>
+
+<Exercise
+  id="aero-appB-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from continuity u₂/u₁ = ρ₁/ρ₂ = 1/r and the definition M₂² = u₂²/(γRT₂).',
+    'Use T₂/T₁ = (p₂/p₁)/(ρ₂/ρ₁) and substitute the formulas for the density and pressure ratios.',
+    'Simplify rP first; the algebra collapses to (2γM₁² − (γ−1))/(2 + (γ−1)M₁²) after factoring.',
+  ]}
+  solution={String.raw`Let $r=\rho_2/\rho_1$ and $P=p_2/p_1$. Continuity gives $u_2=u_1/r$. Since $a_2^2=\gamma RT_2$ and $a_1^2=\gamma RT_1$, $M_2^2=u_2^2/(\gamma RT_2)=(u_1^2/r^2)/(\gamma RT_2)=M_1^2(\gamma RT_1)/(\gamma RT_2)(1/r^2)=M_1^2(T_1/T_2)(1/r^2)$. The ideal-gas law gives $T_2/T_1=P/r$, so $M_2^2=M_1^2/(rP)$. Now use the shock formulas $r=(\gamma+1)M_1^2/[2+(\gamma-1)M_1^2]$ and $P=1+[2\gamma/(\gamma+1)](M_1^2-1)=[2\gamma M_1^2-(\gamma-1)]/(\gamma+1)$. Their product is $rP=[(\gamma+1)M_1^2/(2+(\gamma-1)M_1^2)]\cdot[2\gamma M_1^2-(\gamma-1)]/(\gamma+1)=M_1^2[2\gamma M_1^2-(\gamma-1)]/[2+(\gamma-1)M_1^2]$. Therefore $M_2^2=M_1^2/(rP)=[2+(\gamma-1)M_1^2]/[2\gamma M_1^2-(\gamma-1)]=[1+((\gamma-1)/2)M_1^2]/[\gamma M_1^2-(\gamma-1)/2]$. For $M_1$ greater than one, the denominator exceeds the numerator because $\gamma M_1^2-(\gamma-1)/2$ minus $1+(\gamma-1)M_1^2/2$ equals $(\gamma+1)(M_1^2-1)/2$, which is positive. Hence $M_2^2$ is less than one, and as $M_1$ tends to infinity its ratio tends to $(\gamma-1)/(2\gamma)$.`}
+>
+Derive the downstream-Mach-number formula $M_2^2=[1+((\gamma-1)/2)M_1^2]/[\gamma M_1^2-(\gamma-1)/2]$ from continuity, the ideal-gas law, and the normal-shock density and pressure ratios. Then show that $M_2$ is less than one whenever $M_1$ is greater than one.
+</Exercise>
+
+<Exercise
+  id="aero-appB-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.3283}
+  tolerance={0.002}
+  unit=""
+  hints={[
+    'Use the stagnation-pressure-ratio formula with γ = 1.4 and M₁ = 3.',
+    'For γ = 1.4, the exponents are 3.5 and 2.5, and the formula has two bracketed factors.',
+    'Check that your answer is less than one, since stagnation pressure must fall across a shock.',
+  ]}
+  solution={String.raw`With $\gamma=1.4$ and $M_1=3$, $M_1^2=9$. The first factor in the stagnation-pressure ratio is $[(\gamma+1)M_1^2]/[(\gamma-1)M_1^2+2]=2.4(9)/(0.4(9)+2)=21.6/5.6=3.8571$, raised to the power $\gamma/(\gamma-1)=3.5$, giving $3.8571^{3.5}=112.70$. The second factor is $(\gamma+1)/[2\gamma M_1^2-(\gamma-1)]=2.4/(2.8(9)-0.4)=2.4/24.8=0.096774$, raised to the power $1/(\gamma-1)=2.5$, giving $0.096774^{2.5}=0.002913$. Their product is $112.70(0.002913)=0.3283$, matching the Appendix B row at $M_1=3.00$. The total-pressure ratio is below one, as required by the second law, and the entropy rise is $\Delta s/R=-\ln(0.3283)=1.1137$.`}
+  wrongAnswers={[
+    { value: 1.0, explanation: 'A ratio of one would mean no stagnation-pressure loss. Every shock of nonzero strength lowers stagnation pressure.' },
+    { value: 0.7209, explanation: 'This is the value at M₁ = 2.0, not M₁ = 3.0. Re-enter M₁ = 3 in the stagnation-pressure formula.' },
+    { value: 3.8571, explanation: 'This is only the first bracketed factor, the density ratio. Both factors must be raised to their exponents and multiplied.' },
+  ]}
+>
+For a normal shock in air with $\gamma=1.4$ and upstream Mach number $M_1=3$, compute the stagnation-pressure ratio $p_{02}/p_{01}$ to four decimal places.
+</Exercise>
+
+## 9. Synthesis
+
+A normal shock is a thin bookkeeping device for three conservation laws and one irreversible thermodynamic process. Continuity, momentum, and energy across a plane give the Rankine–Hugoniot relations; with the calorically perfect gas model they collapse into explicit functions of upstream Mach number and $\gamma$. Pressure, density, and temperature rise, with density bounded by $(\gamma+1)/(\gamma-1)$; the flow exits subsonic, with downstream Mach number given by a compact rational function that tends to $\sqrt{(\gamma-1)/(2\gamma)}$ as upstream Mach number grows; stagnation temperature is unchanged while stagnation pressure falls and entropy rises by $-R\ln(p_{02}/p_{01})$.
+
+Appendix B tabulates these functions for $\gamma=1.4$. Reading the table well means knowing which columns increase and which decrease, checking every lookup against the weak-shock and strong-shock limits, and interpolating in the right variable when rows are coarse. The live lab and the two interactive equations let you watch each ratio respond to upstream Mach number and specific-heat ratio, so the formulas become a set of trends rather than a list of symbols. In the chapters that follow, these jump conditions will be the building blocks for oblique shocks, shock expansions, nozzle flows, and supersonic inlets, where a single normal-shock model is applied along the component of velocity normal to a shock front.
+
+<Synthesis title="Normal shock properties at a glance">
+- **Conservation:** mass $\rho_1u_1=\rho_2u_2$, momentum $p_1+\rho_1u_1^2=p_2+\rho_2u_2^2$, energy $h_1+\tfrac12u_1^2=h_2+\tfrac12u_2^2$ across a stationary adiabatic shock.
+- **Static ratios:** $p_2/p_1=1+\frac{2\gamma}{\gamma+1}(M_1^2-1)$ grows quadratically; $\rho_2/\rho_1=\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2}$ approaches the ceiling $(\gamma+1)/(\gamma-1)$, equal to six for air; $T_2/T_1=(p_2/p_1)/(\rho_2/\rho_1)$.
+- **Downstream Mach number:** $M_2^2=[1+\frac{\gamma-1}{2}M_1^2]/[\gamma M_1^2-\frac{\gamma-1}{2}]$ is always below one for $M_1$ above one and tends to $\sqrt{(\gamma-1)/(2\gamma)}$, about 0.378 for air.
+- **Irreversibility:** $T_{02}=T_{01}$ but $p_{02}/p_{01}$ is less than one; entropy rise is $(s_2-s_1)/R=-\ln(p_{02}/p_{01})$.
+- **Table reading:** Appendix B is the $\gamma=1.4$ specialization; check weak-shock limits at $M_1=1$, strong-shock limits at large $M_1$, and interpolate with care because pressure ratio is quadratic in $M_1$.
+- **Lab connection:** the shock explorer and interactive equations implement these same formulas live, so every slider position can be verified against the table.
+</Synthesis>

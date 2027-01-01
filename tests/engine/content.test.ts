@@ -12,9 +12,9 @@ const REQUIRED_TAGS = ['Definition', 'Why', 'Derivation', 'WorkedExample', 'Coun
 const TRACKS = new Set(['opening', 'intuition', 'rigor', 'example', 'misconception', 'research', 'recall', 'synthesis', 'revision']);
 
 describe('curriculum manifests', () => {
-  it('catalogues all 74 works with non-empty TOCs', () => {
-    expect(curriculum.bookCount).toBe(74);
-    expect(library.books).toHaveLength(74);
+  it('catalogues all 75 works with non-empty TOCs', () => {
+    expect(curriculum.bookCount).toBe(75);
+    expect(library.books).toHaveLength(75);
     for (const book of library.books) {
       expect(book.toc.length).toBeGreaterThan(0);
       expect(book.stats.totalNodes).toBeGreaterThan(0);
@@ -22,14 +22,14 @@ describe('curriculum manifests', () => {
       const dir = path.join(ROOT, 'src/content/books', book.id, 'manifest.json');
       expect(fs.existsSync(dir)).toBe(true);
     }
-    expect(curriculum.totals.nodes).toBe(7012);
-    expect(curriculum.totals.pages).toBe(40797);
+    expect(curriculum.totals.nodes).toBe(7342);
+    expect(curriculum.totals.pages).toBe(41928);
   });
 
-  it('has 91 implemented modules mapped to real TOC nodes', () => {
-    expect(library.modules).toHaveLength(91);
+  it('has 116 implemented modules mapped to real TOC nodes', () => {
+    expect(library.modules).toHaveLength(116);
     const implementedBooks = new Set(library.modules.map((m: { bookId: string }) => m.bookId));
-    expect(implementedBooks.size).toBe(74);
+    expect(implementedBooks.size).toBe(75);
     for (const mod of library.modules) {
       expect(mod.coveredNodeIds.length).toBeGreaterThan(0);
       const book = library.books.find((b: { id: string }) => b.id === mod.bookId);
@@ -61,7 +61,7 @@ function countDescendants(nodes: { children?: unknown[] }[]): number {
 describe('chapter metadata and MDX', () => {
   it('every module has the required metadata, narration and deep chapter sections', () => {
     const exerciseIds = new Set<string>();
-    const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
+    const builtInWidgets = ['ActionExplorer', 'VariationalExplorer', 'MultivariableExplorer', 'AerodynamicsExplorer', 'LorentzExplorer', 'EnergyLab', 'VectorFieldExplorer', 'DoubleSlitExplorer', 'LandauerExplorer', 'ReversibleGateLab', 'EquivalencePrincipleLab', 'WavefunctionExplorer', 'BlochSphere3D', 'QuantumCircuitLab', 'CorrespondenceExplorer', 'VectorExplorer', 'MatrixTransformer', 'CalculatorWorkbench', 'DistributionExplorer', 'BayesExplorer', 'GradientDescentLab'];
     for (const mod of library.modules) {
       // meta completeness
       expect(mod.title.length).toBeGreaterThan(5);
@@ -114,7 +114,7 @@ describe('chapter metadata and MDX', () => {
       // Why levels: 4 depth levels
       expect((mdx.match(/<WhyLevel\b/g) ?? []).length).toBeGreaterThanOrEqual(4);
     }
-    expect(exerciseIds.size).toBe(352);
+    expect(exerciseIds.size).toBe(452);
   });
 
   it('every narration script is complete, spoken-language, and has active recall + controls', () => {

@@ -1,0 +1,371 @@
+export const troposphereSteps = [
+  {
+    op: 'Start from hydrostatic balance and substitute the ideal gas law',
+    from: String.raw`\frac{dp}{dh} = -\rho g_0,\qquad p = \rho R T`,
+    to: String.raw`\frac{dp}{dh} = -\frac{p g_0}{R T}`,
+    why: String.raw`Hydrostatic balance says that pressure falls with height at a rate set by the weight of a unit volume of air, $\rho g_0$. The ideal gas law gives $\rho = p/(RT)$, so the unknown density can be replaced by pressure and temperature. This step assumes dry air of constant composition, a constant standard gravity $g_0 = 32.174\ \mathrm{ft/s^2}$, and the geopotential height coordinate $h$.`,
+    identity: String.raw`p = \rho R T,\qquad g_0 = 32.174\ \mathrm{ft/s^2}`,
+  },
+  {
+    op: 'Separate the variables p and h',
+    from: String.raw`\frac{dp}{dh} = -\frac{p g_0}{R T}`,
+    to: String.raw`\frac{dp}{p} = -\frac{g_0}{R}\,\frac{dh}{T}`,
+    why: String.raw`Divide both sides by $p$ and multiply by $dh$. Pressure is now isolated on the left and height on the right, except that the temperature $T$ still depends on height. The next step removes that dependence using the tropospheric lapse law.`,
+  },
+  {
+    op: 'Use the linear temperature lapse to replace dh',
+    from: String.raw`T = T_0 - a h,\qquad dT = -a\,dh`,
+    to: String.raw`\frac{dp}{p} = \frac{g_0}{a R}\,\frac{dT}{T}`,
+    why: String.raw`In the troposphere the temperature decreases linearly with height at $a = 0.00356616\ ^\circ\mathrm{R/ft}$. Differentiating gives $dT = -a\,dh$, so $dh/T = -dT/(aT)$. Substituting this into the separated equation reverses the sign and collects the constants into the group $g_0/(aR)$.`,
+    identity: String.raw`a = 0.00356616\ ^\circ\mathrm{R/ft} = 0.0065\ \mathrm{K/m}`,
+  },
+  {
+    op: 'Integrate from sea level to altitude h',
+    from: String.raw`\int_{p_0}^{p}\frac{dp'}{p'} = \frac{g_0}{aR}\int_{T_0}^{T}\frac{dT'}{T'}`,
+    to: String.raw`\ln\frac{p}{p_0} = \frac{g_0}{aR}\ln\frac{T}{T_0}`,
+    why: String.raw`Both integrands are logarithmic derivatives, so each integral produces a natural logarithm. The lower limits are the standard sea-level state $(p_0, T_0)$ and the upper limits are the state at height $h$. Temperature stays positive throughout the troposphere, so the logarithm is well defined.`,
+    identity: String.raw`\int \frac{dx}{x} = \ln x + C`,
+  },
+  {
+    op: 'Exponentiate and insert English engineering constants',
+    from: String.raw`\ln\frac{p}{p_0} = \frac{g_0}{aR}\ln\frac{T}{T_0}`,
+    to: String.raw`p = p_0\left(\frac{T}{T_0}\right)^{g_0/(aR)},\qquad \frac{g_0}{aR} \approx 5.256`,
+    why: String.raw`Exponentiating both sides turns the logarithm of a ratio into the ratio itself, raised to the constant exponent. Using $g_0 = 32.174\ \mathrm{ft/s^2}$, $a = 0.00356616\ ^\circ\mathrm{R/ft}$, and $R = 1716.5\ \mathrm{ft\cdot lb/(slug\cdot{}^\circ R)}$ gives $g_0/(aR) = 5.256$. With $p_0 = 2116.2\ \mathrm{lb/ft^2}$ and $T_0 = 518.67\ ^\circ\mathrm{R}$, this is the working pressure law of Appendix E below 36,089 ft.`,
+    geometry: String.raw`On a plot of $\ln p$ against $\ln T$, the troposphere is a straight line of slope $5.256$. Because $T$ itself falls linearly with height, pressure is a power law in height, not a simple exponential.`,
+  },
+];
+
+The appendices of an aerodynamics text are not afterthoughts. They are the numerical reference frame that lets two engineers, two wind tunnels, or two flight-test campaigns compare results. Appendix E does for the English engineering system what Appendix D does for SI: it tabulates the International Standard Atmosphere as functions of altitude. The physical model is identical. Only the bookkeeping changes, from metres, kelvin, pascals, and kilograms per cubic metre to feet, degrees Rankine, pounds-force per square foot, and slugs per cubic foot.
+
+That change of units is harder than it looks. Pressure in lb/ft² is a force per area built from pounds-force, while density in slug/ft³ uses a mass unit that most readers meet only in engineering mechanics. Temperature in degrees Rankine has the same degree size as Fahrenheit but begins at absolute zero. A calculation that mixes pounds-mass with slugs, or converts kelvin by multiplying by 1.8 after adding an offset, produces numbers that look plausible and are wrong by tens of percent.
+
+This appendix lesson builds the English-unit standard atmosphere from the same two physical ingredients used everywhere in the book: hydrostatic balance and the ideal gas law. It converts the sea-level constants carefully, derives the tropospheric power law and the stratospheric exponential law, and then puts the numbers to work in two live calculators and a laboratory explorer. By the end you should be able to read a row of Appendix E, reproduce it from a formula, and decide whether a converted value is consistent.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), Appendix E, p. 1096.</SourceRef>
+
+<PrereqNote>
+You need the ideal gas relation $p=\rho R T$, the hydrostatic equation $dp=-\rho g\,dh$, and the calculus of separation of variables, including $\int dx/x=\ln x$. You should be comfortable with scientific notation and with converting between SI and English units. The lesson recalls the engineering-unit definitions from the start, but it assumes you have met pounds-force and can follow a piecewise function. Appendix D covers the same atmosphere in SI; this appendix is its English-unit twin.
+</PrereqNote>
+
+## 1. What the standard atmosphere is, and why Appendix E exists
+
+A standard atmosphere is a defined reference profile, not a weather report. It specifies temperature, pressure, density, viscosity, speed of sound, and other properties as unique functions of altitude, assuming dry air, a fixed molecular composition, hydrostatic equilibrium, and a prescribed sequence of temperature gradients. The profile most used in aerodynamics descends from the 1976 U.S. Standard Atmosphere and its international counterpart ISO 2533. Appendix E presents that profile in the English engineering units still common in aircraft performance, wind-tunnel reports, and legacy flight data.
+
+Altitude in these tables is **geopotential altitude**, a coordinate that absorbs the slow decrease of gravitational acceleration with height. If $z$ is geometric altitude above mean sea level and $r_0$ is an effective Earth radius, geopotential altitude is $H=r_0 z/(r_0+z)$. Near the tropopause the difference is only about 62 ft, but keeping the definition clear matters when you compare a GPS geometric altitude with a barometric or tabulated altitude. All formulas below use the symbol $h$ for geopotential altitude in feet, matching Appendix E.
+
+<Definition term="Standard atmosphere in English engineering units" symbol="T_0 = 518.67\ ^\circ\mathrm{R},\quad p_0 = 2116.2\ \mathrm{lb/ft^2},\quad \rho_0 = 2.3769\times 10^{-3}\ \mathrm{slug/ft^3}">
+The reference dry-air atmosphere begins at sea level with temperature $T_0 = 518.67\ ^\circ\mathrm{R}$ (288.15 K), pressure $p_0 = 2116.2\ \mathrm{lb/ft^2}$ (101,325 Pa), and density $\rho_0 = 2.3769\times 10^{-3}\ \mathrm{slug/ft^3}$ (1.225 kg/m³). Above sea level, temperature is prescribed layer by layer and pressure and density follow from hydrostatic balance and the ideal gas law. The model is a definition with exact convention values; real days differ from it by wind, humidity, and temperature anomalies.
+</Definition>
+
+The appendices tabulate the model at regular altitude intervals. To use the table intelligently you need three things: the sea-level constants, the two lowest layer laws, and a reliable conversion path between SI and English units. The layers above 20 km follow the same ideas, with alternating linear-lapse and isothermal segments, but almost all aircraft and low-speed wind-tunnel work lives in the first two layers.
+
+## 2. English engineering units and exact conversion routes
+
+The English engineering system used in aerodynamics is a coherent foot-pound-force-second system. Mass is measured in **slugs**, where one slug is the mass that accelerates at 1 ft/s² under a force of 1 lbf. Force is measured in **pounds-force**, density in slugs per cubic foot, pressure in pounds-force per square foot, and absolute temperature in **degrees Rankine**. One degree Rankine has the same size as one degree Fahrenheit, and 0 °R is absolute zero, so $T({}^\circ\mathrm{R}) = T({}^\circ\mathrm{F}) + 459.67 = \tfrac{9}{5}T(\mathrm{K})$.
+
+| Quantity | SI reference | English equivalent | Defining link |
+|---|---|---|---|
+| Length | 1 m | 3.28084 ft | 1 ft = 0.3048 m exactly |
+| Mass | 1 kg | 0.0685218 slug | 1 slug = 14.5939 kg |
+| Force | 1 N | 0.224809 lbf | 1 lbf = 4.44822 N |
+| Pressure | 1 Pa | $2.08854\times 10^{-2}$ lb/ft² | 1 lb/ft² = 47.8803 Pa |
+| Density | 1 kg/m³ | $1.94032\times 10^{-3}$ slug/ft³ | 1 slug/ft³ = 515.379 kg/m³ |
+| Temperature | 288.15 K | 518.67 °R | $T({}^\circ\mathrm{R}) = 1.8\,T(\mathrm{K})$ |
+| Gas constant | 287.05 J/(kg·K) | 1716.5 ft·lb/(slug·°R) | $R = 287.05/(0.3048^2)\times 5/9$ |
+| Gravity | 9.80665 m/s² | 32.174 ft/s² | $1\ \mathrm{m} = 3.28084\ \mathrm{ft}$ |
+
+The conversion of temperature is subtle because the kelvin and Rankine scales are absolute, but the numerical ratio is 9/5. A temperature of 288.15 K is not 288.15 °R plus something; it is $288.15\times 9/5 = 518.67\ ^\circ\mathrm{R}$. Degrees Fahrenheit share the Rankine degree size but set zero at the freezing point of brine, so $T({}^\circ\mathrm{F}) = T({}^\circ\mathrm{R}) - 459.67$. Thus sea level at 518.67 °R is 59 °F, a mild day. The temperature interval 1 K is 1.8 °R; only the absolute values carry the offset through Fahrenheit.
+
+<Intuition>
+Think of the atmosphere as a stack of air bricks resting on the ground. Each layer carries the weight of everything above it, so pressure grows with depth in the stack. Near the surface the stack weighs 2116.2 lbf on every square foot, which is 14.696 lbf on every square inch: enough to balance a column of mercury about 29.92 inches tall. The slug is the mass for which that force unit produces an acceleration of 1 ft/s², and the Rankine degree is a Fahrenheit-sized step measured from absolute zero. Because temperature falls with height in the troposphere, pressure drops a little faster than a pure exponential at low altitude.
+</Intuition>
+
+<Definition term="English engineering units" symbol="1\ \mathrm{lbf} = 1\ \mathrm{slug\cdot ft/s^2},\quad T({}^\circ\mathrm{R}) = \tfrac{9}{5}T(\mathrm{K})">
+English engineering units express mass in slugs, force in pounds-force, pressure in lb/ft², density in slug/ft³, and absolute temperature in degrees Rankine. The pound-force and slug are tied by Newton's second law with $g_c = 1\ \mathrm{slug\cdot ft/(lbf\cdot s^2)}$, so a mass of 1 slug weighs 32.174 lbf where standard gravity acts. A pound-mass is not a slug: 1 slug equals about 32.174 lbm. Absolute temperatures convert by a ratio, $1\ \mathrm{K} = 1.8\ ^\circ\mathrm{R}$, while gauge and Fahrenheit scales add offsets.
+</Definition>
+
+For the air itself, the specific gas constant is $R = 1716.5\ \mathrm{ft\cdot lb/(slug\cdot{}^\circ R)}$; many tables round it to 1716. The exact conversion of 287.05 J/(kg·K) is 1716.54, so the difference is less than one part in three thousand. The ratio of specific heats is $\gamma = 1.4$, and the speed of sound at sea level is $a_0=\sqrt{\gamma R T_0}=1116.4\ \mathrm{ft/s}$, which equals 661.5 knots. One knot is 1.68781 ft/s, a conversion worth memorizing because airspeeds and wind speeds are commonly reported in knots while the atmosphere tables are in feet.
+
+## 3. From hydrostatic balance to the troposphere law
+
+The lowest layer of the standard atmosphere is the troposphere, extending from sea level to the tropopause at 11 km, or 36,089 ft geopotential. In this layer the prescribed temperature decreases linearly with height at the lapse rate $a = 0.00356616\ ^\circ\mathrm{R/ft}$. The exact value 0.00356616 is the SI lapse rate 6.5 K/km converted by multiplying by 1.8 and by 0.3048: 0.0065 × 1.8 × 0.3048 = 0.00356616.
+
+<Definition term="Tropospheric lapse law" symbol="T = T_0 - a h,\quad p = p_0\left(\frac{T}{T_0}\right)^{g_0/(aR)}">
+For $0\le h\le 36{,}089\ \mathrm{ft}$, the standard temperature is $T(h)=518.67-0.00356616\,h$ in °R. Pressure follows $p(h)=2116.2\,(T/518.67)^{5.256}$ in lb/ft², and density is $\rho=p/(RT)$ with $R=1716.5\ \mathrm{ft\cdot lb/(slug\cdot{}^\circ R)}$. At the top of the layer the temperature is 389.97 °R (216.65 K) and the pressure is 472.7 lb/ft² (22.63 kPa).
+</Definition>
+
+<Derivation title="Why the troposphere has a power-law pressure profile" steps={troposphereSteps} />
+
+The derivation is short because each assumption is transparent. Hydrostatic balance assumes the air is at rest and that pressure changes only because it supports the weight above. The ideal gas law assumes a perfect gas of constant molecular weight. The constant lapse rate is a definition of the model, chosen to fit the average decrease of temperature observed in the lower atmosphere. None of these steps requires the weather; the result is a reference profile.
+
+At the default values you should carry three numbers: the temperature at 36,089 ft is 389.97 °R, the pressure there is 472.7 lb/ft², and the density is $7.06\times 10^{-4}\ \mathrm{slug/ft^3}$. The pressure ratio across the troposphere is $472.7/2116.2 = 0.2234$, so about 78 percent of the standard atmosphere's mass lies below the tropopause. That large mass is the reason the power law differs visibly from an exponential. Density falls by a larger factor than pressure because temperature also falls: from sea level to the tropopause, density drops from $2.377\times 10^{-3}$ to $7.06\times 10^{-4}\ \mathrm{slug/ft^3}$, a factor of about 3.37, while pressure falls by 4.48.
+
+## 4. The isothermal lower stratosphere
+
+Above 36,089 ft the standard temperature stops falling. From 11 km to 20 km, or 36,089 ft to 65,617 ft, the prescribed temperature is constant at 389.97 °R. The layer is isothermal, and hydrostatic balance can be integrated directly because $T$ no longer depends on height.
+
+Starting from $dp/p = -g_0\,dh/(RT_{11})$ and holding $T=T_{11}$ constant, integration between the tropopause state $(p_{11},h_{11})$ and an altitude $h$ gives
+
+$$
+\ln\frac{p}{p_{11}} = -\frac{g_0(h-h_{11})}{R T_{11}},
+\qquad
+p = p_{11}\exp\!\left[-\frac{g_0(h-h_{11})}{R T_{11}}\right].
+$$
+
+The group $H_s = R T_{11}/g_0$ is the **scale height**. With $R=1716.5\ \mathrm{ft\cdot lb/(slug\cdot{}^\circ R)}$, $T_{11}=389.97\ ^\circ\mathrm{R}$, and $g_0=32.174\ \mathrm{ft/s^2}$, it equals about 20,800 ft. Every 20,800 ft above the tropopause, pressure and density are multiplied by $e^{-1}\approx 0.368$. At 65,617 ft the exponential factor is $\exp(-29528/20806)=0.242$, so pressure falls to $472.7\times 0.242=114.3\ \mathrm{lb/ft^2}$ and density to $1.71\times 10^{-4}\ \mathrm{slug/ft^3}$. At 20 km the SI explorer reads 5.475 kPa and 0.0880 kg/m³; converting gives 114.3 lb/ft² and $1.71\times 10^{-4}\ \mathrm{slug/ft^3}$, the same numbers within rounding.
+
+<Rigor>
+The standard atmosphere is a piecewise-defined function of geopotential altitude. Below 36,089 ft it uses the linear lapse law with $a=0.00356616\ ^\circ\mathrm{R/ft}$; between 36,089 ft and 65,617 ft it uses constant temperature 389.97 °R; higher layers alternate positive lapse, isothermal, and negative lapse segments out to 86 km (about 282,000 ft). Pressure and temperature are continuous at each layer boundary because the integration constants are fixed by matching the state at the top of the previous layer. Density is then fixed by $\rho=p/(RT)$ and is continuous as well. The assumptions are dry air with constant gas constant $R$, hydrostatic equilibrium with constant standard gravity in geopotential coordinates, and a temperature profile chosen from climatological averages rather than from local measurements. The model says nothing about wind, humidity, turbulence, or day-to-day variability, and it becomes inaccurate above roughly 86 km where molecular weight varies and continuum assumptions weaken.
+</Rigor>
+
+Higher layers follow the same pattern: temperature rises at 1 K/km from 20 km to 32 km, at 2.8 K/km from 32 km to 47 km, is again constant from 47 km to 51 km, and rises further through the upper stratosphere. Appendix E lists the resulting values in feet, so you rarely need to integrate these layers by hand.
+
+## 5. Interactive lab: read the SI explorer, then convert to English units
+
+The atmosphere explorer below works in SI units because it is shared with the rest of the aerodynamics book. Use it as the measurement source and perform the Appendix E conversion yourself. Set the altitude slider, read the temperature in kelvin, the pressure in kilopascals, the density in kilograms per cubic metre, and the speed of sound in metres per second, then check your English values with the two live calculators that follow.
+
+<AerodynamicsExplorer mode="atmosphere" title="Standard atmosphere: SI to English engineering units" subtitle="Set altitude in kilometres, read the ISA state in SI, then convert temperature, pressure and density to English engineering units with the conversion formulas below." />
+
+Move the **Altitude h** slider from 0 to 20 km. At the default 5 km the panel shows 255.65 K, 54.02 kPa, 0.7361 kg/m³, and 320.5 m/s. Converting with the factors above gives $255.65\times 9/5 = 460.17\ ^\circ\mathrm{R}$, $54{,}019.5/47.8803 = 1128.2\ \mathrm{lb/ft^2}$, and $0.7361/515.379 = 1.428\times 10^{-3}\ \mathrm{slug/ft^3}$. The altitude is $5000/0.3048 = 16{,}404\ \mathrm{ft}$. Notice that 460.17 °R is only 0.5 °F above freezing, a useful sanity check on the Rankine conversion. Now raise the slider to 11 km: temperature reaches 216.65 K or 389.97 °R and then stays flat as you continue to 20 km, while pressure keeps falling from 22.63 kPa to 5.475 kPa. The slope change at 11 km is the tropopause; the pressure does not develop a kink because pressure is continuous across the boundary. The **Pressure altitude** readout returns the chosen altitude whenever the pressure matches the standard profile, which confirms that the cookie-cutter profile is self-consistent.
+
+The first live equation computes the English-unit atmosphere directly from geopotential altitude in feet. Drag the slider across the tropopause at 36,089 ft and watch the layer label change while temperature and pressure remain continuous. Compare its readouts with the explorer at the same physical altitude: the explorer takes kilometres, so divide feet by 3280.84 or multiply by 0.3048 and divide by 1000. Small differences in the last digit come from rounding $R$ and the lapse rate.
+
+<InteractiveEquation
+  title="Standard atmosphere in English units from altitude in feet"
+  formula={String.raw`T=\begin{cases}518.67-0.00356616\,h, & h\le 36089\ \mathrm{ft}\\ 389.97, & h\gt 36089\ \mathrm{ft}\end{cases},\qquad p=2116.2\left(\frac{T}{518.67}\right)^{5.256}\ \mathrm{lb/ft^2},\qquad \rho=\frac{p}{1716.5\,T}`}
+  symbols={[
+    { symbol: 'h', label: 'Geopotential altitude', meaning: 'Slider altitude in feet. The troposphere ends at 36,089 ft and the isothermal lower stratosphere continues to 65,617 ft; the slider stops just below 20 km.' },
+    { symbol: 'T', label: 'Temperature', meaning: 'Degrees Rankine above absolute zero. The lapse rate is 0.00356616 °R per foot below the tropopause; above it temperature is held at 389.97 °R.' },
+    { symbol: 'p', label: 'Static pressure', meaning: 'Pounds-force per square foot. In the troposphere pressure follows the power law; above 36,089 ft it decays exponentially from 472.7 lb/ft².' },
+    { symbol: '\\rho', label: 'Density', meaning: 'Slugs per cubic foot, obtained from the ideal gas law p = ρRT with R = 1716.5 ft·lb/(slug·°R).' },
+  ]}
+  controls={[
+    { key: 'h', label: 'Altitude h (ft)', min: 0, max: 65600, step: 100, defaultValue: 30000 },
+  ]}
+  readout={(v) => {
+    const h = v.h;
+    const h11 = 36089;
+    let T;
+    let p;
+    if (h <= h11) {
+      T = 518.67 - 0.00356616 * h;
+      p = 2116.2 * Math.pow(T / 518.67, 5.256);
+    } else {
+      T = 389.97;
+      const p11 = 2116.2 * Math.pow(389.97 / 518.67, 5.256);
+      p = p11 * Math.exp(-32.174 * (h - h11) / (1716.5 * 389.97));
+    }
+    const rho = p / (1716.5 * T);
+    const a = Math.sqrt(1.4 * 1716.5 * T);
+    const layer = h <= h11 ? 'Troposphere: T falls 0.00356616 °R per ft' : 'Isothermal lower stratosphere: T constant';
+    return [
+      { label: 'Temperature T', value: `${T.toFixed(2)} °R = ${(T / 1.8).toFixed(2)} K = ${(T - 459.67).toFixed(1)} °F`, tone: 'accent' },
+      { label: 'Pressure p', value: `${p.toFixed(1)} lb/ft² = ${(p / 144).toFixed(3)} psi = ${(p * 47.8803 / 1000).toFixed(2)} kPa` },
+      { label: 'Density ρ', value: `${rho.toExponential(4)} slug/ft³ = ${(rho * 515.379).toFixed(4)} kg/m³`, tone: 'green' },
+      { label: 'Speed of sound a', value: `${a.toFixed(1)} ft/s = ${(a * 0.3048).toFixed(1)} m/s` },
+      { label: 'Altitude in SI', value: `${(h * 0.3048).toFixed(0)} m = ${(h / 3280.84).toFixed(2)} km` },
+      { label: 'Layer', value: layer, tone: h <= h11 ? 'accent' : 'green' },
+    ];
+  }}
+  note="At the default 30,000 ft the troposphere law gives T = 411.69 °R (228.71 K, −47.98 °F), p = 628.4 lb/ft² (4.364 psi, 30.09 kPa), rho = 8.893×10⁻⁴ slug/ft³, and a = 994.6 ft/s. Drag toward 36,089 ft to see T reach 389.97 °R and p reach 472.7 lb/ft²; beyond that point T freezes while p continues to fall exponentially. At 65,617 ft the pressure is about 114.3 lb/ft²."
+/>
+
+The second calculator treats conversions themselves as the object of study and adds an equation-of-state check. It lets you choose a temperature in °R, a pressure in lb/ft², and a density in slug/ft³ independently, then reports their SI partners and the ratio $p/(\rho R T)$. A physically consistent air state returns 1.000. If you move only the temperature slider, the ratio drifts away from one because the three sliders are then describing an impossible combination; that is the point.
+
+<InteractiveEquation
+  title="English-to-SI conversions and the ideal gas consistency check"
+  formula={String.raw`T_{\mathrm{K}}=\tfrac{5}{9}T_{^\circ\mathrm{R}},\qquad p_{\mathrm{Pa}}=47.8803\,p_{\mathrm{lb/ft^2}},\qquad \rho_{\mathrm{kg/m^3}}=515.379\,\rho_{\mathrm{slug/ft^3}},\qquad \frac{p}{\rho R T}=1`}
+  symbols={[
+    { symbol: 'T', label: 'Temperature', meaning: 'Set in degrees Rankine. Five ninths of the Rankine value is kelvin; subtracting 459.67 gives degrees Fahrenheit.' },
+    { symbol: 'p', label: 'Pressure', meaning: 'Set in pounds-force per square foot. One psi equals 144 lb/ft², so 2116.2 lb/ft² is 14.696 psi.' },
+    { symbol: '\\rho', label: 'Density', meaning: 'Set in slugs per cubic foot (the slider shows thousandths of a slug per cubic foot). One slug/ft³ equals 515.379 kg/m³.' },
+    { symbol: 'p/(\\rho R T)', label: 'Ideal gas check', meaning: 'The ratio of pressure to density times R times temperature. It equals 1.000 when the three sliders describe the same sample of air with R = 1716.5 ft·lb/(slug·°R).' },
+  ]}
+  controls={[
+    { key: 'T_R', label: 'Temperature T (°R)', min: 390, max: 600, step: 0.5, defaultValue: 518.67 },
+    { key: 'p_psf', label: 'Pressure p (lb/ft²)', min: 100, max: 2200, step: 1, defaultValue: 2116.2 },
+    { key: 'rho_milli', label: 'Density ρ (10⁻³ slug/ft³)', min: 0.2, max: 2.6, step: 0.005, defaultValue: 2.3769 },
+  ]}
+  readout={(v) => {
+    const T = v.T_R;
+    const p = v.p_psf;
+    const rho = v.rho_milli * 1e-3;
+    const TK = (5 / 9) * T;
+    const TF = T - 459.67;
+    const pPa = p * 47.8803;
+    const psi = p / 144;
+    const rhoSI = rho * 515.379;
+    const a = Math.sqrt(1.4 * 1716.5 * T);
+    const residual = p / (rho * 1716.5 * T);
+    const consistent = Math.abs(residual - 1) < 0.005;
+    return [
+      { label: 'Temperature', value: `${T.toFixed(2)} °R = ${TK.toFixed(2)} K = ${TF.toFixed(1)} °F`, tone: 'accent' },
+      { label: 'Pressure', value: `${p.toFixed(1)} lb/ft² = ${pPa.toFixed(0)} Pa = ${psi.toFixed(3)} psi` },
+      { label: 'Density', value: `${rho.toExponential(4)} slug/ft³ = ${rhoSI.toFixed(4)} kg/m³`, tone: 'green' },
+      { label: 'Speed of sound a', value: `${a.toFixed(1)} ft/s = ${(a * 0.3048).toFixed(1)} m/s` },
+      { label: 'Ideal gas check p/(ρRT)', value: consistent ? `${residual.toFixed(3)} — consistent` : `${residual.toFixed(3)} — sliders describe inconsistent air`, tone: consistent ? 'green' : 'red' },
+    ];
+  }}
+  note="At the sea-level defaults the readout gives 288.15 K, 59.0 °F, 101,324 Pa, 14.696 psi, 1.225 kg/m³, and an ideal-gas ratio of 1.000. Now leave pressure and density fixed while lowering temperature toward 390 °R: the ratio rises above one, because cool air at the same pressure must be denser. To restore consistency at 30,000 ft, enter 411.69 °R, 628.4 lb/ft², and 8.893×10⁻⁴ slug/ft³ (slider 0.8893)."
+/>
+
+## 6. Worked example: the state of the air at 30,000 ft
+
+A business jet reports a pressure altitude of 30,000 ft on a standard day. Find the temperature in °R and °F, the pressure in lb/ft² and psi, the density in slug/ft³, the speed of sound in ft/s, and check the result against the SI atmosphere in the explorer.
+
+<WorkedExample title="Standard-day properties at 30,000 ft in English units" difficulty="Standard">
+
+The altitude is below 36,089 ft, so the troposphere law applies and no layer matching is needed.
+
+<Step n={1} title="Compute the temperature">
+$T = 518.67 - 0.00356616(30{,}000) = 518.67 - 106.98 = 411.69\ ^\circ\mathrm{R}$. In kelvin this is $411.69\times 5/9 = 228.71\ \mathrm{K}$, and in Fahrenheit $411.69 - 459.67 = -47.98\ ^\circ\mathrm{F}$. The air is cold but far above the tropopause temperature of 389.97 °R.
+</Step>
+
+<Step n={2} title="Compute the pressure with the power law">
+First form the temperature ratio: $T/T_0 = 411.685/518.67 = 0.79373$. Raise it to the exponent 5.256: $\ln(0.79373) = -0.23101$, so the logarithm of the power is $5.256\times(-0.23101) = -1.2142$, and the power itself is $e^{-1.2142}=0.2970$. Multiplying by $p_0 = 2116.2\ \mathrm{lb/ft^2}$ gives $p = 628.4\ \mathrm{lb/ft^2}$. Dividing by 144 gives 4.364 psi, and multiplying by 47.8803 gives 30.09 kPa.
+</Step>
+
+<Step n={3} title="Compute the density and speed of sound">
+Density is $\rho = p/(RT) = 628.4/(1716.5\times 411.69) = 628.4/706{,}660 = 8.893\times 10^{-4}\ \mathrm{slug/ft^3}$, which converts to $0.4583\ \mathrm{kg/m^3}$ by multiplying by 515.379. The speed of sound is $a=\sqrt{\gamma R T}=\sqrt{1.4\times 1716.5\times 411.69} = \sqrt{989{,}270} = 994.6\ \mathrm{ft/s}$, or 303.2 m/s.
+</Step>
+
+<Step n={4} title="Cross-check against the SI atmosphere">
+Altitude 30,000 ft equals $30{,}000\times 0.3048 = 9144\ \mathrm{m} = 9.144\ \mathrm{km}$. Set the explorer to 9.144 km and it reports 228.71 K, 30.09 kPa, 0.4583 kg/m³, and 303.2 m/s. Converting the explorer's pressure gives $30{,}089/47.8803 = 628.4\ \mathrm{lb/ft^2}$ and its density gives $0.4583/515.379 = 8.89\times 10^{-4}\ \mathrm{slug/ft^3}$. The agreement confirms that Appendix E and Appendix D describe the same atmosphere, and that the small last-digit differences come only from rounding the gas constant.
+</Step>
+
+</WorkedExample>
+
+## 7. Where extrapolation and unit mistakes fail
+
+The strongest errors in standard-atmosphere calculations are not arithmetic slips; they are applying the right formula outside its layer or converting units with the wrong rule. The counterexample below shows what happens when the troposphere law is pushed past 36,089 ft.
+
+<Counterexample title="Extrapolating the troposphere formula above the tropopause">
+At 65,617 ft the true standard temperature is 389.97 °R and the true pressure is 114.3 lb/ft². Blindly continuing $T=518.67-0.00356616h$ gives $T=518.67-234.0=284.67\ ^\circ\mathrm{R}$, a value 27 percent below the model's own tropopause temperature, and $p=2116.2\,(284.67/518.67)^{5.256}=90.4\ \mathrm{lb/ft^2}$, about 21 percent below the correct 114.3 lb/ft². Push the same formula to 150,000 ft and it predicts $-16.3\ ^\circ\mathrm{R}$, a temperature below absolute zero. A linear temperature profile cannot be allowed to cross zero; the piecewise definition of the standard atmosphere exists precisely to prevent that unphysical extrapolation.
+</Counterexample>
+
+<Misconception belief="Because pressure is in pounds per square foot, you can convert it to pascals by the same factor as a pound-mass, and you can convert degrees Rankine to kelvin by subtracting 459.67.">
+Pressure is a force per area. Pounds per square foot uses pounds-force, so the conversion is $1\ \mathrm{lb/ft^2}=47.8803\ \mathrm{Pa}$, not 0.4536 or 0.0929. A pound-force is 4.44822 N and a square foot is 0.092903 m², so dividing 4.44822 by 0.092903 returns 47.8803 Pa. Temperature is similarly split into two operations. Degrees Rankine are absolute, so the conversion to kelvin is a pure ratio, $T(\mathrm{K}) = (5/9)T({}^\circ\mathrm{R})$: 518.67 °R is 288.15 K. Subtracting 459.67 converts Rankine to Fahrenheit, giving 59 °F at sea level, not kelvin. The offset belongs only to the Fahrenheit scale.
+</Misconception>
+
+The same care applies to the slug. A slug is not a pound-mass. One slug is 14.5939 kg, while one pound-mass is 0.453592 kg, so 1 slug is about 32.174 lbm. If you convert a density from kg/m³ by dividing by 14.5939 instead of 515.379, the answer is low by a factor of 32.174 and the resulting lift or drag force will be wrong by the same factor. Always ask whether the quantity carries a pound-force or a slug before choosing a factor.
+
+## 8. Why the layered profile has the shape it does
+
+<Why question="Why does the standard atmosphere switch from a power law to an exponential, and why does density fall faster than pressure with altitude?">
+  <WhyLevel title="Intuition" depth={1}>
+    Air near the ground is compressed by the weight above it, so it is dense. Rising parcels expand and cool, which is why temperature decreases with height in the troposphere. Pressure falls because the column of air above shrinks. Density falls for two reasons at once in the troposphere: pressure drops and temperature drops. The ideal gas law divides pressure by temperature; pressure falls by a factor of 4.48 while temperature falls only by a factor of 1.33, so density falls by the ratio 3.37. Above the tropopause the temperature stops changing, so density and pressure must fall together, and each layer of a fixed-temperature gas supports less weight exponentially.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    Hydrostatic balance and the ideal gas law combine to $dp/p = -g_0\,dh/(RT)$. If $T$ is constant, the right side is a constant times $dh$, and integrating gives an exponential. If $T$ varies linearly, $T=T_0-ah$, then $dT=-a\,dh$ turns the same equation into $dp/p=(g_0/aR)\,dT/T$, whose integral is a logarithm and whose exponential is the power law $(T/T_0)^{g_0/(aR)}$. The exponent 5.256 is the ratio of gravitational to thermal-thermodynamic scales: $g_0/(aR)$. Density inherits both behaviors through $\rho = p/(RT)$; in the troposphere it follows $(T/T_0)^{g_0/(aR)-1}$, a power with exponent 4.256, and in the isothermal layer it follows the same exponential as pressure.
+  </WhyLevel>
+  <WhyLevel title="Formal structure" depth={3}>
+    Using geopotential altitude $H$ absorbs the variation of $g$ with geometric height, so the hydrostatic equation keeps the constant $g_0$ and the solution depends on the prescribed lapse profile $T(H)$ alone. The standard atmosphere is a piecewise-analytic solution with matching conditions at layer interfaces: pressure and density are continuous, and temperature is continuous but its slope changes. In atmospheric thermodynamics the same structure appears through potential temperature and the Brunt–Väisälä frequency; the tropospheric lapse rate of 6.5 K/km sits between the dry adiabatic lapse rate of about 9.8 K/km and the isothermal slope of zero, a stable stratification maintained by radiation, convection, and latent heating. The tabulated layers are fits to climatology, not solutions of a closed dynamical system.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections" depth={4}>
+    In aircraft performance and flight dynamics, the standard atmosphere is a deterministic boundary condition: thrust, lift, drag, and engine mass flow are corrected to standard-day values so that tests at different altitudes and temperatures can be compared. Pressure altitude follows from inverting the pressure law, as in the definition card, and is what a barometric altimeter displays when set to 29.92 inHg; density altitude adds the temperature correction that matters for takeoff distance. In numerical weather prediction and reentry analysis, the standard profile is only a baseline: humidity lowers molecular weight and density, temperature inversions reverse the lapse rate, and gravity varies with latitude and height. The same hydrostatic and ideal-gas machinery is used for other planetary atmospheres with different gas constants, lapse rates, and surface pressures.
+  </WhyLevel>
+</Why>
+
+## 9. Research and engineering connections
+
+<Research>
+The standard atmosphere is the reference against which aerodynamic data are reduced. Wind-tunnel operators convert measured pressure and temperature to density and dynamic pressure, then report Reynolds number based on the model chord; both the SI and English routes must yield the same dimensionless number, so consistent unit conversion is a first-class requirement. Flight-test engineers use the same profile to reduce indicated and calibrated airspeed to equivalent airspeed and to compare climb, cruise, and takeoff performance across days. The 1976 U.S. Standard Atmosphere and ISO 2533 define the reference out to 86 km; above that, extensions and satellite drag models account for temperature and composition changes with solar activity. In trajectory and CFD work, the profile supplies freestream temperature, pressure, and density at the boundary. Real-atmosphere deviations are handled separately: weather reanalysis supplies time-varying profiles, while uncertainty quantification and machine-learned atmospheric emulators attach error bars around the standard profile for vehicle design. Across all of these applications, the underlying physics stays the same: hydrostatic balance and the ideal gas law, evaluated in a consistent unit system.
+</Research>
+
+## 10. Exercises
+
+<Exercise
+  id="aero-appE-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={972.4}
+  tolerance={0.8}
+  unit="lb/ft^2"
+  hints={[
+    'The altitude lies below 36,089 ft, so start with T = 518.67 − 0.00356616 h.',
+    'After finding T, compute the temperature ratio T/T0, raise it to the 5.256 power, and multiply by p0 = 2116.2 lb/ft².',
+  ]}
+  solution={'At $h=20{,}000$ ft the troposphere law gives $T=518.67-0.00356616(20{,}000)=518.67-71.32=447.35\ ^\circ\mathrm{R}$. The ratio is $T/T_0=447.35/518.67=0.86249$. Its logarithm is $-0.14790$; multiplying by 5.256 gives $-0.77736$; exponentiating gives $0.4596$. Therefore $p=2116.2\times 0.4596=972.5\ \mathrm{lb/ft^2}$, or about 972.4 lb/ft² depending on rounding along the way. The density would be $p/(RT)=972.4/(1716.5\times 447.35)=1.266\times 10^{-3}\ \mathrm{slug/ft^3}$, and the speed of sound $1037\ \mathrm{ft/s}$. The SI explorer at 6.096 km shows 46.56 kPa, which converts to the same 972.4 lb/ft².'}
+  wrongAnswers={[
+    { value: 1443, explanation: 'This comes from exponentiating ln(T/T0) by e instead of raising (T/T0) to the 5.256 power, or from treating the layer as a simple linear pressure decrease. In the troposphere pressure follows a power law of temperature.' },
+    { value: 1164, explanation: 'This looks like using the wrong exponent, such as 4.256, the exponent for density rather than pressure. Pressure uses g0/(aR) ≈ 5.256.' },
+    { value: 1021, explanation: 'This is close to the pressure at about 19,000 ft; check that you used 20,000 ft in the lapse term and did not round the temperature to 450 °R before raising it to the power.' },
+  ]}
+>
+On a standard day, find the pressure at a geopotential altitude of 20,000 ft in lb/ft². Give the answer to the nearest tenth.
+</Exercise>
+
+<Exercise
+  id="aero-appE-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Sea-level temperature 518.67 °R equals 288.15 K, and sea-level pressure 2116.2 lb/ft² equals 14.696 psi.',
+    'Converting 518.67 °R to kelvin requires subtracting 459.67, giving 59.0 K.',
+    'A slug is the mass that weighs exactly 1 lbf at standard gravity.',
+    'The specific gas constant of air is 287.05 ft·lb/(slug·°R).',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Subtracting 459.67 converts Rankine to Fahrenheit, and it gives 59.0 °F at sea level, not kelvin. Absolute temperature scales convert by the ratio 9/5, so 518.67 × 5/9 = 288.15 K.',
+    2: 'One slug weighs 32.174 lbf at standard gravity because standard gravity is 32.174 ft/s². The mass that weighs 1 lbf at standard gravity is one pound-mass, about 0.0311 slug.',
+    3: 'The number 287.05 belongs to SI units, J/(kg·K). Converting it to English engineering units gives 1716.5 ft·lb/(slug·°R).',
+  }}
+  hints={[
+    'Check each statement against the definitions in the English engineering units section.',
+    'Remember that 1 psi equals 144 lb/ft² and that absolute temperature scales have no offset between kelvin and Rankine.',
+  ]}
+  solution={'Option A is correct: $288.15\times 9/5=518.67\ ^\circ\mathrm{R}$, and $2116.2/144=14.696$ psi. Option B confuses the Fahrenheit offset with the kelvin-to-Rankine ratio. Option C confuses the slug with the pound-mass; a slug weighs 32.174 lbf at standard gravity. Option D uses the SI numerical value of the gas constant with English-looking units; the English value is 1716.5 ft·lb/(slug·°R).'}
+>
+Which statement about the sea-level constants and units of Appendix E is correct?
+</Exercise>
+
+<Exercise
+  id="aero-appE-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from dp/p = −g0 dh/(RT) and set T equal to the constant tropopause temperature T11.',
+    'Integrate from the tropopause state (h11, p11) to (h, p), then exponentiate both sides.',
+    'Identify the e-folding height Hs = RT11/g0 and check its numerical value, about 20,800 ft.',
+  ]}
+  solution={'In the isothermal layer the temperature is the constant $T_{11}=389.97\\ ^\\circ\\mathrm{R}$. Hydrostatic balance $dp/dh=-\\rho g_0$ combined with $p=\\rho R T_{11}$ gives $dp/dh=-p g_0/(R T_{11})$. Separating variables gives $dp/p=-[g_0/(R T_{11})]\\,dh$. Integrating from the tropopause state $(h_{11},p_{11})=(36{,}089\\ \\mathrm{ft},472.7\\ \\mathrm{lb/ft^2})$ to $(h,p)$ gives $\\ln(p/p_{11})=-g_0(h-h_{11})/(R T_{11})$. Exponentiating yields $p=p_{11}\\exp[-g_0(h-h_{11})/(R T_{11})]$. Since density is $\\rho=p/(R T_{11})$, it obeys the same exponential with the same prefactor divided by $R T_{11}$. The e-folding height is $H_s=RT_{11}/g_0=(1716.5)(389.97)/32.174\\approx 20{,}800\\ \\mathrm{ft}$, so every 20,800 ft above the tropopause multiplies pressure by $e^{-1}$. At $h=65{,}617$ ft the exponent is $-29{,}528/20{,}800=-1.4197$, giving $p=472.7\\,e^{-1.4197}=114.3\\ \\mathrm{lb/ft^2}$, matching Appendix E.'}
+>
+Derive the pressure and density profiles of the isothermal lower stratosphere between 36,089 ft and 65,617 ft, and evaluate the pressure at 65,617 ft.
+</Exercise>
+
+<Exercise
+  id="aero-appE-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.0008893}
+  tolerance={0.000002}
+  unit="slug/ft^3"
+  hints={[
+    'At 30,000 ft the layer is still the troposphere; first find T = 411.69 °R and p = 628.4 lb/ft².',
+    'Use rho = p/(R T) with R = 1716.5 ft·lb/(slug·°R). Check that the answer is near 8.9×10⁻⁴ slug/ft³.',
+  ]}
+  solution={'From the worked example, at 30,000 ft the standard temperature is $T=411.69\\ ^\\circ\\mathrm{R}$ and the pressure is $p=628.4\\ \\mathrm{lb/ft^2}$. The ideal gas law gives $\\rho=p/(RT)=628.4/(1716.5\\times 411.69)=628.4/706{,}660=8.893\\times 10^{-4}\\ \\mathrm{slug/ft^3}$. Multiplying by 515.379 gives $0.4584\\ \\mathrm{kg/m^3}$, consistent with the SI explorer at 9.144 km. The speed of sound at this state is $\\sqrt{1.4\\times 1716.5\\times 411.69}=994.6\\ \\mathrm{ft/s}$. A common error is to divide by $T$ in kelvin while keeping $R$ in English units, which inflates the density by a factor of 1.8.'}
+  wrongAnswers={[
+    { value: 0.0016, explanation: 'This is 1.8 times too large, the signature of dividing by the temperature in kelvin while using the English gas constant. Convert 411.69 °R to 228.71 K only if you also use 287.05 J/(kg·K).' },
+    { value: 0.000494, explanation: 'This is 8.893×10⁻⁴ divided by 1.8, which happens if you multiply the temperature by 9/5 twice or use the wrong direction of the Rankine conversion.' },
+    { value: 0.000628, explanation: 'This is numerically the pressure in lb/ft² divided by 1000, not a density. Use rho = p/(RT) and check the units.' },
+  ]}
+>
+Find the standard-atmosphere density at 30,000 ft in slug/ft³. Give the answer in scientific notation to four significant figures.
+</Exercise>
+
+## 11. Synthesis
+
+Appendix E is a unit-system translation of one physical model. The model begins with hydrostatic balance, $dp/dh=-\rho g_0$, and the ideal gas law, $p=\rho R T$. Where the temperature falls linearly at 0.00356616 °R per foot, these two relations integrate to the tropospheric power laws $T=T_0-ah$ and $p=p_0(T/T_0)^{5.256}$; where the temperature is held at 389.97 °R, they integrate to the exponential of the isothermal lower stratosphere with scale height about 20,800 ft. Density is never integrated separately because $\rho=p/(RT)$ follows algebraically, and the speed of sound follows from $a=\sqrt{\gamma R T}$.
+
+The English engineering version of these formulas uses altitude in feet, temperature in degrees Rankine, pressure in pounds-force per square foot, density in slugs per cubic foot, and $R=1716.5\ \mathrm{ft\cdot lb/(slug\cdot{}^\circ R)}$. The conversion path from SI is exact when the factors are applied to the right quantities: length by 0.3048 m/ft, pressure by 47.8803 Pa per lb/ft², density by 515.379 kg/m³ per slug/ft³, and absolute temperature by the ratio 9/5 with no offset until Fahrenheit. Sea level is 518.67 °R, 2116.2 lb/ft², and $2.377\times 10^{-3}\ \mathrm{slug/ft^3}$; the tropopause at 36,089 ft is 389.97 °R and 472.7 lb/ft²; the lower stratosphere ends at 65,617 ft near 114.3 lb/ft².
+
+<Synthesis title="Appendix E at a glance">
+- **Sea-level constants:** $T_0=518.67\ ^\circ\mathrm{R}$, $p_0=2116.2\ \mathrm{lb/ft^2}$, $\rho_0\approx 2.377\times 10^{-3}\ \mathrm{slug/ft^3}$.
+- **Unit conversions:** $1\ \mathrm{ft}=0.3048\ \mathrm{m}$, $1\ \mathrm{slug}=14.5939\ \mathrm{kg}$, $1\ \mathrm{lb/ft^2}=47.8803\ \mathrm{Pa}$, $1\ \mathrm{slug/ft^3}=515.379\ \mathrm{kg/m^3}$, and $T({}^\circ\mathrm{R})=1.8\,T(\mathrm{K})$.
+- **Troposphere, 0 to 36,089 ft:** $T=518.67-0.00356616h$ and $p=2116.2(T/518.67)^{5.256}$, with $\rho=p/(RT)$.
+- **Lower stratosphere, 36,089 to 65,617 ft:** $T=389.97\ ^\circ\mathrm{R}$ and $p=472.7\exp[-(h-36089)/20800]$.
+- **Consistency checks:** the SI explorer, the ideal-gas ratio $p/(\rho R T)=1$, and continuity of $T$ and $p$ at layer boundaries.
+- **Next steps:** use these standard properties to compute dynamic pressure, Reynolds number, Mach number, and pressure altitude in the compressible-flow chapters; compare with Appendix D for SI and Appendix A for isentropic-flow tables.
+</Synthesis>

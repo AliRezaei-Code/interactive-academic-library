@@ -1,0 +1,258 @@
+{
+  "lectureId": "three-dimensional-incompressible-flow",
+  "bookId": "fundamentals-aerodynamics",
+  "chapterId": "three-dimensional-incompressible-flow",
+  "title": "Three-Dimensional Incompressible Flow: Sources, Spheres, Vorticity, and Biot–Savart",
+  "description": "A lecture on Chapter 6 of Anderson's Fundamentals of Aerodynamics: three-dimensional sources and doublets, potential flow over a sphere and the relieving effect, Helmholtz's vorticity theorems, and the Biot–Savart law for finite vortex filaments.",
+  "voice": "en_US-ryan-medium",
+  "voiceSettings": {
+    "lengthScale": 1.42,
+    "noiseScale": 0.55,
+    "noiseW": 0.7
+  },
+  "segments": [
+    {
+      "id": "s01-opening",
+      "title": "From flat sections to bodies in three dimensions",
+      "track": "opening",
+      "concepts": [
+        "three-dimensional-source-doublet",
+        "potential-flow-over-sphere"
+      ],
+      "widget": "VectorFieldExplorer",
+      "controls": {
+        "why": "In three dimensions a point source spreads its flux over a sphere whose area grows with radius squared, so its velocity decays as one over radius squared. The same Laplace equation produces different elementary solutions and a weaker suction peak on a sphere than on a cylinder.",
+        "prerequisites": "You need two-dimensional potential flow, the cylinder solution, Bernoulli's equation, pressure coefficient, and vector calculus including curl, Stokes' theorem and spherical coordinates."
+      },
+      "text": "Our study of lift has so far been mostly planar. We analyzed airfoil sections, then finite wings with a line of vortices. Real aerodynamics happens in three dimensions, and the step from two to three introduces new elementary flows, new decay laws, and a new way for fluid to move around a body. In this lecture we first add a point source and a doublet in three dimensions and superpose them with a uniform stream to obtain the exact potential flow over a sphere. We compare its surface pressure with the familiar circular cylinder and discover the three-dimensional relieving effect: the sphere reaches only one and a half times the freestream speed at its equator and a minimum pressure coefficient of minus one point two five, compared with twice the freestream speed and minus three on a cylinder. Then we turn to vorticity as a vector field. Helmholtz's theorems tell us how vortex tubes conserve circulation and move with the fluid, and the Biot–Savart law computes the velocity induced by a curved filament. We will probe these ideas with a vector-field lab and two interactive equations, one for a finite straight vortex filament and one for the Rankine vortex core."
+    },
+    {
+      "id": "s02-intuition-source",
+      "title": "Why three dimensions dilute disturbances faster",
+      "track": "intuition",
+      "concepts": [
+        "three-dimensional-source-doublet"
+      ],
+      "controls": {
+        "notation": "A three-dimensional source strength sigma is a volume flow rate in cubic metres per second. Its radial velocity is sigma divided by four pi r squared, and its potential is minus sigma divided by four pi r.",
+        "example": "A two-dimensional source has velocity lambda divided by two pi r and strength lambda per unit depth in square metres per second. The three-dimensional source falls one power of radius faster."
+      },
+      "text": "Think about how a disturbance spreads. A two-dimensional point source is really a line source extending forever perpendicular to the page, so its outflow is spread around a circle whose circumference grows linearly with radius. The velocity falls as one over radius. A three-dimensional point source is a true point. Its outflow passes through a spherical shell whose area grows with radius squared, so for the same volume flow rate the velocity falls as one over radius squared. This geometric dilution explains why three-dimensional far fields are so compact. The doublet, made from a closely spaced source and sink, decays even faster, with velocity proportional to one over radius cubed. That fast decay is why we can add a doublet to a uniform flow in three dimensions and leave the uniform stream perfectly undisturbed at infinity. In two dimensions the doublet potential decays only as one over radius, so the cylinder solution has a longer reach. The same geometry will later explain why a sphere disturbs the flow less than a cylinder and why a finite wing has a more localized wake than an infinite-span airfoil."
+    },
+    {
+      "id": "s03-source-doublet",
+      "title": "Three-dimensional source and doublet in formulas",
+      "track": "rigor",
+      "concepts": [
+        "three-dimensional-source-doublet"
+      ],
+      "equation": "\\phi=-\\frac{\\sigma}{4\\pi r},\\qquad \\phi=\\frac{\\kappa}{4\\pi}\\frac{\\cos\\theta}{r^2}",
+      "controls": {
+        "notation": "Sigma is source volume flow with units cubic metres per second. Kappa is doublet strength with units cubic metres per second times length. The angle theta is measured from the doublet axis.",
+        "proof": "For the source, radial velocity is the derivative of potential with respect to radius, which gives sigma divided by four pi r squared. Integrating that over a sphere of radius r gives flux sigma independent of r. The doublet is the derivative of the source potential along its axis, producing cosine theta over r squared."
+      },
+      "text": "The point source in three dimensions has velocity potential minus sigma divided by four pi r. Its only velocity component is radial, equal to the derivative with respect to r, which is sigma divided by four pi r squared. Multiply by the area of a sphere, four pi r squared, and the outward flux is sigma at every radius. That is the definition of source strength. The divergence of velocity is zero everywhere except at the origin, where the point source sits as a singularity. A doublet oriented along the polar axis has potential kappa over four pi times cosine theta divided by r squared, which can also be written as kappa over four pi times x divided by r cubed. Its velocity falls like one over r cubed. The doublet is the limit of a source and a sink of equal strength brought arbitrarily close together while their strength times separation stays fixed at kappa. Both the source and the doublet satisfy Laplace's equation away from the origin. Because Laplace's equation is linear, we may superpose them with a uniform flow and with other singularities placed outside the region of interest, just as we did in the method of images for two-dimensional flows."
+    },
+    {
+      "id": "s04-sphere-rigor",
+      "title": "Superposing uniform flow and a doublet to make a sphere",
+      "track": "rigor",
+      "concepts": [
+        "potential-flow-over-sphere"
+      ],
+      "equation": "\\phi=V_\\infty\\left(r+\\frac{R^3}{2r^2}\\right)\\cos\\theta,\\qquad C_p=1-\\frac94\\sin^2\\theta",
+      "controls": {
+        "proof": "Uniform flow has potential V infinity r cosine theta. Adding a doublet gives a radial velocity V infinity times one minus the doublet coefficient over r cubed, all times cosine theta. Setting radial velocity to zero at r equals R fixes kappa equal to two pi V infinity R cubed. Then the tangential surface velocity is minus three halves V infinity sine theta.",
+        "notation": "R is the sphere radius and theta is the polar angle from the front stagnation point. On the surface the speed is three halves V infinity sine theta, so the pressure coefficient is one minus nine quarters sine squared theta."
+      },
+      "text": "Take a uniform flow along the polar axis with potential V infinity times r cosine theta, and add a doublet aligned with the same axis. The radial velocity of the combination is V infinity times one minus kappa over four pi r cubed, all times cosine theta. For the sphere of radius R we want no flow through the surface, so the radial velocity must vanish at r equals R. Setting the bracket to zero gives kappa equal to four pi V infinity R cubed divided by two, which is two pi V infinity R cubed. With that choice the potential is V infinity times r plus R cubed over two r squared, all times cosine theta. Differentiating gives the radial and tangential velocities. On the surface the radial velocity is zero and the tangential velocity is minus three halves V infinity sine theta, so the speed is three halves V infinity sine theta. Bernoulli's equation applied from the far field to the surface gives the pressure coefficient equal to one minus nine quarters sine squared theta. At the front and back poles the speed vanishes and the pressure coefficient is one. At the equator the speed is one point five times the freestream value and the pressure coefficient is one minus two point two five, or minus one point two five. The front and rear hemisphere pressures are mirror images, so the pressure force in the flow direction is exactly zero. That is d'Alembert's paradox for the sphere."
+    },
+    {
+      "id": "s05-sphere-example",
+      "title": "Worked example: pressure on a sphere at forty metres per second",
+      "track": "example",
+      "concepts": [
+        "potential-flow-over-sphere",
+        "relieving-effect"
+      ],
+      "equation": "C_p(60^\\circ)=-0.6875,\\quad p=100651\\ \\mathrm{Pa},\\quad C_{p,\\min}=-1.25",
+      "controls": {
+        "example": "At forty metres per second and sea-level density, dynamic pressure is nine hundred eighty pascals. At sixty degrees the surface speed is fifty-one point nine six metres per second, the pressure coefficient is minus zero point six eight seven five, and static pressure is one hundred thousand six hundred fifty-one pascals.",
+        "why": "The minimum pressure occurs at the equator where speed is one point five times freestream, giving pressure coefficient minus one point two five and pressure one hundred thousand one hundred pascals. The stagnation pressure is one hundred two thousand three hundred five pascals."
+      },
+      "text": "Let us put numbers to the sphere solution. Take a sphere of radius one point five metres in sea-level air with density one point two two five kilograms per cubic metre and pressure one hundred one thousand three hundred twenty-five pascals, in a stream of forty metres per second. Dynamic pressure is one half times density times speed squared, which is nine hundred eighty pascals. At a polar angle of sixty degrees from the front stagnation point, sine theta is zero point eight six six, so the surface speed is one and a half times forty times zero point eight six six, which is fifty-one point nine six metres per second. The speed ratio squared is two point two five times zero point seven five, which is one point six eight seven five. The pressure coefficient is one minus that, minus zero point six eight seven five. Multiplying by dynamic pressure gives a pressure drop of six hundred seventy-four pascals, so the static pressure is one hundred thousand six hundred fifty-one pascals. At the equator the speed is one point five times forty, sixty metres per second, the pressure coefficient is minus one point two five, and the pressure is one hundred thousand one hundred pascals. At the stagnation point the pressure rises by the full dynamic pressure to one hundred two thousand three hundred five pascals. Compare a cylinder in the same stream. Its shoulder speed would be eighty metres per second, its pressure coefficient minus three, and its minimum pressure ninety-eight thousand three hundred eighty-five pascals, much more extreme than the sphere. The difference is the three-dimensional relieving effect."
+    },
+    {
+      "id": "s06-relieving",
+      "title": "The relieving effect and why ideal drag is zero",
+      "track": "intuition",
+      "concepts": [
+        "relieving-effect",
+        "potential-flow-over-sphere"
+      ],
+      "equation": "C_p^{\\mathrm{sphere}}=1-\\frac94\\sin^2\\theta,\\qquad C_p^{\\mathrm{cylinder}}=1-4\\sin^2\\theta",
+      "controls": {
+        "why": "A cylinder forces the flow into one plane, so the same flux squeezes through a narrower region and speeds up to twice freestream. A sphere lets the flow pass over the top and around both sides, so the equator speed is only one and a half times freestream.",
+        "example": "Both surface pressure distributions are symmetric from front to back, so the pressure forces on the front and rear hemispheres cancel exactly and the pressure drag is zero in ideal flow."
+      },
+      "text": "The comparison between sphere and cylinder is the cleanest illustration of the three-dimensional relieving effect. On a circular cylinder, the fluid is confined to the two-dimensional plane and has to squeeze past the shoulders, where the speed reaches twice the freestream value and the pressure coefficient drops to minus three. The surface pressure is symmetric between the upstream and downstream halves, so in ideal flow the pressure drag is zero. On a sphere the fluid can move over the top and also around both sides. The same incident flux is spread over a larger portion of the surface, the equatorial speed is only one and a half times freestream, and the minimum pressure coefficient is minus one point two five. The pressure distribution is again symmetric from front to back, and in the axisymmetric ideal flow the transverse forces cancel by symmetry, so the pressure drag is zero as well. There is no contradiction with the fact that real spheres have large drag. In a real fluid the boundary layer separates on the rear half, the fore-aft symmetry is destroyed, and pressure drag appears. The ideal potential flow is the outer inviscid solution; viscosity and separation decide how much of that ideal pressure distribution a real body actually realizes. The surprising thing is how much milder the inviscid suction peak already is on a sphere, before any viscous relief is counted."
+    },
+    {
+      "id": "s07-vorticity-helmholtz",
+      "title": "Vorticity is a vector and Helmholtz's theorems constrain it",
+      "track": "rigor",
+      "concepts": [
+        "vorticity-helmholtz"
+      ],
+      "equation": "\\boldsymbol{\\omega}=\\nabla\\times\\mathbf V,\\qquad \\Gamma=\\oint_C\\mathbf V\\cdot d\\mathbf l=\\iint_S\\boldsymbol{\\omega}\\cdot\\mathbf n\\,dS",
+      "controls": {
+        "notation": "Vorticity is the curl of velocity, with units inverse seconds. It equals twice the angular velocity of a fluid element. Circulation is the line integral of velocity around a closed curve and equals the flux of vorticity through any spanning surface by Stokes' theorem.",
+        "proof": "The divergence of a curl is identically zero, so vorticity has no sources or sinks. Applying the divergence theorem to a vortex tube shows that the vorticity flux, which is the circulation, is the same at every cross-section. Kelvin's theorem applied to material loops gives transport of vortex lines with the fluid in inviscid barotropic flow."
+      },
+      "text": "In three dimensions vorticity is a vector field, equal to the curl of velocity. Its magnitude measures twice the local angular velocity of a fluid element, and its direction is the axis about which a tiny paddle wheel would spin fastest. Vortex lines are everywhere tangent to this vector, and a bundle of vortex lines is a vortex tube. Stokes' theorem says that the circulation of velocity around a closed curve equals the flux of vorticity through any surface spanning the curve. Now apply Helmholtz's observations to inviscid incompressible flow. First, the divergence of a curl is zero, so vorticity has no sources or sinks. A vortex tube therefore carries the same circulation at every cross-section. Second, a vortex tube cannot end in the interior of the fluid; it must close into a ring, extend to infinity, or terminate on a boundary. Third, vortex lines move with the fluid, and the circulation around any material loop is conserved, which is Kelvin's circulation theorem. If the flow starts irrotational and remains inviscid and barotropic, vorticity cannot be created in the interior. It can only enter from a solid boundary through the boundary layer and be shed into the wake. In three dimensions there is also vortex stretching: a vortex tube that is stretched by the flow spins faster because its cross-sectional area shrinks while its circulation stays constant. That effect is absent in two dimensions and is the source of much of the complexity of three-dimensional turbulence."
+    },
+    {
+      "id": "s08-vector-lab",
+      "title": "Inside the vector-field explorer",
+      "track": "example",
+      "concepts": [
+        "vorticity-helmholtz"
+      ],
+      "widget": "VectorFieldExplorer",
+      "controls": {
+        "example": "On the Rotation preset F equals minus y comma x, the probe at one point one comma zero point seven shows arrow minus zero point seven comma one point one, divergence zero exact and numerical, curl two exact and numerical, flux per area zero, and circulation per area two.",
+        "why": "Shrinking the test box makes circulation divided by area approach the curl and flux divided by area approach the divergence. Switching to the radial source preset gives divergence two and curl zero; the shear preset gives divergence zero and curl minus one."
+      },
+      "text": "The vector-field explorer lets you interact with these definitions directly. It begins on the Rotation preset, the field with velocity components minus y and x. The probe sits at x one point one, y zero point seven, and the arrow at the probe is minus zero point seven comma one point one. The exact and numerical divergences are both zero, and the exact and numerical curls are both two. The circulation around the dashed test box divided by its area is two, and the outward flux divided by area is zero. Move the probe with the sliders or drag it across the field. The arrow rotates with position, but the curl stays two everywhere and the divergence remains zero, because this field is rigid-body rotation with uniform vorticity. Change the test-box half-width r from zero point forty-five toward zero point fifteen; the circulation per area remains two, showing that the limit defining curl has already been reached because the field is linear. Now switch presets. The radial source has velocity x comma y, divergence two and curl zero, with flux per area approaching two. The shear flow has velocity y comma zero, divergence zero and curl minus one: horizontal layers slide past each other and a paddle wheel would turn clockwise. The saddle has divergence and curl both zero, stretching in one direction and compressing in the other. The curved shear has velocity y squared comma x; its divergence is zero but its curl is one minus two y, so the rotation changes sign across the field. The display shows a two-dimensional slice, so the curl it reports is the component of the three-dimensional vorticity normal to the slice. A real three-dimensional vortex has a vector vorticity that can tilt and stretch."
+    },
+    {
+      "id": "s09-biot-savart",
+      "title": "Biot–Savart for a finite straight vortex",
+      "track": "rigor",
+      "concepts": [
+        "biot-savart"
+      ],
+      "equation": "V=\\frac{\\Gamma}{4\\pi h}(\\cos\\theta_1+\\cos\\theta_2)=\\frac{\\Gamma L}{4\\pi h\\sqrt{h^2+L^2/4}}",
+      "controls": {
+        "proof": "Place the filament on an axis from minus L over two to L over two and the field point at distance h in the midplane. The cross product of the line element with the displacement has magnitude h dz, and the distance is the square root of h squared plus z squared. Integrating z over the segment gives the symmetric formula.",
+        "example": "As both ends go to infinity the cosines go to one each and the speed becomes Gamma divided by two pi h. As one end stays at the perpendicular foot and the other recedes, one cosine vanishes and the result is Gamma divided by four pi h."
+      },
+      "text": "The Biot–Savart law gives the velocity induced by an element of a vortex filament as circulation over four pi times the cross product of the element direction with the displacement vector, divided by the cubed distance. It is a kinematic rule for incompressible flow, analogous to the magnetic field of a current element but with no dynamics attached. For a finite straight segment we can integrate it analytically. Put the filament on the z axis from minus L over two to L over two, and place the observation point at distance h from the midpoint on the perpendicular bisector. An element at height z has displacement vector with components h, zero and minus z, and the cross product with the element along z has magnitude h dz. The distance is the square root of h squared plus z squared. Integrating h dz over the denominator cubed from minus L over two to L over two gives circulation times L divided by four pi h times the square root of h squared plus L squared over four. Equivalently, the result is circulation over four pi h times the sum of the cosines of the angles subtended by the two ends, measured from the perpendicular. Now take limits. Send L to infinity and each cosine approaches one, giving circulation divided by two pi h, the infinite straight vortex. Leave one end at the foot of the perpendicular and send the other to infinity, and one cosine vanishes while the other is one, giving circulation divided by four pi h, the semi-infinite trailing vortex. When L is much smaller than h, the speed is proportional to L, like a short dipole."
+    },
+    {
+      "id": "s10-vortex-labs",
+      "title": "Inside the finite-filament and Rankine-vortex labs",
+      "track": "example",
+      "concepts": [
+        "biot-savart",
+        "vorticity-helmholtz"
+      ],
+      "widget": "InteractiveEquation",
+      "controls": {
+        "example": "The first live equation has sliders for circulation, distance and filament length. At circulation three, distance one and length two, the finite filament induces zero point three three eight metres per second, which is seventy point seven percent of the infinite-filament value. The Rankine lab at circulation ten, core radius half a metre, and circle radius zero point thirty-five metre shows a speed of two point two three metres per second and enclosed circulation four point nine.",
+        "why": "The Rankine lab shows that outside the core the vorticity is zero but the circulation is still the full ten square metres per second, while inside the core the enclosed circulation grows with radius squared and reaches the full value at the core edge."
+      },
+      "text": "Use the first interactive equation to explore the finite-filament formula. Three sliders set circulation, perpendicular distance and segment length. At circulation three square metres per second, distance one metre and length two metres, the finite filament induces zero point three three eight metres per second. That is seventy point seven percent of the infinite-filament value zero point four seven eight metres per second. The semi-infinite value is half the infinite one, zero point two three nine metres per second. Double the length to four metres and the share rises, because the segment covers a wider angle as seen from the field point. Increase distance and the speed falls faster than one over distance because the ends subtend smaller angles. Shrink length well below distance and the speed becomes proportional to length. Now open the second interactive equation for the Rankine vortex. With circulation ten square metres per second, core radius half a metre and circle radius zero point thirty-five metres, the circle lies inside the core. The tangential speed is two point two three metres per second, the enclosed circulation is four point nine square metres per second, which is forty-nine percent of the total, and the vorticity is twelve point seven three inverse seconds. Move the radius to zero point seven metres and the circle is outside the core. The tangential speed is two point two seven metres per second, the enclosed circulation is the full ten square metres per second, and the vorticity is zero. Right at the core edge the tangential speed is continuous at three point one eight metres per second, while the vorticity jumps from twelve point seven three to zero. Increase the core radius at fixed circulation and the peak swirl speed falls while every outside circle still measures the same circulation."
+    },
+    {
+      "id": "s11-misconception",
+      "title": "Irrotational does not mean no circulation",
+      "track": "misconception",
+      "concepts": [
+        "vorticity-helmholtz",
+        "biot-savart"
+      ],
+      "controls": {
+        "why": "Stokes' theorem equates circulation with the vorticity flux through a spanning surface. If the loop encloses the vortex core, every spanning surface must cross the core where the vorticity is nonzero, even though the exterior flow is irrotational.",
+        "example": "In the Rankine model at circle radius zero point seven metres with core radius zero point five metres, the vorticity is zero but the circulation is ten square metres per second. At radius zero point thirty-five metres inside the core the circulation is only four point nine square metres per second."
+      },
+      "text": "Here is a subtle misconception. A potential vortex is irrotational everywhere outside its center, so one might conclude that the circulation around a loop surrounding the center must be zero. It is not. Stokes' theorem says circulation equals the vorticity flux through any surface spanning the loop, and any such surface must cross the tiny core or singularity at the center where the vorticity is concentrated. The Rankine vortex makes this concrete. Outside the core radius, the vorticity is zero at every point, yet the circulation around every circle that encloses the core is exactly the total circulation ten square metres per second. Inside the core, where the vorticity is uniform, the circulation grows with radius squared and only reaches the full value at the core edge. For a small loop that does not enclose the center, the circulation is zero, which is completely consistent. Topology matters: whether the loop links the vortex core determines whether it measures the circulation. This distinction is also why an airfoil in an otherwise irrotational flow can carry bound circulation, and why the lifting-line trailing vortices carry circulation far from their cores. The vector-field explorer's Rotation preset illustrates the opposite limit, uniform vorticity with curl two everywhere; a free vortex would instead have all its curl concentrated at the origin."
+    },
+    {
+      "id": "s12-research",
+      "title": "Panel methods, drag crisis, and modern three-dimensional aerodynamics",
+      "track": "research",
+      "concepts": [
+        "panel-methods-real-flow",
+        "potential-flow-over-sphere",
+        "vorticity-helmholtz"
+      ],
+      "controls": {
+        "ai": "Machine-learning surrogates and physics-informed networks predict pressure and force fields quickly, but they must respect conservation laws, the no-penetration boundary condition, and the Kutta condition to generalize beyond their training data.",
+        "prerequisites": "Panel methods discretize a body surface with sources and doublets or vortices, impose zero normal velocity at panel control points, solve a dense linear system, and recover surface pressure through Bernoulli's equation."
+      },
+      "text": "Three-dimensional incompressible aerodynamics is both a classical and an active computational field. Panel methods cover a body with sources, doublets or vortices and solve for their strengths so that the normal velocity vanishes at control points. For a sphere the result reproduces the pressure distribution we derived analytically; for a ship hull, submarine, nacelle or wind-turbine tower, the same method gives pressures and forces in seconds. Lifting bodies add vortex panels, a trailing wake and the Kutta condition. The physical failure of ideal theory is most visible on a sphere. The inviscid pressure distribution is fore-aft symmetric and predicts zero drag, but a real sphere separates on its rear half and has a drag coefficient near zero point forty-seven at low Reynolds number. Above a critical Reynolds number of a few hundred thousand, transition to turbulence keeps the boundary layer attached farther around the sphere, the wake narrows, and the drag coefficient plunges to about zero point one to zero point two. This drag crisis explains why golf balls have dimples, and it is still studied with large-eddy and direct numerical simulation, wind-tunnel experiments and surface-control techniques. For airplanes, the drag polar combines zero-lift parasite drag with lift-dependent induced drag, and transonic flight adds wave drag. Modern research couples adjoint shape optimization and aeroelastic tailoring to panel, vortex-lattice and Reynolds-averaged or large-eddy simulations. Data-driven surrogates and physics-informed neural networks are trained on these solvers to predict three-dimensional pressure and velocity fields in milliseconds, with conservation laws and boundary conditions acting as constraints. The unresolved hard problems include transition prediction, massive separation, unsteady vortex interactions in rotor wakes and wind-farm control, and reliable uncertainty quantification for design."
+    },
+    {
+      "id": "s13-recall-q1",
+      "title": "Active recall: source, doublet, and sphere",
+      "track": "recall",
+      "concepts": [
+        "three-dimensional-source-doublet",
+        "potential-flow-over-sphere",
+        "relieving-effect"
+      ],
+      "recall": {
+        "question": "Active recall. Write the three-dimensional source and doublet potentials, the potential flow over a sphere, and the sphere pressure coefficient. State the minimum pressure coefficient and compare it with a cylinder.",
+        "answer": "The source potential is minus sigma over four pi r with radial velocity sigma over four pi r squared. The doublet potential is kappa over four pi times cosine theta over r squared. Adding uniform flow with kappa equal to two pi V infinity R cubed gives the sphere potential V infinity times r plus R cubed over two r squared times cosine theta. Surface speed is three halves V infinity sine theta and pressure coefficient one minus nine quarters sine squared theta, with minimum minus one point two five at the equator, compared with minus three for a cylinder."
+      },
+      "text": "Active recall. Write the three-dimensional source and doublet potentials, the potential flow over a sphere, and the sphere pressure coefficient. State the minimum pressure coefficient and compare it with a cylinder."
+    },
+    {
+      "id": "s14-recall-a1",
+      "title": "Answer: faster decay and a milder suction peak",
+      "track": "recall",
+      "concepts": [
+        "three-dimensional-source-doublet",
+        "potential-flow-over-sphere",
+        "relieving-effect"
+      ],
+      "text": "A three-dimensional point source of strength sigma has potential minus sigma divided by four pi r and radial velocity sigma divided by four pi r squared. The flux through any enclosing sphere is sigma, and the inverse-square falloff reflects the growing area of the sphere. A doublet oriented along the polar axis has potential kappa over four pi times cosine theta divided by r squared, with velocity falling as one over r cubed. Superposing uniform flow with a doublet of strength two pi V infinity R cubed gives the sphere potential V infinity times the quantity r plus R cubed over two r squared, all times cosine theta. On the sphere radius R the radial velocity vanishes. The tangential velocity is minus three halves V infinity sine theta, so the speed is three halves V infinity sine theta. Bernoulli's equation gives the pressure coefficient one minus nine quarters sine squared theta. At the stagnation point the coefficient is one. At the equator it reaches minus one point two five. A circular cylinder has surface speed two V infinity sine theta and pressure coefficient one minus four sine squared theta, reaching minus three. The sphere's milder suction is the three-dimensional relieving effect, because fluid passes over the top and around both sides. Both ideal distributions are fore-aft symmetric, so ideal pressure drag is zero."
+    },
+    {
+      "id": "s15-recall-q2",
+      "title": "Active recall: Helmholtz, Biot–Savart, and the Rankine vortex",
+      "track": "recall",
+      "concepts": [
+        "vorticity-helmholtz",
+        "biot-savart",
+        "panel-methods-real-flow"
+      ],
+      "recall": {
+        "question": "Active recall. State Helmholtz's vortex theorems, the Biot–Savart law for a finite straight filament, and how circulation and vorticity behave across a Rankine vortex.",
+        "answer": "Helmholtz says vortex tubes keep constant circulation, cannot end in the fluid, and move with inviscid flow. Biot–Savart gives elemental velocity Gamma over four pi times dl cross r over r cubed, and a finite straight segment gives Gamma over four pi h times the sum of cosines, with limits Gamma over two pi h for infinite and Gamma over four pi h for semi-infinite. In a Rankine vortex the core has solid-body swirl with uniform vorticity, the exterior is irrotational with circulation Gamma around every enclosing loop, and the tangential speed is continuous at the core edge."
+      },
+      "text": "Active recall. State Helmholtz's vortex theorems, the Biot–Savart law for a finite straight filament, and how circulation and vorticity behave across a Rankine vortex."
+    },
+    {
+      "id": "s16-recall-a2",
+      "title": "Answer: conserved circulation and a core that hides the vorticity",
+      "track": "recall",
+      "concepts": [
+        "vorticity-helmholtz",
+        "biot-savart",
+        "panel-methods-real-flow"
+      ],
+      "text": "Vorticity is the curl of velocity and circulation is its flux through a spanning surface by Stokes' theorem. Helmholtz's theorems say that in inviscid incompressible barotropic flow the circulation of a vortex tube is the same at every cross section, which follows from the divergence of a curl being zero. A vortex tube cannot end in the fluid, and vortex lines are carried with the fluid so that circulation around material loops is conserved. In three dimensions vortex lines can stretch, which amplifies vorticity. The Biot–Savart law gives the velocity induced by a vortex element as Gamma over four pi times the cross product of the line element and the displacement, divided by distance cubed. For a finite straight segment, integrating along the filament gives V equals Gamma over four pi h times the sum of cosines of the angles subtended by the two ends. For a symmetric segment of length L this equals Gamma L divided by four pi h times the square root of h squared plus L squared over four. As the length goes to infinity the result approaches Gamma over two pi h, and for a semi-infinite filament ending at the nearest point it is Gamma over four pi h. A Rankine vortex has a solid-body rotating core of radius R with swirl speed Gamma r over two pi R squared and uniform vorticity Gamma over pi R squared. Outside the core the swirl speed is Gamma over two pi r and the vorticity is zero. The circulation around a circle is Gamma r squared over R squared inside the core and Gamma for every circle outside, even though the exterior vorticity vanishes."
+    },
+    {
+      "id": "s17-synthesis",
+      "title": "Synthesis: geometry, vorticity, and the limits of ideal flow",
+      "track": "synthesis",
+      "concepts": [
+        "three-dimensional-source-doublet",
+        "potential-flow-over-sphere",
+        "relieving-effect",
+        "vorticity-helmholtz",
+        "biot-savart",
+        "panel-methods-real-flow"
+      ],
+      "equation": "C_p=1-\\frac94\\sin^2\\theta,\\qquad V=\\frac{\\Gamma}{4\\pi h}(\\cos\\theta_1+\\cos\\theta_2)",
+      "controls": {
+        "prerequisites": "Before moving on, check that you can derive the source and doublet potentials, the sphere pressure coefficient, the finite-filament formula, and the Rankine vortex circulation profile.",
+        "why": "Three-dimensional geometry makes sources and doublets decay faster, relieves the suction on a sphere, and turns vorticity into a vector constrained by Helmholtz's theorems. Biot–Savart is the kinematic link from vortex filaments to induced velocity."
+      },
+      "text": "This chapter moved us from planar sections to three-dimensional bodies. A point source emits volume flux sigma with potential minus sigma over four pi r and radial velocity sigma over four pi r squared. A doublet potential falls as one over r squared, with velocity one over r cubed. Adding a doublet of strength two pi V infinity R cubed to uniform flow gives the exact sphere solution, with surface speed three halves V infinity sine theta and pressure coefficient one minus nine quarters sine squared theta. The minimum pressure coefficient is minus one point two five at the equator, far milder than minus three on a cylinder because the fluid passes around the body in two lateral directions. Ideal pressure is symmetric from front to back, so ideal pressure drag is zero; real sphere drag comes from boundary-layer separation and shows a drag crisis when transition moves the separation point aft. Vorticity is a vector, and Stokes' theorem relates circulation to its flux. Helmholtz's theorems state that vortex tubes conserve circulation, cannot end in the fluid, and move with inviscid flow, while vortex stretching makes three-dimensional vorticity dynamics richer than the planar case. The Biot–Savart law turns a filament into an induced velocity field; for a finite straight segment it gives Gamma over four pi h times the sum of cosines, with infinite and semi-infinite limits Gamma over two pi h and Gamma over four pi h. The Rankine vortex shows how a finite core regularizes the singularity while keeping total circulation constant outside. Panel methods and modern simulations build on these elements, and the next chapter leaves incompressible flow behind for compressible flow, shock waves and the transonic regime."
+    }
+  ]
+}

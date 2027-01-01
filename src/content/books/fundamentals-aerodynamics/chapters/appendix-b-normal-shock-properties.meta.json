@@ -1,0 +1,138 @@
+{
+  "id": "appendix-b-normal-shock-properties",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Normal Shock Properties: Reading and Deriving the Appendix B Tables",
+  "subtitle": "Jump conditions across a stationary normal shock at gamma equals 1.4, the downstream Mach number, total-pressure loss, and how to use normal-shock tables with confidence",
+  "chapterLabel": "Appendix B",
+  "pageRefs": "pp. 1078–1081 (Appendix B, Normal Shock Properties, gamma = 1.4 tables)",
+  "estimatedMinutes": 42,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "Appendix B Normal Shock Properties"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Control-volume conservation of mass, momentum, and energy for steady one-dimensional flow"
+    },
+    {
+      "label": "Mach number, speed of sound, static versus stagnation properties, and the isentropic relations for a calorically perfect gas"
+    },
+    {
+      "label": "The ideal-gas equation of state and the first-law energy balance for an adiabatic flow with no shaft work"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "normal-shock",
+      "label": "The normal shock as a conservation balance",
+      "description": "A thin stationary discontinuity perpendicular to a supersonic flow in which mass, momentum, and energy are conserved while static pressure, temperature, and density rise and the flow becomes subsonic."
+    },
+    {
+      "id": "static-jump-ratios",
+      "label": "Static pressure, density, and temperature ratios",
+      "description": "The closed-form ratios p2/p1, rho2/rho1, and T2/T1 as functions of upstream Mach number and specific-heat ratio, including the finite density-ratio limit as upstream Mach number grows."
+    },
+    {
+      "id": "downstream-mach",
+      "label": "Downstream Mach number",
+      "description": "The post-shock Mach number M2, which is always below one for M1 above one, equals one at the trivial no-shock limit, and approaches the square root of (gamma minus one) over (2 gamma) as M1 grows without bound."
+    },
+    {
+      "id": "total-pressure-loss",
+      "label": "Stagnation-pressure loss and entropy rise",
+      "description": "Stagnation temperature is unchanged across an adiabatic normal shock, but stagnation pressure drops and specific entropy rises by R times the negative logarithm of the stagnation-pressure ratio."
+    },
+    {
+      "id": "shock-table-reading",
+      "label": "Reading and interpolating the Appendix B tables",
+      "description": "The tabulated normal-shock quantities at gamma equals 1.4, how to select the right column, how to interpolate between rows, and how to verify a table lookup against limiting cases."
+    }
+  ],
+  "objectives": [
+    "Write the steady conservation equations across a stationary normal shock and state every modeling assumption behind them.",
+    "Derive the ratios p2/p1, rho2/rho1, and T2/T1 from conservation of mass, momentum, and energy together with the perfect-gas equation of state.",
+    "Compute the downstream Mach number M2 and the stagnation-pressure ratio p02/p01, and explain why the shock is irreversible.",
+    "Use the Appendix B tables for gamma equals 1.4 to look up or interpolate post-shock properties and check results against small-disturbance and high-Mach limits.",
+    "Use the live shock explorer and interactive equations to predict how each ratio responds when upstream Mach number or specific-heat ratio changes."
+  ],
+  "definitions": [
+    {
+      "term": "Normal shock",
+      "symbol": "M_1 \\gt 1 \\;\\longrightarrow\\; M_2 \\lt 1",
+      "meaning": "A stationary, essentially discontinuous change in flow properties across a plane perpendicular to the upstream velocity. Upstream flow is supersonic, downstream flow is subsonic, and mass, momentum, and energy fluxes are continuous across the shock."
+    },
+    {
+      "term": "Rankine–Hugoniot jump relations",
+      "symbol": "\\rho_1 u_1=\\rho_2 u_2,\\quad p_1+\\rho_1 u_1^2=p_2+\\rho_2 u_2^2,\\quad h_1+\\tfrac12 u_1^2=h_2+\\tfrac12 u_2^2",
+      "meaning": "The three conservation statements across a shock in a frame where the shock is at rest. With the calorically perfect gas model they determine all downstream properties from the upstream state and the upstream Mach number."
+    },
+    {
+      "term": "Static jump ratios",
+      "symbol": "\\frac{p_2}{p_1},\\quad \\frac{\\rho_2}{\\rho_1},\\quad \\frac{T_2}{T_1}",
+      "meaning": "Ratios of downstream to upstream static pressure, density, and temperature. Across a normal shock all three exceed one for M1 above one, and the temperature ratio is the pressure ratio divided by the density ratio."
+    },
+    {
+      "term": "Downstream Mach number",
+      "symbol": "M_2 = \\sqrt{\\frac{1+\\frac{\\gamma-1}{2}M_1^2}{\\gamma M_1^2-\\frac{\\gamma-1}{2}}}",
+      "meaning": "The Mach number immediately behind a normal shock. It is less than one whenever the upstream Mach number is greater than one, and it decreases monotonically as M1 increases."
+    },
+    {
+      "term": "Stagnation-pressure ratio and entropy rise",
+      "symbol": "\\frac{p_{02}}{p_{01}},\\qquad \\frac{s_2-s_1}{R}=-\\ln\\frac{p_{02}}{p_{01}}",
+      "meaning": "The ratio of downstream to upstream stagnation pressure across an adiabatic normal shock. It is less than one for any shock of nonzero strength, and its negative logarithm gives the dimensionless entropy increase because stagnation temperature is constant."
+    },
+    {
+      "term": "Shock strength",
+      "symbol": "M_1^2-1",
+      "meaning": "A measure of how far the upstream Mach number exceeds the sonic value. Every jump ratio reduces to one at zero shock strength, and all departures from the upstream state grow with M1 squared minus one."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Normal-shock conservation laws",
+      "latex": "\\rho_1 u_1=\\rho_2 u_2,\\qquad p_1+\\rho_1 u_1^2=p_2+\\rho_2 u_2^2,\\qquad h_1+\\tfrac12 u_1^2=h_2+\\tfrac12 u_2^2",
+      "note": "Steady, adiabatic, one-dimensional flow with the shock fixed in the frame and no body forces."
+    },
+    {
+      "label": "Static pressure and density ratios",
+      "latex": "\\frac{p_2}{p_1}=1+\\frac{2\\gamma}{\\gamma+1}\\left(M_1^2-1\\right),\\qquad \\frac{\\rho_2}{\\rho_1}=\\frac{(\\gamma+1)M_1^2}{2+(\\gamma-1)M_1^2}",
+      "note": "For gamma = 1.4 the density ratio approaches six as M1 grows; the pressure ratio grows without bound like M1 squared."
+    },
+    {
+      "label": "Temperature and velocity ratios",
+      "latex": "\\frac{T_2}{T_1}=\\frac{p_2/p_1}{\\rho_2/\\rho_1},\\qquad \\frac{u_2}{u_1}=\\frac{\\rho_1}{\\rho_2}",
+      "note": "The temperature ratio follows from the ideal-gas law; the velocity ratio is the inverse density ratio from continuity."
+    },
+    {
+      "label": "Downstream Mach number",
+      "latex": "M_2^2=\\frac{1+\\frac{\\gamma-1}{2}M_1^2}{\\gamma M_1^2-\\frac{\\gamma-1}{2}}",
+      "note": "For gamma = 1.4 this is M2 squared equals (1 + 0.2 M1 squared) divided by (1.4 M1 squared minus 0.2), the form used in the Appendix B table."
+    },
+    {
+      "label": "Stagnation-pressure ratio",
+      "latex": "\\frac{p_{02}}{p_{01}}=\\left[\\frac{(\\gamma+1)M_1^2}{(\\gamma-1)M_1^2+2}\\right]^{\\gamma/(\\gamma-1)}\\left[\\frac{\\gamma+1}{2\\gamma M_1^2-(\\gamma-1)}\\right]^{1/(\\gamma-1)}",
+      "note": "Always below one for M1 above one and equal to one at M1 = 1. Stagnation temperature T02 equals T01 because the shock is adiabatic."
+    },
+    {
+      "label": "Entropy rise across the shock",
+      "latex": "\\frac{s_2-s_1}{R}=-\\ln\\frac{p_{02}}{p_{01}}",
+      "note": "Since T02 = T01, the Gibbs relation between stagnation states gives entropy rise directly from the stagnation-pressure drop."
+    }
+  ],
+  "researchConnections": [
+    "Supersonic pitot probes use the normal-shock relations together with isentropic deceleration behind the shock (the Rayleigh pitot formula) to infer supersonic flight Mach number from a measured stagnation pressure.",
+    "Modern compressible-flow codes capture shocks with approximate Riemann solvers such as Roe, HLLC, and HLL, and with WENO reconstruction; their numerical flux functions are built to reproduce the Rankine–Hugoniot jump conditions of Appendix B in the limit of a steady discontinuity.",
+    "Scramjet isolators, supersonic inlets, and ejector nozzles contain shock trains whose total-pressure loss is estimated directly from p02/p01. Because thrust depends on stagnation pressure, every point of p02/p01 lost in a shock train is a direct performance penalty.",
+    "High-enthalpy shock tubes and hypersonic wind tunnels use normal-shock jump conditions as the starting estimate for post-shock conditions, then correct for vibrational excitation, dissociation, and variable specific heats at high temperature."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "appendix-b-normal-shock-properties",
+  "status": "implemented"
+}

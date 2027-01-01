@@ -1,0 +1,416 @@
+export const atmosphereSteps = [
+  {
+    op: 'Combine hydrostatic equilibrium with the ideal gas law',
+    from: String.raw`\frac{dp}{dh}=-\rho g,\qquad p=\rho R T`,
+    to: String.raw`\frac{1}{p}\frac{dp}{dh}=-\frac{g}{R\,T(h)}`,
+    why: String.raw`Divide the hydrostatic balance by $p$ and replace $\rho$ using $\rho=p/(RT)$. The left side becomes the fractional change of pressure per metre of ascent, and the unknown density is eliminated in favour of pressure and temperature.`,
+    identity: String.raw`\rho=\frac{p}{RT},\qquad \frac{1}{p}\frac{dp}{dh}=\frac{d(\ln p)}{dh}`,
+  },
+  {
+    op: 'Insert the troposphere temperature profile',
+    from: String.raw`\frac{1}{p}\frac{dp}{dh}=-\frac{g}{R\,T(h)}`,
+    to: String.raw`\frac{1}{p}\frac{dp}{dh}=-\frac{g}{R(T_0-Lh)}`,
+    why: String.raw`In the international standard atmosphere the troposphere extends from sea level to $11\ \mathrm{km}$ with a constant lapse rate $L=0.0065\ \mathrm{K/m}$, so $T(h)=T_0-Lh$. Substituting this linear profile turns the right side into a rational function of $h$.`,
+    geometry: String.raw`Temperature decreases uniformly with height, so the air becomes slightly thinner at each successive metre and the fractional pressure drop per metre changes slowly with altitude.`,
+  },
+  {
+    op: 'Integrate from sea level to altitude h',
+    from: String.raw`\frac{1}{p}\frac{dp}{dh}=-\frac{g}{R(T_0-Lh)}`,
+    to: String.raw`\ln\frac{p}{p_0}=\frac{g}{RL}\ln\frac{T_0-Lh}{T_0}`,
+    why: String.raw`Integrate both sides with respect to $h$. The left side gives $\ln p-\ln p_0$. On the right, the substitution $u=T_0-Lh$ gives $du=-L\,dh$, so $\int -g/(R(T_0-Lh))\,dh=(g/(RL))\ln(T_0-Lh)$ up to a constant. Evaluating between $0$ and $h$ gives the stated logarithm.`,
+    identity: String.raw`\int\frac{dp}{p}=\ln p,\qquad \int\frac{dh}{T_0-Lh}=-\frac{1}{L}\ln(T_0-Lh)`,
+  },
+  {
+    op: 'Exponentiate both sides',
+    from: String.raw`\ln\frac{p}{p_0}=\frac{g}{RL}\ln\frac{T_0-Lh}{T_0}`,
+    to: String.raw`p=p_0\left(\frac{T_0-Lh}{T_0}\right)^{g/(RL)}=p_0\left(\frac{T}{T_0}\right)^{g/(RL)}`,
+    why: String.raw`Applying the exponential function to both sides and using $\exp(\ln x)=x$ gives the pressure law. Since $T=T_0-Lh$, the expression in parentheses is simply $T/T_0$. The exponent $g/(RL)$ is about $5.25588$ for air.`,
+    geometry: String.raw`Pressure falls as a power of the absolute temperature ratio rather than exponentially in height. The steeper the temperature drop, the more rapidly pressure falls with altitude for a given surface pressure.`,
+  },
+];
+
+<PrereqNote>
+You need Newton's laws of motion, the definitions of pressure and density, and the ideal gas law $p=\rho R T$. You should be able to integrate a simple separable first-order differential equation and to convert between SI units and English engineering units. Some familiarity with dimensional analysis helps in the later sections, but the ideas are rebuilt here from the beginning.
+</PrereqNote>
+
+Why can a wing weighing many tonnes hold an aircraft in level flight, and why does the same wing produce far more drag near the speed of sound than it does at takeoff? Aerodynamics answers such questions by combining conservation laws for mass, momentum, and energy with empirical knowledge of how real air behaves near solid surfaces. The subject is quantitative from the start: every force is tied to a pressure distribution, every pressure is tied to a velocity field, and every velocity field must obey the same conservation laws regardless of the shape being studied.
+
+This chapter establishes the vocabulary and bookkeeping of the field. It defines the aerodynamic variables, shows how a standard atmosphere supplies their values at altitude, introduces the force and moment coefficients that make wind-tunnel data portable, and explains why two flows can be compared only when their dimensionless similarity parameters agree. It then classifies flow in the ways that determine which terms in the governing equations matter: continuum or rarefied, inviscid or viscous, incompressible or compressible, and subsonic or supersonic.
+
+Two live tools accompany the chapter. The atmosphere explorer plots the international standard atmosphere and reports temperature, pressure, density, speed of sound, and pressure altitude as you change altitude. Two interactive equations let you rescale lift and drag with speed and wing area, and watch Mach number and Reynolds number change with speed, chord, and altitude. Keep a calculator and the definitions beside you as you move the sliders; the point is to connect symbols to numbers that you can defend.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 1, pp. 28–127.</SourceRef>
+
+## 1. What aerodynamics predicts and why it matters
+
+Aerodynamics is the study of the motion of air and of the forces that moving air exerts on bodies. It is a branch of fluid mechanics with a particular emphasis on shapes that fly: wings, fuselages, rotors, sails, and projectiles. The central engineering task is to predict the three components of force and the three components of moment acting on a body for a given speed, altitude, attitude, and shape, and then to use those predictions to choose a shape that meets a mission.
+
+The historical route shows which ideas were difficult. George Cayley separated flight into lift, propulsion, and control. Otto Lilienthal flew cambered gliders and measured lift, though his tables overestimated it at low speed. The Wright brothers built a small wind tunnel to test their suspicion, measured lift and drag on many miniature airfoils, and combined reliable coefficients with three-axis control. Later generations confronted compressibility and shock waves as aircraft approached and exceeded the speed of sound.
+
+External aerodynamics studies flow around bodies: aircraft, cars, buildings, and bridges. Internal aerodynamics studies flow through passages: jet engines, wind-tunnel circuits, ducts, and pipelines. Both obey the same conservation laws, but boundary conditions and the relative importance of viscous and compressible effects differ. Designers also need pitching moments for trim, hinge moments for control forces, heat transfer on reentry vehicles, aeroelastic deformation, rotor noise, and pressure drop through turbines. Each objective selects variables and dimensionless parameters.
+
+## 2. The state variables of a moving fluid
+
+Air is a mixture of molecules in constant random motion. In the continuum description the fluid is a smooth medium: every point and time has a velocity, pressure, density, and temperature, with molecular details averaged away. The description fails when the mean free path between collisions becomes comparable to the body size.
+
+<Definition term="Fluid pressure" symbol="p">
+Pressure is the normal force per unit area exerted by the fluid on a surface, or equivalently the isotropic normal stress in the fluid at a point. In SI units it is measured in pascals, where $1\ \mathrm{Pa}=1\ \mathrm{N/m^2}$. Absolute pressure is measured relative to vacuum; gauge pressure is measured relative to the local atmospheric pressure. Aerodynamic calculations almost always use absolute pressure because the equation of state and the speed of sound depend on it.
+</Definition>
+
+<Definition term="Density and specific volume" symbol="\rho">
+Density $\rho$ is mass per unit volume, measured in $\mathrm{kg/m^3}$ in SI units. The specific volume $v=1/\rho$ is volume per unit mass. Density changes with pressure and temperature through the equation of state. A flow in which $\rho$ stays effectively constant is called incompressible; a flow in which it varies is compressible.
+</Definition>
+
+Temperature $T$ is a measure of the mean random kinetic energy of the molecules. For a perfect gas the internal energy depends only on temperature, and the pressure, density, and temperature are linked by
+
+$$
+p=\rho R T,
+$$
+
+where $R=287.05\ \mathrm{J/(kg\cdot K)}$ for dry air. The speed at which infinitesimal pressure disturbances travel through the gas is the speed of sound,
+
+$$
+a=\sqrt{\gamma R T},
+$$
+
+with $\gamma=1.4$ for air at ordinary temperatures. At sea-level conditions, $T=288.15\ \mathrm{K}$ gives $a=340.29\ \mathrm{m/s}$.
+
+The velocity is a vector field $\mathbf V(x,y,z,t)$. Specifying it at fixed points is an Eulerian description; following a material particle is Lagrangian. The substantial derivative, introduced in chapter 2, connects them. A steady flow has velocity independent of time at every fixed point; an unsteady flow does not.
+
+<Intuition>
+Picture a wing moving through still air. In one second it sweeps a tube whose volume is roughly the wing area multiplied by the distance travelled. The mass in that tube is density times volume, and the wing bends the velocity of that air by an amount proportional to the airspeed. Force is momentum change per second, so the force grows like mass flow times speed, which is density times speed squared times area. Doubling airspeed quadruples both lift and drag while leaving the lift-to-drag ratio unchanged if the coefficients stay fixed. At high altitude the density falls, so the wing must fly faster to sweep enough mass and hold the same lift. Shape and angle of attack decide what fraction of this momentum flux becomes lift.
+</Intuition>
+
+The most important derived variables are the Mach number $M=V/a$, the ratio of flow speed to sound speed, and the Reynolds number $Re=\rho V L/\mu$, the ratio of inertial to viscous effects for a body of characteristic length $L$ moving through a fluid of viscosity $\mu$. Both are dimensionless and both govern how a flow behaves.
+
+Unit conversions remain a practical hazard. In English engineering units, force is in pounds-force, mass in slugs, where $1\ \mathrm{slug}=14.5939\ \mathrm{kg}$ and $1\ \mathrm{lbf}=4.44822\ \mathrm{N}$. Standard sea-level pressure is $2116.2\ \mathrm{lbf/ft^2}$, and standard density is $0.0023769\ \mathrm{slug/ft^3}$. Carrying units explicitly catches most errors early.
+
+## 3. The standard atmosphere: a reference made of numbers
+
+Aerodynamic performance depends on altitude because density, temperature, and pressure all fall as an aircraft climbs. To compare measurements made on different days, engineers need a common reference. The International Standard Atmosphere supplies that reference: a specified sea-level state, a specified temperature lapse rate in the troposphere, and layer-by-layer rules above it.
+
+At sea level the standard values are $T_0=288.15\ \mathrm{K}$ ($15\ ^\circ\mathrm{C}$), $p_0=101325\ \mathrm{Pa}$, and $\rho_0=1.225\ \mathrm{kg/m^3}$. From $0$ to $11\ \mathrm{km}$ the temperature falls linearly at $L=0.0065\ \mathrm{K/m}$, or $6.5\ \mathrm{K}$ per kilometre. From $11$ to $20\ \mathrm{km}$ the temperature is constant at $216.65\ \mathrm{K}$. In the troposphere, combining hydrostatic equilibrium with the ideal gas law gives the pressure law derived below; in the isothermal layer the pressure decays exponentially with altitude.
+
+<AerodynamicsExplorer mode="atmosphere" title="Standard atmosphere and aerodynamic variables" subtitle="Move the altitude slider through the troposphere and lower stratosphere and watch temperature, pressure, density, and sound speed update live." />
+
+The slider runs from $0$ to $20\ \mathrm{km}$ and every readout is computed from the layer formulas, not interpolated from a table. At the default $h=5.0\ \mathrm{km}$ the explorer reports $T=255.65\ \mathrm{K}$ ($-17.5\ ^\circ\mathrm{C}$), $p=54.020\ \mathrm{kPa}$, $\rho=0.7361\ \mathrm{kg/m^3}$, $a=320.53\ \mathrm{m/s}$, $p/p_0=0.5331$, and a pressure altitude of $5.00\ \mathrm{km}$. Set $h=0$ to recover the sea-level values $288.15\ \mathrm{K}$, $101.325\ \mathrm{kPa}$, $1.2250\ \mathrm{kg/m^3}$, and $340.29\ \mathrm{m/s}$. Set $h=11$ to see the tropopause: $T=216.65\ \mathrm{K}$, $p=22.632\ \mathrm{kPa}$, $\rho=0.3639\ \mathrm{kg/m^3}$, and $a=295.07\ \mathrm{m/s}$.
+
+<Derivation title="Why tropospheric pressure follows a power of temperature" steps={atmosphereSteps} />
+
+Now push the slider into the stratosphere. Between $11$ and $20\ \mathrm{km}$ the temperature readout stays fixed at $216.65\ \mathrm{K}$ and the speed of sound stays fixed at $295.07\ \mathrm{m/s}$, because both depend only on temperature. Pressure and density continue to fall, reaching about $5.475\ \mathrm{kPa}$ and $0.0880\ \mathrm{kg/m^3}$ at $20\ \mathrm{km}$. Notice that the pressure-altitude readout at $20\ \mathrm{km}$ shows about $18.89\ \mathrm{km}$: the explorer inverts the tropospheric pressure law, which is the calibration used by a simple altimeter, while the slider itself reads geometric altitude in the layered model. The discrepancy is a reminder that pressure altitude and geometric altitude are different quantities above the tropopause.
+
+<WorkedExample title="Reading the standard atmosphere at 5 km" difficulty="Standard">
+
+Find the temperature, pressure, density, and speed of sound at $h=5\ \mathrm{km}$ in the standard troposphere, and check that the pressure altitude returns the same height.
+
+<Step n={1} title="Temperature from the lapse rate">
+The troposphere has $T=T_0-Lh$ with $T_0=288.15\ \mathrm{K}$ and $L=0.0065\ \mathrm{K/m}$. At $h=5000\ \mathrm{m}$, $T=288.15-0.0065(5000)=288.15-32.5=255.65\ \mathrm{K}$, which is $-17.5\ ^\circ\mathrm{C}$.
+</Step>
+
+<Step n={2} title="Pressure from the integrated hydrostatic law">
+The exponent is $g/(RL)=9.80665/(287.05\times 0.0065)=5.25588$. The temperature ratio is $255.65/288.15=0.88721$. Thus $p=101325\times 0.88721^{5.25588}$. Taking logarithms, $\ln p=\ln(101325)+5.25588\ln(0.88721)=11.5261-0.6291=10.8970$, so $p\approx 54019.5\ \mathrm{Pa}=54.020\ \mathrm{kPa}$.
+</Step>
+
+<Step n={3} title="Density from the equation of state">
+Using $\rho=p/(RT)$ with $R=287.05\ \mathrm{J/(kg\cdot K)}$, $\rho=54019.5/(287.05\times 255.65)=54019.5/73384.3=0.73612\ \mathrm{kg/m^3}$. This is about $60$ percent of the sea-level density.
+</Step>
+
+<Step n={4} title="Speed of sound and pressure-altitude check">
+The speed of sound is $a=\sqrt{\gamma R T}=\sqrt{1.4\times 287.05\times 255.65}=\sqrt{102738}=320.53\ \mathrm{m/s}$. Inverting the pressure ratio gives $h=(T_0/L)[1-(p/p_0)^{RL/g}]=44330[1-0.53313^{0.19026}]\approx 5000\ \mathrm{m}$, so the pressure altitude agrees with the geometric altitude inside the troposphere.
+</Step>
+
+</WorkedExample>
+
+## 4. Forces, moments, and aerodynamic coefficients
+
+The distributed pressure and shear stress acting on a body can be replaced by a single resultant force and a single resultant moment about a chosen reference point. It is convenient to resolve the force into components in two frames. In the wind frame, lift $L$ is perpendicular to the freestream velocity and drag $D$ is parallel to it. In the body frame, normal force $N$ is perpendicular to the chord line and axial force $A$ is parallel to it. The two pairs are related by the angle of attack through a rotation. The pitching moment $M$ is taken about a specified point, often the quarter-chord of the wing.
+
+The dynamic pressure
+
+$$
+q_\infty=\tfrac12\rho_\infty V_\infty^2
+$$
+
+measures the kinetic energy per unit volume of the freestream and sets the scale of aerodynamic forces. Dimensional reasoning suggests that force should scale with dynamic pressure times a reference area $S$. Dividing by that scale defines the lift and drag coefficients:
+
+<Definition term="Aerodynamic force and moment coefficients" symbol="C_L=\frac{L}{q_\infty S},\quad C_D=\frac{D}{q_\infty S},\quad C_m=\frac{M}{q_\infty S c}">
+The lift coefficient $C_L$ and drag coefficient $C_D$ are the dimensionless lift and drag forces normalized by $q_\infty S$, where $S$ is a reference area (usually wing planform area). The pitching-moment coefficient $C_m$ normalizes the moment by $q_\infty S c$, where $c$ is a reference chord. For a given body, $C_L$ and $C_D$ are functions of angle of attack, Mach number, Reynolds number, and geometry; they are not universal constants.
+</Definition>
+
+The center of pressure is the point about which the pitching moment vanishes. Its location moves with angle of attack and Mach number, and for a cambered airfoil it can lie far from the quarter-chord at low lift. The aerodynamic center is a different reference point, the point about which the pitching moment is nearly independent of angle of attack; it is the more useful reference for stability analysis. Keeping the reference point attached to the definition is essential, because a coefficient quoted about one point cannot be applied about another without a force couple.
+
+<InteractiveEquation
+  title="Lift, drag, and dynamic pressure from wing area and coefficients"
+  formula={String.raw`q_\infty=\tfrac12\rho_\infty V_\infty^2,\qquad L=q_\infty S C_L,\qquad D=q_\infty S C_D`}
+  symbols={[
+    { symbol: 'V_\\infty', label: 'Airspeed', meaning: 'Freestream speed relative to the aircraft. Dynamic pressure and both forces grow with its square.' },
+    { symbol: 'S', label: 'Reference area', meaning: 'Wing planform area used to normalize the coefficients. Doubling area doubles both forces at fixed coefficients.' },
+    { symbol: 'C_L, C_D', label: 'Lift and drag coefficients', meaning: 'Dimensionless shape and attitude descriptors. Their ratio is the lift-to-drag ratio.' },
+    { symbol: 'q_\\infty', label: 'Dynamic pressure', meaning: 'One half density times speed squared, in pascals when density is in kilograms per cubic metre and speed in metres per second.' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Airspeed V∞', min: 10, max: 120, step: 1, defaultValue: 60, unit: 'm/s' },
+    { key: 'S', label: 'Reference area S', min: 5, max: 80, step: 1, defaultValue: 30, unit: 'm²' },
+    { key: 'CL', label: 'Lift coefficient C_L', min: 0.1, max: 1.5, step: 0.05, defaultValue: 0.5 },
+    { key: 'CD', label: 'Drag coefficient C_D', min: 0.01, max: 0.12, step: 0.005, defaultValue: 0.03 },
+  ]}
+  readout={(v) => {
+    const rho = 1.225;
+    const q = 0.5 * rho * v.V * v.V;
+    const lift = q * v.S * v.CL;
+    const drag = q * v.S * v.CD;
+    const ratio = v.CD > 0 ? v.CL / v.CD : 0;
+    return [
+      { label: 'Dynamic pressure q∞', value: `${q.toFixed(1)} Pa`, tone: 'accent' },
+      { label: 'Lift L', value: `${(lift / 1000).toFixed(2)} kN`, tone: 'green' },
+      { label: 'Drag D', value: `${(drag / 1000).toFixed(3)} kN` },
+      { label: 'Lift-to-drag ratio L/D', value: ratio.toFixed(2) },
+      { label: 'Lift at sea-level density', value: `${(lift / 1000).toFixed(2)} kN (ρ = 1.225 kg/m³)` },
+    ];
+  }}
+  note="Sea-level density is fixed at 1.225 kg/m³. At the defaults V∞ = 60 m/s, S = 30 m², C_L = 0.5, and C_D = 0.03, the dynamic pressure is 2205 Pa, lift is 33.075 kN, drag is 1.985 kN, and L/D is 16.67. Double the airspeed to 120 m/s: dynamic pressure and both forces become four times larger while L/D stays 16.67, because the coefficients were held fixed. Raise C_D together with C_L, as happens on a real wing approaching stall, and watch the L/D readout fall. Vary S to see that a heavier aircraft needs either more area, more speed, or a larger lift coefficient to hold the same lift."
+/>
+
+## 5. Dimensional analysis, similarity, and scale models
+
+Wind-tunnel tests are rarely performed on the full-size aircraft. A model is built, instrumented, and tested, and the measured forces must be translated to the prototype. Dimensional analysis tells us which dimensionless groups control that translation. Consider the drag force on a body of size $L$ in a fluid with density $\rho$, viscosity $\mu$, and sound speed $a$, moving at speed $V$ with an orientation angle $\alpha$. The list of variables is $D$, $\rho$, $V$, $L$, $\mu$, $a$, and $\alpha$. There are five primary dimensions if temperature is excluded, or three mechanical dimensions mass, length, and time for isothermal flow; the Buckingham Pi theorem reduces the seven variables to four independent dimensionless groups.
+
+Choosing $\rho$, $V$, and $L$ as repeating variables gives
+
+$$
+\frac{D}{\rho V^2 L^2}=f\!\left(\frac{\rho V L}{\mu},\ \frac{V}{a},\ \alpha\right).
+$$
+
+Multiplying the force group by $1/2$ defines the drag coefficient, so the result is $C_D=f(Re,M,\alpha)$ for a fixed geometry. The two dimensionless groups have names:
+
+<Definition term="Mach number" symbol="M=\frac{V}{a}">
+The Mach number is the ratio of local flow speed $V$ to the local speed of sound $a=\sqrt{\gamma R T}$. It measures the importance of compressibility. For $M\lt 0.3$ density changes are usually small enough to neglect; $M$ between roughly $0.3$ and $0.8$ is subsonic compressible flow; near $1$ is transonic; above $1$ is supersonic; and above about $5$ is hypersonic, where high-temperature effects enter.
+</Definition>
+
+<Definition term="Reynolds number" symbol="Re=\frac{\rho V L}{\mu}=\frac{V L}{\nu}">
+The Reynolds number is the ratio of inertial to viscous forces, where $\mu$ is dynamic viscosity and $\nu=\mu/\rho$ is kinematic viscosity. Large $Re$ means viscous effects are confined to thin layers near surfaces; small $Re$ means viscosity influences the whole flow. It controls boundary-layer transition, separation, and skin friction.
+</Definition>
+
+Geometric similarity requires every length ratio to match. Kinematic similarity requires every velocity ratio to match, including the ratio of model speed to sound speed and the direction of the flow. Dynamic similarity requires every force ratio to match, which follows when $Re$, $M$, and the specific-heat ratio are equal. When these conditions hold, the coefficients measured on the model equal those on the prototype.
+
+Matching everything at once is usually impossible. In the same gas, $M$ fixes $V$ once temperature is fixed, while $Re$ fixes the product $\rho V L$. If the model length is smaller by a factor $k$, matching $Re$ demands a speed or density higher by $k$, which drives $M$ up by $k$ at fixed temperature. Pressurized tunnels or heavy gases help match $Re$, and cryogenic tunnels help both; otherwise engineers choose which parameter matters most for the phenomenon under study. For low-speed aircraft, $Re$ is primary; for transonic cruise, $M$ is primary and $Re$ is matched approximately.
+
+<Rigor>
+Nondimensionalize the steady incompressible Navier–Stokes equations with length $L$, speed $V_\infty$, and pressure $\rho_\infty V_\infty^2$. Every viscous term acquires the factor $1/Re$, continuity becomes $\nabla\cdot\mathbf V=0$, and boundary conditions carry the angle of attack and geometric ratios. Compressible scaling introduces $M$ through the equation of state and energy equation. Two flows sharing geometry, $Re$, $M$, and ratio of specific heats satisfy identical dimensionless equations and boundary conditions, so their dimensionless pressure and velocity fields coincide. This is the justification for extrapolating model coefficients to a full-size aircraft.
+</Rigor>
+
+<InteractiveEquation
+  title="Mach number, speed of sound, and Reynolds number with altitude"
+  formula={String.raw`M=\frac{V}{a},\qquad a=\sqrt{\gamma R T(h)},\qquad Re=\frac{\rho(h) V c}{\mu(T)}`}
+  symbols={[
+    { symbol: 'h', label: 'Altitude', meaning: 'Geometric altitude in the standard troposphere and lower stratosphere, used to compute temperature, pressure, and density.' },
+    { symbol: 'c', label: 'Chord', meaning: 'Reference length of the body, here the wing chord in metres.' },
+    { symbol: '\\mu(T)', label: 'Dynamic viscosity', meaning: 'Computed from Sutherland’s law for air; it decreases with temperature but density falls faster with altitude.' },
+    { symbol: 'M, Re', label: 'Similarity parameters', meaning: 'Mach number governs compressibility and Reynolds number governs viscous similarity.' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Airspeed V', min: 10, max: 700, step: 5, defaultValue: 100, unit: 'm/s' },
+    { key: 'c', label: 'Chord c', min: 0.2, max: 5, step: 0.1, defaultValue: 2, unit: 'm' },
+    { key: 'h', label: 'Altitude h', min: 0, max: 20, step: 0.1, defaultValue: 3, unit: 'km' },
+  ]}
+  readout={(v) => {
+    const R = 287.05;
+    const g = 9.80665;
+    const Ls = 0.0065;
+    const T0 = 288.15;
+    const p0 = 101325;
+    const gamma = 1.4;
+    const Tzero = 216.65;
+    const h11 = 11000;
+    const hm = v.h * 1000;
+    let T;
+    let p;
+    if (hm <= h11) {
+      T = T0 - Ls * hm;
+      p = p0 * Math.pow(T / T0, g / (R * Ls));
+    } else {
+      T = Tzero;
+      const p11 = p0 * Math.pow(Tzero / T0, g / (R * Ls));
+      p = p11 * Math.exp((-g * (hm - h11)) / (R * Tzero));
+    }
+    const rho = p / (R * T);
+    const a = Math.sqrt(gamma * R * T);
+    const M = v.V / a;
+    const mu = 1.716e-5 * Math.pow(T / 273.15, 1.5) * ((273.15 + 110.4) / (T + 110.4));
+    const Re = (rho * v.V * v.c) / mu;
+    const regime = M < 0.3 ? 'Incompressible' : M < 0.8 ? 'Subsonic' : M < 1.2 ? 'Transonic' : M < 5 ? 'Supersonic' : 'Hypersonic';
+    return [
+      { label: 'Temperature T', value: `${T.toFixed(2)} K`, tone: 'accent' },
+      { label: 'Speed of sound a', value: `${a.toFixed(2)} m/s` },
+      { label: 'Mach number M', value: M.toFixed(3), tone: 'green' },
+      { label: 'Mach regime', value: regime },
+      { label: 'Density ρ', value: `${rho.toFixed(4)} kg/m³` },
+      { label: 'Reynolds number Re', value: Re.toExponential(2) },
+    ];
+  }}
+  note="At the defaults V = 100 m/s, c = 2 m, and h = 3 km, the standard atmosphere gives T = 268.65 K, a = 328.58 m/s, ρ = 0.9091 kg/m³, M = 0.304, and Re = 1.07 × 10\u2077. The flow sits just inside the subsonic compressible regime because M exceeds 0.3. Raise altitude to 12 km at the same speed: density falls to about 0.31 kg/m³ and Re falls to about 4.4 × 10\u2076, while a falls to 295.07 m/s and M rises to about 0.339. Raise speed to 300 m/s at sea level: M reaches about 0.882 and the regime becomes transonic as M crosses 0.8. To keep Re fixed while raising altitude you must raise speed or chord, which changes M, illustrating the scale conflict described above."
+/>
+
+## 6. Types of flow: continuum, viscosity, and compressibility
+
+The equations of motion are too general to solve in every case, so aerodynamics classifies flows by the terms that can be neglected. Each classification is a model with an explicit range of validity.
+
+The first distinction is continuum versus rarefied flow. The Knudsen number $Kn=\lambda/L$ compares the molecular mean free path $\lambda$ with body length $L$. Below about $0.01$ the continuum equations with no-slip walls are accurate. Between roughly $0.01$ and $10$ the flow is transitional or rarefied, and at high altitude a satellite or reentry capsule can encounter free-molecule flow in which molecules strike the surface independently. At sea level $\lambda$ is about $70\ \mathrm{nm}$, so a model wing of a few centimetres is deeply in the continuum regime.
+
+The second distinction is inviscid versus viscous flow. Viscosity $\mu$ measures resistance to shearing deformation. At sea level $\mu\approx 1.789\times 10^{-5}\ \mathrm{Pa\cdot s}$ and it rises with temperature. A viscous flow satisfies no-slip at a solid wall: fluid velocity equals wall velocity. An inviscid flow assumes $\mu=0$, so shear stress vanishes and flow cannot cross the wall but may slide along it. Inviscid theory predicts pressure and lift well over much of a streamlined body, but it misses skin friction, separation, and pressure drag.
+
+The third distinction is incompressible versus compressible flow. Incompressible flow treats density as constant, an excellent approximation for liquids and for air at low Mach number. For steady isentropic flow of a perfect gas, density changes by roughly $\Delta\rho/\rho\approx \tfrac12 M^2$ at low speed; at $M=0.3$ this is about $4.5$ percent, the practical boundary. Above that, density changes must be carried through the equations of state, and at supersonic speeds disturbances cannot propagate upstream and shock waves form. A fourth distinction separates laminar flow, where layers slide smoothly, from turbulent flow, where eddies mix momentum, raise skin friction and heat transfer, and change separation. Transition depends mainly on Reynolds number and surface roughness.
+
+## 7. Boundary layers and the origin of drag
+
+<Definition term="Boundary layer" symbol="\delta(x)">
+The boundary layer is the thin region adjacent to a solid surface in which the velocity rises from zero at the wall to the outer inviscid velocity over a length scale $\delta$. Inside it viscous shear stress is comparable to inertial forces. Outside it, viscous effects are usually small and the flow can be treated as inviscid.
+</Definition>
+
+For a flat plate in a uniform stream, the laminar boundary layer thickens as $\delta\sim 5x/\sqrt{Re_x}$, where $Re_x=\rho U_\infty x/\mu$ is based on distance from the leading edge. The wall shear stress, and therefore the skin-friction drag, scales as $1/\sqrt{Re_x}$ in the laminar region. Transition to turbulence typically occurs near $Re_x\approx 5\times 10^5$ on a smooth flat plate, although pressure gradients, roughness, and free-stream turbulence move the location substantially. A turbulent boundary layer is thicker and produces more skin friction, but it resists separation better because turbulent mixing brings higher-momentum fluid toward the wall.
+
+Drag has two origins. Skin-friction drag comes from tangential shear stress integrated over the surface. Pressure drag comes from the net streamwise component of the normal pressure distribution; for a bluff body such as a cylinder, flow separates from the rear surface, the pressure there remains low, and the fore-to-aft pressure imbalance produces large pressure drag. Streamlining delays separation, keeps the wake narrow, and reduces pressure drag, which is why gliders and commercial transports have long, tapered rear fuselages. For a complete aircraft, drag also includes induced drag from the trailing vortices of a finite wing, wave drag from shock waves at transonic and supersonic speeds, and interference drag between components.
+
+## 8. Misconceptions, counterexamples, and a deeper why
+
+<Misconception belief="The standard atmosphere is the actual atmosphere on every day, so a pressure or density readout gives the true air conditions for a flight.">
+The standard atmosphere is a defined reference model with a fixed sea-level state, lapse rate, and layer structure. The real atmosphere varies with latitude, season, weather, and time of day. On a hot day at $5\ \mathrm{km}$ the temperature might be $0\ ^\circ\mathrm{C}$ instead of the standard $-17.5\ ^\circ\mathrm{C}$, and density at a given pressure altitude changes accordingly. Pilots distinguish pressure, density, and geometric altitude, and engineers reduce measurements to standard conditions using actual temperature and pressure. The standard atmosphere is a bookkeeping convention, not a weather forecast.
+</Misconception>
+
+<Counterexample title="Inviscid theory predicts lift but zero drag on a closed body">
+Consider steady, incompressible, irrotational flow past a closed two-dimensional body such as a cylinder. The pressure distribution is symmetric front to back, so integrating pressure around the surface gives zero streamwise force. This is d'Alembert's paradox: inviscid theory gives lift on a lifting cylinder but zero drag on a nonlifting one. Real cylinders have large drag because viscosity creates a boundary layer that separates and leaves a low-pressure wake. The lesson is not that inviscid theory is wrong, but that it answers a different question. It captures the pressure outside the boundary layer; drag, separation, and circulation generation require viscous modelling or a closure such as the Kutta condition.
+</Counterexample>
+
+<Why question="Why do aerodynamic forces scale as density times speed squared times area, and why can a small wind-tunnel model represent a full-size aircraft?">
+  <WhyLevel title="Intuition" depth={1}>
+    In one second a wing sweeps a volume roughly equal to area times speed. That air has mass equal to density times volume, and the wing changes its velocity by an amount proportional to speed. Force is momentum change per second, so it grows like mass flow times speed: density times speed squared times area. Doubling speed quadruples the force. Shape and attitude decide what fraction of that momentum flux becomes lift rather than drag.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    List the variables that could affect force: density, speed, length, viscosity, sound speed, and angle of attack. The Buckingham Pi theorem eliminates mass, length, and time. Choosing density, speed, and length as repeating variables leaves the force coefficient, Reynolds number, and Mach number. The theorem does not predict the function, only that it depends on those groups. One experimental map therefore serves every geometrically similar body at the same groups.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: nondimensionalizing the governing equations" depth={3}>
+    Divide every term of the Navier–Stokes equations by the inertial scale $\rho_\infty V_\infty^2/L$. Viscous terms acquire $1/Re$, the Mach number enters through the equation of state and energy equation, and pressure splits into a reference plus a dynamic part scaled by $q_\infty=\tfrac12\rho_\infty V_\infty^2$. The boundary conditions add angle of attack and geometric ratios. Two flows with the same geometry, $Re$, $M$, and specific-heat ratio satisfy identical dimensionless equations and boundary conditions, so their dimensionless pressure and force fields coincide.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections: turbulence, compressibility, and machine learning" depth={4}>
+    At high Reynolds number turbulence creates scales that shrink with $Re$, making direct simulation expensive. Engineering computations use Reynolds-averaged models or resolve large eddies, and they rely on the same dimensionless groups for validation. Compressibility adds the energy equation; hypersonic flow adds chemical and thermal non-equilibrium. Data-driven surrogates and physics-informed networks are trained on coefficients indexed by $M$, $Re$, and shape parameters, and they generalize only when the data respect those scalings. Wind-tunnel-to-flight extrapolation, digital twins, and design optimization all inherit this dimensional analysis.
+  </WhyLevel>
+</Why>
+
+## 9. Research connections: simulation, experiment, and data
+
+Modern aerodynamics combines wind-tunnel experiments, flight tests, and computational fluid dynamics. Tunnels provide controlled forces and diagnostics such as particle-image velocimetry and pressure-sensitive paint. Flight tests validate under real atmospheric conditions. CFD solves discretized conservation equations from potential-flow panel methods for preliminary design to large-eddy and direct simulations for research.
+
+The active frontier couples simulation with data. Reduced-order models compress high-dimensional fields into a few modes for real-time control. Machine-learning surrogates trained on Reynolds-averaged simulations predict coefficients in milliseconds for optimization loops. Physics-informed neural networks add the governing equations to the training loss, improving extrapolation at extra training cost. None removes the need for the definitions in this chapter: a surrogate that predicts lift without a consistent reference area, dynamic pressure, and Reynolds number cannot be compared with wind-tunnel data.
+
+Low-density flows matter for reusable rockets, very-low-orbit satellites, and Mars entry. Above roughly $80\ \mathrm{km}$ the continuum model fails and engineers use direct simulation Monte Carlo or free-molecular formulas. At the other extreme, transonic aircraft and wind turbines require accurate prediction of shock-boundary-layer interaction and separation.
+
+<Research>
+Active topics include adjoint-based shape optimization, which computes drag gradients with respect to hundreds of surface parameters from one flow solution; data assimilation, which blends sparse flight measurements with the equations to reconstruct the flow field; and uncertainty quantification for wind-tunnel extrapolation, where Reynolds-number mismatch is treated as structured model error.
+</Research>
+
+## 10. Exercises
+
+<Exercise
+  id="aero-ch1-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={35.5994}
+  tolerance={0.002}
+  relative
+  unit="kPa"
+  hints={[
+    'At 8 km the standard atmosphere is still in the troposphere, so use T = T₀ − Lh with L = 0.0065 K/m.',
+    'Compute the pressure ratio (T/T₀)^(g/(RL)) with exponent about 5.25588, then multiply by 101325 Pa.',
+  ]}
+  solution={String.raw`The temperature is $T=288.15-0.0065(8000)=288.15-52=236.15\ \mathrm{K}$. The pressure ratio is $(236.15/288.15)^{5.25588}=0.81944^{5.25588}$. Its logarithm is $5.25588\ln(0.81944)=5.25588(-0.19914)=-1.0467$, so the ratio is $e^{-1.0467}=0.3513$. Multiplying by $101325\ \mathrm{Pa}$ gives $35599\ \mathrm{Pa}=35.599\ \mathrm{kPa}$.`}
+  wrongAnswers={[
+    { value: 101.325, explanation: 'This is the sea-level pressure. Pressure must fall with altitude; recheck that you multiplied by the ratio rather than using p₀ directly.' },
+    { value: 22.632, explanation: 'This is the pressure at 11 km, the tropopause. 8 km is inside the troposphere, where the temperature is still falling.' },
+    { value: 31.0, explanation: 'This is close to the pressure at 9 km. Check that you used 8000 m and not 9000 m in the temperature lapse.' },
+  ]}
+  commonMistakes={[
+    { mistake: 'Using the stratosphere exponential law at 8 km', why: 'The isothermal layer starts at 11 km. Below 11 km the temperature lapse law applies.' },
+    { mistake: 'Forgetting to convert metres to kilometres in the lapse rate', why: 'L = 0.0065 K per metre. Multiplying by 8 km instead of 8000 m gives an unphysical temperature drop of 0.052 K.' },
+  ]}
+>
+Find the standard-atmosphere pressure at an altitude of $8\ \mathrm{km}$. Give your answer in kilopascals to four significant figures.
+</Exercise>
+
+<Exercise
+  id="aero-ch1-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'Both wings have the same Mach number and the same Reynolds number.',
+    'Both wings produce the same lift force.',
+    'Both wings experience the same dynamic pressure.',
+    'Both wings have the same Reynolds number, regardless of Mach number.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'Equal lift forces do not imply equal lift coefficients. A small model at high speed can produce the same force as a large wing at low speed while having a very different pressure distribution.',
+    2: 'Equal dynamic pressure matches the force scale but says nothing about compressibility or viscous similarity, so the lift coefficients can still differ.',
+    3: 'Reynolds-number matching alone controls viscous similarity but not compressibility. Mach-number matching is also needed for the pressure field to be similar.',
+  }}
+  hints={[
+    'The lift coefficient is a function of dimensionless similarity parameters for a fixed geometry and angle of attack.',
+    'Geometric similarity is assumed already. Which two dimensionless groups appear in C_L = f(Re, M, α) for an isothermal perfect gas?',
+  ]}
+  solution={String.raw`For geometrically similar bodies at the same angle of attack in the same gas, the dimensionless lift coefficient depends on Reynolds number and Mach number (and the ratio of specific heats). Matching both $Re$ and $M$ therefore gives the same $C_L$. Matching force, dynamic pressure, or only one of the two groups is insufficient.`}
+>
+Two geometrically similar wings are tested at the same angle of attack in air. Which condition guarantees that they have the same lift coefficient?
+</Exercise>
+
+<Exercise
+  id="aero-ch1-3-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Start from hydrostatic equilibrium dp/dh = −ρg and the ideal gas law p = ρRT.',
+    'Write T(h) = T₀ − Lh, divide by p, and integrate ∫dp/p = ∫−g dh/(R(T₀−Lh)).',
+    'Use the substitution u = T₀ − Lh so du = −L dh, and evaluate the constant at h = 0.',
+  ]}
+  solution={String.raw`Start with hydrostatic equilibrium for a thin layer of air, $\frac{dp}{dh}=-\rho g$, and eliminate density with $\rho=p/(RT)$ to get $\frac{1}{p}\frac{dp}{dh}=-\frac{g}{R\,T(h)}$. In the troposphere $T(h)=T_0-Lh$, so $\int_{p_0}^{p}\frac{dp}{p}=-\frac{g}{R}\int_0^h\frac{dh'}{T_0-Lh'}$. The left side is $\ln(p/p_0)$. For the right side set $u=T_0-Lh'$, so $dh'=-du/L$; the integral becomes $\frac{g}{RL}\int_{T_0}^{T_0-Lh}\frac{du}{u}=\frac{g}{RL}\ln\frac{T_0-Lh}{T_0}$. Exponentiating gives $p=p_0\left(\frac{T_0-Lh}{T_0}\right)^{g/(RL)}=p_0(T/T_0)^{g/(RL)}$. The result assumes constant lapse rate, hydrostatic balance, an ideal gas with constant $R$, and no horizontal pressure gradients or vertical acceleration of the air.`}
+>
+Derive the tropospheric standard-atmosphere pressure law $p(h)=p_0(T/T_0)^{g/(RL)}$ from hydrostatic equilibrium, the ideal gas law, and a constant temperature lapse rate $L$.
+</Exercise>
+
+<Exercise
+  id="aero-ch1-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={54.0225}
+  tolerance={0.001}
+  relative
+  unit="kN"
+  hints={[
+    'Compute dynamic pressure q∞ = ½ρV² with ρ = 1.225 kg/m³ and V = 70 m/s.',
+    'Lift is q∞ S C_L with S = 40 m² and C_L = 0.45; divide by 1000 to convert newtons to kilonewtons.',
+  ]}
+  solution={String.raw`The dynamic pressure is $q_\infty=\tfrac12(1.225)(70)^2=0.6125\times 4900=3001.25\ \mathrm{Pa}$. Multiplying by area and lift coefficient gives $L=3001.25\times 40\times 0.45=54022.5\ \mathrm{N}=54.0225\ \mathrm{kN}$. The lift coefficient is dimensionless, so the product of pascals and square metres is newtons.`}
+  wrongAnswers={[
+    { value: 27.0113, explanation: 'This is half the lift, as if only one half of the wing area contributed or as if a factor of ½ were applied twice.' },
+    { value: 108.045, explanation: 'This is twice the lift. Check that you used q∞ = ½ρV² once and did not multiply by another factor of 2.' },
+    { value: 16.207, explanation: 'This corresponds to using only drag-like magnitudes or omitting the lift coefficient. Recheck 3001.25 × 40 × 0.45.' },
+  ]}
+>
+A wing of planform area $40\ \mathrm{m^2}$ flies at $70\ \mathrm{m/s}$ at sea level ($\rho=1.225\ \mathrm{kg/m^3}$) with lift coefficient $C_L=0.45$. Find the lift in kilonewtons.
+</Exercise>
+
+## 11. Synthesis
+
+This chapter built the language of aerodynamics. Pressure, density, temperature, velocity, and their derived groups describe the state of the air. The standard atmosphere converts altitude into reference values, and its two-layer structure explains why temperature and sound speed stop falling at the tropopause while pressure and density continue downward.
+
+Forces and moments become coefficients using dynamic pressure and a reference area or chord. Those coefficients depend on angle of attack, geometry, Mach number, and Reynolds number; dimensional analysis reduces the force relation to $C_L=f(Re,M,\alpha)$ and explains why a wind-tunnel model represents a full aircraft only when the important similarity parameters match. The flow classes identify which physical terms and equations apply in each regime.
+
+The boundary layer reconciles inviscid theory with reality. Outside a thin layer the flow behaves nearly as an inviscid potential flow; inside it viscosity enforces no-slip, generates skin friction, and controls separation and pressure drag. D'Alembert's paradox shows that an inviscid pressure field alone cannot produce drag on a closed body. Chapter 2 turns these principles into vector equations for mass, momentum, and energy and introduces divergence, curl, circulation, stream function, and velocity potential, tools used to construct flow fields in chapter 3.
+
+<Synthesis title="Chapter 1 at a glance">
+- **Variables:** pressure $p$, density $\rho$, temperature $T$, velocity $\mathbf V$, with $p=\rho RT$ and $a=\sqrt{\gamma RT}$ for air.
+- **Standard atmosphere:** sea-level $T_0=288.15\ \mathrm{K}$, $p_0=101325\ \mathrm{Pa}$, $\rho_0=1.225\ \mathrm{kg/m^3}$; lapse $6.5\ \mathrm{K/km}$ to $11\ \mathrm{km}$; isothermal $216.65\ \mathrm{K}$ to $20\ \mathrm{km}$.
+- **Forces:** $q_\infty=\tfrac12\rho_\infty V_\infty^2$; $C_L=L/(q_\infty S)$; $C_D=D/(q_\infty S)$; $C_m=M/(q_\infty S c)$; center of pressure versus aerodynamic center.
+- **Similarity:** $C_L=f(Re,M,\alpha)$; match geometry, $Re$, and $M$ for dynamic similarity; scale models face conflicting requirements.
+- **Flow classes:** continuum versus rarefied ($Kn$), inviscid versus viscous, incompressible versus compressible ($M$), laminar versus turbulent ($Re$), subsonic through hypersonic.
+- **Boundary layer:** no-slip layer of thickness $\delta$; source of skin friction; separation produces pressure drag; inviscid theory misses drag, as d'Alembert's paradox shows.
+- **Next:** conservation laws in integral and differential form, the substantial derivative, vorticity, circulation, stream function, and velocity potential.
+</Synthesis>

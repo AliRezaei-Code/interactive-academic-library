@@ -1,0 +1,148 @@
+{
+  "id": "nonlinear-supersonic-numerical-techniques",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Nonlinear Supersonic Flow: Characteristics, Compatibility, and Shock-Expansion Marching",
+  "subtitle": "Method-of-characteristics compatibility relations, characteristic meshes, shock-expansion integration, finite differences, and conical flow beyond linearized theory",
+  "chapterLabel": "Chapter 13 · Sections 13.1–13.8",
+  "pageRefs": "pp. 822–863 (ch. 13: §§13.1–13.8, Summary p. 862, Problem p. 863)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "13"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Linearized supersonic flow: the linearized velocity potential equation, Mach angle, and the supersonic pressure coefficient from Chapter 12"
+    },
+    {
+      "label": "Oblique shock relations and Prandtl–Meyer expansion waves from Chapters 8 and 9"
+    },
+    {
+      "label": "Vector calculus and the substantial derivative, including the nonlinear potential equation obtained from continuity and irrotationality"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "nonlinear-supersonic-potential",
+      "label": "Nonlinear supersonic potential equation",
+      "description": "The exact governing equation for steady, two-dimensional, irrotational, isentropic compressible flow, whose type changes from elliptic to hyperbolic as the Mach number passes through one."
+    },
+    {
+      "id": "method-of-characteristics",
+      "label": "Method of characteristics",
+      "description": "A numerical marching procedure that integrates the hyperbolic supersonic equations along characteristic curves where the partial differential equations reduce to compatibility relations between flow angle and speed."
+    },
+    {
+      "id": "compatibility-relations",
+      "label": "Compatibility relations",
+      "description": "The ordinary differential relations d(theta) plus or minus d(nu) equals zero that hold along the two families of Mach lines, replacing normal derivatives across characteristics by algebraic invariants."
+    },
+    {
+      "id": "prandtl-meyer-function",
+      "label": "Prandtl–Meyer function",
+      "description": "The monotone function nu(M) whose differential is the square root of M squared minus one times dV over V, measuring the turning available in an isentropic simple wave."
+    },
+    {
+      "id": "characteristic-mesh",
+      "label": "Characteristic mesh and unit processes",
+      "description": "The point-by-point construction of internal points, wall points, and shock points using the intersection of one C plus and one C minus characteristic."
+    },
+    {
+      "id": "shock-expansion-method",
+      "label": "Shock-expansion integration",
+      "description": "A piecewise algebraic method that marches around a body by applying oblique shock relations at compression corners and Prandtl–Meyer fans at expansion corners, then integrates pressure for lift and drag."
+    },
+    {
+      "id": "finite-difference-time-marching",
+      "label": "Finite-difference and time-dependent techniques",
+      "description": "Predictor-corrector finite-difference marching in space, or marching an artificial time-dependent flow to a steady state, used when bodies have detached shocks or mixed supersonic and subsonic regions."
+    }
+  ],
+  "objectives": [
+    "Explain why linearized supersonic theory fails for finite turning angles and shocks, and identify the physical situations that demand nonlinear methods.",
+    "Derive the characteristic slopes and the compatibility relations d(theta minus nu) equals zero on C plus and d(theta plus nu) equals zero on C minus.",
+    "Solve an interior characteristic node from two incoming invariants, invert the Prandtl–Meyer function for Mach number, and interpret the characteristic directions.",
+    "Apply oblique shock and Prandtl–Meyer relations locally to obtain the pressure coefficient across compression and expansion turns in the shock-expansion method.",
+    "Describe how finite-difference, time-dependent, and conical-flow formulations handle blunt bodies and mixed subsonic-supersonic regions."
+  ],
+  "definitions": [
+    {
+      "term": "Characteristic lines",
+      "symbol": "\\frac{dy}{dx}=\\tan(\\theta\\pm\\mu)",
+      "meaning": "In steady two-dimensional supersonic flow, the two families of Mach lines along which disturbances propagate. Their local slope is the flow angle plus or minus the Mach angle, where the Mach angle satisfies sin(mu) = 1/M. Real characteristics exist only where M is greater than one."
+    },
+    {
+      "term": "Compatibility relations",
+      "symbol": "d(\\theta-\\nu)=0 \\text{ on } C^+,\\qquad d(\\theta+\\nu)=0 \\text{ on } C^-",
+      "meaning": "Differential relations along characteristics stating that flow angle minus Prandtl–Meyer function is constant along a right-running C+ line and flow angle plus Prandtl–Meyer function is constant along a left-running C- line. They hold inside a smooth, isentropic, irrotational region."
+    },
+    {
+      "term": "Prandtl–Meyer function",
+      "symbol": "\\nu(M)=\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}\\arctan\\sqrt{\\frac{\\gamma-1}{\\gamma+1}(M^2-1)}-\\arctan\\sqrt{M^2-1}",
+      "meaning": "A function of Mach number equal to zero at the sonic condition and increasing monotonically toward a finite limit of about 130.45 degrees for gamma equal to 1.4. Its differential is the square root of M squared minus one times dV over V, and its increment equals the turning angle of an isentropic expansion."
+    },
+    {
+      "term": "Simple wave",
+      "symbol": "\\theta+\\nu=\\text{constant}",
+      "meaning": "An isentropic flow region in which one family of characteristics is straight and uniform while the other family carries the variation. A centered Prandtl–Meyer expansion fan is the canonical simple wave."
+    },
+    {
+      "term": "Shock-expansion method",
+      "symbol": "\\text{oblique shock at compression corners, Prandtl–Meyer fan at expansion corners}",
+      "meaning": "An inviscid method that divides the flow around a body into uniform regions separated by shocks or expansion fans, computes each region from the previous one, and integrates the surface pressure to obtain lift and drag."
+    },
+    {
+      "term": "Predictor-corrector time marching",
+      "symbol": "\\Delta t \\le C\\,\\frac{\\Delta x}{V+a}",
+      "meaning": "A finite-difference procedure that advances an initial flow guess in artificial time using a predictor stage followed by a corrected average stage until the steady solution is reached. Stability requires the time step to respect the signal speed V plus a across a cell."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Characteristic directions",
+      "latex": "\\frac{dy}{dx}=\\tan(\\theta\\pm\\mu),\\qquad \\sin\\mu=\\frac{1}{M},\\qquad \\lambda=\\sqrt{M^2-1}",
+      "note": "Right-running C+ characteristics have slope tan(theta + mu); left-running C- characteristics have slope tan(theta - mu)."
+    },
+    {
+      "label": "Compatibility relations",
+      "latex": "d(\\theta-\\nu)=0\\ \\text{on } C^+,\\qquad d(\\theta+\\nu)=0\\ \\text{on } C^-,\\qquad d\\nu=\\frac{\\sqrt{M^2-1}}{V}\\,dV",
+      "note": "Valid inside smooth isentropic irrotational flow; shocks and vorticity layers require separate jump conditions."
+    },
+    {
+      "label": "Interior characteristic node",
+      "latex": "K_-=\\theta_1+\\nu_1,\\qquad K_+=\\theta_2-\\nu_2,\\qquad \\theta_4=\\frac{K_-+K_+}{2},\\qquad \\nu_4=\\frac{K_--K_+}{2}",
+      "note": "Adding and subtracting the two incoming invariants gives the flow angle and Prandtl–Meyer value at the intersection, after which M is found by inverting nu(M)."
+    },
+    {
+      "label": "Prandtl–Meyer function",
+      "latex": "\\nu(M)=\\sqrt{\\frac{\\gamma+1}{\\gamma-1}}\\arctan\\sqrt{\\frac{\\gamma-1}{\\gamma+1}(M^2-1)}-\\arctan\\sqrt{M^2-1}",
+      "note": "For gamma = 1.4 the maximum value as M tends to infinity is about 130.45 degrees."
+    },
+    {
+      "label": "Oblique shock deflection relation",
+      "latex": "\\tan\\theta=\\frac{2\\cot\\beta\\left(M_1^2\\sin^2\\beta-1\\right)}{M_1^2\\left(\\gamma+\\cos 2\\beta\\right)+2}",
+      "note": "Solving for the weak shock angle beta at a compression corner gives the normal Mach number M1 sin beta used in the shock-expansion pressure jump."
+    },
+    {
+      "label": "Local pressure coefficient",
+      "latex": "C_p=\\frac{p-p_\\infty}{\\tfrac{1}{2}\\rho_\\infty V_\\infty^2}",
+      "note": "In shock-expansion integration, p is the local pressure from the oblique shock or Prandtl–Meyer fan and the denominator uses freestream conditions."
+    }
+  ],
+  "researchConnections": [
+    "Method-of-characteristics solvers remain a reference tool for supersonic nozzle contour design and for verifying shock-capturing CFD codes in smooth isentropic regions.",
+    "Modern compressible-flow solvers use upwind Riemann solvers and limiters that descend directly from the characteristic speeds and domain-of-dependence structure of hyperbolic conservation laws.",
+    "Conical-flow and time-dependent blunt-body calculations laid the groundwork for reentry capsule and hypersonic vehicle design, where detached shocks and entropy layers defeat characteristic marching from the body.",
+    "Reduced-order models and machine-learning surrogates for supersonic nozzle and inlet design are trained on CFD or method-of-characteristics data and must preserve characteristic invariants to remain physically consistent."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "AerodynamicsExplorer",
+    "Why"
+  ],
+  "narrationId": "nonlinear-supersonic-numerical-techniques",
+  "status": "implemented"
+}

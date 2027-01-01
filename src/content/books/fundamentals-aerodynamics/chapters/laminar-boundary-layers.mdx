@@ -1,0 +1,465 @@
+export const blasiusSteps = [
+  {
+    op: 'Introduce a stream function and a similarity variable',
+    from: String.raw`u=\frac{\partial\psi}{\partial y},\qquad v=-\frac{\partial\psi}{\partial x},\qquad \frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0`,
+    to: String.raw`\eta=y\sqrt{\frac{u_e}{\nu x}},\qquad \psi=\sqrt{\nu u_e x}\,f(\eta)`,
+    why: String.raw`Any stream function defined this way satisfies continuity identically. For a flat plate with zero pressure gradient the external speed $u_e$ is constant, and the only length and velocity scales available at distance $x$ are $x$, $\nu/u_e$, and $u_e$. Dimensional analysis therefore suggests a wall-normal coordinate scaled by the local diffusive length $\sqrt{\nu x/u_e}$ and a stream function proportional to $u_e$ times that length times a dimensionless function $f$.`,
+    geometry: String.raw`The variable eta stretches the vertical coordinate by the local boundary-layer thickness, so profiles at different downstream stations collapse onto one curve when plotted against eta.`,
+  },
+  {
+    op: 'Differentiate the stream function to obtain the velocity components',
+    from: String.raw`\psi=\sqrt{\nu u_e x}\,f(\eta),\qquad \eta=y\sqrt{\frac{u_e}{\nu x}}`,
+    to: String.raw`u=u_e f'(\eta),\qquad v=\frac{1}{2}\sqrt{\frac{\nu u_e}{x}}\left(\eta f'-f\right)`,
+    why: String.raw`Differentiating with respect to $y$ brings down the factor $\sqrt{u_e/(\nu x)}$, so $\partial\psi/\partial y = \sqrt{\nu u_e x}\,f'(\eta)\sqrt{u_e/(\nu x)} = u_e f'(\eta)$. For $\partial\psi/\partial x$, the product rule gives one half of $\sqrt{\nu u_e/x}$ times $f$, and the chain rule gives $\sqrt{\nu u_e x}\,f'(\eta)$ times $\partial\eta/\partial x = -\eta/(2x)$. Adding these and taking the negative gives $v = \frac12\sqrt{\nu u_e/x}\,(\eta f'-f)$.`,
+    identity: String.raw`\frac{\partial\eta}{\partial y}=\sqrt{\frac{u_e}{\nu x}},\qquad \frac{\partial\eta}{\partial x}=-\frac{\eta}{2x}`,
+  },
+  {
+    op: 'Compute the derivatives of u that appear in the momentum equation',
+    from: String.raw`u=u_e f'(\eta),\qquad \eta=y\sqrt{\frac{u_e}{\nu x}}`,
+    to: String.raw`\frac{\partial u}{\partial x}=-\frac{u_e}{2x}\eta f'',\qquad \frac{\partial u}{\partial y}=u_e\sqrt{\frac{u_e}{\nu x}}f'',\qquad \frac{\partial^2u}{\partial y^2}=\frac{u_e^2}{\nu x}f'''`,
+    why: String.raw`The velocity $u$ depends on $x$ only through $\eta$. Multiplying $u_e f''$ by $\partial\eta/\partial x$ gives the $x$-derivative, and multiplying by $\partial\eta/\partial y$ once and twice gives the first and second $y$-derivatives. Each factor of $\sqrt{u_e/(\nu x)}$ appears once more at each differentiation in $y$.`,
+  },
+  {
+    op: 'Substitute into the zero-pressure-gradient boundary-layer momentum equation',
+    from: String.raw`u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=\nu\frac{\partial^2u}{\partial y^2}`,
+    to: String.raw`-\frac{u_e^2}{2x}\eta f'f''+\frac{u_e^2}{2x}\left(\eta f'-f\right)f''=\frac{u_e^2}{x}f'''`,
+    why: String.raw`For a flat plate the external speed is constant, so the pressure gradient is zero. Substituting the derivatives gives $u\,\partial u/\partial x = -(u_e^2/(2x))\eta f'f''$ and $v\,\partial u/\partial y = (u_e^2/(2x))(\eta f'-f)f''$. On the right, $\nu$ times $\partial^2u/\partial y^2$ equals $(u_e^2/x)f'''$. The terms containing $\eta f'f''$ cancel on the left.`,
+  },
+  {
+    op: 'Cancel the common factor and impose the boundary conditions',
+    from: String.raw`-\frac{u_e^2}{2x}f f''=\frac{u_e^2}{x}f'''`,
+    to: String.raw`f'''+\frac{1}{2}ff''=0,\qquad f(0)=0,\quad f'(0)=0,\quad f'(\infty)=1`,
+    why: String.raw`Dividing by $u_e^2/x$ gives $-ff''/2=f'''$, or $f'''+\frac12 ff''=0$. At the wall $y=0$ we need $u=0$, which gives $f'(0)=0$, and $v=0$, which gives $f(0)=0$ because $\eta f'-f$ vanishes at $\eta=0$. Far from the wall the velocity must approach $u_e$, which gives $f'(\infty)=1$. The third-order equation has two conditions at the wall and one at infinity, so it is a shooting problem: guess $f''(0)$, integrate outward, and adjust the guess until $f'$ approaches one. The required value is $f''(0)=0.33206$.`,
+    geometry: String.raw`The universal function f prime rises from zero at eta equals zero and approaches one around eta equals five, where it reaches 0.99. That value of eta defines the nominal boundary-layer edge.`,
+  },
+];
+
+export const vonKarmanSteps = [
+  {
+    op: 'Relate the velocity at the top of a control volume to the mass-flow deficit',
+    from: String.raw`\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0,\qquad \int_0^h u\,dy=u_e(h-\delta^*)`,
+    to: String.raw`v(x,h)=-\frac{d}{dx}\int_0^h u\,dy=-\frac{d}{dx}\left[u_e(h-\delta^*)\right]`,
+    why: String.raw`Integrate continuity from the wall $y=0$ to a height $h$ above the boundary layer, where $u=u_e$. Since $v(x,0)=0$, this gives $v(x,h)=-d/dx\int_0^h u\,dy$. The integral of $u$ follows from the defining integral for displacement thickness: the integral of $1-u/u_e$ is $\delta^*$, so the integral of $u$ is $u_e(h-\delta^*)$. For a flat plate, where $u_e$ is constant and $h$ is fixed, $v(x,h)=u_e\,d\delta^*/dx$.`,
+  },
+  {
+    op: 'Express the boundary-layer momentum-flow integral through δ* and θ',
+    from: String.raw`\theta=\int_0^h\frac{u}{u_e}\left(1-\frac{u}{u_e}\right)dy=\int_0^h\frac{u}{u_e}\,dy-\int_0^h\frac{u^2}{u_e^2}\,dy`,
+    to: String.raw`\int_0^h u^2\,dy=u_e^2(h-\delta^*-\theta)`,
+    why: String.raw`The first integral is $\int_0^h (u/u_e)\,dy = h-\delta^*$. Solving the defining identity for the second integral gives $\int_0^h (u/u_e)^2\,dy = h-\delta^*-\theta$. Multiplying by $u_e^2$ gives the momentum-flux integral.`,
+  },
+  {
+    op: 'Write the net streamwise momentum outflux, including the top boundary',
+    from: String.raw`\dot M_{\rm net}=\frac{d}{dx}\left(\int_0^h\rho u^2\,dy\right)dx+\rho u_e v(x,h)\,dx`,
+    to: String.raw`\dot M_{\rm net}=\rho\left[u_e\frac{du_e}{dx}(h-\delta^*-2\theta)-u_e^2\frac{d\theta}{dx}\right]dx`,
+    why: String.raw`The first term is the difference between momentum leaving at $x+dx$ and entering at $x$. The second is the momentum carried out through the top boundary when $v(x,h)$ is positive; fluid there moves at speed $u_e$. Substituting the results of the previous steps and differentiating gives $\rho[2u_e u_e'(h-\delta^*-\theta)-u_e^2(\delta^{*\prime}+\theta')]dx-\rho[u_e u_e'(h-\delta^*)-u_e^2\delta^{*\prime}]dx$. The $\delta^{*\prime}$ terms cancel and the remaining terms combine into $\rho[u_e u_e'(h-\delta^*-2\theta)-u_e^2\theta']dx$.`,
+    identity: String.raw`\frac{d}{dx}\left[u_e^2(h-\delta^*-\theta)\right]=2u_e u_e'(h-\delta^*-\theta)-u_e^2(\delta^{*\prime}+\theta')`,
+  },
+  {
+    op: 'Write the streamwise forces on the control volume',
+    from: String.raw`F_x=p(x)h-p(x+dx)h-\tau_w\,dx`,
+    to: String.raw`F_x=\left(-\frac{dp_e}{dx}h-\tau_w\right)dx=\left(\rho_e u_e\frac{du_e}{dx}h-\tau_w\right)dx`,
+    why: String.raw`Pressure acts on the vertical faces, and the horizontal top and bottom faces contribute no streamwise pressure force. The wall exerts a retarding shear stress $\tau_w$ on the fluid. In the outer inviscid flow, Euler's equation gives $dp_e/dx=-\rho_e u_e\,du_e/dx$, which converts the pressure-gradient force into the form shown.`,
+  },
+  {
+    op: 'Equate momentum outflux to force and rearrange',
+    from: String.raw`\rho\left[u_e u_e'(h-\delta^*-2\theta)-u_e^2\theta'\right]=\rho_e u_e u_e' h-\tau_w`,
+    to: String.raw`\frac{d\theta}{dx}+\frac{2\theta+\delta^*}{u_e}\frac{du_e}{dx}=\frac{\tau_w}{\rho_e u_e^2}=\frac{C_f}{2}`,
+    why: String.raw`With constant density, the terms proportional to $h$ cancel because the pressure force on the outer stream is exactly what accelerates the inviscid fluid to $u_e(x)$. Moving the remaining $u_e'(2\theta+\delta^*)$ term to the right, dividing by $\rho_e u_e^2$, and using $C_f=\tau_w/(\tfrac12\rho_e u_e^2)$ gives the von Kármán momentum integral equation.`,
+  },
+  {
+    op: 'Specialize to the flat plate with zero pressure gradient',
+    from: String.raw`\frac{d\theta}{dx}+\frac{2\theta+\delta^*}{u_e}\frac{du_e}{dx}=\frac{C_f}{2},\qquad \frac{du_e}{dx}=0`,
+    to: String.raw`\frac{d\theta}{dx}=\frac{C_f}{2},\qquad D'=\int_0^L\tau_w\,dx=\rho_e u_e^2\theta(L)`,
+    why: String.raw`When the external speed is constant, the pressure-gradient term vanishes and the momentum thickness grows at a rate equal to half the local skin-friction coefficient. Integrating $\tau_w=\rho_e u_e^2 C_f/2=\rho_e u_e^2\,d\theta/dx$ from a sharp leading edge where $\theta=0$ gives the total skin-friction drag per unit width on one side, $D'=\rho_e u_e^2\theta(L)$.`,
+  },
+];
+
+<PrereqNote>
+You should be able to derive and interpret the Prandtl boundary-layer equations, the no-slip and matching conditions, and the definitions of displacement and momentum thickness from the previous chapter. You need the chain rule for functions of a single similarity variable, the stream-function definitions $u=\partial\psi/\partial y$ and $v=-\partial\psi/\partial x$, and the idea of shooting for a boundary-value problem. For the compressible part you need the Mach number, stagnation temperature, stagnation pressure relations, and the perfect-gas relations between $\gamma$, $R$, $c_p$, and $c_v$, together with the energy equation in the form that introduces total enthalpy.
+</PrereqNote>
+
+The previous chapter produced the boundary-layer equations but did not solve them. For one geometry they solve exactly. Take a semi-infinite flat plate aligned with a uniform stream of speed $U$, with a sharp leading edge, zero pressure gradient, and steady, two-dimensional, incompressible laminar flow with constant properties. Everything depends on the streamwise coordinate $x$ and wall-normal coordinate $y$, and no length scale exists other than $x$ itself. That absence of a length scale is what makes a similarity solution possible.
+
+Paul Blasius solved this problem in 1908 by introducing a stretched wall-normal coordinate and a stream function, reducing the equations to one third-order ordinary differential equation. Once the wall slope is found by shooting, every integral quantity follows: the thicknesses, wall shear, local and average skin-friction coefficients, and total drag. Values such as $f''(0)=0.33206$ and $1.328/\sqrt{\mathrm{Re}_L}$ are among the most reused numbers in viscous aerodynamics.
+
+A second route is the von Kármán momentum integral equation, which balances momentum over a control volume and relates wall shear to the growth of momentum thickness. Combined with an assumed profile, it predicts drag within a few percent at a fraction of the effort. The chapter then extends the flat plate to compressible flow, where kinetic heating changes fluid properties, and introduces the reference temperature method, stagnation-point heating, and finite-difference marching.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 18, pp. 981–1018.</SourceRef>
+
+## 1. The flat-plate problem and the Blasius similarity transformation
+
+For a flat plate at zero incidence with constant external speed $U$, the boundary-layer equations from Chapter 17 read
+
+$$
+\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0,
+\qquad
+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=\nu\frac{\partial^2 u}{\partial y^2},
+$$
+
+because $dp_e/dx=0$ and $u_e=U$ is constant. The boundary conditions are $u=v=0$ at $y=0$, $u\to U$ as $y/\delta\to\infty$, and a uniform profile at $x=0$. The only geometric length is the distance $x$ from the leading edge; viscosity $\nu$ and speed $U$ combine with it into a local length scale $\sqrt{\nu x/U}$ and a Reynolds number $Ux/\nu$. A change of variables should therefore absorb both $x$ and $y$ into one similarity coordinate.
+
+<Definition term="Blasius similarity variable and stream function" symbol="\eta=y\sqrt{\dfrac{U}{\nu x}},\qquad \psi=\sqrt{\nu U x}\,f(\eta)">
+The Blasius similarity variable is $\eta=y\sqrt{U/(\nu x)}$ and the stream function is $\psi=\sqrt{\nu U x}\,f(\eta)$, where $f$ is a dimensionless function of the single variable $\eta$. The velocity components are $u=U f'(\eta)$ and $v=\frac12\sqrt{\nu U/x}\,(\eta f'-f)$. This ansatz automatically satisfies continuity and removes all explicit dependence on $x$ from the normalized profile.
+</Definition>
+
+<Derivation title="Deriving the Blasius equation from the boundary-layer equations" steps={blasiusSteps} />
+
+The equation $f'''+\frac12 ff''=0$ with $f(0)=f'(0)=0$ and $f'(\infty)=1$ is the Blasius equation. It is nonlinear because of the product $ff''$, and the factor $\frac12$ comes from the wall-normal velocity in continuity. No elementary closed form exists, but the boundary-value problem has a unique solution that can be computed to many digits.
+
+<Definition term="Blasius equation" symbol="f'''+\frac12 ff''=0,\qquad f(0)=f'(0)=0,\quad f'(\infty)=1">
+The Blasius equation is the third-order nonlinear ordinary differential equation governing the similarity function $f(\eta)$ for steady incompressible laminar flow over a flat plate with zero pressure gradient. Its solution is obtained by shooting on the wall second derivative: $f''(0)=0.33206$. The normalized velocity profile is $u/U=f'(\eta)$, which reaches $0.99$ near $\eta=5.0$ and approaches one asymptotically as $\eta\to\infty$.
+</Definition>
+
+<Intuition>
+Near the leading edge the boundary layer is thin and the velocity profile is steep. Far downstream the layer is thicker and the profile spreads out, but if you stretch the vertical axis by the local layer thickness, every profile lands on the same curve. That collapse is what a similarity variable does: the remaining equation is ordinary, and the whole downstream family is encoded in one function. The nonlinear term $ff''$ reflects the different convection history of slow fluid near the wall and fast fluid outside. Shooting on the wall slope selects the one profile that starts at rest at the wall and ends parallel to the plate.
+</Intuition>
+
+The shooting value $f''(0)$ is the gateway to every wall quantity. As $\eta$ grows, $f'$ approaches one from below. For large $\eta$, $f(\eta)\sim\eta-\beta$ with $\beta\approx1.7208$, so the displacement thickness turns out to be $\beta\sqrt{\nu x/U}$. The wall slope $f''(0)=0.33206$ is fixed by the boundary conditions.
+
+## 2. Blasius skin friction, thicknesses, and drag
+
+The wall shear stress follows from the velocity gradient at the wall:
+
+$$
+\tau_w=\mu\left.\frac{\partial u}{\partial y}\right|_{y=0}
+=\mu U\sqrt{\frac{U}{\nu x}}\,f''(0)
+=0.33206\,\rho U^2\sqrt{\frac{\nu}{U x}}
+=\frac{0.33206\,\rho U^2}{\sqrt{\mathrm{Re}_x}}.
+$$
+
+Dividing by the dynamic pressure $\tfrac12\rho U^2$ gives the local skin-friction coefficient
+
+$$
+C_{f,x}=\frac{\tau_w}{\tfrac12\rho U^2}=\frac{0.66411}{\sqrt{\mathrm{Re}_x}},
+\qquad \mathrm{Re}_x=\frac{Ux}{\nu}.
+$$
+
+Since $f'=0.99$ at $\eta\approx5.0$, the 99 percent thickness is $\delta=5.0x/\sqrt{\mathrm{Re}_x}$. Integrating the deficit profiles gives $\delta^*=1.721x/\sqrt{\mathrm{Re}_x}$ and $\theta=0.664x/\sqrt{\mathrm{Re}_x}$, so $H=1.721/0.664=2.59$. The coefficient in $\theta$ matches the local skin-friction coefficient because the von Kármán relation for zero pressure gradient requires $d\theta/dx=C_{f,x}/2$, and both quantities scale as $1/\sqrt{\mathrm{Re}_x}$.
+
+The total drag per unit width on one side of a plate of length $L$ integrates the local wall shear:
+
+$$
+D'=\int_0^L \tau_w(x)\,dx
+=0.33206\,\rho U^2\sqrt{\frac{\nu}{U}}\int_0^L x^{-1/2}\,dx
+=0.66412\,\rho U^2\frac{L}{\sqrt{\mathrm{Re}_L}}
+=\rho U^2\theta(L).
+$$
+
+The plate-averaged coefficient is $C_F=D'/(\tfrac12\rho U^2L)=1.328/\sqrt{\mathrm{Re}_L}$, twice the local value at the trailing edge, and $D'=\rho U^2\theta(L)$ is the flat-plate form of the von Kármán relation derived below.
+
+<Definition term="Blasius flat-plate results" symbol="C_{f,x}=\dfrac{0.664}{\sqrt{\mathrm{Re}_x}},\quad C_F=\dfrac{1.328}{\sqrt{\mathrm{Re}_L}},\quad \dfrac{\delta}{x}\approx\dfrac{5.0}{\sqrt{\mathrm{Re}_x}}">
+For steady incompressible laminar flow over a flat plate with zero pressure gradient, the Blasius solution gives local skin-friction coefficient $0.664/\sqrt{\mathrm{Re}_x}$, plate-averaged coefficient $1.328/\sqrt{\mathrm{Re}_L}$, 99 percent thickness $5.0x/\sqrt{\mathrm{Re}_x}$, displacement thickness $1.721x/\sqrt{\mathrm{Re}_x}$, momentum thickness $0.664x/\sqrt{\mathrm{Re}_x}$, and shape factor $2.59$. Total drag per unit width on one side over length $L$ is $\rho U^2\theta(L)=0.664\rho U^2L/\sqrt{\mathrm{Re}_L}$.
+</Definition>
+
+<InteractiveEquation
+  title="Blasius skin friction, thickness, and drag"
+  formula={String.raw`\mathrm{Re}_x=\frac{\rho U x}{\mu}=\frac{Ux}{\nu},\qquad C_{f,x}=\frac{0.664}{\sqrt{\mathrm{Re}_x}},\qquad C_F=\frac{1.328}{\sqrt{\mathrm{Re}_x}},\qquad \tau_w=\tfrac12\rho U^2 C_{f,x},\qquad D'=\tfrac12\rho U^2 x C_F=\rho U^2\theta`}
+  symbols={[
+    { symbol: 'U', label: 'Free-stream speed', meaning: 'Uniform speed of the stream parallel to the flat plate. Increasing U raises the Reynolds number as U and thins the boundary layer at fixed x.' },
+    { symbol: 'x', label: 'Distance along the plate', meaning: 'Distance from the sharp leading edge. In this panel x is also the plate length used for the plate-averaged coefficient and total drag.' },
+    { symbol: '\\nu', label: 'Kinematic viscosity', meaning: 'Dynamic viscosity divided by density, in units of 10^-5 m^2/s. Air at sea level is about 1.46 times 10^-5 m^2/s.' },
+    { symbol: '\\rho', label: 'Density', meaning: 'Fluid density in kg/m^3, used to convert dimensionless coefficients into wall shear and drag per unit width. Sea-level air is about 1.225 kg/m^3.' },
+    { symbol: 'C_{f,x}', label: 'Local skin-friction coefficient', meaning: 'Wall shear at station x divided by the local dynamic pressure one half rho U squared. It equals 0.664 divided by the square root of the local Reynolds number.' },
+    { symbol: 'C_F', label: 'Plate-averaged coefficient', meaning: 'Total drag per unit width on one side divided by one half rho U squared times the plate length x. It equals twice the local coefficient at the trailing edge.' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Free-stream speed U', min: 5, max: 150, step: 1, defaultValue: 40, unit: 'm/s' },
+    { key: 'x', label: 'Distance x', min: 0.1, max: 10, step: 0.1, defaultValue: 1, unit: 'm' },
+    { key: 'nu', label: 'Kinematic viscosity ν (×10⁻⁵ m²/s)', min: 0.5, max: 5, step: 0.01, defaultValue: 1.46 },
+    { key: 'rho', label: 'Density ρ', min: 0.4, max: 1.3, step: 0.01, defaultValue: 1.225, unit: 'kg/m³' },
+  ]}
+  readout={(v) => {
+    const U = v.V;
+    const x = v.x;
+    const nu = v.nu * 1e-5;
+    const rho = v.rho;
+    const Re = (U * x) / nu;
+    const cfl = 0.664 / Math.sqrt(Re);
+    const cfavg = 1.328 / Math.sqrt(Re);
+    const delta = (5 * x) / Math.sqrt(Re);
+    const q = 0.5 * rho * U * U;
+    const tau = q * cfl;
+    const drag = q * x * cfavg;
+    return [
+      { label: 'Reynolds number Re_x', value: Re.toExponential(3), tone: 'accent' },
+      { label: 'Local C_f = 0.664/√Re_x', value: cfl.toExponential(4), tone: 'green' },
+      { label: 'Average C_F = 1.328/√Re_x', value: cfavg.toExponential(4) },
+      { label: 'Wall shear at x', value: tau.toFixed(4) + ' Pa' },
+      { label: 'Drag per unit width (one side)', value: drag.toFixed(4) + ' N/m' },
+      { label: 'Boundary-layer thickness δ₉₉', value: (delta * 1000).toFixed(2) + ' mm' },
+    ];
+  }}
+  note="At the defaults (U = 40 m/s, x = 1 m, ν = 1.46×10⁻⁵ m²/s, ρ = 1.225 kg/m³), Re_x = 2.74×10⁶, local C_f = 4.01×10⁻⁴, average C_F = 8.02×10⁻⁴, wall shear at x = 0.393 Pa, drag per unit width on one side = 0.786 N/m, and δ₉₉ = 3.02 mm. The momentum thickness at x is 0.401 mm, and rho U squared theta equals 0.786 N/m, matching the drag. Double U to 80 m/s at fixed x: Re_x doubles, both coefficients fall by the square root of two (local C_f = 2.84×10⁻⁴), and wall shear and drag rise by 2 raised to the 3/2 power, a factor of 2.83, to 1.11 Pa and 2.22 N/m. Double the local Reynolds number by increasing x instead: drag rises only by the square root of two, to 1.11 N/m, because downstream wall shear is weaker. Halve the density at fixed speed: Re_x halves, both coefficients and the thickness rise by the square root of two, and wall shear and drag fall by one over the square root of two. Raise ν at fixed speed and distance: Re_x falls proportionally, both coefficients rise as the square root of ν, the thickness rises as the square root of ν, and wall shear and drag rise as the square root of ν. The Blasius formulas are exact only for the steady laminar zero-pressure-gradient flat plate; at these Reynolds numbers a real smooth plate is likely turbulent, so compare with the lab below."
+/>
+
+The scaling of drag repays attention. Wall shear grows as $U^{3/2}$ at fixed $x$, because the local coefficient falls as $U^{-1/2}$ while dynamic pressure rises as $U^2$. Total drag per unit width likewise grows as $U^{3/2}$ at fixed length, but only as $L^{1/2}$ at fixed speed because the downstream plate sees a thicker, lower-shear layer. Doubling the length multiplies drag by $\sqrt2$, not by 2.
+
+<AerodynamicsExplorer mode="boundary" title="Blasius laminar boundary layer" subtitle="Compare the Blasius laminar flat-plate thickness and plate-averaged skin friction with a fully turbulent estimate as speed and distance change." />
+
+Set the lab sliders to $V=40\ \mathrm{m/s}$ and $x=1\ \mathrm{m}$ to match the interactive equation: the lab reports $\mathrm{Re}_x\approx2.74\times10^6$, laminar $\delta\approx3.02\ \mathrm{mm}$, turbulent $\delta\approx19.1\ \mathrm{mm}$, a ratio of about 6.32, and plate-averaged skin friction of about $8.02\times10^{-4}$ (laminar) and $3.82\times10^{-3}$ (turbulent). The laminar value equals $C_F$, not the local $C_{f,x}$ of $4.01\times10^{-4}$. Move to $x=3\ \mathrm{m}$ at fixed speed: $\mathrm{Re}_x=8.22\times10^6$, laminar $\delta=5.23\ \mathrm{mm}$, turbulent $\delta=45.96\ \mathrm{mm}$, ratio 8.78, and plate-averaged coefficients $4.63\times10^{-4}$ and $3.06\times10^{-3}$.
+
+Use the controls to test the scalings. Keep $x=1\ \mathrm{m}$ and raise $V$ from 40 to 80 m/s: $\mathrm{Re}_x$ doubles, laminar thickness falls by $\sqrt2$ to about 2.14 mm, turbulent thickness falls only by $2^{1/5}$ to about 16.6 mm, and their ratio rises. Raise $x$ from 1 to 4 m at fixed speed: $\mathrm{Re}_x$ quadruples, laminar thickness doubles to about 6.04 mm, turbulent thickness grows by $4^{4/5}\approx3.03$ to about 57.8 mm. The turbulent correlation assumes turbulence from the leading edge, while a real smooth plate transitions near $\mathrm{Re}_x\approx5\times10^5$; the curves bracket the real drag. At the default setting laminar drag is roughly one-sixth of turbulent drag, which is why laminar flow control is valuable.
+
+<WorkedExample title="Blasius drag and thicknesses for a low-speed laminar plate" difficulty="Standard">
+
+Air with density $\rho=1.225\ \mathrm{kg/m^3}$ and kinematic viscosity $\nu=1.5\times10^{-5}\ \mathrm{m^2/s}$ flows at $U=15\ \mathrm{m/s}$ over a smooth flat plate of length $L=0.40\ \mathrm{m}$ aligned with the stream. Check that the laminar assumption is plausible, find the boundary-layer thickness, displacement thickness, and momentum thickness at the trailing edge, compute the local and average skin-friction coefficients, and find the total drag per unit width on one side.
+
+<Step n={1} title="Check the trailing-edge Reynolds number">
+The Reynolds number based on plate length is $\mathrm{Re}_L=UL/\nu=(15)(0.40)/(1.5\times10^{-5})=4.0\times10^5$. This is just below the commonly quoted transition value near $5\times10^5$, so in a low-disturbance environment the assumption of a laminar layer over the whole plate is plausible. The square root is $\sqrt{\mathrm{Re}_L}=632.46$.
+</Step>
+
+<Step n={2} title="Compute the thicknesses at the trailing edge">
+Using the Blasius coefficients, $\delta=5.0L/\sqrt{\mathrm{Re}_L}=5.0(0.40)/632.46=3.162\times10^{-3}\ \mathrm{m}=3.16\ \mathrm{mm}$. The displacement thickness is $\delta^*=1.721L/\sqrt{\mathrm{Re}_L}=1.088\times10^{-3}\ \mathrm{m}=1.09\ \mathrm{mm}$, and the momentum thickness is $\theta=0.664L/\sqrt{\mathrm{Re}_L}=4.20\times10^{-4}\ \mathrm{m}=0.420\ \mathrm{mm}$. The shape factor is $H=1.721/0.664=2.59$, and indeed $\delta^*/\theta=1.088/0.420=2.59$.
+</Step>
+
+<Step n={3} title="Compute wall shear and skin-friction coefficients">
+The dynamic pressure is $q=\tfrac12\rho U^2=\tfrac12(1.225)(225)=137.8\ \mathrm{Pa}$. At the trailing edge the local skin-friction coefficient is $C_{f,L}=0.664/\sqrt{\mathrm{Re}_L}=0.664/632.46=1.050\times10^{-3}$, so the local wall shear there is $\tau_w(L)=qC_{f,L}=(137.8)(1.050\times10^{-3})=0.1447\ \mathrm{Pa}$. The plate-averaged coefficient is $C_F=1.328/\sqrt{\mathrm{Re}_L}=2.100\times10^{-3}$, twice the trailing-edge local value.
+</Step>
+
+<Step n={4} title="Compute the drag and check it against the momentum thickness">
+The total drag per unit width on one side is $D'=\tfrac12\rho U^2 L C_F=(137.8)(0.40)(2.100\times10^{-3})=0.1158\ \mathrm{N/m}$. The von Kármán identity gives an independent check: $D'=\rho U^2\theta(L)=(1.225)(225)(4.20\times10^{-4})=0.1158\ \mathrm{N/m}$. The two values agree because both follow from the same Blasius solution; a mismatch would signal an arithmetic slip in the coefficients or in the conversion of millimetres to metres.
+</Step>
+
+</WorkedExample>
+
+The example shows how a few coefficients generate every engineering quantity, and how close the Reynolds number sits to transition. The next section derives the integral relation that makes $D'=\rho U^2\theta$ exact without knowing the Blasius coefficients.
+
+## 3. The von Kármán momentum integral equation
+
+Solving the boundary-layer equations gives exact wall shear, but for many pressure distributions and body shapes no similarity solution exists. Integrating momentum across the layer estimates drag without solving the full differential equations and yields the von Kármán momentum integral equation.
+
+<Derivation title="Deriving the von Kármán momentum integral equation" steps={vonKarmanSteps} />
+
+<Definition term="von Kármán momentum integral equation" symbol="\dfrac{d\theta}{dx}+\dfrac{2\theta+\delta^*}{u_e}\dfrac{du_e}{dx}=\dfrac{C_f}{2}">
+For steady two-dimensional incompressible flow over a smooth wall, the von Kármán momentum integral equation relates the streamwise derivative of momentum thickness to wall shear and the external pressure gradient: $d\theta/dx + [(2\theta+\delta^*)/u_e]\,du_e/dx = C_f/2$, where $C_f=\tau_w/(\tfrac12\rho_e u_e^2)$. For a flat plate with zero pressure gradient it reduces to $d\theta/dx=C_f/2$, and the total drag per unit width on one side is $\rho_e u_e^2\theta(L)$.
+</Definition>
+
+The equation is exact for the assumed flow: it integrates the momentum equation across the layer with no approximation about profile shape. Only wall shear and pressure gradient are inputs; the velocity distribution enters through the two thicknesses. For zero pressure gradient it gives $d\theta/dx=C_f/2$ and total drag $\rho U^2\theta(L)$ regardless of profile.
+
+The Pohlhausen integral method uses the quartic $u/U=2\eta-2\eta^3+\eta^4$ on $0\le\eta\le1$, which satisfies no-slip, matches $u=U$ with zero slope at $\eta=1$, gives $\delta^*=0.3\delta$ and $\theta=(37/315)\delta\approx0.1175\delta$, and has wall slope $2U/\delta$, so $C_f=2\nu/(U\delta)$ at the wall. Substituting into the flat-plate von Kármán equation gives
+
+$$
+\frac{d}{dx}\left(\frac{37}{315}\delta\right)=\frac{\nu}{U\delta}
+\quad\Rightarrow\quad
+\delta^2=\frac{1260}{37}\frac{\nu x}{U},
+\qquad
+\delta=5.836\sqrt{\frac{\nu x}{U}},
+\qquad
+C_f=\frac{0.6854}{\sqrt{\mathrm{Re}_x}}.
+$$
+
+The predicted local coefficient $0.6854/\sqrt{\mathrm{Re}_x}$ and momentum thickness are both 3.2 percent above Blasius, while the 99 percent thickness is 16.7 percent high because the quartic shape factor $H=2.554$ differs from 2.59 and the thickness convention is sensitive to the profile tail. Integral methods are valued for drag accuracy, not for the thickness convention.
+
+<InteractiveEquation
+  title="Von Kármán integral method with a Pohlhausen quartic profile"
+  formula={String.raw`\frac{u}{U}=2\eta-2\eta^3+\eta^4,\qquad \theta=\frac{37}{315}\delta,\qquad \delta=\sqrt{\frac{1260}{37}}\sqrt{\frac{\nu x}{U}},\qquad C_f=\frac{0.68545}{\sqrt{\mathrm{Re}_x}},\qquad C_F=\frac{1.3709}{\sqrt{\mathrm{Re}_x}}`}
+  symbols={[
+    { symbol: '\\eta', label: 'Normalized height', meaning: 'Height y divided by the boundary-layer thickness delta. The quartic profile runs from zero at eta equals zero to one at eta equals one.' },
+    { symbol: '\\delta', label: 'Integral-method thickness', meaning: 'Thickness obtained by substituting the quartic profile into the von Kármán equation for a flat plate. It is 5.836 times the square root of nu x over U.' },
+    { symbol: '\\theta', label: 'Momentum thickness', meaning: 'For the quartic profile, theta equals 37/315 of delta, or 0.68545 times the square root of nu x over U.' },
+    { symbol: 'C_f', label: 'Local skin-friction coefficient', meaning: 'Derived from the quartic wall slope and the von Kármán equation; equals 0.68545 divided by the square root of the local Reynolds number.' },
+  ]}
+  controls={[
+    { key: 'V', label: 'Free-stream speed U', min: 5, max: 150, step: 1, defaultValue: 40, unit: 'm/s' },
+    { key: 'x', label: 'Distance x', min: 0.1, max: 10, step: 0.1, defaultValue: 1, unit: 'm' },
+    { key: 'nu', label: 'Kinematic viscosity ν (×10⁻⁵ m²/s)', min: 0.5, max: 5, step: 0.01, defaultValue: 1.46 },
+    { key: 'rho', label: 'Density ρ', min: 0.4, max: 1.3, step: 0.01, defaultValue: 1.225, unit: 'kg/m³' },
+  ]}
+  readout={(v) => {
+    const U = v.V;
+    const x = v.x;
+    const nu = v.nu * 1e-5;
+    const rho = v.rho;
+    const Re = (U * x) / nu;
+    const cdelta = Math.sqrt(1260 / 37);
+    const ccf = 4 / cdelta;
+    const cth = (37 / 315) * cdelta;
+    const delta = (cdelta * x) / Math.sqrt(Re);
+    const theta = (cth * x) / Math.sqrt(Re);
+    const cfl = ccf / Math.sqrt(Re);
+    const cfavg = (2 * ccf) / Math.sqrt(Re);
+    const drag = 0.5 * rho * U * U * x * cfavg;
+    return [
+      { label: 'Reynolds number Re_x', value: Re.toExponential(3), tone: 'accent' },
+      { label: 'Integral-method δ', value: (delta * 1000).toFixed(2) + ' mm' },
+      { label: 'Momentum thickness θ', value: (theta * 1000).toFixed(3) + ' mm' },
+      { label: 'Shape factor H (quartic)', value: '2.554' },
+      { label: 'Local C_f (integral method)', value: cfl.toExponential(4), tone: 'green' },
+      { label: 'Average C_F (integral method)', value: cfavg.toExponential(4) },
+      { label: 'Drag per unit width (one side)', value: drag.toFixed(4) + ' N/m' },
+    ];
+  }}
+  note="At the defaults (U = 40 m/s, x = 1 m, ν = 1.46×10⁻⁵ m²/s, ρ = 1.225 kg/m³), Re_x = 2.74×10⁶, the integral method gives δ = 3.526 mm, θ = 0.414 mm, local C_f = 4.14×10⁻⁴, average C_F = 8.28×10⁻⁴, and drag per unit width = 0.812 N/m. The exact Blasius values at the same conditions are δ = 3.02 mm, θ = 0.401 mm, local C_f = 4.01×10⁻⁴, average C_F = 8.02×10⁻⁴, and drag = 0.786 N/m. The integral method overpredicts skin friction and drag by 3.2 percent. Raise U or lower x to increase Re_x: all thicknesses and coefficients fall as one over the square root of Re_x. At fixed speed, increasing x leaves the local coefficient falling as x to the negative one-half while total drag per unit width grows as the square root of x; at fixed x, drag grows as U to the three-halves power. Changing ν scales thicknesses and drag as the square root of ν, while density scales drag and wall shear linearly but leaves the dimensionless coefficients unchanged."
+/>
+
+The comparison is instructive. A quartic profile that satisfies the wall and edge conditions and the zero-slope condition at the edge captures the global momentum balance well enough to predict drag within about 3 percent, while its thickness at the 99 percent convention is noticeably off. The integral method therefore becomes more accurate for drag and heat transfer than for the physical extent of the layer. It also extends naturally to pressure gradients: the term $(2\theta+\delta^*)(du_e/dx)/u_e$ in the von Kármán equation can be evaluated from the external inviscid flow, and the thickness growth can be integrated downstream with a profile family whose shape parameter responds to the pressure gradient.
+
+## 4. Compressible laminar boundary layers and the reference temperature method
+
+At high Mach numbers the incompressible flat-plate solution no longer suffices. Kinetic energy converted by viscous dissipation heats the boundary layer, raising the temperature near an insulated wall toward the recovery temperature. Density falls where temperature rises, viscosity increases for gases, and the velocity profile and skin friction change even though the external flow is still a uniform parallel stream. The laminar flat-plate recovery factor is approximately
+
+$$
+r=\frac{T_{aw}-T_e}{T_{0e}-T_e}\approx\sqrt{\mathrm{Pr}}\approx0.84\quad(\text{laminar}),
+\qquad
+T_{aw}=T_e\left[1+r\frac{\gamma-1}{2}M_e^2\right],
+$$
+
+where $T_e$ and $M_e$ are the external static temperature and Mach number, $T_{0e}$ is the stagnation temperature, and $T_{aw}$ is the insulated-wall temperature. For turbulent flat-plate flow the recovery factor is about $\mathrm{Pr}^{1/3}\approx0.89$. These differ from the incompressible Couette result $r=\mathrm{Pr}\approx0.72$ because the boundary layer is not a constant-shear layer; the recovery factor depends on the velocity profile as well as on the Prandtl number.
+
+For an external Mach number of 2 at $T_e=300\ \mathrm{K}$ with $\gamma=1.4$ and a laminar recovery factor of 0.84, the stagnation temperature is $T_{0e}=T_e[1+0.2M_e^2]=300(1.8)=540\ \mathrm{K}$, and the adiabatic wall temperature is $T_{aw}=300[1+0.84(0.2)(4)]=501.6\ \mathrm{K}$. The wall is more than $200\ \mathrm{K}$ hotter than the external stream even though the plate is insulated. Designing a structure to survive such temperatures, and predicting the skin friction when properties vary by factors of two, are the reasons compressible boundary-layer methods matter for supersonic and hypersonic flight.
+
+The reference temperature method provides a practical engineering approximation. Fluid properties are evaluated at a single representative temperature $T^*$ that lies between the wall temperature and the external temperature, and the incompressible flat-plate formulas are applied at that temperature with a modified Reynolds number.
+
+<Definition term="Reference temperature method" symbol="\dfrac{T^*}{T_e}=1+0.032M_e^2+0.58\left(\dfrac{T_w}{T_e}-1\right)">
+The reference temperature $T^*$ is a representative temperature at which density, viscosity, and thermal conductivity are evaluated so that incompressible flat-plate skin-friction and heat-transfer correlations can be applied to a compressible laminar boundary layer. The density at the reference state follows from the perfect-gas law, $\rho^*=\rho_e T_e/T^*$, and the viscosity and conductivity are evaluated at $T^*$. The reference Reynolds number is $\mathrm{Re}_x^*=\rho^*U_e x/\mu^*$, and the local skin-friction coefficient based on external dynamic pressure is $C_f\approx(\rho^*/\rho_e)(0.664/\sqrt{\mathrm{Re}_x^*})$.
+</Definition>
+
+The density prefactor is easy to drop by mistake. It arises because the incompressible formula at reference conditions predicts the wall shear using the reference density $\rho^*$, while the engineering skin-friction coefficient is defined with the external dynamic pressure $\tfrac12\rho_e U_e^2$. Converting between them gives
+
+$$
+C_f\approx\frac{\rho^*}{\rho_e}\frac{0.664}{\sqrt{\mathrm{Re}_x^*}}
+=\frac{0.664}{\sqrt{\mathrm{Re}_x}}\sqrt{\frac{\mu^*/\mu_e}{T^*/T_e}},
+\qquad \mathrm{Re}_x=\frac{\rho_e U_e x}{\mu_e}.
+$$
+
+The sign of the correction is not obvious from the density factor alone. For a cold wall at $M_e=2$ with $T_w=T_e=300\ \mathrm{K}$, $T^*/T_e=1.128$ gives $T^*=338.4\ \mathrm{K}$; Sutherland's law gives $\mu^*/\mu_e\approx1.096$ and the factor $\sqrt{1.096/1.128}\approx0.985$, about 1.5 percent lower than the incompressible value. For an adiabatic wall at $T_w=T_{aw}=501.6\ \mathrm{K}$, $T_w/T_e=1.672$ gives $T^*/T_e=1+0.128+0.58(0.672)=1.518$, $T^*=455.3\ \mathrm{K}$, $\mu^*/\mu_e\approx1.356$, and the factor $\sqrt{1.356/1.518}\approx0.945$, about 5.5 percent lower. The hot wall lowers skin friction more because hotter gas is less dense, which thickens the layer and reduces the wall velocity gradient. At higher Mach numbers the classical formula loses accuracy; improved correlations such as the Meador–Smart method recalibrate it against compressible boundary-layer solutions. Wall heat flux is then estimated from skin friction through a Reynolds analogy using the recovery temperature.
+
+## 5. Stagnation-point heating and finite-difference marching
+
+Two extensions carry the laminar results to real vehicles. At the forward stagnation point of a blunt body the external flow decelerates to zero, the boundary layer is thin with a steep velocity gradient, and heating is intense. The stagnation-point heat flux per unit area scales as $q_w\propto1/\sqrt{R_n}$ at fixed total enthalpy and speed. A blunter nose with larger radius spreads the heating over a larger area and lowers the peak flux, which is why re-entry capsules have blunt nose caps rather than sharp points.
+
+With pressure gradients and body curvature, similarity no longer reduces the equations to one ordinary differential equation, but the boundary-layer equations remain parabolic and can be marched downstream with finite differences. At each station an implicit scheme solves for velocity and temperature using the external pressure gradient from an inviscid or coupled solver, the wall conditions, and the previous profile. Near the leading edge or stagnation point, local similarity solutions supply the starting profile. Marching provides wall shear, displacement thickness, and heat transfer for airfoils, inlets, and nozzles, and underpins interactive boundary-layer methods.
+
+## 6. Limits, misconceptions, and deeper structure
+
+The Blasius solution is exact within its assumptions, but those assumptions define a narrow window: steady two-dimensional incompressible laminar flow, constant properties, zero pressure gradient, and a smooth flat sharp-edged plate. The next examples show how an exact result can mislead when one condition is violated.
+
+<Counterexample title="An exact laminar formula on a plate that is not laminar">
+Sea-level air at $U=40\ \mathrm{m/s}$ over a smooth flat plate of length $L=3\ \mathrm{m}$ has $\mathrm{Re}_L=8.22\times10^6$. The Blasius formula gives $C_F=4.63\times10^{-4}$ and drag per unit width $D'=1.36\ \mathrm{N/m}$. The fully turbulent correlation gives $C_F=3.06\times10^{-3}$ and $D'=9.01\ \mathrm{N/m}$, about 6.6 times larger. The formula is exact for the laminar equations, but a real plate at this Reynolds number transitions near the leading portion and the laminar prediction underpredicts drag severely. Pressure gradients, roughness, or free-stream turbulence would change it further.
+</Counterexample>
+
+<Misconception belief="Because the Blasius drag coefficient varies as one over the square root of the Reynolds number, doubling the free-stream speed doubles the drag on a flat plate.">
+At fixed $x$, $\mathrm{Re}_x\propto U$, so $C_{f,x}\propto U^{-1/2}$ and $\tau_w=\tfrac12\rho U^2C_{f,x}\propto U^{3/2}$. Drag over a fixed length grows as $U^{3/2}$: doubling speed multiplies it by $2^{3/2}=2.83$, not by 2 or 4. In the interactive equation, raising $U$ from 40 to 80 m/s at $x=1\ \mathrm{m}$ lowers $C_{f,x}$ from $4.01\times10^{-4}$ to $2.84\times10^{-4}$ while raising drag per unit width from $0.786$ to $2.22\ \mathrm{N/m}$. The drag grows faster than speed but slower than dynamic pressure.
+</Misconception>
+
+<Why question="Why does the flat-plate laminar boundary layer admit a similarity solution, and why does a simple integral method land within a few percent of the exact Blasius answer?">
+  <WhyLevel title="Intuition: one length scale means one universal profile" depth={1}>
+    A flat plate with no pressure gradient has no geometric length except distance from the leading edge. Speed and viscosity combine with that distance into one local diffusive thickness. Measuring height in that thickness and velocity in free-stream speed, every station sees the same balance between convection and diffusion, so one universal profile results. An integral method works because drag is a momentum balance: any profile that satisfies the wall and edge conditions and the global balance captures the momentum deficit nearly right even if its shape is approximate.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning: stream function, similarity, and shooting" depth={2}>
+    The stream function satisfies continuity identically, and $\eta=y\sqrt{U/(\nu x)}$ removes explicit $x$ dependence, leaving $f'''+\frac12 ff''=0$. With two conditions at the wall and one at infinity, shooting on $f''(0)$ gives $0.33206$, for which the slope approaches one. Wall shear is proportional to $f''(0)$, and the thicknesses are integrals of $1-f'$ and $f'(1-f')$, giving $1.721$ and $0.664$. The identity $D'=\rho U^2\theta$ holds because integrating momentum across the layer conserves it.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: scaling symmetry, Falkner–Skan flows, and the integral balance" depth={3}>
+    For $u_e\propto x^m$ the boundary-layer equations admit the Falkner–Skan similarity family, with Blasius as $m=0$. The similarity ansatz expresses scale invariance under $y\sim\sqrt{\nu x/U}$. For negative $m$ the pressure gradient is adverse, the profile develops an inflection, wall shear falls, and the family terminates near $m\approx-0.0904$, corresponding to $\beta=2m/(m+1)\approx-0.199$. The von Kármán equation is the exact momentum integral; inserting an approximate profile leaves an error governed by how well its wall slope and deficit integrals match the exact ones, which is why the Pohlhausen quartic is within 3.2 percent for drag while its thickness convention is off much more.
+  </WhyLevel>
+  <WhyLevel title="Research connections: benchmark solutions, stability, and data-driven solvers" depth={4}>
+    Blasius flow is a standard verification case for boundary-layer and Navier–Stokes codes, testing similarity implementations, shooting, and spectral or finite-difference discretizations. Laminar layers are unstable to Tollmien–Schlichting waves, with the Blasius profile as the base state for linear stability theory and bypass-transition studies. Reference temperature and recovery-factor methods remain in preliminary design for supersonic and hypersonic vehicles. Physics-informed neural networks and operator-learning methods solve the Blasius equation and compressible generalizations directly as fast surrogates.
+  </WhyLevel>
+</Why>
+
+<Rigor>
+The Blasius solution assumes steady, two-dimensional, incompressible, laminar flow with constant properties over a smooth flat plate at zero incidence with zero pressure gradient and a sharp leading edge. Under these assumptions the similarity ansatz gives a unique solution of the two-point boundary-value problem for $f$. The derivation is exact within boundary-layer theory, whose neglected terms are smaller by $(\delta/x)^2\sim1/\mathrm{Re}_x$, and the wall shear, thicknesses, and drag follow by differentiation and integration. Existence and uniqueness of the shooting problem follow from standard theory: $f'$ increases monotonically from zero to one and $f''$ decays to zero, so $f''(0)$ is uniquely determined. The von Kármán equation is exact; the Pohlhausen method approximates only by its assumed profile. The reference temperature formula and the recovery factors $r\approx\sqrt{\mathrm{Pr}}$ (laminar) and $r\approx\mathrm{Pr}^{1/3}$ (turbulent) are empirical correlations that become exact only in limiting cases such as $\mathrm{Pr}=1$ with constant properties. Finite-difference marching solves the parabolic equations but inherits their limitations at separation and leading edges.
+</Rigor>
+
+<Research>
+Blasius flow is a widely used benchmark in computational fluid dynamics. Its known wall slope makes it a verification case for finite-element, finite-volume, spectral, and finite-difference codes and a training example for physics-informed neural networks and neural operators. The similarity idea extends to compressible flow through the Illingworth–Stewartson transformation, which maps compressible laminar equations with Prandtl number one and power-law viscosity into incompressible form, and to wedge flows through the Falkner–Skan family.
+
+Compressible laminar boundary layers matter for high-speed flight. At Mach 5, air at 220 K has a stagnation temperature well above 1200 K, so leading edges, compression ramps, and inlet lips must tolerate extreme heating. Reference temperature and recovery-factor methods are used in preliminary sizing before detailed simulations, and stagnation-point heating correlations guide the blunt noses of re-entry capsules, which trade pressure drag for lower peak heating. On the low-speed side, laminar flow control through suction, favorable pressure gradients, or surface textures can delay transition and capture part of the factor-of-six drag advantage over turbulent plates. Machine-learning wall models incorporate the integral relations reviewed here as physical constraints for predicting wall shear and heat flux from limited near-wall data.
+</Research>
+
+## 7. Exercises
+
+<Exercise
+  id="aero-ch18-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.366}
+  tolerance={0.002}
+  unit="Pa"
+  hints={[
+    'Compute Re_x = U x / ν with U = 30 m/s, x = 0.5 m, and ν = 1.5×10⁻⁵ m²/s.',
+    'The local skin-friction coefficient is C_f = 0.664/√Re_x. Do not use the plate-averaged 1.328/√Re_x.',
+    'Multiply C_f by the dynamic pressure ½ρU² with ρ = 1.225 kg/m³.'
+  ]}
+  solution={String.raw`The Reynolds number at $x = 0.5\ \mathrm{m}$ is $\mathrm{Re}_x=Ux/\nu=(30)(0.5)/(1.5\times10^{-5})=1.0\times10^6$. The local laminar skin-friction coefficient is $C_{f,x}=0.664/\sqrt{\mathrm{Re}_x}=0.664/1000=6.64\times10^{-4}$. The dynamic pressure is $q=\tfrac12\rho U^2=\tfrac12(1.225)(30^2)=551.25\ \mathrm{Pa}$. Hence the wall shear at $x=0.5\ \mathrm{m}$ is $\tau_w=qC_{f,x}=(551.25)(6.64\times10^{-4})=0.366\ \mathrm{Pa}$.`}
+  wrongAnswers={[
+    { value: 0.732, explanation: 'This uses the plate-averaged coefficient 1.328/√Re_x = 1.328×10⁻³ instead of the local coefficient 0.664/√Re_x. The wall shear at a specific station uses the local coefficient.' },
+    { value: 0.183, explanation: 'This is half the correct value, from using ¼ρU² instead of ½ρU² or from halving twice. The dynamic pressure is 551.25 Pa and C_f = 6.64×10⁻⁴.' },
+    { value: 0.664, explanation: 'This is the numerical value of the skin-friction coefficient multiplied by a thousand, not the wall shear. Multiply the dynamic pressure 551.25 Pa by C_f = 6.64×10⁻⁴ to get 0.366 Pa.' },
+  ]}
+>
+Air with $\rho = 1.225\ \mathrm{kg/m^3}$ and $\nu = 1.5\times10^{-5}\ \mathrm{m^2/s}$ flows at $U = 30\ \mathrm{m/s}$ over a flat plate. Find the wall shear stress at $x = 0.5\ \mathrm{m}$ using the Blasius laminar solution, in pascals.
+</Exercise>
+
+<Exercise
+  id="aero-ch18-2-multiple-choice"
+  kind="multiple-choice"
+  difficulty={2}
+  choices={[
+    String.raw`$\dfrac{d\theta}{dx}=\dfrac{C_f}{2}$`,
+    String.raw`$\dfrac{d\delta^*}{dx}=\dfrac{C_f}{2}$`,
+    String.raw`$\dfrac{d\theta}{dx}=C_f$`,
+    String.raw`$\dfrac{d}{dx}\left(\delta^*-\theta\right)=0$`,
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'The von Kármán equation involves momentum thickness, not displacement thickness. Displacement thickness measures mass-flow deficit and does not grow at half the skin-friction coefficient.',
+    2: 'The factor of one half comes from the definition of the skin-friction coefficient with one half rho U squared. The momentum balance gives d theta over dx equal to tau w over rho U squared, which is C_f/2.',
+    3: 'This would make the momentum thickness constant along the plate, contradicting a growing boundary layer with positive wall shear. The momentum thickness increases downstream because d theta over dx = C_f/2 is positive.',
+  }}
+  hints={[
+    'Start from the von Kármán equation and set the external velocity derivative to zero.',
+    'Recall C_f = τ_w/(½ρ_e u_e²), so τ_w/(ρ_e u_e²) = C_f/2.'
+  ]}
+  solution={String.raw`For steady incompressible flow over a flat plate with zero pressure gradient, $u_e$ is constant, so the pressure-gradient term $(2\theta+\delta^*)(du_e/dx)/u_e$ vanishes. The von Kármán equation reduces to $d\theta/dx=\tau_w/(\rho_e u_e^2)$. Since the skin-friction coefficient is defined as $C_f=\tau_w/(\tfrac12\rho_e u_e^2)$, the right side equals $C_f/2$. Thus $d\theta/dx=C_f/2$, and integrating in x gives total drag per unit width on one side equal to $\rho_e u_e^2\theta(L)$.`}
+>
+For steady incompressible laminar flow over a flat plate with zero pressure gradient, the von Kármán momentum integral equation reduces to which relation?
+</Exercise>
+
+<Exercise
+  id="aero-ch18-3-proof"
+  kind="proof"
+  difficulty={3}
+  hints={[
+    'Start from the boundary-layer equations with dp_e/dx = 0 and constant external speed U.',
+    'Define the stream function ψ = √(ν U x) f(η) with η = y√(U/(ν x)); show that continuity is satisfied identically.',
+    'Compute u = ∂ψ/∂y and v = −∂ψ/∂x using the chain rule, then substitute into u∂u/∂x + v∂u/∂y = ν∂²u/∂y².',
+  ]}
+  solution={String.raw`The steady incompressible boundary-layer equations for a flat plate with zero pressure gradient are $\partial u/\partial x+\partial v/\partial y=0$ and $u\,\partial u/\partial x+v\,\partial u/\partial y=\nu\,\partial^2u/\partial y^2$, with $u=v=0$ at $y=0$ and $u\to U$ as $y\to\infty$. Introduce the stream function $\psi(x,y)=\sqrt{\nu U x}\,f(\eta)$ with $\eta=y\sqrt{U/(\nu x)}$, which satisfies continuity identically by construction. Differentiating, $u=\partial\psi/\partial y=U f'(\eta)$ and $v=-\partial\psi/\partial x=\frac12\sqrt{\nu U/x}\,(\eta f'-f)$. The required derivatives are $\partial u/\partial x=-(U/(2x))\eta f''$, $\partial u/\partial y=U\sqrt{U/(\nu x)}f''$, and $\partial^2u/\partial y^2=(U^2/(\nu x))f'''$. Substituting into the momentum equation gives $-\frac{U^2}{2x}\eta f'f''+\frac{U^2}{2x}(\eta f'-f)f''=\frac{U^2}{x}f'''$. The $\eta f'f''$ terms cancel, leaving $-\frac{U^2}{2x}ff''=\frac{U^2}{x}f'''$. Multiplying by $x/U^2$ and rearranging gives $f'''+\frac12 ff''=0$. At the wall, $f(0)=0$ follows from $v=0$ and $f'(0)=0$ follows from $u=0$; matching to the external stream requires $f'(\infty)=1$. Thus the Blasius equation and its boundary conditions follow exactly.`}
+>
+Derive the Blasius equation $f'''+\frac12 ff''=0$ and its boundary conditions from the steady incompressible boundary-layer equations for a flat plate with zero pressure gradient, using $\psi=\sqrt{\nu Ux}\,f(\eta)$ and $\eta=y\sqrt{U/(\nu x)}$.
+</Exercise>
+
+<Exercise
+  id="aero-ch18-4-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.9855}
+  tolerance={0.002}
+  unit="ratio"
+  hints={[
+    'For a cold wall with T_w = T_e, the reference temperature formula gives T*/T_e = 1 + 0.032 M_e².',
+    'Use Sutherland’s law with μ = 1.458×10⁻⁶ T^(3/2)/(T + 110.4) to find μ*/μ_e at T_e = 300 K and T* = 338.4 K.',
+    'The local skin-friction ratio is √[(μ*/μ_e)/(T*/T_e)]; do not forget the density factor ρ*/ρ_e.'
+  ]}
+  solution={String.raw`For a cold wall at $M_e=2$ with $T_w=T_e=300\ \mathrm{K}$, the reference temperature formula gives $T^*/T_e=1+0.032(2^2)+0=1.128$, so $T^*=338.4\ \mathrm{K}$. Sutherland's law $\mu=1.458\times10^{-6}T^{3/2}/(T+110.4)$ gives $\mu_e=1.8460\times10^{-5}\ \mathrm{Pa\cdot s}$ at 300 K and $\mu^*=2.0223\times10^{-5}\ \mathrm{Pa\cdot s}$ at 338.4 K, so $\mu^*/\mu_e=1.0955$. The local skin-friction ratio follows from the reference-temperature result $C_f\approx(\rho^*/\rho_e)(0.664/\sqrt{\mathrm{Re}_x^*})$ with $\mathrm{Re}_x^*=\rho^*U_ex/\mu^*$: converting to external dynamic pressure gives $C_f/C_{f,\mathrm{inc}}=\sqrt{(\mu^*/\mu_e)/(T^*/T_e)}=\sqrt{1.0955/1.128}=\sqrt{0.9712}=0.9855$. The compressible cold-wall skin friction is about 1.5 percent lower than the incompressible value at the same external Reynolds number.`}
+  wrongAnswers={[
+    { value: 1.112, explanation: 'This is √[(μ*/μ_e)(T*/T_e)], which omits the density factor ρ*/ρ_e in the reference-temperature conversion. The correct ratio is √[(μ*/μ_e)/(T*/T_e)].' },
+    { value: 0.945, explanation: 'This uses the adiabatic wall temperature 501.6 K instead of the cold wall 300 K, giving T*/T_e = 1.518 and a 5.5 percent reduction. The problem specifies T_w = T_e.' },
+    { value: 0.886, explanation: 'This is the density ratio ρ*/ρ_e = T_e/T* = 1/1.128, using only the density factor and ignoring the change in reference Reynolds number through the viscosity.' },
+  ]}
+>
+Consider a laminar flat-plate boundary layer in air at $M_e=2$ with $T_e=300\ \mathrm{K}$ and a cold wall at $T_w=T_e$. Using the reference temperature method with $T^*/T_e=1+0.032M_e^2$ (since $T_w/T_e=1$) and Sutherland’s law with $\mu=1.458\times10^{-6}T^{3/2}/(T+110.4)$ in SI units, find the ratio of compressible local skin-friction coefficient to the incompressible value at the same external $Re_x$.
+</Exercise>
+
+## 8. Synthesis
+
+<Synthesis title="Laminar boundary layers at a glance">
+
+The laminar flat plate with zero pressure gradient is the one boundary-layer problem that solves exactly. The similarity variable $\eta=y\sqrt{U/(\nu x)}$ and stream function $\psi=\sqrt{\nu Ux}f(\eta)$ reduce the equations to $f'''+\frac12 ff''=0$ with $f(0)=f'(0)=0$ and $f'(\infty)=1$. Shooting gives $f''(0)=0.33206$, fixing $C_{f,x}=0.664/\sqrt{\mathrm{Re}_x}$, $C_F=1.328/\sqrt{\mathrm{Re}_L}$, and $D'=\rho U^2\theta(L)=0.664\rho U^2L/\sqrt{\mathrm{Re}_L}$. The integrals give $\delta=5.0x/\sqrt{\mathrm{Re}_x}$, $\delta^*=1.721x/\sqrt{\mathrm{Re}_x}$, $\theta=0.664x/\sqrt{\mathrm{Re}_x}$, and $H=2.59$.
+
+The von Kármán equation, $\frac{d\theta}{dx}+\frac{2\theta+\delta^*}{u_e}\frac{du_e}{dx}=\frac{C_f}{2}$, is an exact momentum balance. For a flat plate it reduces to $d\theta/dx=C_f/2$ and makes $D'=\rho U^2\theta(L)$ exact for any profile. The Pohlhausen quartic predicts $C_f=0.685/\sqrt{\mathrm{Re}_x}$, 3.2 percent above Blasius, with a much larger error in the 99 percent thickness due to its shape factor. The method extends to pressure gradients where similarity is unavailable.
+
+Compressibility adds heating and variable properties. The laminar recovery factor $r\approx\sqrt{\mathrm{Pr}}\approx0.84$ gives $T_{aw}=T_e[1+r(\gamma-1)M_e^2/2]=501.6\ \mathrm{K}$ at Mach 2 in 300 K air. The reference temperature method uses $T^*/T_e=1+0.032M_e^2+0.58(T_w/T_e-1)$ and predicts skin-friction reductions of 1.5 percent for a cold wall and 5.5 percent for an adiabatic wall at Mach 2. Stagnation heating scales as $1/\sqrt{R_n}$, favoring blunt noses, and finite-difference marching extends the parabolic equations to arbitrary bodies. The laminar solution is exact for its assumptions but fragile in practice: transition near $\mathrm{Re}_x\approx5\times10^5$, pressure gradients, roughness, and compressibility each change drag substantially. Turbulent boundary layers, treated next, have a much fuller mean profile and higher wall shear, and require closure models for the physics that Blasius captures exactly in the laminar regime.
+
+</Synthesis>

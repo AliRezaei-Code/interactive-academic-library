@@ -401,4 +401,33 @@ test.describe('interactive mathematical widgets', () => {
     expect(errAfter).toBeLessThan(errBefore);
     expect(errors, errors.join('\n')).toEqual([]);
   });
+
+  test('AerodynamicsExplorer: isentropic, shock, airfoil, boundary-layer and atmosphere modes recompute live', async ({ page }) => {
+    const errors = trackErrors(page);
+    await gotoHash(page, '/read/fundamentals-aerodynamics/normal-shock-waves');
+    const w = await widget(page, 'AerodynamicsExplorer');
+    await w.scrollIntoViewIfNeeded();
+    expect(await statValue(w, /p₂ \/ p₁/)).toBe('4.5000');
+    expect(await statValue(w, /M₂ \(downstream\)/)).toBe('0.5774');
+    await setRange(w.getByLabel(/Upstream Mach/), 3);
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /p₂ \/ p₁/)).toBe('10.3333');
+
+    await w.getByRole('button', { name: 'Isentropic' }).click();
+    await page.waitForTimeout(100);
+    expect(parseFloat(await statValue(w, /^p \/ p₀/))).toBeCloseTo(0.2353, 3);
+
+    await w.getByRole('button', { name: 'Airfoil' }).click();
+    await page.waitForTimeout(100);
+    expect(parseFloat(await statValue(w, /Lift coefficient/))).toBeCloseTo(0.439, 3);
+
+    await w.getByRole('button', { name: 'Boundary layer' }).click();
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /Reynolds number/)).toMatch(/e\+6/);
+
+    await w.getByRole('button', { name: 'Atmosphere' }).click();
+    await page.waitForTimeout(100);
+    expect(await statValue(w, /^Temperature T/)).toContain('255.65 K');
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
 });

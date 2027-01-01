@@ -1,0 +1,151 @@
+{
+  "id": "subsonic-compressible-airfoils",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Subsonic Compressible Flow over Airfoils: Linear Theory and Compressibility Corrections",
+  "subtitle": "Small-disturbance potential flow, the Prandtl–Glauert scaling law, critical Mach number, improved corrections, and the onset of transonic drag rise",
+  "chapterLabel": "Chapter 11 · Sections 11.1–11.16",
+  "pageRefs": "pp. 736–803 (ch. 11: §§11.1–11.16, Summary p. 799, Problems p. 801)",
+  "estimatedMinutes": 50,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "11"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Thin airfoil theory in incompressible flow, including the vortex-sheet model, the Kutta condition, and Cl = 2πα for a flat plate"
+    },
+    {
+      "label": "Isentropic relations, stagnation quantities, and the speed of sound for a calorically perfect gas"
+    },
+    {
+      "label": "Partial derivatives, the chain rule, and coordinate transformations in two dimensions"
+    },
+    {
+      "label": "Basic wave behavior and the meaning of subsonic versus supersonic Mach number regimes"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "linearized-compressible-potential",
+      "label": "Linearized velocity potential equation",
+      "description": "The small-disturbance approximation to the full nonlinear potential equation for compressible irrotational flow, valid when thickness and angle of attack are small and the local Mach number stays away from one."
+    },
+    {
+      "id": "prandtl-glauert-rule",
+      "label": "Prandtl–Glauert compressibility correction",
+      "description": "A transformation showing that subsonic compressible pressure and lift coefficients equal their incompressible values divided by the square root of one minus freestream Mach number squared."
+    },
+    {
+      "id": "improved-compressibility-corrections",
+      "label": "Improved compressibility corrections",
+      "description": "Higher-order rules such as the Karman–Tsien relation that partially account for the nonlinear pressure–velocity relationship and remain more accurate closer to Mach one."
+    },
+    {
+      "id": "critical-mach-number",
+      "label": "Critical Mach number",
+      "description": "The freestream Mach number at which the local speed somewhere on the airfoil first reaches Mach one, found by equating the corrected minimum pressure coefficient with the sonic pressure coefficient."
+    },
+    {
+      "id": "drag-divergence",
+      "label": "Drag-divergence Mach number and wave drag",
+      "description": "The transonic regime in which an embedded supersonic region and shock form, causing a rapid rise in drag; the empirical drag-rise behavior and the meaning of the drag-divergence Mach number."
+    },
+    {
+      "id": "supercritical-and-swept-design",
+      "label": "Supercritical airfoils, sweep, and the area rule",
+      "description": "Design responses to compressibility: supercritical sections that weaken shocks, swept wings that reduce the normal Mach number, and area-rule shaping that smooths equivalent cross-sectional area."
+    }
+  ],
+  "objectives": [
+    "Derive the linearized velocity potential equation from the full compressible potential equation and state its assumptions.",
+    "Apply the Prandtl–Glauert rule to scale pressure coefficients, lift coefficients, and lift slope from incompressible data.",
+    "Compute the critical Mach number from the incompressible minimum pressure coefficient and the sonic pressure coefficient.",
+    "Use the Karman–Tsien correction and explain when it improves on Prandtl–Glauert.",
+    "Estimate compressibility drag rise beyond the critical Mach number and explain the significance of the drag-divergence Mach number.",
+    "Describe how supercritical airfoils, wing sweep, and the area rule postpone or reduce transonic drag rise."
+  ],
+  "definitions": [
+    {
+      "term": "Linearized velocity potential equation",
+      "symbol": "(1-M_\\infty^2)\\varphi_{xx}+\\varphi_{yy}=0",
+      "meaning": "The small-disturbance equation for the perturbation potential of steady irrotational compressible flow over a thin body. It is elliptic below Mach one and hyperbolic above it, and it neglects quadratic terms in the perturbation velocity."
+    },
+    {
+      "term": "Prandtl–Glauert rule",
+      "symbol": "C_p=\\frac{C_{p0}}{\\sqrt{1-M_\\infty^2}},\\qquad C_l=\\frac{C_{l0}}{\\sqrt{1-M_\\infty^2}}",
+      "meaning": "For subsonic small-disturbance flow, the compressible pressure coefficient at a point equals the incompressible pressure coefficient for the same section at the same angle of attack divided by beta = sqrt(1 - M_infinity squared). Lift and pitching moment scale with the same factor."
+    },
+    {
+      "term": "Karman–Tsien rule",
+      "symbol": "C_p=\\frac{C_{p0}}{\\beta+\\frac{M_\\infty^2}{1+\\beta}\\frac{C_{p0}}{2}}",
+      "meaning": "A semi-empirical improvement on Prandtl–Glauert that replaces the linear pressure–velocity relation with a nonlinear one. It is not a pure similarity rule and approaches Prandtl–Glauert for small Mach number and small pressure coefficient."
+    },
+    {
+      "term": "Critical Mach number",
+      "symbol": "M_{\\rm cr}",
+      "meaning": "The freestream Mach number at which the maximum local Mach number on the airfoil first reaches one. It is found by solving for the freestream Mach number where the corrected minimum pressure coefficient equals the sonic pressure coefficient Cp_cr(M_infinity)."
+    },
+    {
+      "term": "Sonic pressure coefficient",
+      "symbol": "C_{p,\\rm cr}=\\frac{2}{\\gamma M_\\infty^2}\\left[\\left(\\frac{2+(\\gamma-1)M_\\infty^2}{\\gamma+1}\\right)^{\\frac{\\gamma}{\\gamma-1}}-1\\right]",
+      "meaning": "The pressure coefficient at a point where the local flow is sonic, expressed in terms of the freestream Mach number. It is negative for subsonic freestream conditions and becomes less negative as freestream Mach number rises."
+    },
+    {
+      "term": "Drag-divergence Mach number",
+      "symbol": "M_{\\rm dd}",
+      "meaning": "The freestream Mach number at which the drag coefficient begins to rise rapidly, conventionally where the slope dCd/dM reaches 0.1. It lies above the critical Mach number by roughly 0.05 to 0.10 for typical airfoils, depending on thickness and lift."
+    },
+    {
+      "term": "Supercritical airfoil",
+      "symbol": "\\text{flattened upper surface, aft camber}",
+      "meaning": "An airfoil shaped to spread the supersonic region over the upper surface and weaken the terminating shock, raising the drag-divergence Mach number for a given thickness and lift."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Linearized subsonic potential equation",
+      "latex": "(1-M_\\infty^2)\\varphi_{xx}+\\varphi_{yy}=0",
+      "note": "Derived from the full potential equation by dropping second-order perturbation terms. Below M=1 it is elliptic; the coefficient of the x second derivative vanishes at M=1."
+    },
+    {
+      "label": "Linearized pressure coefficient",
+      "latex": "C_p=-\\frac{2u'}{V_\\infty}=-\\frac{2}{V_\\infty}\\frac{\\partial\\varphi}{\\partial x}",
+      "note": "The perturbation velocity u' along the freestream produces the pressure coefficient in small-disturbance theory. Positive u' lowers pressure."
+    },
+    {
+      "label": "Prandtl–Glauert scaling",
+      "latex": "C_p=\\frac{C_{p0}}{\\sqrt{1-M_\\infty^2}},\\qquad C_l=\\frac{C_{l0}}{\\sqrt{1-M_\\infty^2}},\\qquad C_{l,\\alpha}=\\frac{2\\pi}{\\sqrt{1-M_\\infty^2}}",
+      "note": "The last expression uses the incompressible thin-airfoil lift slope 2pi per radian; it diverges as M approaches 1, signaling the breakdown of the linear approximation."
+    },
+    {
+      "label": "Karman–Tsien correction",
+      "latex": "C_p=\\frac{C_{p0}}{\\sqrt{1-M_\\infty^2}+\\frac{M_\\infty^2}{1+\\sqrt{1-M_\\infty^2}}\\frac{C_{p0}}{2}}",
+      "note": "For negative Cp0 the denominator is smaller than beta, so the corrected suction is stronger than Prandtl–Glauert; the rule is empirical but closer to experiment at high subsonic Mach numbers."
+    },
+    {
+      "label": "Critical Mach number condition",
+      "latex": "C_{p,\\rm cr}(M_\\infty)=\\frac{C_{p0,\\min}}{\\sqrt{1-M_\\infty^2}},\\qquad C_{p,\\rm cr}=\\frac{2}{\\gamma M_\\infty^2}\\left[\\left(\\frac{2+(\\gamma-1)M_\\infty^2}{\\gamma+1}\\right)^{\\frac{\\gamma}{\\gamma-1}}-1\\right]",
+      "note": "Solve the equation numerically for M_cr. The left side is the exact isentropic pressure coefficient at local Mach one; the right side is the Prandtl–Glauert estimate at the minimum-pressure point."
+    },
+    {
+      "label": "Lock drag-rise approximation and drag divergence",
+      "latex": "C_d=C_{d0}+20\\,(M_\\infty-M_{\\rm cr})^4\\quad(M_\\infty \\gt M_{\\rm cr}),\\qquad M_{\\rm dd}=M_{\\rm cr}+\\left(\\frac{0.1}{80}\\right)^{1/3}",
+      "note": "An empirical fourth-power model for the transonic drag rise of an airfoil. The drag-divergence Mach number defined by dCd/dM=0.1 lies about 0.108 above the critical Mach number in this model."
+    }
+  ],
+  "researchConnections": [
+    "Supercritical airfoils and transonic wing design use computational fluid dynamics, adjoint shape optimization, and wind-tunnel testing to raise the drag-divergence Mach number and delay shock-induced separation.",
+    "The area rule and swept-wing theory show that transonic wave drag depends on the streamwise distribution of cross-sectional area and on the Mach number normal to the leading edge; these ideas remain central to modern transport and business-jet design.",
+    "Data-driven surrogate models and physics-informed machine learning are increasingly used to predict transonic pressure distributions, buffet onset, and drag rise across airfoil shape families faster than full CFD."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "subsonic-compressible-airfoils",
+  "status": "implemented"
+}

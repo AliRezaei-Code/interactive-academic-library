@@ -1,0 +1,146 @@
+{
+  "id": "linearized-supersonic-flow",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Linearized Supersonic Flow: Mach Waves, Ackeret Theory, and Wave Drag",
+  "subtitle": "The linearized supersonic pressure coefficient, Mach-wave geometry, lift and wave drag of thin airfoils, and the limits of Ackeret theory",
+  "chapterLabel": "Chapter 12 · Sections 12.1–12.6",
+  "pageRefs": "pp. 804–821 (ch. 12: §§12.1–12.6, Summary p. 818, Problems p. 819)",
+  "estimatedMinutes": 40,
+  "difficulty": "Advanced",
+  "coverage": {
+    "chapters": [
+      "12"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Linearization of the compressible velocity potential equation and the meaning of small perturbations"
+    },
+    {
+      "label": "Thin-airfoil geometry, angle of attack, camber, thickness ratio, and local surface slope"
+    },
+    {
+      "label": "Oblique shock relations and Prandtl–Meyer expansion waves for finite-strength supersonic turning"
+    },
+    {
+      "label": "Integration of pressure distributions over a chord to obtain lift and drag coefficients"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "linearized-supersonic-equation",
+      "label": "Linearized supersonic potential equation",
+      "description": "The small-disturbance potential equation for supersonic freestream flow, which is hyperbolic and admits disturbances travelling only along downstream-running Mach waves."
+    },
+    {
+      "id": "mach-waves-and-angle",
+      "label": "Mach waves and the Mach angle",
+      "description": "The characteristic lines of supersonic flow inclined at the Mach angle mu = arcsin(1/M), along which infinitesimal pressure disturbances propagate without upstream influence."
+    },
+    {
+      "id": "linearized-supersonic-pressure",
+      "label": "Linearized supersonic pressure coefficient",
+      "description": "The Ackeret pressure coefficient Cp = plus or minus 2 theta / beta, proportional to local surface slope and odd in the turning direction, with beta = sqrt(M_infinity squared minus 1)."
+    },
+    {
+      "id": "ackeret-theory",
+      "label": "Ackeret theory for thin airfoils",
+      "description": "Application of the linearized pressure coefficient to thin supersonic sections, giving lift depending only on angle of attack and wave drag quadratic in angle of attack and thickness ratio."
+    },
+    {
+      "id": "wave-drag",
+      "label": "Wave drag and lift-to-drag limits",
+      "description": "Drag that persists in inviscid supersonic flow because pressure on forward-facing compression surfaces exceeds pressure on rear-facing expansion surfaces; it sets a finite maximum lift-to-drag ratio."
+    },
+    {
+      "id": "supersonic-design-limits",
+      "label": "Limits of linear theory and supersonic design",
+      "description": "Breakdown near Mach one and for finite deflections, comparison with shock-expansion theory, and design responses such as sharp thin sections, waveriders, and low-boom shaping."
+    }
+  ],
+  "objectives": [
+    "Derive the linearized supersonic potential equation and the characteristic solution that defines Mach waves.",
+    "Compute the Mach angle, beta, and local Mach-wave pressure coefficient from freestream Mach number and surface slope.",
+    "Apply Ackeret theory to a flat plate and a symmetric double-wedge to obtain lift coefficient, wave drag coefficient, and lift-to-drag ratio.",
+    "Explain why wave drag exists in inviscid supersonic flow and why lift depends on angle of attack while thickness and camber add drag.",
+    "Compare linearized pressure coefficients with exact oblique-shock and Prandtl–Meyer values and identify where the linear approximation fails.",
+    "Describe the maximum lift-to-drag ratio of a thin double-wedge and the design trade between thickness and incidence."
+  ],
+  "definitions": [
+    {
+      "term": "Linearized supersonic potential equation",
+      "symbol": "\\beta^2\\varphi_{xx}-\\varphi_{yy}=0,\\qquad \\beta=\\sqrt{M_\\infty^2-1}",
+      "meaning": "The small-disturbance equation for supersonic flow, obtained from the subsonic linearized equation by the sign change of 1 minus M_infinity squared. It is a wave equation whose characteristics are Mach lines, and it has no elliptic smoothing."
+    },
+    {
+      "term": "Mach wave and Mach angle",
+      "symbol": "\\mu=\\arcsin\\frac{1}{M_\\infty}=\\arctan\\frac{1}{\\beta}",
+      "meaning": "A Mach wave is an infinitesimal disturbance line in supersonic flow across which pressure and velocity changes are infinitesimal. It is inclined downstream at the Mach angle mu to the freestream direction. Upstream influence is impossible because disturbances propagate along these lines."
+    },
+    {
+      "term": "Linearized supersonic pressure coefficient",
+      "symbol": "C_p=\\frac{2\\theta}{\\sqrt{M_\\infty^2-1}}",
+      "meaning": "For a thin surface turning the flow through a small angle theta in radians, compression gives positive Cp and expansion gives negative Cp with the same magnitude 2|theta|/beta. The coefficient is odd in theta and depends on local slope alone."
+    },
+    {
+      "term": "Ackeret theory",
+      "symbol": "C_l=\\frac{4\\alpha}{\\beta},\\qquad C_d=\\frac{4\\left(\\alpha^2+\\tau^2\\right)}{\\beta}",
+      "meaning": "The linearized supersonic theory of thin airfoils. For a flat plate or symmetric double-wedge, lift depends only on angle of attack and scales as 1/beta, while wave drag depends on the squares of angle of attack and thickness ratio tau = t/c."
+    },
+    {
+      "term": "Wave drag",
+      "symbol": "C_{d,\\rm wave}=\\frac{4(\\alpha^2+\\tau^2)}{\\beta}",
+      "meaning": "Drag arising from pressure forces on compression surfaces that are not recovered on expansion surfaces. It exists in inviscid supersonic flow, scales inversely with beta, and is quadratic in small slopes."
+    },
+    {
+      "term": "Optimum incidence of a double-wedge",
+      "symbol": "\\alpha_{\\rm opt}=\\tau,\\qquad (L/D)_{\\max}=\\frac{1}{2\\tau}",
+      "meaning": "The angle of attack that maximizes lift-to-drag ratio for a symmetric double-wedge of thickness ratio tau in linearized supersonic flow. It occurs where angle of attack equals thickness ratio and gives a maximum L/D of 1/(2 tau)."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Linearized supersonic equation and characteristic solution",
+      "latex": "\\beta^2\\varphi_{xx}-\\varphi_{yy}=0,\\qquad \\varphi=f(x-\\beta y)+g(x+\\beta y),\\qquad \\beta=\\sqrt{M_\\infty^2-1}",
+      "note": "Upper-surface disturbances propagate along x - beta y = constant; lower-surface disturbances along x + beta y = constant. Neither family travels upstream."
+    },
+    {
+      "label": "Mach angle",
+      "latex": "\\mu=\\arcsin\\frac{1}{M_\\infty}=\\arctan\\frac{1}{\\beta}",
+      "note": "The Mach wave slopes downstream at angle mu from the freestream. At M=2, mu=30 degrees; at M=3, mu=19.47 degrees."
+    },
+    {
+      "label": "Linearized supersonic pressure coefficient",
+      "latex": "C_{p,u}=\\frac{2}{\\beta}\\frac{dy_u}{dx},\\qquad C_{p,l}=-\\frac{2}{\\beta}\\frac{dy_l}{dx}",
+      "note": "With y measured upward and the freestream along x, positive upper-surface slope is compression and positive lower-surface slope is expansion. For a flat plate at incidence alpha, Cp_l = +2 alpha/beta and Cp_u = -2 alpha/beta."
+    },
+    {
+      "label": "Ackeret lift and wave drag for a flat plate",
+      "latex": "C_l=\\frac{4\\alpha}{\\beta},\\qquad C_d=\\frac{4\\alpha^2}{\\beta},\\qquad \\frac{L}{D}=\\frac{1}{\\alpha}",
+      "note": "For a flat plate, lift-to-drag ratio depends only on angle of attack in radians and decreases as incidence rises; the lift and drag coefficients both scale as 1/beta."
+    },
+    {
+      "label": "Double-wedge lift, drag, and best L/D",
+      "latex": "C_l=\\frac{4\\alpha}{\\beta},\\qquad C_d=\\frac{4\\left(\\alpha^2+\\tau^2\\right)}{\\beta},\\qquad \\left(\\frac{L}{D}\\right)_{\\max}=\\frac{1}{2\\tau}\\ \\text{at}\\ \\alpha=\\tau",
+      "note": "Thickness contributes wave drag even at zero lift. The optimum angle of attack equals the thickness ratio in radians; a thicker section lowers the maximum lift-to-drag ratio."
+    },
+    {
+      "label": "Exact oblique-shock comparison",
+      "latex": "C_p^{\\rm shock}=\\frac{p_2/p_1-1}{\\tfrac12\\gamma M_\\infty^2},\\qquad \\tan\\theta=\\frac{2\\cot\\beta_s\\left(M_\\infty^2\\sin^2\\beta_s-1\\right)}{M_\\infty^2(\\gamma+\\cos 2\\beta_s)+2}",
+      "note": "The exact pressure jump across an oblique shock supplies a benchmark for the linear Cp = 2 theta/beta. At M=2 and theta=5 degrees the linear value is 0.1008 while the exact shock value is 0.1126."
+    }
+  ],
+  "researchConnections": [
+    "Low-boom supersonic aircraft such as NASA's X-59 use shaped slender bodies and wings to weaken shock waves and reduce sonic boom, guided by linearized supersonic area rules and refined with nonlinear CFD.",
+    "Waverider hypersonic vehicles use conical flow and shock attachment to generate high lift-to-drag ratios, building on the same Mach-wave picture of compression surfaces and downstream influence.",
+    "Wave-drag minimization, Busemann-type biplanes, and adjoint or machine-learning shape optimization continue to connect Ackeret theory to modern supersonic transport and high-speed vehicle design."
+  ],
+  "widgets": [
+    "AerodynamicsExplorer",
+    "InteractiveEquation",
+    "Why"
+  ],
+  "narrationId": "linearized-supersonic-flow",
+  "status": "implemented"
+}

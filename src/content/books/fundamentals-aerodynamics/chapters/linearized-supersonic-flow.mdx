@@ -1,0 +1,396 @@
+export const supersonicPressureSteps = [
+  {
+    op: 'Change the sign of the linearized disturbance equation for supersonic flow',
+    from: String.raw`\left(1-M_\infty^2\right)\varphi_{xx}+\varphi_{yy}=0`,
+    to: String.raw`\beta^2\varphi_{xx}-\varphi_{yy}=0,\qquad \beta=\sqrt{M_\infty^2-1}`,
+    why: String.raw`The linearized equation from the subsonic chapter came from dropping quadratic perturbation terms in the full potential equation. For $M_\infty \gt 1$, the factor $1-M_\infty^2$ is negative. Writing it as $-\beta^2$ with $\beta=\sqrt{M_\infty^2-1}$ and multiplying the equation by $-1$ gives the hyperbolic wave form.`,
+  },
+  {
+    op: 'Factor the wave operator and write the general disturbance',
+    from: String.raw`\beta^2\varphi_{xx}-\varphi_{yy}=\left(\beta\partial_x-\partial_y\right)\left(\beta\partial_x+\partial_y\right)\varphi=0`,
+    to: String.raw`\varphi=f\left(x-\beta y\right)+g\left(x+\beta y\right)`,
+    why: String.raw`A function of $x-\beta y$ has $\varphi_y=-\beta f'$ and $\varphi_{yy}=\beta^2f''$, while $\beta^2\varphi_{xx}=\beta^2f''$, so it satisfies the equation; the same check works for $g(x+\beta y)$. The two arbitrary functions are the disturbances carried along the two characteristic families.`,
+    geometry: String.raw`The lines $x-\beta y=\text{constant}$ slope downstream with $dy/dx=1/\beta$; the lines $x+\beta y=\text{constant}$ slope downstream in the other sense with $dy/dx=-1/\beta$. There is no third family and no propagation toward decreasing $x$.`,
+  },
+  {
+    op: 'Identify the characteristic lines with Mach waves',
+    from: String.raw`\tan\mu=\frac{1}{\beta}`,
+    to: String.raw`\mu=\arctan\frac{1}{\beta}=\arcsin\frac{1}{M_\infty}`,
+    why: String.raw`Construct a right triangle with opposite side $1$ and adjacent side $\beta$. Its hypotenuse is $\sqrt{1+\beta^2}=\sqrt{M_\infty^2}=M_\infty$, so the sine of the angle is $1/M_\infty$. The angle $\mu$ is the Mach angle, and the characteristic lines are Mach waves across which infinitesimal disturbances propagate.`,
+    identity: String.raw`1+\beta^2=1+(M_\infty^2-1)=M_\infty^2`,
+  },
+  {
+    op: 'Impose tangent flow on the upper surface',
+    from: String.raw`\left.\varphi_y\right|_{y=0^+}=V_\infty\frac{dy_u}{dx},\qquad \varphi=f\left(x-\beta y\right)`,
+    to: String.raw`\varphi_y=-\beta f'=V_\infty\frac{dy_u}{dx}\quad\Longrightarrow\quad \varphi_x=f'=-\frac{V_\infty}{\beta}\frac{dy_u}{dx}`,
+    why: String.raw`A thin airfoil lies near $y=0$, and the flow must be tangent to its upper surface: the vertical perturbation velocity equals the freestream speed times the local surface slope. Differentiating $f(x-\beta y)$ gives $\varphi_y=-\beta f'$, and on the surface the streamwise perturbation velocity is $\varphi_x=f'$.`,
+  },
+  {
+    op: 'Convert perturbation velocity into pressure coefficient on both surfaces',
+    from: String.raw`C_p=-\frac{2\varphi_x}{V_\infty},\qquad \varphi_x=-\frac{V_\infty}{\beta}\frac{dy_u}{dx}`,
+    to: String.raw`C_{p,u}=\frac{2}{\beta}\frac{dy_u}{dx},\qquad C_{p,l}=-\frac{2}{\beta}\frac{dy_l}{dx}`,
+    why: String.raw`Substituting the upper-surface perturbation velocity gives $C_{p,u}=(2/\beta)\,dy_u/dx$. Below the airfoil the appropriate characteristic is $g(x+\beta y)$, for which $\varphi_y=+\beta g'$; the tangency condition then gives $g'=V_\infty y_l'/\beta$, and $C_{p,l}=-2g'/V_\infty=-(2/\beta)\,dy_l/dx$. Positive upper slope compresses the flow; positive lower slope (surface rising toward the rear) lets it expand.`,
+    geometry: String.raw`Each surface communicates only with its own downstream Mach-wave family. There is no elliptic communication between upper and lower sides, and no upstream influence from the trailing edge. Every local surface slope sets a local pressure coefficient independently.`,
+  },
+  {
+    op: 'Integrate over a flat plate at small angle of attack',
+    from: String.raw`\frac{dy_u}{dx}=\frac{dy_l}{dx}=-\alpha,\qquad C_{p,u}=-\frac{2\alpha}{\beta},\quad C_{p,l}=\frac{2\alpha}{\beta}`,
+    to: String.raw`C_l=\frac{4\alpha}{\beta},\qquad C_d=\frac{4\alpha^2}{\beta}`,
+    why: String.raw`A flat plate pitched nose-up through a small angle $\alpha$ has both surfaces sloping downward relative to the freestream by $\alpha$. The lift coefficient is $(1/c)\int_0^c(C_{p,l}-C_{p,u})\,dx=4\alpha/\beta$. The pressure forces act normal to the plate, so their component along the freestream is the lift multiplied by $\sin\alpha$ to leading order: $C_d=C_l\sin\alpha\approx 4\alpha^2/\beta$. The drag is quadratic in incidence and positive for either sign of $\alpha$.`,
+    identity: String.raw`\sin\alpha\approx\alpha,\qquad \cos\alpha\approx 1\quad(\text{small }\alpha)`,
+  },
+];
+
+<PrereqNote>
+You should be able to linearize the full compressible potential equation for small perturbations, as in the previous chapter, and to describe a thin airfoil by its upper and lower surface slopes, angle of attack, camber, and thickness ratio. You need the oblique-shock relations and Prandtl–Meyer expansion for finite turning, plus the rule for the pressure coefficient $C_p=(p-p_\infty)/(\tfrac12\rho_\infty V_\infty^2)$. The calculus used here is elementary integration of constant slopes over a chord.
+</PrereqNote>
+
+Below Mach one, pressure disturbances spread in all directions and the flow over an airfoil can be mapped to Laplace’s equation. Above Mach one, that smoothing disappears. Disturbances can travel only along Mach waves that trail downstream at the Mach angle, so the air ahead of the airfoil is unaware of its presence and the rear of the airfoil cannot influence the pressure at the nose. The mathematical change is dramatic: the linearized potential equation becomes a wave equation, and every local surface slope determines the pressure on that surface locally.
+
+The physical consequences are equally striking. Lift on a thin flat plate still grows linearly with angle of attack, but the slope is $4/\sqrt{M_\infty^2-1}$ rather than $2\pi/\sqrt{1-M_\infty^2}$. Drag no longer waits for viscosity or flow separation: pressure on forward-facing compression surfaces exceeds pressure on rear-facing expansion surfaces, producing wave drag even in an inviscid, shock-free linear theory. Thickness contributes drag at zero lift, and every section pays a drag penalty proportional to the squares of its slopes. Lift depends only on angle of attack, while thickness and camber add wave drag and pitching moment.
+
+This chapter derives the linearized supersonic equation and its Mach-wave solution, obtains the Ackeret pressure coefficient, and applies it to flat plates and symmetric double-wedges. It compares the linear pressure coefficient with exact oblique-shock and Prandtl–Meyer values to show where the approximation is accurate and where it fails. It then extracts the design lessons: sharp thin sections, the trade between thickness and lift-to-drag ratio, and the wave-drag minimization ideas behind waveriders and low-boom aircraft.
+
+<SourceRef>Anderson, Fundamentals of Aerodynamics, 5th ed. (McGraw-Hill, 2011), ch. 12, pp. 804–821.</SourceRef>
+
+## 1. The linearized supersonic equation and Mach waves
+
+For supersonic freestream flow, the linearized small-disturbance equation keeps the same terms as in the subsonic case but with the sign of the streamwise derivative coefficient reversed:
+
+$$
+\beta^2\varphi_{xx}-\varphi_{yy}=0,\qquad \beta=\sqrt{M_\infty^2-1}.
+$$
+
+<Definition term="Linearized supersonic potential equation" symbol="\beta^2\varphi_{xx}-\varphi_{yy}=0">
+For steady irrotational flow at freestream Mach number $M_\infty \gt 1$, the perturbation velocity potential of a thin body at small incidence satisfies $\beta^2\varphi_{xx}-\varphi_{yy}=0$ with $\beta=\sqrt{M_\infty^2-1}$. The equation is hyperbolic, its characteristics are the Mach lines inclined at angle $\mu=\arcsin(1/M_\infty)$, and the pressure coefficient is $C_p=-2\varphi_x/V_\infty$. Perturbation velocities are $u'=\varphi_x$ and $v'=\varphi_y$.
+</Definition>
+
+<Intuition>
+In subsonic flow, the air ahead of a wing feels the wing coming and adjusts smoothly; information wraps around the section from all directions. In supersonic flow, the wing outruns its own sound signals. All it can do is send out Mach waves that trail behind it like the bow waves of a fast boat. The air immediately next to each surface is turned by the local slope, and that turn sets the pressure right there. Nothing downstream can send a message forward to soften the pressure jump, so compression surfaces pay the full price in pressure and expansion surfaces cannot recover it.
+</Intuition>
+
+<Derivation title="From the linearized supersonic equation to the Ackeret pressure coefficient" intro="The derivation factors the wave operator, identifies the Mach angle, applies the tangency condition on each surface, and integrates a flat plate at small incidence." steps={supersonicPressureSteps} />
+
+The result for a thin surface turn of magnitude $\theta$ radians is remarkably simple:
+
+$$
+C_p=\frac{2\theta}{\sqrt{M_\infty^2-1}}\quad\text{for compression},\qquad C_p=-\frac{2\theta}{\sqrt{M_\infty^2-1}}\quad\text{for expansion}.
+$$
+
+<Definition term="Mach wave and Mach angle" symbol="\mu=\arcsin(1/M_\infty),\qquad \beta=\cot\mu">
+A Mach wave is an infinitesimal disturbance line in supersonic flow, inclined downstream at the Mach angle $\mu$ to the freestream direction. Across it the pressure and velocity change only infinitesimally; finite compressions steepen into oblique shocks and finite expansions spread into Prandtl–Meyer fans. The Mach angle satisfies $\tan\mu=1/\beta$, with $\beta=\sqrt{M_\infty^2-1}$, and it decreases as freestream Mach number increases: $30^\circ$ at $M=2$, $19.47^\circ$ at $M=3$, and $14.48^\circ$ at $M=4$.
+</Definition>
+
+<Definition term="Linearized supersonic pressure coefficient" symbol="C_p=\pm\frac{2\theta}{\sqrt{M_\infty^2-1}}">
+For a thin surface that turns the flow through a small angle $\theta$ in radians, the linearized pressure coefficient is $+2\theta/\beta$ for compression and $-2\theta/\beta$ for expansion, with $\beta=\sqrt{M_\infty^2-1}$. The coefficient is proportional to the local surface slope, odd in the slope, and independent of the rest of the airfoil. For a flat plate at angle of attack $\alpha$, the lower surface has $C_p=+2\alpha/\beta$ and the upper surface has $C_p=-2\alpha/\beta$.
+</Definition>
+
+<InteractiveEquation
+  title="Mach wave angle and linearized pressure coefficient versus exact shock and expansion"
+  formula={String.raw`\mu=\arcsin\frac{1}{M_\infty},\qquad \beta=\sqrt{M_\infty^2-1},\qquad C_p^{\rm lin}=\pm\frac{2\theta}{\beta},\qquad C_p^{\rm exact}=\frac{p_2/p_1-1}{\tfrac12\gamma M_\infty^2}`}
+  symbols={[
+    { symbol: 'M_\\infty', label: 'Freestream Mach number', meaning: 'Must exceed 1. The Mach angle and beta shrink as M infinity grows, while the linear pressure coefficient falls like 1/beta for fixed turning angle.' },
+    { symbol: '\\theta', label: 'Turning angle', meaning: 'Deflection in degrees. A positive compression turn is compared with an oblique shock; an equal expansion turn is compared with a Prandtl–Meyer fan.' },
+    { symbol: '\\mu', label: 'Mach angle', meaning: 'Inclination of the Mach wave to the freestream, arcsin of 1/M infinity in degrees.' },
+    { symbol: 'C_p^{\\rm lin}', label: 'Linear pressure coefficient', meaning: 'Ackeret prediction, plus 2 theta over beta for compression and minus 2 theta over beta for expansion, with theta in radians.' },
+    { symbol: 'C_p^{\\rm exact}', label: 'Exact pressure coefficient', meaning: 'Computed from the oblique-shock pressure ratio for compression and from the Prandtl–Meyer expansion pressure ratio for expansion, each divided by the freestream dynamic pressure.' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Freestream Mach M∞', min: 1.2, max: 4, step: 0.01, defaultValue: 2.0 },
+    { key: 'theta', label: 'Turning angle θ', min: 0.5, max: 12, step: 0.1, defaultValue: 5, unit: '°' },
+  ]}
+  readout={(v) => {
+    const M = v.M;
+    const th = (v.theta * Math.PI) / 180;
+    const beta = Math.sqrt(M * M - 1);
+    const mu = (Math.asin(1 / M) * 180) / Math.PI;
+    const cpLin = (2 * th) / beta;
+    const muRad = Math.asin(1 / M);
+    const thetaBeta = (b) => {
+      const s = Math.sin(b);
+      const m2s = M * M * s * s;
+      return Math.atan((2 * (Math.cos(b) / s) * (m2s - 1)) / (M * M * (1.4 + Math.cos(2 * b)) + 2));
+    };
+    let thMax = 0;
+    for (let i = 1; i <= 400; i++) {
+      const b = muRad + ((Math.PI / 2 - muRad) * i) / 400;
+      const t = thetaBeta(b);
+      if (t > thMax) thMax = t;
+    }
+    let shockText = 'detached shock (θ above attached limit)';
+    let a = muRad + 1e-7;
+    let b = Math.PI / 2 - 1e-7;
+    let prev = a;
+    let pv = thetaBeta(a) - th;
+    let bracket = null;
+    for (let i = 1; i <= 400; i++) {
+      const bb = a + ((b - a) * i) / 400;
+      const val = thetaBeta(bb) - th;
+      if (val >= 0 && pv < 0) {
+        bracket = [prev, bb];
+        break;
+      }
+      prev = bb;
+      pv = val;
+    }
+    if (bracket) {
+      let lo = bracket[0];
+      let hi = bracket[1];
+      for (let i = 0; i < 80; i++) {
+        const mid = (lo + hi) / 2;
+        if (thetaBeta(mid) - th < 0) lo = mid; else hi = mid;
+      }
+      const bs = (lo + hi) / 2;
+      const Mn = M * Math.sin(bs);
+      const pr = 1 + (2 * 1.4 / 2.4) * (Mn * Mn - 1);
+      const cpShock = (pr - 1) / (0.5 * 1.4 * M * M);
+      shockText = cpShock.toFixed(4);
+    }
+    const nu = (m) => {
+      const sq = Math.sqrt((1.4 + 1) / (1.4 - 1));
+      const m2 = m * m;
+      return sq * Math.atan(Math.sqrt(((1.4 - 1) / (1.4 + 1)) * (m2 - 1))) - Math.atan(Math.sqrt(m2 - 1));
+    };
+    const target = nu(M) + th;
+    let lo2 = 1.00001;
+    let hi2 = 4 * M + 20;
+    for (let i = 0; i < 120; i++) {
+      const mid = (lo2 + hi2) / 2;
+      if (nu(mid) < target) lo2 = mid; else hi2 = mid;
+    }
+    const m2pm = (lo2 + hi2) / 2;
+    const prPM = Math.pow((1 + 0.2 * M * M) / (1 + 0.2 * m2pm * m2pm), 3.5);
+    const cpPM = (prPM - 1) / (0.5 * 1.4 * M * M);
+    return [
+      { label: 'Mach angle μ', value: mu.toFixed(2) + '°', tone: 'accent' },
+      { label: 'β = √(M∞² − 1)', value: beta.toFixed(3) },
+      { label: 'Linear C_p (compression)', value: cpLin.toFixed(4) },
+      { label: 'Linear C_p (expansion)', value: (-cpLin).toFixed(4) },
+      { label: 'Exact oblique-shock C_p', value: shockText },
+      { label: 'Exact Prandtl–Meyer C_p', value: cpPM.toFixed(4), tone: 'green' },
+      { label: 'Maximum attached-shock θ', value: ((thMax * 180) / Math.PI).toFixed(2) + '°' },
+    ];
+  }}
+  note="At the defaults M∞ = 2 and θ = 5°, the Mach angle is 30.00°, beta is 1.732, and the linear pressure coefficient is +0.1008 for compression and −0.1008 for expansion. The exact oblique shock gives +0.1126, about 10.5 percent above the linear value, while the Prandtl–Meyer fan gives −0.0902, so the linear magnitude is about 11.7 percent too large on the expansion side. The maximum attached-shock deflection at Mach 2 is 22.97°. Lower M∞ toward 1.2 while keeping θ = 5°: the exact shock readout switches to a detached-shock message because the maximum attached deflection shrinks to 3.94°, even though the linear formula still returns a number. Raise M∞ and beta grows while the linear coefficient falls; raise θ at fixed Mach and the linear value grows linearly while the exact values diverge from it more quickly."
+/>
+
+## 2. Ackeret theory for thin supersonic sections
+
+The pressure coefficient derived above is the basis of Ackeret theory. For a symmetric double-wedge of thickness ratio $\tau=t/c$ at angle of attack $\alpha$, each half-surface has a constant slope, so the pressure coefficient is constant on each panel. Integrating the pressure difference over the chord gives lift, and projecting the pressure forces along the freestream gives drag. The upper and lower surfaces share the same lift-producing angle of attack, so the thickness contributions to lift cancel. The thickness contributions to drag, however, add, because compression at the front of a wedge and expansion at the rear both push the section backward.
+
+<Definition term="Ackeret theory" symbol="C_l=\frac{4\alpha}{\beta},\qquad C_d=\frac{4(\alpha^2+\tau^2)}{\beta}">
+Ackeret theory is the linearized supersonic theory of thin airfoils. For a symmetric double-wedge with thickness ratio $\tau=t/c$ at small angle of attack $\alpha$ in radians, the lift coefficient is $C_l=4\alpha/\sqrt{M_\infty^2-1}$ and the wave drag coefficient is $C_d=4(\alpha^2+\tau^2)/\sqrt{M_\infty^2-1}$. For a general thin section, lift depends only on $\alpha$, while thickness and camber contribute additional drag quadratic in their slopes and a pitching moment. Viscosity adds skin friction and shock losses on top of this inviscid wave drag.
+</Definition>
+
+<InteractiveEquation
+  title="Ackeret theory: lift, wave drag, and lift-to-drag for a thin double-wedge"
+  formula={String.raw`C_l=\frac{4\alpha}{\beta},\qquad C_d=\frac{4\left(\alpha^2+\tau^2\right)}{\beta},\qquad \frac{L}{D}=\frac{\alpha}{\alpha^2+\tau^2},\qquad \beta=\sqrt{M_\infty^2-1}`}
+  symbols={[
+    { symbol: 'M_\\infty', label: 'Freestream Mach number', meaning: 'Supersonic freestream Mach number. Both lift and wave drag scale as 1/beta, so their ratio is independent of Mach number in linear theory.' },
+    { symbol: '\\alpha', label: 'Angle of attack', meaning: 'Incidence in degrees on the slider, converted to radians in the formulas. Lift grows linearly with alpha while wave drag grows with alpha squared.' },
+    { symbol: '\\tau', label: 'Thickness ratio t/c', meaning: 'Maximum thickness divided by chord for the symmetric double-wedge. Thickness adds drag even at zero angle of attack but does not change lift in linear theory.' },
+    { symbol: '\\beta', label: 'Supersonic similarity factor', meaning: 'Square root of M infinity squared minus 1. It replaces the subsonic beta = sqrt(1 - M^2); smaller beta near Mach 1 amplifies both lift and drag.' },
+    { symbol: 'C_d', label: 'Wave drag coefficient', meaning: 'Sum of incidence drag 4 alpha squared over beta and thickness drag 4 tau squared over beta. Viscous drag is not included.' },
+    { symbol: 'L/D', label: 'Lift-to-drag ratio', meaning: 'alpha divided by alpha squared plus tau squared. It is maximized at alpha = tau with value 1/(2 tau).' },
+  ]}
+  controls={[
+    { key: 'M', label: 'Freestream Mach M∞', min: 1.2, max: 4, step: 0.01, defaultValue: 2.0 },
+    { key: 'alpha', label: 'Angle of attack α', min: 0, max: 10, step: 0.5, defaultValue: 4, unit: '°' },
+    { key: 'tau', label: 'Thickness ratio t/c', min: 0, max: 0.1, step: 0.002, defaultValue: 0.04, format: (v) => v.toFixed(3) },
+  ]}
+  readout={(v) => {
+    const M = v.M;
+    const beta = Math.sqrt(M * M - 1);
+    const a = (v.alpha * Math.PI) / 180;
+    const tau = v.tau;
+    const cl = (4 * a) / beta;
+    const cdAlpha = (4 * a * a) / beta;
+    const cdTau = (4 * tau * tau) / beta;
+    const cd = cdAlpha + cdTau;
+    const ld = cd > 1e-9 ? cl / cd : NaN;
+    const ldMax = tau > 1e-9 ? 1 / (2 * tau) : Infinity;
+    const aOpt = (tau * 180) / Math.PI;
+    return [
+      { label: 'Lift coefficient C_l', value: cl.toFixed(3), tone: 'accent' },
+      { label: 'Wave drag C_d', value: cd.toFixed(5), tone: 'green' },
+      { label: 'Drag from incidence 4α²/β', value: cdAlpha.toFixed(5) },
+      { label: 'Drag from thickness 4τ²/β', value: cdTau.toFixed(5) },
+      { label: 'Lift-to-drag L/D', value: Number.isFinite(ld) ? ld.toFixed(2) : 'undefined (zero lift and zero thickness)' },
+      { label: 'Best L/D (double-wedge)', value: Number.isFinite(ldMax) ? ldMax.toFixed(2) + ' at α = ' + aOpt.toFixed(2) + '°' : 'unbounded as α → 0 for a flat plate' },
+      { label: 'β and Mach angle', value: beta.toFixed(3) + ' · ' + ((Math.asin(1 / M) * 180) / Math.PI).toFixed(1) + '°' },
+    ];
+  }}
+  note="At the defaults M∞ = 2, α = 4°, and t/c = 0.04, lift coefficient is 0.161, wave drag is 0.01495 (0.01126 from incidence and 0.00370 from thickness), and L/D is 10.78. The optimum for this thickness is at α = τ = 0.04 radians, or 2.29°, where L/D reaches 1/(2τ) = 12.50. Raise α to 8°: lift doubles to 0.322, incidence drag quadruples to 0.0450, total drag becomes 0.0487, and L/D falls to 6.62. Lower M∞ from 2 to 1.4: beta drops from 1.732 to 0.980, so both lift and drag grow by about 77 percent while L/D stays 10.78. Set the thickness slider to zero to recover the flat-plate result L/D = 1/α."
+/>
+
+## 3. Wave drag, lift-to-drag, and design consequences
+
+Wave drag is the price of supersonic lift and thickness. In Ackeret theory it scales as the square of the slopes and inversely with $\beta$. Near Mach one, $\beta$ is small and the linear pressure coefficient is large; far above Mach one, $\beta$ grows and both lift and drag coefficients shrink for fixed geometry and incidence. The lift-to-drag ratio of a double-wedge,
+
+$$
+\frac{L}{D}=\frac{C_l}{C_d}=\frac{\alpha}{\alpha^2+\tau^2},
+$$
+
+is independent of Mach number in linear theory. It vanishes at zero incidence, rises to a maximum at $\alpha=\tau$, and falls again at large incidence. The maximum value is $1/(2\tau)$, attained at $\alpha=\tau$ radians. A five-percent-thick wedge can therefore reach at most $L/D=10$ in this inviscid model, and thinner sections can do better at the cost of structural depth and volume. A flat plate ($\tau=0$) has $L/D=1/\alpha$, which grows without bound as $\alpha$ goes to zero, but its lift coefficient also goes to zero; the practical design point balances lift per unit area against drag.
+
+<WorkedExample title="A symmetric double-wedge at Mach 2 and four degrees" difficulty="Standard">
+
+A symmetric double-wedge has thickness ratio $\tau=t/c=0.04$ and flies at $M_\infty=2$ with angle of attack $\alpha=4^\circ$. Using Ackeret theory, find the lift coefficient, the wave drag coefficient and its two contributions, the lift-to-drag ratio, and the angle of attack that would maximize lift-to-drag ratio for this thickness. Then check how the coefficients change at $M_\infty=3$ while keeping $\alpha$ and $\tau$ fixed.
+
+<Step n={1} title="Convert the inputs and compute beta">
+The supersonic similarity factor is $\beta=\sqrt{M_\infty^2-1}=\sqrt{4-1}=\sqrt{3}=1.7321$. The angle of attack in radians is $\alpha=4\times\pi/180=0.069813$ rad, and $\tau=0.04$ is already dimensionless. The Mach angle is $\mu=\arcsin(1/2)=30^\circ$.
+</Step>
+
+<Step n={2} title="Compute lift and the two pieces of wave drag">
+Ackeret lift is $C_l=4\alpha/\beta=4(0.069813)/1.7321=0.1612$. The drag from incidence is $4\alpha^2/\beta=4(0.004874)/1.7321=0.01126$, and the drag from thickness is $4\tau^2/\beta=4(0.0016)/1.7321=0.003695$. The total wave drag coefficient is $C_d=0.01126+0.003695=0.01495$. Thickness accounts for about a quarter of the drag at this incidence.
+</Step>
+
+<Step n={3} title="Compute lift-to-drag and the optimum incidence">
+The lift-to-drag ratio is $L/D=0.1612/0.01495=10.78$, which agrees with $\alpha/(\alpha^2+\tau^2)=0.069813/(0.004874+0.0016)=10.78$. For a fixed thickness ratio, $L/D$ is maximized when $\alpha=\tau$: here $\alpha_{\rm opt}=0.04\ \mathrm{rad}=2.29^\circ$, giving $(L/D)_{\max}=1/(2\tau)=1/(0.08)=12.50$. Flying at four degrees gains lift but moves past the optimum, so drag rises faster than lift.
+</Step>
+
+<Step n={4} title="Check the Mach-number scaling">
+At $M_\infty=3$, $\beta=\sqrt{9-1}=\sqrt{8}=2.8284$. Keeping the same $\alpha$ and $\tau$, both coefficients are multiplied by $\beta_{\rm old}/\beta_{\rm new}=1.7321/2.8284=0.6124$: $C_l=0.0987$ and $C_d=0.00915$. Their ratio is unchanged at 10.78 because the common factor $1/\beta$ cancels. Linear theory therefore predicts that flying faster reduces both lift and drag coefficients for a fixed shape and incidence while leaving $L/D$ unchanged; real vehicles face additional shock losses, viscous heating, and finite-deflection effects beyond this model.
+</Step>
+
+</WorkedExample>
+
+<Counterexample title="Linear theory near Mach 1.05 and four degrees">
+Take a flat plate at $\alpha=4^\circ$ in a freestream of Mach $1.05$. Here $\beta=\sqrt{1.1025-1}=\sqrt{0.1025}=0.3202$, so Ackeret theory predicts $C_p=2\alpha/\beta=2(0.0698)/0.3202=0.436$ on the compression side and $C_l=4\alpha/\beta=0.872$. Those numbers look finite, but the maximum turning angle for an attached oblique shock at Mach $1.05$ is only $0.558^\circ$. A plate at four degrees cannot support attached oblique shocks at all; a detached bow shock forms and the flow is strongly nonlinear. The linear formula has returned a plausible-looking number from a model whose assumptions have failed. Near Mach one, and for any deflection larger than the attached-shock limit, Ackeret theory must be replaced by shock-expansion theory, the method of characteristics, or CFD.
+</Counterexample>
+
+<Misconception belief="Wave drag is a viscous friction effect, so a frictionless supersonic airfoil would experience no drag.">
+Wave drag comes from pressure forces, not skin friction. In linearized supersonic flow the pressure coefficient is positive on compression surfaces and negative on expansion surfaces, and the pressure integrated along the freestream direction gives $C_d=4(\alpha^2+\tau^2)/\beta$ even though the flow is inviscid and isentropic. The airfoil cannot recover the pressure on its rearward-facing expansion surfaces because disturbances cannot travel upstream. Energy leaves in Mach waves and shock losses, so the drag is a consequence of supersonic wave radiation and irreversibility rather than viscosity. Viscosity adds skin friction and can thicken the boundary layer, but removing viscosity does not remove wave drag. D’Alembert’s zero-drag paradox applies to steady incompressible irrotational flow, not to supersonic compressible flow.
+</Misconception>
+
+<AerodynamicsExplorer mode="shock" title="Normal shock: the finite-compression limit of linear theory" subtitle="Slide the upstream Mach number to see how a normal shock raises pressure and loses stagnation pressure, then compare the size of that pressure jump with the small-deflection linear estimate." />
+
+The normal-shock tab of the explorer provides a useful contrast to Mach waves. A Mach wave is the limit of an infinitesimal compression; a normal shock is the opposite limit, where the flow is turned back parallel through a finite compression. Start the upstream Mach slider at $M_1=2.0$: the readout shows $p_2/p_1=4.500$, $T_2/T_1=1.688$, $M_2=0.5774$, and $p_{02}/p_{01}=0.7209$. Raise $M_1$ to 3.0 and the pressure jump climbs to 10.33 while the stagnation-pressure ratio falls to 0.3283. Lower $M_1$ toward 1.02 and the shock weakens toward a Mach wave with vanishing pressure jump. Notice that the pressure rise grows like $M_1^2$ for strong shocks, whereas the linear supersonic coefficient $2\theta/\beta$ grows only in proportion to the turning angle and $1/\beta$. The shock tab is built for normal shocks, not oblique ones, but it makes the same point as the exact-shock readout above: finite compression is nonlinear, and a linear pressure coefficient can be trusted only for small deflections and Mach numbers comfortably above one.
+
+<Rigor>
+Ackeret theory assumes steady, inviscid, irrotational, isentropic flow with small perturbations: thickness ratio and angle of attack small, and the product of Mach number and slope moderate, so that the linearized equation remains accurate. It predicts weak attached shocks or smooth expansions and fails when the deflection exceeds the attached-shock limit, when the flow separates, or when $M_\infty$ approaches one and $\beta\to0$. The solution $\varphi=f(x-\beta y)+g(x+\beta y)$ shows that upper and lower surfaces are decoupled: no elliptic influence transmits information from one side to the other or from downstream to upstream. Integrating the pressure coefficient over a closed thin section shows that lift depends only on angle of attack, while thickness and camber contribute drag through integrals of slope squared and a nose-down or nose-up pitching moment. The exact oblique-shock and Prandtl–Meyer pressure coefficients provide benchmarks: at Mach 2 and five degrees the linear compression value differs from the shock value by about ten percent, and the error scales with deflection squared and grows as Mach number approaches one. For finite deflections, shock-expansion theory treats each panel with exact oblique shocks or Prandtl–Meyer fans and remains accurate as long as the shocks stay attached and the boundary layer does not separate.
+</Rigor>
+
+<Why question="Why does a supersonic airfoil always pay a wave-drag penalty, even in inviscid flow?">
+  <WhyLevel title="Intuition" depth={1}>
+    In supersonic flow, pressure disturbances cannot run ahead of the airfoil or travel upstream along the surface. The front of the airfoil compresses the air and feels a high pressure pushing backward; the rear expands the air and feels a low pressure that would, in subsonic flow, push forward and cancel much of that drag. Because the low pressure cannot communicate forward, the cancellation fails. The airfoil leaves behind Mach waves and, for finite compression, shocks that carry energy away. That lost pressure recovery is wave drag.
+  </WhyLevel>
+  <WhyLevel title="Mathematical reasoning" depth={2}>
+    The linearized pressure coefficient is proportional to the local surface slope: $C_p=(2/\beta)\,dy_u/dx$ on the upper surface and $C_p=-(2/\beta)\,dy_l/dx$ on the lower surface. Lift is the integral of the pressure difference across the chord, which picks out the angle of attack. Drag is the integral of pressure times the streamwise projection of the surface normal, so it involves the square of the slope. For a flat plate at incidence $\alpha$, $C_d=C_l\sin\alpha\approx4\alpha^2/\beta$; for a double-wedge, thickness adds $4\tau^2/\beta$. The drag is positive for either sign of incidence or camber because the slopes are squared, and it vanishes only in the limit of zero slope or $\beta\to\infty$.
+  </WhyLevel>
+  <WhyLevel title="Formal structure: characteristics and energy flux" depth={3}>
+    The supersonic potential equation factors into two characteristic families, so the solution is a superposition of disturbances that propagate along Mach lines without upstream influence. There is no boundary-value mechanism that couples the downstream expansion back to the upstream compression. The pressure field is odd in the surface slope, and the drag integral is the quadratic form of that odd field paired with the slope; it cannot vanish for a closed lifting body. Physically, the Mach waves radiate acoustic energy downstream and the entropy rise across any finite shock irreversibly dissipates mechanical energy, so the drag is a radiation and irreversibility effect of the hyperbolic wave equation, not a viscous one. The same structure appears in supersonic wave drag of bodies of revolution through the equivalent-area rule.
+  </WhyLevel>
+  <WhyLevel title="Advanced connections: optimization, waveriders, and low boom" depth={4}>
+    Because linear wave drag is quadratic in slope, minimizing it becomes a calculus-of-variations problem over the area or slope distribution, subject to lift and volume constraints. The area rule for supersonic bodies and Sears–Haack-type distributions come from this idea, and Busemann-type biplanes attempt to cancel waves between two surfaces. Waveriders use attached shocks and conical flow to achieve favorable lift-to-drag at hypersonic speeds. Low-boom supersonic aircraft shape their slender bodies and wings to spread and weaken shocks, reducing the sonic boom heard on the ground. Modern design uses shock-expansion theory, the method of characteristics, Euler and Reynolds-averaged Navier–Stokes solvers, adjoint sensitivity analysis, and machine-learning surrogates to move beyond Ackeret’s small-disturbance limit while preserving its design intuition.
+  </WhyLevel>
+</Why>
+
+<Research>
+Linearized supersonic theory remains a design language even where it is not numerically accurate. Low-boom supersonic aircraft, including NASA’s X-59 Quiet SuperSonic Technology demonstrator, use shaped slender bodies and wings to spread compression waves and weaken shocks, guided by linearized area rules and refined through nonlinear CFD and wind-tunnel testing. Hypersonic waveriders exploit attached shocks and conical flow to combine high lift-to-drag with volume, while Busemann-type biplane concepts explore wave cancellation for drag reduction. Supersonic transport studies balance wave drag against trim, stability, and boom constraints, and adjoint optimization over three-dimensional shapes uses the same wave-drag curvature that Ackeret theory captures at leading order. The linear theory also appears in inverse design, where a desired pressure distribution is translated into a surface slope distribution through the local relation between $C_p$ and slope, and in reduced-order models and machine-learning surrogates that need fast estimates of lift and wave drag across a design space.
+</Research>
+
+## 4. Exercises
+
+<Exercise
+  id="aero-ch12-1-numeric"
+  kind="numeric"
+  difficulty={1}
+  answer={0.152}
+  tolerance={0.002}
+  unit="dimensionless"
+  hints={[
+    'For a flat plate in linearized supersonic flow, C_l = 4α/sqrt(M∞^2 − 1), with α in radians.',
+    'At M∞ = 2.5, beta = sqrt(6.25 − 1) = sqrt(5.25) ≈ 2.2913, and 5° = 0.087266 radians.',
+    'Multiply 4 by 0.087266 and divide by 2.2913.',
+  ]}
+  solution={String.raw`For $M_\infty=2.5$, $\beta=\sqrt{M_\infty^2-1}=\sqrt{6.25-1}=\sqrt{5.25}=2.2913$. The angle of attack in radians is $\alpha=5\times\pi/180=0.087266$ rad. Ackeret theory gives $C_l=4\alpha/\beta=4(0.087266)/2.2913=0.1523$, which rounds to $0.152$. For reference, the drag coefficient is $C_d=4\alpha^2/\beta=4(0.007615)/2.2913=0.01330$, so the lift-to-drag ratio is $1/\alpha=11.46$.`}
+  wrongAnswers={[
+    { value: 0.349, explanation: 'This is 4α without dividing by beta. The supersonic lift coefficient contains the factor 1/sqrt(M∞^2 − 1).' },
+    { value: 0.0873, explanation: 'This is the angle of attack in radians alone. You still need to multiply by 4 and divide by beta.' },
+    { value: 0.0762, explanation: 'This is 2α/beta, which omits the factor of two that arises because both lower and upper surfaces contribute to the pressure difference.' },
+  ]}
+>
+A flat plate flies at $M_\infty=2.5$ with angle of attack $5^\circ$. Using Ackeret theory, find its lift coefficient. Give the answer to three decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch12-2-numeric"
+  kind="numeric"
+  difficulty={2}
+  answer={0.00526}
+  tolerance={0.0001}
+  unit="dimensionless"
+  hints={[
+    'For a symmetric double-wedge, C_d = 4(α^2 + τ^2)/beta. Convert α to radians and use τ = t/c = 0.05.',
+    'At M∞ = 3, beta = sqrt(9 − 1) = sqrt(8) ≈ 2.8284.',
+    'α = 2° = 0.034907 radians, so α^2 ≈ 0.0012185 and τ^2 = 0.0025; add them before multiplying by 4/beta.',
+  ]}
+  solution={String.raw`The supersonic similarity factor is $\beta=\sqrt{3^2-1}=\sqrt{8}=2.8284$. The angle of attack is $\alpha=2\times\pi/180=0.034907$ rad, so $\alpha^2=0.0012185$; the thickness ratio is $\tau=0.05$, so $\tau^2=0.0025$. The incidence and thickness contributions sum to $0.0012185+0.0025=0.0037185$. Ackeret wave drag is $C_d=4(0.0037185)/2.8284=0.005259$, which rounds to $0.00526$. The lift coefficient is $C_l=4(0.034907)/2.8284=0.04937$, giving $L/D=9.39$.`}
+  wrongAnswers={[
+    { value: 0.00354, explanation: 'This is the thickness contribution 4τ²/beta alone. The angle of attack also contributes 4α²/beta to wave drag.' },
+    { value: 0.00172, explanation: 'This is the incidence contribution 4α²/beta alone. Thickness adds its own drag even at zero lift.' },
+    { value: 0.0102, explanation: 'This uses 4(α + τ)²/beta, adding the angles before squaring. The contributions add as α² + τ², not (α + τ)²; the cross term should not appear.' },
+  ]}
+>
+A symmetric double-wedge airfoil with thickness ratio $t/c=0.05$ flies at $M_\infty=3$ and angle of attack $2^\circ$. Using Ackeret theory, find its wave drag coefficient. Give the answer to five decimal places.
+</Exercise>
+
+<Exercise
+  id="aero-ch12-3-multiple-choice"
+  kind="multiple-choice"
+  difficulty={1}
+  choices={[
+    'The pressure coefficient is proportional to the local surface slope and scales as 1/sqrt(M∞^2 − 1), positive on compression surfaces and negative on expansion surfaces.',
+    'Mach waves travel upstream, so the rear of the airfoil influences the pressure near the nose.',
+    'A symmetric double-wedge airfoil at zero angle of attack produces no drag in inviscid supersonic flow.',
+    'The Mach angle increases as the freestream Mach number increases.',
+  ]}
+  correct={0}
+  wrongExplanations={{
+    1: 'In supersonic flow, disturbances propagate only along downstream-running Mach waves. There is no upstream influence, which is why each surface slope sets its pressure locally.',
+    2: 'At zero angle of attack the front compression surfaces still have higher pressure than the rear expansion surfaces, producing wave drag Cd = 4τ²/beta even in inviscid flow.',
+    3: 'The Mach angle is arcsin(1/M∞). As Mach number increases, 1/M∞ decreases, so the Mach angle decreases (30° at M=2, 19.47° at M=3).',
+  }}
+  hints={[
+    'Recall the Ackeret pressure coefficient Cp = plus or minus 2θ/beta.',
+    'Check whether supersonic disturbances can propagate upstream.',
+    'Think about the Mach angle formula and the thickness drag term.',
+  ]}
+  solution={String.raw`In linearized supersonic flow the pressure coefficient is $C_p=\pm2\theta/\sqrt{M_\infty^2-1}$, positive for compression and negative for expansion, so option A is correct. Mach waves trail downstream, so there is no upstream influence, ruling out option B. A symmetric double-wedge at zero incidence has drag $C_d=4\tau^2/\beta$ from thickness, ruling out option C. The Mach angle is $\mu=\arcsin(1/M_\infty)$ and decreases with increasing Mach number, ruling out option D.`}
+>
+Which statement about linearized supersonic flow over a thin airfoil is correct?
+</Exercise>
+
+<Exercise
+  id="aero-ch12-4-proof"
+  kind="proof"
+  difficulty={2}
+  hints={[
+    'Use the characteristic solution φ = f(x − βy) above the airfoil and impose tangency φ_y = V∞ dy_u/dx at the surface.',
+    'Differentiate φ to relate φ_y to φ_x through the factor minus beta, then use Cp = −2φ_x/V∞.',
+    'For a flat plate at incidence α, both upper and lower surfaces slope downward by α relative to the freestream; integrate Cp over the chord and project the pressure force along the freestream.',
+  ]}
+  solution={String.raw`Consider the linearized supersonic equation $\beta^2\varphi_{xx}-\varphi_{yy}=0$ with $\beta=\sqrt{M_\infty^2-1}$. The downstream-running disturbance above the upper surface has the form $\varphi=f(x-\beta y)$. Differentiating gives $\varphi_y=-\beta f'$ and $\varphi_x=f'$, where the prime denotes the derivative with respect to the characteristic variable $x-\beta y$. On the upper surface, tangency requires the vertical perturbation velocity to equal the freestream speed times the surface slope: $\varphi_y=V_\infty\,dy_u/dx$ at $y=0$. Hence $-\beta f'=V_\infty\,dy_u/dx$, so $\varphi_x=f'=-(V_\infty/\beta)\,dy_u/dx$. The pressure coefficient is $C_p=-2\varphi_x/V_\infty=-2(-\frac{1}{\beta}dy_u/dx)= (2/\beta)\,dy_u/dx$ on the upper surface. Below the airfoil the appropriate characteristic is $g(x+\beta y)$, for which $\varphi_y=+\beta g'$; tangency gives $g'=(V_\infty/\beta)\,dy_l/dx$, and $C_{p,l}=-2g'/V_\infty=-(2/\beta)\,dy_l/dx$.
+
+For a flat plate pitched nose-up through a small angle $\alpha$, both surfaces slope downward relative to the freestream, so $dy_u/dx=dy_l/dx=-\alpha$. Therefore $C_{p,u}=-2\alpha/\beta$ and $C_{p,l}=+2\alpha/\beta$. The lift coefficient is the chordwise integral of the pressure difference: $C_l=\frac{1}{c}\int_0^c(C_{p,l}-C_{p,u})\,dx=\frac{1}{c}\int_0^c(4\alpha/\beta)\,dx=4\alpha/\beta$. The pressure force is normal to the plate, so its component along the freestream is the normal force multiplied by $\sin\alpha$. To leading order in small $\alpha$, the normal-force coefficient equals the lift coefficient and $\sin\alpha\approx\alpha$, giving $C_d=C_l\sin\alpha\approx(4\alpha/\beta)\alpha=4\alpha^2/\beta$. Equivalently, integrating the streamwise pressure component gives the same result. Both lift and drag scale as $1/\beta$, so the lift-to-drag ratio is $C_l/C_d=1/\alpha$, independent of Mach number in linear theory.`}
+>
+Starting from the linearized supersonic perturbation potential above a thin airfoil, derive $C_{p,u}=(2/\beta)\,dy_u/dx$, where $\beta=\sqrt{M_\infty^2-1}$. Then apply the result to a flat plate at small angle of attack $\alpha$ to obtain $C_l=4\alpha/\beta$ and $C_d=4\alpha^2/\beta$.
+</Exercise>
+
+## 5. Synthesis
+
+Linearized supersonic flow is governed by $\beta^2\varphi_{xx}-\varphi_{yy}=0$, a wave equation whose characteristics are Mach lines at angle $\mu=\arcsin(1/M_\infty)$ from the freestream. The perturbation potential splits into disturbances travelling downstream above and below the airfoil, with no upstream influence and no communication between the two sides. Tangency on the surface yields the Ackeret pressure coefficient: $C_p=+2\theta/\beta$ for compression and $C_p=-2\theta/\beta$ for expansion, with $\beta=\sqrt{M_\infty^2-1}$ and $\theta$ in radians. Pressure depends only on local slope, so every panel of a thin section can be handled independently.
+
+Applying Ackeret theory to a flat plate at incidence $\alpha$ gives $C_l=4\alpha/\beta$ and $C_d=4\alpha^2/\beta$. For a symmetric double-wedge of thickness ratio $\tau$, thickness adds wave drag without changing lift: $C_l=4\alpha/\beta$, $C_d=4(\alpha^2+\tau^2)/\beta$, and $L/D=\alpha/(\alpha^2+\tau^2)$, maximized at $\alpha=\tau$ with value $1/(2\tau)$. Wave drag is inviscid and persists at zero lift; it arises because compression on forward-facing surfaces is not cancelled by expansion on rearward-facing surfaces, and because energy is radiated in Mach waves and shock losses. Linear theory agrees with exact oblique-shock and Prandtl–Meyer pressure coefficients to roughly ten percent at Mach 2 and five degrees, but fails near Mach one and for finite deflections where shocks detach or become strong.
+
+The design lessons are sharp, thin sections, careful choice of incidence near the thickness ratio for best lift-to-drag, and shape optimization to spread or cancel waves. Low-boom supersonic aircraft, waveriders, and area-rule shaping all trace back to the Mach-wave picture and the quadratic slope penalty of Ackeret theory. The next chapter moves beyond the linear approximation to nonlinear supersonic flow and numerical methods for finite-strength shocks and expansions.
+
+<Synthesis title="Linearized supersonic flow at a glance">
+- **Linearized equation:** $\beta^2\varphi_{xx}-\varphi_{yy}=0$ with $\beta=\sqrt{M_\infty^2-1}$; characteristics $x\mp\beta y=\text{constant}$; Mach angle $\mu=\arcsin(1/M_\infty)=\arctan(1/\beta)$.
+- **Pressure coefficient:** $C_{p,u}=(2/\beta)\,dy_u/dx$ and $C_{p,l}=-(2/\beta)\,dy_l/dx$; compression positive, expansion negative, magnitude $2|\theta|/\beta$.
+- **Flat plate:** $C_l=4\alpha/\beta$, $C_d=4\alpha^2/\beta$, $L/D=1/\alpha$; both coefficients scale as $1/\beta$ and their ratio is independent of Mach number.
+- **Symmetric double-wedge:** $C_l=4\alpha/\beta$, $C_d=4(\alpha^2+\tau^2)/\beta$, best $L/D=1/(2\tau)$ at $\alpha=\tau$ radians; thickness adds drag at zero lift.
+- **Exact comparison:** at $M=2$, $\theta=5^\circ$, linear $C_p=0.1008$ versus oblique-shock $0.1126$ and Prandtl–Meyer expansion $-0.0902$; maximum attached-shock deflection at $M=1.05$ is only $0.558^\circ$, so linear theory fails near Mach one.
+- **Design consequences:** wave drag is quadratic in slope, so thin sharp sections, wave minimization, waveriders, and low-boom shaping follow from the same linear picture.
+</Synthesis>

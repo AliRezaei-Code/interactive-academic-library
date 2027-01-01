@@ -1,0 +1,154 @@
+{
+  "id": "fundamental-principles-and-equations",
+  "bookId": "fundamentals-aerodynamics",
+  "title": "Aerodynamics: Some Fundamental Principles and Equations",
+  "subtitle": "Vector calculus, control volumes, the substantial derivative, conservation laws, vorticity, circulation, stream functions, and velocity potentials",
+  "chapterLabel": "Chapter 2 · Sections 2.1–2.19",
+  "pageRefs": "pp. 128–225 (ch. 2: §§2.1–2.19, Problems p. 223)",
+  "estimatedMinutes": 50,
+  "difficulty": "Intermediate",
+  "coverage": {
+    "chapters": [
+      "2"
+    ],
+    "sections": []
+  },
+  "prerequisites": [
+    {
+      "label": "Multivariable calculus: partial derivatives, gradient, divergence, curl, line and surface integrals, and the divergence and Stokes theorems"
+    },
+    {
+      "label": "Chapter 1 aerodynamic variables, standard atmosphere, and aerodynamic coefficient definitions"
+    },
+    {
+      "label": "Newtonian mechanics and the work-energy theorem applied to a deformable body"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "vector-differential-operators",
+      "label": "Gradient, divergence, and curl of flow fields",
+      "description": "Scalar and vector fields and the three differential operators, with integral definitions through line, surface, and volume integrals and the divergence and Stokes theorems."
+    },
+    {
+      "id": "control-volumes",
+      "label": "Control volumes and fluid models",
+      "description": "Finite control volume, infinitesimal fluid element, and molecular models of a fluid, and the physical meaning of the divergence of velocity as the expansion rate of a material element."
+    },
+    {
+      "id": "substantial-derivative",
+      "label": "The substantial derivative",
+      "description": "The material derivative as the local time derivative plus convective transport, connecting Eulerian and Lagrangian descriptions and explaining acceleration in steady flows."
+    },
+    {
+      "id": "conservation-equations",
+      "label": "Continuity, momentum, and energy equations",
+      "description": "Integral and differential forms of mass, momentum, and energy conservation, including the incompressible continuity condition and the Navier–Stokes and Euler momentum equations."
+    },
+    {
+      "id": "vorticity-circulation",
+      "label": "Vorticity, angular velocity, and circulation",
+      "description": "Vorticity as twice local angular velocity, the rate-of-strain tensor, circulation as a line integral, Stokes' theorem, and Kelvin's circulation theorem."
+    },
+    {
+      "id": "stream-function-potential",
+      "label": "Stream function and velocity potential",
+      "description": "Two-dimensional incompressible stream function satisfying continuity identically, velocity potential for irrotational flow, Laplace's equation, and the Cauchy–Riemann relation between them."
+    },
+    {
+      "id": "cfd-methods",
+      "label": "Analytical and computational solution methods",
+      "description": "Exact solutions, finite-volume discretization, direct and large-eddy simulation, Reynolds-averaged modeling, and data-driven closures."
+    }
+  ],
+  "objectives": [
+    "Compute gradient, divergence, and curl in Cartesian coordinates and interpret them geometrically as upslope direction, expansion rate, and rotation.",
+    "Distinguish finite control volume, infinitesimal element, and molecular models, and explain what the divergence of velocity means for a moving fluid element.",
+    "Compute substantial derivatives for scalar and vector fields and explain how a steady flow can accelerate a fluid element.",
+    "Derive the differential continuity equation from the integral control-volume balance and state the incompressible and steady special cases.",
+    "Define vorticity, angular velocity, and circulation, and use Stokes' theorem to relate circulation to vorticity flux while recognizing singularities that break simple-connectedness arguments.",
+    "Construct stream functions for two-dimensional incompressible flows, velocity potentials for irrotational flows, and explain the Cauchy–Riemann flow-net relation."
+  ],
+  "definitions": [
+    {
+      "term": "Divergence of velocity",
+      "symbol": "\\nabla\\cdot\\mathbf V",
+      "meaning": "The scalar ∂u/∂x+∂v/∂y+∂w/∂z, equal to the outward flux per unit volume and to the fractional rate of volume expansion of a moving fluid element, (1/δV)D(δV)/Dt. Zero divergence characterizes incompressible flow."
+    },
+    {
+      "term": "Vorticity",
+      "symbol": "\\boldsymbol\\zeta=\\nabla\\times\\mathbf V",
+      "meaning": "The curl of velocity, twice the local angular velocity of a fluid element. In two dimensions ζ_z = ∂v/∂x − ∂u/∂y. Zero vorticity defines irrotational flow."
+    },
+    {
+      "term": "Substantial derivative",
+      "symbol": "\\frac{D}{Dt}=\\frac{\\partial}{\\partial t}+\\mathbf V\\cdot\\nabla",
+      "meaning": "The time derivative following a moving fluid element. The local term is the fixed-point rate and the convective term accounts for motion through spatial gradients."
+    },
+    {
+      "term": "Circulation",
+      "symbol": "\\Gamma=\\oint_C\\mathbf V\\cdot d\\mathbf l",
+      "meaning": "The line integral of velocity around a closed curve, equal to the vorticity flux through a smooth spanning surface by Stokes' theorem. Kelvin's theorem makes it constant on material loops in inviscid barotropic flow with conservative body forces."
+    },
+    {
+      "term": "Stream function",
+      "symbol": "u=\\frac{\\partial\\psi}{\\partial y},\\quad v=-\\frac{\\partial\\psi}{\\partial x}",
+      "meaning": "For two-dimensional incompressible flow, a scalar whose definition satisfies continuity identically. Its difference between two points is the volume flux per unit depth between them, and curves of constant ψ are streamlines."
+    },
+    {
+      "term": "Velocity potential",
+      "symbol": "\\mathbf V=\\nabla\\phi",
+      "meaning": "For irrotational flow in a simply connected region, a scalar whose gradient is velocity. Incompressibility makes φ satisfy Laplace's equation ∇²φ=0, and in two dimensions φ and ψ satisfy the Cauchy–Riemann equations."
+    },
+    {
+      "term": "Material acceleration",
+      "symbol": "\\frac{D\\mathbf V}{Dt}=\\frac{\\partial\\mathbf V}{\\partial t}+(\\mathbf V\\cdot\\nabla)\\mathbf V",
+      "meaning": "The acceleration of a fluid element. Even in steady flow the convective term is generally nonzero, so a fluid element can accelerate without any change at fixed points."
+    }
+  ],
+  "keyEquations": [
+    {
+      "label": "Divergence and vorticity in two dimensions",
+      "latex": "\\nabla\\cdot\\mathbf V=\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y},\\qquad \\zeta_z=\\frac{\\partial v}{\\partial x}-\\frac{\\partial u}{\\partial y}",
+      "note": "For a linear field u = ax + by, v = cx + dy, divergence is a + d and vorticity is c − b; incompressibility requires a + d = 0 and irrotationality requires c = b."
+    },
+    {
+      "label": "Substantial derivative",
+      "latex": "\\frac{D}{Dt}=\\frac{\\partial}{\\partial t}+\\mathbf V\\cdot\\nabla",
+      "note": "Local rate plus convective rate; the material acceleration is DV/Dt = ∂V/∂t + (V·∇)V."
+    },
+    {
+      "label": "Continuity equation",
+      "latex": "\\frac{\\partial\\rho}{\\partial t}+\\nabla\\cdot(\\rho\\mathbf V)=0,\\qquad \\frac{D\\rho}{Dt}+\\rho\\nabla\\cdot\\mathbf V=0",
+      "note": "Integral form: d/dt ∫ρdV + ∮ρV·dS = 0. Incompressible flow with Dρ/Dt = 0 gives ∇·V = 0."
+    },
+    {
+      "label": "Momentum for a Newtonian fluid",
+      "latex": "\\rho\\frac{D\\mathbf V}{Dt}=-\\nabla p+\\mu\\nabla^2\\mathbf V+\\rho\\mathbf f",
+      "note": "Navier–Stokes equation for constant-viscosity incompressible flow; dropping the viscous term gives Euler's equation."
+    },
+    {
+      "label": "Circulation and Stokes' theorem",
+      "latex": "\\Gamma=\\oint_C\\mathbf V\\cdot d\\mathbf l=\\iint_S(\\nabla\\times\\mathbf V)\\cdot\\mathbf n\\,dS",
+      "note": "Valid when velocity is smooth on the spanning surface S; a vortex singularity inside the loop contributes concentrated vorticity."
+    },
+    {
+      "label": "Stream function and velocity potential",
+      "latex": "u=\\frac{\\partial\\psi}{\\partial y},\\quad v=-\\frac{\\partial\\psi}{\\partial x},\\qquad \\mathbf V=\\nabla\\phi,\\qquad \\nabla^2\\phi=0",
+      "note": "Irrotational two-dimensional incompressible flow satisfies the Cauchy–Riemann equations and both φ and ψ are harmonic."
+    }
+  ],
+  "researchConnections": [
+    "Finite-volume computational fluid dynamics integrates the conservation laws over cells so that mass, momentum, and energy are conserved across the mesh, which is essential for capturing shock waves where the differential form fails.",
+    "Large-eddy simulation resolves energy-carrying eddies and models small scales, while Reynolds-averaged models close the turbulent stress; recent machine-learning closures learn those terms from high-fidelity data.",
+    "Adjoint sensitivity methods compute drag and lift gradients with respect to thousands of shape parameters from a single flow solution, enabling gradient-based aerodynamic shape optimization.",
+    "Data assimilation and physics-informed neural networks combine sparse pressure and velocity measurements with the governing differential equations to reconstruct complete flow fields."
+  ],
+  "widgets": [
+    "InteractiveEquation",
+    "VectorFieldExplorer",
+    "Why"
+  ],
+  "narrationId": "fundamental-principles-and-equations",
+  "status": "implemented"
+}
